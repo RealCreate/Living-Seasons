@@ -1,0 +1,26 @@
+# Changelog
+
+Each `## <version>` section becomes the description of that version's GitHub release.
+To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
+
+## 1.0.0
+
+First release, for Minecraft 26.4.1 (Fabric).
+
+- Four seasons that cycle through the year (7 in-game days each by default).
+- Higher ground is colder: fall colors start on the mountain tops and roll down the slopes, and snow comes to the peaks first.
+- Every deciduous tree changes color (yellow, orange, red, brown), drops falling-leaf particles and goes bare in winter.
+- Fallen leaves pile up in layers, and the wind drifts them against walls deep enough to land in.
+- Nothing grows outside in winter (crops, stems, berries, cocoa, saplings). Greenhouses with a roof still work.
+- Snow stacks up to 8 layers, and wind drifts up to 3 blocks deep. Snow falls through bare trees to the forest floor.
+- Flat roofs cave in under 8 layers of snow. Steep stair roofs shed their snow off the eaves.
+- Wind direction matters: the windward side is scoured bare and the lee side gets buried.
+- Blizzards: whiteout fog, freezing damage and hunger drains twice as fast.
+- Torches, lanterns and fires keep snow away.
+- Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint on it, and thick ice holds boats.
+- Avalanches: a pile more than 2 layers taller than its neighbour slides. A snowball can set off a loaded slope, and tree trunks stop the slide.
+- Spring sun melts sunlit snow first while shadows keep theirs. Meltwater fills hollows and rivers flood their banks.
+- Summer heat dries small ponds and yellows the grass. Dry lightning starts wildfires that spread downwind until they reach water.
+- Burned ground turns to scorched earth that regrows trees faster than anywhere else.
+- Chunks you weren't near catch up on the seasons they missed when you come back.
+- `/season` commands for operators and a config file at `config/livingseasons.json`.

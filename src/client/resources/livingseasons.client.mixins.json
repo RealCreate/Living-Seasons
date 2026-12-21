@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "net.livingseasons.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AtmosphericFogEnvironmentMixin",
+		"BiomeColorsMixin",
+		"BlockColorsMixin",
+		"SectionCompilerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

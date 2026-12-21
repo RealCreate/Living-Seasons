@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:block/leaf_pile_height2",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2397668
+      }
+    ]
+  }
+}

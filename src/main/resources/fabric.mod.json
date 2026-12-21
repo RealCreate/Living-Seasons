@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "livingseasons",
+	"version": "${version}",
+	"name": "Living Seasons",
+	"description": "Real seasons for the whole world: fall colors that start on the mountain tops, falling leaf piles, bare winter trees, deep snow with wind drifts, collapsing roofs, blizzards, thin ice, avalanches, spring melt and floods, dry summers and wildfires.",
+	"authors": ["Filip Lung"],
+	"license": "MIT",
+	"icon": "assets/livingseasons/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["net.livingseasons.LivingSeasons"],
+		"client": ["net.livingseasons.client.LivingSeasonsClient"]
+	},
+	"mixins": [
+		"livingseasons.mixins.json",
+		{
+			"config": "livingseasons.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

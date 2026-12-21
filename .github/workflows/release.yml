@@ -1,0 +1,78 @@
+name: Release
+
+# Every push to main builds the mod. When gradle.properties has a version that has not been
+# released yet, it publishes a GitHub release with the jar, named after the mod version and
+# Minecraft version, using that version's section of CHANGELOG.md as the description.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read versions
+        id: v
+        run: |
+          prop() { grep -E "^$1=" gradle.properties | cut -d= -f2- | tr -d '[:space:]'; }
+          echo "mod=$(prop version)" >> "$GITHUB_OUTPUT"
+          echo "mc=$(prop minecraft_version)" >> "$GITHUB_OUTPUT"
+          echo "tag=v$(prop version)+$(prop minecraft_version)" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.v.outputs.tag }} already exists, only building."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Write release notes
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          awk -v ver="${{ steps.v.outputs.mod }}" '
+            /^## / { on = ($2 == ver); next }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "CHANGELOG.md has no section for ${{ steps.v.outputs.mod }}" >&2
+            exit 1
+          fi
+          {
+            echo "**Minecraft:** ${{ steps.v.outputs.mc }} (Fabric). Needs Fabric Loader and Fabric API."
+            echo
+            cat notes.md
+          } > release.md
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" \
+            --target "${{ github.sha }}" \
+            --title "Living Seasons ${{ steps.v.outputs.mod }} for Minecraft ${{ steps.v.outputs.mc }}" \
+            --notes-file release.md \
+            $(ls build/libs/*.jar | grep -v -- '-sources.jar')

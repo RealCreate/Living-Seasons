@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"package": "net.livingseasons.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BiomeAccessor",
+		"BiomeMixin",
+		"FallingParticlesLeavesBlockMixin",
+		"FireBlockMixin",
+		"GrowthMixin",
+		"PlayerMixin",
+		"ProjectileMixin",
+		"SaplingBlockMixin",
+		"ServerLevelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
