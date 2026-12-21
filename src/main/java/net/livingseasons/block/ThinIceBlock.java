@@ -1,17 +1,24 @@
 package net.livingseasons.block;
 
+import net.livingseasons.compat.Compat;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CrackingIceBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -19,9 +26,47 @@ import net.minecraft.world.level.block.state.BlockState;
  * Fresh lake ice. Walking is fine, but sprinting (or landing hard) cracks it, and fully cracked ice
  * breaks into water and takes its neighbours with it. After enough cold it thickens into normal ice.
  */
-public class ThinIceBlock extends CrackingIceBlock {
+public class ThinIceBlock extends IceBlock {
+	/** How cracked the ice is, 0 to 3. Same property as vanilla frosted ice, so saved worlds keep it on every version. */
+	public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
+
 	public ThinIceBlock(BlockBehaviour.Properties properties) {
 		super(properties);
+		this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(AGE);
+	}
+
+	/** One more crack, or break into water when it can't take any more. Returns true if it broke. */
+	private boolean slightlyMelt(BlockState state, Level level, BlockPos pos) {
+		int age = state.getValue(AGE);
+		if (age < 3) {
+			level.setBlock(pos, state.setValue(AGE, age + 1), 2);
+			SoundEvent sound = Compat.iceCrackSound();
+			if (sound != null) {
+				level.playSound(null, pos, sound, SoundSource.BLOCKS, 1f, 0.9f + level.getRandom().nextFloat() * 0.2f);
+			}
+			level.levelEvent(2001, pos, Block.getId(state));
+			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+			return false;
+		}
+		this.melt(state, level, pos);
+		return true;
+	}
+
+	/** Breaking ice cracks the ice around it. */
+	private void propagateMelting(ServerLevel level, BlockPos pos, RandomSource random) {
+		BlockPos.MutableBlockPos neighbour = new BlockPos.MutableBlockPos();
+		for (Direction direction : Direction.values()) {
+			neighbour.setWithOffset(pos, direction);
+			BlockState state = level.getBlockState(neighbour);
+			if (state.is(this) && !this.slightlyMelt(state, level, neighbour)) {
+				level.scheduleTick(neighbour, this, this.getTickDelay(random));
+			}
+		}
 	}
 
 	@Override
@@ -80,18 +125,7 @@ public class ThinIceBlock extends CrackingIceBlock {
 		}
 	}
 
-	@Override
-	protected int getTickDelay(RandomSource random) {
+	private int getTickDelay(RandomSource random) {
 		return 10 + random.nextInt(15);
-	}
-
-	@Override
-	protected SoundEvent getCrackingIceSound() {
-		return SoundEvents.BRITTLE_ICE_CRACK;
-	}
-
-	@Override
-	protected void playCrackingIceParticle(BlockState state, Level level, BlockPos pos) {
-		level.levelEvent(2001, pos, getId(state));
 	}
 }

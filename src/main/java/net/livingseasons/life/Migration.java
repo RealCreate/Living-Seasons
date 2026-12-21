@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.livingseasons.compat.Mobs;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -27,8 +27,8 @@ public final class Migration {
 	}
 
 	private static final Set<EntityType<?>> HERDS = Set.of(
-		EntityTypes.COW, EntityTypes.SHEEP, EntityTypes.PIG, EntityTypes.HORSE, EntityTypes.DONKEY,
-		EntityTypes.CHICKEN, EntityTypes.RABBIT, EntityTypes.LLAMA
+		Mobs.COW, Mobs.SHEEP, Mobs.PIG, Mobs.HORSE, Mobs.DONKEY,
+		Mobs.CHICKEN, Mobs.RABBIT, Mobs.LLAMA
 	);
 
 	public static void tick(ServerLevel level) {

@@ -15,6 +15,9 @@ public class SeasonsVisualTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.smokeOnly()) {
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed(SEED))
@@ -35,7 +38,7 @@ public class SeasonsVisualTest implements FabricClientGameTest {
 			server.runCommand("gamerule random_tick_speed 60");
 			server.runCommand("weather rain");
 			server.runCommand("tick sprint 3000");
-			server.waitFor(s -> !s.tickRateManager().isSprinting(), 20 * 60 * 20);
+			TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 20 * 60 * 20);
 			server.runCommand("weather clear");
 			server.runCommand("gamerule random_tick_speed 3");
 			shot(context, sp, "winter", 4, "winter_forest");
@@ -51,7 +54,7 @@ public class SeasonsVisualTest implements FabricClientGameTest {
 			server.runCommand("season set spring 3");
 			server.runCommand("gamerule random_tick_speed 60");
 			server.runCommand("tick sprint 3000");
-			server.waitFor(s -> !s.tickRateManager().isSprinting(), 20 * 60 * 20);
+			TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 20 * 60 * 20);
 			server.runCommand("gamerule random_tick_speed 3");
 			shot(context, sp, "spring", 0, "spring_melt");
 
@@ -66,7 +69,7 @@ public class SeasonsVisualTest implements FabricClientGameTest {
 		}
 		server.runCommand("tp @a " + FOREST.formatted(120) + " 30 25");
 		context.waitTicks(100);
-		sp.getConnection().waitForChunksRender();
+		TestCompat.waitForChunksRender(sp);
 		context.waitTicks(60);
 		context.takeScreenshot(name);
 	}

@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "net.livingseasons.client.mixin.compat",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"FogColorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

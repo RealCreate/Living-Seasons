@@ -14,7 +14,17 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
   - Thirteen new tree shapes modelled on real species and sizes: Douglas fir, white spruce, subalpine fir, lodgepole and ponderosa pine in the highlands, bigleaf and red maple, paper birch and aspen in Maple Woods, cottonwood and valley oak on the Golden Steppe, mesquite and canyon acacia in the Red Canyons.
   - Boulders of mossy cobblestone, mountain stone and sandstone in forests, hills, mountains and deserts.
   - Villages, temples, outposts and other vanilla structures still spawn in the new biomes that match them.
+- Works on every Minecraft version from 26.1 to 26.4.1. Each version gets terrain built from its own vanilla files with the same settings.
 - Height cooling eases off above about y 190, so mid-height slopes get seasons and only the highest peaks keep snow all summer.
+
+## 1.1.1
+
+Living Seasons now runs on every Minecraft version from 26.1 to 26.4.1.
+
+- Each release has one jar per Minecraft version: 26.1 to 26.1.2, 26.2, 26.3, and 26.4 to 26.4.1. Pick the one for your game.
+- Updating Minecraft is safe: swap in the jar for the new version and your world carries on. Seasons, snow, thin ice, leaf piles and player temperature are saved the same way on every version.
+- On versions before 26.4, thin ice uses glass sounds and blizzards freeze you through the vanilla frost meter, because those versions don't have brittle ice sounds or the freezing effect.
+- Blizzards and body temperature no longer fight over the frost meter.
 
 ## 1.1.0
 

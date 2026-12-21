@@ -20,7 +20,7 @@ import shutil
 import sys
 
 NS = "livingseasons"
-ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "resourcepacks", "living_worlds")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "compat", "26.4", "main", "resources", "resourcepacks", "living_worlds")
 
 # World height: vanilla is -64..319. Tall mountains need room, so the top moves to 383.
 MIN_Y = -64

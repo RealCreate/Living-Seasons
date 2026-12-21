@@ -5,7 +5,6 @@
 	"mixins": [
 		"BiomeAccessor",
 		"BiomeMixin",
-		"FallingParticlesLeavesBlockMixin",
 		"FireBlockMixin",
 		"GrowthMixin",
 		"PlayerMixin",

@@ -1,0 +1,22 @@
+package net.livingseasons.test;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.server.MinecraftServer;
+
+import java.util.function.Predicate;
+
+/** Test helpers whose Fabric API differs between Minecraft versions. */
+final class TestCompat {
+	private TestCompat() {
+	}
+
+	static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
+		server.waitFor(condition, maxTicks);
+	}
+
+	static void waitForChunksRender(TestSingleplayerContext sp) {
+		sp.getConnection().waitForChunksRender();
+	}
+}

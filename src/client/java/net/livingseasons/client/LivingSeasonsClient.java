@@ -7,9 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorResolverRegistry;
 import net.livingseasons.net.SeasonSyncPayload;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.hud.TemperatureHud;
 import net.livingseasons.net.BodyTemperaturePayload;
 
@@ -24,6 +22,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientWeather.reset());
 		ClientPlayNetworking.registerGlobalReceiver(BodyTemperaturePayload.TYPE, (payload, context) -> TemperatureHud.onSync(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TemperatureHud.reset());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("temperature"), TemperatureHud::extract);
+		ClientCompat.registerTemperatureHud();
 	}
 }

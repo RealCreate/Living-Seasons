@@ -1,0 +1,32 @@
+{
+ "type": "minecraft:random_selector",
+ "config": {
+  "default": {
+   "feature": "minecraft:brown_mushroom",
+   "placement": []
+  },
+  "features": [
+   {
+    "chance": 0.06,
+    "feature": {
+     "feature": "minecraft:huge_brown_mushroom",
+     "placement": []
+    }
+   },
+   {
+    "chance": 0.06,
+    "feature": {
+     "feature": "minecraft:huge_red_mushroom",
+     "placement": []
+    }
+   },
+   {
+    "chance": 0.4,
+    "feature": {
+     "feature": "minecraft:red_mushroom",
+     "placement": []
+    }
+   }
+  ]
+ }
+}

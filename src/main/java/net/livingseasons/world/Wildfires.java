@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.livingseasons.compat.Mobs;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -123,7 +123,7 @@ public final class Wildfires {
 		if (!level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || Climate.temperature(level, top) < 0.5f) {
 			return;
 		}
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+		LightningBolt bolt = Mobs.<LightningBolt>as(Mobs.LIGHTNING_BOLT).create(level, EntitySpawnReason.EVENT);
 		if (bolt != null) {
 			bolt.snapTo(Vec3.atBottomCenterOf(top));
 			level.addFreshEntity(bolt);
