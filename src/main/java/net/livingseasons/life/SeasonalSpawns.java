@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
+import net.livingseasons.compat.Mobs;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -63,29 +63,29 @@ public final class SeasonalSpawns {
 				return;
 			}
 			if (random.nextFloat() < 0.5f) {
-				EntityType<?> type = cold && random.nextBoolean() ? EntityTypes.STRAY : random.nextBoolean() ? EntityTypes.ZOMBIE : EntityTypes.SKELETON;
+				EntityType<?> type = cold && random.nextBoolean() ? Mobs.STRAY : random.nextBoolean() ? Mobs.ZOMBIE : Mobs.SKELETON;
 				spawnNear(level, player, type, MobCategory.MONSTER, false, random);
 			}
 		} else if (season == Season.FALL) {
 			if (night && random.nextFloat() < 0.35f) {
-				spawnNear(level, player, EntityTypes.SPIDER, MobCategory.MONSTER, false, random);
+				spawnNear(level, player, Mobs.SPIDER, MobCategory.MONSTER, false, random);
 			}
 			if (biome.is(ConventionalBiomeTags.IS_SWAMP) && random.nextFloat() < 0.3f) {
-				spawnNear(level, player, EntityTypes.SLIME, MobCategory.MONSTER, false, random);
+				spawnNear(level, player, Mobs.SLIME, MobCategory.MONSTER, false, random);
 			}
 		} else if (season == Season.SUMMER && !night) {
 			if (biome.is(ConventionalBiomeTags.IS_OCEAN) && random.nextFloat() < 0.3f) {
-				spawnNear(level, player, EntityTypes.DOLPHIN, MobCategory.WATER_CREATURE, true, random);
+				spawnNear(level, player, Mobs.DOLPHIN, MobCategory.WATER_CREATURE, true, random);
 			} else if (biome.is(ConventionalBiomeTags.IS_BEACH) && random.nextFloat() < 0.2f) {
-				spawnNear(level, player, EntityTypes.TURTLE, MobCategory.CREATURE, false, random);
+				spawnNear(level, player, Mobs.TURTLE, MobCategory.CREATURE, false, random);
 			} else if (biome.is(ConventionalBiomeTags.IS_RIVER) && random.nextFloat() < 0.4f) {
-				spawnNear(level, player, EntityTypes.SALMON, MobCategory.WATER_AMBIENT, true, random);
+				spawnNear(level, player, Mobs.SALMON, MobCategory.WATER_AMBIENT, true, random);
 			}
 		}
 
 		if (season == Season.WINTER && level.isRaining()
 			&& (biome.is(ConventionalBiomeTags.IS_BEACH) || biome.is(ConventionalBiomeTags.IS_OCEAN)) && random.nextFloat() < 0.35f) {
-			spawnNear(level, player, EntityTypes.DROWNED, MobCategory.MONSTER, true, random);
+			spawnNear(level, player, Mobs.DROWNED, MobCategory.MONSTER, true, random);
 		}
 	}
 
@@ -127,7 +127,7 @@ public final class SeasonalSpawns {
 
 	/** A hungry winter wolf pack. On "survival" difficulty they hunt the player. */
 	private static void wolfPack(ServerLevel level, ServerPlayer player, RandomSource random) {
-		Entity leader = spawnNear(level, player, EntityTypes.WOLF, MobCategory.CREATURE, false, random);
+		Entity leader = spawnNear(level, player, Mobs.WOLF, MobCategory.CREATURE, false, random);
 		if (!(leader instanceof Wolf)) {
 			return;
 		}
@@ -135,7 +135,7 @@ public final class SeasonalSpawns {
 		for (int i = 0; i < size; i++) {
 			BlockPos p = leader.blockPosition().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
 			p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
-			Entity wolf = EntityTypes.WOLF.spawn(level, p, EntitySpawnReason.NATURAL);
+			Entity wolf = Mobs.WOLF.spawn(level, p, EntitySpawnReason.NATURAL);
 			if (wolf instanceof Wolf w && SeasonsConfig.INSTANCE.survival() && !player.isCreative()) {
 				w.setPersistentAngerTarget(EntityReference.of(player));
 				w.startPersistentAngerTimer();

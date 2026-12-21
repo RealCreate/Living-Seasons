@@ -9,11 +9,22 @@ A Fabric mod that gives the whole Minecraft world real seasons. Mountains turn f
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for **Minecraft 26.4.1**.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
-3. Download the latest `living-seasons-*.jar` from the [Releases](../../releases) page and put it in `mods` too.
+Living Seasons runs on **Minecraft 26.1 to 26.4.1**.
 
-The mod is needed on the server. Players need it on the client too, to see the seasonal colors, bare trees and blizzard fog. It needs Java 25, which the official launcher already uses for 26.4.1.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
+3. From the latest release on the [Releases](../../releases) page, download the jar for your Minecraft version and put it in `mods` too:
+
+| Minecraft | Jar |
+|---|---|
+| 26.1, 26.1.1, 26.1.2 | `living-seasons-<version>+26.1-26.1.2.jar` |
+| 26.2 | `living-seasons-<version>+26.2.jar` |
+| 26.3 | `living-seasons-<version>+26.3.jar` |
+| 26.4, 26.4.1 | `living-seasons-<version>+26.4-26.4.1.jar` |
+
+The mod is needed on the server. Players need it on the client too, to see the seasonal colors, bare trees and blizzard fog. It needs Java 25, which the official launcher already uses for 26.x.
+
+Updating Minecraft is safe: swap in the jar for the new version and your world carries on. The mod's blocks, saved seasons and player data are stored the same way on every version.
 
 ## Features
 
@@ -102,16 +113,19 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 ## Building
 
 ```
-./gradlew build
+./gradlew build              # for the newest Minecraft (set by `mc` in gradle.properties)
+./gradlew build -Pmc=26.1    # for another version: any file in versions/
 ```
 
 The jar ends up in `build/libs/`. You need JDK 25.
 
-`./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`.
+Each file in `versions/` names a Minecraft version, the Fabric API to build against and its version group. Almost all code is shared. The few things Minecraft changed between versions (command arguments, block sounds, the falling-leaf and fog-color hooks, the HUD callback) live in `src/compat/<group>`, where every group has the same classes (`Compat`, `ClientCompat`, `LeafFallMixin`, `FogColorMixin`, `TestCompat`). Vanilla blocks and mobs that only exist in some versions are looked up by id.
+
+`./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`. With `LS_SMOKE=1` it only runs a quick check that every mixin applies and that fall and winter work, which is handy with `-Pmc=<version>`.
 
 ## Releases
 
-Every push to `main` is built by GitHub Actions. When `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.0.0 for Minecraft 26.4.1`), with the jar attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
+Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.1.1 for Minecraft 26.1 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
 
 To make a release:
 1. Bump `version` in `gradle.properties`.

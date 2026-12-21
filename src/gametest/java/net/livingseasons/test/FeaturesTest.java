@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.livingseasons.compat.Mobs;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.level.biome.Biome;
@@ -30,6 +30,9 @@ public class FeaturesTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.smokeOnly()) {
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed("4242"))
@@ -51,8 +54,8 @@ public class FeaturesTest implements FabricClientGameTest {
 				BlockPos base = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(320, 0, 320));
 				int before = level.getEntitiesOfClass(Animal.class, new AABB(base).inflate(40)).size();
 				for (int i = 0; i < 12; i++) {
-					var a = EntityTypes.COW.spawn(level, base.offset(i * 3, 0, 0), EntitySpawnReason.COMMAND);
-					var b = EntityTypes.COW.spawn(level, base.offset(i * 3, 0, 1), EntitySpawnReason.COMMAND);
+					Animal a = Mobs.<Animal>as(Mobs.COW).spawn(level, base.offset(i * 3, 0, 0), EntitySpawnReason.COMMAND);
+					Animal b = Mobs.<Animal>as(Mobs.COW).spawn(level, base.offset(i * 3, 0, 1), EntitySpawnReason.COMMAND);
 					a.spawnChildFromBreeding(level, b);
 				}
 				return level.getEntitiesOfClass(Animal.class, new AABB(base).inflate(40), Animal::isBaby).size();
@@ -66,7 +69,7 @@ public class FeaturesTest implements FabricClientGameTest {
 			server.runCommand("season set summer 3");
 			boolean strong = server.computeOnServer(s -> {
 				ServerLevel level = s.overworld();
-				Husk husk = EntityTypes.HUSK.spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(330, 0, 330)),
+				Husk husk = Mobs.<Husk>as(Mobs.HUSK).spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(330, 0, 330)),
 					EntitySpawnReason.COMMAND);
 				return husk != null && husk.hasEffect(MobEffects.STRENGTH);
 			});
@@ -101,7 +104,7 @@ public class FeaturesTest implements FabricClientGameTest {
 		server.runCommand("gamerule random_tick_speed 200");
 		context.waitTicks(40);
 		server.runCommand("tick sprint 1200");
-		server.waitFor(s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
+		TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
 		server.runCommand("gamerule random_tick_speed 3");
 		server.runCommand("weather clear");
 		int count = server.computeOnServer(s -> {
