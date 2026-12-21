@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.compat.Compat;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.season.Season;
@@ -16,8 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -154,7 +153,7 @@ public final class SeasonServer {
 			if (blizzard) {
 				IN_BLIZZARD.add(player.getUUID());
 				if (player.canFreeze()) {
-					player.addEffect(new MobEffectInstance(MobEffects.FREEZING, 50, 0, true, false, true));
+					Compat.freezeInBlizzard(player);
 				}
 			} else {
 				IN_BLIZZARD.remove(player.getUUID());

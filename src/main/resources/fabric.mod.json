@@ -14,14 +14,19 @@
 	},
 	"mixins": [
 		"livingseasons.mixins.json",
+		"livingseasons.compat.mixins.json",
 		{
 			"config": "livingseasons.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "livingseasons.client.compat.mixins.json",
 			"environment": "client"
 		}
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.4.1",
+		"minecraft": "${minecraft_range}",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

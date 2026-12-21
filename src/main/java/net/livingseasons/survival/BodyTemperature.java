@@ -92,7 +92,11 @@ public final class BodyTemperature {
 			int required = player.getTicksRequiredToFreeze();
 			float severity = Math.clamp((-body - COLD) / (1f - COLD), 0f, 1f);
 			// Stay just short of "fully frozen" so vanilla's own freeze damage never kicks in on top of ours.
-			player.setTicksFrozen(Math.min(required - 1, Math.max(player.getTicksFrozen(), (int) (required * (0.35f + 0.6f * severity)) + 2)));
+			// Only ever raise it, so a blizzard's own freezing still works on top.
+			int target = Math.min(required - 1, (int) (required * (0.35f + 0.6f * severity)) + 2);
+			if (player.getTicksFrozen() < target) {
+				player.setTicksFrozen(target);
+			}
 		}
 
 		if ((player.tickCount + player.getId()) % 20 != 0) {

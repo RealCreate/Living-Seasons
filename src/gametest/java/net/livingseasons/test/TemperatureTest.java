@@ -25,6 +25,9 @@ public class TemperatureTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.smokeOnly()) {
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed("4242"))
@@ -94,11 +97,11 @@ public class TemperatureTest implements FabricClientGameTest {
 		}
 		// Let the body settle: run the game fast for two minutes of game time.
 		server.runCommand("tick sprint 2400");
-		server.waitFor(s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
+		TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
 		// Put the player back on the spot in case something pushed them, then let the body settle there.
 		server.runCommand("tp @a " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0 20");
 		server.runCommand("tick sprint 1200");
-		server.waitFor(s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
+		TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 20 * 60 * 10);
 		context.waitTicks(40);
 		float[] r = server.computeOnServer(s -> {
 			ServerPlayer p = s.getPlayerList().getPlayers().get(0);
@@ -116,7 +119,7 @@ public class TemperatureTest implements FabricClientGameTest {
 		if (r[0] < min || r[0] > max) {
 			failures.add(String.format("%s body %.2f not in %.2f..%.2f", name, r[0], min, max));
 		}
-		sp.getConnection().waitForChunksRender();
+		TestCompat.waitForChunksRender(sp);
 		context.takeScreenshot("temp_" + name);
 	}
 }

@@ -1,0 +1,29 @@
+package net.livingseasons.test;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.server.MinecraftServer;
+
+import java.util.function.Predicate;
+
+/** Test helpers whose Fabric API differs between Minecraft versions. */
+final class TestCompat {
+	private TestCompat() {
+	}
+
+	static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
+		// This Fabric API has no server-side wait yet: check once a second.
+		for (int waited = 0; waited < maxTicks; waited += 20) {
+			if (server.computeOnServer(condition::test)) {
+				return;
+			}
+			context.waitTicks(20);
+		}
+		throw new AssertionError("Timed out after " + maxTicks + " ticks");
+	}
+
+	static void waitForChunksRender(TestSingleplayerContext sp) {
+		sp.getClientLevel().waitForChunksRender();
+	}
+}

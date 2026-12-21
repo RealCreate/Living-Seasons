@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.1.1
+
+Living Seasons now runs on every Minecraft version from 26.1 to 26.4.1.
+
+- Each release has one jar per Minecraft version: 26.1 to 26.1.2, 26.2, 26.3, and 26.4 to 26.4.1. Pick the one for your game.
+- Updating Minecraft is safe: swap in the jar for the new version and your world carries on. Seasons, snow, thin ice, leaf piles and player temperature are saved the same way on every version.
+- On versions before 26.4, thin ice uses glass sounds and blizzards freeze you through the vanilla frost meter, because those versions don't have brittle ice sounds or the freezing effect.
+- Blizzards and body temperature no longer fight over the frost meter.
+
 ## 1.1.0
 
 Every biome now plays differently through the year.
