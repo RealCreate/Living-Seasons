@@ -54,6 +54,25 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			look(context, sp, px - 40, py - 25, pz - 40, -45, -15, "highest_peak");
 			look(context, sp, px, py + 40, pz, 0, 60, "peak_top");
 
+			// Tree line-ups on a grass platform: three or four trees per screenshot, seen from 45 blocks away.
+			String[][] rows = {
+				{"douglas_fir", "alpine_spruce", "subalpine_fir"},
+				{"lodgepole_pine", "ponderosa_pine", "paper_birch", "aspen"},
+				{"maple", "red_maple", "cottonwood"},
+				{"valley_oak", "mesquite", "canyon_acacia"}};
+			for (int row = 0; row < rows.length; row++) {
+				int bx = px + 300 + row * 200, by = 325, bz = pz;
+				int span = 16 * rows[row].length;
+				server.runCommand("forceload add " + (bx - 16) + " " + (bz - 60) + " " + (bx + span + 16) + " " + (bz + 16));
+				context.waitTicks(40);
+				server.runCommand("fill " + (bx - 8) + " " + (by + 1) + " " + (bz - 50) + " " + (bx + span) + " " + (by + 57) + " " + (bz + 10) + " air");
+				server.runCommand("fill " + (bx - 8) + " " + by + " " + (bz - 50) + " " + (bx + span) + " " + by + " " + (bz + 10) + " grass_block");
+				for (int t = 0; t < rows[row].length; t++) {
+					server.runCommand("place feature livingseasons:" + rows[row][t] + " " + (bx + t * 16) + " " + (by + 1) + " " + bz);
+				}
+				look(context, sp, bx + 8 * (rows[row].length - 1), by + 12, bz - 45, 0, -8, "trees_" + String.join("_", rows[row]));
+			}
+
 			// Time how long 15x15 new chunks take to generate.
 			int cx = (px >> 4) + 200, cz = (pz >> 4) + 200;
 			long start = System.nanoTime();
@@ -136,6 +155,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		int half = SIZE * STEP / 2;
 		int[][] h = new int[SIZE][SIZE];
 		String[][] biome = new String[SIZE][SIZE];
+		float[][] temp = new float[SIZE][SIZE];
 		Map<String, Integer> counts = new HashMap<>();
 		int maxH = -999, px = 0, pz = 0;
 		for (int i = 0; i < SIZE; i++) {
@@ -143,8 +163,9 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 				int x = i * STEP - half, z = j * STEP - half;
 				int y = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
 				h[i][j] = y;
-				String b = resolver.getNoiseBiome(x >> 2, Math.max(y, sea) >> 2, z >> 2)
-						.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+				Holder<Biome> holder = resolver.getNoiseBiome(x >> 2, Math.max(y, sea) >> 2, z >> 2);
+				temp[i][j] = holder.value().getBaseTemperature();
+				String b = holder.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
 				biome[i][j] = b;
 				counts.merge(b, 1, Integer::sum);
 				if (y > maxH) {
@@ -180,9 +201,20 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 				img.setRGB(i, j, color(biome[i][j], h[i][j], sea));
 			}
 		}
+		// Climate map: blue = cold, green = temperate, red = hot; water dark.
+		BufferedImage climate = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
+		for (int i = 0; i < SIZE; i++) {
+			for (int j = 0; j < SIZE; j++) {
+				float t = Math.max(0f, Math.min(1f, (temp[i][j] + 0.5f) / 2.5f));
+				int r = (int) (255 * Math.max(0f, t * 2 - 1)), b = (int) (255 * Math.max(0f, 1 - t * 2)), g = 255 - r - b;
+				boolean water = h[i][j] < sea - 1 || biome[i][j].contains("river");
+				climate.setRGB(i, j, water ? 0x101830 : (r << 16) | (Math.max(0, g) << 8) | b);
+			}
+		}
 		File out = new File("screenshots");
 		out.mkdirs();
 		ImageIO.write(img, "png", new File(out, "worldgen_map.png"));
+		ImageIO.write(climate, "png", new File(out, "climate_map.png"));
 		System.out.println("[LivingWorlds] highest point " + maxH + " at " + px + " " + pz);
 		System.out.println("[LivingWorlds] best mountain river at " + rx + " " + rz + " banks " + best);
 		counts.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue())

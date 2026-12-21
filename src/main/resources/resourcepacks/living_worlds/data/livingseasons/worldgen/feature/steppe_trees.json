@@ -1,5 +1,14 @@
 {
  "type": "minecraft:random_selector",
- "default": "livingseasons:maple_checked",
- "features": []
+ "default": "livingseasons:cottonwood_checked",
+ "features": [
+  {
+   "chance": 0.5,
+   "feature": "livingseasons:valley_oak_checked"
+  },
+  {
+   "chance": 0.2,
+   "feature": "livingseasons:ponderosa_pine_checked"
+  }
+ ]
 }

@@ -1,10 +1,10 @@
 {
  "type": "minecraft:random_selector",
- "default": "livingseasons:alpine_spruce_checked",
+ "default": "livingseasons:subalpine_fir_checked",
  "features": [
   {
-   "chance": 0.25,
-   "feature": "minecraft:pine_checked"
+   "chance": 0.4,
+   "feature": "livingseasons:alpine_spruce_checked"
   }
  ]
 }

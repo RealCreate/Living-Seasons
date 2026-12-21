@@ -41,6 +41,16 @@ RIVER_WIDTH_MIN = 0.6            # 1.0 = vanilla width, lower = wider
 RIVER_GATE = 0.0                # river noise below this: no river in that valley
 RIVER_GATE_LIFT = 0.12          # how far such valleys are lifted out of river range
 
+# Climate: lower scale = bigger biomes (vanilla 0.25).
+TEMPERATURE_SCALE = 0.14
+HUMIDITY_SCALE = 0.16
+# Temperature terraces: values linger in the middle of each vanilla temperature band (slope 0.35) and cross the
+# band edges quickly (slope 2). Biomes still go cold, cool, temperate, warm, hot in order, but each climate zone
+# is broad and the change to the next one is short and clear.
+TEMPERATURE_BANDS = [-1.0, -0.45, -0.15, 0.2, 0.55, 1.0]
+BAND_CENTER_SLOPE = 0.35
+BAND_EDGE_SLOPE = 2.0
+
 # Caves: lower is bigger.
 CHEESE_BIAS = 0.2               # vanilla 0.27
 CAVE_LAYER_GAIN = 3.2           # vanilla 4.0
@@ -127,6 +137,8 @@ def terrain(vanilla):
     offset["input"]["second"] = {"type": "minecraft:min", "left": tall, "right": carve}
     write(f"minecraft/{wg}offset.json", offset)
 
+    climate(vanilla)
+
     jag = load(vanilla, wg + "jaggedness.json")
     jag["input"] = {"type": "minecraft:mul", "left": JAGGED_GAIN, "right": jag["input"]}
     write(f"minecraft/{wg}jaggedness.json", jag)
@@ -139,6 +151,25 @@ def terrain(vanilla):
         else:
             df = walk(df, bigger_caves)
         write(f"minecraft/{wg}{name}.json", df)
+
+def climate(vanilla):
+    wg = "worldgen/density_function/overworld/"
+    temp = load(vanilla, wg + "temperature.json")
+    temp["xz_scale"] = TEMPERATURE_SCALE
+    write(f"{NS}/{wg}temperature_raw.json", temp)
+    points = []
+    b = TEMPERATURE_BANDS
+    for i, edge in enumerate(b):
+        slope = 0.6 if i in (0, len(b) - 1) else BAND_EDGE_SLOPE
+        points.append({"location": edge, "value": edge, "derivative": slope})
+        if i < len(b) - 1:
+            mid = (edge + b[i + 1]) / 2
+            points.append({"location": mid, "value": mid, "derivative": BAND_CENTER_SLOPE})
+    write(f"minecraft/{wg}temperature.json", {"type": "minecraft:spline", "spline": {
+        "coordinate": ref("overworld/temperature_raw"), "points": points}})
+    veg = load(vanilla, wg + "vegetation.json")
+    veg["xz_scale"] = HUMIDITY_SCALE
+    write(f"minecraft/{wg}vegetation.json", veg)
 
 def bigger_caves(node):
     if node.get("type") == "minecraft:add" and isinstance(node.get("right"), (int, float)) and node["right"] == 0.27 \
@@ -197,42 +228,81 @@ def cave_floor(feature, count):
 
 def features():
     f, p = f"{NS}/worldgen/feature/", f"{NS}/worldgen/placed_feature/"
+    # Tree shapes follow measured North American species (height, crown width, crown base, bark and leaves),
+    # built with vanilla's tree placers so they stay fast and every tree comes out a little different.
     two = {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2}
-    # Tall, narrow alpine spruce for mountain slopes.
-    write(f + "alpine_spruce.json", tree("minecraft:spruce_log", "minecraft:spruce_leaves",
-        {"type": "minecraft:straight_trunk_placer", "base_height": 13, "height_rand_a": 6, "height_rand_b": 3},
-        {"type": "minecraft:spruce_foliage_placer", "offset": uniform(0, 1), "radius": uniform(2, 3), "trunk_height": uniform(4, 7)},
-        two))
-    # Wide, round maples: big autumn color.
-    write(f + "maple.json", tree("minecraft:oak_log", "minecraft:oak_leaves",
-        {"type": "minecraft:fancy_trunk_placer", "base_height": 7, "height_rand_a": 5, "height_rand_b": 2},
-        {"type": "minecraft:fancy_foliage_placer", "height": 5, "offset": 4, "radius": 3},
-        {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0}))
-    write(f + "maple_bush.json", tree("minecraft:oak_log", "minecraft:oak_leaves",
-        {"type": "minecraft:straight_trunk_placer", "base_height": 4, "height_rand_a": 2, "height_rand_b": 0},
-        {"type": "minecraft:blob_foliage_placer", "height": 3, "offset": 0, "radius": 3}, two))
-    # Twisted canyon acacia: taller, with two forks.
-    write(f + "canyon_acacia.json", tree("minecraft:acacia_log", "minecraft:acacia_leaves",
-        {"type": "minecraft:forking_trunk_placer", "base_height": 7, "height_rand_a": 3, "height_rand_b": 3},
-        {"type": "minecraft:acacia_foliage_placer", "offset": 0, "radius": 3},
-        {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2}))
-    for name, sapling in (("alpine_spruce", "minecraft:spruce_sapling"), ("maple", "minecraft:oak_sapling"),
-                          ("maple_bush", "minecraft:oak_sapling"), ("canyon_acacia", "minecraft:acacia_sapling")):
-        write(p + name + "_checked.json", checked(ref(name), sapling))
+    big = {"type": "minecraft:two_layers_feature_size", "lower_size": 1, "upper_size": 2}
+    fancy_size = {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0}
+    def straight(base, a, b):
+        return {"type": "minecraft:straight_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
+    def fancy_trunk(base, a, b):
+        return {"type": "minecraft:fancy_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
+    trees = {
+        # Douglas fir: 26-40 tall, 2x2 trunk, long narrow cone (pack: 33-99 tall, crown 7-16).
+        "douglas_fir": tree("minecraft:spruce_log", "minecraft:spruce_leaves",
+            {"type": "minecraft:giant_trunk_placer", "base_height": 24, "height_rand_a": 6, "height_rand_b": 10},
+            {"type": "minecraft:mega_pine_foliage_placer", "crown_height": uniform(15, 22), "offset": 0, "radius": 0},
+            big, [{"type": "minecraft:alter_ground", "provider": "minecraft:podzol_beneath_tree"}]),
+        # White spruce: 16-26 tall, narrow, needles almost to the ground (pack: 18-32, crown 7).
+        "alpine_spruce": tree("minecraft:spruce_log", "minecraft:spruce_leaves", straight(15, 6, 5),
+            {"type": "minecraft:spruce_foliage_placer", "offset": uniform(0, 1), "radius": uniform(2, 3), "trunk_height": uniform(1, 4)}, two),
+        # Subalpine fir: slim spire for high slopes (pack Abies: 8-33 tall, crown 5-9).
+        "subalpine_fir": tree("minecraft:spruce_log", "minecraft:spruce_leaves", straight(10, 4, 2),
+            {"type": "minecraft:spruce_foliage_placer", "offset": uniform(0, 2), "radius": uniform(2, 2), "trunk_height": uniform(1, 2)}, two),
+        # Lodgepole pine: tall bare trunk with a small crown on top (pack: 41-50 tall, crown base 14-17).
+        "lodgepole_pine": tree("minecraft:oak_log", "minecraft:spruce_leaves", straight(20, 6, 6),
+            {"type": "minecraft:spruce_foliage_placer", "offset": uniform(0, 1), "radius": uniform(1, 2), "trunk_height": uniform(14, 18)}, two),
+        # Ponderosa pine: tall orange-barked pine with an open crown high up (pack: up to 43 tall, crown 3-16).
+        "ponderosa_pine": tree("minecraft:stripped_acacia_log", "minecraft:spruce_leaves", straight(16, 6, 4),
+            {"type": "minecraft:spruce_foliage_placer", "offset": uniform(0, 1), "radius": uniform(2, 3), "trunk_height": uniform(9, 13)}, two),
+        # Bigleaf maple: broad, dark-barked, crown starts low (pack: 17-22 tall, crown 15-18).
+        "maple": tree("minecraft:spruce_log", "minecraft:oak_leaves", fancy_trunk(11, 6, 4),
+            {"type": "minecraft:fancy_foliage_placer", "height": 5, "offset": 4, "radius": 3}, fancy_size),
+        # Red maple: medium round crown (pack: 11-20 tall, crown 9-13).
+        "red_maple": tree("minecraft:oak_log", "minecraft:oak_leaves", fancy_trunk(8, 5, 3),
+            {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2}, fancy_size),
+        # Paper birch: tall white trunk, small crown (pack: 9-23 tall, crown 6-18).
+        "paper_birch": tree("minecraft:birch_log", "minecraft:birch_leaves", fancy_trunk(10, 5, 3),
+            {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2}, fancy_size),
+        # Quaking aspen: white trunk, oak-green leaves (pack: 12-20 tall, crown 6-13).
+        "aspen": tree("minecraft:birch_log", "minecraft:oak_leaves", fancy_trunk(9, 5, 3),
+            {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2}, fancy_size),
+        # Cottonwood: big spreading river tree (pack: 14-31 tall, crown 13-21).
+        "cottonwood": tree("minecraft:oak_log", "minecraft:birch_leaves", fancy_trunk(14, 8, 4),
+            {"type": "minecraft:fancy_foliage_placer", "height": 5, "offset": 4, "radius": 3}, fancy_size),
+        # Valley oak: thick trunk, very wide low crown (pack Quercus: 10-25 tall, crown 9-29).
+        "valley_oak": tree("minecraft:dark_oak_log", "minecraft:dark_oak_leaves", fancy_trunk(7, 5, 2),
+            {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 3, "radius": 3}, fancy_size),
+        # Mesquite: low, wide, forked desert tree (pack: 6-10 tall, crown 10-11).
+        "mesquite": tree("minecraft:acacia_log", "minecraft:acacia_leaves",
+            {"type": "minecraft:forking_trunk_placer", "base_height": 3, "height_rand_a": 2, "height_rand_b": 1},
+            {"type": "minecraft:acacia_foliage_placer", "offset": 0, "radius": 3}, two),
+        # Canyon acacia: taller and twisted.
+        "canyon_acacia": tree("minecraft:acacia_log", "minecraft:acacia_leaves",
+            {"type": "minecraft:forking_trunk_placer", "base_height": 7, "height_rand_a": 3, "height_rand_b": 3},
+            {"type": "minecraft:acacia_foliage_placer", "offset": 0, "radius": 3}, two),
+    }
+    saplings = {"spruce_log": "spruce", "oak_log": "oak", "birch_log": "birch", "dark_oak_log": "dark_oak", "acacia_log": "acacia"}
+    for name, t in trees.items():
+        write(f + name + ".json", t)
+        sap = "minecraft:" + saplings.get(t["trunk_provider"]["id"].split(":")[1].replace("stripped_", ""), "oak") + "_sapling"
+        if name == "maple":
+            sap = "minecraft:oak_sapling"
+        write(p + name + "_checked.json", checked(ref(name), sap))
 
-    write(f + "alpine_trees.json", {"type": "minecraft:random_selector", "default": ref("alpine_spruce_checked"),
-        "features": [{"chance": 0.25, "feature": "minecraft:pine_checked"}]})
-    write(f + "maple_trees.json", {"type": "minecraft:random_selector", "default": ref("maple_checked"),
-        "features": [{"chance": 0.25, "feature": ref("maple_bush_checked")}, {"chance": 0.15, "feature": "minecraft:birch_checked"}]})
-    write(f + "highland_taiga_trees.json", {"type": "minecraft:random_selector", "default": ref("alpine_spruce_checked"),
-        "features": [{"chance": 0.3, "feature": "minecraft:spruce_checked"}, {"chance": 0.2, "feature": "minecraft:pine_checked"},
-                     {"chance": 0.02, "feature": "minecraft:fallen_spruce_tree"}]})
-    write(p + "trees_alpine_meadow.json", rare_trees(ref("alpine_trees"), 6))
-    write(p + "trees_maple_woods.json", surface_trees(ref("maple_trees"), 7))
-    write(p + "trees_highland_taiga.json", surface_trees(ref("highland_taiga_trees"), 9))
-    write(f + "steppe_trees.json", {"type": "minecraft:random_selector", "default": ref("maple_checked"), "features": []})
-    write(f + "canyon_trees.json", {"type": "minecraft:random_selector", "default": ref("canyon_acacia_checked"), "features": []})
-    write(p + "trees_golden_steppe.json", rare_trees(ref("steppe_trees"), 40))
+    def mix(default, *others):
+        return {"type": "minecraft:random_selector", "default": ref(default + "_checked"),
+                "features": [{"chance": c, "feature": ref(n + "_checked") if ":" not in n else n} for n, c in others]}
+    write(f + "highland_taiga_trees.json", mix("alpine_spruce", ("douglas_fir", 0.4), ("lodgepole_pine", 0.3),
+                                               ("minecraft:fallen_spruce_tree", 0.02)))
+    write(f + "alpine_trees.json", mix("subalpine_fir", ("alpine_spruce", 0.4)))
+    write(f + "maple_trees.json", mix("maple", ("red_maple", 0.45), ("paper_birch", 0.25), ("aspen", 0.2)))
+    write(f + "steppe_trees.json", mix("cottonwood", ("valley_oak", 0.5), ("ponderosa_pine", 0.2)))
+    write(f + "canyon_trees.json", mix("mesquite", ("canyon_acacia", 0.4)))
+    write(p + "trees_alpine_meadow.json", rare_trees(ref("alpine_trees"), 5))
+    write(p + "trees_maple_woods.json", surface_trees(ref("maple_trees"), 6))
+    write(p + "trees_highland_taiga.json", surface_trees(ref("highland_taiga_trees"), 7))
+    write(p + "trees_golden_steppe.json", rare_trees(ref("steppe_trees"), 30))
     write(p + "trees_red_canyons.json", rare_trees(ref("canyon_trees"), 4))
 
     # Boulders: each one is a cluster of stone spheres, with the stone type picked at random.

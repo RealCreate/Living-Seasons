@@ -3,12 +3,16 @@
  "default": "livingseasons:maple_checked",
  "features": [
   {
-   "chance": 0.25,
-   "feature": "livingseasons:maple_bush_checked"
+   "chance": 0.45,
+   "feature": "livingseasons:red_maple_checked"
   },
   {
-   "chance": 0.15,
-   "feature": "minecraft:birch_checked"
+   "chance": 0.25,
+   "feature": "livingseasons:paper_birch_checked"
+  },
+  {
+   "chance": 0.2,
+   "feature": "livingseasons:aspen_checked"
   }
  ]
 }
