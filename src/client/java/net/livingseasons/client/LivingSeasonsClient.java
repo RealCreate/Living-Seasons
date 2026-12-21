@@ -14,5 +14,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SeasonSyncPayload.TYPE, (payload, context) -> ClientSeasons.onSync(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientSeasons.onDisconnect());
 		ClientTickEvents.END_CLIENT_TICK.register(ClientSeasons::tick);
+		RankTooltips.init();
 	}
 }

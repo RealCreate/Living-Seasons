@@ -26,6 +26,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonsConfig.load();
 		ModBlocks.init();
 		SeasonServer.init();
+		net.livingseasons.skills.Skills.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 

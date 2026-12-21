@@ -5,9 +5,11 @@
 	"mixins": [
 		"BiomeAccessor",
 		"BiomeMixin",
+		"BlockStateDestroyProgressMixin",
 		"FallingParticlesLeavesBlockMixin",
 		"FireBlockMixin",
 		"GrowthMixin",
+		"LivingEntityDamageMixin",
 		"PlayerMixin",
 		"ProjectileMixin",
 		"SaplingBlockMixin",
