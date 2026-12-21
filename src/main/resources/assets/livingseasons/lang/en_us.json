@@ -1,6 +1,15 @@
 {
-  "block.livingseasons.leaf_pile": "Leaf Pile",
-  "block.livingseasons.thin_ice": "Thin Ice",
-  "block.livingseasons.scorched_earth": "Scorched Earth",
-  "block.livingseasons.bare_branches": "Bare Branches"
+	"block.livingseasons.leaf_pile": "Leaf Pile",
+	"block.livingseasons.thin_ice": "Thin Ice",
+	"block.livingseasons.scorched_earth": "Scorched Earth",
+	"block.livingseasons.bare_branches": "Bare Branches",
+	"biome.livingseasons.alpine_meadow": "Alpine Meadow",
+	"biome.livingseasons.maple_woods": "Maple Woods",
+	"biome.livingseasons.highland_taiga": "Highland Taiga",
+	"biome.livingseasons.golden_steppe": "Golden Steppe",
+	"biome.livingseasons.red_canyons": "Red Canyons",
+	"biome.livingseasons.glacier": "Glacier",
+	"biome.livingseasons.fungal_caves": "Fungal Caves",
+	"biome.livingseasons.frost_caves": "Frost Caves",
+	"biome.livingseasons.underground_jungle": "Underground Jungle"
 }

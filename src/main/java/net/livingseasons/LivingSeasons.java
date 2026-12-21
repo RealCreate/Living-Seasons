@@ -12,6 +12,7 @@ import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.world.CatchUp;
 import net.livingseasons.world.SeasonServer;
+import net.livingseasons.worldgen.LivingWorlds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonsConfig.load();
 		ModBlocks.init();
 		SeasonServer.init();
+		LivingWorlds.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 

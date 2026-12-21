@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "livingseasons:alpine_spruce_checked",
+ "features": [
+  {
+   "chance": 0.25,
+   "feature": "minecraft:pine_checked"
+  }
+ ]
+}

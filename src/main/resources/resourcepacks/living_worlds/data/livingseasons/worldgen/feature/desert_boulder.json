@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:simple_random_selector",
+ "features": [
+  {
+   "feature": {
+    "type": "minecraft:block_blob",
+    "can_place_on": {
+     "type": "minecraft:matching_blocks",
+     "blocks": [
+      "minecraft:sand",
+      "minecraft:red_sand",
+      "minecraft:sandstone"
+     ]
+    },
+    "state": "minecraft:sandstone"
+   },
+   "placement": []
+  },
+  {
+   "feature": {
+    "type": "minecraft:block_blob",
+    "can_place_on": {
+     "type": "minecraft:matching_blocks",
+     "blocks": [
+      "minecraft:sand",
+      "minecraft:red_sand",
+      "minecraft:sandstone"
+     ]
+    },
+    "state": "minecraft:smooth_sandstone"
+   },
+   "placement": []
+  }
+ ]
+}

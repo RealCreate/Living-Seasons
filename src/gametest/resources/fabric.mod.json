@@ -5,7 +5,7 @@
 	"name": "Living Seasons tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["net.livingseasons.test.SeasonsVisualTest"]
+		"fabric-client-gametest": ["net.livingseasons.test.SeasonsVisualTest", "net.livingseasons.test.WorldgenVisualTest"]
 	},
 	"depends": {
 		"livingseasons": "*"

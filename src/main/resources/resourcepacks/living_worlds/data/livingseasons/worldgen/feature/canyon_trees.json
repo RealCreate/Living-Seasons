@@ -1,0 +1,5 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "livingseasons:canyon_acacia_checked",
+ "features": []
+}

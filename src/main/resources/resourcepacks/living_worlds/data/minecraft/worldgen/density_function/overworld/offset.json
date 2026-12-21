@@ -1,0 +1,44 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:lerp",
+  "alpha": {
+   "type": "minecraft:blend_alpha"
+  },
+  "first": {
+   "type": "minecraft:blend_offset"
+  },
+  "second": {
+   "type": "minecraft:min",
+   "left": {
+    "type": "minecraft:add",
+    "left": "livingseasons:overworld/offset_vanilla",
+    "right": {
+     "type": "minecraft:mul",
+     "left": 1.5,
+     "right": {
+      "type": "minecraft:max",
+      "left": 0.0,
+      "right": {
+       "type": "minecraft:add",
+       "left": "livingseasons:overworld/offset_vanilla",
+       "right": 0.22
+      }
+     }
+    }
+   },
+   "right": {
+    "type": "minecraft:add",
+    "left": -0.535,
+    "right": {
+     "type": "minecraft:mul",
+     "left": 12.0,
+     "right": {
+      "type": "minecraft:abs",
+      "input": "minecraft:overworld/ridges"
+     }
+    }
+   }
+  }
+ }
+}

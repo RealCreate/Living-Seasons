@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:random_selector",
+ "default": "livingseasons:maple_checked",
+ "features": [
+  {
+   "chance": 0.25,
+   "feature": "livingseasons:maple_bush_checked"
+  },
+  {
+   "chance": 0.15,
+   "feature": "minecraft:birch_checked"
+  }
+ ]
+}

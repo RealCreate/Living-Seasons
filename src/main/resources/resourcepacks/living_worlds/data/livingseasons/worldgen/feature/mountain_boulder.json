@@ -1,0 +1,38 @@
+{
+ "type": "minecraft:simple_random_selector",
+ "features": [
+  {
+   "feature": {
+    "type": "minecraft:block_blob",
+    "can_place_on": {
+     "type": "minecraft:matching_block_tag",
+     "tag": "minecraft:forest_rock_can_place_on"
+    },
+    "state": "minecraft:andesite"
+   },
+   "placement": []
+  },
+  {
+   "feature": {
+    "type": "minecraft:block_blob",
+    "can_place_on": {
+     "type": "minecraft:matching_block_tag",
+     "tag": "minecraft:forest_rock_can_place_on"
+    },
+    "state": "minecraft:stone"
+   },
+   "placement": []
+  },
+  {
+   "feature": {
+    "type": "minecraft:block_blob",
+    "can_place_on": {
+     "type": "minecraft:matching_block_tag",
+     "tag": "minecraft:forest_rock_can_place_on"
+    },
+    "state": "minecraft:granite"
+   },
+   "placement": []
+  }
+ ]
+}

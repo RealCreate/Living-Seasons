@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+- **Living Worlds terrain** (new worlds only, a built-in data pack you can switch off on the world creation screen):
+  - Taller mountains, with peaks above y 300. The world now reaches y 383.
+  - Wide rivers at sea level that cut through mountain ranges in deep valleys. Some rivers are much wider than others, and not every valley has one.
+  - Bigger cheese caves and thicker cave layers. Vanilla underground structures are unchanged.
+  - New biomes: Alpine Meadow, Maple Woods, Highland Taiga, Golden Steppe, Red Canyons and Glacier, plus three cave biomes: Fungal Caves, Frost Caves and Underground Jungle.
+  - New tree shapes: tall alpine spruces, wide maples and twisted canyon acacias.
+  - Boulders of mossy cobblestone, mountain stone and sandstone in forests, hills, mountains and deserts.
+  - Villages, temples, outposts and other vanilla structures still spawn in the new biomes that match them.
+- Height cooling eases off above about y 190, so mid-height slopes get seasons and only the highest peaks keep snow all summer.
+
 ## 1.0.1
 
 - Winter snow lies as an even blanket now. Falling snow settles into lower spots next to it instead of staying exactly where it lands.
