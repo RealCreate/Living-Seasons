@@ -96,9 +96,19 @@ def old_df(n):
         return {"type": "minecraft:flat_cache", "argument": old_df(n["input"])}
     if t == "minecraft:abs":
         return {"type": t, "argument": old_df(n["input"])}
+    if t == "minecraft:clamp" and isinstance(n["input"], str):
+        # The old clamp only takes an inline function, not a reference: wrap it in "0 + ref".
+        return {**n, "input": {"type": "minecraft:add", "argument1": 0.0, "argument2": n["input"]}}
     if t == "minecraft:noise" and "shift_x" in n:
         return {**n, "type": "minecraft:shifted_noise", "shift_y": 0.0}
     return {k: old_df(v) if isinstance(v, dict) else v for k, v in n.items()}
+
+def write_noise(path, first_octave, amplitudes):
+    if OLD:
+        write(path, {"firstOctave": first_octave, "amplitudes": amplitudes})
+    else:
+        write(path, {"base_octave": first_octave, "octave_count": len(amplitudes),
+                     "amplitude_modifiers": amplitudes, "base_amplitude": 1.0})
 
 def write_df(path, data):
     write(path, old_df(data) if OLD else data)
@@ -127,8 +137,7 @@ def terrain(vanilla):
     # Ridges: a flat dead band around 0 widens every valley, and a slow noise makes some
     # rivers much wider than others. Biome placement reads the same function, so river
     # biomes follow the carved channels exactly.
-    write(f"{NS}/worldgen/noise/river_width.json", {
-        "base_octave": -10, "octave_count": 3, "amplitude_modifiers": [1.0, 1.0, 0.5], "base_amplitude": 1.0})
+    write_noise(f"{NS}/worldgen/noise/river_width.json", -10, [1.0, 1.0, 0.5])
     raw = arg(load(vanilla, wg + "ridges.json"), "input", "argument")
     write_df(f"{NS}/{wg}ridges_raw.json", {"type": "minecraft:cache", "input": raw})
     # One slow noise decides both whether a valley carries a river and how wide it is:
@@ -249,7 +258,7 @@ def block(state):
 
 def checked(feature, sapling):
     return {"feature": feature, "placement": [{"type": "minecraft:block_predicate_filter",
-            "predicate": {"type": "minecraft:would_survive", "state": sapling}}]}
+            "predicate": {"type": "minecraft:would_survive", "state": {"Name": sapling} if OLD else sapling}}]}
 
 def surface_trees(feature, count, extra_chance=0.1, extra=1):
     return {"feature": feature, "placement": [
@@ -280,6 +289,7 @@ def cave_floor(feature, count):
         {"type": "minecraft:environment_scan", "direction_of_search": "down", "max_steps": 12,
             "allowed_search_condition": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"},
             "target_condition": {"type": "minecraft:solid"}},
+        {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": 1} if OLD else
         {"type": "minecraft:offset", "x": 0, "y": 1, "z": 0}, {"type": "minecraft:biome"}]}
 
 def old_feature(cf):

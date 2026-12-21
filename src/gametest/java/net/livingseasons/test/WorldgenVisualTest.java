@@ -77,7 +77,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			int cx = (px >> 4) + 200, cz = (pz >> 4) + 200;
 			long start = System.nanoTime();
 			server.runCommand("forceload add " + (cx << 4) + " " + (cz << 4) + " " + ((cx + 14) << 4) + " " + ((cz + 14) << 4));
-			server.waitFor(s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
+			TestCompat.waitFor(context, server, s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
 			System.out.printf("[LivingWorlds] 225 chunks generated in %.1f s%n", (System.nanoTime() - start) / 1e9);
 
 			for (String cave : new String[] {"fungal_caves", "frost_caves", "underground_jungle"}) {
@@ -99,7 +99,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
 		sp.getServer().runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
 		context.waitTicks(100);
-		sp.getConnection().waitForChunksRender();
+		TestCompat.waitForChunksRender(sp);
 		context.waitTicks(60);
 		context.takeScreenshot(name);
 	}
@@ -128,12 +128,12 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	private static int[] locate(MinecraftServer server, String cave, int x, int z) {
 		ServerLevel level = server.overworld();
 		var gen = level.getChunkSource().getGenerator();
-		var resolver = gen.getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
+		var resolver = TestCompat.biomes(level);
 		for (int r = 0; r < 2000; r += 24) {
 			for (int dx = -r; dx <= r; dx += 24) {
 				for (int dz : new int[] {-r, r}) {
 					for (int y = -40; y < 40; y += 8) {
-						Holder<Biome> b = resolver.getNoiseBiome((x + dx) >> 2, y >> 2, (z + dz) >> 2);
+						Holder<Biome> b = resolver.at((x + dx) >> 2, y >> 2, (z + dz) >> 2);
 						if (b.unwrapKey().map(k -> k.identifier().getPath().equals(cave)).orElse(false)) {
 							return new int[] {x + dx, y, z + dz};
 						}
@@ -151,7 +151,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		var gen = chunks.getGenerator();
 		var random = chunks.randomState();
 		int sea = gen.getSeaLevel();
-		var resolver = gen.getBiomeSource().createUncachedResolver(random);
+		var resolver = TestCompat.biomes(level);
 		int half = SIZE * STEP / 2;
 		int[][] h = new int[SIZE][SIZE];
 		String[][] biome = new String[SIZE][SIZE];
@@ -163,7 +163,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 				int x = i * STEP - half, z = j * STEP - half;
 				int y = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random);
 				h[i][j] = y;
-				Holder<Biome> holder = resolver.getNoiseBiome(x >> 2, Math.max(y, sea) >> 2, z >> 2);
+				Holder<Biome> holder = resolver.at(x >> 2, Math.max(y, sea) >> 2, z >> 2);
 				temp[i][j] = holder.value().getBaseTemperature();
 				String b = holder.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
 				biome[i][j] = b;

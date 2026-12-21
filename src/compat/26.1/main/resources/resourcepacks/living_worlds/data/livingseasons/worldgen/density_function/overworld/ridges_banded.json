@@ -10,7 +10,11 @@
     "argument1": -1.0,
     "argument2": {
      "type": "minecraft:clamp",
-     "input": "livingseasons:overworld/ridges_raw",
+     "input": {
+      "type": "minecraft:add",
+      "argument1": 0.0,
+      "argument2": "livingseasons:overworld/ridges_raw"
+     },
      "min": -0.015,
      "max": 0.015
     }
