@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.0.1
+
+- Winter snow lies as an even blanket now. Falling snow settles into lower spots next to it instead of staying exactly where it lands.
+- Trees shelter the forest floor from the wind, so snow there no longer gets scoured into patches.
+- Only walls, houses and hills build up deep wind drifts. Sheltered spots no longer collect extra-deep snow from normal snowfall.
+- Bare trees keep a lighter dusting of snow on their branches.
+
 ## 1.0.0
 
 First release, for Minecraft 26.4.1 (Fabric).

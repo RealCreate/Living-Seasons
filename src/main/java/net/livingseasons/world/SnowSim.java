@@ -41,27 +41,44 @@ public final class SnowSim {
 		}
 
 		// Bare winter trees: only a dusting stays on the branches, the rest falls through to the forest floor.
+		boolean inForest = false;
 		if (isBareCanopy(level, col)) {
-			if (col.layers == 0 && random.nextInt(4) == 0) {
+			SnowColumn floor = SnowColumn.floorUnderCanopy(level, x, z, col.base);
+			// Only a few twigs hold a little snow. The choice is fixed per spot, so the dusting
+			// doesn't slowly spread to every treetop over a long winter.
+			boolean holdsDusting = SeasonClock.hash01(x, col.ground().getY(), z) < 0.12f;
+			// Snow that landed while the leaves were still on slides off once they drop.
+			int keep = holdsDusting ? 1 : 0;
+			if (col.layers > keep) {
+				int extra = col.layers - keep;
+				SnowColumn.setLayers(level, col.base, keep);
+				if (floor != null) {
+					addLayers(level, floor, extra, cfg.maxSnowLayers);
+				}
+				return;
+			}
+			if (holdsDusting && col.layers == 0) {
 				addLayers(level, col, 1, 1);
 				return;
 			}
-			col = SnowColumn.floorUnderCanopy(level, x, z, col.base);
+			col = floor;
 			if (col == null) {
 				return;
 			}
+			inForest = true;
 		}
 
 		float wind = SeasonClock.windStrength();
-		if (cfg.windDrifts && wind > 0.35f) {
+		// Trees break the wind, so snow lies evenly on the forest floor.
+		if (cfg.windDrifts && wind > 0.35f && !inForest) {
 			int surface = col.base.getY() + col.layers / 8;
 			boolean sheltered = Wind.isSheltered(level, x, z, surface, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
 			if (!sheltered) {
 				// Exposed to the wind: snow gets blown off this side...
-				if (col.layers > 0 && random.nextFloat() < wind * 0.5f) {
+				if (col.layers > 0 && random.nextFloat() < wind * 0.3f) {
 					SnowColumn.setLayers(level, col.base, col.layers - 1);
 				}
-				if (random.nextFloat() < wind * 0.9f) {
+				if (random.nextFloat() < wind * 0.8f) {
 					// ...and piles up in the lee of the next wall downwind.
 					BlockPos drift = Wind.findDrift(level, x, z, 10, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
 					if (drift != null) {
@@ -75,21 +92,51 @@ public final class SnowSim {
 					}
 					return;
 				}
-				addLayers(level, col, 1, cfg.maxSnowLayers);
-				return;
 			}
-			addLayers(level, col, 1, cfg.maxDriftLayers);
-			return;
 		}
-		addLayers(level, col, 1, cfg.maxSnowLayers);
+		addSettled(level, col, cfg.maxSnowLayers);
 	}
 
-	/** Is this column's snow sitting on the leaves of a tree that is bare for the winter? */
+	/**
+	 * Falling snow settles: a flake landing on a bump rolls into a lower neighbouring spot, so plain
+	 * snowfall builds an even blanket instead of a speckled one. Wind drifts don't use this.
+	 */
+	private static void addSettled(ServerLevel level, SnowColumn col, int cap) {
+		SnowColumn best = col;
+		int bestSurface = col.surfaceLayers() - 1;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			int nx = col.base.getX() + d.getStepX();
+			int nz = col.base.getZ() + d.getStepZ();
+			SnowColumn n = SnowColumn.at(level, nx, nz);
+			if (Math.abs(n.base.getY() - col.base.getY()) > 1) {
+				continue;
+			}
+			if (isBareCanopy(level, n)) {
+				n = SnowColumn.floorUnderCanopy(level, nx, nz, n.base);
+				if (n == null || n.base.getY() != col.base.getY()) {
+					continue;
+				}
+			}
+			if (n.layers >= cap || (n.layers == 0 && !SnowColumn.canHoldSnow(level, n.base))) {
+				continue;
+			}
+			if (n.surfaceLayers() < bestSurface) {
+				bestSurface = n.surfaceLayers();
+				best = n;
+			}
+		}
+		if (!addLayers(level, best, 1, cap) && best != col) {
+			addLayers(level, col, 1, cap);
+		}
+	}
+
+	/** Is this column's snow sitting on the leaves of a tree that is losing or has lost its leaves? */
 	private static boolean isBareCanopy(ServerLevel level, SnowColumn col) {
 		BlockPos g = col.ground();
 		BlockState state = level.getBlockState(g);
-		return state.getBlock() instanceof LeavesBlock && Climate.isDeciduous(state.getBlock())
-			&& SeasonClock.leafBare(g.getY(), level.getSeaLevel(), SeasonClock.leafJitter(g.getX(), g.getY(), g.getZ()));
+		// Once most of the leaves have turned and are dropping, snow sifts through instead of piling on top.
+		return state.getBlock() instanceof LeavesBlock && Climate.isDeciduous(state.getBlock()) && !state.getValue(LeavesBlock.PERSISTENT)
+			&& SeasonClock.leafStage(g.getY(), level.getSeaLevel(), SeasonClock.leafJitter(g.getX(), g.getY(), g.getZ())) > 0.6f;
 	}
 
 	/** Add snow to a column. Returns true if anything was added. */
