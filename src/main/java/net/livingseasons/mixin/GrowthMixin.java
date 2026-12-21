@@ -1,5 +1,6 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.life.SeasonalLife;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -14,13 +15,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Nothing grows outdoors while it is freezing. Greenhouses (no view of the sky) keep working. */
+/**
+ * Nothing grows outdoors while it is freezing, and crops grow best in their own seasons.
+ * Greenhouses (no view of the sky) keep working all year.
+ */
 @Mixin({CropBlock.class, StemBlock.class, SweetBerryBushBlock.class, CocoaBlock.class})
 public abstract class GrowthMixin {
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void livingseasons$noWinterGrowth(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
 		if (!Climate.canGrow(level, pos)) {
 			ci.cancel();
+			return;
+		}
+		// Each crop has its own seasons: out of season it grows slowly, in spring it grows faster.
+		float chance = SeasonalLife.growthChance(level, pos, state);
+		if (chance < 1f && random.nextFloat() >= chance) {
+			ci.cancel();
+		} else if (chance > 1f && random.nextFloat() < chance - 1f) {
+			SeasonalLife.bonusGrowth(level, pos, state);
 		}
 	}
 }

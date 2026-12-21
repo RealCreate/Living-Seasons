@@ -79,6 +79,8 @@ public final class SurfaceSim {
 			}
 		}
 
+		BiomeEvents.tick(level, data, x, z, top, belowState, biomeHolder, raining, random);
+
 		// Keep vanilla behaviour for rain/snow falling on blocks (cauldrons filling and so on).
 		if (raining) {
 			Biome.Precipitation precipitation = biome.getPrecipitationAt(below, level.getSeaLevel());

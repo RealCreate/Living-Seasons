@@ -159,7 +159,7 @@ public final class SeasonServer {
 			} else {
 				IN_BLIZZARD.remove(player.getUUID());
 			}
-			if (SeasonClock.season() == Season.SUMMER) {
+			if (SeasonClock.season() == Season.SUMMER || SeasonClock.season() == Season.FALL) {
 				Wildfires.maybeDryLightning(level, player, random);
 			}
 		}

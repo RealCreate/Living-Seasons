@@ -48,6 +48,18 @@ The mod is needed on the server. Players need it on the client too, to see the s
 - Dry lightning starts wildfires that spread downwind until they reach water.
 - Burned ground turns into scorched earth, which regrows trees faster than anywhere else.
 
+**Every biome, every season**
+- Body temperature with a thermometer next to the hotbar. Biome, season, height, time of day, weather, wind, shade, water, fires and clothing all count. Leather keeps you warm, water cools you down, stew warms you up.
+- Cold makes you hungry, slow and frosty. Heat makes you hungry, weak and dizzy. On `survival` difficulty you can freeze to death or die of heatstroke.
+- Crops have their own seasons, everything grows faster in spring, and the fall harvest gives extra.
+- Spring twins, thick winter coats (extra wool and leather), bees that stay home in winter, and herds that leave frozen land.
+- Desert: spring bloom, sandstorms, scorching summer days, cold nights, stronger husks in summer.
+- Savanna: dry season with yellow grass and grass fires, wet season that refills the water holes.
+- Jungle and swamp: summer monsoon floods and mud.
+- Mushrooms after wet days in forests, morning mist in spring and fall, foggy autumn swamps, and rare snow on the badlands.
+- Seasonal mobs: winter undead and wolf packs, fall spiders and swamp slimes, winter drowned, and summer dolphins, turtles and salmon.
+- Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
+
 ## Performance
 
 The mod is built to be light on the game and on your PC:
@@ -60,11 +72,11 @@ All of these budgets can be tuned in the config.
 
 ## Commands
 
-Operator only.
+Everyone can use `/season`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
-| `/season` | Shows the season, the day and the wind. |
+| `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
@@ -83,8 +95,9 @@ Operator only.
 | `avalancheStepsPerTick` | 48 | Avalanche work per tick. |
 | `dryLightningChancePerHour` | 0.04 | Chance of a dry lightning strike near a player per in-game hour in a hot summer. |
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
+| `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`.
+Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 ## Building
 
