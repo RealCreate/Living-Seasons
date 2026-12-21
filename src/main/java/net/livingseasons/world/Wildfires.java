@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.livingseasons.compat.Mobs;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +25,20 @@ public final class Wildfires {
 	private Wildfires() {
 	}
 
+	/** Savannas have a long dry season: summer and fall. */
+	private static boolean drySavanna(ServerLevel level, BlockPos pos) {
+		Season season = SeasonClock.season();
+		return (season == Season.SUMMER || season == Season.FALL)
+			&& level.getBiome(pos).is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags.IS_SAVANNA);
+	}
+
+	private static boolean dryAt(ServerLevel level, BlockPos pos) {
+		if (!SeasonsConfig.INSTANCE.wildfires || !SeasonClock.isActive() || level.isRaining()) {
+			return false;
+		}
+		return dryConditions(level) || drySavanna(level, pos);
+	}
+
 	private static boolean dryConditions(ServerLevel level) {
 		return SeasonsConfig.INSTANCE.wildfires && SeasonClock.isActive() && SeasonClock.season() == Season.SUMMER
 			&& !level.isRaining() && SeasonClock.summerDryness() > 0.25f;
@@ -37,7 +51,7 @@ public final class Wildfires {
 		if (SeasonsConfig.INSTANCE.burnedGroundRegrows && belowState.is(Blocks.GRASS_BLOCK) && random.nextInt(4) == 0) {
 			level.setBlockAndUpdate(below, ModBlocks.SCORCHED_EARTH.defaultBlockState());
 		}
-		if (!dryConditions(level) || !level.canSpreadFireAround(firePos)) {
+		if (!dryAt(level, firePos) || !level.canSpreadFireAround(firePos)) {
 			return;
 		}
 		float dry = SeasonClock.summerDryness();
@@ -86,11 +100,15 @@ public final class Wildfires {
 
 	/** Hot, clear summer days: now and then dry lightning hits grassland near a player. */
 	public static void maybeDryLightning(ServerLevel level, ServerPlayer player, RandomSource random) {
-		if (!dryConditions(level) || SeasonClock.summerDryness() < 0.45f) {
+		boolean savanna = drySavanna(level, player.blockPosition());
+		if (level.isRaining() || !SeasonsConfig.INSTANCE.wildfires || !SeasonClock.isActive()) {
 			return;
 		}
-		// Called every 20 ticks; an in-game hour is 1000 ticks.
-		if (random.nextFloat() >= SeasonsConfig.INSTANCE.dryLightningChancePerHour / 50f) {
+		if (!savanna && (!dryConditions(level) || SeasonClock.summerDryness() < 0.45f)) {
+			return;
+		}
+		// Called every 20 ticks; an in-game hour is 1000 ticks. Savanna grass fires are much more common.
+		if (random.nextFloat() >= SeasonsConfig.INSTANCE.dryLightningChancePerHour * (savanna ? 3f : 1f) / 50f) {
 			return;
 		}
 		int x = player.getBlockX() + random.nextInt(161) - 80;
@@ -105,7 +123,7 @@ public final class Wildfires {
 		if (!level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || Climate.temperature(level, top) < 0.5f) {
 			return;
 		}
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+		LightningBolt bolt = Mobs.<LightningBolt>as(Mobs.LIGHTNING_BOLT).create(level, EntitySpawnReason.EVENT);
 		if (bolt != null) {
 			bolt.snapTo(Vec3.atBottomCenterOf(top));
 			level.addFreshEntity(bolt);

@@ -1,11 +1,10 @@
 package net.livingseasons.skills;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandPermissionLevels;
+import net.livingseasons.compat.Compat;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -24,14 +23,14 @@ public final class RanksCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set")
-			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
+			.requires(Compat.operators());
 		for (Track track : Track.values()) {
 			set.then(Commands.argument("player", EntityArgument.player())
 				.then(Commands.literal(track.id)
-					.then(Commands.argument("rank", IntegerArgument.integer(0, Track.MAX_RANK))
+					.then(Commands.argument("rank", Compat.integer(0, Track.MAX_RANK))
 						.executes(c -> {
 							ServerPlayer target = EntityArgument.getPlayer(c, "player");
-							int rank = IntegerArgument.getInteger(c, "rank");
+							int rank = Compat.getInteger(c, "rank");
 							int progress = 0;
 							while (track.rankFor(progress) < rank) {
 								progress = track.nextGoal(progress);
@@ -46,7 +45,7 @@ public final class RanksCommand {
 			.executes(c -> show(c.getSource(), c.getSource().getPlayerOrException()))
 			.then(set)
 			.then(Commands.argument("player", EntityArgument.player())
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.requires(Compat.operators())
 				.executes(c -> show(c.getSource(), EntityArgument.getPlayer(c, "player")))));
 	}
 

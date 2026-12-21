@@ -136,7 +136,7 @@ public final class Skills {
 			case SWORD -> "+" + pct + "% sword damage";
 			case BOW -> "+" + pct + "% arrow damage";
 			case ARMOR -> "-" + Math.round(cfg.armorProtectionPerRank * rank * 100) + "% damage taken in armor, -"
-				+ Math.round(cfg.armorColdResistPerRank * rank * 100) + "% freezing damage";
+				+ Math.round(cfg.armorColdResistPerRank * rank * 100) + "% freezing and hypothermia damage";
 		};
 	}
 
@@ -220,7 +220,7 @@ public final class Skills {
 		if (target instanceof ServerPlayer player) {
 			int rank = ranks(player).rank(Track.ARMOR);
 			if (rank > 0) {
-				if (source.is(DamageTypeTags.IS_FREEZING)) {
+				if (source.is(DamageTypeTags.IS_FREEZING) || source.is(net.livingseasons.survival.BodyTemperature.HYPOTHERMIA)) {
 					damage *= 1f - cfg.armorColdResistPerRank * rank;
 				} else if (armorPieces(player) >= 2 && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
 					damage *= 1f - cfg.armorProtectionPerRank * rank;

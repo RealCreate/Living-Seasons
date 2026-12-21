@@ -9,11 +9,22 @@ A Fabric mod that gives the whole Minecraft world real seasons. Mountains turn f
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for **Minecraft 26.4.1**.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
-3. Download the latest `living-seasons-*.jar` from the [Releases](../../releases) page and put it in `mods` too.
+Living Seasons runs on **Minecraft 26.1 to 26.4.1**.
 
-The mod is needed on the server. Players need it on the client too, to see the seasonal colors, bare trees and blizzard fog. It needs Java 25, which the official launcher already uses for 26.4.1.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
+3. From the latest release on the [Releases](../../releases) page, download the jar for your Minecraft version and put it in `mods` too:
+
+| Minecraft | Jar |
+|---|---|
+| 26.1, 26.1.1, 26.1.2 | `living-seasons-<version>+26.1-26.1.2.jar` |
+| 26.2 | `living-seasons-<version>+26.2.jar` |
+| 26.3 | `living-seasons-<version>+26.3.jar` |
+| 26.4, 26.4.1 | `living-seasons-<version>+26.4-26.4.1.jar` |
+
+The mod is needed on the server. Players need it on the client too, to see the seasonal colors, bare trees and blizzard fog. It needs Java 25, which the official launcher already uses for 26.x.
+
+Updating Minecraft is safe: swap in the jar for the new version and your world carries on. The mod's blocks, saved seasons and player data are stored the same way on every version.
 
 ## Features
 
@@ -48,6 +59,18 @@ The mod is needed on the server. Players need it on the client too, to see the s
 - Dry lightning starts wildfires that spread downwind until they reach water.
 - Burned ground turns into scorched earth, which regrows trees faster than anywhere else.
 
+**Every biome, every season**
+- Body temperature with a thermometer next to the hotbar. Biome, season, height, time of day, weather, wind, shade, water, fires and clothing all count. Leather keeps you warm, water cools you down, stew warms you up.
+- Cold makes you hungry, slow and frosty. Heat makes you hungry, weak and dizzy. On `survival` difficulty you can freeze to death or die of heatstroke.
+- Crops have their own seasons, everything grows faster in spring, and the fall harvest gives extra.
+- Spring twins, thick winter coats (extra wool and leather), bees that stay home in winter, and herds that leave frozen land.
+- Desert: spring bloom, sandstorms, scorching summer days, cold nights, stronger husks in summer.
+- Savanna: dry season with yellow grass and grass fires, wet season that refills the water holes.
+- Jungle and swamp: summer monsoon floods and mud.
+- Mushrooms after wet days in forests, morning mist in spring and fall, foggy autumn swamps, and rare snow on the badlands.
+- Seasonal mobs: winter undead and wolf packs, fall spiders and swamp slimes, winter drowned, and summer dolphins, turtles and salmon.
+- Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
+
 **Tree felling**
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. It takes about as long as chopping every log, so a big tree is real work.
 - Higher axe ranks and the **Timber** enchantment (I to III, for axes, from the enchanting table, books and trading) make it faster: a Novice needs 1.5 times as long as chopping every log, a Master with Timber III about a quarter.
@@ -65,7 +88,7 @@ The mod is needed on the server. Players need it on the client too, to see the s
 | Hoe | Harvest ripe crops | 50, 250, 800, 2000 | +10% chance of an extra crop (with a hoe in hand) |
 | Sword | Slay hostile mobs with a sword | 25, 100, 300, 800 | +10% sword damage |
 | Bow | Hit with arrows (shots from 24+ blocks count 3) | 20, 100, 300, 800 | +10% arrow damage |
-| Armor | Take damage while wearing 2+ armor pieces, brave blizzards | 150, 750, 2500, 6000 | -3% damage taken, -15% freezing damage |
+| Armor | Take damage while wearing 2+ armor pieces, brave blizzards | 150, 750, 2500, 6000 | -3% damage taken, -15% freezing and hypothermia damage |
 
 - `/ranks` shows your ranks, progress and perks. A tool's tooltip shows your rank for it.
 
@@ -83,13 +106,13 @@ All of these budgets can be tuned in the config.
 
 ## Commands
 
-`/ranks` is for everyone. The rest are operator only.
+Everyone can use `/season` and `/ranks`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
-| `/ranks [player]` | Shows ranks, mission progress and perks. |
+| `/ranks [player]` | Shows ranks, mission progress and perks. Naming another player is for operators. |
 | `/ranks set <player> <track> <0-4>` | Sets a rank (0 Novice to 4 Master). |
-| `/season` | Shows the season, the day and the wind. |
+| `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
@@ -108,24 +131,28 @@ All of these budgets can be tuned in the config.
 | `avalancheStepsPerTick` | 48 | Avalanche work per tick. |
 | `dryLightningChancePerHour` | 0.04 | Chance of a dry lightning strike near a player per in-game hour in a hot summer. |
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
+| `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`.
+Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 `config/livingseasons-skills.json` holds tree felling and ranks: `treeFelling`, `maxTreeLogs`, `fellingTimeByRank` (felling time per rank, as a multiple of chopping each log), `timberTimePerLevel`, `ranks`, `missionGoalMultiplier` (0.5 makes every rank come twice as fast), `toolBonusPerRank`, `armorProtectionPerRank`, `armorColdResistPerRank`, `hoeExtraCropChancePerRank`. On a server, give players the same file as the server, or felling can look slower or faster on their screen than it really is.
 
 ## Building
 
 ```
-./gradlew build
+./gradlew build              # for the newest Minecraft (set by `mc` in gradle.properties)
+./gradlew build -Pmc=26.1    # for another version: any file in versions/
 ```
 
 The jar ends up in `build/libs/`. You need JDK 25.
 
-`./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`.
+Each file in `versions/` names a Minecraft version, the Fabric API to build against and its version group. Almost all code is shared. The few things Minecraft changed between versions (command arguments, block sounds, the falling-leaf and fog-color hooks, the HUD callback) live in `src/compat/<group>`, where every group has the same classes (`Compat`, `ClientCompat`, `LeafFallMixin`, `FogColorMixin`, `TestCompat`). Vanilla blocks and mobs that only exist in some versions are looked up by id.
+
+`./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`. With `LS_SMOKE=1` it only runs a quick check that every mixin applies and that fall and winter work, which is handy with `-Pmc=<version>`.
 
 ## Releases
 
-Every push to `main` is built by GitHub Actions. When `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.0.0 for Minecraft 26.4.1`), with the jar attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
+Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.1.1 for Minecraft 26.1 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
 
 To make a release:
 1. Bump `version` in `gradle.properties`.

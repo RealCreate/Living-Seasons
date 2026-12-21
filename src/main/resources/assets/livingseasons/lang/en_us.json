@@ -3,5 +3,9 @@
   "block.livingseasons.thin_ice": "Thin Ice",
   "block.livingseasons.scorched_earth": "Scorched Earth",
   "block.livingseasons.bare_branches": "Bare Branches",
+  "death.attack.livingseasons.hypothermia": "%1$s froze to death",
+  "death.attack.livingseasons.hypothermia.player": "%1$s froze to death while fighting %2$s",
+  "death.attack.livingseasons.heatstroke": "%1$s died of heatstroke",
+  "death.attack.livingseasons.heatstroke.player": "%1$s died of heatstroke while fighting %2$s",
   "enchantment.livingseasons.timber": "Timber"
 }

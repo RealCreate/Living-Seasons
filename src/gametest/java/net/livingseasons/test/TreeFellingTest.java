@@ -69,17 +69,31 @@ public class TreeFellingTest implements FabricClientGameTest {
 	/** Stand south of the trunk, hold attack on its bottom log until it breaks. Returns the ticks it took. */
 	private static int chop(ClientGameTestContext context, TestSingleplayerContext sp, int x, boolean sneak) {
 		var server = sp.getServer();
-		server.runCommand("tp @a " + x + ".5 " + Y + " 8.5 180 25");
-		context.waitTicks(10);
+		// Leaves hanging low over the spot would force the player to crawl, so clear any there.
+		server.runCommand("fill " + (x - 3) + " " + Y + " 8 " + (x + 3) + " " + (Y + 3) + " 10 air replace #minecraft:leaves");
+		// Look north and down at the middle of the bottom log's front face: eyes are 1.62 above the feet,
+		// the face is 2.5 blocks away, so pitch atan(1.12 / 2.5) = 24 degrees.
+		server.runCommand("tp @a " + x + ".5 " + Y + " 9.5 180 24");
 		BlockPos trunk = new BlockPos(x, Y, 6);
-		context.getInput().lookAt(trunk);
-		context.waitTicks(5);
+		context.waitTicks(15);
 		if (sneak) {
 			context.getInput().holdKey(o -> o.keyShift);
 			context.waitTicks(5);
 		}
+		// The teleport's rotation reaches the client a few ticks late on some versions.
+		for (int i = 0; i < 100 && !context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && b.getBlockPos().equals(trunk)); i++) {
+			context.waitTick();
+		}
+		BlockPos aimed = context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? b.getBlockPos().immutable() : null);
+		if (!trunk.equals(aimed)) {
+			throw new AssertionError("Aiming at " + aimed + " instead of the trunk " + trunk);
+		}
 		context.getInput().holdKey(o -> o.keyAttack);
-		int ticks = server.waitFor(s -> !s.overworld().getBlockState(trunk).is(BlockTags.LOGS), 1200);
+		int ticks = 0;
+		while (ticks < 1200 && server.computeOnServer(s -> s.overworld().getBlockState(trunk).is(BlockTags.LOGS))) {
+			context.waitTick();
+			ticks++;
+		}
 		context.getInput().releaseKey(o -> o.keyAttack);
 		if (sneak) {
 			context.getInput().releaseKey(o -> o.keyShift);

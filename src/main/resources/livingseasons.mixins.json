@@ -6,14 +6,17 @@
 		"BiomeAccessor",
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",
-		"FallingParticlesLeavesBlockMixin",
 		"FireBlockMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
 		"PlayerMixin",
 		"ProjectileMixin",
 		"SaplingBlockMixin",
-		"ServerLevelMixin"
+		"ServerLevelMixin",
+		"LivingEntityConsumeMixin",
+		"AnimalBreedingMixin",
+		"BeeMixin",
+		"SheepShearMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

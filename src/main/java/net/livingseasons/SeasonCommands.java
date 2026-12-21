@@ -3,14 +3,12 @@ package net.livingseasons;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import net.livingseasons.compat.Compat;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.SeasonServer;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.FloatArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -26,24 +24,24 @@ public final class SeasonCommands {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> setNode = Commands.literal("set")
-			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
+			.requires(Compat.operators());
 		for (Season season : Season.values()) {
 			setNode.then(Commands.literal(season.id())
 				.executes(c -> set(c, season, 1))
-				.then(Commands.argument("day", IntegerArgument.integer(1))
-					.executes(c -> set(c, season, IntegerArgument.getInteger(c, "day")))));
+				.then(Commands.argument("day", Compat.integer(1, Integer.MAX_VALUE))
+					.executes(c -> set(c, season, Compat.getInteger(c, "day")))));
 		}
 		dispatcher.register(Commands.literal("season")
 			.executes(SeasonCommands::info)
 			.then(setNode)
 			.then(Commands.literal("stats")
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("radius", IntegerArgument.integer(1, 128))
-					.executes(c -> stats(c, IntegerArgument.getInteger(c, "radius")))))
+				.requires(Compat.operators())
+				.then(Commands.argument("radius", Compat.integer(1, 128))
+					.executes(c -> stats(c, Compat.getInteger(c, "radius")))))
 			.then(Commands.literal("wind")
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("degrees", FloatArgument.floatArg(0f, 360f))
-					.then(Commands.argument("strength", FloatArgument.floatArg(0f, 1f))
+				.requires(Compat.operators())
+				.then(Commands.argument("degrees", Compat.floatArg(0f, 360f))
+					.then(Commands.argument("strength", Compat.floatArg(0f, 1f))
 						.executes(SeasonCommands::wind)))));
 	}
 
@@ -65,6 +63,14 @@ public final class SeasonCommands {
 		String windText = wind < 0.2f ? "calm" : wind < 0.45f ? "a breeze" : wind < 0.7f ? "windy" : "a gale";
 		c.getSource().sendSuccess(() -> Component.literal(s.displayName() + ", day " + SeasonClock.dayOfSeason() + " of " + days
 			+ ". Wind: " + windText + " from the " + compass(SeasonClock.windAngle()) + "."), false);
+		if (c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+			&& !net.livingseasons.config.SeasonsConfig.INSTANCE.cozy()) {
+			float body = net.livingseasons.survival.BodyTemperature.body(player);
+			float feel = net.livingseasons.survival.BodyTemperature.feelsLike(player.level(), player);
+			c.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
+				"You feel %s (%+.0f). It feels like %+.0f here.", net.livingseasons.survival.BodyTemperature.describe(body),
+				body * 100f, feel * 100f)), false);
+		}
 		return 1;
 	}
 
@@ -117,8 +123,8 @@ public final class SeasonCommands {
 	}
 
 	private static int wind(CommandContext<CommandSourceStack> c) {
-		float deg = FloatArgument.getFloat(c, "degrees");
-		float strength = FloatArgument.getFloat(c, "strength");
+		float deg = Compat.getFloat(c, "degrees");
+		float strength = Compat.getFloat(c, "strength");
 		SeasonServer.setWind(c.getSource().getServer(), deg * Mth.DEG_TO_RAD, strength);
 		c.getSource().sendSuccess(() -> Component.literal("Wind set."), true);
 		return 1;

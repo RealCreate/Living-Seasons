@@ -3,8 +3,18 @@ plugins {
 	id 'maven-publish'
 }
 
-// Jar and mod version carry the Minecraft version, e.g. living-seasons-1.0.0+26.4.1.jar
-version = "${project.version}+${project.minecraft_version}"
+// One jar per Minecraft version group. versions/<mc>.properties says which Minecraft and Fabric API to
+// build against, which group of version-specific code (src/compat/<group>) to use, and which versions it runs on.
+def mcFile = file("versions/${project.mc}.properties")
+if (!mcFile.exists()) {
+	throw new GradleException("Unknown Minecraft version ${project.mc}: add versions/${project.mc}.properties")
+}
+def mcProps = new Properties()
+mcFile.withInputStream { mcProps.load(it) }
+mcProps.each { k, v -> project.ext.set(k, v) }
+
+// Jar and mod version carry the Minecraft versions it runs on, e.g. living-seasons-1.1.1+26.4-26.4.1.jar
+version = "${project.version}+${project.jar_label}"
 
 repositories {
 	// Add repositories to retrieve artifacts from in here.
@@ -22,6 +32,17 @@ loom {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
+	}
+}
+
+sourceSets {
+	main {
+		java.srcDir "src/compat/${project.compat_group}/main/java"
+		resources.srcDir "src/compat/${project.compat_group}/main/resources"
+	}
+	client {
+		java.srcDir "src/compat/${project.compat_group}/client/java"
+		resources.srcDir "src/compat/${project.compat_group}/client/resources"
 	}
 }
 
@@ -48,10 +69,12 @@ dependencies {
 
 processResources {
 	def version = project.version
+	def range = project.minecraft_range
 	inputs.property "version", version
+	inputs.property "minecraft_range", range
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "minecraft_range": range
 	}
 }
 
@@ -93,4 +116,15 @@ publishing {
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
 	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	if (project.hasProperty('maxerrs')) {
+		it.options.compilerArgs += ['-Xmaxerrs', project.maxerrs]
+	}
+}
+
+// The test source set only exists once fabricApi.configureTests has run.
+sourceSets.matching { it.name == "gametest" }.configureEach {
+	java.srcDir "src/compat/${project.compat_group}/gametest/java"
 }
