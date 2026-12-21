@@ -11,7 +11,11 @@
 		"PlayerMixin",
 		"ProjectileMixin",
 		"SaplingBlockMixin",
-		"ServerLevelMixin"
+		"ServerLevelMixin",
+		"LivingEntityConsumeMixin",
+		"AnimalBreedingMixin",
+		"BeeMixin",
+		"SheepShearMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

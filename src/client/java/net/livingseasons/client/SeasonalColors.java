@@ -87,11 +87,25 @@ public final class SeasonalColors {
 		return ARGB.srgbLerp((s - 0.7f) / 0.3f, ORANGE, RED);
 	}
 
+	/** Savannas: straw-colored in the dry season (summer and fall), lush in the wet season. */
+	private static int savannaGrass(int base) {
+		float p = SeasonClock.phase();
+		// Dry peaks around the end of summer; wettest around the end of winter.
+		float dry = 0.5f + 0.5f * net.minecraft.util.Mth.cos((p - 0.45f) * net.minecraft.util.Mth.TWO_PI);
+		if (dry > 0.5f) {
+			return ARGB.srgbLerp((dry - 0.5f) * 0.9f, base, STRAW);
+		}
+		return ARGB.srgbLerp((0.5f - dry) * 0.5f, base, FRESH_GREEN);
+	}
+
 	public static int grass(BlockAndTintGetter level, BlockPos pos, int base) {
 		if (!enabled()) {
 			return base;
 		}
 		float temp = baseTemperature(level, pos);
+		if (temp >= 1.5f) {
+			return savannaGrass(base);
+		}
 		if (temp < 0.3f || temp >= 0.95f) {
 			return base; // cold and tropical biomes keep their own look
 		}

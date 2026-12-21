@@ -65,6 +65,14 @@ public final class SeasonCommands {
 		String windText = wind < 0.2f ? "calm" : wind < 0.45f ? "a breeze" : wind < 0.7f ? "windy" : "a gale";
 		c.getSource().sendSuccess(() -> Component.literal(s.displayName() + ", day " + SeasonClock.dayOfSeason() + " of " + days
 			+ ". Wind: " + windText + " from the " + compass(SeasonClock.windAngle()) + "."), false);
+		if (c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+			&& !net.livingseasons.config.SeasonsConfig.INSTANCE.cozy()) {
+			float body = net.livingseasons.survival.BodyTemperature.body(player);
+			float feel = net.livingseasons.survival.BodyTemperature.feelsLike(player.level(), player);
+			c.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
+				"You feel %s (%+.0f). It feels like %+.0f here.", net.livingseasons.survival.BodyTemperature.describe(body),
+				body * 100f, feel * 100f)), false);
+		}
 		return 1;
 	}
 
