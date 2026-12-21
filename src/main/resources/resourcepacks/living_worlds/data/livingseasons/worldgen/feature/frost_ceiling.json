@@ -10,7 +10,12 @@
  "surface": "ceiling",
  "vegetation_chance": 0.0,
  "vegetation_feature": {
-  "feature": "minecraft:ice_crystal",
+  "feature": {
+   "type": "minecraft:simple_block",
+   "to_place": {
+    "id": "minecraft:packed_ice"
+   }
+  },
   "placement": []
  },
  "vertical_range": 5,

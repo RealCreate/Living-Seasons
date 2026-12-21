@@ -80,9 +80,37 @@ def walk(node, fn):
         return [walk(x, fn) for x in node]
     return node
 
+# Minecraft 26.1 and 26.2 use the older worldgen file format: density functions take argument/argument1/argument2,
+# the noise router and surface rules sit inside noise_settings, and configured features live in
+# worldgen/configured_feature with a "config" object and block states as {"Name": ...}. Everything below is written
+# in the 26.3+ format and translated on write when OLD is set, so every version gets the same settings.
+OLD = False
+
+def old_df(n):
+    if not isinstance(n, dict) or "argument" in n or "argument1" in n:
+        return n
+    t = n.get("type")
+    if t in ("minecraft:add", "minecraft:mul", "minecraft:min", "minecraft:max"):
+        return {"type": t, "argument1": old_df(n["left"]), "argument2": old_df(n["right"])}
+    if t == "minecraft:cache":
+        return {"type": "minecraft:flat_cache", "argument": old_df(n["input"])}
+    if t == "minecraft:abs":
+        return {"type": t, "argument": old_df(n["input"])}
+    if t == "minecraft:noise" and "shift_x" in n:
+        return {**n, "type": "minecraft:shifted_noise", "shift_y": 0.0}
+    return {k: old_df(v) if isinstance(v, dict) else v for k, v in n.items()}
+
+def write_df(path, data):
+    write(path, old_df(data) if OLD else data)
+
+def arg(node, new_key, old_key):
+    return node[old_key] if OLD else node[new_key]
+
 def move_top_slide(node):
     if node.get("type") == "minecraft:gradient" and node.get("from_coordinate") == 240 and node.get("to_coordinate") == 256:
         node["from_coordinate"], node["to_coordinate"] = TOP_SLIDE
+    if node.get("type") == "minecraft:y_clamped_gradient" and node.get("from_y") == 240 and node.get("to_y") == 256:
+        node["from_y"], node["to_y"] = TOP_SLIDE
 
 # ---------------------------------------------------------------- terrain
 
@@ -94,20 +122,19 @@ def terrain(vanilla):
     write("minecraft/dimension_type/overworld.json", dim)
 
     ns = load(vanilla, "worldgen/noise_settings/overworld.json")
-    ns["noise"] = {"min_y": MIN_Y, "height": HEIGHT}
-    write("minecraft/worldgen/noise_settings/overworld.json", ns)
+    ns["noise"]["min_y"], ns["noise"]["height"] = MIN_Y, HEIGHT
 
     # Ridges: a flat dead band around 0 widens every valley, and a slow noise makes some
     # rivers much wider than others. Biome placement reads the same function, so river
     # biomes follow the carved channels exactly.
     write(f"{NS}/worldgen/noise/river_width.json", {
         "base_octave": -10, "octave_count": 3, "amplitude_modifiers": [1.0, 1.0, 0.5], "base_amplitude": 1.0})
-    raw = load(vanilla, wg + "ridges.json")["input"]
-    write(f"{NS}/{wg}ridges_raw.json", {"type": "minecraft:cache", "input": raw})
+    raw = arg(load(vanilla, wg + "ridges.json"), "input", "argument")
+    write_df(f"{NS}/{wg}ridges_raw.json", {"type": "minecraft:cache", "input": raw})
     # One slow noise decides both whether a valley carries a river and how wide it is:
     # below RIVER_GATE the valley is lifted away (no river), above it rivers get wider.
     noise = {"type": "minecraft:noise", "noise": ref("river_width"), "xz_scale": 1.0, "y_scale": 0.0}
-    write(f"{NS}/{wg}river_noise.json", {"type": "minecraft:cache", "input": noise})
+    write_df(f"{NS}/{wg}river_noise.json", {"type": "minecraft:cache", "input": noise})
     n = ref("overworld/river_noise")
     width = {"type": "minecraft:add", "left": 1.0, "right": {"type": "minecraft:mul", "left": -(1 - RIVER_WIDTH_MIN), "right": {
         "type": "minecraft:clamp", "min": 0.0, "max": 1.0, "input": {"type": "minecraft:mul", "left": 1.6, "right": n}}}}
@@ -118,43 +145,59 @@ def terrain(vanilla):
             "type": "minecraft:mul", "left": -1.0, "right": {
                 "type": "minecraft:clamp", "input": ref("overworld/ridges_raw"),
                 "min": -RIVER_DEAD_BAND, "max": RIVER_DEAD_BAND}}}}
-    write(f"{NS}/{wg}ridges_banded.json", {"type": "minecraft:cache", "input": banded})
+    write_df(f"{NS}/{wg}ridges_banded.json", {"type": "minecraft:cache", "input": banded})
     rb = ref("overworld/ridges_banded")
-    write(f"minecraft/{wg}ridges.json", {"type": "minecraft:cache", "input": {
+    write_df(f"minecraft/{wg}ridges.json", {"type": "minecraft:cache", "input": {
         "type": "minecraft:range_choice", "input": rb, "min_inclusive": 0.0, "max_exclusive": 1000000.0,
         "when_in_range": {"type": "minecraft:add", "left": rb, "right": gate},
         "when_out_of_range": {"type": "minecraft:add", "left": rb, "right": {"type": "minecraft:mul", "left": -1.0, "right": gate}}}})
 
-    # Offset: vanilla's terrain height, then taller mountains, then rivers cut through.
-    offset = load(vanilla, wg + "offset.json")
-    inner = offset["input"]["second"]
-    write(f"{NS}/{wg}offset_vanilla.json", {"type": "minecraft:cache", "input": inner})
+    # Offset: vanilla's terrain height (the "-0.50375 + spline" term, inside vanilla's chunk blending),
+    # then taller mountains, then rivers cut through.
     v = ref("overworld/offset_vanilla")
     tall = {"type": "minecraft:add", "left": v, "right": {"type": "minecraft:mul", "left": TALL_GAIN, "right": {
         "type": "minecraft:max", "left": 0.0, "right": {"type": "minecraft:add", "left": v, "right": -TALL_START}}}}
     carve = {"type": "minecraft:add", "left": RIVER_FLOOR, "right": {
         "type": "minecraft:mul", "left": RIVER_WALL, "right": {"type": "minecraft:abs", "input": "minecraft:overworld/ridges"}}}
-    offset["input"]["second"] = {"type": "minecraft:min", "left": tall, "right": carve}
+    shaped = old_df({"type": "minecraft:min", "left": tall, "right": carve}) if OLD else {"type": "minecraft:min", "left": tall, "right": carve}
+    found = []
+    def reshape(node):
+        first = node.get("argument1", node.get("left"))
+        if node.get("type") == "minecraft:add" and isinstance(first, float) and abs(first + 0.50375) < 1e-6:
+            found.append(node)
+            return shaped
+    offset = walk(load(vanilla, wg + "offset.json"), reshape)
+    assert len(found) == 1, "vanilla offset changed shape"
+    write_df(f"{NS}/{wg}offset_vanilla.json", {"type": "minecraft:cache", "input": found[0]})
     write(f"minecraft/{wg}offset.json", offset)
 
-    climate(vanilla)
+    climate(vanilla, ns)
 
     jag = load(vanilla, wg + "jaggedness.json")
-    jag["input"] = {"type": "minecraft:mul", "left": JAGGED_GAIN, "right": jag["input"]}
+    if OLD:
+        jag = {"type": "minecraft:mul", "argument1": JAGGED_GAIN, "argument2": jag}
+    else:
+        jag["input"] = {"type": "minecraft:mul", "left": JAGGED_GAIN, "right": jag["input"]}
     write(f"minecraft/{wg}jaggedness.json", jag)
 
     # Taller world: move the top slide and the surface search limit up.
     for name in ("final_density", "preliminary_surface_level"):
-        df = walk(load(vanilla, wg + name + ".json"), move_top_slide)
+        df = walk(ns["noise_router"][name] if OLD else load(vanilla, wg + name + ".json"), move_top_slide)
         if name == "preliminary_surface_level":
             df["upper_bound"]["max"] = float(MIN_Y + HEIGHT - 1)
         else:
             df = walk(df, bigger_caves)
-        write(f"minecraft/{wg}{name}.json", df)
+        if OLD:
+            ns["noise_router"][name] = df
+        else:
+            write(f"minecraft/{wg}{name}.json", df)
+    if OLD:
+        ns["surface_rule"] = walk(ns["surface_rule"], surface_like_adder())
+    write("minecraft/worldgen/noise_settings/overworld.json", ns)
 
-def climate(vanilla):
+def climate(vanilla, ns):
     wg = "worldgen/density_function/overworld/"
-    temp = load(vanilla, wg + "temperature.json")
+    temp = ns["noise_router"]["temperature"] if OLD else load(vanilla, wg + "temperature.json")
     temp["xz_scale"] = TEMPERATURE_SCALE
     write(f"{NS}/{wg}temperature_raw.json", temp)
     points = []
@@ -165,19 +208,28 @@ def climate(vanilla):
         if i < len(b) - 1:
             mid = (edge + b[i + 1]) / 2
             points.append({"location": mid, "value": mid, "derivative": BAND_CENTER_SLOPE})
-    write(f"minecraft/{wg}temperature.json", {"type": "minecraft:spline", "spline": {
-        "coordinate": ref("overworld/temperature_raw"), "points": points}})
-    veg = load(vanilla, wg + "vegetation.json")
-    veg["xz_scale"] = HUMIDITY_SCALE
-    write(f"minecraft/{wg}vegetation.json", veg)
+    spline = {"type": "minecraft:spline", "spline": {"coordinate": ref("overworld/temperature_raw"), "points": points}}
+    if OLD:
+        ns["noise_router"]["temperature"] = spline
+        ns["noise_router"]["vegetation"]["xz_scale"] = HUMIDITY_SCALE
+    else:
+        write(f"minecraft/{wg}temperature.json", spline)
+        veg = load(vanilla, wg + "vegetation.json")
+        veg["xz_scale"] = HUMIDITY_SCALE
+        write(f"minecraft/{wg}vegetation.json", veg)
 
 def bigger_caves(node):
-    if node.get("type") == "minecraft:add" and isinstance(node.get("right"), (int, float)) and node["right"] == 0.27 \
-            and isinstance(node.get("left"), dict) and node["left"].get("noise") == "minecraft:cave_cheese":
-        node["right"] = CHEESE_BIAS
-    if node.get("type") == "minecraft:mul" and node.get("right") == 4.0 and isinstance(node.get("left"), dict) \
-            and node["left"].get("type") == "minecraft:square":
-        node["right"] = CAVE_LAYER_GAIN
+    l, r = ("argument1", "argument2") if "argument1" in node else ("left", "right")
+    if node.get("type") == "minecraft:add" and isinstance(node.get(l), dict) and node[l].get("noise") == "minecraft:cave_cheese" \
+            and node.get(r) == 0.27:
+        node[r] = CHEESE_BIAS
+    if node.get("type") == "minecraft:add" and isinstance(node.get(r), dict) and node[r].get("noise") == "minecraft:cave_cheese" \
+            and node.get(l) == 0.27:
+        node[l] = CHEESE_BIAS
+    for a, b in ((l, r), (r, l)):
+        if node.get("type") == "minecraft:mul" and node.get(a) == 4.0 and isinstance(node.get(b), dict) \
+                and node[b].get("type") == "minecraft:square":
+            node[a] = CAVE_LAYER_GAIN
 
 # ---------------------------------------------------------------- trees and features
 
@@ -190,6 +242,10 @@ def tree(trunk, leaves, trunk_placer, foliage_placer, size, decorators=()):
 
 def uniform(a, b):
     return {"type": "minecraft:uniform", "min_inclusive": a, "max_inclusive": b}
+
+def block(state):
+    """An inline feature placing one block; works on every version, unlike some vanilla feature ids."""
+    return {"type": "minecraft:simple_block", "to_place": {"id": state}}
 
 def checked(feature, sapling):
     return {"feature": feature, "placement": [{"type": "minecraft:block_predicate_filter",
@@ -226,8 +282,52 @@ def cave_floor(feature, count):
             "target_condition": {"type": "minecraft:solid"}},
         {"type": "minecraft:offset", "x": 0, "y": 1, "z": 0}, {"type": "minecraft:biome"}]}
 
+def old_feature(cf):
+    """Translates a configured feature (or a placed-feature holder around one) to the 26.1/26.2 format."""
+    if isinstance(cf, str):
+        return cf
+    if "placement" in cf and "feature" in cf:
+        return {"feature": old_feature(cf["feature"]), "placement": cf["placement"]}
+    def state(v):
+        if isinstance(v, str):
+            return {"Name": v}
+        out = {"Name": v["id"]}
+        if v.get("properties"):
+            out["Properties"] = v["properties"]
+        return out
+    def provider(v):
+        if v == "minecraft:soil_beneath_tree":
+            return {"type": "minecraft:rule_based_state_provider", "rules": [{"if_true": {"type": "minecraft:not", "predicate": {
+                "type": "minecraft:matching_block_tag", "tag": "minecraft:cannot_replace_below_tree_trunk"}},
+                "then": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:dirt"}}}]}
+        if v == "minecraft:podzol_beneath_tree":
+            return {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:podzol", "Properties": {"snowy": "false"}}}
+        return {"type": "minecraft:simple_state_provider", "state": state(v)}
+    config = {}
+    for k, v in cf.items():
+        if k == "type":
+            continue
+        if k in ("trunk_provider", "foliage_provider", "below_trunk_provider", "ground_state", "to_place"):
+            v = provider(v)
+        elif k == "state":
+            v = state(v)
+        elif k == "decorators":
+            v = [{**d, "provider": provider(d["provider"])} if "provider" in d else d for d in v]
+        elif k in ("default", "vegetation_feature"):
+            v = old_feature(v)
+        elif k == "features":
+            v = [({**x, "feature": old_feature(x["feature"])} if "chance" in x else old_feature(x)) for x in v]
+        config[k] = v
+    return {"type": cf["type"], "config": config}
+
+def write_feature(name, cf):
+    if OLD:
+        write(f"{NS}/worldgen/configured_feature/{name}.json", old_feature(cf))
+    else:
+        write(f"{NS}/worldgen/feature/{name}.json", cf)
+
 def features():
-    f, p = f"{NS}/worldgen/feature/", f"{NS}/worldgen/placed_feature/"
+    p = f"{NS}/worldgen/placed_feature/"
     # Tree shapes follow measured North American species (height, crown width, crown base, bark and leaves),
     # built with vanilla's tree placers so they stay fast and every tree comes out a little different.
     two = {"type": "minecraft:two_layers_feature_size", "limit": 1, "lower_size": 0, "upper_size": 2}
@@ -284,7 +384,7 @@ def features():
     }
     saplings = {"spruce_log": "spruce", "oak_log": "oak", "birch_log": "birch", "dark_oak_log": "dark_oak", "acacia_log": "acacia"}
     for name, t in trees.items():
-        write(f + name + ".json", t)
+        write_feature(name, t)
         sap = "minecraft:" + saplings.get(t["trunk_provider"]["id"].split(":")[1].replace("stripped_", ""), "oak") + "_sapling"
         if name == "maple":
             sap = "minecraft:oak_sapling"
@@ -293,12 +393,12 @@ def features():
     def mix(default, *others):
         return {"type": "minecraft:random_selector", "default": ref(default + "_checked"),
                 "features": [{"chance": c, "feature": ref(n + "_checked") if ":" not in n else n} for n, c in others]}
-    write(f + "highland_taiga_trees.json", mix("alpine_spruce", ("douglas_fir", 0.4), ("lodgepole_pine", 0.3),
+    write_feature("highland_taiga_trees", mix("alpine_spruce", ("douglas_fir", 0.4), ("lodgepole_pine", 0.3),
                                                ("minecraft:fallen_spruce_tree", 0.02)))
-    write(f + "alpine_trees.json", mix("subalpine_fir", ("alpine_spruce", 0.4)))
-    write(f + "maple_trees.json", mix("maple", ("red_maple", 0.45), ("paper_birch", 0.25), ("aspen", 0.2)))
-    write(f + "steppe_trees.json", mix("cottonwood", ("valley_oak", 0.5), ("ponderosa_pine", 0.2)))
-    write(f + "canyon_trees.json", mix("mesquite", ("canyon_acacia", 0.4)))
+    write_feature("alpine_trees", mix("subalpine_fir", ("alpine_spruce", 0.4)))
+    write_feature("maple_trees", mix("maple", ("red_maple", 0.45), ("paper_birch", 0.25), ("aspen", 0.2)))
+    write_feature("steppe_trees", mix("cottonwood", ("valley_oak", 0.5), ("ponderosa_pine", 0.2)))
+    write_feature("canyon_trees", mix("mesquite", ("canyon_acacia", 0.4)))
     write(p + "trees_alpine_meadow.json", rare_trees(ref("alpine_trees"), 5))
     write(p + "trees_maple_woods.json", surface_trees(ref("maple_trees"), 6))
     write(p + "trees_highland_taiga.json", surface_trees(ref("highland_taiga_trees"), 7))
@@ -313,7 +413,7 @@ def features():
             ("desert_boulder", ["minecraft:sandstone", "minecraft:smooth_sandstone"], True)):
         on = ({"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:red_sand", "minecraft:sandstone"]} if sand
               else {"type": "minecraft:matching_block_tag", "tag": "minecraft:forest_rock_can_place_on"})
-        write(f + name + ".json", {"type": "minecraft:simple_random_selector", "features": [
+        write_feature(name, {"type": "minecraft:simple_random_selector", "features": [
             {"feature": {"type": "minecraft:block_blob", "can_place_on": on, "state": stone}, "placement": []} for stone in stones]})
     write(p + "boulders_forest.json", boulders(ref("mossy_boulder"), 3))
     write(p + "boulders_mountain.json", boulders(ref("mountain_boulder"), 2))
@@ -327,15 +427,15 @@ def features():
                 "replaceable": "#minecraft:moss_replaceable", "surface": surface, "vegetation_chance": chance,
                 "vegetation_feature": {"feature": vegetation, "placement": []}, "vertical_range": 5,
                 "xz_radius": uniform(*radius)}
-    write(f + "fungal_vegetation.json", {"type": "minecraft:random_selector", "default": {"feature": "minecraft:brown_mushroom", "placement": []},
+    write_feature("fungal_vegetation", {"type": "minecraft:random_selector", "default": {"feature": "minecraft:brown_mushroom", "placement": []},
         "features": [{"chance": 0.06, "feature": {"feature": "minecraft:huge_brown_mushroom", "placement": []}},
                      {"chance": 0.06, "feature": {"feature": "minecraft:huge_red_mushroom", "placement": []}},
                      {"chance": 0.4, "feature": {"feature": "minecraft:red_mushroom", "placement": []}}]})
-    write(f + "fungal_patch.json", patch("minecraft:mycelium", ref("fungal_vegetation"), 0.5, (4, 8)))
-    write(f + "frost_patch.json", patch("minecraft:packed_ice", "minecraft:snow_layer", 0.7, (3, 7)))
-    write(f + "frost_ceiling.json", patch("minecraft:snow_block", "minecraft:ice_crystal", 0.0, (3, 6), "ceiling"))
-    write(f + "underground_jungle_patch.json", patch("minecraft:moss_block", "minecraft:jungle_bush", 0.12, (4, 8)))
-    write(f + "underground_mud.json", patch("minecraft:mud", "minecraft:grass_jungle", 0.5, (2, 5)))
+    write_feature("fungal_patch", patch("minecraft:mycelium", ref("fungal_vegetation"), 0.5, (4, 8)))
+    write_feature("frost_patch", patch("minecraft:packed_ice", block("minecraft:snow"), 0.7, (3, 7)))
+    write_feature("frost_ceiling", patch("minecraft:snow_block", block("minecraft:packed_ice"), 0.0, (3, 6), "ceiling"))
+    write_feature("underground_jungle_patch", patch("minecraft:moss_block", "minecraft:jungle_bush", 0.12, (4, 8)))
+    write_feature("underground_mud", patch("minecraft:mud", "minecraft:grass_jungle", 0.5, (2, 5)))
     write(p + "fungal_caves_vegetation.json", cave_floor(ref("fungal_patch"), 90))
     write(p + "frost_caves_floor.json", cave_floor(ref("frost_patch"), 70))
     ceil = cave_floor(ref("frost_ceiling"), 50)
@@ -532,10 +632,23 @@ def placement(vanilla, report):
 
 # ---------------------------------------------------------------- surface rules and tags
 
-def surface_rules(vanilla):
+def surface_like_adder(changed=None):
+    """Adds each of our biomes wherever a surface rule names the vanilla biome it copies its surface from."""
     like = {}
     for name, (_, surf, _) in {**SURFACE, **CAVES}.items():
         like.setdefault(surf, []).append(ref(name))
+    def add(node):
+        if node.get("type") == "minecraft:biome" and isinstance(node.get("biome_is"), list):
+            extra = [b for v in node["biome_is"] for b in like.get(v, []) if b not in node["biome_is"]]
+            if extra:
+                node["biome_is"] = node["biome_is"] + extra
+                if changed is not None:
+                    changed[0] = True
+    return add
+
+def surface_rules(vanilla):
+    if OLD:
+        return  # 26.1 and 26.2 keep surface rules inside noise_settings, handled in terrain()
     base = os.path.join(vanilla, "worldgen/material_rule")
     for dirpath, _, files in os.walk(base):
         for fn in files:
@@ -543,13 +656,7 @@ def surface_rules(vanilla):
             if not rel.startswith("overworld"):
                 continue
             changed = [False]
-            def add(node):
-                if node.get("type") == "minecraft:biome" and isinstance(node.get("biome_is"), list):
-                    extra = [b for v in node["biome_is"] for b in like.get(v, []) if b not in node["biome_is"]]
-                    if extra:
-                        node["biome_is"] = node["biome_is"] + extra
-                        changed[0] = True
-            data = walk(load(vanilla, "worldgen/material_rule/" + rel), add)
+            data = walk(load(vanilla, "worldgen/material_rule/" + rel), surface_like_adder(changed))
             if changed[0]:
                 write("minecraft/worldgen/material_rule/" + rel, data)
 
@@ -597,12 +704,18 @@ def check_feature_order(vanilla):
             visit(n, [])
 
 def main():
+    global OLD, ROOT
     vanilla, report = sys.argv[1], sys.argv[2]
+    if len(sys.argv) > 3:
+        ROOT = sys.argv[3]
+    OLD = not os.path.isdir(os.path.join(vanilla, "worldgen/feature"))
+    pack_format = int(sys.argv[4]) if len(sys.argv) > 4 else 129
+    os.makedirs(ROOT, exist_ok=True)
     if os.path.isdir(os.path.join(ROOT, "data")):
         shutil.rmtree(os.path.join(ROOT, "data"))
     with open(os.path.join(ROOT, "pack.mcmeta"), "w") as f:
         json.dump({"pack": {"description": "Living Worlds: tall mountains, wide rivers, new biomes and caves",
-                            "min_format": [129, 0], "max_format": [129, 0]}}, f, indent=1)
+                            "min_format": [pack_format, 0], "max_format": [pack_format, 0]}}, f, indent=1)
     terrain(vanilla)
     features()
     biomes(vanilla)
@@ -612,5 +725,4 @@ def main():
     check_feature_order(vanilla)
 
 if __name__ == "__main__":
-    os.makedirs(ROOT, exist_ok=True)
     main()
