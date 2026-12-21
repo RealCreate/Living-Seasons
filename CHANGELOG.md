@@ -3,17 +3,58 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
+## 1.2.0
 
 - **Living Worlds terrain** (new worlds only, a built-in data pack you can switch off on the world creation screen):
   - Taller mountains, with peaks above y 300. The world now reaches y 383.
   - Wide rivers at sea level that cut through mountain ranges in deep valleys. Some rivers are much wider than others, and not every valley has one.
   - Bigger cheese caves and thicker cave layers. Vanilla underground structures are unchanged.
   - New biomes: Alpine Meadow, Maple Woods, Highland Taiga, Golden Steppe, Red Canyons and Glacier, plus three cave biomes: Fungal Caves, Frost Caves and Underground Jungle.
-  - New tree shapes: tall alpine spruces, wide maples and twisted canyon acacias.
+  - Bigger biomes, about 1.8 times as wide. Climate zones go cold, cool, temperate, warm, hot in order, and each change between them is short and clear.
+  - Thirteen new tree shapes modelled on real species and sizes: Douglas fir, white spruce, subalpine fir, lodgepole and ponderosa pine in the highlands, bigleaf and red maple, paper birch and aspen in Maple Woods, cottonwood and valley oak on the Golden Steppe, mesquite and canyon acacia in the Red Canyons.
   - Boulders of mossy cobblestone, mountain stone and sandstone in forests, hills, mountains and deserts.
   - Villages, temples, outposts and other vanilla structures still spawn in the new biomes that match them.
 - Height cooling eases off above about y 190, so mid-height slopes get seasons and only the highest peaks keep snow all summer.
+
+## 1.1.0
+
+Every biome now plays differently through the year.
+
+**Body temperature**
+- A thermometer next to the hotbar shows how warm you are and where you're heading.
+- Biome, season, height, time of day, rain, snow, blizzards, wind, shade, swimming, standing on ice, being on fire and nearby fires, campfires, lava, furnaces and torches all count.
+- Leather armor keeps the cold out but is hot in summer. Metal armor heats up in the sun.
+- A drink of water, melon or berries cool you down. Stews, soups, baked potatoes and honey warm you up.
+- Chilly or warm: you get hungry faster. Cold: slower and mining fatigue, with frost on the screen. Hot: weak and slow, with an orange heat haze and nausea at the extreme.
+- New `difficulty` config: `cozy` (seasons without any of this), `normal` (it slows you down but never kills you) and `survival` (freezing to death and heatstroke).
+
+**Farming and animals**
+- Each crop has its own seasons. Out of season it grows slowly, and in spring everything grows faster. Greenhouses still work all year.
+- Fall harvest: ripe wheat, carrots, potatoes and beetroot often give an extra item.
+- Animals often have twins in spring.
+- Winter coats: sheep give extra wool and cows, horses, llamas and rabbits extra leather and hide in fall and winter.
+- Bees stay home in the hive through the winter and on cold days.
+- In winter, wild herds wander away from frozen land toward warmer ground.
+
+**Biomes**
+- Desert: spring rain makes cacti flower and dry grass sprout. Summer and fall bring sandstorms. Summer days are brutal, winter days pleasant, nights cold. Husks are stronger in summer.
+- Savanna: straw-yellow in the dry season (summer and fall) with frequent grass fires, lush in the wet season, when water holes fill up again.
+- Jungle and swamp: the summer monsoon floods rivers and turns the ground by the water to mud. The jungle dries out again in winter.
+- Forests: mushrooms pop up after wet spring and fall days.
+- Badlands: now and then a winter storm leaves snow on the red rock.
+- Morning mist over rivers and low ground in spring and fall, and fog over swamps all fall.
+- Mountains: thin air high up makes you hungry, more so in winter.
+- Oceans: fall and winter storms rock boats, and a big wave in a thunderstorm can capsize you.
+
+**Mobs**
+- Winter nights bring more zombies, skeletons and strays. Wolf packs roam snowy forests (on `survival` they hunt you).
+- More spiders on fall nights and slimes in autumn swamps. Drowned come ashore in winter storms.
+- Summer brings dolphins, turtles on the beaches and salmon in the rivers.
+
+**Other**
+- Deep snow slows you down unless you wear leather boots.
+- `/season` also tells you how warm you feel.
+- New config switches: `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 ## 1.0.1
 

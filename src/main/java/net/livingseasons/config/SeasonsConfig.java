@@ -50,6 +50,24 @@ public final class SeasonsConfig {
 	public float dryLightningChancePerHour = 0.04f;
 	public boolean burnedGroundRegrows = true;
 
+	// --- Survival ---
+	/**
+	 * How hard the seasons are on players. "cozy": the world changes but players never feel cold or heat.
+	 * "normal": body temperature slows you down and makes you hungry, but never kills you.
+	 * "survival": extreme cold and heat hurt.
+	 */
+	public String difficulty = "normal";
+	/** Crops grow best in their own seasons, faster in spring, and give more at the fall harvest. */
+	public boolean seasonalCrops = true;
+	/** Spring twins, winter coats, bees staying home in the cold, herds moving away from frozen land. */
+	public boolean seasonalAnimals = true;
+	/** Desert bloom, savanna water holes, jungle monsoon mud, mushrooms, badlands snow. */
+	public boolean biomeEvents = true;
+	/** Seasonal mobs: winter wolf packs and undead, fall spiders and slimes, summer dolphins, turtles and salmon. */
+	public boolean seasonalMobs = true;
+	/** Deep snow slows you down, rough winter seas push boats around, thin mountain air makes you hungry. */
+	public boolean terrainEffects = true;
+
 	// --- Visuals (client) ---
 	public boolean seasonalColors = true;
 	public boolean bareTreesInWinter = true;
@@ -86,5 +104,16 @@ public final class SeasonsConfig {
 		catchUpChunksPerTick = Math.clamp(catchUpChunksPerTick, 0, 32);
 		avalancheStepsPerTick = Math.clamp(avalancheStepsPerTick, 0, 1024);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
+		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
+			difficulty = "normal";
+		}
+	}
+
+	public boolean cozy() {
+		return "cozy".equals(difficulty);
+	}
+
+	public boolean survival() {
+		return "survival".equals(difficulty);
 	}
 }

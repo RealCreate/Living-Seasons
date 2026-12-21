@@ -6,6 +6,16 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.livingseasons.net.BodyTemperaturePayload;
+import net.livingseasons.survival.BodyTemperature;
+import net.livingseasons.survival.TerrainEffects;
+import net.livingseasons.life.SeasonalLife;
+import net.livingseasons.life.Migration;
+import net.livingseasons.life.SeasonalSpawns;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
@@ -30,16 +40,40 @@ public class LivingSeasons implements ModInitializer {
 		LivingWorlds.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
+		BodyTemperature.init();
+		PayloadTypeRegistry.clientboundPlay().register(BodyTemperaturePayload.TYPE, BodyTemperaturePayload.CODEC);
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				BodyTemperature.tick(player.level(), player);
+				TerrainEffects.tick(player.level(), player);
+			}
+		});
 
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.dimension() == Level.OVERWORLD) {
 				SeasonServer.tickOverworld(level);
+				Migration.tick(level);
+				SeasonalSpawns.tick(level);
 			}
 			SeasonServer.tickLevel(level);
 		});
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> CatchUp.onChunkLoad(level, chunk));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sender.sendPacket(SeasonServer.payload()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SeasonServer.onServerStopped());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			SeasonServer.onServerStopped();
+			BodyTemperature.clear();
+		});
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+			if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+				SeasonalLife.onBlockBroken(serverLevel, pos, state);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+				SeasonalLife.onAnimalDeath(serverLevel, entity);
+			}
+		});
+		ServerEntityEvents.ENTITY_LOAD.register(SeasonalSpawns::onEntityLoad);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SeasonCommands.register(dispatcher));
 
 		LOGGER.info("Living Seasons loaded: {} days per season", SeasonsConfig.INSTANCE.daysPerSeason);
