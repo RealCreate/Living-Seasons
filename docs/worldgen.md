@@ -14,6 +14,31 @@ python3 tools/worldgen/build_worldgen.py <data/minecraft> <reports/biome_paramet
 Check it in game with `./gradlew runClientGameTest` (WorldgenVisualTest). It writes `worldgen_map.png` and screenshots
 to `build/run/clientGameTest/screenshots` and logs chunk generation time.
 
+## Village roads
+
+Unlike the terrain, roads are Java code (`net.livingseasons.worldgen.roads`), because a road has to know the land for a
+kilometre around.
+
+- `RoadNetwork` works out from the seed where villages will be and links two villages when no third one is closer to both.
+- `RoadPlanner` finds the route with an A* search over the generator's own heights, then smooths it and works out the
+  height of the road, bridges and tunnels along the whole line. A road takes about
+  a second to plan on 26.4 and around five on 26.1, where looking up heights is slower. That happens once per road, mostly
+  ahead of time on a background thread.
+- Bridges run exactly along x or z. `RoadPlanner.cross` finds the place and bends the road to meet it.
+- `BridgeDesign` picks what each bridge looks like and is saved with the road. Only add designs at the end of the list, because
+  saved roads store their number. `BridgeArchitect` draws the whole bridge once as a `Blueprint`, which is then placed chunk by
+  chunk. `Masonry` and `Timber` hold the stones and woods, `RoadStyle` the path blocks.
+- `BridgeShowroomTest` builds every design in an empty world, walks it and takes pictures. `LS_BRIDGE` picks designs by name.
+- `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
+  feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
+
+Each world keeps `livingseasons/roads.json` (on or off, and the layout version) and its planned roads in
+`livingseasons/roads/`, so a half-explored road keeps its route after an update. A world without that file is older than
+roads and never gets any. If a change would move roads, raise `VillageRoads.LAYOUT` and keep the old rules for old worlds.
+
+`WorldSettings.villageRoads` is the choice for a new world. Check roads in game with
+RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks the seed.
+
 ## Keeping existing worlds stable
 
 - Ids are permanent: biomes `livingseasons:alpine_meadow, maple_woods, highland_taiga, golden_steppe, red_canyons,

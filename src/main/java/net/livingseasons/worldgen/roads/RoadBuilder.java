@@ -1,0 +1,613 @@
+package net.livingseasons.worldgen.roads;
+
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.livingseasons.compat.Compat;
+import net.livingseasons.worldgen.trees.GiantTreeStructure;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+/** Draws the roads of one chunk while it generates. */
+final class RoadBuilder {
+	/** Roadside rocks. The last two are the stairs and the slab for tops. */
+	private static final Block[] ROCKS = {Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.TUFF, Blocks.ANDESITE_STAIRS, Blocks.ANDESITE_SLAB};
+	private static final Block[] SAND_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.TERRACOTTA, Blocks.PACKED_MUD, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
+	private static final Block[] RED_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
+	private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
+	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+	/** Near a village the road follows the ground exactly, like the village's own streets, then eases into its planned height. */
+	private static final int STREET = 10;
+	private static final int EASE = 14;
+	/** Half the width of a road with its edges. */
+	private static final double LANE = 2.7;
+	/** Half the width that is kept free of branches. */
+	private static final double DECK = 2.0;
+	/** A road keeps one style for about this many blocks. */
+	private static final int STRETCH = 220;
+
+	private final RoadNetwork network;
+	private final WorldGenLevel level;
+	private final ChunkAccess chunk;
+	private final StructureManager structures;
+	private final int minX;
+	private final int minZ;
+	private final long seed;
+	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+	private List<BoundingBox> buildings = List.of();
+
+	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		this.network = network;
+		this.level = level;
+		this.chunk = chunk;
+		this.structures = structures;
+		this.minX = chunk.getPos().getMinBlockX();
+		this.minZ = chunk.getPos().getMinBlockZ();
+		this.seed = level.getSeed();
+	}
+
+	/** A random number from 0 to 1 that is always the same for the same place. */
+	static double hash(long seed, int x, int z, int salt) {
+		long h = seed ^ x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
+		h = (h ^ h >>> 33) * 0xFF51AFD7ED558CCDL;
+		h = (h ^ h >>> 33) * 0xC4CEB9FE1A85EC53L;
+		return ((h ^ h >>> 33) >>> 11) * 0x1.0p-53;
+	}
+
+	void build(List<Road> roads) {
+		if (roads.isEmpty()) {
+			return;
+		}
+		buildings = new ArrayList<>();
+		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
+			// Roads run under the crown of a giant tree. The planner keeps them away from its trunk.
+			// A mineshaft is all passages, so a road may cut through it.
+			if (start.getStructure() instanceof GiantTreeStructure || start.getStructure() instanceof MineshaftStructure) {
+				continue;
+			}
+			for (StructurePiece piece : start.getPieces()) {
+				BoundingBox b = piece.getBoundingBox();
+				if (b.maxX() >= minX && b.minX() <= minX + 15 && b.maxZ() >= minZ && b.minZ() <= minZ + 15) {
+					buildings.add(b);
+				}
+			}
+		}
+		for (int x = minX; x < minX + 16; x++) {
+			for (int z = minZ; z < minZ + 16; z++) {
+				Spot spot = nearest(roads, chunk.getPos().x(), chunk.getPos().z(), x, z);
+				if (spot != null) {
+					column(spot, x, z);
+				}
+			}
+		}
+		for (Road road : roads) {
+			for (Blueprint bridge : bridges(road, chunk.getPos().x(), chunk.getPos().z())) {
+				bridge.build(this, chunk.getPos().x(), chunk.getPos().z());
+			}
+			lamps(road);
+		}
+	}
+
+	/** The bridges of a road that reach into a chunk or come close to it. */
+	private List<Blueprint> bridges(Road road, int chunkX, int chunkZ) {
+		IntArrayList points = road.pointsNear(chunkX, chunkZ);
+		if (points == null) {
+			return List.of();
+		}
+		Set<Integer> starts = new TreeSet<>();
+		for (int k = 0; k < points.size(); k++) {
+			// The stays of a rope bridge run on past its ends.
+			for (int d = -Blueprint.PAST; d <= Blueprint.PAST; d += Blueprint.PAST) {
+				int i = points.getInt(k) + d;
+				if (i >= 0 && i < road.length && road.kind[i] == Road.BRIDGE) {
+					starts.add(road.bridgeStart[i]);
+				}
+			}
+		}
+		List<Blueprint> out = new ArrayList<>();
+		for (int start : starts) {
+			out.add(road.bridge(start, network));
+		}
+		return out;
+	}
+
+	/** Clears leaves, branches and grass from just above every road that this chunk's trees can reach. */
+	void trim() {
+		int cx = chunk.getPos().x();
+		int cz = chunk.getPos().z();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				List<Road> roads = network.near(cx + dx, cz + dz);
+				if (roads.isEmpty()) {
+					continue;
+				}
+				int fromX = cx + dx << 4;
+				int fromZ = cz + dz << 4;
+				for (Road road : roads) {
+					for (Blueprint bridge : bridges(road, cx + dx, cz + dz)) {
+						bridge.prune(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
+					}
+				}
+				for (int x = Math.max(fromX, minX - 8); x < Math.min(fromX + 16, minX + 24); x++) {
+					for (int z = Math.max(fromZ, minZ - 8); z < Math.min(fromZ + 16, minZ + 24); z++) {
+						Spot spot = nearest(roads, cx + dx, cz + dz, x, z);
+						if (spot == null || spot.distance > DECK + 0.5 || Math.min(spot.index, spot.road.length - 1 - spot.index) < STREET
+								|| spot.road.kind[spot.index] == Road.BRIDGE) {
+							continue;
+						}
+						int y = spot.road.y[spot.index];
+						for (int up = 1; up <= 4; up++) {
+							BlockState grown = get(x, y + up, z);
+							// The logs in a tunnel are its frame.
+							if (grown.is(BlockTags.LEAVES) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
+								set(x, y + up, z, AIR);
+							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.getFluidState().isEmpty()
+									&& !grown.isAir() && !grown.is(Blocks.LANTERN) && !grown.is(Blocks.STONE_BUTTON) && grown.getCollisionShape(level, pos).isEmpty()) {
+								// Grass and flowers do not grow where people walk.
+								set(x, y + up, z, AIR);
+							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.isSolidRender()
+									&& Math.min(spot.index, spot.road.length - 1 - spot.index) > STREET + EASE) {
+								// A boulder of a chunk next door.
+								set(x, y + up, z, AIR);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- columns
+
+	/** The nearest point of any road to a column. Side is positive on one side of the road and negative on the other. */
+	private record Spot(Road road, int index, double distance, double side) {
+	}
+
+	private static Spot nearest(List<Road> roads, int chunkX, int chunkZ, int x, int z) {
+		Road best = null;
+		int bestIndex = 0;
+		double bestDistance = Road.REACH * Road.REACH;
+		Road onLand = null;
+		int landIndex = 0;
+		double landDistance = LANE * LANE;
+		for (Road road : roads) {
+			IntArrayList points = road.pointsNear(chunkX, chunkZ);
+			if (points == null) {
+				continue;
+			}
+			for (int k = 0; k < points.size(); k++) {
+				int i = points.getInt(k);
+				double dx = x + 0.5 - road.x[i];
+				double dz = z + 0.5 - road.z[i];
+				double d = dx * dx + dz * dz;
+				if (d < bestDistance) {
+					bestDistance = d;
+					best = road;
+					bestIndex = i;
+				}
+				if (d < landDistance && road.kind[i] != Road.BRIDGE) {
+					landDistance = d;
+					onLand = road;
+					landIndex = i;
+				}
+			}
+		}
+		if (best == null) {
+			return null;
+		}
+		if (best.kind[bestIndex] == Road.BRIDGE && onLand != null && onLand != best) {
+			// One road passes right by the bridge of another.
+			best = onLand;
+			bestIndex = landIndex;
+			bestDistance = landDistance;
+		}
+		int before = Math.max(0, bestIndex - 1);
+		int after = Math.min(best.length - 1, bestIndex + 1);
+		double tx = best.x[after] - best.x[before];
+		double tz = best.z[after] - best.z[before];
+		double side = tx * (z + 0.5 - best.z[bestIndex]) - tz * (x + 0.5 - best.x[bestIndex]);
+		return new Spot(best, bestIndex, Math.sqrt(bestDistance), side);
+	}
+
+	private void column(Spot spot, int x, int z) {
+		Road road = spot.road;
+		int i = spot.index;
+		int planned = road.y[i];
+		// Between villages a road may pass over what lies buried or sunk. Near them it can still move down a little.
+		int under = Math.min(i, road.length - 1 - i) < STREET + EASE ? planned - 6 : planned;
+		for (BoundingBox b : buildings) {
+			if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ() && b.maxY() >= under && b.minY() <= planned + 8) {
+				return;
+			}
+		}
+		// Past the last point the road is over: no half circle behind the street it joins.
+		if ((i == 0 || i == road.length - 1) && spot.distance > DECK + 0.7) {
+			return;
+		}
+		int ground = groundAt(x, z, planned);
+		switch (road.kind[i]) {
+			case Road.BRIDGE -> {
+				// Drawn as a whole, see build.
+			}
+			case Road.TUNNEL -> tunnel(spot, x, z, planned);
+			default -> {
+				int target = planned;
+				int fromEnd = Math.min(i, road.length - 1 - i);
+				if (fromEnd < STREET + EASE) {
+					int local = Math.clamp(ground, planned - 4, planned + 4);
+					double t = Math.clamp((fromEnd - STREET) / (double) EASE, 0, 1);
+					target = (int) Math.round(local + (planned - local) * t);
+				}
+				ground(spot, x, z, target, ground, target == planned && road.step[i]);
+			}
+		}
+	}
+
+	private void ground(Spot spot, int x, int z, int y, int ground, boolean step) {
+		BlockState top = get(x, ground, z);
+		boolean wet = !get(x, ground + 1, z).getFluidState().isEmpty();
+		Holder<Biome> biome = level.getBiome(pos.set(x, y, z));
+		// Styles take turns along a road, and mix a little where they meet.
+		int stretch = (int) ((spot.index + hash(seed, x, z, 27) * 14) / STRETCH);
+		RoadStyle style = RoadStyle.on(top, biome, hash(seed, spot.road.id, stretch, 28));
+		// The edges wander in and out a little, differently on each side.
+		double wander = hash(seed, spot.index / 7, spot.side > 0 ? 1 : 2, 21) * 0.9;
+		double width = 1.7 + wander;
+		double beyond = spot.distance - width;
+
+		if (beyond <= 0) {
+			boolean edge = beyond > -0.8;
+			if (ground < y - 16) {
+				// A cave mouth or ravine opened up under the road: cross it on planks.
+				clear(x, y + 1, z, y + 4);
+				set(x, y, z, Blocks.SPRUCE_PLANKS.defaultBlockState());
+				if (step) {
+					set(x, y + 1, z, Blocks.SPRUCE_SLAB.defaultBlockState());
+				}
+				return;
+			}
+			for (int fy = Math.min(ground, y - 1); fy < y; fy++) {
+				if (fy > ground || isTurf(get(x, fy, z))) {
+					set(x, fy, z, wet || y - ground > 5 ? Masonry.STONE.foot(hash(seed, x * 31 + fy, z, 25)) : style.fill);
+				}
+			}
+			clear(x, y + 1, z, Math.max(ground, y + 4));
+			BlockState surface = style.surface(beyond > -0.9, spot.index, worn(x, z));
+			if (step) {
+				set(x, y, z, style.solid);
+				set(x, y + 1, z, style.slab);
+			} else if (!edge || wet || hash(seed, x, z, 23) > 0.22) {
+				pave(x, y, z, surface, style);
+				if (edge && !wet && !surface.is(Blocks.DIRT_PATH) && hash(seed, x, z, 50) < 0.05) {
+					// Loose pebbles.
+					set(x, y + 1, z, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR));
+				}
+			} else {
+				set(x, y, z, turf(top));
+			}
+			return;
+		}
+		if (wet || spot.distance > Road.REACH - 1) {
+			return;
+		}
+		// Banks: ease the land up or down to the road, more gently the closer it already is.
+		int surface = ground;
+		int highest = y + (int) Math.ceil(beyond * 1.2);
+		int lowest = y - (int) Math.floor(beyond * 0.8);
+		if (ground > highest) {
+			clear(x, highest + 1, z, ground);
+			set(x, highest, z, turf(top));
+			surface = highest;
+		} else if (ground < lowest && lowest - ground <= 9) {
+			if (isTurf(top)) {
+				set(x, ground, z, Blocks.DIRT.defaultBlockState());
+			}
+			for (int fy = ground + 1; fy < lowest; fy++) {
+				set(x, fy, z, under(top));
+			}
+			set(x, lowest, z, turf(top));
+			surface = lowest;
+		}
+		if (Math.abs(surface - y) <= 1) {
+			roadside(spot, x, z, surface, beyond, biome, style);
+		}
+	}
+
+	/** From 0 to 1, in patches a few blocks wide, so that the stones of a road lie in groups. */
+	private double worn(int x, int z) {
+		double fx = x / 2.7;
+		double fz = z / 2.7;
+		int ix = (int) Math.floor(fx);
+		int iz = (int) Math.floor(fz);
+		double tx = fx - ix;
+		double tz = fz - iz;
+		double top = hash(seed, ix, iz, 29) * (1 - tx) + hash(seed, ix + 1, iz, 29) * tx;
+		double bottom = hash(seed, ix, iz + 1, 29) * (1 - tx) + hash(seed, ix + 1, iz + 1, 29) * tx;
+		double smooth = Math.clamp((top * (1 - tz) + bottom * tz - 0.5) * 1.5 + 0.5, 0, 1);
+		return smooth * 0.5 + hash(seed, x, z, 22) * 0.5;
+	}
+
+	/** Hedges, rocks, bits of fence and flowers along the road, in clusters with open stretches between them. */
+	private void roadside(Spot spot, int x, int z, int surface, double beyond, Holder<Biome> biome, RoadStyle style) {
+		int fromEnd = Math.min(spot.index, spot.road.length - 1 - spot.index);
+		// Branches are kept off the road up to this distance, see trim.
+		if (fromEnd < STREET + 4 || spot.distance <= DECK + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir()) {
+			return;
+		}
+		int side = spot.side > 0 ? 1 : 0;
+		int cluster = spot.index / 7;
+		int within = spot.index % 7;
+		long own = seed ^ spot.road.id * 31L;
+		// Dressed up near villages, plainer in between.
+		double kind = hash(own, cluster, side, 41) / (fromEnd < 150 ? 1 : 0.62);
+		double here = hash(seed, x, z, 42);
+		boolean dry = style == RoadStyle.SAND || style == RoadStyle.RED_SAND;
+		boolean open = within == 0;
+		boolean first = beyond < 1.25;
+		if (kind < 0.34 && !open && !dry) {
+			// A hedge, sometimes with a rock or two in it, like a garden path.
+			if (beyond < 1.9 && (first || here < 0.5)) {
+				BlockState leaves = hedge(biome, hash(own, cluster, side, 43) < 0.4);
+				boolean gap = kind > 0.17 && within == 3;
+				if (gap) {
+					rock(x, z, surface, here, style);
+				} else {
+					set(x, surface + 1, z, leaves);
+					if (here < 0.2) {
+						set(x, surface + 2, z, leaves);
+					}
+				}
+			}
+			return;
+		}
+		if (kind < 0.52 && !open) {
+			// Rocks, highest in the middle of the group.
+			if (beyond < 1.8 && (first || here < 0.4)) {
+				int high = within >= 2 && within <= 4 && first ? 2 : 1;
+				if (high == 2) {
+					set(x, surface + 1, z, rocks(style)[(int) (hash(seed, x, z, 44) * (ROCKS.length - 2))].defaultBlockState());
+				}
+				rock(x, z, surface + high - 1, here, style);
+			}
+			return;
+		}
+		if (kind < 0.62 && within >= 1 && within <= 5) {
+			if (first) {
+				Timber wood = Timber.in(biome, hash(seed, spot.road.id, 0, 45));
+				if (within == 1 || within == 5) {
+					set(x, surface + 1, z, wood.log);
+				} else {
+					connected(x, surface + 1, z, wood.fence);
+				}
+			}
+			return;
+		}
+		if (here < 0.24) {
+			BlockState ground = get(x, surface, z);
+			double plant = hash(seed, x, z, 46);
+			if (dry && ground.is(BlockTags.SAND)) {
+				set(x, surface + 1, z, Blocks.DEAD_BUSH.defaultBlockState());
+			} else if (ground.is(Blocks.GRASS_BLOCK)) {
+				set(x, surface + 1, z, (plant < 0.4 ? Blocks.SHORT_GRASS : plant < 0.6 ? Blocks.FERN : plant < 0.74 ? Blocks.OXEYE_DAISY
+					: plant < 0.87 ? Blocks.CORNFLOWER : Blocks.DANDELION).defaultBlockState());
+			}
+		}
+	}
+
+	private static Block[] rocks(RoadStyle style) {
+		return style == RoadStyle.SAND ? SAND_ROCKS : style == RoadStyle.RED_SAND ? RED_ROCKS : ROCKS;
+	}
+
+	/** The top of a rock: a whole block, a slab or a stair turned any way. */
+	private void rock(int x, int z, int on, double roll, RoadStyle style) {
+		Block[] rocks = rocks(style);
+		double shape = hash(seed, x, z, 48);
+		Direction way = Direction.from2DDataValue((int) (hash(seed, x, z, 49) * 4));
+		set(x, on + 1, z, shape < 0.4 ? rocks[rocks.length - 1].defaultBlockState() : shape < 0.7 ? Blueprint.stairs(rocks[rocks.length - 2], way)
+			: rocks[(int) (roll * (rocks.length - 2))].defaultBlockState());
+	}
+
+	private static BlockState hedge(Holder<Biome> biome, boolean flowers) {
+		boolean cold = biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.3f;
+		Block leaves = cold ? Blocks.SPRUCE_LEAVES : biome.is(BiomeTags.IS_SAVANNA) ? Blocks.ACACIA_LEAVES
+			: biome.is(BiomeTags.IS_JUNGLE) ? Blocks.JUNGLE_LEAVES : flowers ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
+		return leaves.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+	}
+
+	private void tunnel(Spot spot, int x, int z, int y) {
+		if (spot.distance > 2.6) {
+			return;
+		}
+		boolean wall = spot.distance > 1.7;
+		boolean frame = spot.index % 8 == 0;
+		int roof = spot.distance < 1.2 ? y + 4 : y + 3;
+		for (int cy = y + 1; cy <= roof; cy++) {
+			// Water in the rock stays out of the tunnel.
+			boolean fluid = !get(x, cy, z).getFluidState().isEmpty();
+			set(x, cy, z, fluid ? Blocks.STONE.defaultBlockState() : AIR);
+		}
+		if (get(x, roof + 1, z).is(BlockTags.SAND) || get(x, roof + 1, z).is(Blocks.GRAVEL)) {
+			set(x, roof + 1, z, Blocks.STONE.defaultBlockState());
+		}
+		if (spot.road.step[spot.index]) {
+			set(x, y, z, RoadStyle.COBBLE.solid);
+			set(x, y + 1, z, RoadStyle.COBBLE.slab);
+		} else {
+			pave(x, y, z, RoadStyle.COBBLE.surface(wall, spot.index, hash(seed, x, z, 22)), RoadStyle.COBBLE);
+		}
+		if (frame) {
+			if (wall) {
+				set(x, y + 1, z, Blocks.SPRUCE_LOG.defaultBlockState());
+				set(x, y + 2, z, Blocks.SPRUCE_LOG.defaultBlockState());
+				set(x, y + 3, z, Blocks.SPRUCE_LOG.defaultBlockState());
+			} else {
+				set(x, y + 4, z, Blocks.SPRUCE_PLANKS.defaultBlockState());
+				if (spot.distance < 0.75 && spot.index % 16 == 0) {
+					set(x, y + 3, z, LANTERN.setValue(LanternBlock.HANGING, true));
+				}
+			}
+		}
+	}
+
+	/** Lanterns on posts along the last stretch before a village, on alternating sides. */
+	private void lamps(Road road) {
+		IntArrayList points = road.pointsNear(chunk.getPos().x(), chunk.getPos().z());
+		if (points == null) {
+			return;
+		}
+		for (int k = 0; k < points.size(); k++) {
+			int i = points.getInt(k);
+			int fromEnd = Math.min(i, road.length - 1 - i);
+			// Close together near a village, far apart between them.
+			boolean near = fromEnd <= 110;
+			if ((near ? fromEnd % 22 != 12 : fromEnd % 70 != 30) || i == 0 || i == road.length - 1 || road.kind[i] != Road.GROUND) {
+				continue;
+			}
+			double tx = road.x[i + 1] - road.x[i - 1];
+			double tz = road.z[i + 1] - road.z[i - 1];
+			double size = Math.max(0.01, Math.hypot(tx, tz));
+			int side = fromEnd / 22 % 2 == 0 ? 1 : -1;
+			int x = (int) Math.floor(road.x[i] - tz / size * 3.6 * side);
+			int z = (int) Math.floor(road.z[i] + tx / size * 3.6 * side);
+			if (x >> 4 != minX >> 4 || z >> 4 != minZ >> 4 || inBuilding(x, z)) {
+				continue;
+			}
+			int ground = groundAt(x, z, road.y[i]);
+			if (Math.abs(ground - road.y[i]) > 3 || !get(x, ground + 1, z).isAir()) {
+				continue;
+			}
+			lamp(x, ground, z, (int) Math.signum(road.x[i] - x), (int) Math.signum(road.z[i] - z), Math.abs(tx) > Math.abs(tz),
+				Timber.in(level.getBiome(pos.set(x, ground, z)), hash(seed, road.id, 0, 45)), hash(seed, road.id, fromEnd < i ? 1 : 0, 47));
+		}
+	}
+
+	/** One lamp post, in one of three shapes. */
+	private void lamp(int x, int ground, int z, int towardsX, int towardsZ, boolean roadAlongX, Timber wood, double shape) {
+		set(x, ground + 1, z, (shape < 0.5 ? Blocks.COBBLESTONE_WALL : Blocks.STONE_BRICK_WALL).defaultBlockState());
+		if (shape < 0.35) {
+			set(x, ground + 2, z, wood.fence.defaultBlockState());
+			set(x, ground + 3, z, LANTERN);
+			return;
+		}
+		for (int up = 2; up <= 4; up++) {
+			connected(x, ground + up, z, wood.fence);
+		}
+		set(x, ground + 5, z, wood.slab);
+		// Arms lean over the road, or to both sides.
+		int dx = roadAlongX ? 0 : towardsX == 0 ? 1 : towardsX;
+		int dz = roadAlongX ? towardsZ == 0 ? 1 : towardsZ : 0;
+		for (int arm = 1; arm >= (shape < 0.7 ? 1 : -1); arm -= 2) {
+			int ax = x + dx * arm;
+			int az = z + dz * arm;
+			if (get(ax, ground + 4, az).isAir() && get(ax, ground + 3, az).isAir()) {
+				connected(ax, ground + 4, az, wood.fence);
+				set(ax, ground + 3, az, LANTERN.setValue(LanternBlock.HANGING, true));
+			}
+		}
+	}
+
+	private boolean inBuilding(int x, int z) {
+		for (BoundingBox b : buildings) {
+			if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ---------------------------------------------------------------- blocks
+
+	/** Top block of the land in a column, looking past water, plants and trees that reached in from the next chunk. */
+	int groundAt(int x, int z, int planned) {
+		int y = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), planned) + 1;
+		int bottom = level.getMinY();
+		while (y > bottom) {
+			BlockState state = get(x, y, z);
+			if (state.isSolid() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS) && !state.is(Blocks.ICE)) {
+				return y;
+			}
+			y--;
+		}
+		return bottom;
+	}
+
+	/** Puts a block in the open air, never in water or rock. */
+	void hang(int x, int y, int z, BlockState state) {
+		if (get(x, y, z).isAir()) {
+			set(x, y, z, state);
+		}
+	}
+
+	/** Removes land and leaves, but keeps tree trunks and lets water be. */
+	void clear(int x, int fromY, int z, int toY) {
+		for (int y = fromY; y <= toY; y++) {
+			BlockState state = get(x, y, z);
+			if (!state.isAir() && state.getFluidState().isEmpty() && !state.is(BlockTags.LOGS)) {
+				set(x, y, z, AIR);
+			}
+		}
+	}
+
+	private static boolean isTurf(BlockState state) {
+		return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM);
+	}
+
+	/** What the surface looks like once the land was moved: the same as before. */
+	private static BlockState turf(BlockState top) {
+		return top.isAir() || !top.getFluidState().isEmpty() ? Blocks.DIRT.defaultBlockState() : top;
+	}
+
+	private static BlockState under(BlockState top) {
+		if (top.is(Blocks.SAND)) {
+			return Blocks.SANDSTONE.defaultBlockState();
+		}
+		if (top.is(Blocks.RED_SAND)) {
+			return Blocks.RED_SANDSTONE.defaultBlockState();
+		}
+		return isTurf(top) || top.isAir() || !top.getFluidState().isEmpty() ? Blocks.DIRT.defaultBlockState() : top;
+	}
+
+	BlockState get(int x, int y, int z) {
+		return level.getBlockState(pos.set(x, y, z));
+	}
+
+	void set(int x, int y, int z, BlockState state) {
+		level.setBlock(pos.set(x, y, z), state, Block.UPDATE_CLIENTS);
+	}
+
+	/** Lays road surface. Gravel over a cave would fall and leave a hole, so something firm goes there instead. */
+	private void pave(int x, int y, int z, BlockState surface, RoadStyle style) {
+		boolean falls = surface.getBlock() instanceof FallingBlock && FallingBlock.isFree(get(x, y - 1, z));
+		set(x, y, z, falls ? style.solid : surface);
+	}
+
+	/** Places a fence or wall that joins up with its neighbours when the chunk finishes. */
+	void connected(int x, int y, int z, Block block) {
+		set(x, y, z, block.defaultBlockState());
+		Compat.finishShapeLater(level.getChunk(pos), pos);
+	}
+}
