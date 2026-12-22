@@ -33,6 +33,7 @@ public final class ClientSeasons {
 
 	public static void onDisconnect() {
 		SeasonClock.setActive(false);
+		Climate.clearRivers(true);
 		lastSignature = Integer.MIN_VALUE;
 		blizzard = 0f;
 		blizzardPrev = 0f;
@@ -48,6 +49,7 @@ public final class ClientSeasons {
 	}
 
 	public static void tick(Minecraft client) {
+		SeasonClock.markClientThread();
 		ClientLevel level = client.level;
 		if (level == null) {
 			return;

@@ -1,0 +1,6 @@
+{
+  "parent": "livingseasons:block/seasonal/birch_leaves",
+  "textures": {
+    "all": "livingseasons:block/seasonal/oak_leaves"
+  }
+}

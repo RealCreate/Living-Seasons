@@ -1,0 +1,6 @@
+{
+  "parent": "livingseasons:block/seasonal/red_poplar_leaves",
+  "textures": {
+    "all": "livingseasons:block/seasonal/pale_oak_leaves"
+  }
+}

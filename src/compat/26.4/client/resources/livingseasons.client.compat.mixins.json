@@ -3,7 +3,8 @@
 	"package": "net.livingseasons.client.mixin.compat",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"FogColorMixin"
+		"FogColorMixin",
+		"PrecipitationMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

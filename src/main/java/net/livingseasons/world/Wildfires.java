@@ -36,7 +36,7 @@ public final class Wildfires {
 		if (!SeasonsConfig.INSTANCE.wildfires || !SeasonClock.isActive() || level.isRaining()) {
 			return false;
 		}
-		return dryConditions(level) || drySavanna(level, pos);
+		return dryConditions(level) && Climate.zone(level, pos) != ClimateZone.TROPICAL || drySavanna(level, pos);
 	}
 
 	private static boolean dryConditions(ServerLevel level) {
@@ -120,7 +120,8 @@ public final class Wildfires {
 			return;
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
-		if (!level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || Climate.temperature(level, top) < 0.5f) {
+		if (!level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || Climate.temperature(level, top) < 0.5f
+			|| Climate.zone(level, top) == ClimateZone.TROPICAL) {
 			return;
 		}
 		LightningBolt bolt = Mobs.<LightningBolt>as(Mobs.LIGHTNING_BOLT).create(level, EntitySpawnReason.EVENT);

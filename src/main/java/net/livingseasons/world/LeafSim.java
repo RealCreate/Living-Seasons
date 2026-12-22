@@ -23,7 +23,7 @@ public final class LeafSim {
 			return;
 		}
 		int groundY = level.getHeight(GROUND, x, z);
-		float stage = SeasonClock.leafStage(groundY + 6, level.getSeaLevel(), 0f);
+		float stage = Climate.leafStage(level, new BlockPos(x, groundY + 6, z), 0f);
 		// Leaves fall while trees are turning (yellow -> red) until they are bare.
 		if (stage < 0.25f || stage > 1.15f) {
 			return;
@@ -57,7 +57,7 @@ public final class LeafSim {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, groundY + 1, z);
 		for (int i = 0; i < 14; i++) {
 			BlockState s = level.getBlockState(p);
-			if (s.getBlock() instanceof LeavesBlock && Climate.isDeciduous(s.getBlock()) && !s.getValue(LeavesBlock.PERSISTENT)) {
+			if (s.getBlock() instanceof LeavesBlock && Climate.isDeciduous(s) && !s.getValue(LeavesBlock.PERSISTENT)) {
 				return true;
 			}
 			p.move(0, 1, 0);

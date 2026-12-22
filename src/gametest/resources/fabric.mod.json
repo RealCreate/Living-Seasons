@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"net.livingseasons.test.SmokeTest",
+			"net.livingseasons.test.ClimateTest",
 			"net.livingseasons.test.TreeFellingTest",
 			"net.livingseasons.test.SkillsScreenTest",
 			"net.livingseasons.test.FeaturesTest",

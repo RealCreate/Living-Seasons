@@ -30,9 +30,12 @@ public final class CatchUp {
 
 	private static final Map<ServerLevel, LongLinkedOpenHashSet> PENDING = new IdentityHashMap<>();
 
+	/** Raised when the rules change, so chunks saved by an older version are brought up to date once. */
+	private static final int STAMP_BASE = 16;
+
 	/** The year is split into 16 steps; a chunk is updated when it last saw a different step. */
 	public static int currentStamp() {
-		return (int) (SeasonClock.phase() * 16f);
+		return (int) (SeasonClock.phase() * 16f) + STAMP_BASE;
 	}
 
 	public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
@@ -68,8 +71,6 @@ public final class CatchUp {
 	private static void update(ServerLevel level, LevelChunk chunk) {
 		int stamp = currentStamp();
 		chunk.setAttached(SeasonServer.CHUNK_STAMP, stamp);
-		float coldness = SeasonClock.coldness(level.getSeaLevel(), level.getSeaLevel());
-		boolean deepWinter = coldness > 0.9f;
 		int minX = chunk.getPos().getMinBlockX();
 		int minZ = chunk.getPos().getMinBlockZ();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -88,11 +89,24 @@ public final class CatchUp {
 				}
 				float temp = Climate.temperature(level, top);
 				BlockState belowState = chunk.getBlockState(below);
+				boolean ice = WaterSim.isFrozenWater(level, below, belowState);
+				if (ice && (temp > 0.25f || !WaterSim.canFreeze(level, below))) {
+					// The thaw, or sea ice from before the sea stopped freezing. Snow on it goes too.
+					if (chunk.getBlockState(top).is(Blocks.SNOW)) {
+						level.setBlock(top, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+					level.setBlock(below, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+					continue;
+				}
 				if (temp < Climate.FREEZING) {
 					// Winter while you were away: a blanket of snow, frozen shores.
 					if (belowState.is(Blocks.WATER) && chunk.getFluidState(below).isSourceOfType(Fluids.WATER)) {
-						if (WaterSim.seasonallyFreezes(holder) && biome.shouldFreeze(level, below, !deepWinter)) {
-							level.setBlock(below, deepWinter ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
+						boolean deepWinter = temp < -0.05f;
+						if (WaterSim.coldEnough(level, below) && (deepWinter || WaterSim.touchesShore(level, below))
+							&& level.getBrightness(LightLayer.BLOCK, below) < 10 && WaterSim.canFreeze(level, below)) {
+							// Puddles stay thin ice, so the thaw can tell them from ice someone placed.
+							boolean deep = chunk.getFluidState(below.below()).is(Fluids.WATER);
+							level.setBlock(below, deepWinter && deep ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
 						}
 						continue;
 					}
@@ -106,9 +120,6 @@ public final class CatchUp {
 					SnowColumn col = SnowColumn.at(level, top);
 					if (col.layers > 0) {
 						SnowColumn.setLayers(level, top, 0);
-					}
-					if ((belowState.is(Blocks.ICE) || belowState.is(ModBlocks.THIN_ICE)) && chunk.getFluidState(below.below()).is(Fluids.WATER)) {
-						level.setBlock(below, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 					}
 					if (top.getY() > level.getMinY()) {
 						BlockState atTop = chunk.getBlockState(top);

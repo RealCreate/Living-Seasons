@@ -4,6 +4,7 @@ import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.Climate;
+import net.livingseasons.world.ClimateZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -64,11 +65,11 @@ public final class SeasonalLife {
 
 	/**
 	 * How likely a growth tick is to count, 0..1, plus a spring bonus above 1 (1.5 = an extra growth
-	 * step half the time). Greenhouses (no sky above) are always in season.
+	 * step half the time). Greenhouses (no sky above) and the tropics are always in season.
 	 */
 	public static float growthChance(ServerLevel level, BlockPos pos, BlockState state) {
-		if (!on() || !level.canSeeSky(pos)) {
-			return 1f;
+		if (!on() || !level.canSeeSky(pos) || Climate.zone(level, pos) == ClimateZone.TROPICAL) {
+			return 1f; // the tropics have no off-season
 		}
 		Set<Season> good = CROP_SEASONS.get(state.getBlock());
 		Season season = SeasonClock.season();
@@ -129,11 +130,11 @@ public final class SeasonalLife {
 		}
 	}
 
-	/** Bees stay in the hive when it's cold, and all winter. */
+	/** Bees stay in the hive when it's cold: all winter, except where winters are warm. */
 	public static boolean beesStayHome(ServerLevel level, BlockPos pos) {
 		if (!SeasonClock.isActive() || !SeasonsConfig.INSTANCE.seasonalAnimals) {
 			return false;
 		}
-		return SeasonClock.season() == Season.WINTER || Climate.temperature(level, pos) < 0.35f;
+		return Climate.temperature(level, pos) < 0.35f;
 	}
 }
