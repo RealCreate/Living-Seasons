@@ -254,11 +254,19 @@ public final class Adventuring {
 			return;
 		}
 		int now = server.getTickCount();
+		if (now % 5 == 0) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				Exploring.onRoad(player, Skills.data(player).has(Perk.PATHFINDER));
+			}
+		}
 		if (now % 100 == 0) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (!player.isSpectator() && Skills.data(player).has(Perk.TREASURE_SENSE)) {
 					senseTreasure(player);
 				}
+				Exploring.look(player);
+				Exploring.caveEyes(player, Skills.data(player));
+				Weapons.tidewalk(player, Skills.data(player));
 				if (now % 200 == 0) {
 					countDistance(player);
 				}

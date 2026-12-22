@@ -12,7 +12,7 @@ import java.util.function.ToIntFunction;
 public record Trial(String id, String text, int goal, Kind kind, ToIntFunction<Event> counter, Function<Event, String> distinctKey) {
 	public enum Kind {
 		TREE_FELLED, BLOCK_MINED, ORE_MINED, DUG, HARVEST, KILL, ARROW_HIT, ARROW_KILL, DAMAGE_TAKEN, BLIZZARD,
-		CATCH, BREED, TAME, MOVE, FALL, CHEST
+		CATCH, BREED, TAME, MOVE, FALL, CHEST, BLOCK, SMASH, BIOME, STRUCTURE
 	}
 
 	/**

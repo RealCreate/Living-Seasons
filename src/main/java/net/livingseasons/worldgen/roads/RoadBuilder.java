@@ -47,6 +47,8 @@ final class RoadBuilder {
 	private static final double LANE = 2.7;
 	/** Half the width that is kept free of branches. */
 	private static final double DECK = 2.0;
+	/** Blocks above a road that are kept free of wood and leaves. */
+	static final int HEADROOM = 4;
 	/** A road keeps one style for about this many blocks. */
 	private static final int STRETCH = 220;
 
@@ -105,7 +107,7 @@ final class RoadBuilder {
 			}
 		}
 		for (Road road : roads) {
-			for (Blueprint bridge : bridges(road, chunk.getPos().x(), chunk.getPos().z())) {
+			for (Blueprint bridge : bridges(road, chunk.getPos().x(), chunk.getPos().z(), network)) {
 				bridge.build(this, chunk.getPos().x(), chunk.getPos().z());
 			}
 			lamps(road);
@@ -113,7 +115,7 @@ final class RoadBuilder {
 	}
 
 	/** The bridges of a road that reach into a chunk or come close to it. */
-	private List<Blueprint> bridges(Road road, int chunkX, int chunkZ) {
+	static List<Blueprint> bridges(Road road, int chunkX, int chunkZ, RoadNetwork network) {
 		IntArrayList points = road.pointsNear(chunkX, chunkZ);
 		if (points == null) {
 			return List.of();
@@ -148,19 +150,18 @@ final class RoadBuilder {
 				int fromX = cx + dx << 4;
 				int fromZ = cz + dz << 4;
 				for (Road road : roads) {
-					for (Blueprint bridge : bridges(road, cx + dx, cz + dz)) {
+					for (Blueprint bridge : bridges(road, cx + dx, cz + dz, network)) {
 						bridge.prune(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
 					}
 				}
 				for (int x = Math.max(fromX, minX - 8); x < Math.min(fromX + 16, minX + 24); x++) {
 					for (int z = Math.max(fromZ, minZ - 8); z < Math.min(fromZ + 16, minZ + 24); z++) {
 						Spot spot = nearest(roads, cx + dx, cz + dz, x, z);
-						if (spot == null || spot.distance > DECK + 0.5 || Math.min(spot.index, spot.road.length - 1 - spot.index) < STREET
-								|| spot.road.kind[spot.index] == Road.BRIDGE) {
+						if (spot == null || !trimmed(spot) || spot.road.kind[spot.index] == Road.BRIDGE) {
 							continue;
 						}
 						int y = spot.road.y[spot.index];
-						for (int up = 1; up <= 4; up++) {
+						for (int up = 1; up <= HEADROOM; up++) {
 							BlockState grown = get(x, y + up, z);
 							// The logs in a tunnel are its frame.
 							if (grown.is(BlockTags.LEAVES) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
@@ -184,10 +185,30 @@ final class RoadBuilder {
 	// ---------------------------------------------------------------- columns
 
 	/** The nearest point of any road to a column. Side is positive on one side of the road and negative on the other. */
-	private record Spot(Road road, int index, double distance, double side) {
+	record Spot(Road road, int index, double distance, double side) {
 	}
 
-	private static Spot nearest(List<Road> roads, int chunkX, int chunkZ, int x, int z) {
+	/** Whether branches are kept off the road here. Near a village the road is a street, where trees may stand. */
+	static boolean trimmed(Spot spot) {
+		return spot.distance <= DECK + 0.5 && Math.min(spot.index, spot.road.length - 1 - spot.index) >= STREET;
+	}
+
+	/** Whether the road is at its planned height here, not easing down to the ground of a village. */
+	static boolean planned(Spot spot) {
+		return Math.min(spot.index, spot.road.length - 1 - spot.index) >= STREET + EASE;
+	}
+
+	/** Blocks past the edge of the road, negative on it. The edges wander in and out a little, differently on each side. */
+	static double beyond(long seed, Spot spot) {
+		return spot.distance - 1.7 - hash(seed, spot.index / 7, spot.side > 0 ? 1 : 2, 21) * 0.9;
+	}
+
+	/** How high the land may be some blocks beyond the edge of a road at height y. Anything above is cut away. */
+	static int bank(int y, double beyond) {
+		return y + (int) Math.ceil(beyond * 1.2);
+	}
+
+	static Spot nearest(List<Road> roads, int chunkX, int chunkZ, int x, int z) {
 		Road best = null;
 		int bestIndex = 0;
 		double bestDistance = Road.REACH * Road.REACH;
@@ -274,10 +295,7 @@ final class RoadBuilder {
 		// Styles take turns along a road, and mix a little where they meet.
 		int stretch = (int) ((spot.index + hash(seed, x, z, 27) * 14) / STRETCH);
 		RoadStyle style = RoadStyle.on(top, biome, hash(seed, spot.road.id, stretch, 28));
-		// The edges wander in and out a little, differently on each side.
-		double wander = hash(seed, spot.index / 7, spot.side > 0 ? 1 : 2, 21) * 0.9;
-		double width = 1.7 + wander;
-		double beyond = spot.distance - width;
+		double beyond = beyond(seed, spot);
 
 		if (beyond <= 0) {
 			boolean edge = beyond > -0.8;
@@ -316,7 +334,7 @@ final class RoadBuilder {
 		}
 		// Banks: ease the land up or down to the road, more gently the closer it already is.
 		int surface = ground;
-		int highest = y + (int) Math.ceil(beyond * 1.2);
+		int highest = bank(y, beyond);
 		int lowest = y - (int) Math.floor(beyond * 0.8);
 		if (ground > highest) {
 			clear(x, highest + 1, z, ground);

@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.WorldgenBlocks;
+import net.livingseasons.worldgen.roads.RoadClearance;
+import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
@@ -110,7 +113,8 @@ public final class TreePlacer {
 			}
 		}
 		BlockPos foot = new BlockPos(x, y, z);
-		if (y + tree.maxY >= level.getMaxY() || generating && !hasRoom(level, foot, config.spacing) || !fits(level, foot, tree, generating)) {
+		if (y + tree.maxY >= level.getMaxY() || generating && !hasRoom(level, foot, config.spacing) || !fits(level, foot, tree, generating)
+				|| generating && !clearOfRoads(level, foot, tree)) {
 			return false;
 		}
 		write(level, random, foot, tree, species, config);
@@ -171,6 +175,64 @@ public final class TreePlacer {
 			}
 		}
 		return blocked * 16 <= wood;
+	}
+
+	/**
+	 * Roads keep their headroom free of wood. A branch may lose its tip to that, but a tree does not grow where its trunk
+	 * would be cut, or where any of its wood would be left hanging in the air.
+	 */
+	private static boolean clearOfRoads(WorldGenLevel level, BlockPos foot, GrownTree tree) {
+		RoadClearance roads = VillageRoads.clearance(level, foot.getX(), foot.getZ(), tree.reach());
+		if (roads == null) {
+			return true;
+		}
+		LongOpenHashSet left = new LongOpenHashSet();
+		LongArrayList cut = new LongArrayList();
+		LongArrayList held = new LongArrayList();
+		for (int i = 0; i < tree.positions.length && GrownTree.isWood(tree.kinds[i]); i++) {
+			long k = tree.positions[i];
+			int x = foot.getX() + GrownTree.x(k), dy = GrownTree.y(k), z = foot.getZ() + GrownTree.z(k);
+			if (roads.cuts(x, foot.getY() + dy, z)) {
+				cut.add(k);
+				continue;
+			}
+			left.add(k);
+			if (dy <= 0) {
+				// Low wood gets a root down to the ground, see root.
+				if (roads.undermines(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1, z)) {
+					return false;
+				}
+				held.add(k);
+			}
+		}
+		for (int i = 0; i < cut.size(); i++) {
+			long k = cut.getLong(i);
+			// Part of the trunk: wood right above the cut would hang over the road.
+			if (GrownTree.y(k) <= 0 || left.contains(GrownTree.pack(GrownTree.x(k), GrownTree.y(k) + 1, GrownTree.z(k)))) {
+				return false;
+			}
+		}
+		if (cut.isEmpty()) {
+			return true;
+		}
+		// Everything that is left must still hang together with the foot of the tree.
+		for (int i = 0; i < held.size(); i++) {
+			left.remove(held.getLong(i));
+		}
+		while (!held.isEmpty()) {
+			long k = held.popLong();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						long next = GrownTree.pack(GrownTree.x(k) + dx, GrownTree.y(k) + dy, GrownTree.z(k) + dz);
+						if (left.remove(next)) {
+							held.push(next);
+						}
+					}
+				}
+			}
+		}
+		return left.isEmpty();
 	}
 
 	static BlockState state(TreeSpecies species, byte kind) {

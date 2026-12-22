@@ -12,6 +12,11 @@ public final class TestCompat {
 	private TestCompat() {
 	}
 
+	/** Takes the pop-ups in the corner off the screen, so that they do not cover a screenshot. */
+	static void clearToasts(ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
+	}
+
 	static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
 		server.waitFor(condition, maxTicks);
 	}

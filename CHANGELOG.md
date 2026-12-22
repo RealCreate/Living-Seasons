@@ -7,8 +7,15 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 Not released yet. The next version bump takes these notes into its own section.
 
+- **Six more skills**, 17 in all, each with four trials and four perks:
+  - Axes, Spears, Maces and Tridents: now every weapon has its own skill and deals up to 40% more damage. Archery covers bows and crossbows. Thrown tridents train Tridents and no longer Archery. Chopping trees still trains Woodcutting, fighting with the axe trains Axes.
+  - Shields: blocked damage strikes the attacker, up to 40%. Perks include Shield Bash and Arrow Catcher.
+  - Exploration: XP for every new biome, village, temple or other structure, and stretch of land. Levels make you less hungry, and perks include Pathfinder, faster on roads, and Cave Eyes. The chat says what you discovered.
+- The skills book has three chapters: Crafts, Combat and Adventure.
+- Nine more advancements for the new skills.
 - **New rocks in the sea.** They were cones with a grass block on every ledge, even under water. In new worlds they are small reefs: broad, low boulders, smaller ones around them that barely break the surface, and rubble sloping down to the sea floor. Their shapes come from [Dannypan's boulder pack](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) (CC BY 4.0), made from models by ashkan.fancy. Rocky shores get steep, layered pillars with grass only on top. Worlds you already have keep their rocks.
-- **167 more advancements, 395 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
+- **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
+- **176 more advancements, 404 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
   - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
   - Ruins and Roads: visit villages, temples, ruins, dungeons and giant trees, and follow the roads and bridges between villages.
   - Fur and Feather: watch animals through a spyglass, some of them in every season, and ride what lets you.
@@ -16,6 +23,12 @@ Not released yet. The next version bump takes these notes into its own section.
   - The Workshop: crafting, building, enchanting, brewing and redstone.
   - Strange Shores has 11 more, for the lands and buildings of the Nether and the End.
 - Potions given as a reward are now called by their own name, not "Uncraftable Potion".
+
+## 1.3.1
+
+- **Fixed: water piling up on rivers and the sea.**
+  - Spring floods climbed on top of the water itself and left mounds and walls of water that never went away. Floods now only cover the low banks of a river, a few blocks in, and all of it drains in summer.
+  - Worlds that already have it are cleaned up by themselves as you visit the places. Pools with walls around them stay.
 
 ## 1.3.0
 
