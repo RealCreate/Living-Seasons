@@ -12,6 +12,12 @@ Not released yet. The next version bump takes these notes into its own section.
 - Trials every 20 levels lift you to the next title (Apprentice, Journeyman, Expert, Master, Grandmaster), and at Journeyman and Master you choose one of two perks, like Vein Miner, Replant, Lifesteal or Winter Coat.
 - Seasonal XP bonuses: Woodcutting and Toughness in winter, Farming and Archery in fall, Digging in summer.
 - Press K for the skills book, an illuminated medieval book. The left page shows every skill with its progress, the right page shows the road through the five titles, the trial ahead and your perks as pictures. Point at anything to read what it does. XP shows above the hotbar while you work, and tool and armor tooltips show your level. `/skills` shows it all in chat.
+- Four more skills, each with its own trials and perks:
+  - Luck: a chance, up to 75%, of an extra find in every treasure chest, picked from the best of what that chest could hold. You also fish up more treasure. Perks include Treasure Sense, where sparks lead you to unopened chests, and Nine Lives.
+  - Fishing: fish bite up to 60% sooner. Perks include Double Catch and Ice Fisher.
+  - Husbandry: twins when you breed animals, up to 40%. Perks include Shepherd and Loyal Pack.
+  - Agility: up to 15% faster on your feet and half the fall damage. Perks include Mountain Goat, which walks up whole blocks, and Dodge.
+- The skills book now has two chapters, Crafts and Adventure.
 - New config file `config/livingseasons-skills.json`.
 - **New terrain for new worlds.** Worlds you already have keep the terrain they were made with.
   - Mountain ranges up to about y 450 that cross whole continents, with wide valleys, steep walls and side ridges.

@@ -12,9 +12,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -90,5 +93,10 @@ public final class Compat {
 	public static void freezeInBlizzard(ServerPlayer player) {
 		int required = player.getTicksRequiredToFreeze();
 		player.setTicksFrozen(Math.min(required + 60, Math.max(player.getTicksFrozen(), 0) + 50));
+	}
+
+	/** An entity that takes part in a loot roll, or null. */
+	public static @Nullable Entity lootEntity(LootContext context, ContextKey<Entity> key) {
+		return context.getOptionalParameter(key);
 	}
 }
