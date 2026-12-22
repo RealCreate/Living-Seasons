@@ -45,6 +45,7 @@ public class LivingSeasons implements ModInitializer {
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
 		LivingWorlds.init();
+		net.livingseasons.deeds.Deeds.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 		BodyTemperature.init();

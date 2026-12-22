@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/avalanche","display":{"icon":{"id":"minecraft:cobweb"},"title":"Downhill Fast","description":"Be swept along by an avalanche","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

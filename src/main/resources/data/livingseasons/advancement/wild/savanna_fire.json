@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/wildfire","display":{"icon":{"id":"minecraft:acacia_sapling"},"title":"Dry Season","description":"See a wildfire spread on the savanna","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -2,6 +2,8 @@ package net.livingseasons.compat;
 
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.livingseasons.worldgen.BiomeLookup;
 import net.livingseasons.worldgen.TerrainDensity;
@@ -12,6 +14,7 @@ import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +22,7 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -145,5 +149,23 @@ public final class Compat {
 	/** An entity that takes part in a loot roll, or null. */
 	public static @Nullable Entity lootEntity(LootContext context, ContextKey<Entity> key) {
 		return context.getOptional(key);
+	}
+
+	// --- Advancements ---
+
+	public static Component title(DisplayInfo display) {
+		return display.title();
+	}
+
+	public static Component description(DisplayInfo display) {
+		return display.description();
+	}
+
+	public static AdvancementType frame(DisplayInfo display) {
+		return display.type();
+	}
+
+	public static ItemStack icon(DisplayInfo display) {
+		return display.icon().create();
 	}
 }

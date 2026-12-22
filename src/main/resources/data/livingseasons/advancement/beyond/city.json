@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/deep","display":{"icon":{"id":"minecraft:sculk_shrieker"},"title":"Quiet as Fallen Snow","description":"Open a chest in an ancient city","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

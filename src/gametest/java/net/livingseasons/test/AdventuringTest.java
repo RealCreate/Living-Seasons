@@ -184,9 +184,11 @@ public class AdventuringTest implements FabricClientGameTest {
 
 	private static void husbandry(TestServerContext server) {
 		reset(server);
-		SkillsConfig.INSTANCE.twinChanceAtMax = 1f;
+		// The 15 XP lift a beginner to level 4, where a sure chance at level 100 is already a small one.
+		SkillsConfig.INSTANCE.twinChanceAtMax = 0f;
 		int one = breed(server);
 		int xp = on(server, p -> Skills.data(p).xp(Skill.HUSBANDRY));
+		SkillsConfig.INSTANCE.twinChanceAtMax = 1f;
 		perks(server, Skill.HUSBANDRY, Perk.SHEPHERD, Perk.NURSERY);
 		int two = breed(server);
 		int age = on(server, p -> animals(p).stream().filter(LivingEntity::isBaby).mapToInt(net.minecraft.world.entity.AgeableMob::getAge).min().orElse(0));

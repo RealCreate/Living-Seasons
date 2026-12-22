@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/snowballs","display":{"icon":{"id":"minecraft:carved_pumpkin"},"title":"A Friend for the Winter","description":"Build a snow golem in winter","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

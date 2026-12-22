@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/root","display":{"icon":{"id":"minecraft:cornflower"},"title":"Where the Air Is Clear","description":"Find an Alpine Meadow","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/taiga","display":{"icon":{"id":"minecraft:yellow_dye"},"title":"Needles of Gold","description":"Find a Larch Forest","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

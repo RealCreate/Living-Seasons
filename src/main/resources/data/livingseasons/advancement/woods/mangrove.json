@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/acacia","display":{"icon":{"id":"minecraft:mangrove_propagule"},"title":"Roots and All","description":"Fell a mangrove","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

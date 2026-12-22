@@ -3,6 +3,7 @@ package net.livingseasons.client.compat;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.deeds.Leaderboard;
 import net.livingseasons.client.hud.TemperatureHud;
 
 /** Client-side things that differ between Minecraft versions. Every folder under src/compat has its own copy. */
@@ -13,6 +14,11 @@ public final class ClientCompat {
 	/** Puts the thermometer next to the hotbar. */
 	public static void registerTemperatureHud() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("temperature"), TemperatureHud::extract);
+	}
+
+	/** Hangs the leaderboard at the side of the screen. */
+	public static void registerLeaderboard() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("leaderboard"), Leaderboard::extract);
 	}
 
 	/** Opening and reading the current screen moved from Minecraft to Gui in 26.2. */

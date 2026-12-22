@@ -1,0 +1,1 @@
+{"parent":"livingseasons:deeds/hunt_summer","display":{"icon":{"id":"minecraft:crossbow"},"title":"Not This Village","description":"Defend a village from a raid","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

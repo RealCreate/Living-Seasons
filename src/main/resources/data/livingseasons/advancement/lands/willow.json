@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/palms","display":{"icon":{"id":"minecraft:lily_pad"},"title":"Weeping Waters","description":"Find a Willow Marsh","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

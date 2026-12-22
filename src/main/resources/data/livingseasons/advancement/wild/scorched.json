@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/wildfire","display":{"icon":{"id":"livingseasons:scorched_earth"},"title":"Nothing but Ash","description":"Stand on scorched earth","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

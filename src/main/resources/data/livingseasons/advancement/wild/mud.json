@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/flood","display":{"icon":{"id":"minecraft:mud"},"title":"Monsoon Mud","description":"Stand in the mud in a jungle or a swamp in summer","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearth/campfire","display":{"icon":{"id":"minecraft:red_bed"},"title":"Home for the Holidays","description":"Go to bed in winter while snow falls outside","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

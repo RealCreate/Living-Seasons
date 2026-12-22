@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:ender_eye"
+		},
+		"title": "Strange Shores",
+		"description": "No calendar works here.",
+		"background": "minecraft:block/blackstone",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

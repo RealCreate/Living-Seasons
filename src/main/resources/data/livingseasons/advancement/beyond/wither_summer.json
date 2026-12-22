@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/blazes","display":{"icon":{"id":"minecraft:wither_skeleton_skull"},"title":"Shadow at Noon","description":"Slay the Wither in summer","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

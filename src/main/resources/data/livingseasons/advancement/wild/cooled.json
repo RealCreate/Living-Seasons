@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/hot","display":{"icon":{"id":"minecraft:melon_slice"},"title":"Sweet Relief","description":"Cool down again after being too hot","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

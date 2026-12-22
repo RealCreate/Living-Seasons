@@ -1,6 +1,9 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.life.SeasonalLife;
+import net.livingseasons.season.Season;
+import net.livingseasons.season.SeasonClock;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.Skills;
@@ -39,6 +42,12 @@ public abstract class SheepShearMixin {
 		target = "Lnet/minecraft/world/entity/animal/sheep/Sheep;shear(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/sounds/SoundSource;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void livingseasons$shepherd(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		Sheep self = (Sheep) (Object) this;
+		if (player instanceof ServerPlayer sp) {
+			Deeds.add(sp, "shear", 1);
+			if (SeasonClock.season() == Season.FALL || SeasonClock.season() == Season.WINTER) {
+				Deeds.add(sp, "shear_coat", 1);
+			}
+		}
 		if (player instanceof ServerPlayer sp && self.level() instanceof ServerLevel level && SkillsConfig.INSTANCE.skills) {
 			Skills.addXp(sp, Skill.HUSBANDRY, 5);
 			if (Skills.data(sp).has(Perk.SHEPHERD)) {

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/root","display":{"icon":{"id":"minecraft:lightning_rod"},"title":"Out of a Clear Sky","description":"See dry lightning set the grass alight","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

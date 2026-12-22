@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/root","display":{"icon":{"id":"minecraft:flint_and_steel"},"title":"The Hills Are Burning","description":"See a wildfire spread near you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

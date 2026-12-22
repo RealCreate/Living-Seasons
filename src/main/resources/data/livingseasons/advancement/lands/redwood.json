@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/beech","display":{"icon":{"id":"minecraft:spruce_log"},"title":"Look Up","description":"Find a Redwood Forest","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

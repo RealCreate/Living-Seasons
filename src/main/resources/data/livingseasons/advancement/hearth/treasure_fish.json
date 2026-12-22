@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearth/fish","display":{"icon":{"id":"minecraft:enchanted_book"},"title":"That's No Fish","description":"Fish up a treasure","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

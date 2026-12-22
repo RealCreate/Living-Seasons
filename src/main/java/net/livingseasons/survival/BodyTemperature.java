@@ -7,10 +7,13 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.BodyTemperaturePayload;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.Climate;
 import net.livingseasons.world.SeasonServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -294,6 +297,14 @@ public final class BodyTemperature {
 
 	/** Food and drink change how warm you are. */
 	public static void onConsumed(ServerPlayer player, ItemStack stack) {
+		if (stack.has(DataComponents.FOOD)) {
+			Deeds.event(player, "eat", BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), 1);
+			if (isHot(stack)) {
+				Deeds.add(player, "hot_meal", 1);
+			}
+		} else if (stack.is(Items.POTION) && player.level().canSeeSky(BlockPos.containing(player.getEyePosition())) && !player.level().isDarkOutside()) {
+			Deeds.add(player, "drink", 1);
+		}
 		if (exempt(player)) {
 			return;
 		}
@@ -303,13 +314,17 @@ public final class BodyTemperature {
 			change = body > 0f ? -0.3f : -0.05f; // a cool drink of water
 		} else if (stack.is(Items.MELON_SLICE) || stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES)) {
 			change = body > 0f ? -0.1f : 0f;
-		} else if (stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW) || stack.is(Items.BEETROOT_SOUP)
-			|| stack.is(Items.SUSPICIOUS_STEW) || stack.is(Items.BAKED_POTATO) || stack.is(Items.HONEY_BOTTLE)) {
+		} else if (isHot(stack)) {
 			change = body < 0f ? 0.25f : 0.05f; // something hot
 		}
 		if (change != 0f) {
 			player.setAttached(BODY, Math.clamp(body + change, -1f, 1f));
 		}
+	}
+
+	private static boolean isHot(ItemStack stack) {
+		return stack.is(Items.MUSHROOM_STEW) || stack.is(Items.RABBIT_STEW) || stack.is(Items.BEETROOT_SOUP)
+			|| stack.is(Items.SUSPICIOUS_STEW) || stack.is(Items.BAKED_POTATO) || stack.is(Items.HONEY_BOTTLE);
 	}
 
 	/** A short description for the /season command. */

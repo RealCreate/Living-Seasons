@@ -10,7 +10,9 @@
 		"CreateWorldScreenAccessor",
 		"WorldCreationUiStateMixin",
 		"SpriteContentsAccessor",
-		"SpriteSourceListMixin"
+		"SpriteSourceListMixin",
+		"AdvancementToastAccessor",
+		"ClientAdvancementsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,5713 @@
+[
+ {
+  "id": "year",
+  "title": "The Turning Year",
+  "description": "Four seasons, one world.",
+  "icon": "minecraft:clock",
+  "deeds": [
+   {
+    "id": "spring",
+    "parent": null,
+    "icon": "minecraft:pink_tulip",
+    "frame": "task",
+    "title": "First Thaw",
+    "description": "Be there when spring is in the land",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "season/spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "summer",
+    "parent": "spring",
+    "icon": "minecraft:sunflower",
+    "frame": "task",
+    "title": "Long Days",
+    "description": "Be there in summer",
+    "reward": [
+     {
+      "item": "minecraft:melon_slice",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "season/summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fall",
+    "parent": "summer",
+    "icon": "livingseasons:leaf_pile",
+    "frame": "task",
+    "title": "The Leaves Turn",
+    "description": "Be there in fall",
+    "reward": [
+     {
+      "item": "minecraft:pumpkin_pie",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "season/fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter",
+    "parent": "fall",
+    "icon": "minecraft:snowball",
+    "frame": "task",
+    "title": "The Quiet Months",
+    "description": "Be there in winter",
+    "reward": [
+     {
+      "item": "minecraft:rabbit_stew",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "season/winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "one_year",
+    "parent": "winter",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "Once Around the Sun",
+    "description": "Live through four changes of season",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "seasons_passed"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "three_years",
+    "parent": "one_year",
+    "icon": "minecraft:bell",
+    "frame": "challenge",
+    "title": "Old Timer",
+    "description": "Live through twelve changes of season",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "seasons_passed"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sleep_seasons",
+    "parent": "winter",
+    "icon": "minecraft:white_bed",
+    "frame": "goal",
+    "title": "A Bed for All Seasons",
+    "description": "Go to bed in every season",
+    "reward": [
+     {
+      "item": "minecraft:white_wool",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "slept@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "slept@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "slept@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "slept@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "hibernate",
+    "parent": "sleep_seasons",
+    "icon": "minecraft:brown_bed",
+    "frame": "goal",
+    "title": "Bear's Rest",
+    "description": "Go to bed seven times in winter",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "slept@winter"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "leaf_pile",
+    "parent": "fall",
+    "icon": "livingseasons:leaf_pile",
+    "frame": "task",
+    "title": "Knee Deep in October",
+    "description": "Stand in a pile of fallen leaves",
+    "reward": [
+     {
+      "item": "livingseasons:leaf_pile",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/leaves"
+      ],
+      "need": 2,
+      "steps": 2,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "leaf_deep",
+    "parent": "leaf_pile",
+    "icon": "minecraft:oak_leaves",
+    "frame": "task",
+    "title": "Lost in the Litter",
+    "description": "Stand in leaves piled as high as a block",
+    "reward": [
+     {
+      "item": "livingseasons:leaf_pile",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/leaves"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "leaf_landing",
+    "parent": "leaf_deep",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "Nature's Cushion",
+    "description": "Fall 10 blocks or more into a deep pile of leaves and walk away",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "leaf_landing"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fall_walk",
+    "parent": "fall",
+    "icon": "minecraft:leather_boots",
+    "frame": "task",
+    "title": "A Crisp Walk",
+    "description": "Walk 1,000 blocks in fall",
+    "reward": [
+     {
+      "item": "minecraft:leather",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walked@fall"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_walk",
+    "parent": "winter",
+    "icon": "minecraft:iron_boots",
+    "frame": "task",
+    "title": "Tracks in the Snow",
+    "description": "Walk 1,000 blocks in winter",
+    "reward": [
+     {
+      "item": "minecraft:baked_potato",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walked@winter"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spring_rain",
+    "parent": "spring",
+    "icon": "minecraft:water_bucket",
+    "frame": "task",
+    "title": "April Showers",
+    "description": "Spend 3 minutes out in the spring rain",
+    "reward": [
+     {
+      "item": "minecraft:lily_pad",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rain@spring"
+      ],
+      "need": 180,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "summer_night",
+    "parent": "summer",
+    "icon": "minecraft:firefly_bush",
+    "frame": "task",
+    "title": "Midsummer Night",
+    "description": "Be outdoors at night in summer",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "night@summer"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_night",
+    "parent": "winter",
+    "icon": "minecraft:soul_lantern",
+    "frame": "task",
+    "title": "The Longest Night",
+    "description": "Spend 5 minutes outdoors on winter nights",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "night@winter"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gale",
+    "parent": "leaf_pile",
+    "icon": "minecraft:wind_charge",
+    "frame": "goal",
+    "title": "Hold On to Your Hat",
+    "description": "Stand outside for a minute while a gale blows",
+    "reward": [
+     {
+      "item": "minecraft:wind_charge",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "gale"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_stroll",
+    "parent": "winter_walk",
+    "icon": "minecraft:rabbit_foot",
+    "frame": "goal",
+    "title": "Winter Wanderer",
+    "description": "Walk 5,000 blocks in winter",
+    "reward": [
+     {
+      "item": "minecraft:rabbit_foot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walked@winter"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "postcards",
+    "parent": "one_year",
+    "icon": "minecraft:painting",
+    "frame": "challenge",
+    "title": "Postcards from Everywhere",
+    "description": "Stand in a forest in all four seasons",
+    "reward": [
+     {
+      "item": "minecraft:painting",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "forest@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "forest@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "forest@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "forest@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "year_done",
+    "parent": "three_years",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Keeper of the Calendar",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "winter",
+  "title": "Deep Winter",
+  "description": "Storms want you indoors.",
+  "icon": "minecraft:snow_block",
+  "deeds": [
+   {
+    "id": "snow_ankle",
+    "parent": null,
+    "icon": "minecraft:snow",
+    "frame": "task",
+    "title": "Boots Full of Snow",
+    "description": "Stand in snow four layers deep",
+    "reward": [
+     {
+      "item": "minecraft:leather_boots",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/snow"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snow_deep",
+    "parent": "snow_ankle",
+    "icon": "minecraft:snow_block",
+    "frame": "goal",
+    "title": "Up to the Knees",
+    "description": "Stand on snow a full block deep",
+    "reward": [
+     {
+      "item": "minecraft:iron_shovel",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/snow"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snow_drift",
+    "parent": "snow_deep",
+    "icon": "minecraft:powder_snow_bucket",
+    "frame": "challenge",
+    "title": "Where Did the Fence Go?",
+    "description": "Stand on a snowdrift two blocks deep",
+    "reward": [
+     {
+      "item": "minecraft:diamond_shovel",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/snow"
+      ],
+      "need": 16,
+      "steps": 16,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shovel",
+    "parent": "snow_ankle",
+    "icon": "minecraft:iron_shovel",
+    "frame": "task",
+    "title": "Clear the Path",
+    "description": "Shovel 64 snow",
+    "reward": [
+     {
+      "skill": "digging",
+      "amount": 60
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dug/snow"
+      ],
+      "need": 64,
+      "steps": 64,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shovel_more",
+    "parent": "shovel",
+    "icon": "minecraft:diamond_shovel",
+    "frame": "goal",
+    "title": "Town Plough",
+    "description": "Shovel 1,000 snow",
+    "reward": [
+     {
+      "skill": "digging",
+      "amount": 400
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dug/snow"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "blizzard",
+    "parent": null,
+    "icon": "minecraft:white_stained_glass",
+    "frame": "task",
+    "title": "Whiteout",
+    "description": "Get caught in a blizzard",
+    "reward": [
+     {
+      "item": "minecraft:cooked_mutton",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "blizzard"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "blizzard_five",
+    "parent": "blizzard",
+    "icon": "minecraft:leather_chestplate",
+    "frame": "goal",
+    "title": "Stormwalker",
+    "description": "Spend 5 minutes in blizzards",
+    "reward": [
+     {
+      "item": "minecraft:rabbit_stew",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "blizzard"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "blizzard_hour",
+    "parent": "blizzard_five",
+    "icon": "minecraft:leather_helmet",
+    "frame": "challenge",
+    "title": "Born of the Storm",
+    "description": "Spend 30 minutes in blizzards",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "blizzard"
+      ],
+      "need": 1800,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "blizzard_kill",
+    "parent": "blizzard",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "Fight Blind",
+    "description": "Slay 5 monsters in a blizzard",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill_blizzard"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cold",
+    "parent": null,
+    "icon": "minecraft:blue_ice",
+    "frame": "task",
+    "title": "Chilled to the Bone",
+    "description": "Let yourself get cold",
+    "reward": [
+     {
+      "item": "minecraft:mushroom_stew",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/cold"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "freezing",
+    "parent": "cold",
+    "icon": "minecraft:packed_ice",
+    "frame": "task",
+    "title": "Can't Feel My Toes",
+    "description": "Get as cold as a body can stand",
+    "reward": [
+     {
+      "item": "minecraft:campfire",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/cold"
+      ],
+      "need": 85,
+      "steps": 85,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "warm_again",
+    "parent": "cold",
+    "icon": "minecraft:campfire",
+    "frame": "goal",
+    "title": "Back from the Brink",
+    "description": "Warm up again after being cold",
+    "reward": [
+     {
+      "item": "minecraft:baked_potato",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "recovered_cold"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snug",
+    "parent": "warm_again",
+    "icon": "minecraft:furnace",
+    "frame": "goal",
+    "title": "Snug as a Bug",
+    "description": "Stay warm for 5 minutes while a snowstorm rages",
+    "reward": [
+     {
+      "item": "minecraft:coal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "warm_in_storm"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "soup",
+    "parent": "warm_again",
+    "icon": "minecraft:mushroom_stew",
+    "frame": "task",
+    "title": "Good for What Ails You",
+    "description": "Eat a hot stew in winter",
+    "reward": [
+     {
+      "item": "minecraft:bowl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hot_meal@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "soup_more",
+    "parent": "soup",
+    "icon": "minecraft:rabbit_stew",
+    "frame": "goal",
+    "title": "Soup Kitchen",
+    "description": "Eat 20 hot meals in winter",
+    "reward": [
+     {
+      "item": "minecraft:rabbit_stew",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hot_meal@winter"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "thin_ice",
+    "parent": null,
+    "icon": "minecraft:ice",
+    "frame": "task",
+    "title": "It Holds. For Now.",
+    "description": "Stand on thin ice",
+    "reward": [
+     {
+      "item": "minecraft:leather_boots",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "thin_ice"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ice_break",
+    "parent": "thin_ice",
+    "icon": "minecraft:water_bucket",
+    "frame": "task",
+    "title": "Cold Bath",
+    "description": "Have thin ice break under you",
+    "reward": [
+     {
+      "item": "minecraft:dried_kelp",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "ice_break"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ice_careful",
+    "parent": "thin_ice",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "Tiptoe",
+    "description": "Spend 2 minutes on thin ice",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "thin_ice"
+      ],
+      "need": 120,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ice_boat",
+    "parent": "thin_ice",
+    "icon": "minecraft:oak_boat",
+    "frame": "task",
+    "title": "Frozen Highway",
+    "description": "Race a boat over the ice in winter",
+    "reward": [
+     {
+      "item": "minecraft:packed_ice",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "ice_boat"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ice_boat_far",
+    "parent": "ice_boat",
+    "icon": "minecraft:spruce_boat",
+    "frame": "goal",
+    "title": "No Brakes",
+    "description": "Spend 5 minutes boating over ice in winter",
+    "reward": [
+     {
+      "item": "minecraft:blue_ice",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "ice_boat"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "avalanche",
+    "parent": "snow_deep",
+    "icon": "minecraft:snowball",
+    "frame": "goal",
+    "title": "One Small Snowball",
+    "description": "Set off an avalanche with a snowball",
+    "reward": [
+     {
+      "item": "minecraft:snowball",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:goat_horn",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "avalanche_start"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "avalanche_hit",
+    "parent": "avalanche",
+    "icon": "minecraft:cobweb",
+    "frame": "goal",
+    "title": "Downhill Fast",
+    "description": "Be swept along by an avalanche",
+    "reward": [
+     {
+      "item": "minecraft:shield",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "avalanche_hit"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "avalanche_five",
+    "parent": "avalanche",
+    "icon": "minecraft:goat_horn",
+    "frame": "challenge",
+    "title": "The Mountain Answers",
+    "description": "Set off ten avalanches",
+    "reward": [
+     {
+      "item": "minecraft:wind_charge",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "avalanche_start"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "roof",
+    "parent": "snow_deep",
+    "icon": "minecraft:oak_slab",
+    "frame": "goal",
+    "title": "Should Have Built It Steeper",
+    "description": "See a flat roof cave in under the snow",
+    "reward": [
+     {
+      "item": "minecraft:oak_stairs",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "roof_fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snowballs",
+    "parent": null,
+    "icon": "minecraft:snowball",
+    "frame": "task",
+    "title": "Snow Day",
+    "description": "Throw 50 snowballs",
+    "reward": [
+     {
+      "item": "minecraft:pumpkin",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/snowball"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snow_golem",
+    "parent": "snowballs",
+    "icon": "minecraft:carved_pumpkin",
+    "frame": "task",
+    "title": "A Friend for the Winter",
+    "description": "Build a snow golem in winter",
+    "reward": [
+     {
+      "item": "minecraft:carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "snow_golem@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stray",
+    "parent": "blizzard",
+    "icon": "minecraft:bow",
+    "frame": "goal",
+    "title": "Bones in the Snow",
+    "description": "Slay 10 strays",
+    "reward": [
+     {
+      "item": "minecraft:tipped_arrow",
+      "amount": 16,
+      "with": "slowness"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/stray"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wolf_winter",
+    "parent": "cold",
+    "icon": "minecraft:bone",
+    "frame": "goal",
+    "title": "Winter Pack",
+    "description": "Tame a wolf in winter",
+    "reward": [
+     {
+      "item": "minecraft:bone",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:wolf_armor",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "tame/wolf@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_done",
+    "parent": "blizzard_hour",
+    "icon": "minecraft:conduit",
+    "frame": "challenge",
+    "title": "Heart of Winter",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wild",
+  "title": "Fire and Flood",
+  "description": "The land bites back.",
+  "icon": "minecraft:flint_and_steel",
+  "deeds": [
+   {
+    "id": "hot",
+    "parent": null,
+    "icon": "minecraft:magma_block",
+    "frame": "task",
+    "title": "Feeling the Heat",
+    "description": "Let yourself get too hot",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "water"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/heat"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "overheat",
+    "parent": "hot",
+    "icon": "minecraft:lava_bucket",
+    "frame": "task",
+    "title": "Boiling Over",
+    "description": "Get as hot as a body can stand",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "fire_resistance"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/heat"
+      ],
+      "need": 85,
+      "steps": 85,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cooled",
+    "parent": "hot",
+    "icon": "minecraft:melon_slice",
+    "frame": "goal",
+    "title": "Sweet Relief",
+    "description": "Cool down again after being too hot",
+    "reward": [
+     {
+      "item": "minecraft:melon_slice",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "recovered_heat"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cold_drink",
+    "parent": "cooled",
+    "icon": "minecraft:glass_bottle",
+    "frame": "task",
+    "title": "Thirsty Work",
+    "description": "Drink water while the summer sun beats down",
+    "reward": [
+     {
+      "item": "minecraft:glass_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "drink@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "both",
+    "parent": "overheat",
+    "icon": "minecraft:comparator",
+    "frame": "challenge",
+    "title": "From Ice to Fire",
+    "description": "Reach both ends of the thermometer",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/cold"
+      ],
+      "need": 85,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "max/heat"
+      ],
+      "need": 85,
+      "steps": 1,
+      "name": "1_"
+     }
+    ]
+   },
+   {
+    "id": "wildfire",
+    "parent": null,
+    "icon": "minecraft:flint_and_steel",
+    "frame": "goal",
+    "title": "The Hills Are Burning",
+    "description": "See a wildfire spread near you",
+    "reward": [
+     {
+      "item": "minecraft:water_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wildfire"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wildfire_big",
+    "parent": "wildfire",
+    "icon": "minecraft:blaze_powder",
+    "frame": "goal",
+    "title": "Faster than You Can Run",
+    "description": "Be near a wildfire as it spreads 200 times",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "fire_resistance"
+     },
+     {
+      "item": "minecraft:shield",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wildfire"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scorched",
+    "parent": "wildfire",
+    "icon": "livingseasons:scorched_earth",
+    "frame": "task",
+    "title": "Nothing but Ash",
+    "description": "Stand on scorched earth",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "scorched"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "regrow",
+    "parent": "scorched",
+    "icon": "minecraft:oak_sapling",
+    "frame": "goal",
+    "title": "Green Shoots",
+    "description": "Plant 20 saplings",
+    "reward": [
+     {
+      "item": "minecraft:oak_sapling",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "saplings"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lightning",
+    "parent": null,
+    "icon": "minecraft:lightning_rod",
+    "frame": "goal",
+    "title": "Out of a Clear Sky",
+    "description": "See dry lightning set the grass alight",
+    "reward": [
+     {
+      "item": "minecraft:lightning_rod",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dry_lightning"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "flood",
+    "parent": null,
+    "icon": "minecraft:water_bucket",
+    "frame": "goal",
+    "title": "Over the Banks",
+    "description": "See a river burst its banks",
+    "reward": [
+     {
+      "item": "minecraft:sponge",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "flood"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "flood_big",
+    "parent": "flood",
+    "icon": "minecraft:sponge",
+    "frame": "goal",
+    "title": "Better Build an Ark",
+    "description": "Be near a flood as it rises 100 times",
+    "reward": [
+     {
+      "item": "minecraft:oak_boat",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:sponge",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "flood"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "storm",
+    "parent": null,
+    "icon": "minecraft:trident",
+    "frame": "task",
+    "title": "Weather the Storm",
+    "description": "Spend 5 minutes out in thunderstorms",
+    "reward": [
+     {
+      "item": "minecraft:copper_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "thunder"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "storm_sea",
+    "parent": "storm",
+    "icon": "minecraft:dark_oak_boat",
+    "frame": "goal",
+    "title": "Any Port in a Storm",
+    "description": "Sail the open sea in a winter or fall storm",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rough_sea"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "storm_sea_long",
+    "parent": "storm_sea",
+    "icon": "minecraft:nautilus_shell",
+    "frame": "challenge",
+    "title": "Old Salt",
+    "description": "Spend 10 minutes on a stormy sea",
+    "reward": [
+     {
+      "item": "minecraft:heart_of_the_sea",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rough_sea"
+      ],
+      "need": 600,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bloom",
+    "parent": null,
+    "icon": "minecraft:cactus_flower",
+    "frame": "goal",
+    "title": "The Desert Wakes",
+    "description": "Stand beside a cactus in flower in spring",
+    "reward": [
+     {
+      "item": "minecraft:cactus",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "desert_bloom"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mud",
+    "parent": "flood",
+    "icon": "minecraft:mud",
+    "frame": "task",
+    "title": "Monsoon Mud",
+    "description": "Stand in the mud in a jungle or a swamp in summer",
+    "reward": [
+     {
+      "item": "minecraft:packed_mud",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mud@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dunes_night",
+    "parent": "hot",
+    "icon": "minecraft:sand",
+    "frame": "goal",
+    "title": "Never Trust a Desert",
+    "description": "Get cold in a desert",
+    "reward": [
+     {
+      "item": "minecraft:leather_chestplate",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "desert_cold"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "desert_noon",
+    "parent": "hot",
+    "icon": "minecraft:dead_bush",
+    "frame": "goal",
+    "title": "High Summer Crossing",
+    "description": "Walk 1,000 blocks in the desert in summer",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "water"
+     },
+     {
+      "item": "minecraft:rabbit_stew",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "desert_walk@summer"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "savanna_fire",
+    "parent": "wildfire",
+    "icon": "minecraft:acacia_sapling",
+    "frame": "goal",
+    "title": "Dry Season",
+    "description": "See a wildfire spread on the savanna",
+    "reward": [
+     {
+      "item": "minecraft:acacia_log",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wildfire_savanna"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wild_done",
+    "parent": "storm_sea_long",
+    "icon": "minecraft:fire_charge",
+    "frame": "challenge",
+    "title": "Friend of the Elements",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:trident",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lands",
+  "title": "Far Lands",
+  "description": "What waits behind the ridge?",
+  "icon": "minecraft:compass",
+  "deeds": [
+   {
+    "id": "maple",
+    "parent": null,
+    "icon": "minecraft:orange_dye",
+    "frame": "task",
+    "title": "Syrup Country",
+    "description": "Find the Maple Woods",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/maple_woods"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beech",
+    "parent": "maple",
+    "icon": "minecraft:oak_log",
+    "frame": "task",
+    "title": "Under the Beeches",
+    "description": "Find a Beech Forest",
+    "reward": [
+     {
+      "item": "minecraft:oak_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/beech_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder",
+    "parent": "beech",
+    "icon": "minecraft:mossy_cobblestone",
+    "frame": "goal",
+    "title": "The Trees Remember",
+    "description": "Find an Elder Grove",
+    "reward": [
+     {
+      "item": "minecraft:dark_oak_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/elder_grove"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "redwood",
+    "parent": "beech",
+    "icon": "minecraft:spruce_log",
+    "frame": "goal",
+    "title": "Look Up",
+    "description": "Find a Redwood Forest",
+    "reward": [
+     {
+      "item": "minecraft:spruce_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/redwood_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sakura",
+    "parent": "maple",
+    "icon": "minecraft:cherry_sapling",
+    "frame": "goal",
+    "title": "Petals on the Wind",
+    "description": "Find the Sakura Valley",
+    "reward": [
+     {
+      "item": "minecraft:cherry_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/sakura_valley"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lavender",
+    "parent": "maple",
+    "icon": "minecraft:allium",
+    "frame": "task",
+    "title": "Purple as Far as You Can See",
+    "description": "Find the Lavender Fields",
+    "reward": [
+     {
+      "item": "minecraft:allium",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/lavender_fields"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "heather",
+    "parent": "lavender",
+    "icon": "minecraft:pink_petals",
+    "frame": "task",
+    "title": "Out on the Moor",
+    "description": "Find a Heather Moor",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/heather_moor"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "steppe",
+    "parent": null,
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "Sea of Grass",
+    "description": "Find the Golden Steppe",
+    "reward": [
+     {
+      "item": "minecraft:hay_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/golden_steppe"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "baobab",
+    "parent": "steppe",
+    "icon": "minecraft:acacia_log",
+    "frame": "goal",
+    "title": "The Upside-Down Tree",
+    "description": "Find a Baobab Savanna",
+    "reward": [
+     {
+      "item": "minecraft:acacia_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/baobab_savanna"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "canyons",
+    "parent": "steppe",
+    "icon": "minecraft:red_sandstone",
+    "frame": "goal",
+    "title": "Written in Red Stone",
+    "description": "Find the Red Canyons",
+    "reward": [
+     {
+      "item": "minecraft:red_sandstone",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/red_canyons"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dunes",
+    "parent": "canyons",
+    "icon": "minecraft:orange_terracotta",
+    "frame": "goal",
+    "title": "A Hundred Shades of Sand",
+    "description": "Find the Painted Dunes",
+    "reward": [
+     {
+      "item": "minecraft:orange_dye",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:red_dye",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/painted_dunes"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "palms",
+    "parent": "steppe",
+    "icon": "minecraft:sand",
+    "frame": "task",
+    "title": "Wish You Were Here",
+    "description": "Find a Palm Beach",
+    "reward": [
+     {
+      "item": "minecraft:tropical_fish",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/palm_beach"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "karst",
+    "parent": "palms",
+    "icon": "minecraft:jungle_log",
+    "frame": "goal",
+    "title": "Pillars of the Jungle",
+    "description": "Find a Karst Jungle",
+    "reward": [
+     {
+      "item": "minecraft:cocoa_beans",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/karst_jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kapok",
+    "parent": "karst",
+    "icon": "minecraft:cocoa_beans",
+    "frame": "goal",
+    "title": "Beneath the Giants",
+    "description": "Find a Kapok Jungle",
+    "reward": [
+     {
+      "item": "minecraft:jungle_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/kapok_jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "willow",
+    "parent": "palms",
+    "icon": "minecraft:lily_pad",
+    "frame": "task",
+    "title": "Weeping Waters",
+    "description": "Find a Willow Marsh",
+    "reward": [
+     {
+      "item": "minecraft:slime_ball",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/willow_marsh"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pines",
+    "parent": "steppe",
+    "icon": "minecraft:spruce_sapling",
+    "frame": "task",
+    "title": "Scent of Resin",
+    "description": "Find the Stone Pine Hills",
+    "reward": [
+     {
+      "item": "minecraft:spruce_log",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/stone_pine_hills"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "meadow",
+    "parent": null,
+    "icon": "minecraft:cornflower",
+    "frame": "task",
+    "title": "Where the Air Is Clear",
+    "description": "Find an Alpine Meadow",
+    "reward": [
+     {
+      "item": "minecraft:milk_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/alpine_meadow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "taiga",
+    "parent": "meadow",
+    "icon": "minecraft:fern",
+    "frame": "task",
+    "title": "Northern Woods",
+    "description": "Find the Highland Taiga",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/highland_taiga"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "larch",
+    "parent": "taiga",
+    "icon": "minecraft:yellow_dye",
+    "frame": "goal",
+    "title": "Needles of Gold",
+    "description": "Find a Larch Forest",
+    "reward": [
+     {
+      "item": "minecraft:spruce_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/larch_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "frost_fir",
+    "parent": "taiga",
+    "icon": "minecraft:snow_block",
+    "frame": "goal",
+    "title": "Silent Firs",
+    "description": "Find a Frost Fir Forest",
+    "reward": [
+     {
+      "item": "minecraft:leather_helmet",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/frost_fir_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "glacier",
+    "parent": "meadow",
+    "icon": "minecraft:blue_ice",
+    "frame": "goal",
+    "title": "River of Ice",
+    "description": "Find a Glacier",
+    "reward": [
+     {
+      "item": "minecraft:blue_ice",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/glacier"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spires",
+    "parent": "glacier",
+    "icon": "minecraft:packed_ice",
+    "frame": "goal",
+    "title": "Teeth of the Giant",
+    "description": "Find the Frozen Spires",
+    "reward": [
+     {
+      "item": "minecraft:packed_ice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/frozen_spires"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "caves_fungal",
+    "parent": null,
+    "icon": "minecraft:red_mushroom_block",
+    "frame": "goal",
+    "title": "Mushrooms All the Way Down",
+    "description": "Find the Fungal Caves",
+    "reward": [
+     {
+      "item": "minecraft:mushroom_stew",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/fungal_caves"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "caves_frost",
+    "parent": "caves_fungal",
+    "icon": "minecraft:ice",
+    "frame": "goal",
+    "title": "The Cold Below",
+    "description": "Find the Frost Caves",
+    "reward": [
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/frost_caves"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "caves_jungle",
+    "parent": "caves_fungal",
+    "icon": "minecraft:vine",
+    "frame": "goal",
+    "title": "A Jungle with a Roof",
+    "description": "Find the Underground Jungle",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/underground_jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "high",
+    "parent": "meadow",
+    "icon": "minecraft:goat_horn",
+    "frame": "task",
+    "title": "Above the Clouds",
+    "description": "Stand under open sky at y 200",
+    "reward": [
+     {
+      "item": "minecraft:cooked_mutton",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/y"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "higher",
+    "parent": "high",
+    "icon": "minecraft:iron_pickaxe",
+    "frame": "goal",
+    "title": "Where Eagles Turn Back",
+    "description": "Stand under open sky at y 300",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/y"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "highest",
+    "parent": "higher",
+    "icon": "minecraft:elytra",
+    "frame": "challenge",
+    "title": "Roof of the World",
+    "description": "Climb a mountain to y 400",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 5
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/y"
+      ],
+      "need": 400,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "river",
+    "parent": null,
+    "icon": "minecraft:oak_boat",
+    "frame": "task",
+    "title": "Down the River",
+    "description": "Travel 1,000 blocks by boat",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/boat_one_cm"
+      ],
+      "need": 100000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "river_far",
+    "parent": "river",
+    "icon": "minecraft:mangrove_boat",
+    "frame": "goal",
+    "title": "The River Knows the Way",
+    "description": "Travel 10,000 blocks by boat",
+    "reward": [
+     {
+      "item": "minecraft:fishing_rod",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/boat_one_cm"
+      ],
+      "need": 1000000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_lands",
+    "parent": "highest",
+    "icon": "minecraft:spyglass",
+    "frame": "challenge",
+    "title": "Cartographer of the Seasons",
+    "description": "Find 20 lands that only exist in Living Seasons",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "own_biomes"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_biomes",
+    "parent": "all_lands",
+    "icon": "minecraft:recovery_compass",
+    "frame": "challenge",
+    "title": "No Blank Spaces Left",
+    "description": "Set foot in 50 kinds of land",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/biome"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lands_done",
+    "parent": "all_biomes",
+    "icon": "minecraft:lodestone",
+    "frame": "challenge",
+    "title": "There and Back Again, Twice",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:lodestone",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 16
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "woods",
+  "title": "Timber and Leaf",
+  "description": "Every tree has a story.",
+  "icon": "minecraft:iron_axe",
+  "deeds": [
+   {
+    "id": "fell",
+    "parent": null,
+    "icon": "minecraft:stone_axe",
+    "frame": "task",
+    "title": "Timber!",
+    "description": "Fell a whole tree",
+    "reward": [
+     {
+      "item": "minecraft:apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fell_ten",
+    "parent": "fell",
+    "icon": "minecraft:iron_axe",
+    "frame": "task",
+    "title": "Honest Work",
+    "description": "Fell 10 trees",
+    "reward": [
+     {
+      "item": "minecraft:iron_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fell_hundred",
+    "parent": "fell_ten",
+    "icon": "minecraft:diamond_axe",
+    "frame": "goal",
+    "title": "Lumber Baron",
+    "description": "Fell 100 trees",
+    "reward": [
+     {
+      "item": "minecraft:diamond_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fell_thousand",
+    "parent": "fell_hundred",
+    "icon": "minecraft:netherite_axe",
+    "frame": "challenge",
+    "title": "The Forest Fears You",
+    "description": "Fell 1,000 trees",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "big",
+    "parent": "fell",
+    "icon": "minecraft:oak_log",
+    "frame": "goal",
+    "title": "A Proper Tree",
+    "description": "Fell a tree of 40 or more logs",
+    "reward": [
+     {
+      "skill": "woodcutting",
+      "amount": 200
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/fell"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "huge",
+    "parent": "big",
+    "icon": "minecraft:dark_oak_log",
+    "frame": "goal",
+    "title": "Stand Well Back",
+    "description": "Fell a tree of 150 or more logs",
+    "reward": [
+     {
+      "item": "minecraft:golden_axe",
+      "amount": 1
+     },
+     {
+      "skill": "woodcutting",
+      "amount": 500
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/fell"
+      ],
+      "need": 150,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "colossal",
+    "parent": "huge",
+    "icon": "minecraft:jungle_log",
+    "frame": "challenge",
+    "title": "The Ground Shook",
+    "description": "Fell a tree of 400 or more logs",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/fell"
+      ],
+      "need": 400,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_wood",
+    "parent": "fell_ten",
+    "icon": "minecraft:campfire",
+    "frame": "task",
+    "title": "Firewood Season",
+    "description": "Fell 15 trees in winter",
+    "reward": [
+     {
+      "item": "minecraft:charcoal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell@winter"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_seasons",
+    "parent": "winter_wood",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "A Tree for Every Season",
+    "description": "Fell a tree in all four seasons",
+    "reward": [
+     {
+      "skill": "woodcutting",
+      "amount": 300
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "fell@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "fell@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "fell@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "oak",
+    "parent": "fell",
+    "icon": "minecraft:oak_sapling",
+    "frame": "task",
+    "title": "Old Reliable",
+    "description": "Fell an oak",
+    "reward": [
+     {
+      "item": "minecraft:oak_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/oak"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "birch",
+    "parent": "oak",
+    "icon": "minecraft:birch_sapling",
+    "frame": "task",
+    "title": "White as Paper",
+    "description": "Fell a birch",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/birch"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spruce",
+    "parent": "oak",
+    "icon": "minecraft:spruce_sapling",
+    "frame": "task",
+    "title": "Needles Everywhere",
+    "description": "Fell a spruce",
+    "reward": [
+     {
+      "item": "minecraft:spruce_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/spruce"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dark_oak",
+    "parent": "birch",
+    "icon": "minecraft:dark_oak_sapling",
+    "frame": "task",
+    "title": "Into the Gloom",
+    "description": "Fell a dark oak",
+    "reward": [
+     {
+      "item": "minecraft:dark_oak_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/dark_oak"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cherry",
+    "parent": "birch",
+    "icon": "minecraft:cherry_sapling",
+    "frame": "task",
+    "title": "Sorry About the Blossoms",
+    "description": "Fell a cherry tree",
+    "reward": [
+     {
+      "item": "minecraft:pink_petals",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/cherry"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "acacia",
+    "parent": "spruce",
+    "icon": "minecraft:acacia_sapling",
+    "frame": "task",
+    "title": "Crooked Timber",
+    "description": "Fell an acacia",
+    "reward": [
+     {
+      "item": "minecraft:acacia_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/acacia"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "jungle",
+    "parent": "acacia",
+    "icon": "minecraft:jungle_sapling",
+    "frame": "task",
+    "title": "Mind the Vines",
+    "description": "Fell a jungle tree",
+    "reward": [
+     {
+      "item": "minecraft:vine",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mangrove",
+    "parent": "acacia",
+    "icon": "minecraft:mangrove_propagule",
+    "frame": "task",
+    "title": "Roots and All",
+    "description": "Fell a mangrove",
+    "reward": [
+     {
+      "item": "minecraft:mangrove_propagule",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/mangrove"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pale_oak",
+    "parent": "dark_oak",
+    "icon": "minecraft:pale_oak_sapling",
+    "frame": "goal",
+    "title": "It Looked at Me First",
+    "description": "Fell a pale oak",
+    "reward": [
+     {
+      "item": "minecraft:pale_oak_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/pale_oak"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nether_tree",
+    "parent": "jungle",
+    "icon": "minecraft:crimson_fungus",
+    "frame": "goal",
+    "title": "Lumberjack of the Underworld",
+    "description": "Fell a huge fungus in the Nether",
+    "reward": [
+     {
+      "item": "minecraft:shroomlight",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "fell/crimson",
+       "fell/warped"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kinds",
+    "parent": "pale_oak",
+    "icon": "minecraft:bookshelf",
+    "frame": "challenge",
+    "title": "The Whole Lumberyard",
+    "description": "Fell 9 kinds of trees",
+    "reward": [
+     {
+      "skill": "woodcutting",
+      "amount": 1500
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/fell"
+      ],
+      "need": 9,
+      "steps": 9,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saplings",
+    "parent": null,
+    "icon": "minecraft:oak_sapling",
+    "frame": "task",
+    "title": "Put One Back",
+    "description": "Plant a sapling",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "saplings"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saplings_many",
+    "parent": "saplings",
+    "icon": "minecraft:bone_meal",
+    "frame": "goal",
+    "title": "Think of the Grandchildren",
+    "description": "Plant 100 saplings",
+    "reward": [
+     {
+      "item": "minecraft:bone_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "saplings"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "replant_spring",
+    "parent": "saplings",
+    "icon": "minecraft:cherry_sapling",
+    "frame": "goal",
+    "title": "Planting Season",
+    "description": "Plant 25 saplings in spring",
+    "reward": [
+     {
+      "item": "minecraft:bee_nest",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "saplings@spring"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "treetop",
+    "parent": null,
+    "icon": "minecraft:ladder",
+    "frame": "goal",
+    "title": "Bird's Eye View",
+    "description": "Stand on a treetop 25 blocks above the ground",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/treetop"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "treetop_giant",
+    "parent": "treetop",
+    "icon": "minecraft:scaffolding",
+    "frame": "challenge",
+    "title": "King of the Canopy",
+    "description": "Stand on a treetop 60 blocks above the ground",
+    "reward": [
+     {
+      "item": "minecraft:diamond_boots",
+      "amount": 1,
+      "with": "feather_falling"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/treetop"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "apples",
+    "parent": "saplings",
+    "icon": "minecraft:apple",
+    "frame": "task",
+    "title": "Windfall",
+    "description": "Pick up 32 apples",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/picked_up/apple"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woods_done",
+    "parent": "fell_thousand",
+    "icon": "minecraft:enchanted_golden_apple",
+    "frame": "challenge",
+    "title": "Warden of the Woods",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:diamond_axe",
+      "amount": 1,
+      "with": "efficiency"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hearth",
+  "title": "Hearth and Field",
+  "description": "Sow in spring, feast in winter.",
+  "icon": "minecraft:bread",
+  "deeds": [
+   {
+    "id": "harvest",
+    "parent": null,
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "Bringing In the Sheaves",
+    "description": "Harvest 32 ripe crops",
+    "reward": [
+     {
+      "item": "minecraft:wheat_seeds",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "harvest_fall",
+    "parent": "harvest",
+    "icon": "minecraft:golden_hoe",
+    "frame": "goal",
+    "title": "Harvest Festival",
+    "description": "Harvest 200 ripe crops in fall",
+    "reward": [
+     {
+      "item": "minecraft:pumpkin_pie",
+      "amount": 8
+     },
+     {
+      "skill": "farming",
+      "amount": 300
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest@fall"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "harvest_big",
+    "parent": "harvest_fall",
+    "icon": "minecraft:diamond_hoe",
+    "frame": "challenge",
+    "title": "Feed the Kingdom",
+    "description": "Harvest 5,000 ripe crops",
+    "reward": [
+     {
+      "item": "minecraft:diamond_hoe",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crops",
+    "parent": "harvest",
+    "icon": "minecraft:beetroot",
+    "frame": "goal",
+    "title": "A Bit of Everything",
+    "description": "Harvest 6 kinds of crops",
+    "reward": [
+     {
+      "skill": "farming",
+      "amount": 200
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/harvest"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_crop",
+    "parent": "harvest",
+    "icon": "minecraft:glass",
+    "frame": "goal",
+    "title": "Greenhouse Effect",
+    "description": "Harvest 32 ripe crops in winter",
+    "reward": [
+     {
+      "item": "minecraft:glass",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest@winter"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "melons",
+    "parent": "crops",
+    "icon": "minecraft:melon",
+    "frame": "task",
+    "title": "Summer Sweetness",
+    "description": "Harvest 32 melons in summer",
+    "reward": [
+     {
+      "item": "minecraft:melon_slice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest/melon@summer"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pumpkins",
+    "parent": "crops",
+    "icon": "minecraft:pumpkin",
+    "frame": "task",
+    "title": "Pumpkin Patch",
+    "description": "Harvest 32 pumpkins in fall",
+    "reward": [
+     {
+      "item": "minecraft:jack_o_lantern",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "harvest/pumpkin@fall"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pie",
+    "parent": "pumpkins",
+    "icon": "minecraft:pumpkin_pie",
+    "frame": "task",
+    "title": "Grandmother's Recipe",
+    "description": "Eat a pumpkin pie in fall",
+    "reward": [
+     {
+      "item": "minecraft:egg",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:sugar",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "eat/pumpkin_pie@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "feast",
+    "parent": "pie",
+    "icon": "minecraft:cooked_beef",
+    "frame": "goal",
+    "title": "Winter Feast",
+    "description": "Eat 10 kinds of food in winter",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/eat@winter"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "larder",
+    "parent": "feast",
+    "icon": "minecraft:barrel",
+    "frame": "goal",
+    "title": "A Full Larder",
+    "description": "Eat 100 meals",
+    "reward": [
+     {
+      "item": "minecraft:barrel",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:bread",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "eat"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fruit",
+    "parent": "melons",
+    "icon": "minecraft:sweet_berries",
+    "frame": "task",
+    "title": "Berry Picking",
+    "description": "Eat 32 sweet berries in summer",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "eat/sweet_berries@summer"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "breed",
+    "parent": null,
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "New Arrivals",
+    "description": "Breed two animals in spring",
+    "reward": [
+     {
+      "item": "minecraft:wheat",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "breed@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "breed_many",
+    "parent": "breed",
+    "icon": "minecraft:egg",
+    "frame": "goal",
+    "title": "Lambing Season",
+    "description": "Breed 50 animals in spring",
+    "reward": [
+     {
+      "skill": "husbandry",
+      "amount": 500
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "breed@spring"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "breed_kinds",
+    "parent": "breed",
+    "icon": "minecraft:carrot",
+    "frame": "goal",
+    "title": "Room in the Ark",
+    "description": "Breed 6 kinds of animals",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/breed"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shear",
+    "parent": "breed",
+    "icon": "minecraft:shears",
+    "frame": "task",
+    "title": "Winter Coats",
+    "description": "Shear 10 sheep in fall or winter",
+    "reward": [
+     {
+      "item": "minecraft:white_wool",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "shear_coat"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shear_many",
+    "parent": "shear",
+    "icon": "minecraft:loom",
+    "frame": "goal",
+    "title": "Woolgathering",
+    "description": "Shear 100 sheep",
+    "reward": [
+     {
+      "skill": "husbandry",
+      "amount": 300
+     },
+     {
+      "item": "minecraft:loom",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "shear"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tame",
+    "parent": "breed",
+    "icon": "minecraft:lead",
+    "frame": "task",
+    "title": "Good Company",
+    "description": "Tame an animal",
+    "reward": [
+     {
+      "item": "minecraft:lead",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "tame"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tame_kinds",
+    "parent": "tame",
+    "icon": "minecraft:name_tag",
+    "frame": "goal",
+    "title": "Room by the Fire",
+    "description": "Tame 4 kinds of animals",
+    "reward": [
+     {
+      "item": "minecraft:name_tag",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/tame"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fish",
+    "parent": null,
+    "icon": "minecraft:cod",
+    "frame": "task",
+    "title": "Gone Fishing",
+    "description": "Catch 5 fish",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "catch"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fish_ice",
+    "parent": "fish",
+    "icon": "minecraft:ice",
+    "frame": "goal",
+    "title": "Hole in the Ice",
+    "description": "Catch 10 fish in winter",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 16
+     },
+     {
+      "skill": "fishing",
+      "amount": 200
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "catch@winter"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fish_seasons",
+    "parent": "fish_ice",
+    "icon": "minecraft:fishing_rod",
+    "frame": "goal",
+    "title": "Whatever the Weather",
+    "description": "Catch a fish in every season",
+    "reward": [
+     {
+      "skill": "fishing",
+      "amount": 300
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "catch@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "catch@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "catch@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "catch@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "fish_many",
+    "parent": "fish_seasons",
+    "icon": "minecraft:tropical_fish_bucket",
+    "frame": "challenge",
+    "title": "The River Is My Pantry",
+    "description": "Catch 300 fish",
+    "reward": [
+     {
+      "skill": "fishing",
+      "amount": 2000
+     },
+     {
+      "item": "minecraft:nautilus_shell",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "catch"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "treasure_fish",
+    "parent": "fish",
+    "icon": "minecraft:enchanted_book",
+    "frame": "goal",
+    "title": "That's No Fish",
+    "description": "Fish up a treasure",
+    "reward": [
+     {
+      "skill": "luck",
+      "amount": 200
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "catch/treasure"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "honey",
+    "parent": "breed",
+    "icon": "minecraft:honeycomb",
+    "frame": "task",
+    "title": "Before the Bees Go In",
+    "description": "Collect honey in summer",
+    "reward": [
+     {
+      "item": "minecraft:honeycomb",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "honey@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "campfire",
+    "parent": null,
+    "icon": "minecraft:campfire",
+    "frame": "task",
+    "title": "Stories by the Fire",
+    "description": "Stand by a lit campfire on a winter night",
+    "reward": [
+     {
+      "item": "minecraft:cooked_porkchop",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "campfire@winter"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "home_winter",
+    "parent": "campfire",
+    "icon": "minecraft:red_bed",
+    "frame": "goal",
+    "title": "Home for the Holidays",
+    "description": "Go to bed in winter while snow falls outside",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "slept_snow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hearth_done",
+    "parent": "harvest_big",
+    "icon": "minecraft:cake",
+    "frame": "challenge",
+    "title": "Master of the House",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 64
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "skills",
+  "title": "The Working Hands",
+  "description": "Practice makes master.",
+  "icon": "minecraft:writable_book",
+  "deeds": [
+   {
+    "id": "level_10",
+    "parent": null,
+    "icon": "minecraft:book",
+    "frame": "task",
+    "title": "Beginner's Luck",
+    "description": "Reach level 10 in any skill",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/skill"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "level_20",
+    "parent": "level_10",
+    "icon": "minecraft:iron_ingot",
+    "frame": "task",
+    "title": "Learning the Ropes",
+    "description": "Reach level 20 in any skill",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/skill"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trial",
+    "parent": "level_20",
+    "icon": "minecraft:target",
+    "frame": "goal",
+    "title": "Put to the Test",
+    "description": "Pass your first trial",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trials"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trial_five",
+    "parent": "trial",
+    "icon": "minecraft:crossbow",
+    "frame": "goal",
+    "title": "Trial by Trial",
+    "description": "Pass 5 trials",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trials"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trial_twenty",
+    "parent": "trial_five",
+    "icon": "minecraft:mace",
+    "frame": "challenge",
+    "title": "Tried and True",
+    "description": "Pass 20 trials",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trials"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "perk",
+    "parent": "trial",
+    "icon": "minecraft:blue_dye",
+    "frame": "goal",
+    "title": "The Choice Is Yours",
+    "description": "Choose your first perk",
+    "reward": [
+     {
+      "item": "minecraft:lapis_lazuli",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "perks"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "perk_five",
+    "parent": "perk",
+    "icon": "minecraft:lapis_block",
+    "frame": "goal",
+    "title": "Decisions, Decisions",
+    "description": "Choose 5 perks",
+    "reward": [
+     {
+      "item": "minecraft:lapis_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "perks"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "journeyman",
+    "parent": "trial",
+    "icon": "minecraft:golden_pickaxe",
+    "frame": "goal",
+    "title": "On the Road",
+    "description": "Become a Journeyman in any skill",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/title"
+      ],
+      "need": 2,
+      "steps": 2,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "expert",
+    "parent": "journeyman",
+    "icon": "minecraft:diamond_pickaxe",
+    "frame": "goal",
+    "title": "People Ask You Things",
+    "description": "Become an Expert in any skill",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/title"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "master",
+    "parent": "expert",
+    "icon": "minecraft:netherite_pickaxe",
+    "frame": "challenge",
+    "title": "Nothing Left to Learn?",
+    "description": "Become a Master in any skill",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/title"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "grandmaster",
+    "parent": "master",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "A Life's Work",
+    "description": "Reach level 100 in any skill",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/skill"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_rounder",
+    "parent": "level_20",
+    "icon": "minecraft:crafting_table",
+    "frame": "goal",
+    "title": "Jack of All Trades",
+    "description": "Reach level 10 in all 11 skills",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skills_at/10"
+      ],
+      "need": 11,
+      "steps": 11,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_apprentice",
+    "parent": "all_rounder",
+    "icon": "minecraft:smithing_table",
+    "frame": "challenge",
+    "title": "Master of Some",
+    "description": "Reach level 40 in 6 skills",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skills_at/40"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wood",
+    "parent": "level_10",
+    "icon": "minecraft:iron_axe",
+    "frame": "goal",
+    "title": "Splinters and Sweat",
+    "description": "Reach Woodcutting level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/woodcutting"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mine",
+    "parent": "level_10",
+    "icon": "minecraft:iron_pickaxe",
+    "frame": "goal",
+    "title": "Dust in Your Lungs",
+    "description": "Reach Mining level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_pickaxe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/mining"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dig",
+    "parent": "mine",
+    "icon": "minecraft:iron_shovel",
+    "frame": "goal",
+    "title": "Down to Earth",
+    "description": "Reach Digging level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_shovel",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/digging"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "farm",
+    "parent": "wood",
+    "icon": "minecraft:iron_hoe",
+    "frame": "goal",
+    "title": "Green Fingers",
+    "description": "Reach Farming level 40",
+    "reward": [
+     {
+      "item": "minecraft:bone_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/farming"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fishing",
+    "parent": "farm",
+    "icon": "minecraft:fishing_rod",
+    "frame": "goal",
+    "title": "Patience Itself",
+    "description": "Reach Fishing level 40",
+    "reward": [
+     {
+      "item": "minecraft:fishing_rod",
+      "amount": 1,
+      "with": "lure"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/fishing"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "husbandry",
+    "parent": "farm",
+    "icon": "minecraft:hay_block",
+    "frame": "goal",
+    "title": "Friend to the Herd",
+    "description": "Reach Husbandry level 40",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:hay_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/husbandry"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "swords",
+    "parent": "level_10",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "Sharp End First",
+    "description": "Reach Swords level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_sword",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/swords"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "archery",
+    "parent": "swords",
+    "icon": "minecraft:bow",
+    "frame": "goal",
+    "title": "Loose!",
+    "description": "Reach Archery level 40",
+    "reward": [
+     {
+      "item": "minecraft:bow",
+      "amount": 1,
+      "with": "power"
+     },
+     {
+      "item": "minecraft:arrow",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/archery"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "toughness",
+    "parent": "swords",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "goal",
+    "title": "Thick as Old Boots",
+    "description": "Reach Toughness level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_chestplate",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/toughness"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "agility",
+    "parent": "toughness",
+    "icon": "minecraft:rabbit_foot",
+    "frame": "goal",
+    "title": "Light on Your Feet",
+    "description": "Reach Agility level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_boots",
+      "amount": 1,
+      "with": "feather_falling"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/agility"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "luck",
+    "parent": "archery",
+    "icon": "minecraft:emerald",
+    "frame": "goal",
+    "title": "Four-Leaf Clover",
+    "description": "Reach Luck level 40",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/luck"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "skills_done",
+    "parent": "grandmaster",
+    "icon": "minecraft:beacon",
+    "frame": "challenge",
+    "title": "Hands of a Legend",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "deeds",
+  "title": "Tales of Daring",
+  "description": "Songs for the tavern.",
+  "icon": "minecraft:iron_sword",
+  "deeds": [
+   {
+    "id": "hunt_spring",
+    "parent": null,
+    "icon": "minecraft:wooden_sword",
+    "frame": "task",
+    "title": "Spring Cleaning",
+    "description": "Slay 25 monsters in spring",
+    "reward": [
+     {
+      "item": "minecraft:iron_sword",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill@spring"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hunt_summer",
+    "parent": "hunt_spring",
+    "icon": "minecraft:stone_sword",
+    "frame": "task",
+    "title": "Summer Campaign",
+    "description": "Slay 25 monsters in summer",
+    "reward": [
+     {
+      "item": "minecraft:shield",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill@summer"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hunt_fall",
+    "parent": "hunt_summer",
+    "icon": "minecraft:iron_sword",
+    "frame": "task",
+    "title": "Hunting Season",
+    "description": "Slay 25 monsters in fall",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill@fall"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hunt_winter",
+    "parent": "hunt_fall",
+    "icon": "minecraft:diamond_sword",
+    "frame": "goal",
+    "title": "Winter Is No Excuse",
+    "description": "Slay 100 monsters in winter",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill@winter"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hunt_all",
+    "parent": "hunt_winter",
+    "icon": "minecraft:netherite_sword",
+    "frame": "challenge",
+    "title": "The Long War",
+    "description": "Slay 2,000 monsters",
+    "reward": [
+     {
+      "item": "minecraft:diamond_sword",
+      "amount": 1,
+      "with": "sharpness"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill"
+      ],
+      "need": 2000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spider_fall",
+    "parent": "hunt_fall",
+    "icon": "minecraft:spider_eye",
+    "frame": "goal",
+    "title": "Cobwebs in the Corners",
+    "description": "Slay 20 spiders in fall",
+    "reward": [
+     {
+      "item": "minecraft:string",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/spider@fall"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slime_fall",
+    "parent": "spider_fall",
+    "icon": "minecraft:slime_ball",
+    "frame": "goal",
+    "title": "Something in the Swamp",
+    "description": "Slay 20 slimes in fall",
+    "reward": [
+     {
+      "item": "minecraft:slime_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/slime@fall"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kinds",
+    "parent": "hunt_spring",
+    "icon": "minecraft:writable_book",
+    "frame": "goal",
+    "title": "Field Guide",
+    "description": "Slay 15 kinds of monsters",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/kill"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kinds_more",
+    "parent": "kinds",
+    "icon": "minecraft:enchanted_book",
+    "frame": "challenge",
+    "title": "The Complete Bestiary",
+    "description": "Slay 28 kinds of monsters",
+    "reward": [
+     {
+      "item": "minecraft:totem_of_undying",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/kill"
+      ],
+      "need": 28,
+      "steps": 28,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "long_shot",
+    "parent": null,
+    "icon": "minecraft:bow",
+    "frame": "task",
+    "title": "Good Eye",
+    "description": "Hit something with an arrow from 30 blocks away",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/arrow"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "longer_shot",
+    "parent": "long_shot",
+    "icon": "minecraft:spectral_arrow",
+    "frame": "goal",
+    "title": "They Never Heard It",
+    "description": "Hit something with an arrow from 60 blocks away",
+    "reward": [
+     {
+      "item": "minecraft:spectral_arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/arrow"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "longest_shot",
+    "parent": "longer_shot",
+    "icon": "minecraft:target",
+    "frame": "challenge",
+    "title": "From the Next Valley",
+    "description": "Hit something with an arrow from 80 blocks away",
+    "reward": [
+     {
+      "item": "minecraft:bow",
+      "amount": 1,
+      "with": "infinity"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/arrow"
+      ],
+      "need": 80,
+      "steps": 80,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fall_ten",
+    "parent": null,
+    "icon": "minecraft:feather",
+    "frame": "task",
+    "title": "That Hurt",
+    "description": "Survive a fall of 12 blocks",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/fall"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fall_far",
+    "parent": "fall_ten",
+    "icon": "minecraft:slime_block",
+    "frame": "goal",
+    "title": "Walk It Off",
+    "description": "Survive a fall of 30 blocks",
+    "reward": [
+     {
+      "item": "minecraft:slime_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/fall"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chest",
+    "parent": null,
+    "icon": "minecraft:chest",
+    "frame": "task",
+    "title": "Finders Keepers",
+    "description": "Open a treasure chest",
+    "reward": [
+     {
+      "item": "minecraft:gold_nugget",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "chest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chest_many",
+    "parent": "chest",
+    "icon": "minecraft:ender_chest",
+    "frame": "goal",
+    "title": "A Nose for Gold",
+    "description": "Open 50 treasure chests",
+    "reward": [
+     {
+      "skill": "luck",
+      "amount": 500
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "chest"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chest_kinds",
+    "parent": "chest",
+    "icon": "minecraft:barrel",
+    "frame": "goal",
+    "title": "Leave No Stone Unturned",
+    "description": "Open treasure chests in 6 kinds of places",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/chest"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chest_all",
+    "parent": "chest_kinds",
+    "icon": "minecraft:trapped_chest",
+    "frame": "challenge",
+    "title": "The Great Collector",
+    "description": "Open treasure chests in 14 kinds of places",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/chest"
+      ],
+      "need": 14,
+      "steps": 14,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "run",
+    "parent": null,
+    "icon": "minecraft:sugar",
+    "frame": "task",
+    "title": "Stretch Your Legs",
+    "description": "Run 5,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:cooked_chicken",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/sprint_one_cm"
+      ],
+      "need": 500000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "run_far",
+    "parent": "run",
+    "icon": "minecraft:golden_boots",
+    "frame": "goal",
+    "title": "Cross-Country",
+    "description": "Run 50,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "swiftness"
+     },
+     {
+      "skill": "agility",
+      "amount": 500
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/sprint_one_cm"
+      ],
+      "need": 5000000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "swim",
+    "parent": "run",
+    "icon": "minecraft:cod",
+    "frame": "goal",
+    "title": "Channel Crossing",
+    "description": "Swim 2,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:turtle_helmet",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/swim_one_cm"
+      ],
+      "need": 200000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winter_swim",
+    "parent": "swim",
+    "icon": "minecraft:ice",
+    "frame": "goal",
+    "title": "Polar Plunge",
+    "description": "Swim 100 blocks in winter",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "fire_resistance"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "swam@winter"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride",
+    "parent": "run",
+    "icon": "minecraft:saddle",
+    "frame": "goal",
+    "title": "The Long Ride",
+    "description": "Ride a horse 5,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:diamond_horse_armor",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/horse_one_cm"
+      ],
+      "need": 500000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "raid",
+    "parent": "hunt_summer",
+    "icon": "minecraft:crossbow",
+    "frame": "goal",
+    "title": "Not This Village",
+    "description": "Defend a village from a raid",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/raid_win"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "villager",
+    "parent": "chest",
+    "icon": "minecraft:emerald",
+    "frame": "task",
+    "title": "A Fair Price",
+    "description": "Trade with villagers 25 times",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/traded_with_villager"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "no_sleep",
+    "parent": "hunt_winter",
+    "icon": "minecraft:phantom_membrane",
+    "frame": "goal",
+    "title": "Burning the Candle",
+    "description": "Stay awake for five nights",
+    "reward": [
+     {
+      "item": "minecraft:phantom_membrane",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/time_since_rest"
+      ],
+      "need": 120000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "deeds_done",
+    "parent": "hunt_all",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "Sing My Name",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_sword",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "beyond",
+  "title": "Strange Shores",
+  "description": "No calendar works here.",
+  "icon": "minecraft:ender_eye",
+  "deeds": [
+   {
+    "id": "warm_nether",
+    "parent": null,
+    "icon": "minecraft:netherrack",
+    "frame": "task",
+    "title": "Gone South for the Winter",
+    "description": "Step into the Nether in winter",
+    "reward": [
+     {
+      "item": "minecraft:obsidian",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "nether@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nether_hot",
+    "parent": "warm_nether",
+    "icon": "minecraft:magma_cream",
+    "frame": "goal",
+    "title": "It's a Dry Heat",
+    "description": "Overheat in the Nether",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 2,
+      "with": "fire_resistance"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "nether_overheat"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nether_snow",
+    "parent": "warm_nether",
+    "icon": "minecraft:snowball",
+    "frame": "goal",
+    "title": "A Snowball's Chance",
+    "description": "Throw a snowball in the Nether",
+    "reward": [
+     {
+      "item": "minecraft:snow_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "nether_snowball"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nether_year",
+    "parent": "nether_hot",
+    "icon": "minecraft:quartz",
+    "frame": "goal",
+    "title": "All Year Round",
+    "description": "Visit the Nether in every season",
+    "reward": [
+     {
+      "item": "minecraft:quartz_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "nether@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "nether@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "nether@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "nether@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "blazes",
+    "parent": "nether_hot",
+    "icon": "minecraft:blaze_rod",
+    "frame": "goal",
+    "title": "Putting Out Fires",
+    "description": "Slay 25 blazes",
+    "reward": [
+     {
+      "item": "minecraft:blaze_rod",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/blaze"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "debris",
+    "parent": "nether_year",
+    "icon": "minecraft:ancient_debris",
+    "frame": "challenge",
+    "title": "Older than the Seasons",
+    "description": "Mine 16 ancient debris",
+    "reward": [
+     {
+      "item": "minecraft:netherite_upgrade_smithing_template",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/mined/ancient_debris"
+      ],
+      "need": 16,
+      "steps": 16,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "parent": null,
+    "icon": "minecraft:end_stone",
+    "frame": "goal",
+    "title": "A Land Without Seasons",
+    "description": "Step into the End",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "end"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "end_year",
+    "parent": "end",
+    "icon": "minecraft:ender_eye",
+    "frame": "goal",
+    "title": "Homesick",
+    "description": "Spend 20 minutes in the End",
+    "reward": [
+     {
+      "item": "minecraft:cherry_leaves",
+      "amount": 32
+     },
+     {
+      "item": "minecraft:grass_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "end"
+      ],
+      "need": 1200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "endermen",
+    "parent": "end",
+    "icon": "minecraft:ender_pearl",
+    "frame": "goal",
+    "title": "Don't Look Now",
+    "description": "Slay 50 endermen",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/enderman"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_winter",
+    "parent": "end",
+    "icon": "minecraft:dragon_breath",
+    "frame": "challenge",
+    "title": "Winter's Tale",
+    "description": "Slay the Ender Dragon in winter",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/ender_dragon@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wither_summer",
+    "parent": "blazes",
+    "icon": "minecraft:wither_skeleton_skull",
+    "frame": "challenge",
+    "title": "Shadow at Noon",
+    "description": "Slay the Wither in summer",
+    "reward": [
+     {
+      "item": "minecraft:nether_star",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/wither@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "glide",
+    "parent": "dragon_winter",
+    "icon": "minecraft:elytra",
+    "frame": "goal",
+    "title": "Migrating South",
+    "description": "Glide 10,000 blocks in fall",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "glided@fall"
+      ],
+      "need": 10000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "deep",
+    "parent": null,
+    "icon": "minecraft:deepslate",
+    "frame": "task",
+    "title": "Where Winter Never Comes",
+    "description": "Go down to y -50",
+    "reward": [
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/depth"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "city",
+    "parent": "deep",
+    "icon": "minecraft:sculk_shrieker",
+    "frame": "goal",
+    "title": "Quiet as Fallen Snow",
+    "description": "Open a chest in an ancient city",
+    "reward": [
+     {
+      "item": "minecraft:white_wool",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "chest/ancient_city"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "warden",
+    "parent": "city",
+    "icon": "minecraft:echo_shard",
+    "frame": "challenge",
+    "title": "The Dark Had Teeth",
+    "description": "Slay a warden",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/warden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ocean",
+    "parent": null,
+    "icon": "minecraft:prismarine",
+    "frame": "task",
+    "title": "Under the Waves",
+    "description": "Open a chest in a shipwreck or an ocean ruin",
+    "reward": [
+     {
+      "item": "minecraft:sponge",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "chest/shipwreck",
+       "chest/underwater_ruin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guardian",
+    "parent": "ocean",
+    "icon": "minecraft:prismarine_shard",
+    "frame": "goal",
+    "title": "Eyes in the Deep",
+    "description": "Slay 20 guardians",
+    "reward": [
+     {
+      "item": "minecraft:sea_lantern",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/guardian"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "turtle",
+    "parent": "ocean",
+    "icon": "minecraft:turtle_egg",
+    "frame": "goal",
+    "title": "Summer Hatchlings",
+    "description": "Breed turtles in summer",
+    "reward": [
+     {
+      "item": "minecraft:turtle_scute",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "breed/turtle@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beyond_done",
+    "parent": "debris",
+    "icon": "minecraft:end_crystal",
+    "frame": "challenge",
+    "title": "Beyond the Calendar",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:elytra",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ }
+]

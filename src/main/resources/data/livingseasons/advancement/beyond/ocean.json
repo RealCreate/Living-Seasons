@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/root","display":{"icon":{"id":"minecraft:prismarine"},"title":"Under the Waves","description":"Open a chest in a shipwreck or an ocean ruin","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

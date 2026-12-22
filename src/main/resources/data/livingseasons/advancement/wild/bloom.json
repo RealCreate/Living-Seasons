@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/root","display":{"icon":{"id":"minecraft:cactus_flower"},"title":"The Desert Wakes","description":"Stand beside a cactus in flower in spring","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

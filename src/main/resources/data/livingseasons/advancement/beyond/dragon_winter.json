@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/end","display":{"icon":{"id":"minecraft:dragon_breath"},"title":"Winter's Tale","description":"Slay the Ender Dragon in winter","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

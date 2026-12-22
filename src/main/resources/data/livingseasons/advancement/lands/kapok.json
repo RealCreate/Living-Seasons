@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/karst","display":{"icon":{"id":"minecraft:cocoa_beans"},"title":"Beneath the Giants","description":"Find a Kapok Jungle","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

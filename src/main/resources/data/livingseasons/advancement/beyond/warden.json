@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/city","display":{"icon":{"id":"minecraft:echo_shard"},"title":"The Dark Had Teeth","description":"Slay a warden","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

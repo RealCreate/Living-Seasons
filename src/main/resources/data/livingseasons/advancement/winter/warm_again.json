@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/cold","display":{"icon":{"id":"minecraft:campfire"},"title":"Back from the Brink","description":"Warm up again after being cold","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

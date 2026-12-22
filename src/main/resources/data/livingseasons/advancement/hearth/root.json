@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:bread"
+		},
+		"title": "Hearth and Field",
+		"description": "Sow in spring, feast in winter.",
+		"background": "minecraft:block/hay_block_side",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}
