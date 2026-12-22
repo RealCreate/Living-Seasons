@@ -21,11 +21,17 @@ import java.util.Objects;
  */
 public final class WorldSettings {
 	public static final String FILE = "livingseasons-world.json";
-	/** The build limits that can be picked: vanilla's own, ours, and a very tall one. The value is the highest block. */
-	public static final int VANILLA_TOP = 319, DEFAULT_TOP = 511, EXTREME_TOP = 703;
+	/** Build limits, as the highest block: vanilla's own (also the lowest that can be picked) and ours. */
+	public static final int VANILLA_TOP = 319, DEFAULT_TOP = 511;
+	/** Mountains grow with the build limit up to here, which is also where the slider ends. */
+	public static final int TALLEST_TERRAIN_TOP = 1023;
+	/** The game's own maximum. */
+	public static final int MAX_TOP = 2031;
+	/** The game only allows build limits in steps of this many blocks. */
+	public static final int TOP_STEP = 16;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-	/** Highest block that can be placed: 319, 511 or 703. Mountains are scaled to fit. */
+	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
 	public int worldTop = DEFAULT_TOP;
 	/** How high mountains rise. */
 	public double mountainHeight = 1;
@@ -110,7 +116,7 @@ public final class WorldSettings {
 
 	/** Keeps hand-written files inside the range that the terrain was tested with. */
 	private WorldSettings limited() {
-		worldTop = worldTop <= 400 ? VANILLA_TOP : worldTop <= 600 ? DEFAULT_TOP : EXTREME_TOP;
+		worldTop = nearestTop(worldTop);
 		mountainHeight = limit(mountainHeight, 0.3, 1.6);
 		mountainSteepness = limit(mountainSteepness, 0.6, 1.8);
 		riverWidth = limit(riverWidth, 0.4, 2.5);
@@ -122,6 +128,12 @@ public final class WorldSettings {
 		boulders = limit(boulders, 0, 3);
 		daysPerSeason = Math.max(0, Math.min(365, daysPerSeason));
 		return this;
+	}
+
+	/** The closest build limit that the game allows. */
+	public static int nearestTop(int top) {
+		int limited = Math.max(VANILLA_TOP, Math.min(MAX_TOP, top));
+		return (limited + 1 + TOP_STEP / 2) / TOP_STEP * TOP_STEP - 1;
 	}
 
 	private static double limit(double value, double min, double max) {

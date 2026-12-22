@@ -2,7 +2,9 @@ package net.livingseasons.client.worldgen;
 
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -18,8 +20,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Opens from the Customize button next to the Default world type. Every choice is one button that steps through a few
- * named values, with the details in its tooltip. It uses vanilla's look, like the world creation screen around it.
+ * Opens from the Customize button next to the Default world type. The build limit is a slider with a box to type it in.
+ * Every other choice is one button that steps through a few named values. Details are in the tooltips. It uses vanilla's look, like the world creation screen around it.
  */
 public class WorldSettingsScreen extends Screen {
 	private record Value(String name, double number) {
@@ -48,8 +50,6 @@ public class WorldSettingsScreen extends Screen {
 	}
 
 	private static final List<Choice> CHOICES = List.of(
-			new Choice("height", List.of(new Value("height_vanilla", WorldSettings.VANILLA_TOP), new Value("height_tall", WorldSettings.DEFAULT_TOP),
-					new Value("height_extreme", WorldSettings.EXTREME_TOP)), s -> (double) s.worldTop, (s, v) -> s.worldTop = v.intValue()),
 			new Choice("mountains", values("low", 0.5, "normal", 1, "huge", 1.4), s -> s.mountainHeight, (s, v) -> s.mountainHeight = v),
 			new Choice("slopes", values("gentle", 0.7, "normal", 1, "steep", 1.5), s -> s.mountainSteepness, (s, v) -> s.mountainSteepness = v),
 			new Choice("rivers", values("narrow", 0.55, "normal", 1, "wide", 2), s -> s.riverWidth, (s, v) -> s.riverWidth = v),
@@ -80,6 +80,8 @@ public class WorldSettingsScreen extends Screen {
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 	private final List<Button> buttons = new ArrayList<>();
 	private WorldSettings settings;
+	private HeightSlider heightSlider;
+	private HeightBox heightBox;
 
 	public WorldSettingsScreen(Screen parent, WorldSettings settings, Consumer<WorldSettings> done) {
 		super(text("title"));
@@ -94,6 +96,12 @@ public class WorldSettingsScreen extends Screen {
 		layout.addTitleHeader(title, font);
 		GridLayout grid = new GridLayout().spacing(4);
 		GridLayout.RowHelper rows = grid.createRowHelper(2);
+		heightSlider = new HeightSlider();
+		heightBox = new HeightBox();
+		LinearLayout height = LinearLayout.horizontal().spacing(4);
+		height.addChild(heightSlider);
+		height.addChild(heightBox);
+		rows.addChild(height);
 		for (Choice choice : CHOICES) {
 			Button button = Button.builder(choice.label(settings), b -> {
 				choice.step(settings);
@@ -107,6 +115,8 @@ public class WorldSettingsScreen extends Screen {
 		footer.addChild(Button.builder(CommonComponents.GUI_DONE, b -> done.accept(settings)).width(100).build());
 		footer.addChild(Button.builder(text("reset"), b -> {
 			settings = WorldSettings.defaults();
+			heightSlider.show();
+			heightBox.show();
 			for (int i = 0; i < buttons.size(); i++) {
 				buttons.get(i).setMessage(CHOICES.get(i).label(settings));
 			}
@@ -124,5 +134,74 @@ public class WorldSettingsScreen extends Screen {
 	@Override
 	public void onClose() {
 		ClientCompat.setScreen(minecraft, parent);
+	}
+
+	/** Drags the build limit in the steps the game allows, up to where mountains stop growing with it. */
+	private class HeightSlider extends AbstractSliderButton {
+		private static final int STEPS = (WorldSettings.TALLEST_TERRAIN_TOP - WorldSettings.VANILLA_TOP) / WorldSettings.TOP_STEP;
+
+		HeightSlider() {
+			super(0, 0, 106, 20, CommonComponents.EMPTY, 0);
+			setTooltip(Tooltip.create(text("height.tip")));
+			show();
+		}
+
+		void show() {
+			value = Math.min(1, (double) (settings.worldTop - WorldSettings.VANILLA_TOP) / WorldSettings.TOP_STEP / STEPS);
+			updateMessage();
+		}
+
+		@Override
+		protected void updateMessage() {
+			setMessage(CommonComponents.optionNameValue(text("height"), Component.literal(Integer.toString(settings.worldTop))));
+		}
+
+		@Override
+		protected void applyValue() {
+			settings.worldTop = WorldSettings.VANILLA_TOP + (int) Math.round(value * STEPS) * WorldSettings.TOP_STEP;
+			heightBox.show();
+		}
+	}
+
+	/** Takes any height. The slider next to it shows the allowed one that will be used, and so does the box when left. */
+	private class HeightBox extends EditBox {
+		private static final int NORMAL = 0xFFE0E0E0, OUT_OF_RANGE = 0xFFFF5555;
+
+		HeightBox() {
+			super(WorldSettingsScreen.this.font, 0, 0, 44, 20, text("height"));
+			setMaxLength(4);
+			setTooltip(Tooltip.create(text("height.type.tip")));
+			show();
+			setResponder(this::typed);
+		}
+
+		void show() {
+			setValue(Integer.toString(settings.worldTop));
+		}
+
+		private void typed(String typed) {
+			int top;
+			try {
+				top = Integer.parseInt(typed.trim());
+			} catch (NumberFormatException e) {
+				setTextColor(OUT_OF_RANGE);
+				return;
+			}
+			setTextColor(top < WorldSettings.VANILLA_TOP || top > WorldSettings.MAX_TOP ? OUT_OF_RANGE : NORMAL);
+			int allowed = WorldSettings.nearestTop(top);
+			if (allowed != settings.worldTop) {
+				settings.worldTop = allowed;
+				heightSlider.show();
+			}
+		}
+
+		@Override
+		public void setFocused(boolean focused) {
+			boolean left = isFocused() && !focused;
+			super.setFocused(focused);
+			if (left) {
+				show();
+			}
+		}
 	}
 }

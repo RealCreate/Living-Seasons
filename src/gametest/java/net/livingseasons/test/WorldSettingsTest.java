@@ -7,7 +7,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
@@ -46,7 +51,7 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			check(sp.getServer().computeOnServer(s -> net.livingseasons.config.SeasonsConfig.INSTANCE.daysPerSeason) == 14, "season length not used");
 		}
 		WorldSettings other = new WorldSettings();
-		other.worldTop = WorldSettings.EXTREME_TOP;
+		other.worldTop = WorldSettings.TALLEST_TERRAIN_TOP;
 		context.runOnClient(client -> WorldSettings.pick(other));
 		try (TestSingleplayerContext sp = save.open()) {
 			int[] after = sp.getServer().computeOnServer(WorldSettingsTest::ground);
@@ -56,9 +61,9 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		context.runOnClient(client -> WorldSettings.pick(other));
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
 			int[] tall = sp.getServer().computeOnServer(WorldSettingsTest::ground);
-			check(tall[0] == 768, "a world with limit 703 is " + tall[0] + " blocks high");
+			check(tall[0] == 1088, "a world with limit 1023 is " + tall[0] + " blocks high");
 			int highest = java.util.Arrays.stream(tall).skip(1).max().orElse(0), low = java.util.Arrays.stream(before).skip(1).max().orElse(0);
-			System.out.println("[WorldSettings] highest ground at limit 319: " + low + ", at limit 703: " + highest);
+			System.out.println("[WorldSettings] highest ground at limit 319: " + low + ", at limit 1023: " + highest);
 			check(low < 300 && highest > low, "mountains do not follow the build limit");
 		}
 		System.out.println("[WorldSettings] all passed");
@@ -109,12 +114,13 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		context.takeScreenshot("world_settings");
 		context.runOnClient(client -> check(net.livingseasons.client.compat.ClientCompat.screen(client)
 				instanceof net.livingseasons.client.worldgen.WorldSettingsScreen, "the settings page did not open"));
-		// Build limit: from 511 to 703, then load the terrain again with it.
-		context.runOnClient(client -> pressBuildLimit(client));
+		context.runOnClient(WorldSettingsTest::moveBuildLimit);
+		context.takeScreenshot("world_settings_typed");
+		// Then the terrain loads again with it.
 		context.clickScreenButton("gui.done");
 		context.waitForScreen(CreateWorldScreen.class);
-		context.runOnClient(client -> check(WorldSettings.picked().worldTop == WorldSettings.EXTREME_TOP && WorldSettings.active().worldTop == WorldSettings.EXTREME_TOP,
-				"the picked build limit was not used"));
+		context.runOnClient(client -> check(WorldSettings.picked().worldTop == 799 && WorldSettings.active().worldTop == 799,
+				"the typed build limit was not used"));
 		context.runOnClient(client -> {
 			WorldSettings.pick(null);
 			net.livingseasons.client.compat.ClientCompat.screen(client).onClose();
@@ -122,14 +128,40 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
-	private static void pressBuildLimit(net.minecraft.client.Minecraft client) {
-		for (var child : List.copyOf(net.livingseasons.client.compat.ClientCompat.screen(client).children())) {
-			if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith("Build Limit")) {
-				b.onPress(null);
-				return;
+	/** Drags the slider to both ends, then types heights that are allowed, need rounding, or make no sense. */
+	private static void moveBuildLimit(Minecraft client) {
+		AbstractSliderButton slider = widget(client, AbstractSliderButton.class);
+		EditBox box = widget(client, EditBox.class);
+		check(shown(slider).equals("511") && box.getValue().equals("511"), "the build limit starts at " + shown(slider));
+		double y = slider.getY() + 10;
+		MouseButtonEvent left = new MouseButtonEvent(slider.getX() + 1, y, new MouseButtonInfo(0, 0));
+		slider.onClick(left, false);
+		check(shown(slider).equals("319") && box.getValue().equals("319"), "the slider starts at " + shown(slider));
+		slider.onClick(new MouseButtonEvent(slider.getRight() - 1, y, new MouseButtonInfo(0, 0)), false);
+		check(shown(slider).equals("1023") && box.getValue().equals("1023"), "the slider ends at " + shown(slider));
+		String[][] typed = {{"511", "511"}, {"400", "399"}, {"512", "511"}, {"", "511"}, {"abc", "511"}, {"5", "319"}, {"9999", "2031"}, {"800", "799"}};
+		for (String[] t : typed) {
+			box.setValue(t[0]);
+			check(shown(slider).equals(t[1]), "typing '" + t[0] + "' gives " + shown(slider));
+		}
+		box.setFocused(true);
+		box.setFocused(false);
+		check(box.getValue().equals("799"), "the box still shows " + box.getValue() + " after leaving it");
+	}
+
+	/** The number in "Build Limit: 511". */
+	private static String shown(AbstractSliderButton slider) {
+		String message = slider.getMessage().getString();
+		return message.substring(message.lastIndexOf(' ') + 1);
+	}
+
+	private static <T> T widget(Minecraft client, Class<T> type) {
+		for (var child : net.livingseasons.client.compat.ClientCompat.screen(client).children()) {
+			if (type.isInstance(child)) {
+				return type.cast(child);
 			}
 		}
-		throw new AssertionError("no Build Limit button");
+		throw new AssertionError("no " + type.getSimpleName() + " on the settings page");
 	}
 
 	private static void check(boolean ok, String problem) {
