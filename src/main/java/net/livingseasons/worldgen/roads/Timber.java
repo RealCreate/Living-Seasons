@@ -46,7 +46,7 @@ enum Timber {
 	/** Wood that suits the biome. The roll, 0 to 1, picks between the kinds that do. */
 	static Timber in(Holder<Biome> biome, double roll) {
 		if (biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS)) {
-			return ACACIA;
+			return roll < 0.3 ? ACACIA : roll < 0.7 ? OAK : DARK_OAK;
 		}
 		if (biome.is(BiomeTags.IS_JUNGLE)) {
 			return JUNGLE;

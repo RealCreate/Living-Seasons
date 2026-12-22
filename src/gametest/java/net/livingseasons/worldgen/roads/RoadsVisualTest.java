@@ -382,6 +382,37 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				}
 			}
 			checked++;
+			if (Double.isNaN(feet)) {
+				bad++;
+				example = x + " " + deck + " " + z + " no floor, kind " + road.kind[i];
+				if (bad <= 6) {
+					StringBuilder column = new StringBuilder();
+					for (int up = -6; up <= 5; up++) {
+						column.append(' ').append(level.getBlockState(new BlockPos(x, deck + up, z)).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+					}
+					for (Road other : network.near(x >> 4, z >> 4)) {
+						int close = 0;
+						for (int j = 1; j < other.length; j++) {
+							if (Math.hypot(other.x[j] - x, other.z[j] - z) < Math.hypot(other.x[close] - x, other.z[close] - z)) {
+								close = j;
+							}
+						}
+						column.append(" | road ").append(other.id).append(other == road ? " (this)" : "").append(" point ").append(close).append(" of ").append(other.length)
+							.append(" at ").append(Math.round(other.x[close])).append(' ').append(other.y[close]).append(' ').append(Math.round(other.z[close]))
+							.append(" kind ").append(other.kind[close]);
+						for (int j = 0; j < other.length; j++) {
+							if (other.kind[j] == Road.BRIDGE && (j == 0 || other.kind[j - 1] != Road.BRIDGE) && Math.hypot(other.x[j] - x, other.z[j] - z) < 80) {
+								Blueprint bridge = other.bridge(other.bridgeStart[j], network);
+								column.append(" bridge ").append(j).append(" at ").append(Math.round(other.x[j])).append(' ').append(other.y[j]).append(' ').append(Math.round(other.z[j]))
+									.append(" design ").append(other.look[j]).append(" long ").append(bridge.length);
+							}
+						}
+					}
+					log("  no floor at %d of %d: %s,%s", i, road.length, example, column);
+				}
+				previous = feet;
+				continue;
+			}
 			BlockPos head = BlockPos.containing(x + 0.5, feet + 1.2, z + 0.5);
 			BlockState at = level.getBlockState(head);
 			if (Double.isNaN(feet) || !at.getCollisionShape(level, head).isEmpty()) {

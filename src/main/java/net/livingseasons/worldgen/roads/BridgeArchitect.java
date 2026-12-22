@@ -76,6 +76,7 @@ final class BridgeArchitect {
 					case GRAND -> length >= 50 ? 12 : length >= 40 ? 9 : 6;
 					case VIADUCT -> length >= 40 ? 9 : 6;
 					case TIMBER, BATTLEMENT -> length >= 40 ? 8 : 6;
+					case COLUMNS -> length >= 20 ? 7 : 4;
 					default -> 4;
 				});
 				case ROPE -> -Math.min(9, length * 0.14) * bow;
@@ -353,7 +354,8 @@ final class BridgeArchitect {
 					rail++;
 				}
 				if (b.planned(a, s * RAIL, rail - 1) != null) {
-					b.hang(a, s * RAIL, rail, leaves);
+					// In place of the coping, so it does not float above a slab.
+					b.put(a, s * RAIL, b.planned(a, s * RAIL, rail - 1).isSolidRender() ? rail : rail - 1, leaves);
 				}
 				if (drop > 3) {
 					b.hang(a, s * (OUT + 1), from - 2, leaves);

@@ -24,8 +24,11 @@ kilometre around.
   height of the road, bridges and tunnels along the whole line. A road takes about
   a second to plan on 26.4 and around five on 26.1, where looking up heights is slower. That happens once per road, mostly
   ahead of time on a background thread.
-- `BridgeDesign` picks what each bridge looks like, `BridgeBuilder` draws bridges and `RoadStyle` holds the path blocks. The design
-  is saved with the road. Only add designs at the end of the list, because saved roads store their number.
+- Bridges run exactly along x or z. `RoadPlanner.cross` finds the place and bends the road to meet it.
+- `BridgeDesign` picks what each bridge looks like and is saved with the road. Only add designs at the end of the list, because
+  saved roads store their number. `BridgeArchitect` draws the whole bridge once as a `Blueprint`, which is then placed chunk by
+  chunk. `Masonry` and `Timber` hold the stones and woods, `RoadStyle` the path blocks.
+- `BridgeShowroomTest` builds every design in an empty world, walks it and takes pictures. `LS_BRIDGE` picks designs by name.
 - `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
   feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
 

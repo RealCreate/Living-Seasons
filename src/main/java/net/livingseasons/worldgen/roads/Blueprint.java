@@ -265,7 +265,9 @@ final class Blueprint {
 					continue;
 				}
 				for (int y = base(a) + 1; y <= base(a) + 6; y++) {
-					if (grown(at.get(x, y, z)) && !blocks.containsKey(BlockPos.asLong(x, y, z))) {
+					BlockState now = at.get(x, y, z);
+					// Branches, or a boulder of the chunk next door.
+					if ((grown(now) || now.isSolidRender()) && !blocks.containsKey(BlockPos.asLong(x, y, z))) {
 						at.set(x, y, z, AIR);
 					}
 				}
@@ -280,7 +282,7 @@ final class Blueprint {
 						continue;
 					}
 					BlockState now = at.get(x, BlockPos.getY(key), z);
-					if (grown(now) && !now.is(blocks.get(key).getBlock())) {
+					if ((grown(now) || now.isSolidRender()) && !now.is(blocks.get(key).getBlock())) {
 						place(at, key);
 					}
 				}

@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
@@ -13,15 +14,18 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,15 +34,17 @@ import java.util.TreeSet;
 
 /** Draws the roads of one chunk while it generates. */
 final class RoadBuilder {
-	/** Roadside rocks. The last one is a slab for low spots and tops. */
-	private static final Block[] ROCKS = {Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE_SLAB};
-	private static final Block[] SAND_ROCKS = {Blocks.SANDSTONE, Blocks.TERRACOTTA, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_SLAB};
-	private static final Block[] RED_ROCKS = {Blocks.TERRACOTTA, Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.RED_SANDSTONE_SLAB};
+	/** Roadside rocks. The last two are the stairs and the slab for tops. */
+	private static final Block[] ROCKS = {Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.TUFF, Blocks.ANDESITE_STAIRS, Blocks.ANDESITE_SLAB};
+	private static final Block[] SAND_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.TERRACOTTA, Blocks.PACKED_MUD, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
+	private static final Block[] RED_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
 	private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	/** Near a village the road follows the ground exactly, like the village's own streets, then eases into its planned height. */
 	private static final int STREET = 10;
 	private static final int EASE = 14;
+	/** Half the width of a road with its edges. */
+	private static final double LANE = 2.7;
 	/** Half the width that is kept free of branches. */
 	private static final double DECK = 2.0;
 	/** A road keeps one style for about this many blocks. */
@@ -79,7 +85,8 @@ final class RoadBuilder {
 		buildings = new ArrayList<>();
 		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
 			// Roads run under the crown of a giant tree. The planner keeps them away from its trunk.
-			if (start.getStructure() instanceof GiantTreeStructure) {
+			// A mineshaft is all passages, so a road may cut through it.
+			if (start.getStructure() instanceof GiantTreeStructure || start.getStructure() instanceof MineshaftStructure) {
 				continue;
 			}
 			for (StructurePiece piece : start.getPieces()) {
@@ -159,8 +166,12 @@ final class RoadBuilder {
 							if (grown.is(BlockTags.LEAVES) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
 								set(x, y + up, z, AIR);
 							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.getFluidState().isEmpty()
-									&& !grown.isAir() && !grown.is(Blocks.LANTERN) && grown.getCollisionShape(level, pos).isEmpty()) {
+									&& !grown.isAir() && !grown.is(Blocks.LANTERN) && !grown.is(Blocks.STONE_BUTTON) && grown.getCollisionShape(level, pos).isEmpty()) {
 								// Grass and flowers do not grow where people walk.
+								set(x, y + up, z, AIR);
+							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.isSolidRender()
+									&& Math.min(spot.index, spot.road.length - 1 - spot.index) > STREET + EASE) {
+								// A boulder of a chunk next door.
 								set(x, y + up, z, AIR);
 							}
 						}
@@ -180,6 +191,9 @@ final class RoadBuilder {
 		Road best = null;
 		int bestIndex = 0;
 		double bestDistance = Road.REACH * Road.REACH;
+		Road onLand = null;
+		int landIndex = 0;
+		double landDistance = LANE * LANE;
 		for (Road road : roads) {
 			IntArrayList points = road.pointsNear(chunkX, chunkZ);
 			if (points == null) {
@@ -195,10 +209,21 @@ final class RoadBuilder {
 					best = road;
 					bestIndex = i;
 				}
+				if (d < landDistance && road.kind[i] != Road.BRIDGE) {
+					landDistance = d;
+					onLand = road;
+					landIndex = i;
+				}
 			}
 		}
 		if (best == null) {
 			return null;
+		}
+		if (best.kind[bestIndex] == Road.BRIDGE && onLand != null && onLand != best) {
+			// One road passes right by the bridge of another.
+			best = onLand;
+			bestIndex = landIndex;
+			bestDistance = landDistance;
 		}
 		int before = Math.max(0, bestIndex - 1);
 		int after = Math.min(best.length - 1, bestIndex + 1);
@@ -212,8 +237,10 @@ final class RoadBuilder {
 		Road road = spot.road;
 		int i = spot.index;
 		int planned = road.y[i];
+		// Between villages a road may pass over what lies buried or sunk. Near them it can still move down a little.
+		int under = Math.min(i, road.length - 1 - i) < STREET + EASE ? planned - 6 : planned;
 		for (BoundingBox b : buildings) {
-			if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ() && b.maxY() >= planned - 6 && b.minY() <= planned + 8) {
+			if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ() && b.maxY() >= under && b.minY() <= planned + 8) {
 				return;
 			}
 		}
@@ -269,12 +296,16 @@ final class RoadBuilder {
 				}
 			}
 			clear(x, y + 1, z, Math.max(ground, y + 4));
-			BlockState surface = style.surface(beyond > -0.9, spot.index, hash(seed, x, z, 22));
+			BlockState surface = style.surface(beyond > -0.9, spot.index, worn(x, z));
 			if (step) {
 				set(x, y, z, style.solid);
 				set(x, y + 1, z, style.slab);
 			} else if (!edge || wet || hash(seed, x, z, 23) > 0.22) {
 				pave(x, y, z, surface, style);
+				if (edge && !wet && !surface.is(Blocks.DIRT_PATH) && hash(seed, x, z, 50) < 0.05) {
+					// Loose pebbles.
+					set(x, y + 1, z, Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR));
+				}
 			} else {
 				set(x, y, z, turf(top));
 			}
@@ -306,6 +337,20 @@ final class RoadBuilder {
 		}
 	}
 
+	/** From 0 to 1, in patches a few blocks wide, so that the stones of a road lie in groups. */
+	private double worn(int x, int z) {
+		double fx = x / 2.7;
+		double fz = z / 2.7;
+		int ix = (int) Math.floor(fx);
+		int iz = (int) Math.floor(fz);
+		double tx = fx - ix;
+		double tz = fz - iz;
+		double top = hash(seed, ix, iz, 29) * (1 - tx) + hash(seed, ix + 1, iz, 29) * tx;
+		double bottom = hash(seed, ix, iz + 1, 29) * (1 - tx) + hash(seed, ix + 1, iz + 1, 29) * tx;
+		double smooth = Math.clamp((top * (1 - tz) + bottom * tz - 0.5) * 1.5 + 0.5, 0, 1);
+		return smooth * 0.5 + hash(seed, x, z, 22) * 0.5;
+	}
+
 	/** Hedges, rocks, bits of fence and flowers along the road, in clusters with open stretches between them. */
 	private void roadside(Spot spot, int x, int z, int surface, double beyond, Holder<Biome> biome, RoadStyle style) {
 		int fromEnd = Math.min(spot.index, spot.road.length - 1 - spot.index);
@@ -314,54 +359,76 @@ final class RoadBuilder {
 			return;
 		}
 		int side = spot.side > 0 ? 1 : 0;
-		int cluster = spot.index / 8;
-		int within = spot.index % 8;
+		int cluster = spot.index / 7;
+		int within = spot.index % 7;
 		long own = seed ^ spot.road.id * 31L;
-		double kind = hash(own, cluster, side, 41);
+		// Dressed up near villages, plainer in between.
+		double kind = hash(own, cluster, side, 41) / (fromEnd < 150 ? 1 : 0.62);
 		double here = hash(seed, x, z, 42);
 		boolean dry = style == RoadStyle.SAND || style == RoadStyle.RED_SAND;
-		boolean open = within == 0 || within == 7;
-		if (kind < 0.16 && !open && !dry) {
-			if (beyond < 1.7 && here < 0.85) {
-				BlockState leaves = hedge(biome, hash(own, cluster, side, 43) < 0.35);
-				set(x, surface + 1, z, leaves);
-				if (here < 0.12) {
-					set(x, surface + 2, z, leaves);
-				}
-			}
-			return;
-		}
-		if (kind < 0.27 && !open) {
-			if (beyond < 1.6 && here < 0.7) {
-				Block[] rocks = style == RoadStyle.SAND ? SAND_ROCKS : style == RoadStyle.RED_SAND ? RED_ROCKS : ROCKS;
-				BlockState slab = rocks[rocks.length - 1].defaultBlockState();
-				if (here < 0.28) {
-					set(x, surface + 1, z, slab);
+		boolean open = within == 0;
+		boolean first = beyond < 1.25;
+		if (kind < 0.34 && !open && !dry) {
+			// A hedge, sometimes with a rock or two in it, like a garden path.
+			if (beyond < 1.9 && (first || here < 0.5)) {
+				BlockState leaves = hedge(biome, hash(own, cluster, side, 43) < 0.4);
+				boolean gap = kind > 0.17 && within == 3;
+				if (gap) {
+					rock(x, z, surface, here, style);
 				} else {
-					set(x, surface + 1, z, rocks[(int) (hash(seed, x, z, 44) * (rocks.length - 1))].defaultBlockState());
-					if (here > 0.6) {
-						set(x, surface + 2, z, slab);
+					set(x, surface + 1, z, leaves);
+					if (here < 0.2) {
+						set(x, surface + 2, z, leaves);
 					}
 				}
 			}
 			return;
 		}
-		if (kind < 0.35 && within >= 2 && within <= 5) {
-			if (beyond < 1.15) {
-				connected(x, surface + 1, z, Timber.in(biome, hash(seed, spot.road.id, 0, 45)).fence);
+		if (kind < 0.52 && !open) {
+			// Rocks, highest in the middle of the group.
+			if (beyond < 1.8 && (first || here < 0.4)) {
+				int high = within >= 2 && within <= 4 && first ? 2 : 1;
+				if (high == 2) {
+					set(x, surface + 1, z, rocks(style)[(int) (hash(seed, x, z, 44) * (ROCKS.length - 2))].defaultBlockState());
+				}
+				rock(x, z, surface + high - 1, here, style);
 			}
 			return;
 		}
-		if (here < 0.14) {
+		if (kind < 0.62 && within >= 1 && within <= 5) {
+			if (first) {
+				Timber wood = Timber.in(biome, hash(seed, spot.road.id, 0, 45));
+				if (within == 1 || within == 5) {
+					set(x, surface + 1, z, wood.log);
+				} else {
+					connected(x, surface + 1, z, wood.fence);
+				}
+			}
+			return;
+		}
+		if (here < 0.24) {
 			BlockState ground = get(x, surface, z);
 			double plant = hash(seed, x, z, 46);
 			if (dry && ground.is(BlockTags.SAND)) {
 				set(x, surface + 1, z, Blocks.DEAD_BUSH.defaultBlockState());
 			} else if (ground.is(Blocks.GRASS_BLOCK)) {
-				set(x, surface + 1, z, (plant < 0.5 ? Blocks.SHORT_GRASS : plant < 0.65 ? Blocks.FERN : plant < 0.77 ? Blocks.OXEYE_DAISY
-					: plant < 0.89 ? Blocks.CORNFLOWER : Blocks.DANDELION).defaultBlockState());
+				set(x, surface + 1, z, (plant < 0.4 ? Blocks.SHORT_GRASS : plant < 0.6 ? Blocks.FERN : plant < 0.74 ? Blocks.OXEYE_DAISY
+					: plant < 0.87 ? Blocks.CORNFLOWER : Blocks.DANDELION).defaultBlockState());
 			}
 		}
+	}
+
+	private static Block[] rocks(RoadStyle style) {
+		return style == RoadStyle.SAND ? SAND_ROCKS : style == RoadStyle.RED_SAND ? RED_ROCKS : ROCKS;
+	}
+
+	/** The top of a rock: a whole block, a slab or a stair turned any way. */
+	private void rock(int x, int z, int on, double roll, RoadStyle style) {
+		Block[] rocks = rocks(style);
+		double shape = hash(seed, x, z, 48);
+		Direction way = Direction.from2DDataValue((int) (hash(seed, x, z, 49) * 4));
+		set(x, on + 1, z, shape < 0.4 ? rocks[rocks.length - 1].defaultBlockState() : shape < 0.7 ? Blueprint.stairs(rocks[rocks.length - 2], way)
+			: rocks[(int) (roll * (rocks.length - 2))].defaultBlockState());
 	}
 
 	private static BlockState hedge(Holder<Biome> biome, boolean flowers) {

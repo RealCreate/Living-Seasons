@@ -31,11 +31,11 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 		new Show(BridgeDesign.TIMBER, Masonry.STONE, Timber.SPRUCE, 42, 10, 0),
 		new Show(BridgeDesign.FLOWERS, Masonry.STONE, Timber.OAK, 30, 8, 0),
 		new Show(BridgeDesign.COVERED, Masonry.STONE, Timber.SPRUCE, 24, 7, 0),
-		new Show(BridgeDesign.COLUMNS, Masonry.TUFF, Timber.OAK, 26, 9, 0),
+		new Show(BridgeDesign.COLUMNS, Masonry.MUD, Timber.OAK, 26, 9, 0),
 		new Show(BridgeDesign.ARCH, Masonry.STONE, Timber.OAK, 34, 9, 0),
 		new Show(BridgeDesign.OVERGROWN, Masonry.MOSSY, Timber.OAK, 32, 8, 0),
 		new Show(BridgeDesign.BATTLEMENT, Masonry.TUFF, Timber.OAK, 36, 10, 2),
-		new Show(BridgeDesign.VIADUCT, Masonry.STONE, Timber.OAK, 56, 11, 0),
+		new Show(BridgeDesign.VIADUCT, Masonry.SLATE, Timber.OAK, 56, 11, 0),
 		new Show(BridgeDesign.AQUEDUCT, Masonry.TUFF, Timber.OAK, 62, 32, 3),
 		new Show(BridgeDesign.GRAND, Masonry.STONE, Timber.OAK, 60, 11, 0),
 		new Show(BridgeDesign.ROPE, Masonry.STONE, Timber.OAK, 46, 36, 2)};

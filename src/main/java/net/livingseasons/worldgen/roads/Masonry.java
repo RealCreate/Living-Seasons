@@ -28,11 +28,11 @@ enum Masonry {
 		mix(Blocks.DEEPSLATE_TILES, 20, Blocks.COBBLED_DEEPSLATE, 60, Blocks.TUFF, 20),
 		Blocks.POLISHED_TUFF, Blocks.POLISHED_TUFF_STAIRS, Blocks.CHISELED_DEEPSLATE,
 		new Block[] {Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.COBBLED_DEEPSLATE_STAIRS, Blocks.DEEPSLATE_TILE_STAIRS}, Blocks.DEEPSLATE_BRICK_SLAB, Blocks.DEEPSLATE_BRICK_WALL),
-	/** Mud bricks, granite and fired bricks for warm, dry places. */
-	MUD(mix(Blocks.BRICKS, 14, Blocks.GRANITE, 14, Blocks.PACKED_MUD, 22, Blocks.MUD_BRICKS, 50),
-		mix(Blocks.GRANITE, 40, Blocks.PACKED_MUD, 35, Blocks.COARSE_DIRT, 25),
-		Blocks.BRICKS, Blocks.BRICK_STAIRS, Blocks.POLISHED_GRANITE,
-		new Block[] {Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_STAIRS, Blocks.GRANITE_STAIRS}, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL);
+	/** Mud bricks with grey tuff and a few fired bricks, for warm, dry places. */
+	MUD(mix(Blocks.BRICKS, 7, Blocks.PACKED_MUD, 24, Blocks.MUD_BRICKS, 51, Blocks.TUFF_BRICKS, 10, Blocks.TUFF, 8),
+		mix(Blocks.TUFF, 35, Blocks.PACKED_MUD, 35, Blocks.COBBLESTONE, 30),
+		Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS, Blocks.CHISELED_TUFF_BRICKS,
+		new Block[] {Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_STAIRS, Blocks.TUFF_BRICK_STAIRS}, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_WALL);
 
 	final BlockState trim;
 	final Block trimStairs;
@@ -103,8 +103,11 @@ enum Masonry {
 	/** Stone that suits the biome. The roll, 0 to 1, picks between the kinds that do. */
 	static Masonry in(Holder<Biome> biome, double roll) {
 		float temperature = biome.value().getBaseTemperature();
-		if (biome.is(BiomeTags.IS_BADLANDS) || temperature >= 1.5f) {
-			return roll < 0.65 ? MUD : roll < 0.85 ? TUFF : STONE;
+		if (biome.is(BiomeTags.IS_BADLANDS) || temperature >= 1.5f && !biome.is(BiomeTags.IS_SAVANNA)) {
+			return roll < 0.5 ? MUD : roll < 0.8 ? TUFF : STONE;
+		}
+		if (biome.is(BiomeTags.IS_SAVANNA)) {
+			return roll < 0.3 ? MUD : roll < 0.7 ? STONE : TUFF;
 		}
 		if (biome.is(BiomeTags.IS_JUNGLE)) {
 			return roll < 0.7 ? MOSSY : TUFF;

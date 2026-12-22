@@ -84,13 +84,37 @@ final class RoadPlanner {
 			causeways.clear();
 			trouble = null;
 			Road road = plan(from, to);
-			if (road != null || trouble == null) {
-				return road;
+			if (road != null) {
+				int tangle = tangle(road);
+				if (tangle < 0) {
+					return road;
+				}
+				trouble = new double[] {road.x[tangle], road.z[tangle]};
+			}
+			if (trouble == null) {
+				return null;
 			}
 			// Try another way that stays clear of the spot where this one went wrong.
 			avoid.add(trouble);
 		}
 		return null;
+	}
+
+	/** Where a road doubles back so close to itself that one part would be built into the other, or -1. */
+	private static int tangle(Road road) {
+		for (int i = 0; i < road.length; i++) {
+			// Distance along the road is at least the distance across, so whole stretches can be passed over.
+			for (int j = i + 14; j < road.length; j++) {
+				double apart = Math.hypot(road.x[i] - road.x[j], road.z[i] - road.z[j]);
+				boolean bridge = road.kind[i] == Road.BRIDGE || road.kind[j] == Road.BRIDGE;
+				if (apart < (bridge ? 7 : 4.5) && (bridge || Math.abs(road.y[i] - road.y[j]) > 1)
+						&& (!bridge || road.bridgeStart[i] != road.bridgeStart[j] || road.kind[i] != road.kind[j])) {
+					return road.kind[j] == Road.BRIDGE ? j : i;
+				}
+				j += Math.max(0, (int) (apart / 1.5) - 7);
+			}
+		}
+		return -1;
 	}
 
 	private @Nullable Road plan(Village.Exit from, Village.Exit to) {
