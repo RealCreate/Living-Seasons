@@ -1,0 +1,13 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "dry_bush",
+    "weight": 1
+   }
+  ],
+  "spacing": 1,
+  "dry": true
+ }
+}

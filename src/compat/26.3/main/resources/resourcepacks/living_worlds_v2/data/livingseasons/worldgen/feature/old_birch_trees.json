@@ -1,0 +1,19 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "old_birch",
+   "weight": 5
+  },
+  {
+   "tree": "birch",
+   "weight": 2
+  },
+  {
+   "tree": "birch_clump",
+   "weight": 1
+  }
+ ],
+ "spacing": 3,
+ "bees": 0.004
+}

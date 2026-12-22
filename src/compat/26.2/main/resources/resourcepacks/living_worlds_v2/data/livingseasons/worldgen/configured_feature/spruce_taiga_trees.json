@@ -1,0 +1,24 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "fir",
+    "weight": 5
+   },
+   {
+    "tree": "great_fir",
+    "weight": 2
+   },
+   {
+    "tree": "spruce",
+    "weight": 3
+   },
+   {
+    "tree": "snag",
+    "weight": 1
+   }
+  ],
+  "spacing": 3
+ }
+}

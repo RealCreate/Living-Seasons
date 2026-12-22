@@ -1,0 +1,12 @@
+{
+ "type": "livingseasons:rock",
+ "config": {
+  "chance": 0.12,
+  "rocks": [
+   {
+    "rock": "savanna_boulder",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "pale_oak",
+   "weight": 1
+  }
+ ],
+ "spacing": 0,
+ "extras": [
+  "pale_moss",
+  "creaking_heart"
+ ]
+}

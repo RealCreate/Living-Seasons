@@ -1,0 +1,18 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "swamp_oak",
+   "weight": 5
+  },
+  {
+   "tree": "willow",
+   "weight": 3
+  }
+ ],
+ "spacing": 4,
+ "max_water": 3,
+ "extras": [
+  "vines"
+ ]
+}

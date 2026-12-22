@@ -1,0 +1,28 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:alpine_meadow",
+  "livingseasons:baobab_savanna",
+  "livingseasons:beech_forest",
+  "livingseasons:elder_grove",
+  "livingseasons:frost_caves",
+  "livingseasons:frost_fir_forest",
+  "livingseasons:frozen_spires",
+  "livingseasons:fungal_caves",
+  "livingseasons:glacier",
+  "livingseasons:golden_steppe",
+  "livingseasons:heather_moor",
+  "livingseasons:highland_taiga",
+  "livingseasons:kapok_jungle",
+  "livingseasons:karst_jungle",
+  "livingseasons:larch_forest",
+  "livingseasons:lavender_fields",
+  "livingseasons:maple_woods",
+  "livingseasons:painted_dunes",
+  "livingseasons:red_canyons",
+  "livingseasons:redwood_forest",
+  "livingseasons:sakura_valley",
+  "livingseasons:stone_pine_hills",
+  "livingseasons:underground_jungle"
+ ]
+}

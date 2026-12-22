@@ -1,0 +1,13 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "great_oak",
+    "weight": 1
+   }
+  ],
+  "spacing": 0,
+  "bees": 1.0
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "livingseasons:rock",
+ "config": {
+  "chance": 0.12,
+  "rocks": [
+   {
+    "rock": "snowy_boulder",
+    "weight": 5
+   },
+   {
+    "rock": "snowy_spire",
+    "weight": 1
+   }
+  ]
+ }
+}

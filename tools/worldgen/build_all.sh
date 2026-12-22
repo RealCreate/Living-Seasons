@@ -18,8 +18,10 @@ for pair in 26.1:26.1 26.2:26.2 26.3:26.3 26.4:26.4.1; do
 	unzip -qo "$dir/x/$inner" 'data/minecraft/*' -d "$dir"
 	(cd "$dir" && java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports --output "$dir/out" > /dev/null)
 	format=$(unzip -p "$dir/server.jar" version.json | python3 -c "import json,sys;print(json.load(sys.stdin)['pack_version']['data_major'])")
-	python3 tools/worldgen/build_worldgen.py "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
-		"src/compat/$group/main/resources/resourcepacks/living_worlds" "$format"
+	for pack in ":" "_v2:_v2"; do
+		python3 "tools/worldgen/build_worldgen${pack%%:*}.py" "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
+			"src/compat/$group/main/resources/resourcepacks/living_worlds${pack##*:}" "$format"
+	done
 	echo "built $group from $mc (data format $format)"
 done
 rm -rf "$work"

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:lerp",
+  "alpha": {
+   "type": "minecraft:blend_alpha"
+  },
+  "first": {
+   "type": "minecraft:blend_offset"
+  },
+  "second": "livingseasons:overworld/v2/offset"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "values": [
+  "#minecraft:dirt",
+  "#minecraft:grass_blocks",
+  "#minecraft:mud",
+  "#minecraft:moss_blocks",
+  "minecraft:podzol",
+  "minecraft:mycelium",
+  "minecraft:snow_block"
+ ]
+}

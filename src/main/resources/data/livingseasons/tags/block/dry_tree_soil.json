@@ -1,0 +1,16 @@
+{
+ "values": [
+  "#minecraft:sand",
+  "minecraft:gravel",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:granite",
+  "minecraft:diorite",
+  "minecraft:tuff",
+  "minecraft:sandstone",
+  "minecraft:red_sandstone",
+  "minecraft:calcite",
+  "minecraft:terracotta",
+  "minecraft:red_sand"
+ ]
+}

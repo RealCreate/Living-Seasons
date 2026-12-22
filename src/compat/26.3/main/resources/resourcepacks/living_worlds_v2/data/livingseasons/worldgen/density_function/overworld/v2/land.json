@@ -1,0 +1,36 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:spline",
+  "spline": {
+   "coordinate": "livingseasons:overworld/v2/offset_vanilla",
+   "points": [
+    {
+     "location": -1.6,
+     "value": -1.6,
+     "derivative": 0.0
+    },
+    {
+     "location": -0.5,
+     "value": -0.5,
+     "derivative": 0.96
+    },
+    {
+     "location": -0.296875,
+     "value": -0.3125,
+     "derivative": 0.578313
+    },
+    {
+     "location": 0.0,
+     "value": -0.1875,
+     "derivative": 0.244105
+    },
+    {
+     "location": 1.0,
+     "value": -0.015625,
+     "derivative": 0.0
+    }
+   ]
+  }
+ }
+}

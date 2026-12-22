@@ -198,6 +198,11 @@ public final class TreeSpecies {
 		snag.dead = true;
 		TreeSpecies bare = add("dead_oak", Form.SPREADING, "oak", "oak", 8, 14).trunk(0.8, 1.6, 5, 2.6).crown(0.34, 6).limbs(4, 2, 0.66, 0.03, 0.3);
 		bare.dead = true;
+		add("azalea", Form.SPREADING, "oak", "azalea", 6, 10).trunk(0.6, 1.3, 3, 2).crown(0.34, 4).limbs(4, 1, 0.62, 0.03, 0.2).clump(2.4, 1.6, 0.4).mix("flowering_azalea", 0.35);
+		// Poplar wood exists since Minecraft 26.3; only the packs for those versions name these.
+		for (String color : new String[] {"red", "orange", "yellow"}) {
+			add(color + "_poplar", Form.SPREADING, "poplar", color + "_poplar", 15, 24).trunk(0.6, 1.3, 0, 0).crown(0.14, 3.0).limbs(12, 1, 0.24, 0.08, 0.05).clump(1.8, 2.1, 0.4).bend(0.02);
+		}
 		add("bush", Form.BUSH, "oak", "oak", 2, 3.4).crown(0, 2.3).clump(2.2, 1.5, 0.5);
 		add("spruce_bush", Form.BUSH, "spruce", "spruce", 2, 3).crown(0, 2).clump(1.9, 1.4, 0.5);
 		add("jungle_bush", Form.BUSH, "jungle", "jungle", 2, 4).crown(0, 2.6).clump(2.5, 1.5, 0.5);

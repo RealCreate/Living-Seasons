@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "giant_redwood",
+   "weight": 3
+  },
+  {
+   "tree": "redwood",
+   "weight": 5
+  }
+ ],
+ "spacing": 7
+}

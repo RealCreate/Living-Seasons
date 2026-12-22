@@ -1,0 +1,13 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "elder_willow",
+    "weight": 1
+   }
+  ],
+  "spacing": 8,
+  "max_water": 2
+ }
+}

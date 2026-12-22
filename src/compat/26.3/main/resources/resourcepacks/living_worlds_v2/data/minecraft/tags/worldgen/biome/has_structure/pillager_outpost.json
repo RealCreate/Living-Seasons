@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:baobab_savanna",
+  "livingseasons:frozen_spires",
+  "livingseasons:golden_steppe",
+  "livingseasons:highland_taiga",
+  "livingseasons:larch_forest",
+  "livingseasons:lavender_fields",
+  "livingseasons:painted_dunes",
+  "livingseasons:stone_pine_hills"
+ ]
+}

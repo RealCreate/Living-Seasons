@@ -1,0 +1,30 @@
+{
+ "structures": [
+  {
+   "structure": "livingseasons:giant_oak",
+   "weight": 1
+  },
+  {
+   "structure": "livingseasons:giant_cherry",
+   "weight": 1
+  },
+  {
+   "structure": "livingseasons:giant_willow",
+   "weight": 1
+  },
+  {
+   "structure": "livingseasons:giant_kapok",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 7,
+  "separation": 4,
+  "salt": 740213655,
+  "exclusion_zone": {
+   "other_set": "minecraft:villages",
+   "chunk_count": 9
+  }
+ }
+}

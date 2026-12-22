@@ -59,9 +59,16 @@ NOISES = {
     "tableland": (-10, [1.0, 0.7, 0.25, 0.12, 0.06]),
 }
 
-# The numbers a world's settings change (see WorldSettings.java). Values here are the defaults.
-MOUNTAIN_HEIGHT = 3.1
-RIVER_BAND = 0.009
+# The numbers a world's settings change (see WorldSettings.java and SettingsPack.java). Values here are the defaults.
+# These are single-number functions, so SettingsPack.java can replace them:
+SETTINGS = {
+    "mountain_height": 3.1,
+    "river_band": 0.009,        # half the width of a river bed, in valley noise units
+    "river_band_low": -0.009,
+    "height_scale": 1.0,        # squeezes or stretches all land above y 90 to fit the build limit
+    "cave_bias": 0.2,           # vanilla 0.27, lower is bigger
+}
+# These are noise scales:
 CONTINENT_SCALE = 0.13
 EROSION_SCALE = 0.16
 VALLEY_SCALE = 0.1
@@ -76,7 +83,7 @@ def functions(vanilla_offset):
     # noise is low the valley is dry: the line is lifted away from zero, which also keeps river biomes out of it.
     f["river_noise"] = cache(noise("river_width"))
     width = add(1.0, mul(-0.45, clamp(mul(1.6, r("river_noise")), 0.0, 1.0)))
-    band = clamp(r("ridges_raw"), -RIVER_BAND, RIVER_BAND)
+    band = low(high(r("ridges_raw"), r("setting/river_band_low")), r("setting/river_band"))
     f["ridges_banded"] = cache(mul(width, add(r("ridges_raw"), mul(-1.0, band))))
     lift = clamp(mul(-0.5, add(r("river_noise"), 0.25)), 0.0, 0.12)
     side = clamp(mul(200.0, r("ridges_banded")), -1.0, 1.0)
@@ -95,7 +102,7 @@ def functions(vanilla_offset):
                 add(0.42, mul(0.58, crest("mountain_crest", 1.5))))
     spurs = mul(0.13, crest("mountain_spur", 1.6))
     profile = spline(r("valley"), (0.0, 0.0), (0.05, 0.015), (0.14, 0.12), (0.3, 0.42), (0.55, 0.85), (0.85, 1.0))
-    f["mountains"] = cache(mul(mul(MOUNTAIN_HEIGHT, r("mountain_mask")), mul(profile, add(shape, spurs))))
+    f["mountains"] = cache(mul(mul(r("setting/mountain_height"), r("mountain_mask")), mul(profile, add(shape, spurs))))
 
     # Vanilla land, with everything above about y 105 pressed down: the ranges above replace vanilla's mountains.
     v = r("offset_vanilla")
@@ -113,14 +120,17 @@ def functions(vanilla_offset):
 
     # River bed, bank, flood plain, then the valley wall. Far from the line this is out of the way.
     channel = spline(r("valley"), (0.0, -0.545), (0.008, -0.515), (0.017, y(65)), (0.05, y(68)), (0.12, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
-    f["offset"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
+    f["natural_offset"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
                                    (y(420), y(400)), (y(560), y(440)), (y(760), y(455))), channel))
+
+    above = high(0.0, add(r("natural_offset"), -y(90)))
+    f["offset"] = cache(add(low(r("natural_offset"), y(90)), mul(r("setting/height_scale"), above)))
 
     # Climate follows the real height of the land, so mountains in warm zones still go up through forest, meadow, bare
     # rock and snow, and peaks always get peak biomes.
-    rise = high(0.0, add(r("offset"), -y(165)))
+    rise = high(0.0, add(r("natural_offset"), -y(165)))
     f["temperature"] = cache(clamp(add(r("temperature_zones"), mul(-0.62, rise)), -1.0, 1.0))
-    f["peak"] = cache(clamp(mul(1.6, add(r("offset"), -y(215))), 0.0, 1.0))
+    f["peak"] = cache(clamp(mul(1.6, add(r("natural_offset"), -y(215))), 0.0, 1.0))
     keep = add(1.0, mul(-1.0, r("peak")))
     f["erosion"] = cache(add(mul(keep, e), mul(-0.85, r("peak"))))
     f["weirdness"] = cache(add(mul(keep, r("ridges")), mul(mul(0.66, r("peak")), clamp(mul(20.0, r("ridges")), -1.0, 1.0))))

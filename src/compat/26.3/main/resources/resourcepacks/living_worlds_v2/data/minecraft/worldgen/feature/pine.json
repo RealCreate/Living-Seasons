@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "pine",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

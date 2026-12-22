@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 0.5,
+ "rocks": [
+  {
+   "rock": "mossy_boulder",
+   "weight": 5
+  },
+  {
+   "rock": "mossy_pile",
+   "weight": 5
+  }
+ ]
+}

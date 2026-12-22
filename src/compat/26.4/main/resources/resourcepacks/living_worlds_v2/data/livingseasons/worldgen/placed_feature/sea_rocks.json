@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:sea_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

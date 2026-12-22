@@ -1,0 +1,25 @@
+{
+ "values": [
+  "#livingseasons:tree_soil",
+  "#minecraft:sand",
+  "#minecraft:base_stone_overworld",
+  "#minecraft:terracotta",
+  "#minecraft:ice",
+  "minecraft:gravel",
+  "minecraft:clay",
+  "minecraft:sandstone",
+  "minecraft:red_sandstone",
+  "minecraft:calcite",
+  "minecraft:snow_block",
+  "minecraft:snow",
+  "minecraft:powder_snow",
+  "minecraft:moss_block",
+  "minecraft:magma_block",
+  "minecraft:coal_ore",
+  "minecraft:iron_ore",
+  "minecraft:copper_ore",
+  "minecraft:emerald_ore",
+  "minecraft:infested_stone",
+  "minecraft:raw_iron_block"
+ ]
+}

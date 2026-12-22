@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:savanna_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

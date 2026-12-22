@@ -1,0 +1,15 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:baobab_savanna",
+  "livingseasons:frost_caves",
+  "livingseasons:frozen_spires",
+  "livingseasons:fungal_caves",
+  "livingseasons:golden_steppe",
+  "livingseasons:lavender_fields",
+  "livingseasons:painted_dunes",
+  "livingseasons:stone_pine_hills",
+  "livingseasons:underground_jungle",
+  "livingseasons:willow_marsh"
+ ]
+}

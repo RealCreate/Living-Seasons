@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "red_poplar",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

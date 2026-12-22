@@ -1,0 +1,12 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:frost_fir_forest",
+  "livingseasons:frozen_spires",
+  "livingseasons:glacier",
+  "livingseasons:heather_moor",
+  "livingseasons:highland_taiga",
+  "livingseasons:larch_forest",
+  "livingseasons:redwood_forest"
+ ]
+}

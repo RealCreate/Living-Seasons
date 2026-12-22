@@ -1,0 +1,28 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "jungle",
+    "weight": 6
+   },
+   {
+    "tree": "jungle_young",
+    "weight": 5
+   },
+   {
+    "tree": "kapok",
+    "weight": 1
+   },
+   {
+    "tree": "banyan",
+    "weight": 1
+   }
+  ],
+  "spacing": 3,
+  "extras": [
+   "vines",
+   "cocoa"
+  ]
+ }
+}

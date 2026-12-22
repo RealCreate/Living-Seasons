@@ -1,0 +1,20 @@
+{
+ "type": "livingseasons:rock",
+ "config": {
+  "chance": 0.6,
+  "rocks": [
+   {
+    "rock": "red_hoodoo",
+    "weight": 5
+   },
+   {
+    "rock": "red_arch",
+    "weight": 3
+   },
+   {
+    "rock": "red_boulder",
+    "weight": 3
+   }
+  ]
+ }
+}

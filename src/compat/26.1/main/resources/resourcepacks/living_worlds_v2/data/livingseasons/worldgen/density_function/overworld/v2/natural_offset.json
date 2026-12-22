@@ -1,0 +1,100 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:min",
+  "argument1": {
+   "type": "minecraft:spline",
+   "spline": {
+    "coordinate": {
+     "type": "minecraft:add",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": "livingseasons:overworld/v2/land",
+      "argument2": "livingseasons:overworld/v2/highland"
+     },
+     "argument2": "livingseasons:overworld/v2/mountains"
+    },
+    "points": [
+     {
+      "location": -1.6,
+      "value": -1.6,
+      "derivative": 0.0
+     },
+     {
+      "location": -0.5,
+      "value": -0.5,
+      "derivative": 1.0
+     },
+     {
+      "location": 1.34375,
+      "value": 1.34375,
+      "derivative": 0.909091
+     },
+     {
+      "location": 2.28125,
+      "value": 2.125,
+      "derivative": 0.425532
+     },
+     {
+      "location": 3.375,
+      "value": 2.4375,
+      "derivative": 0.118812
+     },
+     {
+      "location": 4.9375,
+      "value": 2.5546875,
+      "derivative": 0.0
+     }
+    ]
+   }
+  },
+  "argument2": {
+   "type": "minecraft:spline",
+   "spline": {
+    "coordinate": "livingseasons:overworld/v2/valley",
+    "points": [
+     {
+      "location": 0.0,
+      "value": -0.545,
+      "derivative": 0.0
+     },
+     {
+      "location": 0.008,
+      "value": -0.515,
+      "derivative": 3.024862
+     },
+     {
+      "location": 0.017,
+      "value": -0.4921875,
+      "derivative": 1.109557
+     },
+     {
+      "location": 0.05,
+      "value": -0.46875,
+      "derivative": 1.101763
+     },
+     {
+      "location": 0.12,
+      "value": -0.296875,
+      "derivative": 3.377456
+     },
+     {
+      "location": 0.25,
+      "value": 0.40625,
+      "derivative": 5.798969
+     },
+     {
+      "location": 0.45,
+      "value": 1.65625,
+      "derivative": 6.25
+     },
+     {
+      "location": 0.8,
+      "value": 3.84375,
+      "derivative": 0.0
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "acacia",
+    "weight": 4
+   },
+   {
+    "tree": "baobab",
+    "weight": 2
+   },
+   {
+    "tree": "great_acacia",
+    "weight": 2
+   }
+  ],
+  "spacing": 5,
+  "dry": true
+ }
+}

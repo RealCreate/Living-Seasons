@@ -1,0 +1,219 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:mul",
+  "left": {
+   "type": "minecraft:spline",
+   "spline": {
+    "coordinate": "minecraft:overworld/continents",
+    "points": [
+     {
+      "location": -0.12,
+      "value": 0.0,
+      "derivative": 0.0
+     },
+     {
+      "location": 0.02,
+      "value": 1.0,
+      "derivative": 0.0
+     }
+    ]
+   }
+  },
+  "right": {
+   "type": "minecraft:add",
+   "left": {
+    "type": "minecraft:mul",
+    "left": {
+     "type": "minecraft:spline",
+     "spline": {
+      "coordinate": "livingseasons:overworld/v2/valley",
+      "points": [
+       {
+        "location": 0.03,
+        "value": 0.0,
+        "derivative": 0.0
+       },
+       {
+        "location": 0.16,
+        "value": 1.0,
+        "derivative": 0.0
+       }
+      ]
+     }
+    },
+    "right": {
+     "type": "minecraft:mul",
+     "left": 0.11,
+     "right": {
+      "type": "minecraft:mul",
+      "left": {
+       "type": "minecraft:spline",
+       "spline": {
+        "coordinate": "minecraft:overworld/erosion",
+        "points": [
+         {
+          "location": -0.4,
+          "value": 1.0,
+          "derivative": 0.0
+         },
+         {
+          "location": 0.1,
+          "value": 0.9,
+          "derivative": -0.354839
+         },
+         {
+          "location": 0.45,
+          "value": 0.35,
+          "derivative": -1.060241
+         },
+         {
+          "location": 0.7,
+          "value": 0.15,
+          "derivative": 0.0
+         }
+        ]
+       }
+      },
+      "right": {
+       "type": "minecraft:add",
+       "left": 0.35,
+       "right": {
+        "type": "minecraft:noise",
+        "noise": "livingseasons:rolling_hills",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+       }
+      }
+     }
+    }
+   },
+   "right": {
+    "type": "minecraft:mul",
+    "left": {
+     "type": "minecraft:mul",
+     "left": {
+      "type": "minecraft:spline",
+      "spline": {
+       "coordinate": "livingseasons:overworld/v2/valley",
+       "points": [
+        {
+         "location": 0.05,
+         "value": 0.0,
+         "derivative": 0.0
+        },
+        {
+         "location": 0.085,
+         "value": 0.8,
+         "derivative": 9.142857
+        },
+        {
+         "location": 0.12,
+         "value": 1.0,
+         "derivative": 0.0
+        }
+       ]
+      }
+     },
+     "right": {
+      "type": "minecraft:add",
+      "left": 1.0,
+      "right": {
+       "type": "minecraft:mul",
+       "left": -1.0,
+       "right": "livingseasons:overworld/v2/mountain_mask"
+      }
+     }
+    },
+    "right": {
+     "type": "minecraft:mul",
+     "left": {
+      "type": "minecraft:add",
+      "left": {
+       "type": "minecraft:mul",
+       "left": 0.36,
+       "right": {
+        "type": "minecraft:spline",
+        "spline": {
+         "coordinate": {
+          "type": "minecraft:noise",
+          "noise": "livingseasons:tableland",
+          "xz_scale": 1.0,
+          "y_scale": 0.0
+         },
+         "points": [
+          {
+           "location": 0.24,
+           "value": 0.0,
+           "derivative": 0.0
+          },
+          {
+           "location": 0.262,
+           "value": 0.55,
+           "derivative": 13.636364
+          },
+          {
+           "location": 0.31,
+           "value": 1.0,
+           "derivative": 0.0
+          }
+         ]
+        }
+       }
+      },
+      "right": {
+       "type": "minecraft:mul",
+       "left": 0.34,
+       "right": {
+        "type": "minecraft:spline",
+        "spline": {
+         "coordinate": {
+          "type": "minecraft:noise",
+          "noise": "livingseasons:tableland",
+          "xz_scale": 1.0,
+          "y_scale": 0.0
+         },
+         "points": [
+          {
+           "location": 0.5,
+           "value": 0.0,
+           "derivative": 0.0
+          },
+          {
+           "location": 0.525,
+           "value": 0.6,
+           "derivative": 12.972973
+          },
+          {
+           "location": 0.57,
+           "value": 1.0,
+           "derivative": 0.0
+          }
+         ]
+        }
+       }
+      }
+     },
+     "right": {
+      "type": "minecraft:spline",
+      "spline": {
+       "coordinate": "minecraft:overworld/erosion",
+       "points": [
+        {
+         "location": 0.42,
+         "value": 1.0,
+         "derivative": 0.0
+        },
+        {
+         "location": 0.6,
+         "value": 0.0,
+         "derivative": 0.0
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

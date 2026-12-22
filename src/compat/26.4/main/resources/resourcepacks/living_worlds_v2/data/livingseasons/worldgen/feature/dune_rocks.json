@@ -1,0 +1,18 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 0.4,
+ "rocks": [
+  {
+   "rock": "sandstone_boulder",
+   "weight": 4
+  },
+  {
+   "rock": "sandstone_hoodoo",
+   "weight": 4
+  },
+  {
+   "rock": "sandstone_arch",
+   "weight": 3
+  }
+ ]
+}

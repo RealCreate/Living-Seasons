@@ -35,6 +35,11 @@ public final class GrownTree {
 		maxZ = z1;
 	}
 
+	/** How far it reaches from the trunk, sideways. */
+	public int reach() {
+		return Math.max(Math.max(maxX, -minX), Math.max(maxZ, -minZ));
+	}
+
 	public static boolean isWood(byte kind) {
 		return kind <= TreeGrower.WOOD;
 	}

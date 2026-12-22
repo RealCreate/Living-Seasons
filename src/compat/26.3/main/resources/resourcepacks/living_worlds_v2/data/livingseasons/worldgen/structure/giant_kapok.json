@@ -1,0 +1,13 @@
+{
+ "type": "livingseasons:giant_tree",
+ "biomes": "livingseasons:kapok_jungle",
+ "spawn_overrides": {},
+ "step": "surface_structures",
+ "chance": 0.65,
+ "trees": [
+  {
+   "tree": "world_kapok",
+   "weight": 1
+  }
+ ]
+}

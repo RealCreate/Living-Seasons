@@ -1,0 +1,19 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "juniper",
+   "weight": 4
+  },
+  {
+   "tree": "mesquite",
+   "weight": 2
+  },
+  {
+   "tree": "young_oak",
+   "weight": 1
+  }
+ ],
+ "spacing": 3,
+ "dry": true
+}

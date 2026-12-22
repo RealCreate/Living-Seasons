@@ -1,0 +1,16 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "birch",
+    "weight": 3
+   },
+   {
+    "tree": "birch_clump",
+    "weight": 1
+   }
+  ],
+  "spacing": 0
+ }
+}

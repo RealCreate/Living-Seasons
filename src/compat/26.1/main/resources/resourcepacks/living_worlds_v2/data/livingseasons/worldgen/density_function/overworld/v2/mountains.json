@@ -1,0 +1,153 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:mul",
+  "argument1": {
+   "type": "minecraft:mul",
+   "argument1": "livingseasons:overworld/v2/setting/mountain_height",
+   "argument2": "livingseasons:overworld/v2/mountain_mask"
+  },
+  "argument2": {
+   "type": "minecraft:mul",
+   "argument1": {
+    "type": "minecraft:spline",
+    "spline": {
+     "coordinate": "livingseasons:overworld/v2/valley",
+     "points": [
+      {
+       "location": 0.0,
+       "value": 0.0,
+       "derivative": 0.0
+      },
+      {
+       "location": 0.05,
+       "value": 0.015,
+       "derivative": 0.477273
+      },
+      {
+       "location": 0.14,
+       "value": 0.12,
+       "derivative": 1.438356
+      },
+      {
+       "location": 0.3,
+       "value": 0.42,
+       "derivative": 1.794159
+      },
+      {
+       "location": 0.55,
+       "value": 0.85,
+       "derivative": 0.774775
+      },
+      {
+       "location": 0.85,
+       "value": 1.0,
+       "derivative": 0.0
+      }
+     ]
+    }
+   },
+   "argument2": {
+    "type": "minecraft:add",
+    "argument1": {
+     "type": "minecraft:mul",
+     "argument1": {
+      "type": "minecraft:add",
+      "argument1": 0.2,
+      "argument2": {
+       "type": "minecraft:mul",
+       "argument1": 0.8,
+       "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": -1.0,
+         "argument2": {
+          "type": "minecraft:min",
+          "argument1": 1.0,
+          "argument2": {
+           "type": "minecraft:mul",
+           "argument1": 1.35,
+           "argument2": {
+            "type": "minecraft:abs",
+            "argument": {
+             "type": "minecraft:noise",
+             "noise": "livingseasons:mountain_range",
+             "xz_scale": 1.0,
+             "y_scale": 0.0
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "argument2": {
+      "type": "minecraft:add",
+      "argument1": 0.42,
+      "argument2": {
+       "type": "minecraft:mul",
+       "argument1": 0.58,
+       "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": -1.0,
+         "argument2": {
+          "type": "minecraft:min",
+          "argument1": 1.0,
+          "argument2": {
+           "type": "minecraft:mul",
+           "argument1": 1.5,
+           "argument2": {
+            "type": "minecraft:abs",
+            "argument": {
+             "type": "minecraft:noise",
+             "noise": "livingseasons:mountain_crest",
+             "xz_scale": 1.0,
+             "y_scale": 0.0
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "argument2": {
+     "type": "minecraft:mul",
+     "argument1": 0.13,
+     "argument2": {
+      "type": "minecraft:add",
+      "argument1": 1.0,
+      "argument2": {
+       "type": "minecraft:mul",
+       "argument1": -1.0,
+       "argument2": {
+        "type": "minecraft:min",
+        "argument1": 1.0,
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": 1.6,
+         "argument2": {
+          "type": "minecraft:abs",
+          "argument": {
+           "type": "minecraft:noise",
+           "noise": "livingseasons:mountain_spur",
+           "xz_scale": 1.0,
+           "y_scale": 0.0
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

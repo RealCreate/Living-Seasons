@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Living Worlds 2 data pack for one Minecraft version group. See build_all.sh for how it is run.
 
-    build_worldgen_v2.py <vanilla data/minecraft> <biome_parameters/overworld.json> <output pack> <data format> [--terrain-only]
+    build_worldgen_v2.py <vanilla data/minecraft> <biome_parameters/overworld.json> <output pack> <data format>
 
 Worlds created with 1.2.0 keep the older living_worlds pack, which build_worldgen.py wrote. That pack is frozen.
 """
@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 
+import biomes_v2 as b2
 import build_worldgen as v1
 import terrain_v2 as t2
 from build_worldgen import NS, ref, walk
@@ -67,6 +68,8 @@ def terrain(vanilla):
     zones = climate(vanilla, ns)
     fns = t2.functions(None)
     fns["temperature_zones"] = zones
+    for name, value in t2.SETTINGS.items():
+        write(V2 + f"setting/{name}.json", value)
     for name, df in fns.items():
         write_df(V2 + name + ".json", df)
     write_df(f"minecraft/{WG}ridges.json", {"type": "minecraft:cache", "input": ref("overworld/v2/ridges")})
@@ -90,14 +93,19 @@ def terrain(vanilla):
         if name == "preliminary_surface_level":
             df["upper_bound"]["max"] = float(MIN_Y + HEIGHT - 1)
         else:
-            df = walk(df, v1.bigger_caves)
+            df = walk(df, bigger_caves)
         if v1.OLD:
             router[name] = df
         else:
             write(f"minecraft/{WG}{name}.json", df)
-    if v1.OLD:
-        ns["surface_rule"] = walk(ns["surface_rule"], v1.surface_like_adder())
+    b2.surface(vanilla, ns)
     write("minecraft/worldgen/noise_settings/overworld.json", ns)
+
+def bigger_caves(node):
+    v1.bigger_caves(node)
+    for a, b in (("left", "right"), ("right", "left"), ("argument1", "argument2"), ("argument2", "argument1")):
+        if isinstance(node.get(a), dict) and node[a].get("noise") == "minecraft:cave_cheese" and node.get(b) == v1.CHEESE_BIAS:
+            node[b] = ref("overworld/v2/setting/cave_bias")
 
 def climate(vanilla, ns):
     """Broad climate zones in order (cold, cool, temperate, warm, hot) with short changes between them."""
@@ -120,8 +128,7 @@ def climate(vanilla, ns):
     return {"type": "minecraft:spline", "spline": {"coordinate": ref("overworld/v2/temperature_raw"), "points": points}}
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    vanilla, report, out, pack_format = args[0], args[1], args[2], int(args[3])
+    vanilla, report, out, pack_format = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
     v1.ROOT = out
     v1.OLD = not os.path.isdir(os.path.join(vanilla, "worldgen/feature"))
     if os.path.isdir(os.path.join(out, "data")):
@@ -131,6 +138,22 @@ def main():
         json.dump({"pack": {"description": "Living Worlds 2: great mountain ranges, river valleys, new forests and giant trees",
                             "min_format": [pack_format, 0], "max_format": [pack_format, 0]}}, f, indent=1)
     terrain(vanilla)
+    v1.features()               # only its cave floors are used; the rest is removed below
+    drop_old_features()
+    b2.features(vanilla)
+    b2.biomes(vanilla)
+    b2.placement(vanilla, report)
+    b2.giants()
+    b2.tags(vanilla)
+    v1.check_feature_order(vanilla)
+
+def drop_old_features():
+    """build_worldgen.py writes the trees and boulders of 1.2.0 along with the cave floors. Keep the caves."""
+    for folder in ("feature", "configured_feature", "placed_feature"):
+        path = os.path.join(v1.ROOT, "data", NS, "worldgen", folder)
+        for fn in os.listdir(path) if os.path.isdir(path) else []:
+            if not fn.startswith(("fungal_", "frost_", "underground_")):
+                os.remove(os.path.join(path, fn))
 
 if __name__ == "__main__":
     main()
