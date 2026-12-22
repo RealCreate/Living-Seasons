@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Rocks in the sea: generates a stretch of ocean, checks that no grass grows under water and takes pictures of the first
- * stacks. Also checks that worlds from 1.2.1 keep their old rocks. LS_ROCKS=1 shows those old rocks instead, LS_SEED picks the seed.
+ * stacks. Also checks that worlds from 1.3.0 and older keep their old rocks. LS_ROCKS=1 shows those old rocks instead, LS_SEED picks the seed.
  */
 public class SeaStackTest implements FabricClientGameTest {
 	private static final int CHUNKS = 28;
@@ -83,18 +83,18 @@ public class SeaStackTest implements FabricClientGameTest {
 		System.out.println("[SeaStacks] all passed");
 	}
 
-	/** The world's own file names its rocks, and a file without that line means the rocks of 1.2.1. */
+	/** The world's own file names its rocks, and a file without that line means the rocks of 1.3.0 and older. */
 	private static int savedShapes(MinecraftServer server) {
 		Path file = server.getWorldPath(LevelResource.ROOT).resolve(WorldSettings.FILE);
 		WorldSettings saved = WorldSettings.read(file);
 		check(saved != null && saved.rockShapes == WorldSettings.ROCK_SHAPES, "the world did not save its rocks");
 		check(WorldSettings.active().rockShapes == WorldSettings.ROCK_SHAPES, "the new world runs with old rocks");
 		try {
-			Path from121 = Files.createTempFile("livingseasons", ".json");
-			Files.writeString(from121, "{\"worldTop\": 511, \"boulders\": 1.0}");
-			WorldSettings read = WorldSettings.read(from121);
-			Files.delete(from121);
-			check(read != null && read.rockShapes == 1, "a world from 1.2.1 gets new rocks");
+			Path older = Files.createTempFile("livingseasons", ".json");
+			Files.writeString(older, "{\"worldTop\": 511, \"boulders\": 1.0}");
+			WorldSettings read = WorldSettings.read(older);
+			Files.delete(older);
+			check(read != null && read.rockShapes == 1, "an older world gets new rocks");
 		} catch (IOException e) {
 			throw new AssertionError(e);
 		}
