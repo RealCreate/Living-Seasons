@@ -15,8 +15,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -137,5 +140,8 @@ public final class Compat {
 	/** Lets a fence or wall connect to its neighbours once the chunk is finished. */
 	public static void finishShapeLater(ChunkAccess chunk, BlockPos pos) {
 		chunk.markPosForPostProcessing(pos);
+	/** An entity that takes part in a loot roll, or null. */
+	public static @Nullable Entity lootEntity(LootContext context, ContextKey<Entity> key) {
+		return context.getOptional(key);
 	}
 }

@@ -44,6 +44,16 @@ public final class SkillsConfig {
 	public float armorProtectionAtMax = 0.15f;
 	/** At level 100: less freezing and hypothermia damage. */
 	public float coldResistanceAtMax = 0.5f;
+	/** At level 100: chance that a treasure chest holds an extra find. */
+	public float luckyFindChanceAtMax = 0.75f;
+	/** At level 100: how much faster fish bite. */
+	public float biteSpeedAtMax = 0.6f;
+	/** At level 100: chance of twins when you breed animals. */
+	public float twinChanceAtMax = 0.4f;
+	/** At level 100: extra movement speed. */
+	public float moveSpeedAtMax = 0.15f;
+	/** At level 100: less damage from falls. */
+	public float fallProtectionAtMax = 0.5f;
 
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-skills.json");
@@ -76,5 +86,10 @@ public final class SkillsConfig {
 		extraCropChanceAtMax = Math.clamp(extraCropChanceAtMax, 0f, 1f);
 		armorProtectionAtMax = Math.clamp(armorProtectionAtMax, 0f, 0.6f);
 		coldResistanceAtMax = Math.clamp(coldResistanceAtMax, 0f, 0.9f);
+		luckyFindChanceAtMax = Math.clamp(luckyFindChanceAtMax, 0f, 1f);
+		biteSpeedAtMax = Math.clamp(biteSpeedAtMax, 0f, 5f);
+		twinChanceAtMax = Math.clamp(twinChanceAtMax, 0f, 1f);
+		moveSpeedAtMax = Math.clamp(moveSpeedAtMax, 0f, 1f);
+		fallProtectionAtMax = Math.clamp(fallProtectionAtMax, 0f, 0.9f);
 	}
 }

@@ -11,12 +11,13 @@ import java.util.function.ToIntFunction;
  */
 public record Trial(String id, String text, int goal, Kind kind, ToIntFunction<Event> counter, Function<Event, String> distinctKey) {
 	public enum Kind {
-		TREE_FELLED, BLOCK_MINED, ORE_MINED, DUG, HARVEST, KILL, ARROW_HIT, ARROW_KILL, DAMAGE_TAKEN, BLIZZARD
+		TREE_FELLED, BLOCK_MINED, ORE_MINED, DUG, HARVEST, KILL, ARROW_HIT, ARROW_KILL, DAMAGE_TAKEN, BLIZZARD,
+		CATCH, BREED, TAME, MOVE, FALL, CHEST
 	}
 
 	/**
-	 * Something a player did. key names what (log kind, ore, block, crop or mob id), amount is how much
-	 * (logs, damage, seconds) and distance is a number that some trials look at (shot distance, y level, hit size).
+	 * Something a player did. key names what (log kind, ore, block, crop or mob id, kind of place), amount is how much
+	 * (logs, damage, seconds, blocks run) and distance is a number that some trials look at (shot distance, y level, hit size, height of a fall).
 	 */
 	public record Event(Kind kind, String key, int amount, double distance, Season season) {
 	}

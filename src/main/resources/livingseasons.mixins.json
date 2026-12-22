@@ -3,6 +3,8 @@
 	"package": "net.livingseasons.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"FishingHookMixin",
+		"LootContextAccessor",
 		"BiomeAccessor",
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",

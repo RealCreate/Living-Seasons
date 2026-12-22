@@ -19,10 +19,11 @@ import java.util.Map;
 public class SkillsScreenTest implements FabricClientGameTest {
 	/** Woodcutting: mid-level. Mining: stopped by its trial. Swords: a perk to choose. Archery: finished. */
 	private static final SkillData DATA = new SkillData(
-		Map.of("woodcutting", 8000, "mining", 3000, "digging", 40, "farming", 1500, "swords", 7000, "archery", 100000, "toughness", 300),
-		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4),
-		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75),
-		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter"));
+		Map.of("woodcutting", 8000, "mining", 3000, "digging", 40, "farming", 1500, "swords", 7000, "archery", 100000, "toughness", 300,
+			"fishing", 2200, "agility", 700, "luck", 12000),
+		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4, "fishing", 1, "luck", 2),
+		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75, "fi2", 12, "ag1", 3140, "lu3", 2),
+		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter", "luck:0", "treasure_sense"));
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -36,12 +37,12 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("skills_woodcutting");
 			for (Skill skill : Skill.values()) {
-				click(context, 100, 50 + skill.ordinal() * 24);
+				open(context, skill);
 				context.takeScreenshot("skills_" + skill.id);
 			}
 
 			// Tooltips: a shield on the road, the help mark, a locked perk.
-			click(context, 100, 50 + Skill.WOODCUTTING.ordinal() * 24);
+			open(context, Skill.WOODCUTTING);
 			hover(context, 217 + 90, 104);
 			context.takeScreenshot("skills_tooltip_road");
 			hover(context, 28, 27);
@@ -50,7 +51,7 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			context.takeScreenshot("skills_tooltip_perk");
 
 			// One click on a perk only marks it, the second takes it.
-			click(context, 100, 50 + Skill.SWORDS.ordinal() * 24);
+			open(context, Skill.SWORDS);
 			click(context, 217 + 40 + 16, 185);
 			context.takeScreenshot("skills_perk_picked");
 			if (server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).has(Perk.LIFESTEAL))) {
@@ -72,7 +73,7 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(640, 480);
 			context.runOnClient(mc -> ClientCompat.setScreen(mc, new SkillsScreen(null)));
 			context.waitTicks(5);
-			click(context, 100, 50 + Skill.FARMING.ordinal() * 24);
+			open(context, Skill.FARMING);
 			context.takeScreenshot("skills_small_window");
 			context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 			context.getInput().resizeWindow(854, 480);
@@ -98,6 +99,12 @@ public class SkillsScreenTest implements FabricClientGameTest {
 		context.waitTicks(2);
 	}
 
+	/** Turns to the skill's chapter and clicks its row. */
+	private static void open(ClientGameTestContext context, Skill skill) {
+		click(context, 60 + skill.chapter().ordinal() * 81, 48);
+		click(context, 100, 70 + skill.chapter().skills().indexOf(skill) * 24);
+	}
+
 	private static void checkTextFits(ClientGameTestContext context) {
 		String tooLong = context.computeOnClient(mc -> {
 			StringBuilder out = new StringBuilder();
@@ -114,6 +121,9 @@ public class SkillsScreenTest implements FabricClientGameTest {
 							out.append(a.displayName).append(" + ").append(b.displayName).append('\n');
 						}
 					}
+				}
+				if (Skill.Chapter.values().length * 6 < Skill.values().length || skill.chapter().skills().size() > 6 || !skill.chapter().skills().contains(skill)) {
+					out.append(skill.displayName).append(" has no row in the book\n");
 				}
 				if (mc.font.width(Skills.effectText(skill, 100)) > 100) {
 					out.append(Skills.effectText(skill, 100)).append('\n');

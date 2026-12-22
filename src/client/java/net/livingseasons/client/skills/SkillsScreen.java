@@ -26,11 +26,13 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Press K: an open book. The left page lists every skill with its progress, the right page shows the chosen one: its
+ * Press K: an open book. The left page lists the skills of one chapter with their progress, the right page shows the chosen one: its
  * level, the road through the five titles, the trial ahead and the perks. Details are in tooltips.
  *
  * <p>Colors mean the same everywhere: gold is earned, green is progress, red is a trial, blue is a choice waiting for
@@ -63,13 +65,16 @@ public class SkillsScreen extends DrawnScreen {
 	private static final int LEFT = 20;
 	private static final int RIGHT = 217;
 	private static final int PAGE_W = 162;
-	private static final int ROWS_Y = 40;
+	private static final int TABS_Y = 40;
+	private static final int ROWS_Y = 59;
 	private static final int ROW_STEP = 24;
 	private static final int ROAD_Y = 92;
 	private static final int TRIAL_Y = 119;
 	private static final int PERKS_Y = 163;
 
 	private static Skill selected = Skill.WOODCUTTING;
+	/** The skill last looked at in each chapter, to come back to. */
+	private static final Map<Skill.Chapter, Skill> LAST = new EnumMap<>(Skill.Chapter.class);
 
 	private final @Nullable Screen parent;
 	private final List<Hint> hints = new ArrayList<>();
@@ -102,9 +107,12 @@ public class SkillsScreen extends DrawnScreen {
 		originX = Math.round((width - BOOK_W * scale) / 2f);
 		originY = Math.round((height - BOOK_H * scale) / 2f);
 
-		Skill[] skills = Skill.values();
-		for (int i = 0; i < skills.length; i++) {
-			addRenderableWidget(new SkillRow(skills[i], ROWS_Y + i * ROW_STEP));
+		for (Skill.Chapter chapter : Skill.Chapter.values()) {
+			addRenderableWidget(new ChapterTab(chapter));
+		}
+		List<Skill> skills = selected.chapter().skills();
+		for (int i = 0; i < skills.size(); i++) {
+			addRenderableWidget(new SkillRow(skills.get(i), ROWS_Y + i * ROW_STEP));
 		}
 		int open = Skills.openPerkTier(data, selected);
 		for (int tier = 0; tier < 2; tier++) {
@@ -426,6 +434,46 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
+	private void select(Skill skill) {
+		if (selected != skill) {
+			selected = skill;
+			LAST.put(skill.chapter(), skill);
+			picked = null;
+			rebuildWidgets();
+		}
+	}
+
+	/** Turns the left page to the other chapter. */
+	private final class ChapterTab extends BookButton {
+		private final Skill.Chapter chapter;
+
+		ChapterTab(Skill.Chapter chapter) {
+			super(LEFT + 1 + chapter.ordinal() * 81, TABS_Y, 79, 16, Component.literal(chapter.displayName));
+			this.chapter = chapter;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			if (selected.chapter() != chapter) {
+				select(LAST.getOrDefault(chapter, chapter.skills().getFirst()));
+			}
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			boolean here = selected.chapter() == chapter;
+			if (!here && lit()) {
+				g.fill(bookX, bookY, bookX + 79, bookY + 14, 0x24785020);
+			}
+			boolean waiting = !here && chapter.skills().stream().anyMatch(s -> Skills.openPerkTier(data, s) >= 0);
+			centered(g, getMessage(), bookX + (waiting ? 33 : 40), bookY + 3, here ? RED : FADED);
+			g.fill(bookX, bookY + 14, bookX + 79, bookY + (here ? 16 : 15), here ? GOLD : TROUGH);
+			if (waiting) {
+				part(g, bookX + 64, bookY + 1, 62, 54, 11, 11);
+			}
+		}
+	}
+
 	private final class SkillRow extends BookButton {
 		private final Skill skill;
 
@@ -436,11 +484,7 @@ public class SkillsScreen extends DrawnScreen {
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			if (selected != skill) {
-				selected = skill;
-				picked = null;
-				rebuildWidgets();
-			}
+			select(skill);
 		}
 
 		@Override

@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * The seven skills. Each levels from 1 to 100 with XP from the work itself. Every 20 levels it stops at a cap
+ * The skills. Each levels from 1 to 100 with XP from the work itself. Every 20 levels it stops at a cap
  * until you pass that tier's trial, which gives you the next title. At Journeyman and Master you pick a perk.
  */
 public enum Skill {
@@ -71,7 +71,52 @@ public enum Skill {
 			Trial.count("to2", "Take 200 damage while wearing armor", 200, Trial.Kind.DAMAGE_TAKEN, e -> e.amount()),
 			Trial.count("to3", "Survive a single hit of 15 or more damage", 1, Trial.Kind.DAMAGE_TAKEN, e -> e.distance() >= 15 ? 1 : 0),
 			Trial.count("to4", "Spend 20 minutes in blizzards wearing armor", 1200, Trial.Kind.BLIZZARD, e -> e.amount())),
-		Perk.WINTER_COAT, Perk.THICK_SKIN, Perk.IRON_WILL, Perk.SECOND_WIND);
+		Perk.WINTER_COAT, Perk.THICK_SKIN, Perk.IRON_WILL, Perk.SECOND_WIND),
+	FISHING("fishing", "Fishing", null, Season.SUMMER, 1.25f, "season of long evenings",
+		List.of(
+			Trial.distinct("fi1", "Catch 3 different kinds of fish", 3, Trial.Kind.CATCH, e -> isFish(e.key()) ? e.key() : null),
+			Trial.count("fi2", "Catch 20 fish in winter", 20, Trial.Kind.CATCH, e -> isFish(e.key()) && e.season() == Season.WINTER ? 1 : 0),
+			Trial.count("fi3", "Fish up 5 treasures", 5, Trial.Kind.CATCH, e -> e.key().equals("treasure") ? 1 : 0),
+			Trial.count("fi4", "Catch 15 pufferfish or tropical fish", 15, Trial.Kind.CATCH, e -> e.key().equals("pufferfish") || e.key().equals("tropical_fish") ? 1 : 0)),
+		Perk.DOUBLE_CATCH, Perk.TREASURE_ANGLER, Perk.ICE_FISHER, Perk.SALVAGER),
+	HUSBANDRY("husbandry", "Husbandry", null, Season.SPRING, 1.5f, "lambing season",
+		List.of(
+			Trial.distinct("hu1", "Breed 3 different animals", 3, Trial.Kind.BREED, e -> e.key()),
+			Trial.count("hu2", "Breed 20 animals in spring", 20, Trial.Kind.BREED, e -> e.season() == Season.SPRING ? 1 : 0),
+			Trial.distinct("hu3", "Tame 3 different animals", 3, Trial.Kind.TAME, e -> e.key()),
+			Trial.distinct("hu4", "Breed 8 different animals", 8, Trial.Kind.BREED, e -> e.key())),
+		Perk.BUTCHER, Perk.SHEPHERD, Perk.NURSERY, Perk.LOYAL_PACK),
+	AGILITY("agility", "Agility", null, Season.SUMMER, 1.2f, "season of dry trails",
+		List.of(
+			Trial.count("ag1", "Run 5000 blocks", 5000, Trial.Kind.MOVE, e -> e.key().equals("run") ? e.amount() : 0),
+			Trial.count("ag2", "Survive a fall of 12 or more blocks", 1, Trial.Kind.FALL, e -> e.distance() >= 12 ? 1 : 0),
+			Trial.count("ag3", "Swim 1000 blocks", 1000, Trial.Kind.MOVE, e -> e.key().equals("swim") ? e.amount() : 0),
+			Trial.count("ag4", "Survive a fall of 30 or more blocks", 1, Trial.Kind.FALL, e -> e.distance() >= 30 ? 1 : 0)),
+		Perk.SOFT_LANDING, Perk.MOUNTAIN_GOAT, Perk.DODGE, Perk.MARATHON),
+	LUCK("luck", "Luck", null, Season.SPRING, 1.25f, "clover season",
+		List.of(
+			Trial.distinct("lu1", "Open treasure chests in 3 kinds of places", 3, Trial.Kind.CHEST, e -> e.key()),
+			Trial.count("lu2", "Open 5 chests in nether fortresses or bastions", 5, Trial.Kind.CHEST, e -> e.key().equals("nether_bridge") || e.key().equals("bastion") ? 1 : 0),
+			Trial.count("lu3", "Open 5 chests in ancient cities or trial chambers", 5, Trial.Kind.CHEST, e -> e.key().equals("ancient_city") || e.key().equals("trial_chambers") ? 1 : 0),
+			Trial.count("lu4", "Open 3 chests in end cities", 3, Trial.Kind.CHEST, e -> e.key().equals("end_city_treasure") ? 1 : 0)),
+		Perk.TREASURE_SENSE, Perk.LUCKY_STRIKE, Perk.JACKPOT, Perk.NINE_LIVES);
+
+	/** The two chapters of the skills book. */
+	public enum Chapter {
+		CRAFTS("Crafts"), ADVENTURE("Adventure");
+
+		public final String displayName;
+
+		Chapter(String displayName) {
+			this.displayName = displayName;
+		}
+
+		/** The skills in this chapter, in the order the book lists them. */
+		public List<Skill> skills() {
+			return this == CRAFTS ? List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY)
+				: List.of(SWORDS, ARCHERY, TOUGHNESS, AGILITY, LUCK);
+		}
+	}
 
 	public static final int MAX_LEVEL = 100;
 	public static final int TIER_LEVELS = 20;
@@ -100,6 +145,15 @@ public enum Skill {
 		this.perks = perks;
 	}
 
+	/** The chapter of the skills book that this skill is in. */
+	public Chapter chapter() {
+		return Chapter.CRAFTS.skills().contains(this) ? Chapter.CRAFTS : Chapter.ADVENTURE;
+	}
+
+	private static boolean isFish(String key) {
+		return !key.equals("treasure") && !key.equals("junk");
+	}
+
 	public static @Nullable Skill byId(String id) {
 		for (Skill s : values()) {
 			if (s.id.equals(id)) {
@@ -121,6 +175,12 @@ public enum Skill {
 		}
 		if (stack.is(Items.BOW) || stack.is(Items.CROSSBOW)) {
 			return ARCHERY;
+		}
+		if (stack.is(Items.FISHING_ROD)) {
+			return FISHING;
+		}
+		if (stack.is(Items.SHEARS)) {
+			return HUSBANDRY;
 		}
 		return null;
 	}
