@@ -42,6 +42,11 @@ public class TreeFellingTest implements FabricClientGameTest {
 			for (int x : new int[]{6, 46, 86}) {
 				server.runCommand("place feature minecraft:oak " + x + " " + Y + " 6");
 			}
+			for (int x : new int[]{6, 46, 86}) {
+				// Leaves and roots around the trunk would be in the way, so clear any there.
+				server.runCommand("fill " + (x - 3) + " " + Y + " 8 " + (x + 3) + " " + (Y + 3) + " 10 air replace #minecraft:leaves");
+				server.runCommand("fill " + (x - 1) + " " + Y + " 7 " + (x + 1) + " " + (Y + 3) + " 10 air");
+			}
 			context.waitTicks(20);
 			server.runCommand("gamemode survival @a");
 			server.runCommand("effect give @a resistance infinite 4 true");
@@ -111,9 +116,6 @@ public class TreeFellingTest implements FabricClientGameTest {
 	/** Stand south of the trunk, hold attack on its bottom log until it breaks. Returns the ticks it took. */
 	private static int chop(ClientGameTestContext context, TestSingleplayerContext sp, int x, boolean sneak) {
 		var server = sp.getServer();
-		// Leaves and roots around the trunk would be in the way, so clear any there.
-		server.runCommand("fill " + (x - 3) + " " + Y + " 8 " + (x + 3) + " " + (Y + 3) + " 10 air replace #minecraft:leaves");
-		server.runCommand("fill " + (x - 1) + " " + Y + " 7 " + (x + 1) + " " + (Y + 3) + " 10 air");
 		// Look north and down at the middle of the bottom log's front face: eyes are 1.62 above the feet,
 		// the face is 2.5 blocks away, so pitch atan(1.12 / 2.5) = 24 degrees.
 		server.runCommand("tp @a " + x + ".5 " + Y + " 9.5 180 24");

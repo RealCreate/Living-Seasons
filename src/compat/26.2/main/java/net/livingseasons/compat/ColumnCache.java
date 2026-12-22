@@ -17,7 +17,7 @@ import net.livingseasons.LivingSeasons;
  */
 public final class ColumnCache implements DensityFunction {
 	private static final KeyDispatchDataCodec<ColumnCache> CODEC = KeyDispatchDataCodec.of(
-			DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument").xmap(ColumnCache::new, c -> c.input));
+			DensityFunction.CODEC.fieldOf("argument").xmap(ColumnCache::new, c -> c.input));
 	private static final int SLOTS = 64;
 
 	/** Immutable, so threads can share the slots: at worst one of them works a value out again. */
@@ -56,8 +56,8 @@ public final class ColumnCache implements DensityFunction {
 	}
 
 	@Override
-	public DensityFunction mapAll(Visitor visitor) {
-		return visitor.apply(new ColumnCache(input.mapAll(visitor)));
+	public DensityFunction mapChildren(Visitor visitor) {
+		return new ColumnCache(visitor.apply(input));
 	}
 
 	@Override
