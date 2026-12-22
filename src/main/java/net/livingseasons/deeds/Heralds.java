@@ -60,7 +60,7 @@ public final class Heralds {
 			.append(Component.literal("What you did before already earned you ").withStyle(ChatFormatting.GRAY))
 			.append(Component.literal(count == 1 ? "1 advancement" : count + " advancements").withStyle(s -> s.withColor(color(AdvancementType.CHALLENGE)).withBold(true)))
 			.append(Component.literal(". See them in the Chronicle: press ").withStyle(ChatFormatting.GRAY))
-			.append(Component.keybind("key.livingseasons.chronicle").withStyle(ChatFormatting.WHITE));
+			.append(Component.keybind("key.advancements").withStyle(ChatFormatting.WHITE));
 	}
 
 	private static Component rewards(List<DeedBook.Reward> rewards) {

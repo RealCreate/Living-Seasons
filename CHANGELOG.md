@@ -3,14 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
-
-Not released yet. The next version bump takes these notes into its own section.
+## 1.3.0
 
 - **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
   - Every one gives a reward that fits it, once: leather boots for standing in deep snow, a goat horn for setting off an avalanche, skill XP for practicing a craft.
-  - Press J for the Chronicle, a book in the style of the skills book. Coins are deeds, shields are feats, stars are legends. Advancements of Minecraft and of data packs are in it too.
-  - A scroll rolls open when you earn one and shows what you got, and the chat says what it took. This goes for every advancement, not only ours. Set `advancementStyle` to false to get the plain ones back.
+  - Press L for the Chronicle, which replaces Minecraft's own advancements screen: a book in the style of the skills book. Coins are deeds, shields are feats, stars are legends. Advancements of Minecraft and of data packs are in it too.
+  - A scroll rolls open when you earn one and shows what you got, and the chat says what it took. This goes for every advancement, not only ours. Set `advancementStyle` to false to get the plain ones and the plain screen back.
   - Hold Tab for a parchment leaderboard. Renown is 1 for a deed, 3 for a feat and 10 for a legend. Pin it in the Chronicle to keep it on screen.
   - In a world you already play, past work counts where Minecraft or the skills kept track of it.
   - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.

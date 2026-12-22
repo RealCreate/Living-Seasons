@@ -17,7 +17,9 @@ import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -32,7 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Press J: the Chronicle. The left page lists the chapters with their progress, the right page shows the seals of one chapter:
+ * The Chronicle, which opens instead of the game's advancements screen (L). The left page lists the chapters with their progress, the right page shows the seals of one chapter:
  * a coin for a deed, a shield for a feat, a star for a legend, in metal once you earned it. Details are in tooltips.
  * After our own chapters come those of the game and of data packs. The last page is the leaderboard.
  */
@@ -84,8 +86,28 @@ public class DeedsScreen extends DrawnScreen {
 	private int originX;
 	private int originY;
 
-	public DeedsScreen() {
+	/** Where to go back to, such as the pause menu. */
+	private final @Nullable Screen parent;
+
+	public DeedsScreen(@Nullable Screen parent) {
 		super(Component.literal("Chronicle"));
+		this.parent = parent;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (minecraft != null && minecraft.options.keyAdvancements.matches(event)) {
+			onClose();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public void onClose() {
+		if (minecraft != null) {
+			ClientCompat.setScreen(minecraft, parent);
+		}
 	}
 
 	// --- Reading ---
