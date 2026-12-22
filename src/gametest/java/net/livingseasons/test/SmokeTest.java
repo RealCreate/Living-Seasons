@@ -32,6 +32,18 @@ public class SmokeTest implements FabricClientGameTest {
 			.adjustSettings(s -> s.setSeed("4242"))
 			.create()) {
 			TestServerContext server = sp.getServer();
+			// Living Worlds terrain loaded: taller world and our biomes registered.
+			int height = server.computeOnServer(s -> s.overworld().getHeight());
+			if (height != 448) {
+				failures.add("Living Worlds: world height " + height + ", expected 448");
+			}
+			boolean biome = server.computeOnServer(s -> s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+					.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
+							net.livingseasons.LivingSeasons.id("maple_woods"))).isPresent());
+			if (!biome) {
+				failures.add("Living Worlds: biome livingseasons:maple_woods missing");
+			}
+			log("living worlds: height " + height + ", biomes " + (biome ? "registered" : "missing"));
 			server.runCommand("gamemode survival @a");
 			server.runCommand("effect give @a resistance infinite 255 true");
 			server.runCommand("effect give @a saturation infinite 255 true");

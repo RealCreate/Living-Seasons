@@ -12,6 +12,20 @@ Not released yet. The next version bump takes these notes into its own section.
 - `/ranks` shows your ranks and progress, and tool tooltips show your rank.
 - New config file `config/livingseasons-skills.json`.
 
+## 1.2.0
+
+- **Living Worlds terrain** (new worlds only, a built-in data pack you can switch off on the world creation screen):
+  - Taller mountains, with peaks above y 300. The world now reaches y 383.
+  - Wide rivers at sea level that cut through mountain ranges in deep valleys. Some rivers are much wider than others, and not every valley has one.
+  - Bigger cheese caves and thicker cave layers. Vanilla underground structures are unchanged.
+  - New biomes: Alpine Meadow, Maple Woods, Highland Taiga, Golden Steppe, Red Canyons and Glacier, plus three cave biomes: Fungal Caves, Frost Caves and Underground Jungle.
+  - Bigger biomes, about 1.8 times as wide. Climate zones go cold, cool, temperate, warm, hot in order, and each change between them is short and clear.
+  - Thirteen new tree shapes modelled on real species and sizes: Douglas fir, white spruce, subalpine fir, lodgepole and ponderosa pine in the highlands, bigleaf and red maple, paper birch and aspen in Maple Woods, cottonwood and valley oak on the Golden Steppe, mesquite and canyon acacia in the Red Canyons.
+  - Boulders of mossy cobblestone, mountain stone and sandstone in forests, hills, mountains and deserts.
+  - Villages, temples, outposts and other vanilla structures still spawn in the new biomes that match them.
+- Works on every Minecraft version from 26.1 to 26.4.1. Each version gets terrain built from its own vanilla files with the same settings.
+- Height cooling eases off above about y 190, so mid-height slopes get seasons and only the highest peaks keep snow all summer.
+
 ## 1.1.1
 
 Living Seasons now runs on every Minecraft version from 26.1 to 26.4.1.

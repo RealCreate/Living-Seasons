@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:frost_caves",
+  "livingseasons:fungal_caves",
+  "livingseasons:golden_steppe",
+  "livingseasons:underground_jungle"
+ ]
+}

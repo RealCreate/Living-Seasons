@@ -6,5 +6,14 @@
   "death.attack.livingseasons.hypothermia": "%1$s froze to death",
   "death.attack.livingseasons.hypothermia.player": "%1$s froze to death while fighting %2$s",
   "death.attack.livingseasons.heatstroke": "%1$s died of heatstroke",
-  "death.attack.livingseasons.heatstroke.player": "%1$s died of heatstroke while fighting %2$s"
+  "death.attack.livingseasons.heatstroke.player": "%1$s died of heatstroke while fighting %2$s",
+  "biome.livingseasons.alpine_meadow": "Alpine Meadow",
+  "biome.livingseasons.maple_woods": "Maple Woods",
+  "biome.livingseasons.highland_taiga": "Highland Taiga",
+  "biome.livingseasons.golden_steppe": "Golden Steppe",
+  "biome.livingseasons.red_canyons": "Red Canyons",
+  "biome.livingseasons.glacier": "Glacier",
+  "biome.livingseasons.fungal_caves": "Fungal Caves",
+  "biome.livingseasons.frost_caves": "Frost Caves",
+  "biome.livingseasons.underground_jungle": "Underground Jungle"
 }
