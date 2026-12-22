@@ -26,3 +26,18 @@ to `build/run/clientGameTest/screenshots` and logs chunk generation time.
   script writes everything in the 26.3+ format and translates it for them. Our changes are the same on every version;
   only vanilla's own differences between versions remain, exactly as in a vanilla world, and Minecraft blends new
   chunks into old ones at the border.
+
+## Version 2
+
+`living_worlds_v2` is the terrain of new worlds. `LivingWorlds.java` enables it for new worlds only, never for an existing one.
+
+- `tools/worldgen/terrain_v2.py`: the land, as density functions. `biomes_v2.py`: biomes, climate tables, which trees and rocks
+  grow where, and giant trees. `build_worldgen_v2.py` writes the pack. Change these, then run `tools/worldgen/build_all.sh`.
+- Trees and rocks are grown in Java (`worldgen/trees`, `worldgen/rocks`) from a seed, by the features `livingseasons:tree` and
+  `livingseasons:rock`. A feature may only write one chunk away from its own, so bigger trees are structures
+  (`livingseasons:giant_tree`).
+- World settings (`WorldSettings.java`) are applied to the pack in memory by `SettingsPack.java`. Each world keeps its own in
+  `livingseasons-world.json` in its folder.
+- 26.1 and 26.2 only cache density functions while making a chunk, so the pack wraps them in `livingseasons:column_cache` there.
+- Once released, version 2 is frozen like version 1: the same rules above apply, also to the shapes in `TreeSpecies.java`
+  (a tree or structure on the edge of explored land would no longer match its other half).

@@ -6,6 +6,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
+import java.lang.ref.WeakReference;
+
 import net.livingseasons.LivingSeasons;
 
 /**
@@ -13,7 +15,7 @@ import net.livingseasons.LivingSeasons;
  *
  * <p>These versions only cache terrain functions while a chunk is being made. Anything else that asks for a biome, such as
  * the search for places for 128 strongholds when a world is created, works every layer of our land out again for each use
- * of it, which took about a minute. From 26.3 the game's own cache covers this.
+ * of it, which took about a minute. From 26.3 the game does this by itself.
  */
 public final class ColumnCache implements DensityFunction {
 	private static final KeyDispatchDataCodec<ColumnCache> CODEC = KeyDispatchDataCodec.of(
@@ -24,7 +26,12 @@ public final class ColumnCache implements DensityFunction {
 	private record Entry(int x, int z, double value) {
 	}
 
+	/** The last copy made of this function, and for whom. Weak, so it doesn't keep finished chunks in memory. */
+	private record Mapped(WeakReference<Visitor> visitor, WeakReference<DensityFunction> result) {
+	}
+
 	private final DensityFunction input;
+	private final ThreadLocal<Mapped> mapped = new ThreadLocal<>();
 	private final int hash;
 	private final Entry[] slots = new Entry[SLOTS];
 
@@ -55,9 +62,19 @@ public final class ColumnCache implements DensityFunction {
 		contexts.fillAllDirectly(output, this);
 	}
 
+	/**
+	 * The game copies the whole terrain for every chunk and for every height it looks up. Many layers use the same layers
+	 * below them, so each one is copied once and shared. Otherwise the work doubles with every layer.
+	 */
 	@Override
 	public DensityFunction mapChildren(Visitor visitor) {
-		return new ColumnCache(visitor.apply(input));
+		Mapped last = mapped.get();
+		DensityFunction result = last != null && last.visitor.get() == visitor ? last.result.get() : null;
+		if (result == null) {
+			result = new ColumnCache(visitor.apply(input));
+			mapped.set(new Mapped(new WeakReference<>(visitor), new WeakReference<>(result)));
+		}
+		return result;
 	}
 
 	@Override
