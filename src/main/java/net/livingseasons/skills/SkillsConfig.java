@@ -10,7 +10,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/livingseasons-skills.json: tree felling and tool/armor ranks. */
+/** config/livingseasons-skills.json: tree felling, skills, trials and perks. */
 public final class SkillsConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	public static SkillsConfig INSTANCE = new SkillsConfig();
@@ -19,24 +19,31 @@ public final class SkillsConfig {
 	public boolean treeFelling = true;
 	/** Most logs one felling can take. Bigger trees fall partly. */
 	public int maxTreeLogs = 256;
-	/**
-	 * How long felling takes, as a multiple of chopping every log by hand, for each rank (Novice to Master).
-	 * 1.0 = the same time as chopping each log yourself.
-	 */
-	public float[] fellingTimeByRank = {1.5f, 1.15f, 0.85f, 0.6f, 0.4f};
+	/** Felling time as a multiple of chopping every log yourself, at Woodcutting level 1 and level 100. */
+	public float fellingTimeAtLevel1 = 1.5f;
+	public float fellingTimeAtLevel100 = 0.3f;
 
-	/** Tool and armor ranks with missions. */
-	public boolean ranks = true;
-	/** Scales every mission goal. 0.5 = ranks come twice as fast. */
-	public float missionGoalMultiplier = 1.0f;
-	/** Bonus per rank above Novice: mining speed, sword and bow damage. 0.1 = +10% per rank. */
-	public float toolBonusPerRank = 0.1f;
-	/** Damage taken is reduced this much per armor rank while wearing at least two armor pieces. */
-	public float armorProtectionPerRank = 0.03f;
-	/** Freezing damage (blizzards, powder snow) is reduced this much per armor rank. */
-	public float armorColdResistPerRank = 0.15f;
-	/** Chance per hoe rank of an extra crop when you harvest. */
-	public float hoeExtraCropChancePerRank = 0.1f;
+	/** Skills, levels and XP. */
+	public boolean skills = true;
+	/** Every 20 levels a skill waits for its trial. Turn off to level straight to 100. */
+	public boolean trials = true;
+	/** Scales the XP needed for every level. 0.5 = levels come twice as fast. */
+	public float xpCurveMultiplier = 1.0f;
+	/** Bonus XP for skills in their season (Woodcutting in winter, Farming in fall, and so on). */
+	public boolean seasonalXpBonus = true;
+	/** Show "+XP" above the hotbar while you work. */
+	public boolean xpPopups = true;
+
+	/** At level 100: extra mining and digging speed (0.6 = +60%). */
+	public float miningSpeedAtMax = 0.6f;
+	/** At level 100: extra sword and arrow damage. */
+	public float combatDamageAtMax = 0.4f;
+	/** At level 100: chance of an extra crop when you harvest. */
+	public float extraCropChanceAtMax = 0.4f;
+	/** At level 100: less damage taken while wearing at least two armor pieces. */
+	public float armorProtectionAtMax = 0.15f;
+	/** At level 100: less freezing and hypothermia damage. */
+	public float coldResistanceAtMax = 0.5f;
 
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-skills.json");
@@ -61,16 +68,13 @@ public final class SkillsConfig {
 
 	private void sanitize() {
 		maxTreeLogs = Math.clamp(maxTreeLogs, 1, 2048);
-		if (fellingTimeByRank == null || fellingTimeByRank.length != Track.RANK_NAMES.length) {
-			fellingTimeByRank = new SkillsConfig().fellingTimeByRank;
-		}
-		for (int i = 0; i < fellingTimeByRank.length; i++) {
-			fellingTimeByRank[i] = Math.clamp(fellingTimeByRank[i], 0.01f, 20f);
-		}
-		missionGoalMultiplier = Math.clamp(missionGoalMultiplier, 0.01f, 100f);
-		toolBonusPerRank = Math.clamp(toolBonusPerRank, 0f, 2f);
-		armorProtectionPerRank = Math.clamp(armorProtectionPerRank, 0f, 0.2f);
-		armorColdResistPerRank = Math.clamp(armorColdResistPerRank, 0f, 0.25f);
-		hoeExtraCropChancePerRank = Math.clamp(hoeExtraCropChancePerRank, 0f, 0.25f);
+		fellingTimeAtLevel1 = Math.clamp(fellingTimeAtLevel1, 0.01f, 20f);
+		fellingTimeAtLevel100 = Math.clamp(fellingTimeAtLevel100, 0.01f, 20f);
+		xpCurveMultiplier = Math.clamp(xpCurveMultiplier, 0.01f, 100f);
+		miningSpeedAtMax = Math.clamp(miningSpeedAtMax, 0f, 5f);
+		combatDamageAtMax = Math.clamp(combatDamageAtMax, 0f, 5f);
+		extraCropChanceAtMax = Math.clamp(extraCropChanceAtMax, 0f, 1f);
+		armorProtectionAtMax = Math.clamp(armorProtectionAtMax, 0f, 0.6f);
+		coldResistanceAtMax = Math.clamp(coldResistanceAtMax, 0f, 0.9f);
 	}
 }
