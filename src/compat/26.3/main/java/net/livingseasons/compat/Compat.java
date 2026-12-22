@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.livingseasons.worldgen.BiomeLookup;
+import net.livingseasons.worldgen.TerrainDensity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -15,8 +17,19 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -90,5 +103,40 @@ public final class Compat {
 	public static void freezeInBlizzard(ServerPlayer player) {
 		int required = player.getTicksRequiredToFreeze();
 		player.setTicksFrozen(Math.min(required + 60, Math.max(player.getTicksFrozen(), 0) + 50));
+	}
+
+	// --- World generation ---
+
+	/** What a structure needs to work out whether and where it would generate in a chunk. */
+	public static Structure.GenerationContext structureContext(ServerLevel level, ChunkGenerator generator, ChunkGeneratorStructureState state,
+			Structure structure, ChunkPos chunk) {
+		return new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+			state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build()), state.randomState(),
+			level.getStructureTemplateManager(), state.getLevelSeed(), chunk, level, structure.biomes()::contains);
+	}
+
+	/** Biomes as the generator places them, without generating chunks. */
+	public static BiomeLookup biomeLookup(ChunkGenerator generator, RandomState random) {
+		return generator.getBiomeSource().createResolver(random.createClimateSampler(SamplerContext.builder().enableCaches().build()))::getNoiseBiome;
+	}
+
+	/** The generator's terrain density, or null for generators that do not use noise, like superflat. */
+	public static @Nullable TerrainDensity terrainDensity(ChunkGenerator generator, RandomState random) {
+		if (!(generator instanceof NoiseBasedChunkGenerator noise)) {
+			return null;
+		}
+		var density = random.getSampler(noise.generatorSettings().value().noiseRouter().finalDensity());
+		SamplerContext context = SamplerContext.builder().build();
+		return (x, y, z) -> density.sampleValue(context, x, y, z);
+	}
+
+	/** Every structure that reaches into a chunk. */
+	public static List<StructureStart> structuresAt(StructureManager structures, ChunkPos chunk) {
+		return structures.startsForStructure(chunk.x(), chunk.z(), structure -> true);
+	}
+
+	/** Lets a fence or wall connect to its neighbours once the chunk is finished. */
+	public static void finishShapeLater(ChunkAccess chunk, BlockPos pos) {
+		chunk.markPosForPostProcessing(pos);
 	}
 }

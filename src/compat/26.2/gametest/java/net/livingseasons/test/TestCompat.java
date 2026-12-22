@@ -8,7 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import java.util.function.Predicate;
 
 /** Test helpers whose Fabric API differs between Minecraft versions. */
-final class TestCompat {
+public final class TestCompat {
 	private TestCompat() {
 	}
 
@@ -16,7 +16,7 @@ final class TestCompat {
 		server.waitFor(condition, maxTicks);
 	}
 
-	static void waitForChunksRender(TestSingleplayerContext sp) {
+	public static void waitForChunksRender(TestSingleplayerContext sp) {
 		sp.getConnection().waitForChunksRender();
 	}
 

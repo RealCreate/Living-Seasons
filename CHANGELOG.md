@@ -38,6 +38,11 @@ Not released yet. The next version bump takes these notes into its own section.
   - Oak, birch, dark oak, cherry, azalea, flowering azalea, pale oak and poplar each have their own fall colors, in soft patches that start at different times within a tree. All of them go bare in winter.
   - Cherry stays pink through spring and summer. Poplars come out green in spring.
   - Evergreens keep their leaves and shift color: spruce has bright tips in spring and frosted blue-green in winter, acacia turns golden in the dry season, jungle and mangrove yellow a little in the dry months.
+- **Roads between villages** (new worlds only): neighbouring villages are linked by worn paths about four blocks wide.
+  - Roads go around mountains, climb hillsides with slab steps you can walk or ride without jumping, and take short tunnels where a hill is in the way. Where the land allows no sensible route, such as across open sea, there is no road.
+  - Wooden bridges cross streams, and stone arch bridges with lanterns cross wide rivers. Boats fit under the bridges wherever the water is 12 blocks wide or more.
+  - Roads match the land: dirt path and gravel on grass, sandstone in deserts, red sandstone in badlands, cobblestone on bare rock. Lantern posts line the last stretch before a village.
+  - Village Roads on the world settings page turns them off. Each world keeps the choice it was made with, and worlds from before this version never get roads.
 
 ## 1.2.0
 

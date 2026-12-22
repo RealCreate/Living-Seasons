@@ -1,0 +1,127 @@
+package net.livingseasons.worldgen.roads;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.livingseasons.LivingSeasons;
+import net.livingseasons.worldgen.LivingWorlds;
+import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/**
+ * Roads that connect villages. Each world decides once, when it is created, whether it has roads, and keeps
+ * that in livingseasons/roads.json inside the world folder. A world without that file was made before
+ * roads existed and never gets any, so its new chunks stay exactly as they were.
+ *
+ * <p>Roads are planned from the world seed and the generator's own terrain heights, then each chunk draws its own
+ * part while it generates: after villages, before trees.
+ */
+public final class VillageRoads {
+	/** The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads. */
+	private static final int LAYOUT = 1;
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	private static volatile boolean enabled;
+	private static volatile @Nullable Path folder;
+	private static volatile @Nullable RoadNetwork network;
+
+	private VillageRoads() {
+	}
+
+	private static final class WorldFile {
+		boolean enabled;
+		int layout = LAYOUT;
+	}
+
+	public static void init() {
+		ServerLifecycleEvents.SERVER_STARTING.register(VillageRoads::start);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			enabled = false;
+			RoadNetwork roads = network;
+			if (roads != null) {
+				roads.close();
+			}
+			network = null;
+			folder = null;
+		});
+	}
+
+	/** Whether the running world has village roads. */
+	public static boolean enabled() {
+		return enabled;
+	}
+
+	private static void start(MinecraftServer server) {
+		network = null;
+		enabled = false;
+		Path dir = server.getWorldPath(LevelResource.ROOT).resolve(LivingSeasons.MOD_ID);
+		Path file = dir.resolve("roads.json");
+		folder = dir.resolve("roads");
+		try {
+			if (Files.exists(file)) {
+				WorldFile saved = GSON.fromJson(Files.readString(file), WorldFile.class);
+				enabled = saved != null && saved.enabled && saved.layout == LAYOUT;
+			} else if (!server.getWorldData().overworldData().isInitialized()) {
+				WorldFile fresh = new WorldFile();
+				fresh.enabled = chosen(server);
+				Files.createDirectories(dir);
+				Files.writeString(file, GSON.toJson(fresh));
+				enabled = fresh.enabled;
+			}
+		} catch (IOException | RuntimeException e) {
+			LivingSeasons.LOGGER.error("Could not read or write {}, this world gets no new roads for now", file, e);
+		}
+	}
+
+	/** What the world settings page, or the settings file of a server, says for the world that is being made. */
+	private static boolean chosen(MinecraftServer server) {
+		boolean ourTerrain = server.getPackRepository().getSelectedIds().contains(LivingWorlds.PACK);
+		return (ourTerrain ? WorldSettings.active() : WorldSettings.picked()).villageRoads;
+	}
+
+	/** The road network of a level, or null if it has none. */
+	static @Nullable RoadNetwork network(ServerLevel level) {
+		Path dir = folder;
+		if (!enabled || dir == null || level.dimension() != Level.OVERWORLD) {
+			return null;
+		}
+		RoadNetwork current = network;
+		if (current == null) {
+			synchronized (VillageRoads.class) {
+				current = network;
+				if (current == null) {
+					current = new RoadNetwork(level, dir);
+					network = current;
+				}
+			}
+		}
+		return current;
+	}
+
+	/** Lays this chunk's stretch of road. Runs after villages are placed and before anything grows. */
+	public static void build(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		RoadNetwork roads = network(level.getLevel());
+		if (roads != null) {
+			new RoadBuilder(level, chunk, structures).build(roads.near(chunk.getPos().x(), chunk.getPos().z()));
+		}
+	}
+
+	/** Trims leaves and branches that this chunk's trees hung over a road at head height. Runs once its trees have grown. */
+	public static void trim(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		RoadNetwork roads = network(level.getLevel());
+		if (roads != null) {
+			new RoadBuilder(level, chunk, structures).trim(roads);
+		}
+	}
+}

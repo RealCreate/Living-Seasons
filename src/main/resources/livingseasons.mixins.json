@@ -6,6 +6,7 @@
 		"BiomeAccessor",
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",
+		"ChunkGeneratorMixin",
 		"FireBlockMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",

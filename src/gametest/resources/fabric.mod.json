@@ -14,7 +14,8 @@
 			"net.livingseasons.test.TemperatureTest",
 			"net.livingseasons.test.SeasonsVisualTest",
 			"net.livingseasons.test.WorldSettingsTest",
-			"net.livingseasons.test.WorldgenVisualTest"
+			"net.livingseasons.test.WorldgenVisualTest",
+			"net.livingseasons.worldgen.roads.RoadsVisualTest"
 		]
 	},
 	"depends": {
