@@ -5,13 +5,17 @@ import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
@@ -32,6 +36,15 @@ public final class CatchUp {
 
 	/** Raised when the rules change, so chunks saved by an older version are brought up to date once. */
 	private static final int STAMP_BASE = 16;
+
+	/**
+	 * Sends a change to players but does not tell the blocks around it. The next chunk may not have loaded yet, and asking
+	 * one of its blocks stops the game until it has.
+	 */
+	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+	/** Once this many nanoseconds of a tick are used, the other chunks wait for the next one. */
+	private static final long TIME_PER_TICK = 4_000_000;
 
 	/** The year is split into 16 steps; a chunk is updated when it last saw a different step. */
 	public static int currentStamp() {
@@ -58,7 +71,8 @@ public final class CatchUp {
 			return;
 		}
 		int budget = SeasonsConfig.INSTANCE.catchUpChunksPerTick;
-		while (budget-- > 0 && !pending.isEmpty()) {
+		long start = System.nanoTime();
+		while (budget-- > 0 && !pending.isEmpty() && System.nanoTime() - start < TIME_PER_TICK) {
 			long packed = pending.removeFirstLong();
 			ChunkPos cp = ChunkPos.unpack(packed);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x(), cp.z());
@@ -93,42 +107,69 @@ public final class CatchUp {
 				if (ice && (temp > 0.25f || !WaterSim.canFreeze(level, below))) {
 					// The thaw, or sea ice from before the sea stopped freezing. Snow on it goes too.
 					if (chunk.getBlockState(top).is(Blocks.SNOW)) {
-						level.setBlock(top, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+						level.setBlock(top, Blocks.AIR.defaultBlockState(), QUIET);
 					}
-					level.setBlock(below, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+					level.setBlock(below, Blocks.WATER.defaultBlockState(), QUIET);
 					continue;
 				}
 				if (temp < Climate.FREEZING) {
 					// Winter while you were away: a blanket of snow, frozen shores.
 					if (belowState.is(Blocks.WATER) && chunk.getFluidState(below).isSourceOfType(Fluids.WATER)) {
 						boolean deepWinter = temp < -0.05f;
-						if (WaterSim.coldEnough(level, below) && (deepWinter || WaterSim.touchesShore(level, below))
+						if (WaterSim.coldEnough(level, below) && (deepWinter || touchesShore(level, below))
 							&& level.getBrightness(LightLayer.BLOCK, below) < 10 && WaterSim.canFreeze(level, below)) {
 							// Puddles stay thin ice, so the thaw can tell them from ice someone placed.
 							boolean deep = chunk.getFluidState(below.below()).is(Fluids.WATER);
-							level.setBlock(below, deepWinter && deep ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
+							level.setBlock(below, deepWinter && deep ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), QUIET);
 						}
 						continue;
 					}
 					SnowColumn col = SnowColumn.at(level, top);
 					int target = Math.clamp((int) ((Climate.FREEZING - temp) * 8f) + 1, 1, 4);
 					if (col.layers < target && level.getBrightness(LightLayer.BLOCK, top) < 10 && SnowColumn.canHoldSnow(level, top)) {
-						SnowColumn.setLayers(level, top, target);
+						setSnow(level, top, target);
 					}
 				} else if (temp > 0.25f) {
 					// Spring/summer while you were away: snow and lake ice are gone.
 					SnowColumn col = SnowColumn.at(level, top);
 					if (col.layers > 0) {
-						SnowColumn.setLayers(level, top, 0);
+						setSnow(level, top, 0);
 					}
 					if (top.getY() > level.getMinY()) {
 						BlockState atTop = chunk.getBlockState(top);
 						if (atTop.is(ModBlocks.LEAF_PILE) && SeasonClock.season() != net.livingseasons.season.Season.FALL) {
-							level.setBlock(top, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+							level.setBlock(top, Blocks.AIR.defaultBlockState(), QUIET);
 						}
 					}
 				}
 			}
 		}
+	}
+
+	/** Sets the snow on the ground, and what the blocks above and below would otherwise have changed by themselves. */
+	private static void setSnow(ServerLevel level, BlockPos base, int layers) {
+		BlockPos above = base.above();
+		boolean plant = level.getBlockState(base).getBlock() instanceof DoublePlantBlock;
+		SnowColumn.setLayers(level, base, layers, QUIET);
+		if (plant && level.getBlockState(above).getBlock() instanceof DoublePlantBlock) {
+			level.setBlock(above, Blocks.AIR.defaultBlockState(), QUIET);
+		}
+		BlockPos below = base.below();
+		BlockState ground = level.getBlockState(below);
+		boolean white = level.getBlockState(base).is(BlockTags.SNOW);
+		if (ground.hasProperty(BlockStateProperties.SNOWY) && ground.getValue(BlockStateProperties.SNOWY) != white) {
+			level.setBlock(below, ground.setValue(BlockStateProperties.SNOWY, white), QUIET);
+		}
+	}
+
+	/** Like {@link WaterSim#touchesShore}, but takes land that has not loaded for water. */
+	private static boolean touchesShore(ServerLevel level, BlockPos water) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos beside = water.relative(d);
+			if (level.hasChunkAt(beside) && !level.isWaterAt(beside)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

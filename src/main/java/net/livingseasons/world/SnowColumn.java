@@ -97,6 +97,11 @@ public final class SnowColumn {
 	 * (it stops early if something solid is in the way).
 	 */
 	public static int setLayers(ServerLevel level, BlockPos base, int total) {
+		return setLayers(level, base, total, Block.UPDATE_ALL);
+	}
+
+	/** The same with other {@link Block} update flags. */
+	public static int setLayers(ServerLevel level, BlockPos base, int total, int flags) {
 		total = Math.clamp(total, 0, MAX_LAYERS);
 		int placed = 0;
 		BlockPos.MutableBlockPos p = base.mutable();
@@ -116,11 +121,11 @@ public final class SnowColumn {
 					if (isSnow) {
 						Block.pushEntitiesUp(current, newState, level, p);
 					}
-					level.setBlock(p, newState, Block.UPDATE_ALL);
+					level.setBlock(p, newState, flags);
 				}
 				placed += want;
 			} else if (isSnow) {
-				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
 			} else {
 				break;
 			}

@@ -14,6 +14,10 @@ Not released yet. The next version bump takes these notes into its own section.
   - Hold Tab for a parchment leaderboard. Renown is 1 for a deed, 3 for a feat and 10 for a legend. Pin it in the Chronicle to keep it on screen.
   - In a world you already play, past work counts where Minecraft or the skills kept track of it.
   - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.
+- **Less stutter.**
+  - Opening a chest with a treasure map no longer freezes the game for seconds. The coastlines are worked out on other processor cores and appear on the map a moment later. This also goes for the maps of cartographers.
+  - Looking for the nearest treasure or other structure takes a fraction of the time, also for `/locate`.
+  - Returning to land that you last saw in another season no longer makes the game hitch while snow comes or goes.
 
 ## 1.2.1
 
