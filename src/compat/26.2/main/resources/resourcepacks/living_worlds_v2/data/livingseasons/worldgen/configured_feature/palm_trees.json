@@ -1,0 +1,17 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "palm",
+    "weight": 5
+   },
+   {
+    "tree": "tall_palm",
+    "weight": 2
+   }
+  ],
+  "spacing": 3,
+  "dry": true
+ }
+}

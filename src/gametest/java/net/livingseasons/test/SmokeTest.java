@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.livingseasons.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +21,8 @@ import java.util.List;
  */
 public class SmokeTest implements FabricClientGameTest {
 	private final List<String> failures = new ArrayList<>();
+	private int x;
+	private int z;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -30,15 +33,17 @@ public class SmokeTest implements FabricClientGameTest {
 		MixinEnvironment.getCurrentEnvironment().audit();
 		log("mixins: all applied");
 
+		TestWorldSave save;
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed("4242"))
 			.create()) {
+			save = sp.getWorldSave();
 			TestServerContext server = sp.getServer();
 			// Living Worlds terrain loaded: taller world and our biomes registered.
 			int height = server.computeOnServer(s -> s.overworld().getHeight());
-			if (height != 448) {
-				failures.add("Living Worlds: world height " + height + ", expected 448");
+			if (height != 576) {
+				failures.add("Living Worlds: world height " + height + ", expected 576");
 			}
 			boolean biome = server.computeOnServer(s -> s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
 					.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
@@ -53,15 +58,20 @@ public class SmokeTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
-			server.runCommand("forceload add 840 -570 904 -500");
-			server.runCommand("tp @a 872 100 -536");
+			// A forest that loses its leaves in fall and gets snow in winter.
+			int[] at = server.computeOnServer(s -> WorldgenVisualTest.landscape(s, "maple_woods", 0, 0));
+			this.x = at[0];
+			this.z = at[2];
+			log("maple woods at " + x + " " + z);
+			server.runCommand("forceload add " + (x - 32) + " " + (z - 32) + " " + (x + 32) + " " + (z + 32));
+			server.runCommand("tp @a " + x + " 200 " + z);
 			context.waitTicks(40);
-			server.runCommand("tp @a 872 " + top(server, 872, -536) + " -536 0 10");
+			server.runCommand("tp @a " + x + " " + top(server, x, z) + " " + z + " 0 10");
 			server.runCommand("season set fall 6");
 			server.runCommand("gamerule random_tick_speed 60");
 			sprint(context, server, 1200);
 			count(server, ModBlocks.LEAF_PILE, "fall leaf piles");
-			TestCompat.waitForChunksRender(sp);
+			context.waitTicks(40);
 			context.takeScreenshot("smoke_fall");
 
 			server.runCommand("season set winter 2");
@@ -72,9 +82,17 @@ public class SmokeTest implements FabricClientGameTest {
 			server.runCommand("season");
 			server.runCommand("season stats 32");
 			server.runCommand("gamerule random_tick_speed 3");
-			TestCompat.waitForChunksRender(sp);
+			context.waitTicks(40);
 			context.waitTicks(60);
 			context.takeScreenshot("smoke_winter");
+		}
+		// Every world has to open again after it was closed.
+		try (TestSingleplayerContext sp = save.open()) {
+			int height = sp.getServer().computeOnServer(s -> s.overworld().getHeight());
+			if (height != 576) {
+				failures.add("reopened world has height " + height + ", expected 576");
+			}
+			log("world opened again");
 		}
 		if (!failures.isEmpty()) {
 			throw new AssertionError("Smoke test failed: " + String.join("; ", failures));
@@ -95,8 +113,8 @@ public class SmokeTest implements FabricClientGameTest {
 			var level = s.overworld();
 			int found = 0;
 			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-			for (int x = 840; x <= 904; x++) {
-				for (int z = -570; z <= -500; z++) {
+			for (int x = this.x - 32; x <= this.x + 32; x++) {
+				for (int z = this.z - 32; z <= this.z + 32; z++) {
 					int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 					for (int dy = -2; dy <= 1; dy++) {
 						if (level.getBlockState(p.set(x, y + dy, z)).is(block)) {

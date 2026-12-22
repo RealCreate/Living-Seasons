@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:clamp",
+  "input": {
+   "type": "minecraft:mul",
+   "left": 1.6,
+   "right": {
+    "type": "minecraft:add",
+    "left": "livingseasons:overworld/v2/natural_offset",
+    "right": -0.6796875
+   }
+  },
+  "min": 0.0,
+  "max": 1.0
+ }
+}

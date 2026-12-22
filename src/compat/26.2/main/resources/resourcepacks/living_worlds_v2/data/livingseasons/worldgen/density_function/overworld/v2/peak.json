@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "livingseasons:column_cache",
+  "argument": {
+   "type": "minecraft:clamp",
+   "input": {
+    "type": "minecraft:mul",
+    "argument1": 1.6,
+    "argument2": {
+     "type": "minecraft:add",
+     "argument1": "livingseasons:overworld/v2/natural_offset",
+     "argument2": -0.6796875
+    }
+   },
+   "min": 0.0,
+   "max": 1.0
+  }
+ }
+}

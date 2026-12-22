@@ -28,13 +28,14 @@ import java.util.WeakHashMap;
  * as chopping every log yourself. A higher Woodcutting level makes it faster. Sneak to break one log.
  *
  * <p>A tree is logs connected to the log you hit (not going below it) with natural, non-persistent leaves on them, so
- * log houses and player-placed leaves are left alone. The scan runs once when you start chopping a log and is cached,
+ * log houses and player-placed leaves are left alone. The world's few giants, with more logs than {@code maxTreeLogs}, stand
+ * too firm to fell: they lose one log at a time. The scan runs once when you start chopping a log and is cached,
  * on the client and on the server alike, so both agree on how long the chop takes.
  */
 public final class TreeFelling {
 	private static final int MIN_LEAVES = 4;
-	private static final int MAX_RADIUS = 10;
-	private static final int MAX_HEIGHT = 48;
+	private static final int MAX_RADIUS = 20;
+	private static final int MAX_HEIGHT = 100;
 
 	/** Result of a scan: the logs (packed positions, the chopped one first) or null if it is not a natural tree. */
 	private record Scan(BlockPos pos, long gameTime, long[] logs) {
@@ -45,7 +46,7 @@ public final class TreeFelling {
 	}
 
 	private static final List<Crown> CROWNS = new ArrayList<>();
-	private static final int MAX_CROWN_LEAVES = 1024;
+	private static final int MAX_CROWN_LEAVES = 8192;
 	private static final int LEAVES_PER_TICK = 48;
 
 	private static final Map<Player, Scan> CLIENT_CACHE = new WeakHashMap<>();
@@ -85,7 +86,7 @@ public final class TreeFelling {
 		int leaves = 0;
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < queue.size() && logs.size() < max; i++) {
+		for (int i = 0; i < queue.size() && logs.size() <= max; i++) {
 			p.set(queue.getLong(i));
 			logs.add(p.asLong());
 			for (int dx = -1; dx <= 1; dx++) {
@@ -124,20 +125,28 @@ public final class TreeFelling {
 			}
 		}
 		// A single log, or logs without natural leaves, is not a tree (log cabins, stripped beams, fallen logs).
-		if (logs.size() < 2 || leaves < MIN_LEAVES) {
+		if (logs.size() < 2 || logs.size() > max || leaves < MIN_LEAVES) {
 			return new long[0];
 		}
 		return logs.toLongArray();
 	}
 
-	/** Multiplier on the per-tick break progress of this log: the whole tree takes about as long as all its logs. */
+	/**
+	 * How many logs' worth of work a tree is. Small trees count every log. A big tree is more work than a small one, but
+	 * its many branches come down with the trunk: 100 logs are the work of 40, 900 the work of 120.
+	 */
+	public static float effort(int logCount) {
+		return logCount <= 16 ? logCount : 4f * (float) Math.sqrt(logCount);
+	}
+
+	/** Multiplier on the per-tick break progress of this log: felling takes as long as chopping the tree's effort in logs. */
 	public static float progressMultiplier(Player player, int logCount) {
 		SkillData data = Skills.data(player);
 		float time = Leveling.fellingTime(SkillsConfig.INSTANCE.skills ? data.level(Skill.WOODCUTTING) : 1);
 		if (logCount >= 30 && data.has(Perk.GIANT_SLAYER)) {
 			time *= 0.6f;
 		}
-		return 1f / Math.max(0.05f, logCount * time);
+		return 1f / Math.max(0.05f, effort(logCount) * time);
 	}
 
 	/** Server: the first log just broke, bring down the rest. */
@@ -147,6 +156,9 @@ public final class TreeFelling {
 		boolean carry = data.has(Perk.LOG_CARRIER);
 		boolean cleanCut = data.has(Perk.CLEAN_CUT);
 		int felled = 1;
+		// The axe wears by the work done, not by every twig that comes down.
+		float wearPerLog = effort(logs.length) / logs.length * (cleanCut ? 0.5f : 1f);
+		float wear = 0;
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		// Top down, so the trunk goes last and the crown seems to come down onto it.
 		for (int i = logs.length - 1; i >= 1; i--) {
@@ -169,7 +181,9 @@ public final class TreeFelling {
 				level.destroyBlock(p, true, player, 512);
 			}
 			felled++;
-			if (!cleanCut || felled % 2 == 0) {
+			wear += wearPerLog;
+			if (wear >= 1) {
+				wear--;
 				axe.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			}
 		}
@@ -249,7 +263,11 @@ public final class TreeFelling {
 		if (CROWNS.isEmpty()) {
 			return;
 		}
+		// Big crowns fall faster, so every tree is bare within a few seconds.
 		int budget = LEAVES_PER_TICK;
+		for (Crown crown : CROWNS) {
+			budget = Math.max(budget, crown.leaves.length / 60);
+		}
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (Iterator<Crown> it = CROWNS.iterator(); it.hasNext() && budget > 0; ) {
 			Crown crown = it.next();

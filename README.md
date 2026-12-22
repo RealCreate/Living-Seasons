@@ -74,9 +74,29 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Seasonal mobs: winter undead and wolf packs, fall spiders and swamp slimes, winter drowned, and summer dolphins, turtles and salmon.
 - Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
 
+**A new world**
+- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 22 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles and lavender fields.
+- Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are about 50 kinds, from krummholz to redwoods. Saplings grow into them too.
+- Four kinds of giant tree stand in elder groves, sakura valleys, willow marshes and kapok jungles, up to 120 blocks tall.
+- Boulders, stone arches, spires and hoodoos.
+- Worlds you already have keep the terrain they were made with.
+- On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
+- On a server, write `config/livingseasons-world.json` before the world is made. Without it, the first start makes the world with the defaults and leaves you the file to edit for the next one:
+
+| Option | Default | |
+|---|---|---|
+| `worldTop` | 511 | The build limit: 319 (vanilla), 511 or 703. Mountains are scaled to fit. |
+| `mountainHeight`, `mountainSteepness` | 1 | How high the ranges rise and how steep their slopes are. |
+| `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
+| `treeSize` | 1 | The size of every tree. |
+| `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
+| `villageRoads` | true | Paths that connect villages. |
+| `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
+
 **Tree felling**
-- Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. It takes about as long as chopping every log, so a big tree is real work.
-- Your Woodcutting level makes it faster: 1.5 times as long as chopping every log at level 1, down to 0.3 times at level 100.
+- Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. A big tree is real work, but its many branches come down with the trunk: 100 logs take as long as chopping 40.
+- The few giants of the world stand too firm for that. They lose one log at a time.
+- Your Woodcutting level makes it faster: 1.5 times as long at level 1, down to 0.3 times at level 100.
 - Sneak to break just one log. Log houses and logs without natural leaves are never felled.
 
 **Skills**

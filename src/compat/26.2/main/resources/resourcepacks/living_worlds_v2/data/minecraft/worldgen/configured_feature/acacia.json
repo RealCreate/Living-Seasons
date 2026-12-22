@@ -1,0 +1,12 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "acacia",
+    "weight": 1
+   }
+  ],
+  "spacing": 0
+ }
+}

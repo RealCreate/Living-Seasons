@@ -1,0 +1,21 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "mesquite",
+    "weight": 5
+   },
+   {
+    "tree": "acacia",
+    "weight": 2
+   },
+   {
+    "tree": "juniper",
+    "weight": 1
+   }
+  ],
+  "spacing": 2,
+  "dry": true
+ }
+}

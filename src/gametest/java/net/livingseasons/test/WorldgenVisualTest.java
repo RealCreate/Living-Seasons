@@ -9,6 +9,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -17,12 +18,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Surveys Living Worlds terrain: draws a height and biome map, finds a river cutting through
- * mountains and the highest peak, takes screenshots there, and times chunk generation.
+ * mountains and the highest peak, takes screenshots there, and times chunk generation (only that with LS_SPEED=1).
  */
 public class WorldgenVisualTest implements FabricClientGameTest {
 	private static final String SEED = "4242";
-	private static final int SIZE = 320;
-	private static final int STEP = 32;
+	private static final int SIZE = 192;
+	private static final int STEP = 80;
+	/** How far the pictures see, in chunks. */
+	private static int distance = 7;
+	private static final String[] LANDSCAPES = {"elder_grove", "redwood_forest", "kapok_jungle", "sakura_valley", "willow_marsh",
+		"beech_forest", "maple_woods", "larch_forest", "old_growth_birch_forest", "frost_fir_forest", "baobab_savanna", "stone_pine_hills",
+		"karst_jungle", "red_canyons", "painted_dunes", "frozen_spires", "heather_moor", "palm_beach", "pale_garden", "mangrove_swamp"};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -34,12 +40,25 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			.adjustSettings(s -> s.setSeed(SEED))
 			.create()) {
 			var server = sp.getServer();
+			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
-			server.runCommand("season set summer 3");
+			context.runOnClient(client -> client.options.vignette().set(false));
+			String season = System.getenv("LS_SEASON");
+			server.runCommand("season set " + (season == null ? "summer 3" : season));
+
+			// Time how long 15x15 new chunks take to generate.
+			int cx = 1000, cz = 1000;
+			long start = System.nanoTime();
+			server.runCommand("forceload add " + (cx << 4) + " " + (cz << 4) + " " + ((cx + 14) << 4) + " " + ((cz + 14) << 4));
+			TestCompat.waitFor(context, server, s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
+			System.out.printf("[LivingWorlds] 225 chunks generated in %.1f s%n", (System.nanoTime() - start) / 1e9);
+			if (System.getenv("LS_SPEED") != null) {
+				return;
+			}
 
 			int[] spots = server.computeOnServer(s -> {
 				try {
@@ -51,37 +70,24 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			int rx = spots[0], rz = spots[1], ry = spots[2], px = spots[3], pz = spots[4], py = spots[5];
 
 			// A river valley between mountains, seen from above the water, looking along it.
-			look(context, sp, rx, ry + 40, rz, spots[6], 25, "river_through_mountains");
-			look(context, sp, rx, ry + 6, rz, spots[6], 5, "river_level");
+			distance = 13;
+			look(context, sp, rx, ry + 70, rz, spots[6], 15, "river_through_mountains");
+			look(context, sp, rx, ry + 8, rz, spots[6], 0, "river_level");
 			// The highest peak, from a distance.
-			look(context, sp, px - 40, py - 25, pz - 40, -45, -15, "highest_peak");
-			look(context, sp, px, py + 40, pz, 0, 60, "peak_top");
+			look(context, sp, px - 170, py - 30, pz - 170, -45, 8, "highest_peak");
+			look(context, sp, px - 60, py + 30, pz - 60, -45, 30, "peak_top");
+			distance = 7;
 
-			// Tree line-ups on a grass platform: three or four trees per screenshot, seen from 45 blocks away.
-			String[][] rows = {
-				{"douglas_fir", "alpine_spruce", "subalpine_fir"},
-				{"lodgepole_pine", "ponderosa_pine", "paper_birch", "aspen"},
-				{"maple", "red_maple", "cottonwood"},
-				{"valley_oak", "mesquite", "canyon_acacia"}};
-			for (int row = 0; row < rows.length; row++) {
-				int bx = px + 300 + row * 200, by = 325, bz = pz;
-				int span = 16 * rows[row].length;
-				server.runCommand("forceload add " + (bx - 16) + " " + (bz - 60) + " " + (bx + span + 16) + " " + (bz + 16));
-				context.waitTicks(40);
-				server.runCommand("fill " + (bx - 8) + " " + (by + 1) + " " + (bz - 50) + " " + (bx + span) + " " + (by + 57) + " " + (bz + 10) + " air");
-				server.runCommand("fill " + (bx - 8) + " " + by + " " + (bz - 50) + " " + (bx + span) + " " + by + " " + (bz + 10) + " grass_block");
-				for (int t = 0; t < rows[row].length; t++) {
-					server.runCommand("place feature livingseasons:" + rows[row][t] + " " + (bx + t * 16) + " " + (by + 1) + " " + bz);
+			// One look into each forest and landscape. LS_BIOMES=elder_grove,desert limits it to those, LS_SEASON="fall 5" picks the season.
+			String only = System.getenv("LS_BIOMES");
+			for (String biome : (only == null ? String.join(",", LANDSCAPES) : only).split(",")) {
+				int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
+				if (at != null) {
+					look(context, sp, at[0], at[1] + 48, at[2] - 40, at[3], 25, "above_" + biome);
+					int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.OCEAN_FLOOR, at[0], at[2] - 12));
+					look(context, sp, at[0], Math.min(ground, at[1] + 12) + 2, at[2] - 12, at[3], -8, "inside_" + biome);
 				}
-				look(context, sp, bx + 8 * (rows[row].length - 1), by + 12, bz - 45, 0, -8, "trees_" + String.join("_", rows[row]));
 			}
-
-			// Time how long 15x15 new chunks take to generate.
-			int cx = (px >> 4) + 200, cz = (pz >> 4) + 200;
-			long start = System.nanoTime();
-			server.runCommand("forceload add " + (cx << 4) + " " + (cz << 4) + " " + ((cx + 14) << 4) + " " + ((cz + 14) << 4));
-			TestCompat.waitFor(context, server, s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
-			System.out.printf("[LivingWorlds] 225 chunks generated in %.1f s%n", (System.nanoTime() - start) / 1e9);
 
 			for (String cave : new String[] {"fungal_caves", "frost_caves", "underground_jungle"}) {
 				server.runCommand("effect give @a night_vision infinite 0 true");
@@ -99,12 +105,43 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		}
 	}
 
+	/**
+	 * Takes a picture. Every tick of a client test also draws a frame, which is slow without a graphics card, so the land is made
+	 * first while the client sees next to nothing, and only then drawn.
+	 */
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
-		sp.getServer().runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
-		context.waitTicks(100);
-		TestCompat.waitForChunksRender(sp);
-		context.waitTicks(60);
-		context.takeScreenshot(name);
+		var server = sp.getServer();
+		see(context, 2);
+		context.waitTicks(2);
+		int cx = x >> 4, cz = z >> 4, r = distance;
+		server.runCommand("forceload remove all");
+		for (int[] d : new int[][] {{-r, -r}, {-r, 0}, {0, -r}, {0, 0}}) {
+			server.runCommand("forceload add " + ((cx + d[0]) << 4) + " " + ((cz + d[1]) << 4) + " " + ((cx + d[0] + r - 1) << 4) + " " + ((cz + d[1] + r - 1) << 4));
+		}
+		server.runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
+		TestCompat.waitFor(context, server, s -> {
+			for (int i = -r; i < r; i++) {
+				for (int j = -r; j < r; j++) {
+					if (!s.overworld().getChunkSource().hasChunk(cx + i, cz + j)) {
+						return false;
+					}
+				}
+			}
+			return true;
+		}, 20 * 300);
+		see(context, r);
+		// Seasons keep changing leaves, so the client never runs out of chunks to redraw. A fixed wait is enough to draw them all.
+		long start = System.nanoTime();
+		context.waitTicks(40);
+		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1708, 960));
+		System.out.printf("[LivingWorlds] %s drawn in %.1f s%n", name, (System.nanoTime() - start) / 1e9);
+	}
+
+	private static void see(ClientGameTestContext context, int chunks) {
+		context.runOnClient(client -> {
+			client.options.renderDistance().set(chunks);
+			client.options.broadcastOptions();
+		});
 	}
 
 	/** A spot in an open cave near a position: air with three more air blocks above and solid floor. */
@@ -125,6 +162,35 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			}
 		}
 		System.out.println("[LivingWorlds] no open cave air near " + x + " " + y + " " + z);
+		return null;
+	}
+
+	/** The nearest spot well inside a biome, and the way the land falls from there. */
+	static int[] landscape(MinecraftServer server, String biome, int x, int z) {
+		ServerLevel level = server.overworld();
+		var resolver = TestCompat.biomes(level);
+		var chunks = level.getChunkSource();
+		var random = chunks.randomState();
+		for (int r = 0; r < 12000; r += 64) {
+			for (int k = -r; k <= r; k += 64) {
+				for (int[] at : new int[][] {{x + k, z - r}, {x + k, z + r}, {x - r, z + k}, {x + r, z + k}}) {
+					boolean inside = true;
+					for (int[] d : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
+						int y = chunks.getGenerator().getFirstFreeHeight(at[0] + d[0], at[1] + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
+						inside = resolver.at((at[0] + d[0]) >> 2, y >> 2, (at[1] + d[1]) >> 2).unwrapKey()
+								.map(b -> b.identifier().getPath().equals(biome)).orElse(false);
+						if (!inside) {
+							break;
+						}
+					}
+					if (inside) {
+						int y = chunks.getGenerator().getFirstFreeHeight(at[0], at[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
+						return new int[] {at[0], y, at[1], 0};
+					}
+				}
+			}
+		}
+		System.out.println("[LivingWorlds] no " + biome + " found");
 		return null;
 	}
 
@@ -185,8 +251,8 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 				if (!biome[i][j].endsWith("river")) {
 					continue;
 				}
-				int a = Math.min(h[i - 4][j], h[i + 4][j]);
-				int b = Math.min(h[i][j - 4], h[i][j + 4]);
+				int a = Math.min(h[i - 2][j], h[i + 2][j]);
+				int b = Math.min(h[i][j - 2], h[i][j + 2]);
 				int score = Math.max(a, b);
 				if (score > best) {
 					best = score;

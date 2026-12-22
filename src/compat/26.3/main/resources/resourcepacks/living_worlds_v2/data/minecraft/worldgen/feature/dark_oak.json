@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "dark_oak",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

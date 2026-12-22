@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:field_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

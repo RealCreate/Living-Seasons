@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:moor_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

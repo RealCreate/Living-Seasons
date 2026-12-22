@@ -1,0 +1,189 @@
+package net.livingseasons.worldgen;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import net.livingseasons.LivingSeasons;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.IoSupplier;
+import org.jspecify.annotations.Nullable;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * A data pack kept in memory that sits right above Living Worlds 2 and changes the numbers a world's settings ask for.
+ * It is made again from the settings every time a world loads, out of the running version's own files, so a world with
+ * custom settings can move to a newer Minecraft version like any other.
+ */
+final class SettingsPack implements PackResources {
+	private static final String DENSITY = "worldgen/density_function/overworld/";
+	private static final int MIN_Y = -64;
+	/** Mountains keep their shape and are squeezed or stretched above this height, see terrain_v2.py. */
+	private static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
+
+	private final PackResources base;
+	private final Map<Identifier, byte[]> files = new HashMap<>();
+	private final PackLocationInfo location = new PackLocationInfo("livingseasons/world_settings",
+			Component.literal("Living Seasons world settings"), PackSource.BUILT_IN, Optional.empty());
+
+	SettingsPack(PackResources base, WorldSettings s) throws IOException {
+		this.base = base;
+		// Vanilla's top slide starts 40 blocks under the build limit; keep the highest peaks below it.
+		double peak = s.worldTop == WorldSettings.DEFAULT_TOP ? DEFAULT_PEAK : s.worldTop - 40;
+		number("mountain_height", 3.1 * s.mountainHeight);
+		number("river_band", 0.009 * s.riverWidth);
+		number("river_band_low", -0.009 * s.riverWidth);
+		number("height_scale", (peak - FIXED_BELOW) / (DEFAULT_PEAK - FIXED_BELOW));
+		// Vanilla is 0.27; higher means less open space.
+		number("cave_bias", 0.2 + 0.1 * (1 - s.caveSize));
+		scale(vanilla(DENSITY + "continents.json"), 1 / s.continentSize);
+		scale(LivingSeasons.id(DENSITY + "v2/ridges_raw.json"), s.mountainSteepness);
+		scale(LivingSeasons.id(DENSITY + "v2/temperature_raw.json"), 1 / s.biomeSize);
+		scale(vanilla(DENSITY + "vegetation.json"), 1 / s.biomeSize);
+		// 26.1 and 26.2 keep these inside the noise settings, later versions in their own files.
+		Identifier noiseId = vanilla("worldgen/noise_settings/overworld.json");
+		JsonObject noise = read(noiseId).getAsJsonObject();
+		if (noise.getAsJsonObject("noise_router").get("vegetation") instanceof JsonObject vegetation) {
+			scale(vegetation, 1 / s.biomeSize);
+		}
+		int top = s.worldTop + 1;
+		noise.getAsJsonObject("noise").addProperty("height", top - MIN_Y);
+		moveTop(noise, top);
+		put(noiseId, noise);
+		for (String name : new String[]{"depth", "final_density", "preliminary_surface_level"}) {
+			Identifier id = vanilla(DENSITY + name + ".json");
+			JsonElement json = read(id);
+			if (json != null) {
+				moveTop(json, top);
+				put(id, json);
+			}
+		}
+		Identifier dimensionId = vanilla("dimension_type/overworld.json");
+		JsonObject dimension = read(dimensionId).getAsJsonObject();
+		dimension.addProperty("height", top - MIN_Y);
+		dimension.addProperty("logical_height", top - MIN_Y);
+		put(dimensionId, dimension);
+	}
+
+	private static Identifier vanilla(String path) {
+		return Identifier.withDefaultNamespace(path);
+	}
+
+	private void number(String name, double value) {
+		put(LivingSeasons.id(DENSITY + "v2/setting/" + name + ".json"), new JsonPrimitive(value));
+	}
+
+	private void put(Identifier id, JsonElement json) {
+		files.put(id, json.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	private @Nullable JsonElement read(Identifier id) throws IOException {
+		IoSupplier<InputStream> in = base.getResource(PackType.SERVER_DATA, id);
+		if (in == null) {
+			return null;
+		}
+		try (Reader reader = new InputStreamReader(in.get(), StandardCharsets.UTF_8)) {
+			return JsonParser.parseReader(reader);
+		}
+	}
+
+	private void scale(Identifier id, double factor) throws IOException {
+		JsonElement json = read(id);
+		if (json != null && factor != 1) {
+			scale(json, factor);
+			put(id, json);
+		}
+	}
+
+	private static void scale(JsonElement json, double factor) {
+		if (json instanceof JsonObject o) {
+			if (o.has("xz_scale")) {
+				o.addProperty("xz_scale", o.get("xz_scale").getAsDouble() * factor);
+			}
+			o.asMap().values().forEach(v -> scale(v, factor));
+		}
+	}
+
+	/** Moves everything that build_worldgen_v2.py's move_top placed for the default build limit. */
+	private static void moveTop(JsonElement json, int top) {
+		int old = WorldSettings.DEFAULT_TOP + 1;
+		if (json instanceof JsonArray a) {
+			a.forEach(e -> moveTop(e, top));
+		} else if (json instanceof JsonObject o) {
+			String from = o.has("from_coordinate") ? "from_coordinate" : "from_y", to = o.has("to_coordinate") ? "to_coordinate" : "to_y";
+			if (is(o, to, old) && is(o, "from_value", 1.5)) {
+				o.addProperty(to, top);
+				o.addProperty("to_value", 1.5 - 3.0 * (top - MIN_Y) / 384);
+			} else if (is(o, from, old - 40) && is(o, to, old - 16)) {
+				o.addProperty(from, top - 40);
+				o.addProperty(to, top - 16);
+			}
+			if (o.get("upper_bound") instanceof JsonObject bound && is(bound, "max", old - 1)) {
+				bound.addProperty("max", top - 1.0);
+			}
+			o.asMap().values().forEach(v -> moveTop(v, top));
+		}
+	}
+
+	private static boolean is(JsonObject o, String key, double value) {
+		return o.get(key) instanceof JsonPrimitive p && p.isNumber() && Math.abs(p.getAsDouble() - value) < 1e-6;
+	}
+
+	@Override
+	public @Nullable IoSupplier<InputStream> getRootResource(String... path) {
+		return null;
+	}
+
+	@Override
+	public @Nullable IoSupplier<InputStream> getResource(PackType type, Identifier id) {
+		byte[] bytes = type == PackType.SERVER_DATA ? files.get(id) : null;
+		return bytes == null ? null : () -> new ByteArrayInputStream(bytes);
+	}
+
+	@Override
+	public void listResources(PackType type, String namespace, String directory, ResourceOutput output) {
+		if (type == PackType.SERVER_DATA) {
+			files.forEach((id, bytes) -> {
+				if (id.getNamespace().equals(namespace) && id.getPath().startsWith(directory + "/")) {
+					output.accept(id, () -> new ByteArrayInputStream(bytes));
+				}
+			});
+		}
+	}
+
+	@Override
+	public Set<String> getNamespaces(PackType type) {
+		return type == PackType.SERVER_DATA ? Set.of("minecraft", LivingSeasons.MOD_ID) : Set.of();
+	}
+
+	@Override
+	public <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) {
+		return null;
+	}
+
+	@Override
+	public PackLocationInfo location() {
+		return location;
+	}
+
+	@Override
+	public void close() {
+	}
+}

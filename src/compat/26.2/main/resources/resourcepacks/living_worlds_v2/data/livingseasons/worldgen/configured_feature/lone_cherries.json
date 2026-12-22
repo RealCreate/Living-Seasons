@@ -1,0 +1,17 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "cherry",
+    "weight": 3
+   },
+   {
+    "tree": "great_cherry",
+    "weight": 1
+   }
+  ],
+  "spacing": 2,
+  "bees": 0.1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "jungle",
+   "weight": 4
+  },
+  {
+   "tree": "jungle_young",
+   "weight": 3
+  },
+  {
+   "tree": "tall_palm",
+   "weight": 2
+  }
+ ],
+ "spacing": 3,
+ "extras": [
+  "vines",
+  "cocoa"
+ ]
+}

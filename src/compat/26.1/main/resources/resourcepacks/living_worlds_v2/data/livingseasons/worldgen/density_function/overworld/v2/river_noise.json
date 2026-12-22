@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "livingseasons:column_cache",
+  "argument": {
+   "type": "minecraft:noise",
+   "noise": "livingseasons:river_width",
+   "xz_scale": 1.0,
+   "y_scale": 0.0
+  }
+ }
+}

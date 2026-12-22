@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "jungle",
+   "weight": 3
+  },
+  {
+   "tree": "kapok",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

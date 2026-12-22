@@ -1,0 +1,21 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "krummholz",
+    "weight": 4
+   },
+   {
+    "tree": "alpine_fir",
+    "weight": 2
+   },
+   {
+    "tree": "juniper",
+    "weight": 1
+   }
+  ],
+  "spacing": 2,
+  "dry": true
+ }
+}

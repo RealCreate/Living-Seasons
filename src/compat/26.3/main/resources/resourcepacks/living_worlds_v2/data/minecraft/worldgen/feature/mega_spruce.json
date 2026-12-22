@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "great_fir",
+   "weight": 1
+  },
+  {
+   "tree": "fir",
+   "weight": 3
+  }
+ ],
+ "spacing": 0
+}

@@ -1,0 +1,20 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "beech",
+    "weight": 8
+   },
+   {
+    "tree": "maple",
+    "weight": 1
+   },
+   {
+    "tree": "oak",
+    "weight": 1
+   }
+  ],
+  "spacing": 3
+ }
+}

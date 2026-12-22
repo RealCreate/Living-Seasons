@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "jungle_bush",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

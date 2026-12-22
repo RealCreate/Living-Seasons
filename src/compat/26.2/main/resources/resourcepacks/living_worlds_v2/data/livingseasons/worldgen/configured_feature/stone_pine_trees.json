@@ -1,0 +1,21 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "stone_pine",
+    "weight": 6
+   },
+   {
+    "tree": "juniper",
+    "weight": 3
+   },
+   {
+    "tree": "oak",
+    "weight": 1
+   }
+  ],
+  "spacing": 4,
+  "dry": true
+ }
+}

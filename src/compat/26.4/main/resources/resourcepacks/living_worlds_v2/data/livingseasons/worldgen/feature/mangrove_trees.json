@@ -1,0 +1,15 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "mangrove",
+   "weight": 1
+  }
+ ],
+ "spacing": 3,
+ "max_water": 5,
+ "extras": [
+  "propagules",
+  "vines"
+ ]
+}

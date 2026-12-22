@@ -18,7 +18,10 @@
 		"LivingEntityConsumeMixin",
 		"AnimalBreedingMixin",
 		"BeeMixin",
-		"SheepShearMixin"
+		"SheepShearMixin",
+		"MinecraftServerPacksMixin",
+		"PackConfigMixin",
+		"ServerPacksSourceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

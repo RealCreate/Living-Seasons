@@ -1,0 +1,12 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "spruce_bush",
+    "weight": 1
+   }
+  ],
+  "spacing": 1
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 0.25,
+ "rocks": [
+  {
+   "rock": "granite_boulder",
+   "weight": 3
+  },
+  {
+   "rock": "mossy_boulder",
+   "weight": 3
+  }
+ ],
+ "min_water": 1,
+ "max_water": 7
+}

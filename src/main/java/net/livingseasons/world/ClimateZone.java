@@ -66,11 +66,14 @@ public enum ClimateZone {
 		if (holder.is(BiomeTags.IS_JUNGLE) || holder.is(ConventionalBiomeTags.IS_JUNGLE) || path.contains("mangrove")) {
 			return TROPICAL;
 		}
+		if (base >= 0.9f && holder.is(BiomeTags.IS_BEACH)) {
+			return TROPICAL;
+		}
 		if (base >= 0.15f && (holder.is(BiomeTags.IS_BEACH) || path.equals("stony_shore") || path.equals("mushroom_fields")
 			|| holder.is(ConventionalBiomeTags.IS_SWAMP))) {
 			return COASTAL;
 		}
-		if (path.equals("snowy_plains") || path.equals("snowy_taiga") || path.equals("snowy_beach") || path.equals("frozen_river")) {
+		if (path.equals("snowy_plains") || path.equals("snowy_taiga") || path.equals("frost_fir_forest") || path.equals("snowy_beach") || path.equals("frozen_river")) {
 			return TUNDRA;
 		}
 		return classify(base, true);

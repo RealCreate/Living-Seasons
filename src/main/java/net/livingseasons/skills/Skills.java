@@ -331,7 +331,7 @@ public final class Skills {
 	// --- Events ---
 
 	static void onTreeFelled(ServerPlayer player, String kind, int logs) {
-		addXp(player, Skill.WOODCUTTING, 5 * logs + 5);
+		addXp(player, Skill.WOODCUTTING, Math.round(5 * TreeFelling.effort(logs)) + 5);
 		trialEvent(player, Skill.WOODCUTTING, Trial.Kind.TREE_FELLED, kind, logs, 0);
 	}
 

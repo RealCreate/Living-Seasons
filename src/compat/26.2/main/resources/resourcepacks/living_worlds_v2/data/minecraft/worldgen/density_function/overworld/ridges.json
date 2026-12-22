@@ -1,0 +1,7 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "livingseasons:column_cache",
+  "argument": "livingseasons:overworld/v2/ridges"
+ }
+}

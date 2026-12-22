@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 1.6,
+ "rocks": [
+  {
+   "rock": "jungle_spire",
+   "weight": 6
+  },
+  {
+   "rock": "mossy_boulder",
+   "weight": 1
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "elder_oak",
+   "weight": 3
+  },
+  {
+   "tree": "great_oak",
+   "weight": 2
+  }
+ ],
+ "spacing": 9
+}

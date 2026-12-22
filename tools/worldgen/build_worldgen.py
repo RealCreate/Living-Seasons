@@ -85,6 +85,8 @@ def walk(node, fn):
 # worldgen/configured_feature with a "config" object and block states as {"Name": ...}. Everything below is written
 # in the 26.3+ format and translated on write when OLD is set, so every version gets the same settings.
 OLD = False
+# Set by build_worldgen_v2.py: also cache outside of chunk generation on 26.1 and 26.2, see ColumnCache.java there.
+COLUMN_CACHE = False
 
 def old_df(n):
     if not isinstance(n, dict) or "argument" in n or "argument1" in n:
@@ -93,7 +95,10 @@ def old_df(n):
     if t in ("minecraft:add", "minecraft:mul", "minecraft:min", "minecraft:max"):
         return {"type": t, "argument1": old_df(n["left"]), "argument2": old_df(n["right"])}
     if t == "minecraft:cache":
-        return {"type": "minecraft:flat_cache", "argument": old_df(n["input"])}
+        inner = old_df(n["input"])
+        if COLUMN_CACHE:
+            inner = {"type": f"{NS}:column_cache", "argument": inner}
+        return {"type": "minecraft:flat_cache", "argument": inner}
     if t == "minecraft:abs":
         return {"type": t, "argument": old_df(n["input"])}
     if t == "minecraft:clamp" and isinstance(n["input"], str):

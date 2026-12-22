@@ -1,0 +1,12 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 0.012,
+ "rocks": [
+  {
+   "rock": "sea_stack",
+   "weight": 1
+  }
+ ],
+ "min_water": 3,
+ "max_water": 24
+}

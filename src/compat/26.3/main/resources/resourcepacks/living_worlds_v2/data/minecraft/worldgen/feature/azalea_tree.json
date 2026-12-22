@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "azalea",
+   "weight": 1
+  }
+ ],
+ "spacing": 0
+}

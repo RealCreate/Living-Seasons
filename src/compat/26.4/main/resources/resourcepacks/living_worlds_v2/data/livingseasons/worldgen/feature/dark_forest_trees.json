@@ -1,0 +1,18 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "dark_oak",
+   "weight": 10
+  },
+  {
+   "tree": "great_oak",
+   "weight": 1
+  },
+  {
+   "tree": "oak",
+   "weight": 1
+  }
+ ],
+ "spacing": 4
+}

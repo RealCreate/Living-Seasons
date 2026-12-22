@@ -1,0 +1,22 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "red_poplar",
+   "weight": 4
+  },
+  {
+   "tree": "orange_poplar",
+   "weight": 5
+  },
+  {
+   "tree": "yellow_poplar",
+   "weight": 2
+  },
+  {
+   "tree": "spruce",
+   "weight": 1
+  }
+ ],
+ "spacing": 2
+}

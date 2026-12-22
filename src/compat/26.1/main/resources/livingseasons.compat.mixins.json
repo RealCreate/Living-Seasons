@@ -3,7 +3,8 @@
 	"package": "net.livingseasons.mixin.compat",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"LeafFallMixin"
+		"LeafFallMixin",
+		"LevelStorageSourceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

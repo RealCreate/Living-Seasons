@@ -1,0 +1,146 @@
+package net.livingseasons.worldgen;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import net.fabricmc.loader.api.FabricLoader;
+import net.livingseasons.LivingSeasons;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Objects;
+
+/**
+ * How one world is generated. Chosen once, when the world is made, and kept in the world's own folder
+ * (livingseasons-world.json) so it never changes afterwards. In single player the choices come from the Customize
+ * button on the world creation screen, on a server from config/livingseasons-world.json.
+ *
+ * <p>Numbers next to 1.0 are multipliers of the mod's own default.
+ */
+public final class WorldSettings {
+	public static final String FILE = "livingseasons-world.json";
+	/** The build limits that can be picked: vanilla's own, ours, and a very tall one. The value is the highest block. */
+	public static final int VANILLA_TOP = 319, DEFAULT_TOP = 511, EXTREME_TOP = 703;
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	/** Highest block that can be placed: 319, 511 or 703. Mountains are scaled to fit. */
+	public int worldTop = DEFAULT_TOP;
+	/** How high mountains rise. */
+	public double mountainHeight = 1;
+	/** Above 1: valleys lie closer together, so slopes are steeper. */
+	public double mountainSteepness = 1;
+	public double riverWidth = 1;
+	public double continentSize = 1;
+	public double biomeSize = 1;
+	public double caveSize = 1;
+	public double treeSize = 1;
+	/** How common giant trees are in the forests that have them. 0 turns them off. */
+	public double giantTrees = 1;
+	/** How common boulders, arches and spires are. 0 turns them off. */
+	public double boulders = 1;
+	/** Roads between villages. */
+	public boolean villageRoads = true;
+	/** Days per season in this world, or 0 to use config/livingseasons.json. */
+	public int daysPerSeason = 0;
+
+	/** What the world that is being made or running now uses. World generation threads read it. */
+	private static volatile WorldSettings active = new WorldSettings();
+	/** What the world creation screen has picked so far. */
+	private static volatile @Nullable WorldSettings picked;
+
+	public static WorldSettings active() {
+		return active;
+	}
+
+	static void activate(WorldSettings settings) {
+		active = settings;
+	}
+
+	public static WorldSettings picked() {
+		WorldSettings p = picked;
+		return p == null ? defaults() : p;
+	}
+
+	/** Remembers the choices for the next world made in single player; null goes back to the defaults. */
+	public static void pick(@Nullable WorldSettings settings) {
+		picked = settings;
+	}
+
+	/** config/livingseasons-world.json, which is written with the defaults if it is missing. */
+	public static WorldSettings defaults() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve(FILE);
+		WorldSettings settings = read(path);
+		if (settings == null) {
+			settings = new WorldSettings();
+			if (!Files.exists(path)) {
+				settings.write(path);
+			}
+		}
+		return settings;
+	}
+
+	/** The settings kept in a world's folder, or null if it has none yet. */
+	public static @Nullable WorldSettings read(Path path) {
+		if (!Files.isRegularFile(path)) {
+			return null;
+		}
+		try {
+			WorldSettings settings = GSON.fromJson(Files.readString(path), WorldSettings.class);
+			return settings == null ? null : settings.limited();
+		} catch (IOException | JsonParseException e) {
+			LivingSeasons.LOGGER.error("Could not read world settings from {}", path, e);
+			return null;
+		}
+	}
+
+	public void write(Path path) {
+		try {
+			Files.createDirectories(path.getParent());
+			Files.writeString(path, GSON.toJson(this) + "\n");
+		} catch (IOException e) {
+			LivingSeasons.LOGGER.error("Could not write world settings to {}", path, e);
+		}
+	}
+
+	public WorldSettings copy() {
+		return GSON.fromJson(GSON.toJson(this), WorldSettings.class);
+	}
+
+	/** Keeps hand-written files inside the range that the terrain was tested with. */
+	private WorldSettings limited() {
+		worldTop = worldTop <= 400 ? VANILLA_TOP : worldTop <= 600 ? DEFAULT_TOP : EXTREME_TOP;
+		mountainHeight = limit(mountainHeight, 0.3, 1.6);
+		mountainSteepness = limit(mountainSteepness, 0.6, 1.8);
+		riverWidth = limit(riverWidth, 0.4, 2.5);
+		continentSize = limit(continentSize, 0.4, 3);
+		biomeSize = limit(biomeSize, 0.4, 3);
+		caveSize = limit(caveSize, 0, 2);
+		treeSize = limit(treeSize, 0.6, 1.5);
+		giantTrees = limit(giantTrees, 0, 2);
+		boulders = limit(boulders, 0, 3);
+		daysPerSeason = Math.max(0, Math.min(365, daysPerSeason));
+		return this;
+	}
+
+	private static double limit(double value, double min, double max) {
+		return Double.isFinite(value) ? Math.max(min, Math.min(max, value)) : 1;
+	}
+
+	/** True when the terrain files need no changes, only the parts that Java reads differ at most. */
+	boolean hasDefaultTerrain() {
+		return worldTop == DEFAULT_TOP && mountainHeight == 1 && mountainSteepness == 1 && riverWidth == 1
+				&& continentSize == 1 && biomeSize == 1 && caveSize == 1;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		return other instanceof WorldSettings s && GSON.toJson(this).equals(GSON.toJson(s));
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(worldTop, mountainHeight, treeSize);
+	}
+}

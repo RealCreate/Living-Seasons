@@ -1,0 +1,18 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "fir",
+   "weight": 3
+  },
+  {
+   "tree": "young_spruce",
+   "weight": 4
+  },
+  {
+   "tree": "redwood",
+   "weight": 1
+  }
+ ],
+ "spacing": 3
+}

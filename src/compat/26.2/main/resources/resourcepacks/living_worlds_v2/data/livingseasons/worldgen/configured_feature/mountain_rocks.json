@@ -1,0 +1,28 @@
+{
+ "type": "livingseasons:rock",
+ "config": {
+  "chance": 0.6,
+  "rocks": [
+   {
+    "rock": "mountain_boulder",
+    "weight": 8
+   },
+   {
+    "rock": "mountain_pile",
+    "weight": 6
+   },
+   {
+    "rock": "mountain_slab",
+    "weight": 4
+   },
+   {
+    "rock": "stone_spire",
+    "weight": 2
+   },
+   {
+    "rock": "stone_arch",
+    "weight": 1
+   }
+  ]
+ }
+}

@@ -7,6 +7,8 @@
 		"BiomeColorsMixin",
 		"BlockColorsMixin",
 		"SectionCompilerMixin",
+		"CreateWorldScreenAccessor",
+		"WorldCreationUiStateMixin",
 		"SpriteContentsAccessor",
 		"SpriteSourceListMixin"
 	],

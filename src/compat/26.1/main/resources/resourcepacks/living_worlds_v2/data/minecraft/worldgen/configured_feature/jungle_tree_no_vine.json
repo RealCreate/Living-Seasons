@@ -1,0 +1,16 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "jungle_young",
+    "weight": 3
+   },
+   {
+    "tree": "jungle",
+    "weight": 1
+   }
+  ],
+  "spacing": 0
+ }
+}

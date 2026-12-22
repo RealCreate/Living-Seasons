@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:jungle_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

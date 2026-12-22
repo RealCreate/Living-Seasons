@@ -1,0 +1,17 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "kapok",
+   "weight": 3
+  },
+  {
+   "tree": "banyan",
+   "weight": 2
+  }
+ ],
+ "spacing": 8,
+ "extras": [
+  "vines"
+ ]
+}

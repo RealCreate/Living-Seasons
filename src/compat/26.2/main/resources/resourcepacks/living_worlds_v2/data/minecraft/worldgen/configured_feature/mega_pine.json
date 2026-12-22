@@ -1,0 +1,16 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "redwood",
+    "weight": 1
+   },
+   {
+    "tree": "fir",
+    "weight": 2
+   }
+  ],
+  "spacing": 0
+ }
+}

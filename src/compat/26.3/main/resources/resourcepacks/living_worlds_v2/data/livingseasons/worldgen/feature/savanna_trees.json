@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "acacia",
+   "weight": 8
+  },
+  {
+   "tree": "great_acacia",
+   "weight": 1
+  }
+ ],
+ "spacing": 4
+}

@@ -1,0 +1,21 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "jungle",
+   "weight": 4
+  },
+  {
+   "tree": "kapok",
+   "weight": 1
+  },
+  {
+   "tree": "tall_palm",
+   "weight": 1
+  }
+ ],
+ "spacing": 4,
+ "extras": [
+  "vines"
+ ]
+}

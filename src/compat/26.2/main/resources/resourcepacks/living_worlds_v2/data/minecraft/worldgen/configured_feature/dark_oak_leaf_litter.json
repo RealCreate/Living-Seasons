@@ -1,0 +1,12 @@
+{
+ "type": "livingseasons:tree",
+ "config": {
+  "trees": [
+   {
+    "tree": "dark_oak",
+    "weight": 1
+   }
+  ],
+  "spacing": 0
+ }
+}
