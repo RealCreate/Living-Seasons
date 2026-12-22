@@ -142,6 +142,7 @@ def climate(vanilla, ns):
 def main():
     vanilla, report, out, pack_format = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
     v1.ROOT = out
+    v1.COLUMN_CACHE = True
     v1.OLD = not os.path.isdir(os.path.join(vanilla, "worldgen/feature"))
     if os.path.isdir(os.path.join(out, "data")):
         shutil.rmtree(os.path.join(out, "data"))

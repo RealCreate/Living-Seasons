@@ -15,6 +15,7 @@ public final class GrownFeatures {
 	}
 
 	public static void register() {
+		ColumnCache.register();
 		Registry.register(BuiltInRegistries.FEATURE, LivingSeasons.id("tree"), new Tree());
 		Registry.register(BuiltInRegistries.FEATURE, LivingSeasons.id("rock"), new Rock());
 	}

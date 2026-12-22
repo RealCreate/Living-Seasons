@@ -1,33 +1,36 @@
 {
  "type": "minecraft:flat_cache",
  "argument": {
-  "type": "minecraft:add",
-  "argument1": "livingseasons:overworld/v2/ridges_banded",
-  "argument2": {
-   "type": "minecraft:mul",
-   "argument1": {
-    "type": "minecraft:clamp",
-    "input": {
-     "type": "minecraft:mul",
-     "argument1": 1000000.0,
-     "argument2": "livingseasons:overworld/v2/ridges_raw"
-    },
-    "min": -1.0,
-    "max": 1.0
-   },
+  "type": "livingseasons:column_cache",
+  "argument": {
+   "type": "minecraft:add",
+   "argument1": "livingseasons:overworld/v2/ridges_banded",
    "argument2": {
-    "type": "minecraft:clamp",
-    "input": {
-     "type": "minecraft:mul",
-     "argument1": -0.5,
-     "argument2": {
-      "type": "minecraft:add",
-      "argument1": "livingseasons:overworld/v2/river_noise",
-      "argument2": 0.25
-     }
+    "type": "minecraft:mul",
+    "argument1": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": 1000000.0,
+      "argument2": "livingseasons:overworld/v2/ridges_raw"
+     },
+     "min": -1.0,
+     "max": 1.0
     },
-    "min": 0.0,
-    "max": 0.12
+    "argument2": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": -0.5,
+      "argument2": {
+       "type": "minecraft:add",
+       "argument1": "livingseasons:overworld/v2/river_noise",
+       "argument2": 0.25
+      }
+     },
+     "min": 0.0,
+     "max": 0.12
+    }
    }
   }
  }

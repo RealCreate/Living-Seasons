@@ -17,8 +17,8 @@ public final class SkillsConfig {
 
 	/** Breaking a log of a natural tree with an axe fells the whole tree (sneak to break one log). */
 	public boolean treeFelling = true;
-	/** Most logs one felling can take. Bigger trees fall partly. */
-	public int maxTreeLogs = 256;
+	/** Most logs one felling can take. Bigger trees, the rare giants, lose one log at a time. */
+	public int maxTreeLogs = 2048;
 	/** Felling time as a multiple of chopping every log yourself, at Woodcutting level 1 and level 100. */
 	public float fellingTimeAtLevel1 = 1.5f;
 	public float fellingTimeAtLevel100 = 0.3f;
@@ -67,7 +67,7 @@ public final class SkillsConfig {
 	}
 
 	private void sanitize() {
-		maxTreeLogs = Math.clamp(maxTreeLogs, 1, 2048);
+		maxTreeLogs = Math.clamp(maxTreeLogs, 1, 8192);
 		fellingTimeAtLevel1 = Math.clamp(fellingTimeAtLevel1, 0.01f, 20f);
 		fellingTimeAtLevel100 = Math.clamp(fellingTimeAtLevel100, 0.01f, 20f);
 		xpCurveMultiplier = Math.clamp(xpCurveMultiplier, 0.01f, 100f);

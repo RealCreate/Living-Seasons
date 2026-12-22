@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.TreeFelling;
 import net.livingseasons.skills.Trial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -25,14 +26,20 @@ public class TreeFellingTest implements FabricClientGameTest {
 			.adjustSettings(s -> s.setSeed("4242"))
 			.create()) {
 			var server = sp.getServer();
+			// Cold hands would chop three times slower, wherever this seed puts the platform.
+			String difficulty = server.computeOnServer(x -> {
+				String before = net.livingseasons.config.SeasonsConfig.INSTANCE.difficulty;
+				net.livingseasons.config.SeasonsConfig.INSTANCE.difficulty = "cozy";
+				return before;
+			});
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule random_tick_speed 0");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
-			server.runCommand("forceload add 0 0 48 16");
-			server.runCommand("fill 0 " + (Y - 1) + " 0 48 " + (Y - 1) + " 12 grass_block");
-			for (int x : new int[]{6, 22, 38}) {
+			server.runCommand("forceload add -24 -24 120 40");
+			server.runCommand("fill -16 " + (Y - 1) + " -14 112 " + (Y - 1) + " 26 grass_block");
+			for (int x : new int[]{6, 46, 86}) {
 				server.runCommand("place feature minecraft:oak " + x + " " + Y + " 6");
 			}
 			context.waitTicks(20);
@@ -50,19 +57,20 @@ public class TreeFellingTest implements FabricClientGameTest {
 
 			server.runCommand("skills set @p woodcutting 100");
 			server.runCommand("item replace entity @p weapon.mainhand with iron_axe");
-			int logs2 = logs(server, 22);
-			int ticksMaster = chop(context, sp, 22, false);
-			int left2 = logs(server, 22);
+			int logs2 = logs(server, 46);
+			int ticksMaster = chop(context, sp, 46, false);
+			int left2 = logs(server, 46);
 
 			server.runCommand("item replace entity @p weapon.mainhand with iron_axe");
-			int logs3 = logs(server, 38);
-			int ticksSneak = chop(context, sp, 38, true);
-			int left3 = logs(server, 38);
+			int logs3 = logs(server, 86);
+			int ticksSneak = chop(context, sp, 86, true);
+			int left3 = logs(server, 86);
 
 			String result = "Novice: tree of %d logs felled in %d ticks, %d logs and %d leaves left, woodcutting XP %d | Master: %d logs in %d ticks, %d left | Sneaking: %d logs, %d ticks, %d left"
 				.formatted(logs1, ticksNovice, left1, leaves1, axeProgress, logs2, ticksMaster, left2, logs3, ticksSneak, left3);
 			System.out.println("[TreeFellingTest] " + result);
-			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress < 5 * logs1 + 5 || ticksMaster * 5 * logs1 > ticksNovice * 2 * logs2) {
+			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress < Math.round(5 * TreeFelling.effort(logs1)) + 5
+				|| ticksMaster * 5 * TreeFelling.effort(logs1) > ticksNovice * 2 * TreeFelling.effort(logs2)) {
 				throw new AssertionError(result);
 			}
 
@@ -96,14 +104,16 @@ public class TreeFellingTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("skills_screen");
 			context.runOnClient(mc -> net.livingseasons.client.compat.ClientCompat.setScreen(mc, null));
+			server.runOnServer(x -> net.livingseasons.config.SeasonsConfig.INSTANCE.difficulty = difficulty);
 		}
 	}
 
 	/** Stand south of the trunk, hold attack on its bottom log until it breaks. Returns the ticks it took. */
 	private static int chop(ClientGameTestContext context, TestSingleplayerContext sp, int x, boolean sneak) {
 		var server = sp.getServer();
-		// Leaves hanging low over the spot would force the player to crawl, so clear any there.
+		// Leaves and roots around the trunk would be in the way, so clear any there.
 		server.runCommand("fill " + (x - 3) + " " + Y + " 8 " + (x + 3) + " " + (Y + 3) + " 10 air replace #minecraft:leaves");
+		server.runCommand("fill " + (x - 1) + " " + Y + " 7 " + (x + 1) + " " + (Y + 3) + " 10 air");
 		// Look north and down at the middle of the bottom log's front face: eyes are 1.62 above the feet,
 		// the face is 2.5 blocks away, so pitch atan(1.12 / 2.5) = 24 degrees.
 		server.runCommand("tp @a " + x + ".5 " + Y + " 9.5 180 24");
@@ -123,7 +133,7 @@ public class TreeFellingTest implements FabricClientGameTest {
 		}
 		context.getInput().holdKey(o -> o.keyAttack);
 		int ticks = 0;
-		while (ticks < 1200 && server.computeOnServer(s -> s.overworld().getBlockState(trunk).is(BlockTags.LOGS))) {
+		while (ticks < 2400 && server.computeOnServer(s -> s.overworld().getBlockState(trunk).is(BlockTags.LOGS))) {
 			context.waitTick();
 			ticks++;
 		}
@@ -131,14 +141,14 @@ public class TreeFellingTest implements FabricClientGameTest {
 		if (sneak) {
 			context.getInput().releaseKey(o -> o.keyShift);
 		}
-		context.waitTicks(50);
+		context.waitTicks(100);
 		return ticks;
 	}
 
 	private static int leaves(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server, int x) {
 		return server.computeOnServer((MinecraftServer s) -> {
 			int n = 0;
-			for (BlockPos p : BlockPos.betweenClosed(x - 4, Y, 2, x + 4, Y + 12, 10)) {
+			for (BlockPos p : BlockPos.betweenClosed(x - 16, Y, -10, x + 16, Y + 40, 22)) {
 				if (s.overworld().getBlockState(p).is(BlockTags.LEAVES)) {
 					n++;
 				}
@@ -150,7 +160,7 @@ public class TreeFellingTest implements FabricClientGameTest {
 	private static int logs(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server, int x) {
 		return server.computeOnServer((MinecraftServer s) -> {
 			int n = 0;
-			for (BlockPos p : BlockPos.betweenClosed(x - 4, Y, 2, x + 4, Y + 12, 10)) {
+			for (BlockPos p : BlockPos.betweenClosed(x - 16, Y, -10, x + 16, Y + 40, 22)) {
 				if (s.overworld().getBlockState(p).is(BlockTags.LOGS)) {
 					n++;
 				}

@@ -1,36 +1,39 @@
 {
  "type": "minecraft:flat_cache",
  "argument": {
-  "type": "minecraft:add",
-  "argument1": {
-   "type": "minecraft:mul",
-   "argument1": {
-    "type": "minecraft:add",
-    "argument1": 1.0,
-    "argument2": {
-     "type": "minecraft:mul",
-     "argument1": -1.0,
-     "argument2": "livingseasons:overworld/v2/peak"
-    }
-   },
-   "argument2": "livingseasons:overworld/v2/ridges"
-  },
-  "argument2": {
-   "type": "minecraft:mul",
+  "type": "livingseasons:column_cache",
+  "argument": {
+   "type": "minecraft:add",
    "argument1": {
     "type": "minecraft:mul",
-    "argument1": 0.66,
-    "argument2": "livingseasons:overworld/v2/peak"
+    "argument1": {
+     "type": "minecraft:add",
+     "argument1": 1.0,
+     "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -1.0,
+      "argument2": "livingseasons:overworld/v2/peak"
+     }
+    },
+    "argument2": "livingseasons:overworld/v2/ridges"
    },
    "argument2": {
-    "type": "minecraft:clamp",
-    "input": {
+    "type": "minecraft:mul",
+    "argument1": {
      "type": "minecraft:mul",
-     "argument1": 20.0,
-     "argument2": "livingseasons:overworld/v2/ridges"
+     "argument1": 0.66,
+     "argument2": "livingseasons:overworld/v2/peak"
     },
-    "min": -1.0,
-    "max": 1.0
+    "argument2": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "argument1": 20.0,
+      "argument2": "livingseasons:overworld/v2/ridges"
+     },
+     "min": -1.0,
+     "max": 1.0
+    }
    }
   }
  }
