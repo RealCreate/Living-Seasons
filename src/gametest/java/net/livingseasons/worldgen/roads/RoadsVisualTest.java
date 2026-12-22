@@ -96,10 +96,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				TestCompat.waitForChunksRender(sp);
 				context.takeScreenshot("road_" + view.name + "_above");
 				if (view.name.endsWith("_bridge")) {
-					// Low over the water, to see what holds the bridge up.
-					double lx = x - dz / size * 18;
-					double lz = z + dx / size * 18;
-					server.runCommand("tp @a " + lx + " " + (road.y[i] - 1) + " " + lz + " " + (sideYaw - 25) + " -4");
+					// To see what holds the bridge up.
+					String spot = server.computeOnServer(sv -> sideView(sv.overworld(), road, i));
+					server.runCommand("tp @a " + spot);
 					context.waitTicks(40);
 					TestCompat.waitForChunksRender(sp);
 					context.takeScreenshot("road_" + view.name + "_side");
@@ -271,18 +270,55 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		Road first = roads.getFirst();
 		views.add(new View("village_exit", first, 30));
 		views.add(new View("village_gate", first, 5));
-		long seed = network.seed();
-		for (RoadBuilder.Design design : RoadBuilder.Design.values()) {
+		for (BridgeDesign design : BridgeDesign.values()) {
 			log("%d %s bridges", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
-				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && RoadBuilder.Design.of(seed, r, i) == design).count()).sum(), design);
+				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && r.look[i] == design.ordinal()).count()).sum(), design);
 			pick(views, roads, design.name().toLowerCase(java.util.Locale.ROOT) + "_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && i == r.bridgeStart[i] + r.bridgeLength[i] / 2
-				&& RoadBuilder.Design.of(seed, r, i) == design ? r.bridgeLength[i] : -1);
+				&& r.look[i] == design.ordinal() ? design == BridgeDesign.AQUEDUCT ? r.y[i] - r.floor[i] : r.bridgeLength[i] : -1);
 		}
-		pick(views, roads, "viaduct", (r, i) -> r.kind[i] == Road.BRIDGE && r.floor[i] > 64 ? Math.min(r.bridgeLength[i], 60) * 10 + r.y[i] - r.floor[i] : -1);
 		pick(views, roads, "tunnel", (r, i) -> r.kind[i] == Road.TUNNEL && r.kind[i - 1] != Road.TUNNEL ? r.floor[i + 5] - r.y[i + 5] : -1);
 		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);
 		pick(views, roads, "middle", (r, i) -> r.kind[i] == Road.GROUND && i == r.length / 2 ? r.length : -1);
 		return views;
+	}
+
+	/** Where to stand for the clearest look at a bridge from the side: position, yaw and pitch. */
+	private static String sideView(ServerLevel level, Road road, int middle) {
+		int from = Math.max(1, Math.max(road.bridgeStart[middle], middle - 24));
+		int to = Math.min(road.length - 2, Math.min(road.bridgeStart[middle] + road.bridgeLength[middle] - 1, middle + 24));
+		double dx = road.x[to] - road.x[from];
+		double dz = road.z[to] - road.z[from];
+		double size = Math.max(1, Math.hypot(dx, dz));
+		double best = -1;
+		String answer = "";
+		for (int side = -1; side <= 1; side += 2) {
+			for (int away = 14; away <= 38; away += 6) {
+				for (int up = -8; up <= 10; up += 3) {
+					for (int shift = -16; shift <= 16; shift += 16) {
+						double x = road.x[middle] - dz / size * away * side + dx / size * shift;
+						double z = road.z[middle] + dx / size * away * side + dz / size * shift;
+						double y = road.y[middle] + up;
+						double seen = level.getBlockState(BlockPos.containing(x, y + 1.6, z)).isAir() ? 0 : -1000;
+						for (int i = from; i <= to; i += 3) {
+							boolean clear = true;
+							for (double t = 0.02; t < 0.86 && clear; t += 0.03) {
+								clear = level.getBlockState(BlockPos.containing(x + (road.x[i] - x) * t, y + 1.6 + (road.y[i] - y - 1.6) * t, z + (road.z[i] - z) * t)).isAir();
+							}
+							seen += clear ? 1 : 0;
+						}
+						seen += up < 4 ? 0.5 : 0;
+						seen -= Math.abs(away - 26) / 40.0;
+						if (seen > best) {
+							best = seen;
+							float yaw = (float) Math.toDegrees(Math.atan2(-(road.x[middle] - x), road.z[middle] - z));
+							double pitch = Math.toDegrees(Math.atan2(y + 1.6 - road.y[middle], Math.hypot(road.x[middle] - x, road.z[middle] - z)));
+							answer = x + " " + y + " " + z + " " + yaw + " " + pitch;
+						}
+					}
+				}
+			}
+		}
+		return answer.isEmpty() ? road.x[middle] + " " + (road.y[middle] + 20) + " " + road.z[middle] + " 0 60" : answer;
 	}
 
 	private interface Score {
@@ -324,7 +360,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			int x = (int) Math.floor(road.x[i] + (road.x[i + 1] - road.x[i]) * t);
 			int z = (int) Math.floor(road.z[i] + (road.z[i + 1] - road.z[i]) * t);
 			double feet = Double.NaN;
-			for (int y = road.y[i] + 1; y >= road.y[i] - 1; y--) {
+			// A rope bridge sags below its ends, and a planned step may lie anywhere on it.
+			boolean rope = road.kind[i] == Road.BRIDGE && road.look[i] == BridgeDesign.ROPE.ordinal();
+			for (int y = road.y[i] + 1; y >= road.y[i] - (rope ? 6 : 1); y--) {
 				BlockPos p = new BlockPos(x, y, z);
 				if (level.getBlockState(p).is(Blocks.SNOW)) {
 					// Fallen snow is the weather's doing, not the road's.

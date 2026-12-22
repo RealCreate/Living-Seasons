@@ -24,6 +24,8 @@ final class Road {
 	/** Blocks on each side of the centre line that a road can change, banks included. */
 	static final int REACH = 10;
 
+	/** Tells roads apart when picking their looks. The same every time. */
+	final int id;
 	final int length;
 	final float[] x;
 	final float[] z;
@@ -32,6 +34,8 @@ final class Road {
 	/** Height of the natural ground or river bed under the centre line. */
 	final short[] floor;
 	final byte[] kind;
+	/** For bridge points: the bridge's design, as {@link BridgeDesign} ordinal. */
+	final byte[] look;
 	/** True where a slab makes the step up to the next height walkable without jumping. */
 	final boolean[] step;
 	/** For bridge points: where the bridge starts and how long it is. */
@@ -39,13 +43,15 @@ final class Road {
 	final int[] bridgeLength;
 	private final Long2ObjectOpenHashMap<IntArrayList> byChunk = new Long2ObjectOpenHashMap<>();
 
-	Road(float[] x, float[] z, short[] y, short[] floor, byte[] kind) {
+	Road(float[] x, float[] z, short[] y, short[] floor, byte[] kind, byte[] look) {
 		this.length = x.length;
+		this.id = (int) Math.floor(x[0]) * 31 + (int) Math.floor(z[0]) + (int) Math.floor(x[length - 1]) * 17;
 		this.x = x;
 		this.z = z;
 		this.y = y;
 		this.floor = floor;
 		this.kind = kind;
+		this.look = look;
 		this.step = new boolean[length];
 		this.bridgeStart = new int[length];
 		this.bridgeLength = new int[length];
@@ -107,6 +113,7 @@ final class Road {
 			out.writeShort(y[i]);
 			out.writeShort(floor[i]);
 			out.writeByte(kind[i]);
+			out.writeByte(look[i]);
 		}
 	}
 
@@ -120,13 +127,18 @@ final class Road {
 		short[] y = new short[n];
 		short[] floor = new short[n];
 		byte[] kind = new byte[n];
+		byte[] look = new byte[n];
 		for (int i = 0; i < n; i++) {
 			x[i] = in.readFloat();
 			z[i] = in.readFloat();
 			y[i] = in.readShort();
 			floor[i] = in.readShort();
 			kind[i] = in.readByte();
+			look[i] = in.readByte();
+			if (look[i] < 0 || look[i] >= BridgeDesign.values().length) {
+				throw new IOException("Unknown bridge design " + look[i]);
+			}
 		}
-		return new Road(x, z, y, floor, kind);
+		return new Road(x, z, y, floor, kind, look);
 	}
 }

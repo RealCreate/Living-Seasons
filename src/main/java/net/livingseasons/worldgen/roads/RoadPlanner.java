@@ -28,6 +28,10 @@ final class RoadPlanner {
 	/** Tallest bridge pier and deepest tunnel. */
 	private static final int MAX_DROP = 48;
 	private static final int MAX_TUNNEL = 120;
+	/** Longest and deepest valley that a road crosses in one straight line, and how far the land must fall away for that. */
+	private static final int MAX_LEAP = 112;
+	private static final int MAX_LEAP_DROP = 140;
+	private static final int VALLEY = 13;
 	/** Distance to keep from the middle of a giant tree, with room for its roots. */
 	private static final int TRUNK = 20;
 	/**
@@ -47,6 +51,7 @@ final class RoadPlanner {
 	private final Village b;
 	private final int sea;
 	private final long seed;
+	private final List<Leap> leaps = new ArrayList<>();
 	private final Long2IntOpenHashMap heights = new Long2IntOpenHashMap();
 
 	RoadPlanner(RoadNetwork network, Village a, Village b) {
@@ -73,9 +78,20 @@ final class RoadPlanner {
 		for (int pass = 0; pass < 2; pass++) {
 			line = straightenBridges(line, floors(line));
 		}
+		for (Leap leap : leaps) {
+			line = straightenLeap(line, leap);
+		}
+		boolean[] leaping = new boolean[line.size()];
+		for (Leap leap : leaps) {
+			int start = nearest(line, leap.x1, leap.z1);
+			int end = nearest(line, leap.x2, leap.z2);
+			if (start < end) {
+				Arrays.fill(leaping, start, end + 1, true);
+			}
+		}
 		short[] floor = floors(line);
 		for (float grade : GRADES) {
-			Road road = grade(line, floor, grade, grade == GRADES[GRADES.length - 1]);
+			Road road = grade(line, floor, leaping, grade, grade == GRADES[GRADES.length - 1]);
 			if (road != null) {
 				return road;
 			}
@@ -106,11 +122,17 @@ final class RoadPlanner {
 		double waterRun;
 		@Nullable Node parent;
 		boolean done;
+		/** Reached in one go across a valley. */
+		boolean leap;
 
 		Node(int gx, int gz) {
 			this.gx = gx;
 			this.gz = gz;
 		}
+	}
+
+	/** A stretch that crosses a valley in a straight line. */
+	private record Leap(double x1, double z1, double x2, double z2) {
 	}
 
 	private record Open(Node node, double cost, double total, int order) {
@@ -147,6 +169,9 @@ final class RoadPlanner {
 				route.add(new double[] {to.x() + to.dx() * 8, to.z() + to.dz() * 8});
 				for (Node n = node; n != null; n = n.parent) {
 					route.add(new double[] {n.gx * GRID + 0.5, n.gz * GRID + 0.5});
+					if (n.leap && n.parent != null) {
+						leaps.add(new Leap(n.parent.gx * GRID + 0.5, n.parent.gz * GRID + 0.5, n.gx * GRID + 0.5, n.gz * GRID + 0.5));
+					}
 				}
 				route.add(new double[] {from.x() + from.dx() * 8, from.z() + from.dz() * 8});
 				route.add(new double[] {from.x(), from.z()});
@@ -193,12 +218,60 @@ final class RoadPlanner {
 				if (total < to2.cost) {
 					to2.cost = total;
 					to2.parent = node;
+					to2.leap = false;
 					to2.waterRun = run;
 					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * HURRY, order++));
 				}
 			}
+			for (int k = 0; k < 8; k++) {
+				Node far = leapFrom(node, MOVES[k], here, nodes, link);
+				if (far == null) {
+					continue;
+				}
+				double length = Math.hypot(far.gx - node.gx, far.gz - node.gz) * GRID;
+				double total = node.cost + 50 + length * 1.7;
+				if (total < far.cost) {
+					far.cost = total;
+					far.parent = node;
+					far.leap = true;
+					far.waterRun = 0;
+					open.add(new Open(far, total, total + Math.hypot(far.gx - goalX, far.gz - goalZ) * GRID * HURRY, order++));
+				}
+			}
 		}
 		return null;
+	}
+
+	/** The other side of a valley that starts right here in some direction, if a level bridge can reach it. */
+	private @Nullable Node leapFrom(Node node, int[] move, int here, Long2ObjectOpenHashMap<Node> nodes, RoadNetwork.Link link) {
+		int before = here;
+		int lowest = here;
+		for (int step = 1; ; step++) {
+			int gx = node.gx + move[0] * step;
+			int gz = node.gz + move[1] * step;
+			double x = gx * GRID;
+			double z = gz * GRID;
+			double length = Math.hypot(move[0], move[1]) * GRID * step;
+			if (length > MAX_LEAP || !link.reaches(x, z, 64) || network.giantTreeNear(x, z, TRUNK)) {
+				return null;
+			}
+			int there = ground((int) x, (int) z, before);
+			if (step == 1 && here - Math.max(there, sea) < 8) {
+				return null;
+			}
+			before = there;
+			if (Math.abs(there - here) <= length * 0.15) {
+				if (here - lowest < VALLEY || water(there)) {
+					return null;
+				}
+				Node far = nodes.computeIfAbsent(key(gx, gz), k -> new Node(gx, gz));
+				return far.done ? null : far;
+			}
+			if (there > here) {
+				return null;
+			}
+			lowest = Math.min(lowest, there);
+		}
 	}
 
 	private static long key(int x, int z) {
@@ -285,6 +358,41 @@ final class RoadPlanner {
 		return floor;
 	}
 
+	/** Average height of the land just before a rim, going away from the valley. */
+	private float rim(short[] floor, int at, int step) {
+		float sum = 0;
+		int count = 0;
+		for (int j = at; j >= 0 && j < floor.length && count < 6; j += step) {
+			sum += Math.max(floor[j], sea);
+			count++;
+		}
+		return sum / count;
+	}
+
+	private static int nearest(List<double[]> line, double x, double z) {
+		int best = 0;
+		double bestDistance = Double.MAX_VALUE;
+		for (int i = 0; i < line.size(); i++) {
+			double d = Math.hypot(line.get(i)[0] - x, line.get(i)[1] - z);
+			if (d < bestDistance) {
+				bestDistance = d;
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	private static List<double[]> straightenLeap(List<double[]> line, Leap leap) {
+		int from = nearest(line, leap.x1, leap.z1);
+		int to = nearest(line, leap.x2, leap.z2);
+		if (to - from < 2) {
+			return line;
+		}
+		List<double[]> out = new ArrayList<>(line.subList(0, from + 1));
+		out.addAll(line.subList(to, line.size()));
+		return resample(out, 1);
+	}
+
 	private List<double[]> straightenBridges(List<double[]> line, short[] floor) {
 		List<double[]> out = new ArrayList<>();
 		int n = line.size();
@@ -327,7 +435,7 @@ final class RoadPlanner {
 	// ---------------------------------------------------------------- height
 
 	/** Works out the road surface for one steepness, or null if that needs too high a bank, bridge or tunnel. */
-	private @Nullable Road grade(List<double[]> line, short[] floor, float grade, boolean last) {
+	private @Nullable Road grade(List<double[]> line, short[] floor, boolean[] leaping, float grade, boolean last) {
 		int n = line.size();
 		float[] wanted = new float[n];
 		for (int i = 0; i < n; i++) {
@@ -338,6 +446,22 @@ final class RoadPlanner {
 				count++;
 			}
 			wanted[i] = sum / count;
+		}
+		// Straight across a valley, from the height of one rim to the other.
+		for (int i = 0; i < n; i++) {
+			if (!leaping[i]) {
+				continue;
+			}
+			int end = i;
+			while (end + 1 < n && leaping[end + 1]) {
+				end++;
+			}
+			float from = rim(floor, i, -1);
+			float to = rim(floor, end, 1);
+			for (int j = i; j <= end; j++) {
+				wanted[j] = from + (to - from) * (j - i) / Math.max(1, end - i);
+			}
+			i = end;
 		}
 
 		// The lowest the road may be: above the water, and high enough for a boat to pass under longer bridges.
@@ -397,7 +521,7 @@ final class RoadPlanner {
 			} else if (-over > MAX_CUT) {
 				kind[i] = Road.TUNNEL;
 			}
-			if (!wet[i]) {
+			if (!wet[i] && !leaping[i]) {
 				worst = Math.max(worst, Math.abs(over));
 			}
 		}
@@ -411,7 +535,7 @@ final class RoadPlanner {
 		int tunnel = 0;
 		for (int i = 0; i < n; i++) {
 			tunnel = kind[i] == Road.TUNNEL ? tunnel + 1 : 0;
-			if (tunnel > MAX_TUNNEL || Math.abs(y[i] - floor[i]) > MAX_DROP || y[i] + 8 > network.maxY()) {
+			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (leaping[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP || y[i] + 8 > network.maxY()) {
 				return null;
 			}
 		}
@@ -422,7 +546,9 @@ final class RoadPlanner {
 			x[i] = (float) line.get(i)[0];
 			z[i] = (float) line.get(i)[1];
 		}
-		return new Road(x, z, y, floor, kind);
+		Road road = new Road(x, z, y, floor, kind, new byte[n]);
+		BridgeDesign.choose(road, network);
+		return road;
 	}
 
 	/** Limits how fast a line may change: raises it to its highest neighbours (sign 1) or lowers it to the lowest (-1). */

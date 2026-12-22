@@ -39,9 +39,9 @@ Not released yet. The next version bump takes these notes into its own section.
   - Cherry stays pink through spring and summer. Poplars come out green in spring.
   - Evergreens keep their leaves and shift color: spruce has bright tips in spring and frosted blue-green in winter, acacia turns golden in the dry season, jungle and mangrove yellow a little in the dry months.
 - **Roads between villages** (new worlds only): neighbouring villages are linked by worn paths about four blocks wide.
-  - Roads go around mountains, climb hillsides with slab steps you can walk or ride without jumping, and take short tunnels where a hill is in the way. Where the land allows no sensible route, such as across open sea, there is no road.
-  - Three kinds of bridges: wooden ones on posts with beams and braces, wooden decks on stone pillars, and stone arches. The wood suits the biome. Boats fit under the bridges wherever the water is 12 blocks wide or more.
-  - Roads match the land: dirt path and gravel on grass, sandstone in deserts, red sandstone in badlands, cobblestone on bare rock. Lantern posts line the last stretch before a village.
+  - Roads go around mountains, cross ravines and steep valleys in a straight line, climb hillsides with slab steps you can walk or ride without jumping, and take short tunnels where a hill is in the way. Where the land allows no sensible route, such as across open sea, there is no road.
+  - Nine kinds of bridges, picked by biome, length and height: wooden ones, some with flowers or a roof, wooden decks on stone pillars, stone columns, overgrown stone arches, grand bridges with lantern towers, tall arches for deep valleys, and rope bridges that sag between two towers. Boats fit under the bridges wherever the water is 12 blocks wide or more.
+  - Eight kinds of paths that suit the land, from trodden dirt and mossy boards to cobbles, slate, old paving and sandstone. Hedges, rocks, bits of fence, flowers and lamp posts line them.
   - Village Roads on the world settings page turns them off. Each world keeps the choice it was made with, and worlds from before this version never get roads.
 
 ## 1.2.0
