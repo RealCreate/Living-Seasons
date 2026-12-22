@@ -8,8 +8,10 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 Not released yet. The next version bump takes these notes into its own section.
 
 - Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. It takes about as long as chopping every log. Sneak to break one log. Log houses are never felled.
-- Ranks for every tool type and for armor: Novice, Apprentice, Journeyman, Expert, Master. Fell trees, mine, dig, harvest, fight and brave blizzards to rank up. Each rank makes that tool faster or stronger (a Master fells a tree almost four times as fast as a Novice), and armor ranks protect you more and keep the cold out.
-- `/ranks` shows your ranks and progress, and tool tooltips show your rank.
+- Skills: Woodcutting, Mining, Digging, Farming, Swords, Archery and Toughness, each from level 1 to 100. XP comes from the work itself, harder work pays more, and every level makes you a little faster or stronger. A level 100 woodcutter fells a tree five times as fast as a beginner.
+- Trials every 20 levels lift you to the next title (Apprentice, Journeyman, Expert, Master, Grandmaster), and at Journeyman and Master you choose one of two perks, like Vein Miner, Replant, Lifesteal or Winter Coat.
+- Seasonal XP bonuses: Woodcutting and Toughness in winter, Farming and Archery in fall, Digging in summer.
+- Press K for the skills book, an illuminated medieval book. The left page shows every skill with its progress, the right page shows the road through the five titles, the trial ahead and your perks as pictures. Point at anything to read what it does. XP shows above the hotbar while you work, and tool and armor tooltips show your level. `/skills` shows it all in chat.
 - New config file `config/livingseasons-skills.json`.
 - **A climate that follows real life:**
   - The open sea no longer freezes. Only polar seas (frozen oceans) have ice. Sea that froze in an existing world melts again when you come near it.

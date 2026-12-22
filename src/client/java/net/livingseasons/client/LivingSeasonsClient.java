@@ -34,6 +34,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(BodyTemperaturePayload.TYPE, (payload, context) -> TemperatureHud.onSync(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TemperatureHud.reset());
 		ClientCompat.registerTemperatureHud();
-		RankTooltips.init();
+		net.livingseasons.client.skills.SkillsClient.init();
 	}
 }

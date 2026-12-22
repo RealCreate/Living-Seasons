@@ -76,24 +76,42 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **Tree felling**
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. It takes about as long as chopping every log, so a big tree is real work.
-- Higher axe ranks make it faster: a Novice needs 1.5 times as long as chopping every log, a Master only 0.4 times.
+- Your Woodcutting level makes it faster: 1.5 times as long as chopping every log at level 1, down to 0.3 times at level 100.
 - Sneak to break just one log. Log houses and logs without natural leaves are never felled.
 
-**Ranks**
-- Every tool type and your armor has its own rank: Novice, Apprentice, Journeyman, Expert and Master. Ranks belong to you, not to the item, so they stay when a tool breaks or you die.
-- You rank up by doing the work:
+**Skills**
 
-| Track | Mission | Goals | Perk per rank |
-|---|---|---|---|
-| Axe | Fell trees | 10, 50, 150, 400 | Faster felling (1.5x, 1.15x, 0.85x, 0.6x, 0.4x the time of chopping every log), +10% speed on other wood |
-| Pickaxe | Mine stone (1 point) and ore (10 points) | 500, 2500, 8000, 20000 | +10% mining speed |
-| Shovel | Dig dirt, sand, gravel, snow | 300, 1500, 5000, 12000 | +10% digging speed |
-| Hoe | Harvest ripe crops | 50, 250, 800, 2000 | +10% chance of an extra crop (with a hoe in hand) |
-| Sword | Slay hostile mobs with a sword | 25, 100, 300, 800 | +10% sword damage |
-| Bow | Hit with arrows (shots from 24+ blocks count 3) | 20, 100, 300, 800 | +10% arrow damage |
-| Armor | Take damage while wearing 2+ armor pieces, brave blizzards | 150, 750, 2500, 6000 | -3% damage taken, -15% freezing and hypothermia damage |
+![Skills screen](docs/skills-screen.png)
 
-- `/ranks` shows your ranks, progress and perks. A tool's tooltip shows your rank for it.
+- Seven skills, each from level 1 to 100: Woodcutting, Mining, Digging, Farming, Swords, Archery and Toughness (armor). They belong to you, not to an item, and stay when a tool breaks or you die.
+- XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones.
+- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more sword and arrow damage (up to +40%), less damage in armor (up to -15%) and much less cold damage (up to -50%).
+- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming and Archery in fall (harvest and hunting), Digging in summer, Toughness in winter.
+- **Trials.** Every 20 levels a skill stops until you pass its trial, which gives you the next title: Apprentice, Journeyman, Expert, Master, and Grandmaster at level 100.
+
+| Skill | Trials (levels 20, 40, 60, 80) |
+|---|---|
+| Woodcutting | Fell 3 kinds of tree · Fell 10 trees in winter · Fell a giant of 40+ logs · Fell 6 kinds of tree |
+| Mining | Mine 20 iron ore · Mine 5 diamond ore · Mine 500 blocks below y 0 · Mine 4 ancient debris |
+| Digging | Dig 64 gravel · Shovel 200 snow · Dig 64 clay · Dig 64 soul sand or soul soil |
+| Farming | Harvest 4 kinds of crop · Harvest 64 crops in fall · Harvest 100 melons or pumpkins · Harvest 64 nether wart |
+| Swords | Slay 10 skeletons · Slay 5 endermen · Slay 10 blazes or wither skeletons · Slay a warden, wither, elder guardian or ender dragon |
+| Archery | 10 hits from 24+ blocks · Hit 5 flying mobs · 10 hits from 40+ blocks · 10 kills from 40+ blocks |
+| Toughness | 2 minutes in blizzards in armor · Take 200 damage in armor · Survive a hit of 15+ · 20 minutes in blizzards in armor |
+
+- **Perks.** At Journeyman and at Master you choose one of two perks:
+
+| Skill | Journeyman | Master |
+|---|---|---|
+| Woodcutting | Log Carrier (logs go into your inventory) or Replanter (a sapling plants itself on the stump) | Clean Cut (half the axe wear) or Giant Slayer (trees of 30+ logs fall 40% faster) |
+| Mining | Vein Miner (mines the rest of the ore vein, sneak for one) or Prospector (10% double ore) | Deep Delver (+30% speed below y 0) or Gold Rush (Haste after mining ore) |
+| Digging | Treasure Hunter (flint, bones, nuggets, emeralds) or Snow Plough (+50% on snow, sand, gravel) | Archaeologist (more and better treasure) or Wide Shovel (clears snow 3 by 3) |
+| Farming | Replant (replants from your seeds) or Green Thumb (nearby crops grow a stage) | Harvest Moon (an extra crop every fall harvest) or Bumper Crop (+20% extra crop chance) |
+| Swords | Critical Strike (15% for +50% damage) or Lifesteal (heal 10% of damage) | Executioner (+50% on enemies below 30% health) or Guardian (-15% damage while holding a sword) |
+| Archery | Arrow Retrieval (half your hitting arrows come back) or Steady Aim (+30% from 24+ blocks) | Pinning Shot (slows targets) or Headhunter (15% for double damage) |
+| Toughness | Winter Coat (-30% cold damage) or Thick Skin (-8% damage in armor) | Iron Will (-25% damage below 4 hearts) or Second Wind (fast healing below 3 hearts, every 5 minutes) |
+
+- Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
 ## Performance
 
@@ -103,18 +121,20 @@ The mod is built to be light on the game and on your PC:
 - Avalanches run from a queue with a fixed step budget per tick.
 - On the client, seasonal colors only rebuild chunk meshes when the color actually changes (96 steps per year).
 
-- Ranks only count when something happens (a block breaks, a mob dies, a hit lands), plus one check every 10 seconds for players in a blizzard. Tree felling scans a tree once when you start chopping it.
+- Skills only count when something happens (a block breaks, a mob dies, a hit lands), plus one check every 10 seconds for players in a blizzard. Tree felling scans a tree once when you start chopping it.
 
 All of these budgets can be tuned in the config.
 
 ## Commands
 
-Everyone can use `/season` and `/ranks`. The other commands are for operators.
+Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
-| `/ranks [player]` | Shows ranks, mission progress and perks. Naming another player is for operators. |
-| `/ranks set <player> <track> <0-4>` | Sets a rank (0 Novice to 4 Master). |
+| `/skills [player]` | Shows levels, titles, trials and perks. Naming another player is for operators. |
+| `/skills perk <skill> <perk>` | Chooses a perk at Journeyman or Master (the K screen does this too). |
+| `/skills set <player> <skill> <level>` | Sets a skill level and passes the trials below it. |
+| `/skills trial <player> <skill>` | Passes the skill's current trial. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
@@ -138,7 +158,7 @@ Everyone can use `/season` and `/ranks`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and ranks: `treeFelling`, `maxTreeLogs`, `fellingTimeByRank` (felling time per rank, as a multiple of chopping each log), `ranks`, `missionGoalMultiplier` (0.5 makes every rank come twice as fast), `toolBonusPerRank`, `armorProtectionPerRank`, `armorColdResistPerRank`, `hoeExtraCropChancePerRank`. On a server, give players the same file as the server, or felling can look slower or faster on their screen than it really is.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## Building
 
