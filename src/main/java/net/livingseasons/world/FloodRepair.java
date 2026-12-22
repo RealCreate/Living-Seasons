@@ -21,7 +21,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Up to version 1.2.1 spring floods could climb on top of rivers and the sea, and most of that water never drained away.
+ * Up to version 1.3.0 spring floods could climb on top of rivers and the sea, and most of that water never drained away.
  * This takes it off again, once per chunk. Water that somebody holds in with walls is left alone.
  */
 public final class FloodRepair {

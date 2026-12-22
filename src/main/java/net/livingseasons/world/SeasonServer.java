@@ -35,7 +35,7 @@ public final class SeasonServer {
 	public static final AttachmentType<Integer> CHUNK_STAMP = AttachmentRegistry.create(LivingSeasons.id("season_stamp"),
 		b -> b.persistent(Codec.INT));
 
-	/** Set once a chunk is known to be free of the raised water that floods left behind up to version 1.2.1. */
+	/** Set once a chunk is known to be free of the raised water that floods left behind up to version 1.3.0. */
 	public static final AttachmentType<Boolean> FLOOD_CHECKED = AttachmentRegistry.create(LivingSeasons.id("flood_checked"),
 		b -> b.persistent(Codec.BOOL));
 

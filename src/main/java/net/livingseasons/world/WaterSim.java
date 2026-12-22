@@ -18,6 +18,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -163,8 +164,12 @@ public final class WaterSim {
 		}
 		BlockPos below = target.below();
 		BlockState belowState = level.getBlockState(below);
-		if (belowState.getCollisionShape(level, below).isEmpty() || !belowState.getFluidState().isEmpty()) {
-			return;
+		if (belowState.getCollisionShape(level, below).isEmpty() || !belowState.getFluidState().isEmpty()
+			|| belowState.is(ModBlocks.THIN_ICE) || belowState.is(Blocks.ICE)) {
+			return; // ice is river too, as soon as it thaws
+		}
+		if (belowState.getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(below.below()))) {
+			return; // loose sand over the river drops as soon as the water touches it
 		}
 		if (!level.canSeeSky(target)) {
 			return;

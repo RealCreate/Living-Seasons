@@ -5,8 +5,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.livingseasons.block.ModBlocks;
 import net.livingseasons.world.FloodRepair;
 import net.livingseasons.world.SeasonServer;
+import net.livingseasons.world.WaterSim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -94,6 +96,11 @@ public class FloodTest implements FabricClientGameTest {
 			failures.add(spring.onWater + " blocks of flood water on top of the river");
 		}
 
+		int onIce = server.computeOnServer(s -> floodedIce(s.overworld(), river));
+		if (onIce != 0) {
+			failures.add("the flood went onto river ice, which thaws under it (" + onIce + ")");
+		}
+
 		server.runCommand("season set summer 2");
 		sprint(context, server, 900);
 		Raised summer = server.computeOnServer(s -> raised(s.overworld(), river));
@@ -103,7 +110,26 @@ public class FloodTest implements FabricClientGameTest {
 		}
 	}
 
-	/** A world played with 1.2.1: water piled up on the sea goes when its chunks load, a pool somebody built stays. */
+	/** Freezes one block of the river and floods from right beside it. Returns 1 if the ice went under, -1 if there was no river. */
+	private static int floodedIce(ServerLevel level, BlockPos river) {
+		for (BlockPos p : BlockPos.betweenClosed(river.offset(-40, 0, -40), river.offset(40, 0, 40))) {
+			BlockPos ice = p.east();
+			if (!level.getFluidState(p).isSourceOfType(Fluids.WATER) || !level.getFluidState(ice).isSourceOfType(Fluids.WATER)
+				|| !level.getBiome(p).is(BiomeTags.IS_RIVER) || !level.getBlockState(ice.above()).isAir()) {
+				continue;
+			}
+			level.setBlockAndUpdate(ice, ModBlocks.THIN_ICE.defaultBlockState());
+			for (int i = 0; i < 200; i++) {
+				WaterSim.flood(level, SeasonServer.data(level), p, level.getBiome(p), level.getRandom());
+			}
+			boolean flooded = !level.getFluidState(ice.above()).isEmpty();
+			level.setBlockAndUpdate(ice, Blocks.WATER.defaultBlockState());
+			return flooded ? 1 : 0;
+		}
+		return -1;
+	}
+
+	/** A world played with 1.3.0: water piled up on the sea goes when its chunks load, a pool somebody built stays. */
 	private void repair(ClientGameTestContext context, TestServerContext server, BlockPos mouth) {
 		BlockPos pool = server.computeOnServer(s -> {
 			ServerLevel level = s.overworld();
@@ -202,6 +228,10 @@ public class FloodTest implements FabricClientGameTest {
 					onLand++;
 				} else if (fluid.isSourceOfType(Fluids.WATER)) {
 					onWater++;
+					if (onWater <= 5) {
+						log("water on water at " + pos.toShortString() + ", below " + level.getBlockState(pos.below()) + ", above "
+							+ level.getBlockState(pos.above()) + ", flood " + SeasonServer.data(level).flooded.contains(pos.asLong()));
+					}
 				}
 			}
 		}

@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.3.1
+
+- **Fixed: water piling up on rivers and the sea.**
+  - Spring floods climbed on top of the water itself and left mounds and walls of water that never went away. Floods now only cover the low banks of a river, a few blocks in, and all of it drains in summer.
+  - Worlds that already have it are cleaned up by themselves as you visit the places. Pools with walls around them stay.
+
 ## 1.3.0
 
 - **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
@@ -17,10 +23,6 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
   - On 26.1 and 26.2 those maps also no longer miss coastlines or come out blank. Minecraft looked for the sea at height 0 there, where it found caves.
   - Looking for the nearest buried treasure takes a fraction of the time.
   - Returning to land that you last saw in another season no longer makes the game hitch while snow comes or goes.
-
-- **Fixed: water piling up on rivers and the sea.**
-  - Spring floods climbed on top of the water itself and left mounds and walls of water that never went away. Floods now only cover the low banks of a river, a few blocks in, and all of it drains in summer.
-  - Worlds that already have it are cleaned up by themselves as you visit the places. Pools with walls around them stay.
 
 ## 1.2.1
 
