@@ -12,6 +12,7 @@
 			"net.livingseasons.test.TreeFellingTest",
 			"net.livingseasons.test.SkillsScreenTest",
 			"net.livingseasons.test.AdventuringTest",
+			"net.livingseasons.test.WeaponsTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.FeaturesTest",
 			"net.livingseasons.test.TemperatureTest",

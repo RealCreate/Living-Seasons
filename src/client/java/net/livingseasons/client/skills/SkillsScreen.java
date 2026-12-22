@@ -13,6 +13,7 @@ import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.SkillsConfig;
 import net.livingseasons.skills.Trial;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -407,11 +408,13 @@ public class SkillsScreen extends DrawnScreen {
 	private abstract class BookButton extends DrawnButton {
 		final int bookX;
 		final int bookY;
+		final int bookW;
 
 		BookButton(int x, int y, int w, int h, Component message) {
 			super(originX + Math.round(x * scale), originY + Math.round(y * scale), Math.round(w * scale), Math.round(h * scale), message);
 			bookX = x;
 			bookY = y;
+			bookW = w;
 		}
 
 		abstract void drawInBook(GuiGraphicsExtractor g);
@@ -434,6 +437,22 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
+	/** Each tab is as wide as its name, with room for a seal. */
+	private static int tabWidth(Font font, Skill.Chapter chapter) {
+		return font.width(chapter.displayName) + 12;
+	}
+
+	public static int tabX(Font font, Skill.Chapter chapter) {
+		int x = LEFT;
+		for (Skill.Chapter c : Skill.Chapter.values()) {
+			if (c == chapter) {
+				break;
+			}
+			x += tabWidth(font, c) + 1;
+		}
+		return x;
+	}
+
 	private void select(Skill skill) {
 		if (selected != skill) {
 			selected = skill;
@@ -448,7 +467,7 @@ public class SkillsScreen extends DrawnScreen {
 		private final Skill.Chapter chapter;
 
 		ChapterTab(Skill.Chapter chapter) {
-			super(LEFT + 1 + chapter.ordinal() * 81, TABS_Y, 79, 16, Component.literal(chapter.displayName));
+			super(tabX(font, chapter), TABS_Y, tabWidth(font, chapter), 16, Component.literal(chapter.displayName));
 			this.chapter = chapter;
 		}
 
@@ -463,13 +482,13 @@ public class SkillsScreen extends DrawnScreen {
 		void drawInBook(GuiGraphicsExtractor g) {
 			boolean here = selected.chapter() == chapter;
 			if (!here && lit()) {
-				g.fill(bookX, bookY, bookX + 79, bookY + 14, 0x24785020);
+				g.fill(bookX, bookY, bookX + bookW, bookY + 14, 0x24785020);
 			}
 			boolean waiting = !here && chapter.skills().stream().anyMatch(s -> Skills.openPerkTier(data, s) >= 0);
-			centered(g, getMessage(), bookX + (waiting ? 33 : 40), bookY + 3, here ? RED : FADED);
-			g.fill(bookX, bookY + 14, bookX + 79, bookY + (here ? 16 : 15), here ? GOLD : TROUGH);
+			centered(g, getMessage(), bookX + (waiting ? bookW - 11 : bookW) / 2, bookY + 3, here ? RED : FADED);
+			g.fill(bookX, bookY + 14, bookX + bookW, bookY + (here ? 16 : 15), here ? GOLD : TROUGH);
 			if (waiting) {
-				part(g, bookX + 64, bookY + 1, 62, 54, 11, 11);
+				part(g, bookX + bookW - 11, bookY + 1, 62, 54, 11, 11);
 			}
 		}
 	}

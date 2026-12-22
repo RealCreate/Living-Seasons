@@ -36,7 +36,7 @@ public final class SkillsConfig {
 
 	/** At level 100: extra mining and digging speed (0.6 = +60%). */
 	public float miningSpeedAtMax = 0.6f;
-	/** At level 100: extra sword and arrow damage. */
+	/** At level 100: extra damage with every weapon. */
 	public float combatDamageAtMax = 0.4f;
 	/** At level 100: chance of an extra crop when you harvest. */
 	public float extraCropChanceAtMax = 0.4f;
@@ -54,6 +54,10 @@ public final class SkillsConfig {
 	public float moveSpeedAtMax = 0.15f;
 	/** At level 100: less damage from falls. */
 	public float fallProtectionAtMax = 0.5f;
+	/** At level 100: part of a blocked blow that goes back to the attacker. */
+	public float shieldReturnAtMax = 0.4f;
+	/** At level 100 Exploration: less hunger. */
+	public float hungerSavingAtMax = 0.4f;
 
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-skills.json");
@@ -91,5 +95,7 @@ public final class SkillsConfig {
 		twinChanceAtMax = Math.clamp(twinChanceAtMax, 0f, 1f);
 		moveSpeedAtMax = Math.clamp(moveSpeedAtMax, 0f, 1f);
 		fallProtectionAtMax = Math.clamp(fallProtectionAtMax, 0f, 0.9f);
+		shieldReturnAtMax = Math.clamp(shieldReturnAtMax, 0f, 5f);
+		hungerSavingAtMax = Math.clamp(hungerSavingAtMax, 0f, 0.9f);
 	}
 }

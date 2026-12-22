@@ -26,6 +26,11 @@ public final class SkillsClient {
 	private SkillsClient() {
 	}
 
+	private static Component line(SkillData data, Skill skill) {
+		return Component.literal(skill.displayName + " Lv " + data.level(skill) + " " + data.title(skill))
+			.withStyle(data.level(skill) >= Skill.MAX_LEVEL ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD);
+	}
+
 	public static void init() {
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.skills", InputConstants.KEY_K, KeyMapping.Category.register(LivingSeasons.id("skills"))));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -47,10 +52,13 @@ public final class SkillsClient {
 					skill = Skill.TOUGHNESS;
 				}
 			}
+			SkillData data = Skills.data(player);
 			if (skill != null) {
-				SkillData data = Skills.data(player);
-				lines.add(Component.literal(skill.displayName + " Lv " + data.level(skill) + " " + data.title(skill))
-					.withStyle(data.level(skill) >= Skill.MAX_LEVEL ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD));
+				lines.add(line(data, skill));
+			}
+			Skill weapon = Skill.forWeapon(stack);
+			if (weapon != null && weapon != skill) {
+				lines.add(line(data, weapon));
 			}
 		});
 	}
