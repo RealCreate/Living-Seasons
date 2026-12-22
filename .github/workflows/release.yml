@@ -3,7 +3,7 @@ name: Release
 # Every push to main builds the mod for every supported Minecraft version. When gradle.properties
 # has a version that has not been released yet, it publishes one GitHub release with one jar per
 # Minecraft version group (versions/*.properties with release=true), using that version's section
-# of CHANGELOG.md as the description.
+# of CHANGELOG.md as the description. If the version is already released, only its title and notes are refreshed.
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
         run: |
           prop() { grep -E "^$1=" "$2" | cut -d= -f2- | tr -d '[:space:]'; }
           mod=$(prop version gradle.properties)
-          all=$(for f in versions/*.properties; do prop minecraft_version "$f"; done | sort -V)
+          all=$(for f in versions/*.properties; do prop minecraft_version "$f"; echo; done | sort -V)
           oldest=$(echo "$all" | head -1)
           newest=$(echo "$all" | tail -1)
           groups=$(grep -l '^release=true' versions/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | jq -R . | jq -sc .)
@@ -75,7 +75,6 @@ jobs:
 
   publish:
     needs: [plan, build]
-    if: needs.plan.outputs.exists == 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,6 +110,7 @@ jobs:
           cat release.md
 
       - name: Publish release
+        if: needs.plan.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -119,3 +119,13 @@ jobs:
             --title "Living Seasons ${{ needs.plan.outputs.mod }} for Minecraft ${{ needs.plan.outputs.mc_range }}" \
             --notes-file release.md \
             jars/*.jar
+
+      # An existing release keeps its jars, but its title and notes follow the latest CHANGELOG.md.
+      - name: Update release title and notes
+        if: needs.plan.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit "${{ needs.plan.outputs.tag }}" \
+            --title "Living Seasons ${{ needs.plan.outputs.mod }} for Minecraft ${{ needs.plan.outputs.mc_range }}" \
+            --notes-file release.md
