@@ -99,11 +99,53 @@ public enum Skill {
 			Trial.count("lu2", "Open 5 chests in nether fortresses or bastions", 5, Trial.Kind.CHEST, e -> e.key().equals("nether_bridge") || e.key().equals("bastion") ? 1 : 0),
 			Trial.count("lu3", "Open 5 chests in ancient cities or trial chambers", 5, Trial.Kind.CHEST, e -> e.key().equals("ancient_city") || e.key().equals("trial_chambers") ? 1 : 0),
 			Trial.count("lu4", "Open 3 chests in end cities", 3, Trial.Kind.CHEST, e -> e.key().equals("end_city_treasure") ? 1 : 0)),
-		Perk.TREASURE_SENSE, Perk.LUCKY_STRIKE, Perk.JACKPOT, Perk.NINE_LIVES);
+		Perk.TREASURE_SENSE, Perk.LUCKY_STRIKE, Perk.JACKPOT, Perk.NINE_LIVES),
+	AXES("axes", "Axes", null, null, 1f, null,
+		List.of(
+			Trial.count("ax1", "Slay 10 zombies", 10, Trial.Kind.KILL, e -> any(e.key(), "zombie", "husk", "drowned", "zombie_villager")),
+			Trial.count("ax2", "Slay 10 pillagers or vindicators", 10, Trial.Kind.KILL, e -> any(e.key(), "pillager", "vindicator")),
+			Trial.count("ax3", "Slay 5 piglin brutes", 5, Trial.Kind.KILL, e -> any(e.key(), "piglin_brute")),
+			Trial.count("ax4", "Slay 3 ravagers", 3, Trial.Kind.KILL, e -> any(e.key(), "ravager"))),
+		Perk.CLEAVE, Perk.FRENZY, Perk.ARMOR_BREAKER, Perk.CRIPPLING_BLOW),
+	SPEARS("spears", "Spears", ItemTags.SPEARS, null, 1f, null,
+		List.of(
+			Trial.count("sp1", "Slay 10 spiders", 10, Trial.Kind.KILL, e -> any(e.key(), "spider", "cave_spider")),
+			Trial.count("sp2", "Slay 10 creepers", 10, Trial.Kind.KILL, e -> any(e.key(), "creeper")),
+			Trial.count("sp3", "Slay 10 monsters while riding", 10, Trial.Kind.KILL, e -> e.distance() > 0 ? 1 : 0),
+			Trial.count("sp4", "Slay 10 hoglins or zoglins", 10, Trial.Kind.KILL, e -> any(e.key(), "hoglin", "zoglin"))),
+		Perk.CAVALRY, Perk.FIRST_STRIKE, Perk.MOMENTUM, Perk.PHALANX),
+	MACES("maces", "Maces", null, null, 1f, null,
+		List.of(
+			Trial.count("ma1", "Land 10 smash attacks", 10, Trial.Kind.SMASH, e -> 1),
+			Trial.count("ma2", "Smash something from 10 or more blocks up", 1, Trial.Kind.SMASH, e -> e.distance() >= 10 ? 1 : 0),
+			Trial.count("ma3", "Slay 10 breezes", 10, Trial.Kind.KILL, e -> any(e.key(), "breeze")),
+			Trial.count("ma4", "Smash something from 40 or more blocks up", 1, Trial.Kind.SMASH, e -> e.distance() >= 40 ? 1 : 0)),
+		Perk.FEATHERWEIGHT, Perk.HEAVY_HANDED, Perk.METEOR, Perk.AFTERSHOCK),
+	TRIDENTS("tridents", "Tridents", null, null, 1f, null,
+		List.of(
+			Trial.count("tr1", "Slay 10 drowned", 10, Trial.Kind.KILL, e -> any(e.key(), "drowned")),
+			Trial.count("tr2", "Hit 10 targets from 15 or more blocks", 10, Trial.Kind.ARROW_HIT, e -> e.distance() >= 15 ? 1 : 0),
+			Trial.count("tr3", "Slay 10 guardians", 10, Trial.Kind.KILL, e -> any(e.key(), "guardian")),
+			Trial.count("tr4", "Slay an elder guardian", 1, Trial.Kind.KILL, e -> any(e.key(), "elder_guardian"))),
+		Perk.SEA_HUNTER, Perk.HARPOON, Perk.THUNDERHEAD, Perk.TIDEWALKER),
+	SHIELDS("shields", "Shields", null, null, 1f, null,
+		List.of(
+			Trial.count("sh1", "Block 20 attacks", 20, Trial.Kind.BLOCK, e -> 1),
+			Trial.count("sh2", "Block 30 arrows", 30, Trial.Kind.BLOCK, e -> any(e.key(), "arrow")),
+			Trial.count("sh3", "Block 5 creeper explosions", 5, Trial.Kind.BLOCK, e -> any(e.key(), "creeper")),
+			Trial.count("sh4", "Block 5 hits from ravagers", 5, Trial.Kind.BLOCK, e -> any(e.key(), "ravager"))),
+		Perk.BULWARK, Perk.SHIELD_BASH, Perk.RALLY, Perk.ARROW_CATCHER),
+	EXPLORATION("exploration", "Exploration", null, Season.FALL, 1.25f, "season of clear skies",
+		List.of(
+			Trial.distinct("ex1", "Discover 8 biomes", 8, Trial.Kind.BIOME, e -> e.key()),
+			Trial.distinct("ex2", "Find 5 kinds of structures", 5, Trial.Kind.STRUCTURE, e -> e.key()),
+			Trial.distinct("ex3", "Discover 5 biomes outside the Overworld", 5, Trial.Kind.BIOME, e -> e.distance() > 0 ? e.key() : null),
+			Trial.distinct("ex4", "Discover 40 biomes", 40, Trial.Kind.BIOME, e -> e.key())),
+		Perk.PATHFINDER, Perk.FRESH_EYES, Perk.TRAILBLAZER, Perk.CAVE_EYES);
 
-	/** The two chapters of the skills book. */
+	/** The chapters of the skills book. */
 	public enum Chapter {
-		CRAFTS("Crafts"), ADVENTURE("Adventure");
+		CRAFTS("Crafts"), COMBAT("Combat"), ADVENTURE("Adventure");
 
 		public final String displayName;
 
@@ -113,8 +155,11 @@ public enum Skill {
 
 		/** The skills in this chapter, in the order the book lists them. */
 		public List<Skill> skills() {
-			return this == CRAFTS ? List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY)
-				: List.of(SWORDS, ARCHERY, TOUGHNESS, AGILITY, LUCK);
+			return switch (this) {
+				case CRAFTS -> List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY);
+				case COMBAT -> List.of(SWORDS, AXES, SPEARS, MACES, TRIDENTS, ARCHERY);
+				case ADVENTURE -> List.of(EXPLORATION, AGILITY, LUCK, TOUGHNESS, SHIELDS);
+			};
 		}
 	}
 
@@ -147,7 +192,16 @@ public enum Skill {
 
 	/** The chapter of the skills book that this skill is in. */
 	public Chapter chapter() {
-		return Chapter.CRAFTS.skills().contains(this) ? Chapter.CRAFTS : Chapter.ADVENTURE;
+		for (Chapter c : Chapter.values()) {
+			if (c.skills().contains(this)) {
+				return c;
+			}
+		}
+		throw new IllegalStateException(id + " is in no chapter");
+	}
+
+	private static int any(String key, String... wanted) {
+		return List.of(wanted).contains(key) ? 1 : 0;
 	}
 
 	private static boolean isFish(String key) {
@@ -182,7 +236,25 @@ public enum Skill {
 		if (stack.is(Items.SHEARS)) {
 			return HUSBANDRY;
 		}
+		if (stack.is(Items.MACE)) {
+			return MACES;
+		}
+		if (stack.is(Items.TRIDENT)) {
+			return TRIDENTS;
+		}
+		if (stack.is(Items.SHIELD)) {
+			return SHIELDS;
+		}
 		return null;
+	}
+
+	/** The skill that fighting with this item in hand trains, or null. An axe is a tool too: chopping with it is Woodcutting. */
+	public static @Nullable Skill forWeapon(ItemStack stack) {
+		if (stack.is(ItemTags.AXES)) {
+			return AXES;
+		}
+		Skill skill = forTool(stack);
+		return skill == SWORDS || skill == SPEARS || skill == MACES || skill == TRIDENTS ? skill : null;
 	}
 
 	/** The two perks to choose from at Journeyman (tier 0) or Master (tier 1). */

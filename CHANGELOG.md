@@ -7,8 +7,14 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 Not released yet. The next version bump takes these notes into its own section.
 
+- **Six more skills**, 17 in all, each with four trials and four perks:
+  - Axes, Spears, Maces and Tridents: now every weapon has its own skill and deals up to 40% more damage. Archery covers bows and crossbows. Thrown tridents train Tridents and no longer Archery. Chopping trees still trains Woodcutting, fighting with the axe trains Axes.
+  - Shields: blocked damage strikes the attacker, up to 40%. Perks include Shield Bash and Arrow Catcher.
+  - Exploration: XP for every new biome, village, temple or other structure, and stretch of land. Levels make you less hungry, and perks include Pathfinder, faster on roads, and Cave Eyes. The chat says what you discovered.
+- The skills book has three chapters: Crafts, Combat and Adventure.
+- Nine more advancements for the new skills.
 - **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
-- **167 more advancements, 395 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
+- **176 more advancements, 404 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
   - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
   - Ruins and Roads: visit villages, temples, ruins, dungeons and giant trees, and follow the roads and bridges between villages.
   - Fur and Feather: watch animals through a spyglass, some of them in every season, and ride what lets you.

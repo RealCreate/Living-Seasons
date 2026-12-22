@@ -107,11 +107,12 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![Skills screen](docs/skills-screen.png)
 
-- Eleven skills in two chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Adventure: Swords, Archery, Toughness (armor), Agility and Luck. They belong to you, not to an item, and stay when a tool breaks or you die.
+- 17 skills in three chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Exploration, Agility, Luck, Toughness (armor) and Shields. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
-- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more sword and arrow damage (up to +40%), less damage in armor (up to -15%) much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), and lucky finds in treasure chests (up to 75%).
+- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), and less hunger from everything you do (up to -40%).
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
-- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming and Archery in fall (harvest and hunting), Digging, Fishing and Agility in summer, Husbandry and Luck in spring, Toughness in winter.
+- **Exploration** pays for seeing new things: a biome you have not been in, a village, temple or other structure, and every new stretch of land. Each pays once, and the chat says what you discovered.
+- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry and Luck in spring, Toughness in winter.
 - **Trials.** Every 20 levels a skill stops until you pass its trial, which gives you the next title: Apprentice, Journeyman, Expert, Master, and Grandmaster at level 100.
 
 | Skill | Trials (levels 20, 40, 60, 80) |
@@ -127,6 +128,12 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Husbandry | Breed 3 kinds of animal · Breed 20 animals in spring · Tame 3 kinds of animal · Breed 8 kinds of animal |
 | Agility | Run 5000 blocks · Survive a fall of 12+ blocks · Swim 1000 blocks · Survive a fall of 30+ blocks |
 | Luck | Open treasure chests in 3 kinds of places · 5 in nether fortresses or bastions · 5 in ancient cities or trial chambers · 3 in end cities |
+| Axes | Slay 10 zombies · Slay 10 pillagers or vindicators · Slay 5 piglin brutes · Slay 3 ravagers |
+| Spears | Slay 10 spiders · Slay 10 creepers · Slay 10 monsters while riding · Slay 10 hoglins or zoglins |
+| Maces | Land 10 smash attacks · Smash from 10+ blocks up · Slay 10 breezes · Smash from 40+ blocks up |
+| Tridents | Slay 10 drowned · 10 hits from 15+ blocks · Slay 10 guardians · Slay an elder guardian |
+| Shields | Block 20 attacks · Block 30 arrows · Block 5 creeper explosions · Block 5 hits from ravagers |
+| Exploration | Discover 8 biomes · Find 5 kinds of structures · Discover 5 biomes outside the Overworld · Discover 40 biomes |
 
 - **Perks.** At Journeyman and at Master you choose one of two perks:
 
@@ -143,6 +150,12 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Husbandry | Butcher (one more of each drop) or Shepherd (2 more wool) | Nursery (babies grow up twice as fast) or Loyal Pack (pets deal +50% damage and take half) |
 | Agility | Soft Landing (no damage from falls up to 8 blocks) or Mountain Goat (walk up whole blocks) | Dodge (12% chance to avoid an attack) or Marathon (sprinting costs half the hunger) |
 | Luck | Treasure Sense (sparks lead you to unopened chests within 24 blocks) or Lucky Strike (10% double monster drops) | Jackpot (1 in 10 chests adds end city or bastion treasure) or Nine Lives (survive a deadly blow every 20 minutes) |
+| Axes | Cleave (30% of the damage to monsters next to the target) or Frenzy (Strength after a kill) | Armor Breaker (+30% against armor) or Crippling Blow (weakens the target) |
+| Spears | Cavalry (+40% while riding) or First Strike (+40% on unhurt enemies) | Momentum (Speed II after a kill) or Phalanx (-20% damage from the front) |
+| Maces | Featherweight (half fall damage while holding a mace) or Heavy Handed (staggers the target) | Meteor (+30% on smash attacks) or Aftershock (smash attacks hurt monsters within 4 blocks) |
+| Tridents | Sea Hunter (+30% in water or rain) or Harpoon (pulls what it hits toward you) | Thunderhead (15% chance of lightning, in any weather) or Tidewalker (breathe underwater and swim fast) |
+| Shields | Bulwark (-10% damage while carrying a shield) or Shield Bash (throws the attacker back) | Rally (blocking heals half a heart) or Arrow Catcher (blocked arrows go into your inventory) |
+| Exploration | Pathfinder (20% faster on roads) or Fresh Eyes (+50% XP in every skill for 5 minutes after a discovery) | Trailblazer (a discovery heals you and gives Speed) or Cave Eyes (see in the dark underground) |
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
@@ -150,7 +163,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-395 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+404 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -158,7 +171,6 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 
 How it works:
-
 
 - Press **L**, or Advancements in the pause menu, for the Chronicle, a book with every chapter: coins are deeds, shields are feats, stars are legends. Point at a seal to read what it takes and what it gives. Chapters of Minecraft and of data packs come after ours.
 - Hold **Tab** for the leaderboard: 1 renown for a deed, 3 for a feat, 10 for a legend. Pin it in the Chronicle, under Hall of Renown, to keep it on screen.
@@ -212,7 +224,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## Building
 
