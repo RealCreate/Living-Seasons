@@ -3,9 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
-
-Not released yet. The next version bump takes these notes into its own section.
+## 1.3.0
 
 - **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
   - Every one gives a reward that fits it, once: leather boots for standing in deep snow, a goat horn for setting off an avalanche, skill XP for practicing a craft.
