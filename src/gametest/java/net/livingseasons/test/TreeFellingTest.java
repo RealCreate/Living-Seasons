@@ -11,7 +11,7 @@ import net.minecraft.tags.BlockTags;
 
 /**
  * Chops real trees with the attack key held, like a player would: the client and server must agree on the chop time,
- * the whole tree must come down, a Master with Timber III must be much faster, and sneaking must break only one log.
+ * the whole tree must come down, a Master must be much faster, and sneaking must break only one log.
  */
 public class TreeFellingTest implements FabricClientGameTest {
 	private static final int Y = 150;
@@ -47,7 +47,7 @@ public class TreeFellingTest implements FabricClientGameTest {
 			int axeProgress = server.computeOnServer(s -> Skills.ranks(s.getPlayerList().getPlayers().getFirst()).progress(Track.AXE));
 
 			server.runCommand("ranks set @p axe 4");
-			server.runCommand("item replace entity @p weapon.mainhand with iron_axe[enchantments={\"livingseasons:timber\":3}]");
+			server.runCommand("item replace entity @p weapon.mainhand with iron_axe");
 			int logs2 = logs(server, 22);
 			int ticksMaster = chop(context, sp, 22, false);
 			int left2 = logs(server, 22);
@@ -57,10 +57,10 @@ public class TreeFellingTest implements FabricClientGameTest {
 			int ticksSneak = chop(context, sp, 38, true);
 			int left3 = logs(server, 38);
 
-			String result = "Novice: tree of %d logs felled in %d ticks, %d logs and %d leaves left, axe progress %d | Master+Timber III: %d logs in %d ticks, %d left | Sneaking: %d logs, %d ticks, %d left"
+			String result = "Novice: tree of %d logs felled in %d ticks, %d logs and %d leaves left, axe progress %d | Master: %d logs in %d ticks, %d left | Sneaking: %d logs, %d ticks, %d left"
 				.formatted(logs1, ticksNovice, left1, leaves1, axeProgress, logs2, ticksMaster, left2, logs3, ticksSneak, left3);
 			System.out.println("[TreeFellingTest] " + result);
-			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress != 1 || ticksMaster * 3 * logs1 > ticksNovice * logs2) {
+			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress != 1 || ticksMaster * 5 * logs1 > ticksNovice * 2 * logs2) {
 				throw new AssertionError(result);
 			}
 		}

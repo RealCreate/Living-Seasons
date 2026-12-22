@@ -2,11 +2,7 @@ package net.livingseasons.skills;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.livingseasons.LivingSeasons;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,10 +12,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -32,14 +25,13 @@ import java.util.WeakHashMap;
 
 /**
  * Chop one log of a natural tree with an axe and the whole tree above that log comes down, but it takes about as long
- * as chopping every log yourself. Higher axe ranks and the Timber enchantment make it faster. Sneak to break one log.
+ * as chopping every log yourself. Higher axe ranks make it faster. Sneak to break one log.
  *
  * <p>A tree is logs connected to the log you hit (not going below it) with natural, non-persistent leaves on them, so
  * log houses and player-placed leaves are left alone. The scan runs once when you start chopping a log and is cached,
  * on the client and on the server alike, so both agree on how long the chop takes.
  */
 public final class TreeFelling {
-	public static final ResourceKey<Enchantment> TIMBER = ResourceKey.create(Registries.ENCHANTMENT, LivingSeasons.id("timber"));
 	private static final int MIN_LEAVES = 4;
 	private static final int MAX_RADIUS = 10;
 	private static final int MAX_HEIGHT = 48;
@@ -138,17 +130,11 @@ public final class TreeFelling {
 		return logs.toLongArray();
 	}
 
-	public static int timberLevel(Player player) {
-		Level level = player.level();
-		Holder<Enchantment> timber = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(TIMBER).orElse(null);
-		return timber == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(timber, player.getMainHandItem());
-	}
-
 	/** Multiplier on the per-tick break progress of this log: the whole tree takes about as long as all its logs. */
 	public static float progressMultiplier(Player player, int logCount) {
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
 		int rank = SkillsConfig.INSTANCE.ranks ? Skills.ranks(player).rank(Track.AXE) : 0;
-		float time = cfg.fellingTimeByRank[rank] * (float) Math.pow(cfg.timberTimePerLevel, timberLevel(player));
+		float time = cfg.fellingTimeByRank[rank];
 		return 1f / Math.max(0.05f, logCount * time);
 	}
 

@@ -8,8 +8,7 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 Not released yet. The next version bump takes these notes into its own section.
 
 - Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. It takes about as long as chopping every log. Sneak to break one log. Log houses are never felled.
-- New axe enchantment, Timber (I to III), makes felling faster.
-- Ranks for every tool type and for armor: Novice, Apprentice, Journeyman, Expert, Master. Fell trees, mine, dig, harvest, fight and brave blizzards to rank up. Each rank makes that tool faster or stronger, and armor ranks protect you more and keep the cold out.
+- Ranks for every tool type and for armor: Novice, Apprentice, Journeyman, Expert, Master. Fell trees, mine, dig, harvest, fight and brave blizzards to rank up. Each rank makes that tool faster or stronger (a Master fells a tree almost four times as fast as a Novice), and armor ranks protect you more and keep the cold out.
 - `/ranks` shows your ranks and progress, and tool tooltips show your rank.
 - New config file `config/livingseasons-skills.json`.
 

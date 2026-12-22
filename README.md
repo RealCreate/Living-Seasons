@@ -73,7 +73,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **Tree felling**
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. It takes about as long as chopping every log, so a big tree is real work.
-- Higher axe ranks and the **Timber** enchantment (I to III, for axes, from the enchanting table, books and trading) make it faster: a Novice needs 1.5 times as long as chopping every log, a Master with Timber III about a quarter.
+- Higher axe ranks make it faster: a Novice needs 1.5 times as long as chopping every log, a Master only 0.4 times.
 - Sneak to break just one log. Log houses and logs without natural leaves are never felled.
 
 **Ranks**
@@ -82,7 +82,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 | Track | Mission | Goals | Perk per rank |
 |---|---|---|---|
-| Axe | Fell trees | 10, 50, 150, 400 | Faster felling, +10% speed on other wood |
+| Axe | Fell trees | 10, 50, 150, 400 | Faster felling (1.5x, 1.15x, 0.85x, 0.6x, 0.4x the time of chopping every log), +10% speed on other wood |
 | Pickaxe | Mine stone (1 point) and ore (10 points) | 500, 2500, 8000, 20000 | +10% mining speed |
 | Shovel | Dig dirt, sand, gravel, snow | 300, 1500, 5000, 12000 | +10% digging speed |
 | Hoe | Harvest ripe crops | 50, 250, 800, 2000 | +10% chance of an extra crop (with a hoe in hand) |
@@ -135,7 +135,7 @@ Everyone can use `/season` and `/ranks`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and ranks: `treeFelling`, `maxTreeLogs`, `fellingTimeByRank` (felling time per rank, as a multiple of chopping each log), `timberTimePerLevel`, `ranks`, `missionGoalMultiplier` (0.5 makes every rank come twice as fast), `toolBonusPerRank`, `armorProtectionPerRank`, `armorColdResistPerRank`, `hoeExtraCropChancePerRank`. On a server, give players the same file as the server, or felling can look slower or faster on their screen than it really is.
+`config/livingseasons-skills.json` holds tree felling and ranks: `treeFelling`, `maxTreeLogs`, `fellingTimeByRank` (felling time per rank, as a multiple of chopping each log), `ranks`, `missionGoalMultiplier` (0.5 makes every rank come twice as fast), `toolBonusPerRank`, `armorProtectionPerRank`, `armorColdResistPerRank`, `hoeExtraCropChancePerRank`. On a server, give players the same file as the server, or felling can look slower or faster on their screen than it really is.
 
 ## Building
 

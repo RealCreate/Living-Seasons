@@ -10,7 +10,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/livingseasons-skills.json: tree felling, the Timber enchantment and tool/armor ranks. */
+/** config/livingseasons-skills.json: tree felling and tool/armor ranks. */
 public final class SkillsConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	public static SkillsConfig INSTANCE = new SkillsConfig();
@@ -23,9 +23,7 @@ public final class SkillsConfig {
 	 * How long felling takes, as a multiple of chopping every log by hand, for each rank (Novice to Master).
 	 * 1.0 = the same time as chopping each log yourself.
 	 */
-	public float[] fellingTimeByRank = {1.5f, 1.2f, 0.95f, 0.75f, 0.6f};
-	/** Each level of Timber multiplies the felling time by this. */
-	public float timberTimePerLevel = 0.75f;
+	public float[] fellingTimeByRank = {1.5f, 1.15f, 0.85f, 0.6f, 0.4f};
 
 	/** Tool and armor ranks with missions. */
 	public boolean ranks = true;
@@ -69,7 +67,6 @@ public final class SkillsConfig {
 		for (int i = 0; i < fellingTimeByRank.length; i++) {
 			fellingTimeByRank[i] = Math.clamp(fellingTimeByRank[i], 0.01f, 20f);
 		}
-		timberTimePerLevel = Math.clamp(timberTimePerLevel, 0.05f, 1f);
 		missionGoalMultiplier = Math.clamp(missionGoalMultiplier, 0.01f, 100f);
 		toolBonusPerRank = Math.clamp(toolBonusPerRank, 0f, 2f);
 		armorProtectionPerRank = Math.clamp(armorProtectionPerRank, 0f, 0.2f);
