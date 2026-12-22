@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Rebuilds the Living Worlds pack for every version group from that version's own vanilla files.
+# Needs Java 25, python3, curl and unzip. Downloads go to a temporary folder.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+work=$(mktemp -d)
+manifest="$work/manifest.json"
+curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json -o "$manifest"
+# group -> the Minecraft version whose files it is built from (the group's oldest; later patches share the format)
+for pair in 26.1:26.1 26.2:26.2 26.3:26.3 26.4:26.4.1; do
+	group=${pair%%:*}; mc=${pair##*:}
+	dir="$work/$mc"; mkdir -p "$dir"
+	url=$(python3 -c "import json,sys;print([v['url'] for v in json.load(open('$manifest'))['versions'] if v['id']=='$mc'][0])")
+	server=$(curl -s "$url" | python3 -c "import json,sys;print(json.load(sys.stdin)['downloads']['server']['url'])")
+	curl -s -o "$dir/server.jar" "$server"
+	inner=$(unzip -Z1 "$dir/server.jar" | grep 'META-INF/versions/.*\.jar$' | head -1)
+	unzip -qo "$dir/server.jar" "$inner" -d "$dir/x"
+	unzip -qo "$dir/x/$inner" 'data/minecraft/*' -d "$dir"
+	(cd "$dir" && java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports --output "$dir/out" > /dev/null)
+	format=$(unzip -p "$dir/server.jar" version.json | python3 -c "import json,sys;print(json.load(sys.stdin)['pack_version']['data_major'])")
+	python3 tools/worldgen/build_worldgen.py "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
+		"src/compat/$group/main/resources/resourcepacks/living_worlds" "$format"
+	echo "built $group from $mc (data format $format)"
+done
+rm -rf "$work"

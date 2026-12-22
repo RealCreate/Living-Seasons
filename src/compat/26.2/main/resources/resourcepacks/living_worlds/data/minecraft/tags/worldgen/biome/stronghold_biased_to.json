@@ -1,0 +1,14 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:alpine_meadow",
+  "livingseasons:frost_caves",
+  "livingseasons:fungal_caves",
+  "livingseasons:glacier",
+  "livingseasons:golden_steppe",
+  "livingseasons:highland_taiga",
+  "livingseasons:maple_woods",
+  "livingseasons:red_canyons",
+  "livingseasons:underground_jungle"
+ ]
+}

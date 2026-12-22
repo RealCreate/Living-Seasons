@@ -116,10 +116,17 @@ public final class SeasonClock {
 		return KEY_OFFSET[KEY_OFFSET.length - 1];
 	}
 
-	/** Extra cooling with height, on top of vanilla's (very weak) height cooling. */
+	/**
+	 * Extra cooling with height, on top of vanilla's (very weak) height cooling. Living Worlds
+	 * mountains reach about y 350, so the cooling eases off higher up: hills still get long
+	 * winters, mid slopes keep snow most of the year, and only the highest peaks stay white all summer.
+	 */
 	public static float altitudeChill(int y, int seaLevel) {
 		int above = y - (seaLevel + 8);
-		return above > 0 ? above * 0.0035f : 0f;
+		if (above <= 0) {
+			return 0f;
+		}
+		return above <= 120 ? above * 0.0035f : 0.42f + (above - 120) * 0.0024f;
 	}
 
 	/** The temperature offset applied to a biome's temperature at a position. */

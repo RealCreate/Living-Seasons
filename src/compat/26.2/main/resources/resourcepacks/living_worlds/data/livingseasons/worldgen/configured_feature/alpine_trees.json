@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:random_selector",
+ "config": {
+  "default": "livingseasons:subalpine_fir_checked",
+  "features": [
+   {
+    "chance": 0.4,
+    "feature": "livingseasons:alpine_spruce_checked"
+   }
+  ]
+ }
+}

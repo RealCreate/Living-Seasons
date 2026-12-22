@@ -19,4 +19,14 @@ final class TestCompat {
 	static void waitForChunksRender(TestSingleplayerContext sp) {
 		sp.getConnection().waitForChunksRender();
 	}
+
+	/** Looks up biomes straight from the world generator, by quart position (block / 4). */
+	interface Biomes {
+		net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> at(int quartX, int quartY, int quartZ);
+	}
+
+	static Biomes biomes(net.minecraft.server.level.ServerLevel level) {
+		var resolver = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
+		return resolver::getNoiseBiome;
+	}
 }
