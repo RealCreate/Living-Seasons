@@ -12,6 +12,8 @@
 		"SpriteContentsAccessor",
 		"SpriteSourceListMixin",
 		"AdvancementToastAccessor",
+		"AdvancementsScreenAccessor",
+		"OpenChronicleMixin",
 		"ClientAdvancementsMixin"
 	],
 	"injectors": {
