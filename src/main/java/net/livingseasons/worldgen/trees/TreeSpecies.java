@@ -144,27 +144,27 @@ public final class TreeSpecies {
 
 	static {
 		// Temperate forests
-		add("oak", Form.SPREADING, "oak", "oak", 11, 17).trunk(0.8, 1.6, 4, 2.6).crown(0.34, 6).limbs(5, 2, 0.62, 0.02, 0.16).clump(2.7, 1.8, 0.4);
+		add("oak", Form.SPREADING, "oak", "oak", 11, 17).trunk(1.05, 1.6, 4, 2.6).crown(0.34, 6).limbs(5, 2, 0.62, 0.02, 0.16).clump(2.8, 2.1, 0.4);
 		add("young_oak", Form.SPREADING, "oak", "oak", 7, 10).trunk(0.5, 1, 0, 0).crown(0.4, 3.4).limbs(3, 1, 0.55, 0.04, 0.14).clump(2.4, 1.7, 0.45);
-		add("great_oak", Form.SPREADING, "oak", "oak", 19, 26).trunk(1.6, 1.8, 6, 3).crown(0.3, 11).limbs(6, 3, 0.7, 0.01, 0.17).clump(3.0, 1.9, 0.4).bend(0.05);
-		add("elder_oak", Form.SPREADING, "dark_oak", "oak", 26, 34).trunk(2.6, 1.9, 8, 3.2).crown(0.28, 17).limbs(7, 3, 0.74, 0.006, 0.18).clump(3.4, 2.1, 0.4).bend(0.06);
-		add("dark_oak", Form.SPREADING, "dark_oak", "dark_oak", 13, 19).trunk(1.4, 1.8, 6, 2.6).crown(0.42, 8).limbs(6, 2, 0.8, 0.02, 0.18).clump(3.2, 1.7, 0.3);
-		add("maple", Form.SPREADING, "oak", "oak", 13, 20).trunk(0.9, 1.5, 4, 2.4).crown(0.26, 6).limbs(6, 2, 0.45, 0.04, 0.1).clump(2.8, 2.2, 0.38);
-		add("beech", Form.SPREADING, "pale_oak", "oak", 15, 22).trunk(0.9, 1.7, 5, 2.4).crown(0.4, 6.5).limbs(6, 2, 0.4, 0.05, 0.08).clump(2.8, 2, 0.35);
-		add("birch", Form.SPREADING, "birch", "birch", 13, 20).trunk(0.5, 1, 0, 0).crown(0.38, 3.2).limbs(7, 1, 0.42, 0.03, 0.08).clump(1.9, 1.6, 0.5).bend(0.03);
+		add("great_oak", Form.SPREADING, "oak", "oak", 19, 26).trunk(1.6, 1.8, 6, 3).crown(0.3, 11).limbs(6, 3, 0.7, 0.01, 0.17).clump(3.1, 2.4, 0.4).bend(0.05);
+		add("elder_oak", Form.SPREADING, "dark_oak", "oak", 26, 34).trunk(2.6, 1.9, 8, 3.2).crown(0.28, 17).limbs(7, 3, 0.74, 0.006, 0.18).clump(3.5, 2.6, 0.4).bend(0.06);
+		add("dark_oak", Form.SPREADING, "dark_oak", "dark_oak", 13, 19).trunk(1.4, 1.8, 6, 2.6).crown(0.42, 8).limbs(6, 2, 0.8, 0.02, 0.18).clump(3.3, 2.1, 0.3);
+		add("maple", Form.SPREADING, "oak", "oak", 13, 20).trunk(1.05, 1.5, 4, 2.4).crown(0.26, 6).limbs(6, 2, 0.45, 0.04, 0.1).clump(2.8, 2.2, 0.38);
+		add("beech", Form.SPREADING, "pale_oak", "oak", 15, 22).trunk(1.05, 1.7, 5, 2.4).crown(0.4, 6.5).limbs(6, 2, 0.4, 0.05, 0.08).clump(2.8, 2, 0.35);
+		add("birch", Form.SPREADING, "birch", "birch", 13, 20).trunk(0.5, 1, 0, 0).crown(0.38, 3.8).limbs(7, 1, 0.42, 0.03, 0.08).clump(1.9, 1.6, 0.5).bend(0.03);
 		add("birch_clump", Form.SPREADING, "birch", "birch", 10, 15).trunk(0.5, 1, 0, 0).crown(0.1, 4.6).limbs(4, 1, 0.3, 0.05, 0.08).clump(2.2, 1.8, 0.5);
-		add("old_birch", Form.SPREADING, "birch", "birch", 21, 29).trunk(0.9, 1.4, 4, 2).crown(0.42, 5).limbs(8, 2, 0.45, 0.0, 0.1).clump(2.2, 1.7, 0.5);
+		add("old_birch", Form.SPREADING, "birch", "birch", 21, 29).trunk(0.9, 1.4, 4, 2).crown(0.42, 6).limbs(8, 2, 0.45, 0.0, 0.1).clump(2.2, 1.7, 0.5);
 		add("poplar", Form.SPREADING, "oak", "birch", 17, 25).trunk(0.6, 1.3, 0, 0).crown(0.12, 2.6).limbs(12, 1, 0.22, 0.09, 0.05).clump(1.7, 2.1, 0.4).bend(0.01);
 		// Warm and wet
 		add("willow", Form.SPREADING, "oak", "oak", 11, 17).trunk(1.1, 1.8, 6, 3).crown(0.38, 8).limbs(6, 2, 0.72, -0.012, 0.16).clump(3.0, 1.8, 0.35).strands = 6;
 		add("elder_willow", Form.SPREADING, "dark_oak", "oak", 21, 28).trunk(2.2, 2, 8, 3.4).crown(0.36, 15).limbs(7, 3, 0.74, -0.006, 0.17).clump(3.3, 2, 0.35).strands = 7;
 		add("swamp_oak", Form.SPREADING, "mangrove", "oak", 12, 18).trunk(0.8, 2.1, 7, 4).crown(0.5, 6).limbs(5, 2, 0.75, 0.0, 0.2).clump(2.7, 1.5, 0.4).strands = 4;
 		add("mangrove", Form.UMBRELLA, "mangrove", "mangrove", 10, 16).trunk(0.6, 1, 8, 5).crown(0.55, 5.5).limbs(5, 1, 0.65, 0.05, 0.14).clump(2.8, 1.5, 0.4).stilts = true;
-		add("jungle", Form.UMBRELLA, "jungle", "jungle", 17, 27).trunk(0.8, 1.8, 5, 3.2).crown(0.55, 6).limbs(6, 2, 0.6, 0.04, 0.12).clump(2.8, 1.3, 0.4);
+		add("jungle", Form.UMBRELLA, "jungle", "jungle", 17, 27).trunk(1.05, 1.8, 5, 3.2).crown(0.55, 8.5).limbs(6, 2, 0.6, 0.04, 0.12).clump(2.8, 1.3, 0.4);
 		add("jungle_young", Form.SPREADING, "jungle", "jungle", 8, 13).trunk(0.5, 1, 0, 0).crown(0.45, 3.6).limbs(5, 1, 0.7, 0.0, 0.12).clump(2.3, 1.3, 0.45);
-		add("kapok", Form.UMBRELLA, "jungle", "jungle", 36, 50).trunk(1.9, 2.4, 8, 4).crown(0.6, 14).limbs(8, 3, 0.72, 0.03, 0.12).clump(3.3, 1.5, 0.38);
+		add("kapok", Form.UMBRELLA, "jungle", "jungle", 36, 50).trunk(1.9, 2.4, 8, 4).crown(0.6, 20).limbs(8, 3, 0.72, 0.03, 0.12).clump(3.3, 1.5, 0.38);
 		add("banyan", Form.UMBRELLA, "dark_oak", "jungle", 18, 26).trunk(2.4, 2, 10, 3).crown(0.42, 13).limbs(9, 2, 0.8, 0.03, 0.16).clump(3.4, 1.9, 0.35).strands = 5;
-		add("palm", Form.PALM, "jungle", "jungle", 9, 16).trunk(0.5, 1.6, 4, 2).crown(0.95, 6).bend(0.26);
+		add("palm", Form.PALM, "jungle", "jungle", 9, 16).trunk(0.5, 1.6, 4, 2).crown(0.95, 7).bend(0.26);
 		add("tall_palm", Form.PALM, "jungle", "jungle", 17, 25).trunk(0.6, 1.8, 5, 2.4).crown(0.95, 7).bend(0.18);
 		// Dry
 		add("acacia", Form.UMBRELLA, "acacia", "acacia", 8, 13).trunk(0.6, 1.3, 3, 2).crown(0.42, 6).limbs(4, 1, 0.68, 0.03, 0.14).clump(3.4, 0.9, 0.3).bend(0.12);
@@ -178,21 +178,21 @@ public final class TreeSpecies {
 		add("great_cherry", Form.SPREADING, "cherry", "cherry", 18, 25).trunk(2.0, 1.9, 8, 3).crown(0.34, 14).limbs(7, 3, 0.78, 0.02, 0.24).clump(3.3, 1.8, 0.35).bend(0.12);
 		add("pale_oak", Form.SPREADING, "pale_oak", "pale_oak", 12, 18).trunk(1.2, 1.8, 6, 3).crown(0.4, 7).limbs(6, 2, 0.74, -0.01, 0.24).clump(2.9, 1.7, 0.35).strands = 4;
 		// Cold and high
-		add("spruce", Form.CONIFER, "spruce", "spruce", 14, 23).trunk(0.6, 1.4, 0, 0).crown(0.1, 4.2).needles(1, 2, 0.3);
-		add("young_spruce", Form.CONIFER, "spruce", "spruce", 7, 12).trunk(0.5, 1, 0, 0).crown(0.08, 2.9).needles(1, 2, 0.2);
-		add("fir", Form.CONIFER, "spruce", "spruce", 22, 34).trunk(0.9, 1.6, 5, 2.2).crown(0.16, 5.4).needles(0.8, 2.4, 0.38);
-		add("great_fir", Form.CONIFER, "spruce", "spruce", 38, 54).trunk(1.7, 1.8, 7, 2.6).crown(0.24, 8.4).needles(0.75, 3, 0.36).deadTwigs = true;
-		add("pine", Form.CONIFER, "spruce", "spruce", 17, 27).trunk(0.6, 1.3, 0, 0).crown(0.55, 4.2).needles(0.35, 2.4, -0.05).deadTwigs = true;
-		add("larch", Form.CONIFER, "spruce", "birch", 15, 24).trunk(0.6, 1.3, 0, 0).crown(0.16, 3.6).needles(0.9, 2.6, 0.1);
-		add("alpine_fir", Form.CONIFER, "spruce", "spruce", 9, 17).trunk(0.5, 1.2, 0, 0).crown(0.04, 2.3).needles(0.7, 2, 0.4);
+		add("spruce", Form.CONIFER, "spruce", "spruce", 14, 23).trunk(0.6, 1.4, 0, 0).crown(0.1, 5.2).needles(1, 2, 0.3);
+		add("young_spruce", Form.CONIFER, "spruce", "spruce", 7, 12).trunk(0.5, 1, 0, 0).crown(0.08, 3.5).needles(1, 2, 0.2);
+		add("fir", Form.CONIFER, "spruce", "spruce", 22, 34).trunk(0.9, 1.6, 5, 2.2).crown(0.16, 6.6).needles(0.8, 2.4, 0.38);
+		add("great_fir", Form.CONIFER, "spruce", "spruce", 38, 54).trunk(1.7, 1.8, 7, 2.6).crown(0.24, 9.6).needles(0.75, 3, 0.36).deadTwigs = true;
+		add("pine", Form.CONIFER, "spruce", "spruce", 17, 27).trunk(0.6, 1.3, 0, 0).crown(0.55, 5.2).needles(0.35, 2.4, -0.05).deadTwigs = true;
+		add("larch", Form.CONIFER, "spruce", "birch", 15, 24).trunk(0.6, 1.3, 0, 0).crown(0.16, 5).needles(0.9, 2.6, 0.1);
+		add("alpine_fir", Form.CONIFER, "spruce", "spruce", 9, 17).trunk(0.5, 1.2, 0, 0).crown(0.04, 3.1).needles(0.7, 2, 0.4);
 		add("krummholz", Form.SPREADING, "spruce", "spruce", 3, 6).trunk(0.5, 1, 0, 0).crown(0.1, 3).limbs(3, 1, 0.8, 0.0, 0.34).clump(2.0, 1.1, 0.5).bend(0.3);
-		add("redwood", Form.CONIFER, "mangrove", "spruce", 50, 72).trunk(2.4, 2, 9, 2.6).crown(0.4, 8).needles(0.5, 3.2, 0.2).deadTwigs = true;
-		add("giant_redwood", Form.CONIFER, "mangrove", "spruce", 78, 104).trunk(4.2, 2, 12, 2.4).crown(0.42, 12).needles(0.5, 3.6, 0.2).deadTwigs = true;
+		add("redwood", Form.CONIFER, "mangrove", "spruce", 50, 72).trunk(2.4, 2, 9, 2.6).crown(0.4, 9.5).needles(0.5, 3.2, 0.2).deadTwigs = true;
+		add("giant_redwood", Form.CONIFER, "mangrove", "spruce", 78, 104).trunk(4.2, 2, 12, 2.4).crown(0.42, 15).needles(0.5, 3.6, 0.2).deadTwigs = true;
 		// Giants that need more room than one chunk's reach
 		add("world_oak", Form.SPREADING, "dark_oak", "oak", 58, 76).trunk(6.0, 2, 12, 3.2).crown(0.3, 38).limbs(8, 4, 0.72, 0.004, 0.16).clump(4.0, 2.6, 0.4).bend(0.06);
 		add("world_cherry", Form.SPREADING, "cherry", "cherry", 46, 60).trunk(5.0, 2, 11, 3.2).crown(0.32, 34).limbs(8, 4, 0.76, 0.01, 0.22).clump(3.9, 2.3, 0.35).bend(0.12);
 		add("world_willow", Form.SPREADING, "dark_oak", "oak", 46, 58).trunk(5.0, 2.1, 12, 3.6).crown(0.36, 34).limbs(8, 4, 0.74, -0.004, 0.17).clump(3.9, 2.3, 0.35).strands = 8;
-		add("world_kapok", Form.UMBRELLA, "jungle", "jungle", 80, 104).trunk(4.6, 2.6, 13, 3.8).crown(0.6, 32).limbs(9, 4, 0.72, 0.02, 0.12).clump(4.0, 1.9, 0.38);
+		add("world_kapok", Form.UMBRELLA, "jungle", "jungle", 80, 104).trunk(4.6, 2.6, 13, 3.8).crown(0.62, 50).limbs(9, 4, 0.72, 0.02, 0.12).clump(4.4, 2.0, 0.38);
 		// Dead wood and undergrowth
 		TreeSpecies snag = add("snag", Form.CONIFER, "spruce", "spruce", 10, 22).trunk(0.6, 1.4, 3, 2).crown(0.25, 3.4).needles(0.8, 3, 0.1);
 		snag.dead = true;
