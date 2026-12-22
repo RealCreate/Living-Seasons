@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Tree felling takes as long as the whole tree; tool ranks mine faster. Runs on client and server so both agree. */
+/** Tree felling takes as long as the whole tree; skill levels mine faster. Runs on client and server so both agree. */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class BlockStateDestroyProgressMixin {
 	@Inject(method = "getDestroyProgress", at = @At("RETURN"), cancellable = true)
