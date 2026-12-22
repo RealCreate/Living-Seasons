@@ -48,7 +48,7 @@ public enum Skill {
 			Trial.count("sw1", "Slay 10 skeletons", 10, Trial.Kind.KILL, e -> e.key().equals("skeleton") || e.key().equals("stray") || e.key().equals("bogged") ? 1 : 0),
 			Trial.count("sw2", "Slay 5 endermen", 5, Trial.Kind.KILL, e -> e.key().equals("enderman") ? 1 : 0),
 			Trial.count("sw3", "Slay 10 blazes or wither skeletons", 10, Trial.Kind.KILL, e -> e.key().equals("blaze") || e.key().equals("wither_skeleton") ? 1 : 0),
-			Trial.count("sw4", "Slay a warden, wither, elder guardian or ender dragon", 1, Trial.Kind.KILL,
+			Trial.count("sw4", "Slay a warden, wither, dragon or elder guardian", 1, Trial.Kind.KILL,
 				e -> switch (e.key()) {
 					case "warden", "wither", "elder_guardian", "ender_dragon" -> 1;
 					default -> 0;
@@ -57,7 +57,7 @@ public enum Skill {
 	ARCHERY("archery", "Archery", null, Season.FALL, 1.2f, "hunting season",
 		List.of(
 			Trial.count("ar1", "Hit 10 targets from 24 or more blocks", 10, Trial.Kind.ARROW_HIT, e -> e.distance() >= 24 ? 1 : 0),
-			Trial.count("ar2", "Hit 5 flying mobs (phantoms, ghasts, blazes, breezes, vexes)", 5, Trial.Kind.ARROW_HIT,
+			Trial.count("ar2", "Hit 5 phantoms, ghasts, blazes, breezes or vexes", 5, Trial.Kind.ARROW_HIT,
 				e -> switch (e.key()) {
 					case "phantom", "ghast", "blaze", "breeze", "vex" -> 1;
 					default -> 0;

@@ -11,7 +11,7 @@ Not released yet. The next version bump takes these notes into its own section.
 - Skills: Woodcutting, Mining, Digging, Farming, Swords, Archery and Toughness, each from level 1 to 100. XP comes from the work itself, harder work pays more, and every level makes you a little faster or stronger. A level 100 woodcutter fells a tree five times as fast as a beginner.
 - Trials every 20 levels lift you to the next title (Apprentice, Journeyman, Expert, Master, Grandmaster), and at Journeyman and Master you choose one of two perks, like Vein Miner, Replant, Lifesteal or Winter Coat.
 - Seasonal XP bonuses: Woodcutting and Toughness in winter, Farming and Archery in fall, Digging in summer.
-- Press K for the skills screen. XP shows above the hotbar while you work, and tool and armor tooltips show your level. `/skills` shows it all in chat.
+- Press K for the skills book, an illuminated medieval book. The left page shows every skill with its progress, the right page shows the road through the five titles, the trial ahead and your perks as pictures. Point at anything to read what it does. XP shows above the hotbar while you work, and tool and armor tooltips show your level. `/skills` shows it all in chat.
 - New config file `config/livingseasons-skills.json`.
 
 ## 1.2.0

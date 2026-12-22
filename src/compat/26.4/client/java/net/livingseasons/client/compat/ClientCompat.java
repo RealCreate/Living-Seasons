@@ -23,4 +23,9 @@ public final class ClientCompat {
 	public static net.minecraft.client.gui.screens.@org.jspecify.annotations.Nullable Screen screen(net.minecraft.client.Minecraft mc) {
 		return mc.gui.screen();
 	}
+
+	/** Draws part of a texture at its own size. The pipeline argument has changed type twice. */
+	public static void blit(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier texture, int x, int y, int u, int v, int w, int h, int textureW, int textureH) {
+		g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, textureW, textureH);
+	}
 }
