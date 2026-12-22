@@ -46,6 +46,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
+			context.runOnClient(client -> client.options.vignette().set(false));
 			String season = System.getenv("LS_SEASON");
 			server.runCommand("season set " + (season == null ? "summer 3" : season));
 

@@ -174,7 +174,7 @@ public class ClimateTest implements FabricClientGameTest {
 		for (int x = center.getX() - 48; x <= center.getX() + 48; x++) {
 			for (int z = center.getZ() - 48; z <= center.getZ() + 48; z++) {
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-				if (!level.getBiome(top).is(Identifier.parse(biome))) {
+				if (!counts(level, top, center, biome)) {
 					continue;
 				}
 				columns++;
@@ -187,6 +187,19 @@ public class ClimateTest implements FabricClientGameTest {
 		}
 		int n = Math.max(1, columns);
 		return new Cover(ice * 100 / n, snow * 100 / n, water * 100 / n, grass * 100 / n, Climate.temperature(level, new BlockPos(center.getX(), 64, center.getZ())));
+	}
+
+	/** Well inside the biome, as at its edge a neighbour's snow reaches in. For a river, the stretch through the same climate. */
+	private static boolean counts(ServerLevel level, BlockPos pos, BlockPos center, String biome) {
+		Identifier id = Identifier.parse(biome);
+		if (!level.getBiome(pos).is(id)) {
+			return false;
+		}
+		if (biome.equals("minecraft:river")) {
+			return Climate.zone(level, pos) == Climate.zone(level, center);
+		}
+		return level.getBiome(pos.offset(8, 0, 0)).is(id) && level.getBiome(pos.offset(-8, 0, 0)).is(id)
+			&& level.getBiome(pos.offset(0, 0, 8)).is(id) && level.getBiome(pos.offset(0, 0, -8)).is(id);
 	}
 
 	/** Mid winter: every river column near a few rivers follows the land it runs through. */
