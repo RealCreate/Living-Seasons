@@ -3,6 +3,10 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.2.1
+
+- Fixed: on Minecraft 26.1 to 26.1.2, a world made with Living Worlds terrain could not be opened again after you closed it. Worlds that got stuck this way open normally again with this version. Other Minecraft versions were not affected.
+
 ## 1.2.0
 
 - **Living Worlds terrain** (new worlds only, a built-in data pack you can switch off on the world creation screen):

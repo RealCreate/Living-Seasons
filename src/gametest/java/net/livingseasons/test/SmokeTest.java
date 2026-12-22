@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.livingseasons.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -27,10 +28,12 @@ public class SmokeTest implements FabricClientGameTest {
 		MixinEnvironment.getCurrentEnvironment().audit();
 		log("mixins: all applied");
 
+		TestWorldSave save;
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed("4242"))
 			.create()) {
+			save = sp.getWorldSave();
 			TestServerContext server = sp.getServer();
 			// Living Worlds terrain loaded: taller world and our biomes registered.
 			int height = server.computeOnServer(s -> s.overworld().getHeight());
@@ -72,6 +75,14 @@ public class SmokeTest implements FabricClientGameTest {
 			TestCompat.waitForChunksRender(sp);
 			context.waitTicks(60);
 			context.takeScreenshot("smoke_winter");
+		}
+		// Every world has to open again after it was closed.
+		try (TestSingleplayerContext sp = save.open()) {
+			int height = sp.getServer().computeOnServer(s -> s.overworld().getHeight());
+			if (height != 448) {
+				failures.add("reopened world has height " + height + ", expected 448");
+			}
+			log("world opened again");
 		}
 		if (!failures.isEmpty()) {
 			throw new AssertionError("Smoke test failed: " + String.join("; ", failures));
