@@ -107,7 +107,8 @@ public final class LivingWorlds {
 			// A world without settings of its own yet. If the game has just loaded terrain for it, on the creation screen or
 			// from the world that it copies, those are its settings. Otherwise this is a server's first start.
 			boolean isNew = !Files.exists(folder.resolve("level.dat"));
-			settings = isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults();
+			settings = (isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults()).copy();
+			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);

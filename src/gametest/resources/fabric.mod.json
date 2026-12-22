@@ -18,6 +18,7 @@
 			"net.livingseasons.test.SeasonsVisualTest",
 			"net.livingseasons.test.WorldSettingsTest",
 			"net.livingseasons.test.WorldgenVisualTest",
+			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
 		]

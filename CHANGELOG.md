@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+Not released yet. The next version bump takes these notes into its own section.
+
+- **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
+
 ## 1.3.0
 
 - **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.

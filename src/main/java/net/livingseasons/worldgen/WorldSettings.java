@@ -2,6 +2,7 @@ package net.livingseasons.worldgen;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
@@ -29,6 +30,8 @@ public final class WorldSettings {
 	public static final int MAX_TOP = 2031;
 	/** The game only allows build limits in steps of this many blocks. */
 	public static final int TOP_STEP = 16;
+	/** The newest look of our rocks: 1 is that of 1.2.1 and 1.3.0, 2 has bare sea stacks and no grass under water. */
+	public static final int ROCK_SHAPES = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -48,6 +51,11 @@ public final class WorldSettings {
 	public double boulders = 1;
 	/** Roads between villages. */
 	public boolean villageRoads = true;
+	/**
+	 * Which look the world's rocks have. Not a choice: new worlds get the newest, and a world keeps what it was made with.
+	 * Files from 1.3.0 and older do not have this and mean 1.
+	 */
+	public int rockShapes = ROCK_SHAPES;
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */
 	public int daysPerSeason = 0;
 
@@ -84,6 +92,7 @@ public final class WorldSettings {
 				settings.write(path);
 			}
 		}
+		settings.rockShapes = ROCK_SHAPES;
 		return settings;
 	}
 
@@ -93,8 +102,14 @@ public final class WorldSettings {
 			return null;
 		}
 		try {
-			WorldSettings settings = GSON.fromJson(Files.readString(path), WorldSettings.class);
-			return settings == null ? null : settings.limited();
+			JsonObject json = GSON.fromJson(Files.readString(path), JsonObject.class);
+			if (json == null) {
+				return null;
+			}
+			if (!json.has("rockShapes")) {
+				json.addProperty("rockShapes", 1);
+			}
+			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {
 			LivingSeasons.LOGGER.error("Could not read world settings from {}", path, e);
 			return null;
@@ -126,6 +141,7 @@ public final class WorldSettings {
 		treeSize = limit(treeSize, 0.6, 1.5);
 		giantTrees = limit(giantTrees, 0, 2);
 		boulders = limit(boulders, 0, 3);
+		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		daysPerSeason = Math.max(0, Math.min(365, daysPerSeason));
 		return this;
 	}

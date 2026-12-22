@@ -58,8 +58,11 @@ public final class RockPlacer {
 
 	private static boolean one(WorldGenLevel level, RandomSource random, int x, int z, Config config, boolean generating) {
 		RockGrower.Kind kind = pick(config, random);
-		RockGrower.Rock rock = RockGrower.grow(kind, random.nextLong(), 1);
-		int reach = rock.reach();
+		long seed = random.nextLong();
+		// Worlds made before the redrawn rocks keep the old ones, so the sea looks the same on both sides of explored land.
+		boolean redrawn = WorldSettings.active().rockShapes >= 2, stack = redrawn && kind.name().equals("sea_stack");
+		RockGrower.Rock rock = stack ? null : RockGrower.grow(kind, seed, 1);
+		int reach = stack ? SeaStack.REACH : rock.reach();
 		if (reach > MAX_REACH) {
 			return false;
 		}
@@ -86,6 +89,9 @@ public final class RockPlacer {
 			return false;
 		}
 		int y = (ground + low) / 2;
+		if (stack) {
+			rock = SeaStack.grow(seed, level.getSeaLevel() - y);
+		}
 		if (y + rock.top() >= level.getMaxY()) {
 			return false;
 		}
@@ -100,8 +106,13 @@ public final class RockPlacer {
 		String[] names = rock.names();
 		for (int i = 0; i < names.length; i++) {
 			int cy = cells[i * 3 + 1];
-			BlockState stone = WorldgenBlocks.block(names[i]);
-			level.setBlock(p.set(x + cells[i * 3], y + cy, z + cells[i * 3 + 2]), stone, 2);
+			p.set(x + cells[i * 3], y + cy, z + cells[i * 3 + 2]);
+			String name = names[i];
+			if (redrawn && name.equals("grass_block") && !level.getFluidState(p.move(0, 1, 0)).isEmpty()) {
+				// Grass does not grow under water.
+				name = kind.stones()[0];
+			}
+			level.setBlock(p.setY(y + cy), WorldgenBlocks.block(name), 2);
 			if (cy == 0) {
 				// Nothing hangs over a drop: carry the foot down to the ground.
 				BlockState foot = WorldgenBlocks.block(kind.stones()[0]);
