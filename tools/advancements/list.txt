@@ -292,7 +292,7 @@ journeyman | trial | golden_pickaxe | goal | On the Road | Become a Journeyman i
 expert | journeyman | diamond_pickaxe | goal | People Ask You Things | Become an Expert in any skill | max/title x 3 | diamond x 2
 master | expert | netherite_pickaxe | challenge | Nothing Left to Learn? | Become a Master in any skill | max/title x 4 | diamond x 6
 grandmaster | master | nether_star | challenge | A Life's Work | Reach level 100 in any skill | max/skill x 100 | netherite_ingot x 2
-all_rounder | level_20 | crafting_table | goal | Jack of All Trades | Reach level 10 in all 11 skills | skills_at/10 x 11 | emerald x 16
+all_rounder | level_20 | crafting_table | goal | Jack of All Trades | Reach level 10 in 11 skills | skills_at/10 x 11 | emerald x 16
 all_apprentice | all_rounder | smithing_table | challenge | Master of Some | Reach level 40 in 6 skills | skills_at/40 x 6 | diamond x 8
 wood | level_10 | iron_axe | goal | Splinters and Sweat | Reach Woodcutting level 40 | skill/woodcutting x 40 | diamond_axe
 mine | level_10 | iron_pickaxe | goal | Dust in Your Lungs | Reach Mining level 40 | skill/mining x 40 | diamond_pickaxe
@@ -305,6 +305,15 @@ archery | swords | bow | goal | Loose! | Reach Archery level 40 | skill/archery 
 toughness | swords | iron_chestplate | goal | Thick as Old Boots | Reach Toughness level 40 | skill/toughness x 40 | diamond_chestplate
 agility | toughness | rabbit_foot | goal | Light on Your Feet | Reach Agility level 40 | skill/agility x 40 | diamond_boots{feather_falling}
 luck | archery | emerald | goal | Four-Leaf Clover | Reach Luck level 40 | skill/luck x 40 | emerald x 24
+axes | wood | diamond_axe | goal | Not for Trees | Reach Axes level 40 | skill/axes x 40 | golden_apple x 2
+spears | swords | iron_spear | goal | Keep Your Distance | Reach Spears level 40 | skill/spears x 40 | diamond_spear
+maces | swords | mace | goal | Heavy Argument | Reach Maces level 40 | skill/maces x 40 | wind_charge x 32
+tridents | archery | trident | goal | Three Good Points | Reach Tridents level 40 | skill/tridents x 40 | prismarine_shard x 32
+shields | toughness | shield | goal | Behind the Boards | Reach Shields level 40 | skill/shields x 40 | shield{unbreaking}
+exploration | agility | compass | goal | Itchy Feet | Reach Exploration level 40 | skill/exploration x 40 | spyglass + golden_carrot x 16
+exploration_master | exploration | filled_map | challenge | No Blank Spaces | Reach Exploration level 80 | skill/exploration x 80 | diamond x 6
+all_weapons | all_apprentice | iron_sword | challenge | The Whole Armory | Reach level 20 in all six weapon skills | skill/swords x 20, skill/axes x 20, skill/spears x 20, skill/maces x 20, skill/tridents x 20, skill/archery x 20 | netherite_scrap x 4
+all_seventeen | all_rounder | nether_star | challenge | A Hand in Everything | Reach level 10 in all 17 skills | skills_at/10 x 17 | diamond_block x 2
 skills_done | grandmaster | beacon | challenge | Hands of a Legend | Finish every other page of this chapter | chapter | netherite_block
 
 @ deeds | Tales of Daring | Songs for the tavern. | iron_sword | cobblestone

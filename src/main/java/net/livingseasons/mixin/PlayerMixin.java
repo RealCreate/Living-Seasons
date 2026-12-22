@@ -1,6 +1,9 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Perk;
+import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.SkillsConfig;
 import net.livingseasons.world.SeasonServer;
@@ -10,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Blizzards make you burn through food twice as fast. The Marathon perk halves it while sprinting. */
+/** Blizzards make you burn through food twice as fast. Exploration makes food last longer, and the Marathon perk halves hunger while sprinting. */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 	@ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
@@ -19,8 +22,12 @@ public abstract class PlayerMixin {
 			if (SeasonServer.isInBlizzard(player)) {
 				amount *= 2f;
 			}
-			if (player.isSprinting() && SkillsConfig.INSTANCE.skills && Skills.data(player).has(Perk.MARATHON)) {
-				amount *= 0.5f;
+			if (SkillsConfig.INSTANCE.skills) {
+				SkillData data = Skills.data(player);
+				amount *= 1f - Leveling.bonus(data.level(Skill.EXPLORATION), SkillsConfig.INSTANCE.hungerSavingAtMax);
+				if (player.isSprinting() && data.has(Perk.MARATHON)) {
+					amount *= 0.5f;
+				}
 			}
 		}
 		return amount;

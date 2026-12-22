@@ -55,7 +55,37 @@ public enum Perk {
 	TREASURE_SENSE("treasure_sense", "Treasure Sense", "Sparks lead you to unopened treasure chests within 24 blocks."),
 	LUCKY_STRIKE("lucky_strike", "Lucky Strike", "10% chance that a monster you slay drops everything twice."),
 	JACKPOT("jackpot", "Jackpot", "1 in 10 treasure chests also holds a treasure from an end city or a bastion."),
-	NINE_LIVES("nine_lives", "Nine Lives", "A deadly blow leaves you at 1 heart instead, once every 20 minutes.");
+	NINE_LIVES("nine_lives", "Nine Lives", "A deadly blow leaves you at 1 heart instead, once every 20 minutes."),
+
+	CLEAVE("cleave", "Cleave", "Axe hits also strike the monsters next to your target, for 30% of the damage."),
+	FRENZY("frenzy", "Frenzy", "Slaying something with an axe gives you Strength for 8 seconds."),
+	ARMOR_BREAKER("armor_breaker", "Armor Breaker", "Axes deal 30% more damage to anyone in armor."),
+	CRIPPLING_BLOW("crippling_blow", "Crippling Blow", "Axe hits weaken the target for 4 seconds."),
+
+	CAVALRY("cavalry", "Cavalry", "Spears deal 40% more damage while you ride."),
+	FIRST_STRIKE("first_strike", "First Strike", "Spears deal 40% more damage to unhurt enemies."),
+	MOMENTUM("momentum", "Momentum", "Slaying something with a spear gives you Speed II for 8 seconds."),
+	PHALANX("phalanx", "Phalanx", "Take 20% less damage from enemies in front of you while holding a spear."),
+
+	FEATHERWEIGHT("featherweight", "Featherweight", "Falls hurt you half as much while you hold a mace."),
+	HEAVY_HANDED("heavy_handed", "Heavy Handed", "Mace hits stagger the target for 2 seconds."),
+	METEOR("meteor", "Meteor", "Smash attacks deal 30% more damage."),
+	AFTERSHOCK("aftershock", "Aftershock", "Smash attacks hurt monsters within 4 blocks for 40% of the damage."),
+
+	SEA_HUNTER("sea_hunter", "Sea Hunter", "Tridents deal 30% more damage while you are in water or rain."),
+	HARPOON("harpoon", "Harpoon", "A thrown trident pulls what it hits toward you."),
+	THUNDERHEAD("thunderhead", "Thunderhead", "15% chance that a thrown trident calls lightning, in any weather."),
+	TIDEWALKER("tidewalker", "Tidewalker", "Breathe underwater and swim fast while you hold a trident."),
+
+	BULWARK("bulwark", "Bulwark", "Take 10% less damage while you carry a shield in either hand."),
+	SHIELD_BASH("shield_bash", "Shield Bash", "Blocking a blow throws the attacker back."),
+	RALLY("rally", "Rally", "Blocking heals half a heart, once every 2 seconds."),
+	ARROW_CATCHER("arrow_catcher", "Arrow Catcher", "Arrows you block end up in your inventory."),
+
+	PATHFINDER("pathfinder", "Pathfinder", "Move 20% faster on paths, gravel, cobblestone and planks."),
+	FRESH_EYES("fresh_eyes", "Fresh Eyes", "A discovery gives 50% more XP in every skill for 5 minutes."),
+	TRAILBLAZER("trailblazer", "Trailblazer", "A discovery heals you and gives you Speed for a minute."),
+	CAVE_EYES("cave_eyes", "Cave Eyes", "See in the dark underground.");
 
 	public final String id;
 	public final String displayName;

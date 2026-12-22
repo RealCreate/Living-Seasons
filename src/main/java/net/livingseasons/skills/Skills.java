@@ -32,13 +32,13 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -109,15 +109,8 @@ public final class Skills {
 			}
 		});
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, killed, source) -> {
-			if (!(killer instanceof ServerPlayer sp) || !(killed instanceof Enemy)) {
-				return;
-			}
-			String type = BuiltInRegistries.ENTITY_TYPE.getKey(killed.getType()).getPath();
-			if (source.getDirectEntity() == sp && Skill.forTool(sp.getMainHandItem()) == Skill.SWORDS) {
-				addXp(sp, Skill.SWORDS, Math.max(2, Math.round(killed.getMaxHealth() / 2f)));
-				trialEvent(sp, Skill.SWORDS, Trial.Kind.KILL, type, 1, 0);
-			} else if (source.getDirectEntity() instanceof AbstractArrow) {
-				trialEvent(sp, Skill.ARCHERY, Trial.Kind.ARROW_KILL, type, 1, sp.distanceTo(killed));
+			if (killer instanceof ServerPlayer sp && killed instanceof Enemy) {
+				Weapons.onKill(sp, killed, source);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Skills::afterDamage);
@@ -125,6 +118,7 @@ public final class Skills {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TreeFelling.clear();
 			Adventuring.clear();
+			Exploring.clear();
 		});
 		SkillLoot.init();
 		Adventuring.init();
@@ -179,6 +173,9 @@ public final class Skills {
 		boolean seasonal = SkillsConfig.INSTANCE.seasonalXpBonus && skill.bonusSeason != null && SeasonClock.season() == skill.bonusSeason;
 		if (seasonal) {
 			amount = Math.round(amount * skill.bonusMultiplier);
+		}
+		if (Exploring.freshEyes(player)) {
+			amount = Math.round(amount * 1.5f);
 		}
 		SkillData before = data(player);
 		int passed = before.passed(skill);
@@ -304,6 +301,9 @@ public final class Skills {
 			case HUSBANDRY -> "Twins";
 			case AGILITY -> "Speed";
 			case LUCK -> "Lucky finds";
+			case AXES, SPEARS, MACES, TRIDENTS -> "Damage";
+			case SHIELDS -> "Strikes back";
+			case EXPLORATION -> "Hunger";
 		};
 	}
 
@@ -314,12 +314,14 @@ public final class Skills {
 			case WOODCUTTING -> String.format(Locale.ROOT, "%.2fx", 1f / Leveling.fellingTime(level));
 			case MINING, DIGGING -> "+" + percent(level, cfg.miningSpeedAtMax);
 			case FARMING -> percent(level, cfg.extraCropChanceAtMax);
-			case SWORDS, ARCHERY -> "+" + percent(level, cfg.combatDamageAtMax);
+			case SWORDS, ARCHERY, AXES, SPEARS, MACES, TRIDENTS -> "+" + percent(level, cfg.combatDamageAtMax);
 			case TOUGHNESS -> "-" + percent(level, cfg.armorProtectionAtMax);
 			case FISHING -> "+" + percent(level, cfg.biteSpeedAtMax);
 			case HUSBANDRY -> percent(level, cfg.twinChanceAtMax);
 			case AGILITY -> "+" + percent(level, cfg.moveSpeedAtMax);
 			case LUCK -> percent(level, cfg.luckyFindChanceAtMax);
+			case SHIELDS -> percent(level, cfg.shieldReturnAtMax);
+			case EXPLORATION -> "-" + percent(level, cfg.hungerSavingAtMax);
 		};
 	}
 
@@ -337,6 +339,12 @@ public final class Skills {
 			case HUSBANDRY -> "Your chance of twins when you breed two animals.";
 			case AGILITY -> "How much faster you move. Falls hurt you less too.";
 			case LUCK -> "Your chance of an extra find in every treasure chest: the best of what that chest could hold. You also fish up more treasure.";
+			case AXES -> "How much harder an axe hits. Chopping trees is Woodcutting.";
+			case SPEARS -> "How much harder a spear hits.";
+			case MACES -> "How much harder a mace hits.";
+			case TRIDENTS -> "How much harder a trident hits, in your hand or thrown.";
+			case SHIELDS -> "How much of a blow you block goes back to the attacker.";
+			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP.";
 		};
 	}
 
@@ -575,13 +583,19 @@ public final class Skills {
 	}
 
 	private static void afterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
+		if (!SkillsConfig.INSTANCE.skills) {
+			return;
+		}
+		if (blocked && entity instanceof ServerPlayer player) {
+			Weapons.onBlocked(player, source, baseDamage);
+		}
 		if (damageTaken <= 0f) {
 			return;
 		}
-		if (source.getDirectEntity() instanceof AbstractArrow arrow && source.getEntity() instanceof ServerPlayer shooter && shooter != entity) {
-			double distance = shooter.distanceTo(entity);
-			addXp(shooter, Skill.ARCHERY, Math.round(damageTaken) + (int) (distance / 6));
-			trialEvent(shooter, Skill.ARCHERY, Trial.Kind.ARROW_HIT, BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath(), 1, distance);
+		if (source.getEntity() instanceof ServerPlayer attacker && attacker != entity) {
+			Weapons.onHit(attacker, entity, source, damageTaken);
+		}
+		if (source.getDirectEntity() instanceof AbstractArrow arrow && !(arrow instanceof ThrownTrident) && source.getEntity() instanceof ServerPlayer shooter && shooter != entity) {
 			SkillData data = data(shooter);
 			if (data.has(Perk.PINNING_SHOT)) {
 				entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
@@ -592,10 +606,6 @@ public final class Skills {
 					Block.popResource(shooter.level(), shooter.blockPosition(), back);
 				}
 			}
-		}
-		if (source.getEntity() instanceof ServerPlayer attacker && source.getDirectEntity() == attacker
-			&& Skill.forTool(attacker.getMainHandItem()) == Skill.SWORDS && data(attacker).has(Perk.LIFESTEAL)) {
-			attacker.heal(damageTaken * 0.1f);
 		}
 		if (entity instanceof ServerPlayer player) {
 			if (source.is(DamageTypeTags.IS_FALL) && player.isAlive()) {
@@ -621,6 +631,7 @@ public final class Skills {
 	private static void tick(MinecraftServer server) {
 		TreeFelling.tickCrowns();
 		Adventuring.tick(server);
+		Weapons.tick();
 		if (server.getTickCount() % 200 != 0) {
 			return;
 		}
@@ -663,34 +674,14 @@ public final class Skills {
 		return progress;
 	}
 
-	/** Server: sword and bow skills hit harder, Toughness takes less. */
+	/** Server: weapon skills hit harder, Toughness takes less. */
 	public static float modifyIncomingDamage(LivingEntity target, DamageSource source, float damage) {
 		if (!SkillsConfig.INSTANCE.skills || damage <= 0f) {
 			return damage;
 		}
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
-		Entity direct = source.getDirectEntity();
 		if (source.getEntity() instanceof ServerPlayer attacker && attacker != target) {
-			SkillData data = data(attacker);
-			if (direct == attacker && Skill.forTool(attacker.getMainHandItem()) == Skill.SWORDS) {
-				damage *= 1f + Leveling.bonus(data.level(Skill.SWORDS), cfg.combatDamageAtMax);
-				if (data.has(Perk.CRITICAL_STRIKE) && attacker.getRandom().nextFloat() < 0.15f) {
-					damage *= 1.5f;
-					critEffect(target);
-				}
-				if (data.has(Perk.EXECUTIONER) && target.getHealth() < target.getMaxHealth() * 0.3f) {
-					damage *= 1.5f;
-				}
-			} else if (direct instanceof AbstractArrow) {
-				damage *= 1f + Leveling.bonus(data.level(Skill.ARCHERY), cfg.combatDamageAtMax);
-				if (data.has(Perk.STEADY_AIM) && attacker.distanceTo(target) >= 24) {
-					damage *= 1.3f;
-				}
-				if (data.has(Perk.HEADHUNTER) && attacker.getRandom().nextFloat() < 0.15f) {
-					damage *= 2f;
-					critEffect(target);
-				}
-			}
+			damage = Weapons.modifyDamage(attacker, target, source, damage);
 		}
 		if (source.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && data(owner).has(Perk.LOYAL_PACK)) {
 			damage *= 1.5f;
@@ -702,6 +693,9 @@ public final class Skills {
 			SkillData data = data(player);
 			if (source.is(DamageTypeTags.IS_FALL)) {
 				damage *= 1f - Leveling.bonus(data.level(Skill.AGILITY), cfg.fallProtectionAtMax);
+				if (data.has(Perk.FEATHERWEIGHT) && player.getMainHandItem().is(Items.MACE)) {
+					damage *= 0.5f;
+				}
 			}
 			int level = data.level(Skill.TOUGHNESS);
 			if (source.is(DamageTypeTags.IS_FREEZING) || source.is(BodyTemperature.HYPOTHERMIA)) {
@@ -718,6 +712,7 @@ public final class Skills {
 			if (data.has(Perk.IRON_WILL) && player.getHealth() < 8f) {
 				damage *= 0.75f;
 			}
+			damage = Weapons.modifyTaken(player, data, source, damage);
 			if (data.has(Perk.GUARDIAN) && Skill.forTool(player.getMainHandItem()) == Skill.SWORDS) {
 				damage *= 0.85f;
 			}
@@ -725,7 +720,7 @@ public final class Skills {
 		return damage;
 	}
 
-	private static void critEffect(LivingEntity target) {
+	static void critEffect(LivingEntity target) {
 		if (target.level() instanceof ServerLevel level) {
 			level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
 		}

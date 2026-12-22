@@ -35,6 +35,12 @@ final class SkillIcons {
 			case HUSBANDRY -> Items.EGG;
 			case AGILITY -> Items.LEATHER_BOOTS;
 			case LUCK -> Items.RABBIT_FOOT;
+			case AXES -> Items.DIAMOND_AXE;
+			case SPEARS -> Items.IRON_SPEAR;
+			case MACES -> Items.MACE;
+			case TRIDENTS -> Items.TRIDENT;
+			case SHIELDS -> Items.SHIELD;
+			case EXPLORATION -> Items.COMPASS;
 		});
 	}
 
@@ -93,6 +99,30 @@ final class SkillIcons {
 			case "lu2" -> Items.GILDED_BLACKSTONE;
 			case "lu3" -> Items.TRIAL_KEY;
 			case "lu4" -> Items.PURPUR_BLOCK;
+			case "ax1" -> Items.ROTTEN_FLESH;
+			case "ax2" -> Items.CROSSBOW;
+			case "ax3" -> Items.GOLDEN_AXE;
+			case "ax4" -> Items.SADDLE;
+			case "sp1" -> Items.SPIDER_EYE;
+			case "sp2" -> Items.GUNPOWDER;
+			case "sp3" -> Items.SADDLE;
+			case "sp4" -> Items.PORKCHOP;
+			case "ma1" -> Items.MACE;
+			case "ma2" -> Items.WIND_CHARGE;
+			case "ma3" -> Items.BREEZE_ROD;
+			case "ma4" -> Items.ELYTRA;
+			case "tr1" -> Items.COPPER_INGOT;
+			case "tr2" -> Items.TARGET;
+			case "tr3" -> Items.PRISMARINE_SHARD;
+			case "tr4" -> Items.WET_SPONGE;
+			case "sh1" -> Items.SHIELD;
+			case "sh2" -> Items.ARROW;
+			case "sh3" -> Items.TNT;
+			case "sh4" -> Items.SADDLE;
+			case "ex1" -> Items.MAP;
+			case "ex2" -> Items.BELL;
+			case "ex3" -> Items.END_STONE;
+			case "ex4" -> Items.FILLED_MAP;
 			default -> Items.PAPER;
 		});
 	}
@@ -143,6 +173,30 @@ final class SkillIcons {
 			case LUCKY_STRIKE -> Items.GOLDEN_SWORD;
 			case JACKPOT -> Items.DIAMOND;
 			case NINE_LIVES -> Items.TOTEM_OF_UNDYING;
+			case CLEAVE -> Items.GOLDEN_AXE;
+			case FRENZY -> Items.BLAZE_POWDER;
+			case ARMOR_BREAKER -> Items.IRON_CHESTPLATE;
+			case CRIPPLING_BLOW -> Items.FERMENTED_SPIDER_EYE;
+			case CAVALRY -> Items.SADDLE;
+			case FIRST_STRIKE -> Items.GOLDEN_SPEAR;
+			case MOMENTUM -> Items.SUGAR;
+			case PHALANX -> Items.DIAMOND_SPEAR;
+			case FEATHERWEIGHT -> Items.FEATHER;
+			case HEAVY_HANDED -> Items.ANVIL;
+			case METEOR -> Items.FIRE_CHARGE;
+			case AFTERSHOCK -> Items.CRACKED_STONE_BRICKS;
+			case SEA_HUNTER -> Items.WATER_BUCKET;
+			case HARPOON -> Items.LEAD;
+			case THUNDERHEAD -> Items.GLOWSTONE_DUST;
+			case TIDEWALKER -> Items.HEART_OF_THE_SEA;
+			case BULWARK -> Items.IRON_BLOCK;
+			case SHIELD_BASH -> Items.PISTON;
+			case RALLY -> Items.GLISTERING_MELON_SLICE;
+			case ARROW_CATCHER -> Items.ARROW;
+			case PATHFINDER -> Items.DIRT_PATH;
+			case FRESH_EYES -> Items.SPYGLASS;
+			case TRAILBLAZER -> Items.CAMPFIRE;
+			case CAVE_EYES -> Items.GLOW_BERRIES;
 		});
 	}
 }
