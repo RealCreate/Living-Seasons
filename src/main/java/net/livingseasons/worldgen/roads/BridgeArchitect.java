@@ -1131,62 +1131,68 @@ final class BridgeArchitect {
 
 	// ---------------------------------------------------------------- rope bridge
 
-	private static final int ROPE_TOWER = 10;
+	/** How high above the deck the ropes start, and how high the towers reach. */
+	private static final int ROPE_TOP = 12;
+	private static final int ROPE_TOWER = 17;
+	/** Height of the gate beam. The struts of a tower lean against it. */
+	private static final int ROPE_GATE = 6;
 
-	/** A hanging bridge between two timber towers, held back by long stays. */
+	/** A sagging bridge of loose boards on dark ropes, between two tall timber towers that narrow to a pair of horns. */
 	private void rope() {
-		Direction.Axis across = b.right.getAxis();
+		// Pale towers and dark ropes, so that the ropes stand out as lines.
+		boolean dark = wood == Timber.SPRUCE || wood == Timber.DARK_OAK;
+		Timber pale = dark ? Timber.OAK : wood;
+		Timber ropes = dark ? wood : wood.partner();
 		for (int a = 0; a < length; a++) {
-			boolean tower = in(a) < 4;
 			for (int c = -DECK; c <= DECK; c++) {
-				if (tower) {
-					surface(a, c, Math.abs(c) == DECK ? frame.planks : wood.planks, slabOf(wood));
+				if (in(a) < 4) {
+					surface(a, c, Math.abs(c) == DECK ? ropes.planks : pale.planks, slabOf(pale));
 					continue;
 				}
-				// Boards that hang loose: slabs, some of another wood, some just trapdoors.
 				double roll = b.hash(a, c, 0, 75);
-				Timber board = roll < 0.25 ? frame : wood;
+				Timber board = b.hash(a / 2, 0, 0, 76) < 0.3 || roll < 0.12 ? ropes : pale;
 				if (b.half(a)) {
 					b.put(a, c, base(a) + 1, slabOf(board).defaultBlockState());
 				} else {
-					b.put(a, c, base(a), roll > 0.93 && Math.abs(c) < DECK ? Blueprint.lid(wood.trapdoor, b.ahead, true) : board.topSlab);
+					b.put(a, c, base(a), roll > 0.94 && Math.abs(c) < DECK ? Blueprint.lid(pale.trapdoor, b.ahead, true) : board.topSlab);
 				}
 			}
 		}
-		for (int e = -1; e <= 1; e += 2) {
-			ropeTower(e);
+		int first = base(0) + ROPE_TOP;
+		int last = base(length - 1) + ROPE_TOP;
+		int from = 1;
+		int to = length - 2;
+		int[] cable = new int[length];
+		for (int a = from; a <= to; a++) {
+			double t = (a - from) / (double) (to - from);
+			double low = Math.abs(2 * t - 1);
+			double line = first + (last - first) * t;
+			double middle = base(length / 2) + 2;
+			cable[a] = (int) Math.round(Math.max(base(a) + 2, middle + (line - middle) * low * low));
 		}
-		int first = base(0) + ROPE_TOWER;
-		int last = base(length - 1) + ROPE_TOWER;
-		int from = 2;
-		int to = length - 3;
 		for (int s = -1; s <= 1; s += 2) {
 			int c = s * RAIL;
-			int before = first - 1;
 			for (int a = from + 1; a < to; a++) {
-				double t = (a - from) / (double) (to - from);
-				double low = 2 * t - 1;
-				double middle = base(length / 2) + 3;
-				double line = first - 1 + (last - first) * t;
-				int cable = (int) Math.round(Math.max(base(a) + 2, middle + (line - middle) * low * low));
 				int deck = base(a) + (b.half(a) ? 1 : 0);
-				int next = a + 1 >= to ? last - 1 : cable;
-				b.put(a, c, deck, wood.fence.defaultBlockState());
-				for (int y = deck + 1; y <= cable; y++) {
-					// Ropes are close together, thin ones between thick ones.
-					boolean thick = in(a) % 2 == 0 || y == deck + 1 || y >= cable - 1;
-					b.put(a, c, y, thick ? wood.fence.defaultBlockState() : Blocks.IRON_CHAIN.defaultBlockState());
+				b.put(a, c, deck, ropes.topSlab);
+				b.put(a, c, deck + 1, ropes.fence.defaultBlockState());
+				// The rope itself: one line that steps down without a break.
+				int above = Math.max(cable[a], Math.max(cable[a - 1], cable[a + 1]));
+				for (int y = Math.max(cable[a], deck + 2); y <= above; y++) {
+					b.put(a, c, y, ropes.fence.defaultBlockState());
 				}
-				for (int y = cable + 1; y < Math.max(before, next) && a - from < 2; y++) {
-					b.put(a, c, y, wood.fence.defaultBlockState());
-				}
-				before = cable;
-				if (in(a) % 7 == 3 && in(a) > 4) {
-					b.put(a, c, deck - 1, Blueprint.lantern(true));
+				if (in(a) % 2 == 1) {
+					// Every other block a rope holds the deck. They stand apart, so they stay single lines.
+					for (int y = deck + 2; y < cable[a]; y++) {
+						b.put(a, c, y, ropes.fence.defaultBlockState());
+					}
+				} else if (in(a) % 8 == 4 && cable[a] > deck + 3) {
+					b.put(a, c, deck + 2, Blueprint.lantern(false));
 				}
 			}
 		}
 		for (int e = -1; e <= 1; e += 2) {
+			ropeTower(e, pale, ropes);
 			int a = e < 0 ? 0 : length - 1;
 			for (int c = -OUT; c <= OUT; c++) {
 				for (int d = 0; d < 4; d++) {
@@ -1197,77 +1203,90 @@ final class BridgeArchitect {
 			}
 			for (int c = -RAIL; c <= RAIL; c++) {
 				// The deck of the tower rests on beams that reach back to the bank.
-				b.put(a - 3 * e, c, base(a - 3 * e) - 1, frame.beam(across));
-				b.put(a - 4 * e, c, base(a - 4 * e) - 1, Blueprint.under(frame.stairs, b.along(e)));
+				b.put(a - 3 * e, c, base(a - 3 * e) - 1, ropes.beam(b.right.getAxis()));
+				b.put(a - 4 * e, c, base(a - 4 * e) - 1, Blueprint.under(ropes.stairs, b.along(e)));
 			}
 		}
 	}
 
-	/** Four legs that lean together, tied by beams, with stays that run back to the ground. */
-	private void ropeTower(int e) {
-		int a = e < 0 ? 0 : length - 1;
+	/** One tower: it stands on rocks, gets narrower twice, and leans on two struts that end in rocks as well. */
+	private void ropeTower(int e, Timber pale, Timber ropes) {
+		int end = e < 0 ? 0 : length - 1;
 		int in = -e;
-		int y = base(a);
+		int a = end + in;
+		int y = base(end);
 		Direction.Axis across = b.right.getAxis();
 		Direction.Axis along = b.ahead.getAxis();
 		for (int s = -1; s <= 1; s += 2) {
 			int c = s * RAIL;
-			for (int d = 0; d <= 3; d += 3) {
-				for (int up = 0; up <= 5; up++) {
-					b.put(a + in * d, c, y + up, up == 0 ? frame.log : wood.stripped);
-				}
-				b.put(a + in * d, s * OUT, y, frame.log);
-				b.put(a + in * d, s * OUT, y + 1, Blueprint.stairs(frame.stairs, b.side(-s)));
+			// Rocks around the foot.
+			for (int d = -1; d <= 1; d++) {
+				b.put(a + d, c, y, masonry(a + d, c).apply(y));
+				b.put(a + d, s * OUT, y, masonry(a + d, s * OUT).apply(y));
 			}
-			// A frame half way up, then two legs close together.
-			for (int d = 0; d <= 3; d++) {
-				b.put(a + in * d, c, y + 6, frame.strippedBeam(along));
-				b.put(a + in * d, s * OUT, y + 6, Blueprint.shutter(wood.trapdoor, b.side(s)));
-				if (d == 1 || d == 2) {
-					for (int up = 7; up <= ROPE_TOWER; up++) {
-						b.put(a + in * d, c, y + up, wood.stripped);
+			b.put(a - 1, c, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.along(1)));
+			b.put(a + 1, c, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.along(-1)));
+			b.put(a, s * OUT, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.side(-s)));
+			// Legs with their bark on up to the gate, bare above it.
+			for (int up = 1; up <= 9; up++) {
+				b.put(a, c, y + up, up < ROPE_GATE - 1 ? pale.log : pale.stripped);
+			}
+			b.put(a, c, y + 10, Blueprint.stairs(pale.stairs, b.side(-s)));
+			for (int up = 8; up <= 14; up++) {
+				b.put(a, s * 2, y + up, pale.stripped);
+			}
+			b.put(a, s * 2, y + 15, Blueprint.stairs(pale.stairs, b.side(-s)));
+			for (int up = 13; up <= ROPE_TOWER; up++) {
+				b.put(a, s, y + up, up == ROPE_TOWER ? pale.planks : pale.stripped);
+			}
+			// Beam ends that stick out on all sides, two at the gate and one where the ropes start.
+			for (int up = ROPE_GATE; up <= ROPE_GATE + 1; up++) {
+				b.put(a, s * OUT, y + up, up == ROPE_GATE ? pale.strippedBeam(across) : Blueprint.shutter(pale.trapdoor, b.side(s)));
+			}
+			for (int d = -1; d <= 1; d += 2) {
+				b.put(a + d, c, y + ROPE_GATE, pale.strippedBeam(along));
+				b.put(a + d, c, y + ROPE_GATE - 1, Blueprint.under(pale.stairs, b.along(-d)));
+				b.put(a + d, s * 2, y + ROPE_TOP, ropes.beam(along));
+			}
+			b.put(a, c, y + ROPE_TOP, ropes.beam(across));
+			b.put(a, c, y + ROPE_TOP - 1, Blueprint.under(ropes.stairs, b.side(-s)));
+			b.put(a + in, c, y + ROPE_TOP, ropes.planks);
+			b.put(a + in, c, y + ROPE_TOP + 1, Blueprint.lantern(false));
+
+			// The struts, a stair of timber from the gate down to a heap of rocks.
+			for (int k = 0; k <= ROPE_GATE + 3; k++) {
+				int at = a + e * (2 + k);
+				int h = y + ROPE_GATE - k;
+				b.hang(at, c, h, pale.strippedBeam(along));
+				b.hang(at, c, h - 1, Blueprint.under(pale.stairs, b.along(e)));
+			}
+			int heap = a + e * (ROPE_GATE + 1);
+			for (int d = -1; d <= 2; d++) {
+				for (int o = -1; o <= 1; o++) {
+					int far = Math.abs(o) + (d < 0 || d > 1 ? 1 : 0);
+					if (far < 2) {
+						b.foot(heap + e * d, c + s * o, far == 0 ? 2 : 1, y + 3, masonry(heap + e * d, c + s * o));
 					}
-					b.put(a + in * d, c, y + ROPE_TOWER + 1, frame.planks);
-					b.put(a + in * d, c, y + ROPE_TOWER + 2, d == 1 == s > 0 ? slabOf(frame).defaultBlockState() : Blueprint.lantern(false));
-					b.put(a + in * d, c, y + 5, Blueprint.under(wood.stairs, b.along(d == 1 ? -in : in)));
-				} else {
-					b.put(a + in * d, c, y + 7, Blueprint.stairs(frame.stairs, b.along(d == 0 ? in : -in)));
 				}
 			}
-			b.put(a, c, y + ROPE_TOWER + 1, Blueprint.under(frame.stairs, b.along(in)));
-			b.put(a + in * 3, c, y + ROPE_TOWER + 1, Blueprint.under(frame.stairs, b.along(-in)));
-			// Stays: a slope of stairs from the top of the tower down to stone anchors.
-			for (int k = 0; k <= ROPE_TOWER + 1; k++) {
-				int at = a + e * (1 + k);
-				int h = y + ROPE_TOWER - 1 - k;
-				if (k > 0) {
-					b.hang(at, c, h + 1, Blueprint.stairs(wood.stairs, b.along(in)));
-				}
-				b.hang(at, c, h, Blueprint.under(wood.stairs, b.along(e)));
-				if (h == y || h == y + 1) {
-					b.foot(at, s * OUT, 1, y + 3, masonry(at, s * OUT));
-					b.foot(at, c, 2, y + 3, masonry(at, c));
-				}
-			}
-			b.put(a, c, y + ROPE_TOWER, Blueprint.under(frame.stairs, b.along(in)));
-			b.put(a, c, y + ROPE_TOWER - 1, wood.stripped);
-			b.put(a, c, y + ROPE_TOWER - 2, wood.stripped);
 		}
-		for (int d = 0; d <= 3; d += 3) {
-			for (int c = -DECK; c <= DECK; c++) {
-				b.put(a + in * d, c, y + 6, frame.strippedBeam(across));
-				b.put(a + in * d, c, y + 5, Math.abs(c) == DECK ? Blueprint.under(wood.stairs, b.side(c)) : Blueprint.shutter(wood.trapdoor, b.along(d == 0 ? -in : in)));
-			}
-			b.put(a + in * d, 0, y + 5, Blueprint.lantern(true));
+		// Beams between the legs, each with a grille under it.
+		grille(a, y + ROPE_GATE, DECK, pale, ropes, across, true);
+		b.put(a, 0, y + ROPE_GATE - 2, Blueprint.lantern(true));
+		grille(a, y + ROPE_TOP, 1, pale, ropes, across, false);
+		for (int c = -1; c <= 1; c++) {
+			b.put(a, c, y + 9, ropes.fence.defaultBlockState());
 		}
-		for (int d = 1; d <= 2; d++) {
-			for (int c = -DECK; c <= DECK; c++) {
-				b.put(a + in * d, c, y + ROPE_TOWER, frame.strippedBeam(across));
-				if (Math.abs(c) == DECK) {
-					b.put(a + in * d, c, y + ROPE_TOWER - 1, Blueprint.under(wood.stairs, b.side(c)));
-				}
-				b.put(a + in * d, c, y + 8, wood.fence.defaultBlockState());
-			}
+		b.put(a, 0, y + 14, pale.strippedBeam(across));
+		b.put(a, 0, y + 16, ropes.fence.defaultBlockState());
+	}
+
+	/** A cross beam from -half to half, with dark trapdoors below. At the gate the corners are braced. */
+	private void grille(int a, int y, int half, Timber pale, Timber ropes, Direction.Axis across, boolean gate) {
+		for (int c = -half; c <= half; c++) {
+			b.put(a, c, y, pale.strippedBeam(across));
+			b.put(a, c, y - 1, gate && Math.abs(c) == half ? Blueprint.under(pale.stairs, b.side(c)) : gate && c == 0 ? ropes.fence.defaultBlockState()
+				: Blueprint.shutter(ropes.trapdoor, b.ahead));
 		}
 	}
 }
