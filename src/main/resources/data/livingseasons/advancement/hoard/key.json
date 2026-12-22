@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/mace","display":{"icon":{"id":"minecraft:ominous_trial_key"},"title":"The Wrong Kind of Key","description":"Hold an ominous trial key","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

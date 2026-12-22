@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/savanna","display":{"icon":{"id":"minecraft:jungle_leaves"},"title":"Machete Recommended","description":"Find a Jungle","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -2569,6 +2569,2504 @@
   ]
  },
  {
+  "id": "world",
+  "title": "The Wide World",
+  "description": "Go and see for yourself.",
+  "icon": "minecraft:map",
+  "deeds": [
+   {
+    "id": "far",
+    "parent": null,
+    "icon": "minecraft:leather_boots",
+    "frame": "task",
+    "title": "Out of Earshot",
+    "description": "Go 1,000 blocks from the center of the world",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/far"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "far_more",
+    "parent": "far",
+    "icon": "minecraft:iron_boots",
+    "frame": "goal",
+    "title": "Past the Edge of the Map",
+    "description": "Go 5,000 blocks from the center of the world",
+    "reward": [
+     {
+      "item": "minecraft:compass",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/far"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "far_most",
+    "parent": "far_more",
+    "icon": "minecraft:ender_pearl",
+    "frame": "challenge",
+    "title": "Nobody Here Knows Your Name",
+    "description": "Go 15,000 blocks from the center of the world",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/far"
+      ],
+      "need": 15000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "winds",
+    "parent": "far",
+    "icon": "minecraft:compass",
+    "frame": "challenge",
+    "title": "To the Four Winds",
+    "description": "Go 3,000 blocks north, east, south and west",
+    "reward": [
+     {
+      "item": "minecraft:recovery_compass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/north"
+      ],
+      "need": 3000,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "max/east"
+      ],
+      "need": 3000,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "max/south"
+      ],
+      "need": 3000,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "max/west"
+      ],
+      "need": 3000,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "regions",
+    "parent": null,
+    "icon": "minecraft:map",
+    "frame": "task",
+    "title": "Stretch the Map",
+    "description": "Walk the land in 10 regions of 512 by 512 blocks",
+    "reward": [
+     {
+      "item": "minecraft:map",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/region"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "regions_many",
+    "parent": "regions",
+    "icon": "minecraft:cartography_table",
+    "frame": "goal",
+    "title": "Restless Feet",
+    "description": "Walk the land in 50 regions of 512 by 512 blocks",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/region"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "regions_most",
+    "parent": "regions_many",
+    "icon": "minecraft:globe_banner_pattern",
+    "frame": "challenge",
+    "title": "The World Is Your Village",
+    "description": "Walk the land in 200 regions of 512 by 512 blocks",
+    "reward": [
+     {
+      "item": "minecraft:elytra",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/region"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "flowers",
+    "parent": null,
+    "icon": "minecraft:poppy",
+    "frame": "task",
+    "title": "Stop and Smell",
+    "description": "Find a Flower Forest",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/flower_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sunflowers",
+    "parent": "flowers",
+    "icon": "minecraft:sunflower",
+    "frame": "task",
+    "title": "They All Look East",
+    "description": "Find Sunflower Plains",
+    "reward": [
+     {
+      "item": "minecraft:sunflower",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/sunflower_plains"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "birch_old",
+    "parent": "flowers",
+    "icon": "minecraft:birch_log",
+    "frame": "task",
+    "title": "Tall, Pale and Quiet",
+    "description": "Find an Old Growth Birch Forest",
+    "reward": [
+     {
+      "item": "minecraft:birch_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/old_growth_birch_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "grove_cherry",
+    "parent": "flowers",
+    "icon": "minecraft:cherry_leaves",
+    "frame": "goal",
+    "title": "Hanami",
+    "description": "Find a Cherry Grove or a Sakura Valley",
+    "reward": [
+     {
+      "item": "minecraft:cherry_sapling",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/cherry_grove",
+       "biome/sakura_valley"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dark",
+    "parent": "birch_old",
+    "icon": "minecraft:dark_oak_log",
+    "frame": "task",
+    "title": "Bring a Lantern",
+    "description": "Find a Dark Forest",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/dark_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pale",
+    "parent": "dark",
+    "icon": "minecraft:pale_moss_block",
+    "frame": "goal",
+    "title": "Something Is Missing Here",
+    "description": "Find a Pale Garden",
+    "reward": [
+     {
+      "item": "minecraft:pale_oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/pale_garden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "taiga_old",
+    "parent": "dark",
+    "icon": "minecraft:podzol",
+    "frame": "goal",
+    "title": "Moss on Every Side",
+    "description": "Find an Old Growth Taiga",
+    "reward": [
+     {
+      "item": "minecraft:podzol",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/old_growth_pine_taiga",
+       "biome/old_growth_spruce_taiga"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "desert",
+    "parent": null,
+    "icon": "minecraft:sandstone",
+    "frame": "task",
+    "title": "Water First, Then Gold",
+    "description": "Find a Desert",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 2,
+      "with": "water"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/desert"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "badlands",
+    "parent": "desert",
+    "icon": "minecraft:terracotta",
+    "frame": "goal",
+    "title": "Painted by the Wind",
+    "description": "Find the Badlands",
+    "reward": [
+     {
+      "item": "minecraft:terracotta",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/badlands",
+       "biome/wooded_badlands"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "badlands_worn",
+    "parent": "badlands",
+    "icon": "minecraft:red_sand",
+    "frame": "goal",
+    "title": "A Forest of Stone Needles",
+    "description": "Find Eroded Badlands or Red Canyons",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/eroded_badlands",
+       "biome/red_canyons"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "savanna",
+    "parent": "desert",
+    "icon": "minecraft:acacia_leaves",
+    "frame": "task",
+    "title": "Long Shadows",
+    "description": "Find a Savanna Plateau",
+    "reward": [
+     {
+      "item": "minecraft:acacia_log",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/savanna_plateau"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "jungle",
+    "parent": "savanna",
+    "icon": "minecraft:jungle_leaves",
+    "frame": "task",
+    "title": "Machete Recommended",
+    "description": "Find a Jungle",
+    "reward": [
+     {
+      "item": "minecraft:iron_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bamboo",
+    "parent": "jungle",
+    "icon": "minecraft:bamboo",
+    "frame": "goal",
+    "title": "It Grew While You Looked",
+    "description": "Find a Bamboo Jungle",
+    "reward": [
+     {
+      "item": "minecraft:bamboo",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/bamboo_jungle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "swamp",
+    "parent": "jungle",
+    "icon": "minecraft:blue_orchid",
+    "frame": "task",
+    "title": "Wet Socks",
+    "description": "Find a Swamp",
+    "reward": [
+     {
+      "item": "minecraft:slime_ball",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/swamp"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mangroves",
+    "parent": "swamp",
+    "icon": "minecraft:mangrove_roots",
+    "frame": "goal",
+    "title": "The Forest on Stilts",
+    "description": "Find a Mangrove Swamp",
+    "reward": [
+     {
+      "item": "minecraft:mangrove_boat",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/mangrove_swamp"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mushrooms",
+    "parent": "swamp",
+    "icon": "minecraft:red_mushroom",
+    "frame": "challenge",
+    "title": "Where the Monsters Don't Go",
+    "description": "Find Mushroom Fields",
+    "reward": [
+     {
+      "item": "minecraft:mushroom_stew",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/mushroom_fields"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ice_spikes",
+    "parent": null,
+    "icon": "minecraft:packed_ice",
+    "frame": "goal",
+    "title": "Frozen Fireworks",
+    "description": "Find Ice Spikes",
+    "reward": [
+     {
+      "item": "minecraft:packed_ice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/ice_spikes"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "peaks",
+    "parent": "ice_spikes",
+    "icon": "minecraft:stone",
+    "frame": "goal",
+    "title": "Thin Air",
+    "description": "Find Jagged, Frozen or Stony Peaks",
+    "reward": [
+     {
+      "item": "minecraft:goat_horn",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/jagged_peaks",
+       "biome/frozen_peaks",
+       "biome/stony_peaks"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hills",
+    "parent": "ice_spikes",
+    "icon": "minecraft:gravel",
+    "frame": "task",
+    "title": "Hold On Tight",
+    "description": "Find Windswept Hills",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/windswept_hills",
+       "biome/windswept_gravelly_hills",
+       "biome/windswept_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "warm_sea",
+    "parent": null,
+    "icon": "minecraft:brain_coral",
+    "frame": "goal",
+    "title": "The Painted Sea",
+    "description": "Find a Warm Ocean",
+    "reward": [
+     {
+      "item": "minecraft:tropical_fish_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/warm_ocean"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "frozen_sea",
+    "parent": "warm_sea",
+    "icon": "minecraft:blue_ice",
+    "frame": "goal",
+    "title": "Here Be Icebergs",
+    "description": "Find a Frozen Ocean",
+    "reward": [
+     {
+      "item": "minecraft:oak_boat",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/frozen_ocean",
+       "biome/deep_frozen_ocean"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_seas",
+    "parent": "frozen_sea",
+    "icon": "minecraft:heart_of_the_sea",
+    "frame": "challenge",
+    "title": "Seven Seas",
+    "description": "Find 7 kinds of ocean",
+    "reward": [
+     {
+      "item": "minecraft:trident",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/sea"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lush",
+    "parent": null,
+    "icon": "minecraft:glow_berries",
+    "frame": "goal",
+    "title": "The Green Underground",
+    "description": "Find Lush Caves",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/lush_caves"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dripstone",
+    "parent": "lush",
+    "icon": "minecraft:pointed_dripstone",
+    "frame": "task",
+    "title": "Mind Your Head",
+    "description": "Find Dripstone Caves",
+    "reward": [
+     {
+      "item": "minecraft:pointed_dripstone",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/dripstone_caves"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "deep_dark",
+    "parent": "dripstone",
+    "icon": "minecraft:sculk",
+    "frame": "goal",
+    "title": "Hold Your Breath",
+    "description": "Find the Deep Dark",
+    "reward": [
+     {
+      "item": "minecraft:white_wool",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/deep_dark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "world_done",
+    "parent": "far_most",
+    "icon": "minecraft:lodestone",
+    "frame": "challenge",
+    "title": "Nothing Left Unseen",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "places",
+  "title": "Ruins and Roads",
+  "description": "Someone was here before you.",
+  "icon": "minecraft:mossy_stone_bricks",
+  "deeds": [
+   {
+    "id": "village",
+    "parent": null,
+    "icon": "minecraft:bell",
+    "frame": "task",
+    "title": "Smoke on the Horizon",
+    "description": "Walk into a village",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/village"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "village_five",
+    "parent": "village",
+    "icon": "minecraft:emerald",
+    "frame": "goal",
+    "title": "Known in Every Tavern",
+    "description": "Visit 5 different villages",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/village"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "village_many",
+    "parent": "village_five",
+    "icon": "minecraft:emerald_block",
+    "frame": "challenge",
+    "title": "Friend of the Realm",
+    "description": "Visit 15 different villages",
+    "reward": [
+     {
+      "item": "minecraft:emerald_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/village"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "village_all",
+    "parent": "village_five",
+    "icon": "minecraft:emerald_ore",
+    "frame": "challenge",
+    "title": "Five Ways to Build a House",
+    "description": "Visit a plains, desert, savanna, taiga and snowy village",
+    "reward": [
+     {
+      "item": "minecraft:bell",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "place/village_plains"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "place/village_desert"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "place/village_savanna"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "place/village_taiga"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "place/village_snowy"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     }
+    ]
+   },
+   {
+    "id": "road",
+    "parent": "village",
+    "icon": "minecraft:coarse_dirt",
+    "frame": "task",
+    "title": "It Must Lead Somewhere",
+    "description": "Walk 100 blocks along a road between villages",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "road"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "road_far",
+    "parent": "road",
+    "icon": "minecraft:cobblestone_stairs",
+    "frame": "goal",
+    "title": "All Roads Lead to Supper",
+    "description": "Walk 3,000 blocks along roads between villages",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "road"
+      ],
+      "need": 3000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "road_most",
+    "parent": "road_far",
+    "icon": "minecraft:diamond_horse_armor",
+    "frame": "challenge",
+    "title": "King of the Road",
+    "description": "Walk 15,000 blocks along roads between villages",
+    "reward": [
+     {
+      "item": "minecraft:diamond_horse_armor",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "road"
+      ],
+      "need": 15000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bridge",
+    "parent": "road",
+    "icon": "minecraft:oak_fence",
+    "frame": "task",
+    "title": "Mind the Troll",
+    "description": "Cross a road bridge",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/bridge"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bridge_many",
+    "parent": "bridge",
+    "icon": "minecraft:stone_brick_wall",
+    "frame": "goal",
+    "title": "Water Under the Bridge",
+    "description": "Cross 8 different road bridges",
+    "reward": [
+     {
+      "item": "minecraft:fishing_rod",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:oak_boat",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/bridge"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "outpost",
+    "parent": "village",
+    "icon": "minecraft:crossbow",
+    "frame": "goal",
+    "title": "Bad Neighbors",
+    "description": "Find a pillager outpost",
+    "reward": [
+     {
+      "item": "minecraft:shield",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/pillager_outpost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mansion",
+    "parent": "outpost",
+    "icon": "minecraft:totem_of_undying",
+    "frame": "challenge",
+    "title": "Uninvited Guest",
+    "description": "Find a woodland mansion",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/mansion"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pyramid",
+    "parent": null,
+    "icon": "minecraft:tnt",
+    "frame": "goal",
+    "title": "Watch Your Step",
+    "description": "Find a desert temple",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/desert_pyramid"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "temple",
+    "parent": "pyramid",
+    "icon": "minecraft:tripwire_hook",
+    "frame": "goal",
+    "title": "Vines and Tripwires",
+    "description": "Find a jungle temple",
+    "reward": [
+     {
+      "item": "minecraft:mossy_cobblestone",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/jungle_pyramid"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hut",
+    "parent": "pyramid",
+    "icon": "minecraft:cauldron",
+    "frame": "task",
+    "title": "She's Not Home. Probably.",
+    "description": "Find a witch's hut",
+    "reward": [
+     {
+      "item": "minecraft:glass_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/swamp_hut"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "igloo",
+    "parent": "pyramid",
+    "icon": "minecraft:snow_block",
+    "frame": "goal",
+    "title": "Someone Left the Light On",
+    "description": "Find an igloo",
+    "reward": [
+     {
+      "item": "minecraft:red_bed",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:furnace",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/igloo"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trail",
+    "parent": "pyramid",
+    "icon": "minecraft:brush",
+    "frame": "goal",
+    "title": "Layers of Yesterday",
+    "description": "Find trail ruins",
+    "reward": [
+     {
+      "item": "minecraft:brush",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:terracotta",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/trail_ruins"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "portal",
+    "parent": null,
+    "icon": "minecraft:crying_obsidian",
+    "frame": "task",
+    "title": "Broken Door",
+    "description": "Find a ruined portal",
+    "reward": [
+     {
+      "item": "minecraft:obsidian",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/ruined_portal"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "portal_many",
+    "parent": "portal",
+    "icon": "minecraft:obsidian",
+    "frame": "goal",
+    "title": "None of Them Work",
+    "description": "Find 8 different ruined portals",
+    "reward": [
+     {
+      "item": "minecraft:gold_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/ruined_portal"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wreck",
+    "parent": null,
+    "icon": "minecraft:oak_planks",
+    "frame": "task",
+    "title": "They Should Have Read the Weather",
+    "description": "Find a shipwreck",
+    "reward": [
+     {
+      "item": "minecraft:oak_boat",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/shipwreck"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wreck_many",
+    "parent": "wreck",
+    "icon": "minecraft:barrel",
+    "frame": "goal",
+    "title": "Graveyard of Ships",
+    "description": "Find 5 different shipwrecks",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 2,
+      "with": "water_breathing"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/shipwreck"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sunken",
+    "parent": "wreck",
+    "icon": "minecraft:stone_bricks",
+    "frame": "task",
+    "title": "The Tide Won",
+    "description": "Find an ocean ruin",
+    "reward": [
+     {
+      "item": "minecraft:turtle_helmet",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/ocean_ruin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "monument",
+    "parent": "sunken",
+    "icon": "minecraft:sea_lantern",
+    "frame": "goal",
+    "title": "Temple of the Deep",
+    "description": "Find an ocean monument",
+    "reward": [
+     {
+      "item": "minecraft:potion",
+      "amount": 2,
+      "with": "water_breathing"
+     },
+     {
+      "item": "minecraft:sponge",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/monument"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "buried",
+    "parent": "wreck",
+    "icon": "minecraft:chest",
+    "frame": "goal",
+    "title": "X Marks the Spot, Roughly",
+    "description": "Dig down to a buried treasure",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/buried_treasure"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mineshaft",
+    "parent": null,
+    "icon": "minecraft:rail",
+    "frame": "task",
+    "title": "The Miners Went Home",
+    "description": "Find an abandoned mineshaft",
+    "reward": [
+     {
+      "item": "minecraft:rail",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/mineshaft"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trials",
+    "parent": "mineshaft",
+    "icon": "minecraft:trial_key",
+    "frame": "goal",
+    "title": "Welcome, Contestant",
+    "description": "Find trial chambers",
+    "reward": [
+     {
+      "item": "minecraft:wind_charge",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/trial_chambers"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stronghold",
+    "parent": "mineshaft",
+    "icon": "minecraft:ender_eye",
+    "frame": "goal",
+    "title": "The Door at the Bottom",
+    "description": "Find a stronghold",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/stronghold"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ancient",
+    "parent": "trials",
+    "icon": "minecraft:sculk_sensor",
+    "frame": "goal",
+    "title": "City Without a Sound",
+    "description": "Find an ancient city",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:white_wool",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/ancient_city"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "giant",
+    "parent": null,
+    "icon": "minecraft:oak_log",
+    "frame": "goal",
+    "title": "Older than the Kingdom",
+    "description": "Stand under a giant tree of the old world",
+    "reward": [
+     {
+      "item": "minecraft:bone_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/giant"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "giants_all",
+    "parent": "giant",
+    "icon": "minecraft:jungle_log",
+    "frame": "challenge",
+    "title": "The Four Elders",
+    "description": "Find a giant oak, cherry, willow and kapok",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "place/giant_oak"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "place/giant_cherry"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "place/giant_willow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "place/giant_kapok"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "sites_many",
+    "parent": null,
+    "icon": "minecraft:writable_book",
+    "frame": "goal",
+    "title": "Travel Journal",
+    "description": "Find 25 different places that someone left behind",
+    "reward": [
+     {
+      "item": "minecraft:map",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sites_most",
+    "parent": "sites_many",
+    "icon": "minecraft:bookshelf",
+    "frame": "challenge",
+    "title": "I Could Write a Book",
+    "description": "Find 100 different places that someone left behind",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kinds_places",
+    "parent": "sites_many",
+    "icon": "minecraft:lectern",
+    "frame": "challenge",
+    "title": "Seen It All",
+    "description": "Find 20 kinds of places",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/place"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "places_done",
+    "parent": "kinds_places",
+    "icon": "minecraft:recovery_compass",
+    "frame": "challenge",
+    "title": "The Last Explorer",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:elytra",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 64
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "beasts",
+  "title": "Fur and Feather",
+  "description": "Look, don't touch.",
+  "icon": "minecraft:spyglass",
+  "deeds": [
+   {
+    "id": "spot",
+    "parent": null,
+    "icon": "minecraft:spyglass",
+    "frame": "task",
+    "title": "Did You See That?",
+    "description": "Watch an animal or a monster through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spot_ten",
+    "parent": "spot",
+    "icon": "minecraft:paper",
+    "frame": "goal",
+    "title": "Notes from the Field",
+    "description": "Watch 10 kinds of creatures through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:book",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/spot"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spot_many",
+    "parent": "spot_ten",
+    "icon": "minecraft:book",
+    "frame": "goal",
+    "title": "The Patient Watcher",
+    "description": "Watch 25 kinds of creatures through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:name_tag",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/spot"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spot_most",
+    "parent": "spot_many",
+    "icon": "minecraft:bookshelf",
+    "frame": "challenge",
+    "title": "A Natural History of Everything",
+    "description": "Watch 45 kinds of creatures through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 10
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/spot"
+      ],
+      "need": 45,
+      "steps": 45,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spot_winter",
+    "parent": "spot_ten",
+    "icon": "minecraft:snowball",
+    "frame": "goal",
+    "title": "Who Stays for Winter",
+    "description": "Watch 8 kinds of creatures through a spyglass in winter",
+    "reward": [
+     {
+      "item": "minecraft:leather_chestplate",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/spot@winter"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spot_seasons",
+    "parent": "spot_winter",
+    "icon": "minecraft:clock",
+    "frame": "challenge",
+    "title": "Four Seasons of Fur",
+    "description": "Watch a fox through a spyglass in every season",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 32
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/fox@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/fox@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/fox@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/fox@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "fox",
+    "parent": "spot",
+    "icon": "minecraft:sweet_berries",
+    "frame": "task",
+    "title": "Quick and Red",
+    "description": "Watch a fox through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/fox"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rabbit",
+    "parent": "fox",
+    "icon": "minecraft:carrot",
+    "frame": "task",
+    "title": "Down the Hole",
+    "description": "Watch a rabbit through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/rabbit"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wolf",
+    "parent": "fox",
+    "icon": "minecraft:bone",
+    "frame": "task",
+    "title": "Eyes at the Tree Line",
+    "description": "Watch a wolf through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:bone",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/wolf"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bee",
+    "parent": "rabbit",
+    "icon": "minecraft:honeycomb",
+    "frame": "task",
+    "title": "Busy, Busy",
+    "description": "Watch a bee through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:honeycomb",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/bee"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "frog",
+    "parent": "rabbit",
+    "icon": "minecraft:lily_pad",
+    "frame": "task",
+    "title": "Leap Year",
+    "description": "Watch a frog through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:slime_ball",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/frog"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "goat",
+    "parent": "wolf",
+    "icon": "minecraft:goat_horn",
+    "frame": "goal",
+    "title": "It Is Looking Back at You",
+    "description": "Watch a goat through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:milk_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/goat"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "polar_bear",
+    "parent": "goat",
+    "icon": "minecraft:salmon",
+    "frame": "goal",
+    "title": "From a Safe Distance",
+    "description": "Watch a polar bear through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/polar_bear"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "panda",
+    "parent": "frog",
+    "icon": "minecraft:bamboo",
+    "frame": "goal",
+    "title": "Doing Nothing, Beautifully",
+    "description": "Watch a panda through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:bamboo",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/panda"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "parrot",
+    "parent": "frog",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "Say That Again",
+    "description": "Watch a parrot through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/parrot"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ocelot",
+    "parent": "parrot",
+    "icon": "minecraft:cod",
+    "frame": "goal",
+    "title": "Spots in the Shade",
+    "description": "Watch an ocelot through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/ocelot"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "armadillo",
+    "parent": "wolf",
+    "icon": "minecraft:armadillo_scute",
+    "frame": "goal",
+    "title": "Rolled Up for the Day",
+    "description": "Watch an armadillo through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:armadillo_scute",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/armadillo"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "camel",
+    "parent": "armadillo",
+    "icon": "minecraft:cactus",
+    "frame": "goal",
+    "title": "Ship of the Dunes",
+    "description": "Watch a camel through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cactus",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/camel"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mooshroom",
+    "parent": "panda",
+    "icon": "minecraft:red_mushroom",
+    "frame": "challenge",
+    "title": "The Rarest Cow",
+    "description": "Watch a mooshroom through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:mushroom_stew",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/mooshroom"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dolphin",
+    "parent": null,
+    "icon": "minecraft:tropical_fish",
+    "frame": "goal",
+    "title": "Race You to the Horizon",
+    "description": "Watch a dolphin through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/dolphin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "turtle",
+    "parent": "dolphin",
+    "icon": "minecraft:turtle_scute",
+    "frame": "task",
+    "title": "No Hurry at All",
+    "description": "Watch a turtle through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:seagrass",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/turtle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "glow_squid",
+    "parent": "dolphin",
+    "icon": "minecraft:glow_ink_sac",
+    "frame": "goal",
+    "title": "Lights in the Deep",
+    "description": "Watch a glow squid through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:glow_ink_sac",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/glow_squid"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "axolotl",
+    "parent": "glow_squid",
+    "icon": "minecraft:axolotl_bucket",
+    "frame": "goal",
+    "title": "The Smile Below",
+    "description": "Watch an axolotl through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:tropical_fish_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/axolotl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nautilus",
+    "parent": "glow_squid",
+    "icon": "minecraft:nautilus_shell",
+    "frame": "goal",
+    "title": "A Shell with a Mind of Its Own",
+    "description": "Watch a nautilus through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:nautilus_shell",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/nautilus"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "allay",
+    "parent": "armadillo",
+    "icon": "minecraft:amethyst_shard",
+    "frame": "goal",
+    "title": "Blue Wings",
+    "description": "Watch an allay through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/allay"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "enderman",
+    "parent": "spot",
+    "icon": "minecraft:ender_pearl",
+    "frame": "goal",
+    "title": "Look Without Looking",
+    "description": "Watch an enderman through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/enderman"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_pig",
+    "parent": null,
+    "icon": "minecraft:carrot_on_a_stick",
+    "frame": "task",
+    "title": "A Noble Steed",
+    "description": "Ride a pig for 500 blocks",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/pig_one_cm"
+      ],
+      "need": 50000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_ghast",
+    "parent": "ride_pig",
+    "icon": "minecraft:ghast_tear",
+    "frame": "goal",
+    "title": "Cloud Nine, Seat Three",
+    "description": "Fly 2,000 blocks on a happy ghast",
+    "reward": [
+     {
+      "item": "minecraft:snowball",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/happy_ghast_one_cm"
+      ],
+      "need": 200000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_kinds",
+    "parent": "ride_ghast",
+    "icon": "minecraft:saddle",
+    "frame": "challenge",
+    "title": "If It Has a Back",
+    "description": "Ride 6 kinds of animals",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 2
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/ride"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beasts_done",
+    "parent": "spot_most",
+    "icon": "minecraft:bundle",
+    "frame": "challenge",
+    "title": "Speaker for the Wild",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:name_tag",
+      "amount": 8
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "woods",
   "title": "Timber and Leaf",
   "description": "Every tree has a story.",
@@ -5695,6 +8193,283 @@
     ]
    },
    {
+    "id": "fortress",
+    "parent": "warm_nether",
+    "icon": "minecraft:nether_bricks",
+    "frame": "goal",
+    "title": "Castle on the Lava Sea",
+    "description": "Find a Nether fortress",
+    "reward": [
+     {
+      "item": "minecraft:nether_wart",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/fortress"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bastion",
+    "parent": "fortress",
+    "icon": "minecraft:gilded_blackstone",
+    "frame": "goal",
+    "title": "Wear Something Gold",
+    "description": "Find a bastion",
+    "reward": [
+     {
+      "item": "minecraft:golden_helmet",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/bastion_remnant"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fossil",
+    "parent": "warm_nether",
+    "icon": "minecraft:bone_block",
+    "frame": "goal",
+    "title": "Whatever This Was, It Was Big",
+    "description": "Find a Nether fossil",
+    "reward": [
+     {
+      "item": "minecraft:bone_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/nether_fossil"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "soul_valley",
+    "parent": "warm_nether",
+    "icon": "minecraft:soul_sand",
+    "frame": "task",
+    "title": "The Valley Remembers You",
+    "description": "Find a Soul Sand Valley",
+    "reward": [
+     {
+      "item": "minecraft:soul_lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/soul_sand_valley"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crimson",
+    "parent": "soul_valley",
+    "icon": "minecraft:crimson_nylium",
+    "frame": "task",
+    "title": "Autumn, Forever",
+    "description": "Find a Crimson Forest",
+    "reward": [
+     {
+      "item": "minecraft:crimson_stem",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/crimson_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "warped",
+    "parent": "crimson",
+    "icon": "minecraft:warped_nylium",
+    "frame": "task",
+    "title": "The Quiet Blue Wood",
+    "description": "Find a Warped Forest",
+    "reward": [
+     {
+      "item": "minecraft:warped_stem",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/warped_forest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "basalt",
+    "parent": "soul_valley",
+    "icon": "minecraft:basalt",
+    "frame": "goal",
+    "title": "Ash in the Air",
+    "description": "Find the Basalt Deltas",
+    "reward": [
+     {
+      "item": "minecraft:magma_cream",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/basalt_deltas"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "strider",
+    "parent": "nether_hot",
+    "icon": "minecraft:warped_fungus_on_a_stick",
+    "frame": "goal",
+    "title": "The Floor Is Lava, Sir",
+    "description": "Ride a strider for 1,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:potion",
+      "amount": 1,
+      "with": "fire_resistance"
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/strider_one_cm"
+      ],
+      "need": 100000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "end_islands",
+    "parent": "end",
+    "icon": "minecraft:chorus_flower",
+    "frame": "goal",
+    "title": "Islands in the Dark",
+    "description": "Find the highlands of the outer End",
+    "reward": [
+     {
+      "item": "minecraft:chorus_fruit",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "biome/end_highlands"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "end_city",
+    "parent": "end_islands",
+    "icon": "minecraft:purpur_block",
+    "frame": "goal",
+    "title": "The Purple Towers",
+    "description": "Find an End city",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/end_city"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "end_city_many",
+    "parent": "end_city",
+    "icon": "minecraft:end_rod",
+    "frame": "challenge",
+    "title": "Landlord of Nowhere",
+    "description": "Find 5 different End cities",
+    "reward": [
+     {
+      "item": "minecraft:shulker_shell",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "sites/end_city"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "beyond_done",
     "parent": "debris",
     "icon": "minecraft:end_crystal",
@@ -5705,6 +8480,1482 @@
      {
       "item": "minecraft:elytra",
       "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hoard",
+  "title": "The Treasury",
+  "description": "One more shelf should do it.",
+  "icon": "minecraft:gold_block",
+  "deeds": [
+   {
+    "id": "disc",
+    "parent": null,
+    "icon": "minecraft:music_disc_cat",
+    "frame": "task",
+    "title": "A Tune in the Dark",
+    "description": "Find a music disc",
+    "reward": [
+     {
+      "item": "minecraft:jukebox",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/disc"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "disc_five",
+    "parent": "disc",
+    "icon": "minecraft:music_disc_blocks",
+    "frame": "goal",
+    "title": "Tavern Repertoire",
+    "description": "Find 5 different music discs",
+    "reward": [
+     {
+      "item": "minecraft:note_block",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/disc"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "disc_many",
+    "parent": "disc_five",
+    "icon": "minecraft:jukebox",
+    "frame": "challenge",
+    "title": "The Royal Orchestra",
+    "description": "Find 12 different music discs",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 10
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/disc"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sherd",
+    "parent": null,
+    "icon": "minecraft:brush",
+    "frame": "task",
+    "title": "A Piece of Someone's Dinner Set",
+    "description": "Find a pottery sherd",
+    "reward": [
+     {
+      "item": "minecraft:brush",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/sherd"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sherd_many",
+    "parent": "sherd",
+    "icon": "minecraft:decorated_pot",
+    "frame": "goal",
+    "title": "Slightly Broken",
+    "description": "Find 8 different pottery sherds",
+    "reward": [
+     {
+      "item": "minecraft:brick",
+      "amount": 32
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/sherd"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sherd_most",
+    "parent": "sherd_many",
+    "icon": "minecraft:flower_pot",
+    "frame": "challenge",
+    "title": "Curator of Crockery",
+    "description": "Find 18 different pottery sherds",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:name_tag",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/sherd"
+      ],
+      "need": 18,
+      "steps": 18,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trim",
+    "parent": null,
+    "icon": "minecraft:coast_armor_trim_smithing_template",
+    "frame": "goal",
+    "title": "Fashion of the Ancients",
+    "description": "Find an armor trim",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/trim"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trim_many",
+    "parent": "trim",
+    "icon": "minecraft:dune_armor_trim_smithing_template",
+    "frame": "goal",
+    "title": "The Tailor's Apprentice",
+    "description": "Find 5 different armor trims",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:lapis_lazuli",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/trim"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trim_most",
+    "parent": "trim_many",
+    "icon": "minecraft:silence_armor_trim_smithing_template",
+    "frame": "challenge",
+    "title": "Dressed by History",
+    "description": "Find 12 different armor trims",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/trim"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trimmed",
+    "parent": "trim",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "goal",
+    "title": "Ready for the Ball",
+    "description": "Wear four pieces of armor with trims",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/trimmed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "amethyst",
+    "parent": null,
+    "icon": "minecraft:amethyst_shard",
+    "frame": "task",
+    "title": "Singing Stones",
+    "description": "Pick up 16 amethyst shards",
+    "reward": [
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/picked_up/amethyst_shard"
+      ],
+      "need": 16,
+      "steps": 16,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "echo",
+    "parent": "amethyst",
+    "icon": "minecraft:echo_shard",
+    "frame": "challenge",
+    "title": "The Sound It Kept",
+    "description": "Pick up 8 echo shards",
+    "reward": [
+     {
+      "item": "minecraft:compass",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/picked_up/echo_shard"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "heart",
+    "parent": null,
+    "icon": "minecraft:heart_of_the_sea",
+    "frame": "goal",
+    "title": "It Beats When It Storms",
+    "description": "Hold a heart of the sea",
+    "reward": [
+     {
+      "item": "minecraft:nautilus_shell",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/heart_of_the_sea"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "conduit",
+    "parent": "heart",
+    "icon": "minecraft:conduit",
+    "frame": "challenge",
+    "title": "Lord of the Tides",
+    "description": "Hold a conduit",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_bricks",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/conduit"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sponge",
+    "parent": "heart",
+    "icon": "minecraft:wet_sponge",
+    "frame": "goal",
+    "title": "Everything Is Dry Now",
+    "description": "Hold a sponge",
+    "reward": [
+     {
+      "item": "minecraft:dried_kelp_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/sponge",
+       "have/wet_sponge"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "totem",
+    "parent": null,
+    "icon": "minecraft:totem_of_undying",
+    "frame": "goal",
+    "title": "Death Can Wait",
+    "description": "Hold a totem of undying",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/totem_of_undying"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "skull",
+    "parent": "totem",
+    "icon": "minecraft:wither_skeleton_skull",
+    "frame": "goal",
+    "title": "Alas, Poor Whoever",
+    "description": "Hold a wither skeleton skull",
+    "reward": [
+     {
+      "item": "minecraft:bone_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/wither_skeleton_skull"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_egg",
+    "parent": "skull",
+    "icon": "minecraft:dragon_egg",
+    "frame": "challenge",
+    "title": "Handle with Care",
+    "description": "Hold the dragon egg",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/dragon_egg"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elytra",
+    "parent": "totem",
+    "icon": "minecraft:elytra",
+    "frame": "goal",
+    "title": "Wings for the Wingless",
+    "description": "Hold an elytra",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/elytra"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shulker",
+    "parent": "elytra",
+    "icon": "minecraft:shulker_box",
+    "frame": "goal",
+    "title": "A Room in Your Pocket",
+    "description": "Hold a shulker box",
+    "reward": [
+     {
+      "item": "minecraft:shulker_shell",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/shulker_box"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "star",
+    "parent": "skull",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Caught a Falling Star",
+    "description": "Hold a nether star",
+    "reward": [
+     {
+      "item": "minecraft:obsidian",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:glass",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/nether_star"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mace",
+    "parent": null,
+    "icon": "minecraft:heavy_core",
+    "frame": "challenge",
+    "title": "Heavier than It Looks",
+    "description": "Hold a heavy core",
+    "reward": [
+     {
+      "item": "minecraft:breeze_rod",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/heavy_core"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "key",
+    "parent": "mace",
+    "icon": "minecraft:ominous_trial_key",
+    "frame": "goal",
+    "title": "The Wrong Kind of Key",
+    "description": "Hold an ominous trial key",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "have/ominous_trial_key"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "diamonds",
+    "parent": null,
+    "icon": "minecraft:diamond",
+    "frame": "goal",
+    "title": "A Fistful of Stars",
+    "description": "Pick up 32 diamonds",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/picked_up/diamond"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "debris_many",
+    "parent": "diamonds",
+    "icon": "minecraft:netherite_scrap",
+    "frame": "challenge",
+    "title": "Deep Pockets",
+    "description": "Wear a full set of netherite",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/netherite"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "diamond_set",
+    "parent": "diamonds",
+    "icon": "minecraft:diamond_chestplate",
+    "frame": "goal",
+    "title": "The Knight Who Glitters",
+    "description": "Wear a full set of diamond armor",
+    "reward": [
+     {
+      "item": "minecraft:diamond_sword",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/diamond"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chain_set",
+    "parent": null,
+    "icon": "minecraft:chainmail_chestplate",
+    "frame": "goal",
+    "title": "Second-Hand Knight",
+    "description": "Wear a full set of chainmail",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/chainmail"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gold_set",
+    "parent": "chain_set",
+    "icon": "minecraft:golden_chestplate",
+    "frame": "task",
+    "title": "More Money than Sense",
+    "description": "Wear a full set of golden armor",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/golden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "leather_set",
+    "parent": "chain_set",
+    "icon": "minecraft:leather_chestplate",
+    "frame": "task",
+    "title": "Dressed for the Weather",
+    "description": "Wear a full set of leather armor in winter",
+    "reward": [
+     {
+      "item": "minecraft:rabbit_stew",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wear/leather@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hoard_done",
+    "parent": "disc_many",
+    "icon": "minecraft:chest",
+    "frame": "challenge",
+    "title": "The Dragon Would Be Jealous",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "workshop",
+  "title": "The Workshop",
+  "description": "Sawdust, sparks and spells.",
+  "icon": "minecraft:smithing_table",
+  "deeds": [
+   {
+    "id": "spyglass",
+    "parent": null,
+    "icon": "minecraft:spyglass",
+    "frame": "task",
+    "title": "An Eye for Adventure",
+    "description": "Make a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:copper_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/spyglass"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "clock",
+    "parent": "spyglass",
+    "icon": "minecraft:clock",
+    "frame": "task",
+    "title": "What Time Do You Call This?",
+    "description": "Make a clock",
+    "reward": [
+     {
+      "item": "minecraft:redstone",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/clock"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "campfires",
+    "parent": null,
+    "icon": "minecraft:campfire",
+    "frame": "task",
+    "title": "Room for One More",
+    "description": "Make 8 campfires",
+    "reward": [
+     {
+      "item": "minecraft:cooked_porkchop",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/campfire"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lantern",
+    "parent": "campfires",
+    "icon": "minecraft:lantern",
+    "frame": "task",
+    "title": "A Light in the Window",
+    "description": "Make 32 lanterns",
+    "reward": [
+     {
+      "item": "minecraft:iron_nugget",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/lantern"
+      ],
+      "need": 32,
+      "steps": 32,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "torches",
+    "parent": "campfires",
+    "icon": "minecraft:torch",
+    "frame": "goal",
+    "title": "Keep the Dark Out",
+    "description": "Place 500 torches",
+    "reward": [
+     {
+      "item": "minecraft:glowstone",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/torch"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ladders",
+    "parent": "torches",
+    "icon": "minecraft:ladder",
+    "frame": "task",
+    "title": "One Rung at a Time",
+    "description": "Place 100 ladders",
+    "reward": [
+     {
+      "item": "minecraft:scaffolding",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/ladder"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bricks",
+    "parent": null,
+    "icon": "minecraft:stone_bricks",
+    "frame": "task",
+    "title": "The First Wall",
+    "description": "Place 200 stone bricks",
+    "reward": [
+     {
+      "item": "minecraft:chiseled_stone_bricks",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/stone_bricks"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bricks_many",
+    "parent": "bricks",
+    "icon": "minecraft:chiseled_stone_bricks",
+    "frame": "goal",
+    "title": "A Castle Needs a Lord",
+    "description": "Place 2,000 stone bricks",
+    "reward": [
+     {
+      "item": "minecraft:iron_door",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:white_banner",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/stone_bricks"
+      ],
+      "need": 2000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "glass",
+    "parent": "bricks",
+    "icon": "minecraft:glass",
+    "frame": "task",
+    "title": "A Room with a View",
+    "description": "Place 100 blocks of glass",
+    "reward": [
+     {
+      "item": "minecraft:glass_pane",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/glass"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stairs",
+    "parent": "bricks",
+    "icon": "minecraft:oak_stairs",
+    "frame": "goal",
+    "title": "A Roof That Sheds Snow",
+    "description": "Place 200 oak, spruce or cobblestone stairs",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/oak_stairs",
+       "mc/used/spruce_stairs",
+       "mc/used/cobblestone_stairs"
+      ],
+      "need": 200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bookshelf",
+    "parent": null,
+    "icon": "minecraft:bookshelf",
+    "frame": "task",
+    "title": "The Beginnings of a Library",
+    "description": "Make 15 bookshelves",
+    "reward": [
+     {
+      "item": "minecraft:lapis_lazuli",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/bookshelf"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "enchant",
+    "parent": "bookshelf",
+    "icon": "minecraft:enchanting_table",
+    "frame": "task",
+    "title": "Words That Glow",
+    "description": "Enchant something",
+    "reward": [
+     {
+      "item": "minecraft:lapis_lazuli",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/enchant_item"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "enchant_many",
+    "parent": "enchant",
+    "icon": "minecraft:enchanted_book",
+    "frame": "goal",
+    "title": "The Runes Know You Now",
+    "description": "Enchant 25 things",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/enchant_item"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "level_30",
+    "parent": "enchant",
+    "icon": "minecraft:experience_bottle",
+    "frame": "goal",
+    "title": "Older and Wiser",
+    "description": "Reach experience level 30",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/level"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "level_60",
+    "parent": "level_30",
+    "icon": "minecraft:sculk_catalyst",
+    "frame": "challenge",
+    "title": "The Sage on the Hill",
+    "description": "Reach experience level 60",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/level"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "anvil",
+    "parent": null,
+    "icon": "minecraft:anvil",
+    "frame": "task",
+    "title": "Ring of the Hammer",
+    "description": "Make an anvil",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/anvil"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "banner",
+    "parent": "anvil",
+    "icon": "minecraft:loom",
+    "frame": "task",
+    "title": "Under One Banner",
+    "description": "Make a banner at the crafting table",
+    "reward": [
+     {
+      "item": "minecraft:white_banner",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/white_banner",
+       "mc/crafted/red_banner",
+       "mc/crafted/blue_banner",
+       "mc/crafted/black_banner",
+       "mc/crafted/green_banner",
+       "mc/crafted/yellow_banner"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "brew",
+    "parent": null,
+    "icon": "minecraft:brewing_stand",
+    "frame": "task",
+    "title": "Bubble and Boil",
+    "description": "Use a brewing stand",
+    "reward": [
+     {
+      "item": "minecraft:nether_wart",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/interact_with_brewingstand"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "effects",
+    "parent": "brew",
+    "icon": "minecraft:dragon_breath",
+    "frame": "goal",
+    "title": "Don't Mix Your Drinks",
+    "description": "Have 5 effects at the same time",
+    "reward": [
+     {
+      "item": "minecraft:milk_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/effects"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "effects_many",
+    "parent": "effects",
+    "icon": "minecraft:milk_bucket",
+    "frame": "challenge",
+    "title": "The Alchemist's Breakfast",
+    "description": "Have 9 effects at the same time",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/effects"
+      ],
+      "need": 9,
+      "steps": 9,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beacon",
+    "parent": "brew",
+    "icon": "minecraft:beacon",
+    "frame": "challenge",
+    "title": "A Light for the Lost",
+    "description": "Make a beacon",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/beacon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "redstone",
+    "parent": null,
+    "icon": "minecraft:redstone",
+    "frame": "task",
+    "title": "Follow the Red Line",
+    "description": "Place 64 redstone",
+    "reward": [
+     {
+      "item": "minecraft:redstone",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/redstone"
+      ],
+      "need": 64,
+      "steps": 64,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "notes",
+    "parent": "redstone",
+    "icon": "minecraft:note_block",
+    "frame": "task",
+    "title": "Village Band",
+    "description": "Play note blocks 50 times",
+    "reward": [
+     {
+      "item": "minecraft:note_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/play_noteblock"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "target",
+    "parent": "redstone",
+    "icon": "minecraft:target",
+    "frame": "task",
+    "title": "Bull's Eye by Lunchtime",
+    "description": "Hit a target block 25 times",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/target_hit"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rails",
+    "parent": "redstone",
+    "icon": "minecraft:rail",
+    "frame": "goal",
+    "title": "The Iron Road",
+    "description": "Place 300 rails",
+    "reward": [
+     {
+      "item": "minecraft:powered_rail",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/rail"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "minecart",
+    "parent": "rails",
+    "icon": "minecraft:minecart",
+    "frame": "goal",
+    "title": "Rattle and Roll",
+    "description": "Ride a minecart for 2,000 blocks",
+    "reward": [
+     {
+      "item": "minecraft:minecart",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:powered_rail",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/minecart_one_cm"
+      ],
+      "need": 200000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pots",
+    "parent": "bricks",
+    "icon": "minecraft:flower_pot",
+    "frame": "task",
+    "title": "A Bit of Green",
+    "description": "Plant 10 flower pots",
+    "reward": [
+     {
+      "item": "minecraft:flower_pot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/custom/pot_flower"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ender_chest",
+    "parent": "beacon",
+    "icon": "minecraft:ender_chest",
+    "frame": "goal",
+    "title": "The Same Chest, Everywhere",
+    "description": "Make an ender chest",
+    "reward": [
+     {
+      "item": "minecraft:ender_eye",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/crafted/ender_chest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fireworks",
+    "parent": "target",
+    "icon": "minecraft:firework_rocket",
+    "frame": "goal",
+    "title": "Harvest Night",
+    "description": "Launch 50 firework rockets",
+    "reward": [
+     {
+      "item": "minecraft:gunpowder",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mc/used/firework_rocket"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "workshop_done",
+    "parent": "beacon",
+    "icon": "minecraft:netherite_upgrade_smithing_template",
+    "frame": "challenge",
+    "title": "Master Builder of the Realm",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
      }
     ]
    }

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/pyramid","display":{"icon":{"id":"minecraft:cauldron"},"title":"She's Not Home. Probably.","description":"Find a witch's hut","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

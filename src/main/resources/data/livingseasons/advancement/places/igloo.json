@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/pyramid","display":{"icon":{"id":"minecraft:snow_block"},"title":"Someone Left the Light On","description":"Find an igloo","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -236,6 +236,25 @@ final class RoadNetwork {
 		return here;
 	}
 
+	/** The same, but only if that is known already. If not, it is worked out in the background for a later look. */
+	List<Road> known(int chunkX, int chunkZ) {
+		int tileX = Math.floorDiv(chunkX, TILE);
+		int tileZ = Math.floorDiv(chunkZ, TILE);
+		long key = ChunkPos.pack(tileX, tileZ);
+		CompletableFuture<List<Road>> tile = tiles.get(key);
+		if (tile != null) {
+			return tile.isDone() && !tile.isCompletedExceptionally() ? tile.join() : List.of();
+		}
+		if (ahead.add(key)) {
+			try {
+				planner.execute(() -> once(tiles, key, () -> roadsInTile(tileX, tileZ)));
+			} catch (RejectedExecutionException e) {
+				return List.of();
+			}
+		}
+		return List.of();
+	}
+
 	/** Plans the surrounding tiles on a quiet background thread, so chunks rarely have to wait for a road. */
 	private void planAhead(int tileX, int tileZ) {
 		for (int dx = -1; dx <= 1; dx++) {

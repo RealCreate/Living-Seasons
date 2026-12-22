@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/frog","display":{"icon":{"id":"minecraft:feather"},"title":"Say That Again","description":"Watch a parrot through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

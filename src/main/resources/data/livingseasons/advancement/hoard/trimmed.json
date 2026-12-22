@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/trim","display":{"icon":{"id":"minecraft:iron_chestplate"},"title":"Ready for the Ball","description":"Wear four pieces of armor with trims","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

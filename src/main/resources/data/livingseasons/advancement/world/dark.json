@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/birch_old","display":{"icon":{"id":"minecraft:dark_oak_log"},"title":"Bring a Lantern","description":"Find a Dark Forest","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

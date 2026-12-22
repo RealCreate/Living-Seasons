@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/goat","display":{"icon":{"id":"minecraft:salmon"},"title":"From a Safe Distance","description":"Watch a polar bear through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

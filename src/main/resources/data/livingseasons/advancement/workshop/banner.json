@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/anvil","display":{"icon":{"id":"minecraft:loom"},"title":"Under One Banner","description":"Make a banner at the crafting table","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

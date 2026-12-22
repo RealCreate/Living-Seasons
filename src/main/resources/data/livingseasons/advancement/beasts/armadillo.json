@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/wolf","display":{"icon":{"id":"minecraft:armadillo_scute"},"title":"Rolled Up for the Day","description":"Watch an armadillo through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

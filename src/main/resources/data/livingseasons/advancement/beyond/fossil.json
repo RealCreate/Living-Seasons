@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/warm_nether","display":{"icon":{"id":"minecraft:bone_block"},"title":"Whatever This Was, It Was Big","description":"Find a Nether fossil","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

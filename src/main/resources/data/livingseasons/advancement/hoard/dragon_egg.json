@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/skull","display":{"icon":{"id":"minecraft:dragon_egg"},"title":"Handle with Care","description":"Hold the dragon egg","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

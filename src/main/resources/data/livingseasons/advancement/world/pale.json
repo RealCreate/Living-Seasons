@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/dark","display":{"icon":{"id":"minecraft:pale_moss_block"},"title":"Something Is Missing Here","description":"Find a Pale Garden","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
