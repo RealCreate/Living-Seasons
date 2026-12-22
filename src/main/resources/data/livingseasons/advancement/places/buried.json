@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/wreck","display":{"icon":{"id":"minecraft:chest"},"title":"X Marks the Spot, Roughly","description":"Dig down to a buried treasure","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

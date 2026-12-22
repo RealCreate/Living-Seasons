@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/elytra","display":{"icon":{"id":"minecraft:shulker_box"},"title":"A Room in Your Pocket","description":"Hold a shulker box","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

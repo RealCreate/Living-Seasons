@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/heart","display":{"icon":{"id":"minecraft:conduit"},"title":"Lord of the Tides","description":"Hold a conduit","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/root","display":{"icon":{"id":"minecraft:glow_berries"},"title":"The Green Underground","description":"Find Lush Caves","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/dripstone","display":{"icon":{"id":"minecraft:sculk"},"title":"Hold Your Breath","description":"Find the Deep Dark","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

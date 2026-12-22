@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/root","display":{"icon":{"id":"minecraft:music_disc_cat"},"title":"A Tune in the Dark","description":"Find a music disc","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

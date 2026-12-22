@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/wreck","display":{"icon":{"id":"minecraft:stone_bricks"},"title":"The Tide Won","description":"Find an ocean ruin","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

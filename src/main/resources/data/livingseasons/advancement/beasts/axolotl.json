@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/glow_squid","display":{"icon":{"id":"minecraft:axolotl_bucket"},"title":"The Smile Below","description":"Watch an axolotl through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

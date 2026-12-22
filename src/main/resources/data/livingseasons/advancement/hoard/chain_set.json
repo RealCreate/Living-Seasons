@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/root","display":{"icon":{"id":"minecraft:chainmail_chestplate"},"title":"Second-Hand Knight","description":"Wear a full set of chainmail","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

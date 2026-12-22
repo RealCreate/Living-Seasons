@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/trials","display":{"icon":{"id":"minecraft:sculk_sensor"},"title":"City Without a Sound","description":"Find an ancient city","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
