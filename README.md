@@ -85,7 +85,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 | Option | Default | |
 |---|---|---|
-| `worldTop` | 511 | The build limit: 319 (vanilla), 511 or 703. Mountains are scaled to fit. |
+| `worldTop` | 511 | The build limit, from 319 (vanilla) to 2031, rounded to a step of 16 (319, 335, 351 and so on). Mountains are scaled to fit, and stop growing at a limit of 1023. Higher limits need a stronger computer. |
 | `mountainHeight`, `mountainSteepness` | 1 | How high the ranges rise and how steep their slopes are. |
 | `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
 | `treeSize` | 1 | The size of every tree. |

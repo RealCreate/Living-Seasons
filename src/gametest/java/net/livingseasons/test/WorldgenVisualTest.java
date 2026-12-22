@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * Surveys Living Worlds terrain: draws a height and biome map, finds a river cutting through
  * mountains and the highest peak, takes screenshots there, and times chunk generation (only that with LS_SPEED=1).
+ * LS_TOP=1023 does it all under another build limit.
  */
 public class WorldgenVisualTest implements FabricClientGameTest {
 	private static final String SEED = "4242";
@@ -34,6 +36,12 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		if (SmokeTest.skip(this)) {
 			return;
+		}
+		String top = System.getenv("LS_TOP");
+		if (top != null) {
+			WorldSettings settings = new WorldSettings();
+			settings.worldTop = WorldSettings.nearestTop(Integer.parseInt(top));
+			context.runOnClient(client -> WorldSettings.pick(settings));
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
