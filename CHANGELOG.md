@@ -23,6 +23,12 @@ Not released yet. The next version bump takes these notes into its own section.
   - Strange Shores has 11 more, for the lands and buildings of the Nether and the End.
 - Potions given as a reward are now called by their own name, not "Uncraftable Potion".
 
+## 1.3.1
+
+- **Fixed: water piling up on rivers and the sea.**
+  - Spring floods climbed on top of the water itself and left mounds and walls of water that never went away. Floods now only cover the low banks of a river, a few blocks in, and all of it drains in summer.
+  - Worlds that already have it are cleaned up by themselves as you visit the places. Pools with walls around them stay.
+
 ## 1.3.0
 
 - **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
