@@ -63,7 +63,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 
 			List<View> views = server.computeOnServer(s -> survey(s, failures));
 			for (View view : views) {
-				if (System.getenv("LS_VIEW") != null && !view.name.equals(System.getenv("LS_VIEW"))) {
+				if (System.getenv("LS_VIEW") != null && !view.name.matches(System.getenv("LS_VIEW"))) {
 					continue;
 				}
 				Road road = view.road;
@@ -95,6 +95,15 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				context.waitTicks(80);
 				TestCompat.waitForChunksRender(sp);
 				context.takeScreenshot("road_" + view.name + "_above");
+				if (view.name.endsWith("_bridge")) {
+					// Low over the water, to see what holds the bridge up.
+					double lx = x - dz / size * 18;
+					double lz = z + dx / size * 18;
+					server.runCommand("tp @a " + lx + " " + (road.y[i] - 1) + " " + lz + " " + (sideYaw - 25) + " -4");
+					context.waitTicks(40);
+					TestCompat.waitForChunksRender(sp);
+					context.takeScreenshot("road_" + view.name + "_side");
+				}
 				server.computeOnServer(s -> {
 					walk(s.overworld(), view, failures);
 					return null;
@@ -262,8 +271,13 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		Road first = roads.getFirst();
 		views.add(new View("village_exit", first, 30));
 		views.add(new View("village_gate", first, 5));
-		pick(views, roads, "stone_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && r.bridgeLength[i] >= 30 && i == r.bridgeStart[i] + r.bridgeLength[i] / 2 ? r.bridgeLength[i] : -1);
-		pick(views, roads, "timber_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && r.bridgeLength[i] < 30 && i == r.bridgeStart[i] + r.bridgeLength[i] / 2 ? r.bridgeLength[i] : -1);
+		long seed = network.seed();
+		for (RoadBuilder.Design design : RoadBuilder.Design.values()) {
+			log("%d %s bridges", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
+				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && RoadBuilder.Design.of(seed, r, i) == design).count()).sum(), design);
+			pick(views, roads, design.name().toLowerCase(java.util.Locale.ROOT) + "_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && i == r.bridgeStart[i] + r.bridgeLength[i] / 2
+				&& RoadBuilder.Design.of(seed, r, i) == design ? r.bridgeLength[i] : -1);
+		}
 		pick(views, roads, "viaduct", (r, i) -> r.kind[i] == Road.BRIDGE && r.floor[i] > 64 ? Math.min(r.bridgeLength[i], 60) * 10 + r.y[i] - r.floor[i] : -1);
 		pick(views, roads, "tunnel", (r, i) -> r.kind[i] == Road.TUNNEL && r.kind[i - 1] != Road.TUNNEL ? r.floor[i + 5] - r.y[i + 5] : -1);
 		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);

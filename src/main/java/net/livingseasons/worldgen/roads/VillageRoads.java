@@ -113,7 +113,7 @@ public final class VillageRoads {
 	public static void build(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		RoadNetwork roads = network(level.getLevel());
 		if (roads != null) {
-			new RoadBuilder(level, chunk, structures).build(roads.near(chunk.getPos().x(), chunk.getPos().z()));
+			new RoadBuilder(roads, level, chunk, structures).build(roads.near(chunk.getPos().x(), chunk.getPos().z()));
 		}
 	}
 
@@ -121,7 +121,7 @@ public final class VillageRoads {
 	public static void trim(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		RoadNetwork roads = network(level.getLevel());
 		if (roads != null) {
-			new RoadBuilder(level, chunk, structures).trim(roads);
+			new RoadBuilder(roads, level, chunk, structures).trim();
 		}
 	}
 }

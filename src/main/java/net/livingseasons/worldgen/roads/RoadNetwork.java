@@ -94,6 +94,8 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> roads = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Road>>> tiles = new ConcurrentHashMap<>();
 
+	private final ConcurrentHashMap<Long, Holder<Biome>> bridgeBiomes = new ConcurrentHashMap<>();
+
 	private final Set<Long> ahead = ConcurrentHashMap.newKeySet();
 	private final ExecutorService planner = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "Living Seasons road planner");
@@ -197,6 +199,15 @@ final class RoadNetwork {
 			}
 		}
 		return false;
+	}
+
+	/** The biome where a bridge starts, so that all of it can be built from the same wood, however far apart its chunks are. */
+	Holder<Biome> bridgeBiome(Road road, int index) {
+		int start = road.bridgeStart[index];
+		int x = (int) Math.floor(road.x[start]);
+		int z = (int) Math.floor(road.z[start]);
+		return bridgeBiomes.computeIfAbsent(ChunkPos.pack(x, z),
+			key -> Compat.biomeLookup(generator, random).at(x >> 2, road.y[start] >> 2, z >> 2));
 	}
 
 	/** The same height, exactly as the generator works it out. */

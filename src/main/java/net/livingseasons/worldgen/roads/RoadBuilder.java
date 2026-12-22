@@ -4,14 +4,18 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -30,9 +34,10 @@ final class RoadBuilder {
 	private static final int EASE = 14;
 	private static final double DECK = 2.0;
 	private static final double RAIL = 3.35;
-	/** Bridges at least this long are built of stone. */
-	private static final int STONE_BRIDGE = 30;
+	/** Bridges at least this long are more often built with stone, and wooden ones get lanterns along the rail. */
+	private static final int LONG_BRIDGE = 30;
 
+	private final RoadNetwork network;
 	private final WorldGenLevel level;
 	private final ChunkAccess chunk;
 	private final StructureManager structures;
@@ -42,7 +47,8 @@ final class RoadBuilder {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private List<BoundingBox> buildings = List.of();
 
-	RoadBuilder(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+		this.network = network;
 		this.level = level;
 		this.chunk = chunk;
 		this.structures = structures;
@@ -90,7 +96,7 @@ final class RoadBuilder {
 	}
 
 	/** Clears leaves and branches from just above every road that this chunk's trees can reach. */
-	void trim(RoadNetwork network) {
+	void trim() {
 		int cx = chunk.getPos().x();
 		int cz = chunk.getPos().z();
 		for (int dx = -1; dx <= 1; dx++) {
@@ -281,69 +287,149 @@ final class RoadBuilder {
 		}
 	}
 
+	/** What a bridge is made of. Short ones are mostly timber, long ones are a mix, and one bridge is the same all along. */
+	enum Design {
+		/** Wood all the way down: posts with beams and braces under the deck. */
+		TIMBER,
+		/** A wooden deck on stone pillars. */
+		PILLARS,
+		/** Stone arches. */
+		STONE;
+
+		static Design of(long seed, Road road, int index) {
+			int length = road.bridgeLength[index];
+			double roll = roll(seed, road, index, 31);
+			if (length < 12) {
+				return TIMBER;
+			}
+			if (length < LONG_BRIDGE) {
+				return roll < 0.6 ? TIMBER : roll < 0.85 ? PILLARS : STONE;
+			}
+			return roll < 0.35 ? TIMBER : roll < 0.65 ? PILLARS : STONE;
+		}
+
+		/** A random number from 0 to 1 that is the same for the whole bridge. */
+		static double roll(long seed, Road road, int index, int salt) {
+			int start = road.bridgeStart[index];
+			return hash(seed, (int) Math.floor(road.x[start]), (int) Math.floor(road.z[start]), salt);
+		}
+	}
+
 	private void bridge(Spot spot, int x, int z, int y, int ground) {
 		if (spot.distance > RAIL) {
 			return;
 		}
 		Road road = spot.road;
-		int along = spot.index - road.bridgeStart[spot.index];
 		int length = road.bridgeLength[spot.index];
-		boolean rail = spot.distance > DECK;
-		boolean step = road.step[spot.index];
 		clear(x, y + 1, z, y + 4);
+		Design design = Design.of(seed, road, spot.index);
+		// Supports stand at even distances, with one at each end.
+		int spans = Math.max(1, Math.round(length / (design == Design.TIMBER ? 8f : design == Design.PILLARS ? 13f : 16f)));
+		double span = (double) length / spans;
+		double at = (spot.index - road.bridgeStart[spot.index] + 0.5) % span;
+		double fromSupport = Math.min(at, span - at);
+		if (design == Design.STONE) {
+			stoneBridge(spot, x, z, y, ground, spans, span, fromSupport);
+		} else {
+			woodenBridge(spot, x, z, y, ground, design == Design.PILLARS, at, fromSupport);
+		}
+	}
 
-		if (length >= STONE_BRIDGE) {
-			BlockState stone = masonry(x, y, z);
-			// Whole arches, each about 16 blocks wide between piers.
-			int arches = Math.max(1, Math.round(length / 16f));
-			double span = (double) length / arches;
-			double at = (along + 0.5) % span;
-			double fromPier = Math.min(at, span - at);
-			boolean pier = fromPier < 1.5;
-			int depth;
-			if (pier) {
-				depth = y - ground;
-			} else {
-				// Thin in the middle of the arch, thick where it meets the pier.
-				double centre = 1 - (fromPier - 1.5) / Math.max(1, span / 2 - 1.5);
-				depth = centre < 0.55 ? 0 : centre < 0.8 ? 1 : centre < 0.93 ? 2 : 3;
-			}
-			for (int dy = 1; dy <= depth && y - dy > ground - 1; dy++) {
-				set(x, y - dy, z, masonry(x, y - dy, z));
-			}
-			set(x, y, z, stone);
-			if (rail) {
-				connected(x, y + 1, z, Blocks.STONE_BRICK_WALL);
-				if (pier && fromPier < 0.6 && arches > 1) {
-					set(x, y + 2, z, Blocks.LANTERN.defaultBlockState());
-				}
-			} else if (step) {
-				set(x, y + 1, z, Blocks.STONE_BRICK_SLAB.defaultBlockState());
-			}
-			return;
+	private void stoneBridge(Spot spot, int x, int z, int y, int ground, int arches, double span, double fromPier) {
+		boolean rail = spot.distance > DECK;
+		boolean pier = fromPier < 1.5;
+		if (pier) {
+			pillar(x, z, y - 1, ground);
+		} else {
+			// Thin in the middle of the arch, thick where it meets the pier.
+			double centre = 1 - (fromPier - 1.5) / Math.max(1, span / 2 - 1.5);
+			int depth = centre < 0.55 ? 0 : centre < 0.8 ? 1 : centre < 0.93 ? 2 : 3;
+			pillar(x, z, y - 1, Math.max(ground, y - 1 - depth));
+			footing(x, z, y, ground, fromPier);
 		}
-
-		Timber wood = Timber.at(level, pos.set(x, y, z));
-		boolean post = (along % 7 == 3 || along == 0 || along == length - 1) && rail;
-		set(x, y, z, (rail ? wood.log : wood.planks).defaultBlockState());
-		if (post) {
-			for (int py = y - 1; py > ground && py > y - 60; py--) {
-				set(x, py, z, wood.log.defaultBlockState());
-			}
-		}
-		if (length < 5) {
-			if (step && !rail) {
-				set(x, y + 1, z, wood.slab.defaultBlockState());
-			}
-			return;
-		}
+		set(x, y, z, masonry(x, y, z));
 		if (rail) {
-			connected(x, y + 1, z, wood.fence);
-			if ((along == 0 || along == length - 1) && length >= 12 && spot.distance > 2.4) {
+			connected(x, y + 1, z, Blocks.STONE_BRICK_WALL);
+			if (fromPier < 0.6 && arches > 1) {
 				set(x, y + 2, z, Blocks.LANTERN.defaultBlockState());
 			}
-		} else if (step) {
+		} else if (spot.road.step[spot.index]) {
+			set(x, y + 1, z, Blocks.STONE_BRICK_SLAB.defaultBlockState());
+		}
+	}
+
+	private void woodenBridge(Spot spot, int x, int z, int y, int ground, boolean pillars, double at, double fromSupport) {
+		Road road = spot.road;
+		int i = spot.index;
+		int along = i - road.bridgeStart[i];
+		int length = road.bridgeLength[i];
+		boolean rail = spot.distance > DECK;
+		boolean outer = spot.distance > 2.4;
+		boolean end = along == 0 || along == length - 1;
+		Timber wood = Timber.in(network.bridgeBiome(road, i), Design.roll(seed, road, i, 32));
+
+		int before = Math.max(0, i - 1);
+		int after = Math.min(road.length - 1, i + 1);
+		boolean alongX = Math.abs(road.x[after] - road.x[before]) > Math.abs(road.z[after] - road.z[before]);
+		BlockState lengthwise = wood.beam(alongX ? Direction.Axis.X : Direction.Axis.Z);
+		BlockState across = wood.beam(alongX ? Direction.Axis.Z : Direction.Axis.X);
+
+		set(x, y, z, rail ? lengthwise : wood.planks.defaultBlockState());
+		double fromPost = fromSupport;
+		if (pillars) {
+			if (fromSupport < 1.5) {
+				pillar(x, z, y - 1, ground);
+			} else {
+				footing(x, z, y, ground, fromSupport);
+			}
+			fromPost = fromSupport - 0.5;
+		} else if (fromSupport < 1) {
+			hang(x, y - 1, z, across);
+			if (outer) {
+				for (int py = y - 1; py > ground && py > y - 60; py--) {
+					set(x, py, z, wood.log.defaultBlockState());
+				}
+			} else if (at < 1) {
+				// Tall posts are tied together, but not where a boat could hit its head.
+				for (int py = y - 7; py > Math.max(ground, level.getSeaLevel() + 3); py -= 6) {
+					hang(x, py, z, across);
+				}
+			}
+		}
+		// Braces lean from each support out to the deck.
+		if (outer && fromPost >= 1 && fromPost < 3) {
+			hang(x, fromPost < 2 ? y - 2 : y - 1, z, lengthwise);
+		}
+
+		if (rail && length >= 5) {
+			connected(x, y + 1, z, wood.fence);
+			boolean lamp = end || length >= LONG_BRIDGE && at < 1 && along > 4 && along < length - 5;
+			if (lamp && length >= 12 && outer) {
+				set(x, y + 2, z, Blocks.LANTERN.defaultBlockState());
+			}
+		} else if (!rail && road.step[i]) {
 			set(x, y + 1, z, wood.slab.defaultBlockState());
+		}
+	}
+
+	/** Stonework from a height down to the ground. */
+	private void pillar(int x, int z, int top, int ground) {
+		for (int y = top; y > ground; y--) {
+			set(x, y, z, masonry(x, y, z));
+		}
+	}
+
+	/** The wider foot of a tall stone pillar. */
+	private void footing(int x, int z, int deck, int ground, double fromPier) {
+		if (fromPier < 2.5 && deck - ground > 6) {
+			pillar(x, z, ground + 2, ground);
+		}
+	}
+
+	/** Puts a beam in the open air, never in water or rock. */
+	private void hang(int x, int y, int z, BlockState beam) {
+		if (get(x, y, z).isAir()) {
+			set(x, y, z, beam);
 		}
 	}
 
@@ -354,6 +440,9 @@ final class RoadBuilder {
 
 	private enum Timber {
 		OAK(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_FENCE, Blocks.OAK_SLAB),
+		BIRCH(Blocks.BIRCH_PLANKS, Blocks.BIRCH_LOG, Blocks.BIRCH_FENCE, Blocks.BIRCH_SLAB),
+		DARK_OAK(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_SLAB),
+		JUNGLE(Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_LOG, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_SLAB),
 		SPRUCE(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_SLAB),
 		ACACIA(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_FENCE, Blocks.ACACIA_SLAB);
 
@@ -369,12 +458,22 @@ final class RoadBuilder {
 			this.slab = slab;
 		}
 
-		static Timber at(WorldGenLevel level, BlockPos pos) {
-			var biome = level.getBiome(pos);
+		/** Wood that suits the biome. The roll, 0 to 1, picks between the kinds that do. */
+		static Timber in(Holder<Biome> biome, double roll) {
 			if (biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS)) {
 				return ACACIA;
 			}
-			return biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.3f ? SPRUCE : OAK;
+			if (biome.is(BiomeTags.IS_JUNGLE)) {
+				return JUNGLE;
+			}
+			if (biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.3f) {
+				return roll < 0.65 ? SPRUCE : DARK_OAK;
+			}
+			return roll < 0.4 ? OAK : roll < 0.65 ? DARK_OAK : roll < 0.85 ? SPRUCE : BIRCH;
+		}
+
+		BlockState beam(Direction.Axis axis) {
+			return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
 		}
 	}
 
@@ -403,7 +502,7 @@ final class RoadBuilder {
 			if (Math.abs(ground - road.y[i]) > 3 || !get(x, ground + 1, z).isAir()) {
 				continue;
 			}
-			Timber wood = Timber.at(level, pos.set(x, ground, z));
+			Timber wood = Timber.in(level.getBiome(pos.set(x, ground, z)), 0);
 			set(x, ground + 1, z, wood.fence.defaultBlockState());
 			set(x, ground + 2, z, wood.fence.defaultBlockState());
 			set(x, ground + 3, z, Blocks.LANTERN.defaultBlockState());
