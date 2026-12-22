@@ -12,6 +12,7 @@
 			"net.livingseasons.test.FeaturesTest",
 			"net.livingseasons.test.TemperatureTest",
 			"net.livingseasons.test.SeasonsVisualTest",
+			"net.livingseasons.test.WorldSettingsTest",
 			"net.livingseasons.test.WorldgenVisualTest"
 		]
 	},

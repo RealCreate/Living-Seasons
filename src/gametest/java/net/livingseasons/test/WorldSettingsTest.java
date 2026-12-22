@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -14,6 +15,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.validation.DirectoryValidator;
 
 import java.util.List;
 
@@ -84,7 +86,7 @@ public class WorldSettingsTest implements FabricClientGameTest {
 	}
 
 	private static List<String> selected(List<String> enabled, boolean newWorld) {
-		PackRepository packs = ServerPacksSource.createVanillaTrustedRepository();
+		PackRepository packs = ServerPacksSource.createPackRepository(FabricLoader.getInstance().getGameDir().resolve("no-datapacks"), new DirectoryValidator(path -> true));
 		WorldDataConfiguration config = new WorldDataConfiguration(new DataPackConfig(enabled, List.of()), FeatureFlags.DEFAULT_FLAGS);
 		return MinecraftServer.configurePackRepository(packs, config, newWorld, false).dataPacks().getEnabled();
 	}
@@ -93,7 +95,13 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		context.runOnClient(client -> CreateWorldScreen.openFresh(client, () -> {
 		}));
 		context.waitForScreen(CreateWorldScreen.class);
-		context.clickScreenButton("createWorld.tab.world.title");
+		context.runOnClient(client -> {
+			for (var child : List.copyOf(net.livingseasons.client.compat.ClientCompat.screen(client).children())) {
+				if (child instanceof net.minecraft.client.gui.components.tabs.TabNavigationBar tabs) {
+					tabs.selectTab(1, false);
+				}
+			}
+		});
 		context.waitTicks(5);
 		context.takeScreenshot("create_world_tab");
 		context.clickScreenButton("selectWorld.customizeType");
@@ -115,7 +123,7 @@ public class WorldSettingsTest implements FabricClientGameTest {
 	}
 
 	private static void pressBuildLimit(net.minecraft.client.Minecraft client) {
-		for (var child : net.livingseasons.client.compat.ClientCompat.screen(client).children()) {
+		for (var child : List.copyOf(net.livingseasons.client.compat.ClientCompat.screen(client).children())) {
 			if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith("Build Limit")) {
 				b.onPress(null);
 				return;

@@ -14,7 +14,9 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +38,8 @@ public final class LivingWorlds {
 	public static final String PACK = LivingSeasons.id("living_worlds_v2").toString();
 	/** Which world folder a pack list belongs to; lists of the world creation screen are not in here. */
 	private static final Map<PackRepository, Path> FOLDERS = Collections.synchronizedMap(new WeakHashMap<>());
+
+	private static volatile @Nullable WorldSettings lastLoaded;
 
 	private LivingWorlds() {
 	}
@@ -100,9 +104,12 @@ public final class LivingWorlds {
 		Path folder = FOLDERS.get(repository);
 		WorldSettings settings = folder == null ? WorldSettings.picked() : WorldSettings.read(folder.resolve(WorldSettings.FILE));
 		if (settings == null) {
-			// A server's first start: the world has no settings yet.
-			settings = WorldSettings.defaults();
+			// A world without settings of its own yet. If the game has just loaded terrain for it, on the creation screen or
+			// from the world that it copies, those are its settings. Otherwise this is a server's first start.
+			boolean isNew = !Files.exists(folder.resolve("level.dat"));
+			settings = isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults();
 		}
+		lastLoaded = settings;
 		WorldSettings.activate(settings);
 		if (settings.hasDefaultTerrain()) {
 			return opened;
