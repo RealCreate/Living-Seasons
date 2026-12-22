@@ -1,0 +1,128 @@
+package net.livingseasons.test;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.skills.SkillsScreen;
+import net.livingseasons.skills.Perk;
+import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.SkillData;
+import net.livingseasons.skills.Skills;
+import net.livingseasons.skills.Trial;
+import net.minecraft.network.chat.Component;
+
+import java.util.Map;
+
+/** Opens the skills book in several states, clicks through it with the real mouse, and checks that every text fits. */
+public class SkillsScreenTest implements FabricClientGameTest {
+	/** Woodcutting: mid-level. Mining: stopped by its trial. Swords: a perk to choose. Archery: finished. */
+	private static final SkillData DATA = new SkillData(
+		Map.of("woodcutting", 8000, "mining", 3000, "digging", 40, "farming", 1500, "swords", 7000, "archery", 100000, "toughness", 300),
+		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4),
+		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75),
+		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter"));
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			var server = sp.getServer();
+			server.runOnServer(s -> Skills.set(s.getPlayerList().getPlayers().getFirst(), DATA));
+			context.waitTicks(10);
+			checkTextFits(context);
+
+			context.runOnClient(mc -> ClientCompat.setScreen(mc, new SkillsScreen(null)));
+			context.waitTicks(5);
+			context.takeScreenshot("skills_woodcutting");
+			for (Skill skill : Skill.values()) {
+				click(context, 100, 50 + skill.ordinal() * 24);
+				context.takeScreenshot("skills_" + skill.id);
+			}
+
+			// Tooltips: a shield on the road, the help mark, a locked perk.
+			click(context, 100, 50 + Skill.WOODCUTTING.ordinal() * 24);
+			hover(context, 217 + 90, 104);
+			context.takeScreenshot("skills_tooltip_road");
+			hover(context, 28, 27);
+			context.takeScreenshot("skills_tooltip_help");
+			hover(context, 217 + 40 + 82 - 16, 185);
+			context.takeScreenshot("skills_tooltip_perk");
+
+			// One click on a perk only marks it, the second takes it.
+			click(context, 100, 50 + Skill.SWORDS.ordinal() * 24);
+			click(context, 217 + 40 + 16, 185);
+			context.takeScreenshot("skills_perk_picked");
+			if (server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).has(Perk.LIFESTEAL))) {
+				throw new AssertionError("One click must not take a perk");
+			}
+			click(context, 217 + 40 + 16, 185);
+			context.waitTicks(10);
+			if (!server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).has(Perk.LIFESTEAL))) {
+				throw new AssertionError("The second click must take the perk");
+			}
+			context.takeScreenshot("skills_perk_taken");
+
+			click(context, 217 + 157, 15);
+			if (context.computeOnClient(mc -> ClientCompat.screen(mc) != null)) {
+				throw new AssertionError("The ribbon must close the book");
+			}
+
+			// A window too small for the book shrinks it.
+			context.getInput().resizeWindow(640, 480);
+			context.runOnClient(mc -> ClientCompat.setScreen(mc, new SkillsScreen(null)));
+			context.waitTicks(5);
+			click(context, 100, 50 + Skill.FARMING.ordinal() * 24);
+			context.takeScreenshot("skills_small_window");
+			context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+			context.getInput().resizeWindow(854, 480);
+		}
+	}
+
+	/** Points at a spot given in book coordinates. */
+	private static void hover(ClientGameTestContext context, int x, int y) {
+		double[] at = context.computeOnClient(mc -> {
+			int w = mc.getWindow().getGuiScaledWidth();
+			int h = mc.getWindow().getGuiScaledHeight();
+			double scale = Math.min(1, Math.min((w - 4) / 400.0, (h - 4) / 228.0));
+			double gui = mc.getWindow().getScreenWidth() / (double) w;
+			return new double[]{((w - 400 * scale) / 2 + x * scale) * gui, ((h - 228 * scale) / 2 + y * scale) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+	}
+
+	private static void click(ClientGameTestContext context, int x, int y) {
+		hover(context, x, y);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+	}
+
+	private static void checkTextFits(ClientGameTestContext context) {
+		String tooLong = context.computeOnClient(mc -> {
+			StringBuilder out = new StringBuilder();
+			for (Skill skill : Skill.values()) {
+				for (Trial t : skill.trials) {
+					if (mc.font.split(Component.literal(t.text()), 136).size() > 2) {
+						out.append(t.text()).append('\n');
+					}
+				}
+				// The two perk names stand side by side, centered 82 apart.
+				for (Perk a : skill.perkOptions(0)) {
+					for (Perk b : skill.perkOptions(1)) {
+						if ((mc.font.width(a.displayName) + mc.font.width(b.displayName)) / 2 > 79) {
+							out.append(a.displayName).append(" + ").append(b.displayName).append('\n');
+						}
+					}
+				}
+				if (mc.font.width(Skills.effectText(skill, 100)) > 100) {
+					out.append(Skills.effectText(skill, 100)).append('\n');
+				}
+			}
+			return out.toString();
+		});
+		if (!tooLong.isEmpty()) {
+			throw new AssertionError("Too long for the skills book:\n" + tooLong);
+		}
+	}
+}

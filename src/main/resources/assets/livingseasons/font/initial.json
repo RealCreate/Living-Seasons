@@ -1,0 +1,28 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    " ": 8
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "livingseasons:font/initial.png",
+   "height": 32,
+   "ascent": 20,
+   "chars": [
+    "!\"#$%&'()*+,-./0",
+    "123456789:;<=>?@",
+    "ABCDEFGHIJKLMNOP",
+    "QRSTUVWXYZ[\\]^_`",
+    "abcdefghijklmnop",
+    "qrstuvwxyz{|}~\u0000\u0000"
+   ]
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}
