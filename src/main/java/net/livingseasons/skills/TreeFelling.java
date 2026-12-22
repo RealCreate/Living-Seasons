@@ -25,7 +25,7 @@ import java.util.WeakHashMap;
 
 /**
  * Chop one log of a natural tree with an axe and the whole tree above that log comes down, but it takes about as long
- * as chopping every log yourself. Higher axe ranks make it faster. Sneak to break one log.
+ * as chopping every log yourself. A higher Woodcutting level makes it faster. Sneak to break one log.
  *
  * <p>A tree is logs connected to the log you hit (not going below it) with natural, non-persistent leaves on them, so
  * log houses and player-placed leaves are left alone. The scan runs once when you start chopping a log and is cached,
@@ -132,15 +132,20 @@ public final class TreeFelling {
 
 	/** Multiplier on the per-tick break progress of this log: the whole tree takes about as long as all its logs. */
 	public static float progressMultiplier(Player player, int logCount) {
-		SkillsConfig cfg = SkillsConfig.INSTANCE;
-		int rank = SkillsConfig.INSTANCE.ranks ? Skills.ranks(player).rank(Track.AXE) : 0;
-		float time = cfg.fellingTimeByRank[rank];
+		SkillData data = Skills.data(player);
+		float time = Leveling.fellingTime(SkillsConfig.INSTANCE.skills ? data.level(Skill.WOODCUTTING) : 1);
+		if (logCount >= 30 && data.has(Perk.GIANT_SLAYER)) {
+			time *= 0.6f;
+		}
 		return 1f / Math.max(0.05f, logCount * time);
 	}
 
 	/** Server: the first log just broke, bring down the rest. */
-	public static void fell(ServerLevel level, ServerPlayer player, long[] logs) {
+	public static void fell(ServerLevel level, ServerPlayer player, long[] logs, BlockState firstLog) {
 		ItemStack axe = player.getMainHandItem();
+		SkillData data = Skills.data(player);
+		boolean carry = data.has(Perk.LOG_CARRIER);
+		boolean cleanCut = data.has(Perk.CLEAN_CUT);
 		int felled = 1;
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		// Top down, so the trunk goes last and the crown seems to come down onto it.
@@ -153,16 +158,56 @@ public final class TreeFelling {
 			if (!state.is(BlockTags.LOGS)) {
 				continue;
 			}
-			level.destroyBlock(p, true, player, 512);
+			if (carry) {
+				for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(state, level, p, level.getBlockEntity(p), player, axe)) {
+					if (!player.getInventory().add(drop)) {
+						net.minecraft.world.level.block.Block.popResource(level, p, drop);
+					}
+				}
+				level.destroyBlock(p, false, player, 512);
+			} else {
+				level.destroyBlock(p, true, player, 512);
+			}
 			felled++;
-			axe.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+			if (!cleanCut || felled % 2 == 0) {
+				axe.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+			}
 		}
 		collectCrown(level, logs);
 		BlockPos base = BlockPos.of(logs[0]);
 		level.playSound(null, base.above(2), SoundEvents.BIG_DRIPLEAF_TILT_DOWN, SoundSource.BLOCKS, 1.5f, 0.5f);
 		level.playSound(null, base, SoundEvents.GENERIC_BIG_FALL, SoundSource.BLOCKS, 1.5f, 0.6f);
 		if (felled >= 2) {
-			Skills.addProgress(player, Track.AXE, 1);
+			String kind = treeKind(firstLog);
+			if (data.has(Perk.REPLANTER)) {
+				replant(level, base, kind);
+			}
+			Skills.onTreeFelled(player, kind, felled);
+		}
+	}
+
+	/** "oak" for oak_log, "dark_oak" for dark_oak_wood, "crimson" for crimson_stem. */
+	static String treeKind(BlockState log) {
+		String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(log.getBlock()).getPath();
+		for (String suffix : new String[]{"_log", "_wood", "_stem", "_hyphae"}) {
+			if (path.endsWith(suffix)) {
+				path = path.substring(0, path.length() - suffix.length());
+				break;
+			}
+		}
+		return path.startsWith("stripped_") ? path.substring("stripped_".length()) : path;
+	}
+
+	private static void replant(ServerLevel level, BlockPos stump, String kind) {
+		String id = kind.equals("mangrove") ? "mangrove_propagule" : kind + "_sapling";
+		net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.withDefaultNamespace(id);
+		net.minecraft.world.level.block.Block sapling = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(key);
+		if (sapling == null || sapling == net.minecraft.world.level.block.Blocks.AIR) {
+			return;
+		}
+		BlockState state = sapling.defaultBlockState();
+		if (level.getBlockState(stump).isAir() && state.canSurvive(level, stump)) {
+			level.setBlockAndUpdate(stump, state);
 		}
 	}
 

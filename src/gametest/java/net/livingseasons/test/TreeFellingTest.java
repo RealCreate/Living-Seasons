@@ -4,7 +4,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.livingseasons.skills.Skills;
-import net.livingseasons.skills.Track;
+import net.livingseasons.skills.Perk;
+import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.Trial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
@@ -44,9 +46,9 @@ public class TreeFellingTest implements FabricClientGameTest {
 			context.takeScreenshot("felled_novice");
 			int left1 = logs(server, 6);
 			int leaves1 = leaves(server, 6);
-			int axeProgress = server.computeOnServer(s -> Skills.ranks(s.getPlayerList().getPlayers().getFirst()).progress(Track.AXE));
+			int axeProgress = server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).xp(Skill.WOODCUTTING));
 
-			server.runCommand("ranks set @p axe 4");
+			server.runCommand("skills set @p woodcutting 100");
 			server.runCommand("item replace entity @p weapon.mainhand with iron_axe");
 			int logs2 = logs(server, 22);
 			int ticksMaster = chop(context, sp, 22, false);
@@ -57,12 +59,43 @@ public class TreeFellingTest implements FabricClientGameTest {
 			int ticksSneak = chop(context, sp, 38, true);
 			int left3 = logs(server, 38);
 
-			String result = "Novice: tree of %d logs felled in %d ticks, %d logs and %d leaves left, axe progress %d | Master: %d logs in %d ticks, %d left | Sneaking: %d logs, %d ticks, %d left"
+			String result = "Novice: tree of %d logs felled in %d ticks, %d logs and %d leaves left, woodcutting XP %d | Master: %d logs in %d ticks, %d left | Sneaking: %d logs, %d ticks, %d left"
 				.formatted(logs1, ticksNovice, left1, leaves1, axeProgress, logs2, ticksMaster, left2, logs3, ticksSneak, left3);
 			System.out.println("[TreeFellingTest] " + result);
-			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress != 1 || ticksMaster * 5 * logs1 > ticksNovice * 2 * logs2) {
+			if (left1 != 0 || leaves1 != 0 || left2 != 0 || left3 != logs3 - 1 || axeProgress < 5 * logs1 + 5 || ticksMaster * 5 * logs1 > ticksNovice * 2 * logs2) {
 				throw new AssertionError(result);
 			}
+
+			// Trials hold a skill at its cap until passed, then it levels on.
+			String trialResult = server.computeOnServer(s -> {
+				var player = s.getPlayerList().getPlayers().getFirst();
+				Skills.addXp(player, Skill.MINING, 5000);
+				int capped = Skills.data(player).level(Skill.MINING);
+				for (int i = 0; i < 20; i++) {
+					Skills.trialEvent(player, Skill.MINING, Trial.Kind.ORE_MINED, "iron", 1, 64);
+				}
+				int passed = Skills.data(player).passed(Skill.MINING);
+				Skills.addXp(player, Skill.MINING, 5000);
+				return capped + " " + passed + " " + Skills.data(player).level(Skill.MINING);
+			});
+			System.out.println("[TreeFellingTest] mining level at cap, trials passed, level after: " + trialResult);
+			String[] parts = trialResult.split(" ");
+			if (!parts[0].equals("20") || !parts[1].equals("1") || Integer.parseInt(parts[2]) <= 20) {
+				throw new AssertionError("Trial gate: " + trialResult);
+			}
+
+			// Journeyman perk: choose it like a player would, then look at the skills screen.
+			server.runCommand("skills set @p woodcutting 45");
+			server.runCommand("execute as @p run skills perk woodcutting log_carrier");
+			context.waitTicks(5);
+			boolean perk = server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).has(Perk.LOG_CARRIER));
+			if (!perk) {
+				throw new AssertionError("Perk was not chosen");
+			}
+			context.runOnClient(mc -> net.livingseasons.client.compat.ClientCompat.setScreen(mc, new net.livingseasons.client.skills.SkillsScreen(null)));
+			context.waitTicks(10);
+			context.takeScreenshot("skills_screen");
+			context.runOnClient(mc -> net.livingseasons.client.compat.ClientCompat.setScreen(mc, null));
 		}
 	}
 
