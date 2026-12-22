@@ -209,9 +209,24 @@ public class DeedsTest implements FabricClientGameTest {
 		context.takeScreenshot("deeds_leaderboard");
 		context.getInput().releaseKey(o -> o.keyPlayerList);
 
-		context.getInput().pressKey(InputConstants.KEY_J);
+		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
-		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "J must open the Chronicle");
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "L must open the Chronicle");
+		context.getInput().pressKey(InputConstants.KEY_L);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) == null), "L must close it again");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(3);
+		context.clickScreenButton("gui.advancements");
+		context.waitTicks(3);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "The pause menu must open the Chronicle");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(3);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.minecraft.client.gui.screens.PauseScreen), "It must go back to the pause menu");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(3);
+		context.getInput().pressKey(InputConstants.KEY_L);
+		context.waitTicks(5);
 		context.takeScreenshot("deeds_book_year");
 		click(context, 100, 39 + 22 + 11);
 		hover(context, 217 + 13, 63 + 13);
@@ -257,7 +272,7 @@ public class DeedsTest implements FabricClientGameTest {
 		});
 		check(left.isEmpty(), "Can not be earned: " + left);
 		context.waitTicks(30);
-		context.getInput().pressKey(InputConstants.KEY_J);
+		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
 		click(context, 20 + 11, 202);
 		click(context, 100, 39 + 22 + 11);
