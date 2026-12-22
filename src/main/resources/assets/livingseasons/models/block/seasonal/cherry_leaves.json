@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "livingseasons:block/seasonal/azalea_leaves",
   "textures": {
     "all": "livingseasons:block/seasonal/cherry_leaves"
   }

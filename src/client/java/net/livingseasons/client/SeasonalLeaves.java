@@ -31,6 +31,9 @@ import java.util.Map;
  *
  * To add a tree: a line in {@link #FALL}, a model in models/block/seasonal, and the
  * livingseasons:deciduous_leaves block tag if it should go bare in winter.
+ *
+ * Each of those models has the next one as its parent, and the bare branches block starts the chain. The
+ * Fabric API for Minecraft 26.1 doesn't load the files of extra models, but the game always loads parents.
  */
 public final class SeasonalLeaves {
 	private SeasonalLeaves() {
