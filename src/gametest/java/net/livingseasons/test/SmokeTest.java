@@ -89,8 +89,8 @@ public class SmokeTest implements FabricClientGameTest {
 		// Every world has to open again after it was closed.
 		try (TestSingleplayerContext sp = save.open()) {
 			int height = sp.getServer().computeOnServer(s -> s.overworld().getHeight());
-			if (height != 448) {
-				failures.add("reopened world has height " + height + ", expected 448");
+			if (height != 576) {
+				failures.add("reopened world has height " + height + ", expected 576");
 			}
 			log("world opened again");
 		}
