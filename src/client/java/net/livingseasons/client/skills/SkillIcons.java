@@ -31,6 +31,10 @@ final class SkillIcons {
 			case SWORDS -> Items.IRON_SWORD;
 			case ARCHERY -> Items.BOW;
 			case TOUGHNESS -> Items.IRON_CHESTPLATE;
+			case FISHING -> Items.FISHING_ROD;
+			case HUSBANDRY -> Items.EGG;
+			case AGILITY -> Items.LEATHER_BOOTS;
+			case LUCK -> Items.RABBIT_FOOT;
 		});
 	}
 
@@ -73,6 +77,22 @@ final class SkillIcons {
 			case "to2" -> Items.SHIELD;
 			case "to3" -> Items.ANVIL;
 			case "to4" -> Items.BLUE_ICE;
+			case "fi1" -> Items.COD;
+			case "fi2" -> Items.ICE;
+			case "fi3" -> Items.NAUTILUS_SHELL;
+			case "fi4" -> Items.PUFFERFISH;
+			case "hu1" -> Items.WHEAT;
+			case "hu2" -> Items.PINK_TULIP;
+			case "hu3" -> Items.BONE;
+			case "hu4" -> Items.GOLDEN_CARROT;
+			case "ag1" -> Items.DIRT_PATH;
+			case "ag2" -> Items.HAY_BLOCK;
+			case "ag3" -> Items.WATER_BUCKET;
+			case "ag4" -> Items.FEATHER;
+			case "lu1" -> Items.CHEST;
+			case "lu2" -> Items.GILDED_BLACKSTONE;
+			case "lu3" -> Items.TRIAL_KEY;
+			case "lu4" -> Items.PURPUR_BLOCK;
 			default -> Items.PAPER;
 		});
 	}
@@ -107,6 +127,22 @@ final class SkillIcons {
 			case THICK_SKIN -> Items.TURTLE_SCUTE;
 			case IRON_WILL -> Items.IRON_BLOCK;
 			case SECOND_WIND -> Items.GOLDEN_APPLE;
+			case DOUBLE_CATCH -> Items.SALMON;
+			case TREASURE_ANGLER -> Items.NAUTILUS_SHELL;
+			case ICE_FISHER -> Items.ICE;
+			case SALVAGER -> Items.OAK_BOAT;
+			case BUTCHER -> Items.BEEF;
+			case SHEPHERD -> Items.SHEARS;
+			case NURSERY -> Items.EGG;
+			case LOYAL_PACK -> Items.BONE;
+			case SOFT_LANDING -> Items.FEATHER;
+			case MOUNTAIN_GOAT -> Items.GOAT_HORN;
+			case DODGE -> Items.WIND_CHARGE;
+			case MARATHON -> Items.GOLDEN_BOOTS;
+			case TREASURE_SENSE -> Items.COMPASS;
+			case LUCKY_STRIKE -> Items.GOLDEN_SWORD;
+			case JACKPOT -> Items.DIAMOND;
+			case NINE_LIVES -> Items.TOTEM_OF_UNDYING;
 		});
 	}
 }

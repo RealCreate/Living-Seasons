@@ -1,5 +1,8 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.skills.Perk;
+import net.livingseasons.skills.Skills;
+import net.livingseasons.skills.SkillsConfig;
 import net.livingseasons.world.SeasonServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -7,13 +10,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Blizzards make you burn through food twice as fast. */
+/** Blizzards make you burn through food twice as fast. The Marathon perk halves it while sprinting. */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 	@ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
-	private float livingseasons$blizzardHunger(float amount) {
-		if ((Object) this instanceof ServerPlayer player && SeasonServer.isInBlizzard(player)) {
-			return amount * 2f;
+	private float livingseasons$hunger(float amount) {
+		if ((Object) this instanceof ServerPlayer player) {
+			if (SeasonServer.isInBlizzard(player)) {
+				amount *= 2f;
+			}
+			if (player.isSprinting() && SkillsConfig.INSTANCE.skills && Skills.data(player).has(Perk.MARATHON)) {
+				amount *= 0.5f;
+			}
 		}
 		return amount;
 	}

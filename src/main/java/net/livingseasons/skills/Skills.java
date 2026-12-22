@@ -34,6 +34,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -56,8 +57,8 @@ import java.util.WeakHashMap;
 
 /**
  * Skills: XP from the work itself, levels 1 to 100, a trial every 20 levels, and perks at Journeyman and Master.
- * Everything here runs only when something happens (a block breaks, a mob dies, a hit lands), plus one cheap check
- * every 10 seconds for players out in a blizzard, so it costs nothing per tick.
+ * Everything here runs only when something happens (a block breaks, a mob dies, a hit lands), plus a cheap check
+ * every 10 seconds for blizzards and distance run, so it costs nothing per tick.
  */
 public final class Skills {
 	public static final AttachmentType<SkillData> DATA = AttachmentRegistry.<SkillData>create(LivingSeasons.id("skills"), b -> b
@@ -80,7 +81,10 @@ public final class Skills {
 	public static void init() {
 		SkillsConfig.load();
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SkillsCommand.register(dispatcher));
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> migrate(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			migrate(handler.player);
+			Adventuring.refreshAttributes(handler.player);
+		});
 
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer sp) {
@@ -117,7 +121,12 @@ public final class Skills {
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Skills::afterDamage);
 		ServerTickEvents.END_SERVER_TICK.register(Skills::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TreeFelling.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			TreeFelling.clear();
+			Adventuring.clear();
+		});
+		SkillLoot.init();
+		Adventuring.init();
 	}
 
 	public static SkillData data(Player player) {
@@ -126,6 +135,7 @@ public final class Skills {
 
 	public static void set(ServerPlayer player, SkillData data) {
 		player.setAttached(DATA, data);
+		Adventuring.refreshAttributes(player);
 	}
 
 	/** Players who earned ranks before levels existed keep them: rank n becomes level 20n with n trials passed. */
@@ -157,6 +167,11 @@ public final class Skills {
 	// --- XP, levels and trials ---
 
 	public static void addXp(ServerPlayer player, Skill skill, int amount) {
+		addXp(player, skill, amount, true);
+	}
+
+	/** @param popup false for XP that trickles in all the time, which would otherwise hide everything else above the hotbar */
+	public static void addXp(ServerPlayer player, Skill skill, int amount, boolean popup) {
 		if (!SkillsConfig.INSTANCE.skills || amount <= 0 || player.isCreative() || player.isSpectator()) {
 			return;
 		}
@@ -174,7 +189,7 @@ public final class Skills {
 		set(player, after);
 		int newLevel = after.level(skill);
 
-		if (SkillsConfig.INSTANCE.xpPopups) {
+		if (popup && SkillsConfig.INSTANCE.xpPopups) {
 			int next = Leveling.totalXpFor(newLevel + 1);
 			int prev = Leveling.totalXpFor(newLevel);
 			String progress = newXp >= cap && newLevel < Skill.MAX_LEVEL ? "trial needed"
@@ -250,7 +265,7 @@ public final class Skills {
 		set(player, data.withPassed(skill, passed));
 		String title = Skill.TITLES[passed];
 		player.sendSystemMessage(Component.literal("Trial passed! ").withStyle(ChatFormatting.GOLD)
-			.append(Component.literal("You are now a " + skill.displayName + " " + title + ".").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
+			.append(Component.literal("You are now " + ("AEIOU".indexOf(skill.displayName.charAt(0)) >= 0 ? "an " : "a ") + skill.displayName + " " + title + ".").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
 		if (passed == 2 || passed == 4) {
 			Perk[] options = skill.perkOptions(passed / 2 - 1);
 			player.sendSystemMessage(Component.literal("Choose a perk: press K, or type /skills perk " + skill.id + " "
@@ -281,6 +296,10 @@ public final class Skills {
 			case SWORDS -> "Sword damage";
 			case ARCHERY -> "Arrow damage";
 			case TOUGHNESS -> "Damage taken";
+			case FISHING -> "Bite speed";
+			case HUSBANDRY -> "Twins";
+			case AGILITY -> "Speed";
+			case LUCK -> "Lucky finds";
 		};
 	}
 
@@ -293,6 +312,10 @@ public final class Skills {
 			case FARMING -> percent(level, cfg.extraCropChanceAtMax);
 			case SWORDS, ARCHERY -> "+" + percent(level, cfg.combatDamageAtMax);
 			case TOUGHNESS -> "-" + percent(level, cfg.armorProtectionAtMax);
+			case FISHING -> "+" + percent(level, cfg.biteSpeedAtMax);
+			case HUSBANDRY -> percent(level, cfg.twinChanceAtMax);
+			case AGILITY -> "+" + percent(level, cfg.moveSpeedAtMax);
+			case LUCK -> percent(level, cfg.luckyFindChanceAtMax);
 		};
 	}
 
@@ -306,6 +329,10 @@ public final class Skills {
 			case SWORDS -> "How much harder your sword hits.";
 			case ARCHERY -> "How much harder your arrows hit.";
 			case TOUGHNESS -> "How much less damage you take in armor. The cold hurts you less too.";
+			case FISHING -> "How much sooner a fish bites.";
+			case HUSBANDRY -> "Your chance of twins when you breed two animals.";
+			case AGILITY -> "How much faster you move. Falls hurt you less too.";
+			case LUCK -> "Your chance of an extra find in every treasure chest: the best of what that chest could hold. You also fish up more treasure.";
 		};
 	}
 
@@ -567,6 +594,10 @@ public final class Skills {
 			attacker.heal(damageTaken * 0.1f);
 		}
 		if (entity instanceof ServerPlayer player) {
+			if (source.is(DamageTypeTags.IS_FALL) && player.isAlive()) {
+				addXp(player, Skill.AGILITY, Math.round(damageTaken * 3));
+				trialEvent(player, Skill.AGILITY, Trial.Kind.FALL, "", 1, player.fallDistance);
+			}
 			if (armorPieces(player) >= 2) {
 				addXp(player, Skill.TOUGHNESS, Math.max(1, Math.round(damageTaken * 2)));
 				trialEvent(player, Skill.TOUGHNESS, Trial.Kind.DAMAGE_TAKEN, "", Math.max(1, Math.round(damageTaken)), player.isAlive() ? damageTaken : 0);
@@ -585,6 +616,7 @@ public final class Skills {
 
 	private static void tick(MinecraftServer server) {
 		TreeFelling.tickCrowns();
+		Adventuring.tick(server);
 		if (server.getTickCount() % 200 != 0) {
 			return;
 		}
@@ -656,8 +688,17 @@ public final class Skills {
 				}
 			}
 		}
+		if (source.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && data(owner).has(Perk.LOYAL_PACK)) {
+			damage *= 1.5f;
+		}
+		if (target instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && data(owner).has(Perk.LOYAL_PACK)) {
+			damage *= 0.5f;
+		}
 		if (target instanceof ServerPlayer player) {
 			SkillData data = data(player);
+			if (source.is(DamageTypeTags.IS_FALL)) {
+				damage *= 1f - Leveling.bonus(data.level(Skill.AGILITY), cfg.fallProtectionAtMax);
+			}
 			int level = data.level(Skill.TOUGHNESS);
 			if (source.is(DamageTypeTags.IS_FREEZING) || source.is(BodyTemperature.HYPOTHERMIA)) {
 				damage *= 1f - Leveling.bonus(level, cfg.coldResistanceAtMax);

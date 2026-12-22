@@ -13,11 +13,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -89,5 +92,10 @@ public final class Compat {
 	/** Called once a second while a player stands in a blizzard. */
 	public static void freezeInBlizzard(ServerPlayer player) {
 		player.addEffect(new MobEffectInstance(MobEffects.FREEZING, 50, 0, true, false, true));
+	}
+
+	/** An entity that takes part in a loot roll, or null. */
+	public static @Nullable Entity lootEntity(LootContext context, ContextKey<Entity> key) {
+		return context.getOptional(key);
 	}
 }

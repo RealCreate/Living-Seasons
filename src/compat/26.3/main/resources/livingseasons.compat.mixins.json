@@ -3,7 +3,9 @@
 	"package": "net.livingseasons.mixin.compat",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"LeafFallMixin"
+		"BredAnimalsTriggerMixin",
+		"LeafFallMixin",
+		"TameAnimalTriggerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
