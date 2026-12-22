@@ -72,7 +72,7 @@ public final class Leaderboard {
 			g.fill(x - 1, y, x + width + 1, y + ROW_H - 1, 0x38CE982C);
 		}
 		if (place <= 3) {
-			Seals.medal(g, x + 1, y - 1, place);
+			Seals.medal(g, x + 1, y, place);
 		} else {
 			String number = String.valueOf(place);
 			g.text(font, number, x + 7 - font.width(number) / 2, y + 3, Seals.FADED, false);

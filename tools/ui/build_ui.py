@@ -326,6 +326,43 @@ def roller(d, box, upright):
             d.line((x + 1, t + 1, x + 3, t + 1), fill=GOLD_L)
 
 
+# o rim, h glint, L lit, M metal, D shade, d deep shade; q r R ribbon from dark to light, w its stripe.
+MEDAL = """
+qRwrq...qrwRq
+.qRwrq.qrwRq.
+..qRwrqrwRq..
+....ooooo....
+..oohLLLMoo..
+..ohLLMMMDo..
+.ohLMMMMMMDo.
+.oLLMMMMMDDo.
+.oLMMMMMMDDo.
+.oLMMMMMDDdo.
+.oMMMMMDDDdo.
+..oMMDDDDdo..
+..ooDDdddoo..
+....ooooo....
+""".split()
+
+
+def medal(im, x, y, place, metal, ribbon):
+    """A coin lit from the top left, with its place cut into it as a Roman numeral."""
+    colors = dict(zip("ohLMDd", metal)) | dict(zip("qrR", ribbon)) | {"w": (240, 226, 190)}
+    for dy, row in enumerate(MEDAL):
+        for dx, key in enumerate(row):
+            if key != ".":
+                im.putpixel((x + dx, y + dy), (*colors[key], 255))
+    strokes = {1: (6,), 2: (5, 7), 3: (4, 6, 8)}[place]
+    for dx in range(strokes[0] - 1, strokes[-1] + 2):
+        for dy in (6, 10):
+            im.putpixel((x + dx, y + dy), (*metal[0], 255))
+    for dx in strokes:
+        for dy in range(7, 10):
+            im.putpixel((x + dx, y + dy), (*metal[0], 255))
+            if dx + 1 not in strokes:
+                im.putpixel((x + dx + 1, y + dy), (*metal[2], 255))
+
+
 def chronicle():
     """scroll.png: the advancement pop-up, the leaderboard and the seals. Positions must match Seals.java."""
     im = Image.new("RGBA", (256, 256))
@@ -364,14 +401,11 @@ def chronicle():
             seal = framed(mask, *look)
             im.paste(seal, (column * 28, 92 + row * 28), seal)
 
-    # x 84, y 92: medals with ribbons for the first three places, 12x15 each.
-    for i, (metal, ribbon) in enumerate((((GOLD_D, GOLD_L, GOLD, GOLD, GOLD_L), RED), ((SILVER_D, SILVER_L, SILVER, SILVER, SILVER_L), BLUE),
-                                         ((BRONZE_D, BRONZE_L, BRONZE, BRONZE, BRONZE_L), GREEN))):
-        x = 84 + i * 14
-        d.polygon([(x + 2, 92), (x + 5, 92), (x + 7, 99), (x + 4, 99)], fill=ribbon)
-        d.polygon([(x + 9, 92), (x + 6, 92), (x + 4, 99), (x + 7, 99)], fill=ribbon)
-        c = framed(round_mask(9), *metal)
-        im.paste(c, (x + 1, 98), c)
+    # x 84, y 92: medals with striped ribbons for the first three places, 13x14 each.
+    for i, (metal, ribbon) in enumerate(((((110, 66, 16), (255, 246, 196), (250, 212, 104), (222, 162, 46), (178, 116, 30), (146, 88, 22)), ((112, 22, 20), RED, RED_L)),
+                                         (((58, 70, 88), (250, 253, 255), (212, 224, 236), (164, 178, 196), (122, 138, 160), (96, 110, 132)), (BLUE_D, BLUE, BLUE_L)),
+                                         (((84, 42, 22), (255, 218, 176), (230, 158, 104), (192, 114, 62), (150, 82, 42), (120, 62, 32)), ((44, 74, 28), GREEN, GREEN_L)))):
+        medal(im, 84 + i * 14, 92, i + 1, metal, ribbon)
     # x 84, y 110: page arrows, 14x11, left and right, plain and hovered.
     for i, f in enumerate((RED, RED_L)):
         y = 110 + i * 13

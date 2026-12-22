@@ -64,9 +64,9 @@ final class Seals {
 		part(g, x, y + height - 6, 0, 84, BOARD_W, 6);
 	}
 
-	/** Place 1 to 3 as a medal, 12x15. */
+	/** Place 1 to 3 as a medal, 13x14. */
 	static void medal(GuiGraphicsExtractor g, int x, int y, int place) {
-		part(g, x, y, 84 + (place - 1) * 14, 92, 12, 15);
+		part(g, x, y, 84 + (place - 1) * 14, 92, 13, 14);
 	}
 
 	/** Blackletter when it fits and the font has every letter, the normal font otherwise. */
