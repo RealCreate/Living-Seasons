@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/root","display":{"icon":{"id":"minecraft:anvil"},"title":"Ring of the Hammer","description":"Make an anvil","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

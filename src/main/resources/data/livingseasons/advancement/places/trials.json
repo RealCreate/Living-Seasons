@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/mineshaft","display":{"icon":{"id":"minecraft:trial_key"},"title":"Welcome, Contestant","description":"Find trial chambers","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

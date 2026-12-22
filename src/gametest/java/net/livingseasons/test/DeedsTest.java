@@ -47,11 +47,13 @@ public class DeedsTest implements FabricClientGameTest {
 			counting(context, server);
 			catchingUp(context, server);
 			pictures(context, server);
+			exploring(context, server);
 			everythingCanBeEarned(context, server);
 		} finally {
 			SeasonsConfig.INSTANCE.difficulty = difficulty;
 			SeasonsConfig.INSTANCE.leaderboardPinned = false;
 		}
+		realWorld(context);
 	}
 
 	private static void everythingLoads(TestServerContext server) {
@@ -83,6 +85,8 @@ public class DeedsTest implements FabricClientGameTest {
 			return out.toString();
 		});
 		check(missing.isEmpty(), "Missing: " + missing);
+		String reward = on(server, p -> new DeedBook.Reward("minecraft:potion", null, 2, "fire_resistance").text().getString());
+		check(reward.equals("2x Potion of Fire Resistance"), "A potion must be called by its name, not " + reward);
 	}
 
 	/** Names in stats that do not exist on this Minecraft version. */
@@ -95,10 +99,8 @@ public class DeedsTest implements FabricClientGameTest {
 				case "mined" -> BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 				default -> BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 			};
-			case "kill", "breed", "tame" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
-			case "eat" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
-			case "biome" -> java.nio.file.Files.exists(net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(LivingSeasons.MOD_ID).orElseThrow()
-				.findPath("resourcepacks/living_worlds_v2/data/livingseasons/worldgen/biome/" + name + ".json").orElse(java.nio.file.Path.of("missing")));
+			case "kill", "breed", "tame", "spot" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			case "eat", "have" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 			default -> true;
 		};
 		return ok ? "" : stat + " ";
@@ -145,6 +147,120 @@ public class DeedsTest implements FabricClientGameTest {
 		context.waitTicks(60);
 		check(done(server, "year/leaf_landing"), "A soft landing must count");
 		server.runCommand("setblock 0 " + Y + " 0 air");
+	}
+
+	/** What you see and carry: a spyglass, a saddle, a chest full of finds. */
+	private static void exploring(ClientGameTestContext context, TestServerContext server) {
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+		server.runCommand("clear @p");
+		server.runCommand("season set winter");
+		server.runCommand("effect clear @p");
+		server.runCommand("effect give @p resistance infinite 255 true");
+		server.runCommand("tp @p 0.5 " + Y + " 0.5 0 5");
+		server.runCommand("summon fox 0.5 " + Y + " 14.5 {NoAI:1b}");
+		server.runCommand("summon wolf 8.5 " + Y + " 14.5 {NoAI:1b}");
+		server.runCommand("summon panda 0.5 " + Y + " -10.5 {NoAI:1b}");
+		server.runCommand("item replace entity @p weapon.mainhand with spyglass");
+		context.waitTicks(30);
+		check(tally(server, "spot") == 0, "Without a spyglass nothing is spotted");
+		context.getInput().holdKeyFor(o -> o.keyUse, 45);
+		context.waitTicks(2);
+		check(tally(server, "spot/fox") == 1 && tally(server, "spot/fox@winter") == 1 && tally(server, "kinds/spot") == 1, "Only the fox in the spyglass must count, once");
+		server.runCommand("season set spring");
+		server.runCommand("setblock 0 " + (Y + 1) + " 5 stone");
+		context.getInput().holdKeyFor(o -> o.keyUse, 45);
+		check(tally(server, "spot/fox@spring") == 0, "Nobody sees through stone");
+		server.runCommand("setblock 0 " + (Y + 1) + " 5 air");
+		context.getInput().holdKeyFor(o -> o.keyUse, 45);
+		check(tally(server, "spot/fox@spring") == 1 && tally(server, "kinds/spot") == 1, "The same fox in another season must count for that season");
+		server.runCommand("kill @e[type=!player]");
+
+		server.runCommand("give @p music_disc_cat 2");
+		server.runCommand("give @p music_disc_far");
+		server.runCommand("give @p angler_pottery_sherd");
+		server.runCommand("give @p coast_armor_trim_smithing_template");
+		server.runCommand("give @p elytra");
+		for (String part : new String[]{"head with diamond_helmet", "chest with diamond_chestplate", "legs with diamond_leggings", "feet with iron_boots"}) {
+			server.runCommand("item replace entity @p armor." + part);
+		}
+		server.runCommand("experience set @p 12 levels");
+		server.runCommand("effect give @p speed 60");
+		server.runCommand("summon camel 0.5 " + Y + " 3.5 {Tame:1b}");
+		server.runCommand("ride @p mount @e[type=camel,limit=1]");
+		context.waitTicks(65);
+		check(tally(server, "kinds/disc") == 2 && tally(server, "kinds/sherd") == 1 && tally(server, "kinds/trim") == 1 && tally(server, "have/elytra") == 1, "Finds must count once for each kind");
+		check(tally(server, "wear/diamond") == 0, "Iron boots do not belong to diamond armor");
+		check(tally(server, "max/level") >= 12, "Levels must count");
+		check(tally(server, "max/effects") >= 2, "Effects must count: " + tally(server, "max/effects"));
+		check(tally(server, "ride/camel") == 1 && tally(server, "kinds/ride") == 1, "Riding must count once");
+		server.runCommand("ride @p dismount");
+		server.runCommand("item replace entity @p armor.feet with diamond_boots");
+		on(server, p -> {
+			p.awardStat(Stats.ITEM_CRAFTED.get(Items.CRAFTING_TABLE), 1);
+			return 0;
+		});
+		context.waitTicks(45);
+		check(tally(server, "wear/diamond") > 0 && tally(server, "wear/trimmed") == 0, "A full set of diamond armor must count");
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("clear @p");
+	}
+
+	/** Our own terrain: a village, a road with a bridge, and whether every place we ask for is there to be found. */
+	private static void realWorld(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			TestServerContext server = sp.getServer();
+			String nowhere = server.computeOnServer(DeedsTest::nowhere);
+			check(nowhere.isEmpty(), "Not in this world: " + nowhere);
+			server.runCommand("gamemode creative @p");
+			server.runCommand("gamerule spawn_mobs false");
+			double[] at = server.computeOnServer(net.livingseasons.worldgen.roads.RoadsVisualTest::overABridge);
+			server.runCommand("tp @p " + at[0] + " " + (at[1] + 2) + " " + at[2]);
+			for (int i = 0; i < 40 && tally(server, "kinds/bridge") == 0; i++) {
+				int to = i % 2 == 0 ? 3 : 0;
+				server.runCommand("tp @p " + at[to] + " " + (at[to + 1] + 2) + " " + at[to + 2]);
+				context.waitTicks(30);
+			}
+			context.takeScreenshot("deeds_on_a_bridge");
+			check(tally(server, "kinds/bridge") == 1 && tally(server, "road") > 0, "Walking over a bridge must count once");
+			check(tally(server, "max/far") >= (int) Math.hypot(at[0], at[2]) - 10 && tally(server, "kinds/region") > 0, "The distance must count");
+			server.runCommand("tp @p " + at[6] + " 200 " + at[7]);
+			for (int i = 0; i < 40 && tally(server, "sites/village") == 0; i++) {
+				context.waitTicks(20);
+				server.runCommand("execute positioned " + at[6] + " 0 " + at[7] + " positioned over motion_blocking run tp @p ~ ~ ~");
+			}
+			context.waitTicks(60);
+			context.takeScreenshot("deeds_in_a_village");
+			check(tally(server, "sites/village") == 1 && tally(server, "sites") == 1 && tally(server, "kinds/place") == 1 && done(server, "places/village"), "A village must count once: " + tally(server, "sites/village") + " of " + tally(server, "sites"));
+		}
+	}
+
+	/** Lands and buildings that an advancement asks for, but that no world of ours has. */
+	private static String nowhere(net.minecraft.server.MinecraftServer server) {
+		java.util.Set<String> found = new java.util.HashSet<>();
+		java.util.Set<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomes = new java.util.HashSet<>();
+		for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+			biomes.addAll(level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes());
+		}
+		biomes.forEach(b -> found.add("biome/" + b.unwrapKey().orElseThrow().identifier().getPath()));
+		var structures = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+		structures.forEach(s -> {
+			if (s.biomes().stream().anyMatch(biomes::contains)) {
+				String name = structures.getKey(s).getPath();
+				found.add("place/" + name);
+				found.add("sites/" + Deeds.placeGroup(name));
+			}
+		});
+		StringBuilder out = new StringBuilder();
+		for (DeedBook.Chapter c : DeedBook.CHAPTERS) {
+			for (DeedBook.Deed d : c.deeds()) {
+				for (DeedBook.Goal g : d.goals() == null ? java.util.List.<DeedBook.Goal>of() : d.goals()) {
+					if (g.stats().stream().allMatch(s -> s.matches("(biome|place|sites)/.*")) && g.stats().stream().noneMatch(s -> found.contains(s.replaceAll("@.*", "")))) {
+						out.append(c.id()).append('/').append(d.id()).append(' ');
+					}
+				}
+			}
+		}
+		return out.toString();
 	}
 
 	private static void counting(ClientGameTestContext context, TestServerContext server) {
@@ -231,11 +347,18 @@ public class DeedsTest implements FabricClientGameTest {
 		click(context, 100, 39 + 22 + 11);
 		hover(context, 217 + 13, 63 + 13);
 		context.takeScreenshot("deeds_book_winter");
-		click(context, 100, 39 + 5 * 22 + 11);
-		context.takeScreenshot("deeds_book_hearth");
+		for (int row = 4; row < 7; row++) {
+			click(context, 100, 39 + row * 22 + 11);
+			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(row).id());
+		}
 		click(context, 20 + 162 - 11, 202);
 		context.takeScreenshot("deeds_book_second_page");
-		click(context, 100, 39 + 4 * 22 + 11);
+		for (int row = 4; row < 7; row++) {
+			click(context, 100, 39 + row * 22 + 11);
+			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(7 + row).id());
+		}
+		click(context, 20 + 162 - 11, 202);
+		click(context, 100, 39 + 11);
 		context.takeScreenshot("deeds_book_vanilla");
 		click(context, 100, 202);
 		context.takeScreenshot("deeds_book_hall");

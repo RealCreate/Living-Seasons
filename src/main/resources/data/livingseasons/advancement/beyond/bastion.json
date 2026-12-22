@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/fortress","display":{"icon":{"id":"minecraft:gilded_blackstone"},"title":"Wear Something Gold","description":"Find a bastion","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

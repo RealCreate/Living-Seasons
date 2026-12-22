@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/rabbit","display":{"icon":{"id":"minecraft:lily_pad"},"title":"Leap Year","description":"Watch a frog through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -120,6 +120,108 @@ all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 
 all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
 lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16
 
+@ world | The Wide World | Go and see for yourself. | map | dirt_path_top
+far | - | leather_boots | task | Out of Earshot | Go 1,000 blocks from the center of the world | max/far x 1000 | bread x 16
+far_more | far | iron_boots | goal | Past the Edge of the Map | Go 5,000 blocks from the center of the world | max/far x 5000 | compass + golden_carrot x 8
+far_most | far_more | ender_pearl | challenge | Nobody Here Knows Your Name | Go 15,000 blocks from the center of the world | max/far x 15000 | ender_pearl x 16 + diamond x 4
+winds | far | compass | challenge | To the Four Winds | Go 3,000 blocks north, east, south and west | max/north x 3000, max/east x 3000, max/south x 3000, max/west x 3000 | recovery_compass
+regions | - | map | task | Stretch the Map | Walk the land in 10 regions of 512 by 512 blocks | kinds/region x 10 | map x 4
+regions_many | regions | cartography_table | goal | Restless Feet | Walk the land in 50 regions of 512 by 512 blocks | kinds/region x 50 | saddle + golden_carrot x 16
+regions_most | regions_many | globe_banner_pattern | challenge | The World Is Your Village | Walk the land in 200 regions of 512 by 512 blocks | kinds/region x 200 | elytra
+flowers | - | poppy | task | Stop and Smell | Find a Flower Forest | biome/flower_forest | bone_meal x 16
+sunflowers | flowers | sunflower | task | They All Look East | Find Sunflower Plains | biome/sunflower_plains | sunflower x 8
+birch_old | flowers | birch_log | task | Tall, Pale and Quiet | Find an Old Growth Birch Forest | biome/old_growth_birch_forest | birch_log x 32
+grove_cherry | flowers | cherry_leaves | goal | Hanami | Find a Cherry Grove or a Sakura Valley | biome/cherry_grove|biome/sakura_valley | cherry_sapling x 4
+dark | birch_old | dark_oak_log | task | Bring a Lantern | Find a Dark Forest | biome/dark_forest | lantern x 4
+pale | dark | pale_moss_block | goal | Something Is Missing Here | Find a Pale Garden | biome/pale_garden | pale_oak_log x 32
+taiga_old | dark | podzol | goal | Moss on Every Side | Find an Old Growth Taiga | biome/old_growth_pine_taiga|biome/old_growth_spruce_taiga | podzol x 32
+desert | - | sandstone | task | Water First, Then Gold | Find a Desert | biome/desert | potion{water} x 2
+badlands | desert | terracotta | goal | Painted by the Wind | Find the Badlands | biome/badlands|biome/wooded_badlands | terracotta x 32
+badlands_worn | badlands | red_sand | goal | A Forest of Stone Needles | Find Eroded Badlands or Red Canyons | biome/eroded_badlands|biome/red_canyons | gold_ingot x 8
+savanna | desert | acacia_leaves | task | Long Shadows | Find a Savanna Plateau | biome/savanna_plateau | acacia_log x 16
+jungle | savanna | jungle_leaves | task | Machete Recommended | Find a Jungle | biome/jungle | iron_axe
+bamboo | jungle | bamboo | goal | It Grew While You Looked | Find a Bamboo Jungle | biome/bamboo_jungle | bamboo x 64
+swamp | jungle | blue_orchid | task | Wet Socks | Find a Swamp | biome/swamp | slime_ball x 8
+mangroves | swamp | mangrove_roots | goal | The Forest on Stilts | Find a Mangrove Swamp | biome/mangrove_swamp | mangrove_boat
+mushrooms | swamp | red_mushroom | challenge | Where the Monsters Don't Go | Find Mushroom Fields | biome/mushroom_fields | mushroom_stew x 4 + golden_apple
+ice_spikes | - | packed_ice | goal | Frozen Fireworks | Find Ice Spikes | biome/ice_spikes | packed_ice x 32
+peaks | ice_spikes | stone | goal | Thin Air | Find Jagged, Frozen or Stony Peaks | biome/jagged_peaks|biome/frozen_peaks|biome/stony_peaks | goat_horn
+hills | ice_spikes | gravel | task | Hold On Tight | Find Windswept Hills | biome/windswept_hills|biome/windswept_gravelly_hills|biome/windswept_forest | emerald x 4
+warm_sea | - | brain_coral | goal | The Painted Sea | Find a Warm Ocean | biome/warm_ocean | tropical_fish_bucket
+frozen_sea | warm_sea | blue_ice | goal | Here Be Icebergs | Find a Frozen Ocean | biome/frozen_ocean|biome/deep_frozen_ocean | oak_boat + cooked_cod x 16
+all_seas | frozen_sea | heart_of_the_sea | challenge | Seven Seas | Find 7 kinds of ocean | kinds/sea x 7 | trident
+lush | - | glow_berries | goal | The Green Underground | Find Lush Caves | biome/lush_caves | glow_berries x 16
+dripstone | lush | pointed_dripstone | task | Mind Your Head | Find Dripstone Caves | biome/dripstone_caves | pointed_dripstone x 16
+deep_dark | dripstone | sculk | goal | Hold Your Breath | Find the Deep Dark | biome/deep_dark | white_wool x 16
+world_done | far_most | lodestone | challenge | Nothing Left Unseen | Finish every other page of this chapter | chapter | netherite_ingot + spyglass
+
+@ places | Ruins and Roads | Someone was here before you. | mossy_stone_bricks | mossy_stone_bricks
+village | - | bell | task | Smoke on the Horizon | Walk into a village | sites/village | bread x 8
+village_five | village | emerald | goal | Known in Every Tavern | Visit 5 different villages | sites/village x 5 | emerald x 12
+village_many | village_five | emerald_block | challenge | Friend of the Realm | Visit 15 different villages | sites/village x 15 | emerald_block x 8
+village_all | village_five | emerald_ore | challenge | Five Ways to Build a House | Visit a plains, desert, savanna, taiga and snowy village | place/village_plains, place/village_desert, place/village_savanna, place/village_taiga, place/village_snowy | bell + emerald x 24
+road | village | coarse_dirt | task | It Must Lead Somewhere | Walk 100 blocks along a road between villages | road x 100 | cooked_beef x 4
+road_far | road | cobblestone_stairs | goal | All Roads Lead to Supper | Walk 3,000 blocks along roads between villages | road x 3000 | saddle + golden_carrot x 8
+road_most | road_far | diamond_horse_armor | challenge | King of the Road | Walk 15,000 blocks along roads between villages | road x 15000 | diamond_horse_armor + diamond x 6
+bridge | road | oak_fence | task | Mind the Troll | Cross a road bridge | kinds/bridge | lantern x 4
+bridge_many | bridge | stone_brick_wall | goal | Water Under the Bridge | Cross 8 different road bridges | kinds/bridge x 8 | fishing_rod + oak_boat
+outpost | village | crossbow | goal | Bad Neighbors | Find a pillager outpost | sites/pillager_outpost | shield
+mansion | outpost | totem_of_undying | challenge | Uninvited Guest | Find a woodland mansion | sites/mansion | golden_apple x 3
+pyramid | - | tnt | goal | Watch Your Step | Find a desert temple | sites/desert_pyramid | gold_ingot x 8
+temple | pyramid | tripwire_hook | goal | Vines and Tripwires | Find a jungle temple | sites/jungle_pyramid | mossy_cobblestone x 32
+hut | pyramid | cauldron | task | She's Not Home. Probably. | Find a witch's hut | sites/swamp_hut | glass_bottle x 8
+igloo | pyramid | snow_block | goal | Someone Left the Light On | Find an igloo | sites/igloo | red_bed + furnace
+trail | pyramid | brush | goal | Layers of Yesterday | Find trail ruins | sites/trail_ruins | brush + terracotta x 16
+portal | - | crying_obsidian | task | Broken Door | Find a ruined portal | sites/ruined_portal | obsidian x 4
+portal_many | portal | obsidian | goal | None of Them Work | Find 8 different ruined portals | sites/ruined_portal x 8 | gold_block x 2
+wreck | - | oak_planks | task | They Should Have Read the Weather | Find a shipwreck | sites/shipwreck | oak_boat
+wreck_many | wreck | barrel | goal | Graveyard of Ships | Find 5 different shipwrecks | sites/shipwreck x 5 | potion{water_breathing} x 2
+sunken | wreck | stone_bricks | task | The Tide Won | Find an ocean ruin | sites/ocean_ruin | turtle_helmet
+monument | sunken | sea_lantern | goal | Temple of the Deep | Find an ocean monument | sites/monument | potion{water_breathing} x 2 + sponge
+buried | wreck | chest | goal | X Marks the Spot, Roughly | Dig down to a buried treasure | sites/buried_treasure | diamond x 2
+mineshaft | - | rail | task | The Miners Went Home | Find an abandoned mineshaft | sites/mineshaft | rail x 32
+trials | mineshaft | trial_key | goal | Welcome, Contestant | Find trial chambers | sites/trial_chambers | wind_charge x 16
+stronghold | mineshaft | ender_eye | goal | The Door at the Bottom | Find a stronghold | sites/stronghold | ender_pearl x 8
+ancient | trials | sculk_sensor | goal | City Without a Sound | Find an ancient city | sites/ancient_city | golden_carrot x 16 + white_wool x 16
+giant | - | oak_log | goal | Older than the Kingdom | Stand under a giant tree of the old world | sites/giant | bone_block x 8
+giants_all | giant | jungle_log | challenge | The Four Elders | Find a giant oak, cherry, willow and kapok | place/giant_oak, place/giant_cherry, place/giant_willow, place/giant_kapok | enchanted_golden_apple
+sites_many | - | writable_book | goal | Travel Journal | Find 25 different places that someone left behind | sites x 25 | map x 8 + ender_pearl x 8
+sites_most | sites_many | bookshelf | challenge | I Could Write a Book | Find 100 different places that someone left behind | sites x 100 | netherite_scrap x 4
+kinds_places | sites_many | lectern | challenge | Seen It All | Find 20 kinds of places | kinds/place x 20 | diamond x 12
+places_done | kinds_places | recovery_compass | challenge | The Last Explorer | Finish every other page of this chapter | chapter | elytra + firework_rocket x 64
+
+@ beasts | Fur and Feather | Look, don't touch. | spyglass | moss_block
+spot | - | spyglass | task | Did You See That? | Watch an animal or a monster through a spyglass | spot | sweet_berries x 8
+spot_ten | spot | paper | goal | Notes from the Field | Watch 10 kinds of creatures through a spyglass | kinds/spot x 10 | book x 8
+spot_many | spot_ten | book | goal | The Patient Watcher | Watch 25 kinds of creatures through a spyglass | kinds/spot x 25 | name_tag x 4
+spot_most | spot_many | bookshelf | challenge | A Natural History of Everything | Watch 45 kinds of creatures through a spyglass | kinds/spot x 45 | diamond x 10 + golden_apple x 2
+spot_winter | spot_ten | snowball | goal | Who Stays for Winter | Watch 8 kinds of creatures through a spyglass in winter | kinds/spot@winter x 8 | leather_chestplate
+spot_seasons | spot_winter | clock | challenge | Four Seasons of Fur | Watch a fox through a spyglass in every season | spot/fox@spring, spot/fox@summer, spot/fox@fall, spot/fox@winter | sweet_berries x 32 + emerald x 8
+fox | spot | sweet_berries | task | Quick and Red | Watch a fox through a spyglass | spot/fox | sweet_berries x 16
+rabbit | fox | carrot | task | Down the Hole | Watch a rabbit through a spyglass | spot/rabbit | carrot x 16
+wolf | fox | bone | task | Eyes at the Tree Line | Watch a wolf through a spyglass | spot/wolf | bone x 8
+bee | rabbit | honeycomb | task | Busy, Busy | Watch a bee through a spyglass | spot/bee | honeycomb x 4
+frog | rabbit | lily_pad | task | Leap Year | Watch a frog through a spyglass | spot/frog | slime_ball x 8
+goat | wolf | goat_horn | goal | It Is Looking Back at You | Watch a goat through a spyglass | spot/goat | milk_bucket
+polar_bear | goat | salmon | goal | From a Safe Distance | Watch a polar bear through a spyglass | spot/polar_bear | cooked_salmon x 8
+panda | frog | bamboo | goal | Doing Nothing, Beautifully | Watch a panda through a spyglass | spot/panda | bamboo x 32
+parrot | frog | feather | goal | Say That Again | Watch a parrot through a spyglass | spot/parrot | cookie x 8
+ocelot | parrot | cod | goal | Spots in the Shade | Watch an ocelot through a spyglass | spot/ocelot | cooked_cod x 8
+armadillo | wolf | armadillo_scute | goal | Rolled Up for the Day | Watch an armadillo through a spyglass | spot/armadillo | armadillo_scute x 4
+camel | armadillo | cactus | goal | Ship of the Dunes | Watch a camel through a spyglass | spot/camel | cactus x 16
+mooshroom | panda | red_mushroom | challenge | The Rarest Cow | Watch a mooshroom through a spyglass | spot/mooshroom | mushroom_stew x 4
+dolphin | - | tropical_fish | goal | Race You to the Horizon | Watch a dolphin through a spyglass | spot/dolphin | cod x 16
+turtle | dolphin | turtle_scute | task | No Hurry at All | Watch a turtle through a spyglass | spot/turtle | seagrass x 16
+glow_squid | dolphin | glow_ink_sac | goal | Lights in the Deep | Watch a glow squid through a spyglass | spot/glow_squid | glow_ink_sac x 8
+axolotl | glow_squid | axolotl_bucket | goal | The Smile Below | Watch an axolotl through a spyglass | spot/axolotl | tropical_fish_bucket
+nautilus | glow_squid | nautilus_shell | goal | A Shell with a Mind of Its Own | Watch a nautilus through a spyglass | spot/nautilus | nautilus_shell x 2
+allay | armadillo | amethyst_shard | goal | Blue Wings | Watch an allay through a spyglass | spot/allay | amethyst_shard x 16
+enderman | spot | ender_pearl | goal | Look Without Looking | Watch an enderman through a spyglass | spot/enderman | ender_pearl x 4
+ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
+ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
+ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6
+beasts_done | spot_most | bundle | challenge | Speaker for the Wild | Finish every other page of this chapter | chapter | enchanted_golden_apple + name_tag x 8
+
 @ woods | Timber and Leaf | Every tree has a story. | iron_axe | dark_oak_planks
 fell | - | stone_axe | task | Timber! | Fell a whole tree | fell | apple x 4
 fell_ten | fell | iron_axe | task | Honest Work | Fell 10 trees | fell x 10 | iron_axe
@@ -253,4 +355,79 @@ warden | city | echo_shard | challenge | The Dark Had Teeth | Slay a warden | ki
 ocean | - | prismarine | task | Under the Waves | Open a chest in a shipwreck or an ocean ruin | chest/shipwreck|chest/underwater_ruin | sponge x 2
 guardian | ocean | prismarine_shard | goal | Eyes in the Deep | Slay 20 guardians | kill/guardian x 20 | sea_lantern x 16
 turtle | ocean | turtle_egg | goal | Summer Hatchlings | Breed turtles in summer | breed/turtle@summer | turtle_scute x 3
+fortress | warm_nether | nether_bricks | goal | Castle on the Lava Sea | Find a Nether fortress | sites/fortress | nether_wart x 8
+bastion | fortress | gilded_blackstone | goal | Wear Something Gold | Find a bastion | sites/bastion_remnant | golden_helmet + gold_ingot x 8
+fossil | warm_nether | bone_block | goal | Whatever This Was, It Was Big | Find a Nether fossil | sites/nether_fossil | bone_block x 8
+soul_valley | warm_nether | soul_sand | task | The Valley Remembers You | Find a Soul Sand Valley | biome/soul_sand_valley | soul_lantern x 4
+crimson | soul_valley | crimson_nylium | task | Autumn, Forever | Find a Crimson Forest | biome/crimson_forest | crimson_stem x 16
+warped | crimson | warped_nylium | task | The Quiet Blue Wood | Find a Warped Forest | biome/warped_forest | warped_stem x 16
+basalt | soul_valley | basalt | goal | Ash in the Air | Find the Basalt Deltas | biome/basalt_deltas | magma_cream x 8
+strider | nether_hot | warped_fungus_on_a_stick | goal | The Floor Is Lava, Sir | Ride a strider for 1,000 blocks | mc/custom/strider_one_cm x 100000 | saddle + potion{fire_resistance}
+end_islands | end | chorus_flower | goal | Islands in the Dark | Find the highlands of the outer End | biome/end_highlands | chorus_fruit x 16
+end_city | end_islands | purpur_block | goal | The Purple Towers | Find an End city | sites/end_city | firework_rocket x 32
+end_city_many | end_city | end_rod | challenge | Landlord of Nowhere | Find 5 different End cities | sites/end_city x 5 | shulker_shell x 4 + diamond x 8
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | elytra
+
+@ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
+disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox
+disc_five | disc | music_disc_blocks | goal | Tavern Repertoire | Find 5 different music discs | kinds/disc x 5 | note_block x 8 + emerald x 8
+disc_many | disc_five | jukebox | challenge | The Royal Orchestra | Find 12 different music discs | kinds/disc x 12 | diamond x 10
+sherd | - | brush | task | A Piece of Someone's Dinner Set | Find a pottery sherd | kinds/sherd | brush
+sherd_many | sherd | decorated_pot | goal | Slightly Broken | Find 8 different pottery sherds | kinds/sherd x 8 | brick x 32 + emerald x 8
+sherd_most | sherd_many | flower_pot | challenge | Curator of Crockery | Find 18 different pottery sherds | kinds/sherd x 18 | diamond x 8 + name_tag x 4
+trim | - | coast_armor_trim_smithing_template | goal | Fashion of the Ancients | Find an armor trim | kinds/trim | amethyst_shard x 16
+trim_many | trim | dune_armor_trim_smithing_template | goal | The Tailor's Apprentice | Find 5 different armor trims | kinds/trim x 5 | gold_ingot x 16 + lapis_lazuli x 32
+trim_most | trim_many | silence_armor_trim_smithing_template | challenge | Dressed by History | Find 12 different armor trims | kinds/trim x 12 | netherite_ingot
+trimmed | trim | iron_chestplate | goal | Ready for the Ball | Wear four pieces of armor with trims | wear/trimmed | diamond x 4
+amethyst | - | amethyst_shard | task | Singing Stones | Pick up 16 amethyst shards | mc/picked_up/amethyst_shard x 16 | spyglass
+echo | amethyst | echo_shard | challenge | The Sound It Kept | Pick up 8 echo shards | mc/picked_up/echo_shard x 8 | compass + golden_apple x 2
+heart | - | heart_of_the_sea | goal | It Beats When It Storms | Hold a heart of the sea | have/heart_of_the_sea | nautilus_shell x 4
+conduit | heart | conduit | challenge | Lord of the Tides | Hold a conduit | have/conduit | prismarine_bricks x 64
+sponge | heart | wet_sponge | goal | Everything Is Dry Now | Hold a sponge | have/sponge|have/wet_sponge | dried_kelp_block x 8
+totem | - | totem_of_undying | goal | Death Can Wait | Hold a totem of undying | have/totem_of_undying | golden_apple
+skull | totem | wither_skeleton_skull | goal | Alas, Poor Whoever | Hold a wither skeleton skull | have/wither_skeleton_skull | bone_block x 16
+dragon_egg | skull | dragon_egg | challenge | Handle with Care | Hold the dragon egg | have/dragon_egg | diamond_block x 2
+elytra | totem | elytra | goal | Wings for the Wingless | Hold an elytra | have/elytra | firework_rocket x 32
+shulker | elytra | shulker_box | goal | A Room in Your Pocket | Hold a shulker box | have/shulker_box | shulker_shell x 2
+star | skull | nether_star | challenge | Caught a Falling Star | Hold a nether star | have/nether_star | obsidian x 16 + glass x 32
+mace | - | heavy_core | challenge | Heavier than It Looks | Hold a heavy core | have/heavy_core | breeze_rod x 4
+key | mace | ominous_trial_key | goal | The Wrong Kind of Key | Hold an ominous trial key | have/ominous_trial_key | golden_carrot x 16
+diamonds | - | diamond | goal | A Fistful of Stars | Pick up 32 diamonds | mc/picked_up/diamond x 32 | diamond x 4
+debris_many | diamonds | netherite_scrap | challenge | Deep Pockets | Wear a full set of netherite | wear/netherite | netherite_scrap x 4
+diamond_set | diamonds | diamond_chestplate | goal | The Knight Who Glitters | Wear a full set of diamond armor | wear/diamond | diamond_sword
+chain_set | - | chainmail_chestplate | goal | Second-Hand Knight | Wear a full set of chainmail | wear/chainmail | iron_ingot x 16
+gold_set | chain_set | golden_chestplate | task | More Money than Sense | Wear a full set of golden armor | wear/golden | gold_ingot x 8
+leather_set | chain_set | leather_chestplate | task | Dressed for the Weather | Wear a full set of leather armor in winter | wear/leather@winter | rabbit_stew x 2
+hoard_done | disc_many | chest | challenge | The Dragon Would Be Jealous | Finish every other page of this chapter | chapter | netherite_block
+
+@ workshop | The Workshop | Sawdust, sparks and spells. | smithing_table | smooth_stone
+spyglass | - | spyglass | task | An Eye for Adventure | Make a spyglass | mc/crafted/spyglass | copper_ingot x 8
+clock | spyglass | clock | task | What Time Do You Call This? | Make a clock | mc/crafted/clock | redstone x 16
+campfires | - | campfire | task | Room for One More | Make 8 campfires | mc/crafted/campfire x 8 | cooked_porkchop x 8
+lantern | campfires | lantern | task | A Light in the Window | Make 32 lanterns | mc/crafted/lantern x 32 | iron_nugget x 32
+torches | campfires | torch | goal | Keep the Dark Out | Place 500 torches | mc/used/torch x 500 | glowstone x 16
+ladders | torches | ladder | task | One Rung at a Time | Place 100 ladders | mc/used/ladder x 100 | scaffolding x 32
+bricks | - | stone_bricks | task | The First Wall | Place 200 stone bricks | mc/used/stone_bricks x 200 | chiseled_stone_bricks x 32
+bricks_many | bricks | chiseled_stone_bricks | goal | A Castle Needs a Lord | Place 2,000 stone bricks | mc/used/stone_bricks x 2000 | iron_door x 4 + white_banner x 4
+glass | bricks | glass | task | A Room with a View | Place 100 blocks of glass | mc/used/glass x 100 | glass_pane x 64
+stairs | bricks | oak_stairs | goal | A Roof That Sheds Snow | Place 200 oak, spruce or cobblestone stairs | mc/used/oak_stairs|mc/used/spruce_stairs|mc/used/cobblestone_stairs x 200 | lantern x 8
+bookshelf | - | bookshelf | task | The Beginnings of a Library | Make 15 bookshelves | mc/crafted/bookshelf x 15 | lapis_lazuli x 16
+enchant | bookshelf | enchanting_table | task | Words That Glow | Enchant something | mc/custom/enchant_item | lapis_lazuli x 32
+enchant_many | enchant | enchanted_book | goal | The Runes Know You Now | Enchant 25 things | mc/custom/enchant_item x 25 | experience_bottle x 32
+level_30 | enchant | experience_bottle | goal | Older and Wiser | Reach experience level 30 | max/level x 30 | experience_bottle x 16
+level_60 | level_30 | sculk_catalyst | challenge | The Sage on the Hill | Reach experience level 60 | max/level x 60 | enchanted_golden_apple
+anvil | - | anvil | task | Ring of the Hammer | Make an anvil | mc/crafted/anvil | iron_ingot x 16
+banner | anvil | loom | task | Under One Banner | Make a banner at the crafting table | mc/crafted/white_banner|mc/crafted/red_banner|mc/crafted/blue_banner|mc/crafted/black_banner|mc/crafted/green_banner|mc/crafted/yellow_banner | white_banner x 4
+brew | - | brewing_stand | task | Bubble and Boil | Use a brewing stand | mc/custom/interact_with_brewingstand | nether_wart x 8
+effects | brew | dragon_breath | goal | Don't Mix Your Drinks | Have 5 effects at the same time | max/effects x 5 | milk_bucket
+effects_many | effects | milk_bucket | challenge | The Alchemist's Breakfast | Have 9 effects at the same time | max/effects x 9 | golden_apple x 4
+beacon | brew | beacon | challenge | A Light for the Lost | Make a beacon | mc/crafted/beacon | iron_block x 16
+redstone | - | redstone | task | Follow the Red Line | Place 64 redstone | mc/used/redstone x 64 | redstone x 32
+notes | redstone | note_block | task | Village Band | Play note blocks 50 times | mc/custom/play_noteblock x 50 | note_block x 4
+target | redstone | target | task | Bull's Eye by Lunchtime | Hit a target block 25 times | mc/custom/target_hit x 25 | arrow x 32
+rails | redstone | rail | goal | The Iron Road | Place 300 rails | mc/used/rail x 300 | powered_rail x 32
+minecart | rails | minecart | goal | Rattle and Roll | Ride a minecart for 2,000 blocks | mc/custom/minecart_one_cm x 200000 | minecart + powered_rail x 16
+pots | bricks | flower_pot | task | A Bit of Green | Plant 10 flower pots | mc/custom/pot_flower x 10 | flower_pot x 8
+ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an ender chest | mc/crafted/ender_chest | ender_eye x 4
+fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
+workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2

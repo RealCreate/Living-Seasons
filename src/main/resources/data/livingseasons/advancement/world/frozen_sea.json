@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/warm_sea","display":{"icon":{"id":"minecraft:blue_ice"},"title":"Here Be Icebergs","description":"Find a Frozen Ocean","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

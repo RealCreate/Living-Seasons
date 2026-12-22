@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/rabbit","display":{"icon":{"id":"minecraft:honeycomb"},"title":"Busy, Busy","description":"Watch a bee through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

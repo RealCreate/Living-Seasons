@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/dolphin","display":{"icon":{"id":"minecraft:turtle_scute"},"title":"No Hurry at All","description":"Watch a turtle through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

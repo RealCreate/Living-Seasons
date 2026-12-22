@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/totem","display":{"icon":{"id":"minecraft:elytra"},"title":"Wings for the Wingless","description":"Hold an elytra","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/root","display":{"icon":{"id":"minecraft:totem_of_undying"},"title":"Death Can Wait","description":"Hold a totem of undying","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

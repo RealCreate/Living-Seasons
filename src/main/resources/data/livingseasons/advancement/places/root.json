@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:mossy_stone_bricks"
+		},
+		"title": "Ruins and Roads",
+		"description": "Someone was here before you.",
+		"background": "minecraft:block/mossy_stone_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

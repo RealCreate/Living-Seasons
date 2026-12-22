@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/skull","display":{"icon":{"id":"minecraft:nether_star"},"title":"Caught a Falling Star","description":"Hold a nether star","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

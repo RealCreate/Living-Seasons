@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/desert","display":{"icon":{"id":"minecraft:acacia_leaves"},"title":"Long Shadows","description":"Find a Savanna Plateau","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/warm_nether","display":{"icon":{"id":"minecraft:soul_sand"},"title":"The Valley Remembers You","description":"Find a Soul Sand Valley","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

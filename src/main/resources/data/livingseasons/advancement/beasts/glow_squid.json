@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/dolphin","display":{"icon":{"id":"minecraft:glow_ink_sac"},"title":"Lights in the Deep","description":"Watch a glow squid through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

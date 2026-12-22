@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/soul_valley","display":{"icon":{"id":"minecraft:crimson_nylium"},"title":"Autumn, Forever","description":"Find a Crimson Forest","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

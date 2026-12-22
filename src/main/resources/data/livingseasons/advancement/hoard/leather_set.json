@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/chain_set","display":{"icon":{"id":"minecraft:leather_chestplate"},"title":"Dressed for the Weather","description":"Wear a full set of leather armor in winter","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
