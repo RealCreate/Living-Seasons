@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.livingseasons.block.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -58,6 +60,7 @@ public class SmokeTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
+			treasureMap(context, server);
 			// A forest that loses its leaves in fall and gets snow in winter.
 			int[] at = server.computeOnServer(s -> WorldgenVisualTest.landscape(s, "maple_woods", 0, 0));
 			this.x = at[0];
@@ -97,6 +100,24 @@ public class SmokeTest implements FabricClientGameTest {
 		if (!failures.isEmpty()) {
 			throw new AssertionError("Smoke test failed: " + String.join("; ", failures));
 		}
+	}
+
+	/** The coastlines on a treasure map are drawn on other threads and appear a moment later. */
+	private void treasureMap(ClientGameTestContext context, TestServerContext server) {
+		ItemStack map = server.computeOnServer(s -> {
+			ItemStack stack = MapItem.create(s.overworld(), 3000, 1000, (byte) 2, true, true);
+			MapItem.renderBiomePreviewMap(s.overworld(), stack);
+			return stack;
+		});
+		TestCompat.waitFor(context, server, s -> {
+			for (byte color : MapItem.getSavedData(map, s.overworld()).colors) {
+				if (color != 0) {
+					return true;
+				}
+			}
+			return false;
+		}, 20 * 60);
+		log("treasure map: coastlines drawn");
 	}
 
 	private static int top(TestServerContext server, int x, int z) {

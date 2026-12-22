@@ -24,6 +24,7 @@ import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.world.CatchUp;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.registries.Registries;
+import net.livingseasons.world.MapSketches;
 import net.livingseasons.world.SeasonServer;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.livingseasons.worldgen.roads.VillageRoads;
@@ -41,6 +42,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonsConfig.load();
 		ModBlocks.init();
 		SeasonServer.init();
+		MapSketches.init();
 		net.livingseasons.skills.Skills.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
