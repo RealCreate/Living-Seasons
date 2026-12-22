@@ -1,0 +1,490 @@
+package net.livingseasons.worldgen.roads;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.livingseasons.test.TestCompat;
+import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Plans every village road around spawn, draws them on a map, checks that they can be walked from end to end, and
+ * takes screenshots of a village exit, bridges, a tunnel and a climb.
+ * It sits in the mod's own package so it can look at the planned roads directly.
+ */
+public class RoadsVisualTest implements FabricClientGameTest {
+	private static final int RADIUS = 2400;
+	private static final int STEP = 12;
+
+	private record View(String name, Road road, int index) {
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (System.getenv("LS_SMOKE") != null) {
+			return;
+		}
+		List<String> failures = new ArrayList<>();
+		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
+		if (System.getenv("LS_VIEW") == null) {
+			choices(context, seed, failures);
+		}
+		pickRoads(true);
+		try (TestSingleplayerContext sp = context.worldBuilder()
+			.setUseConsistentSettings(false)
+			.adjustSettings(s -> s.setSeed(seed))
+			.create()) {
+			TestServerContext server = sp.getServer();
+			server.runCommand("gamemode spectator @a");
+			server.runCommand("gamerule advance_time false");
+			server.runCommand("gamerule advance_weather false");
+			server.runCommand("time set noon");
+			server.runCommand("weather clear");
+			server.runCommand("season set summer 3");
+
+			List<View> views = server.computeOnServer(s -> survey(s, failures));
+			for (View view : views) {
+				if (System.getenv("LS_VIEW") != null && !view.name.matches(System.getenv("LS_VIEW"))) {
+					continue;
+				}
+				Road road = view.road;
+				int i = view.index;
+				boolean gate = view.name.equals("village_gate");
+				int back = gate ? i + 30 : Math.max(0, i - (view.name.equals("tunnel") ? 9 : 22));
+				double dx = road.x[i] - road.x[back];
+				double dz = road.z[i] - road.z[back];
+				float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+				int x = (int) road.x[i];
+				int z = (int) road.z[i];
+				server.runCommand("tp @a " + road.x[back] + " " + (road.y[back] + 2.2) + " " + road.z[back] + " " + yaw + " 8");
+				context.waitTicks(100);
+				TestCompat.waitForChunksRender(sp);
+				context.takeScreenshot("road_" + view.name);
+				if (gate || view.name.equals("tunnel")) {
+					server.computeOnServer(s -> {
+						walk(s.overworld(), view, failures);
+						return null;
+					});
+					continue;
+				}
+				// From the side and above.
+				double size = Math.max(1, Math.hypot(dx, dz));
+				double sx = x - dz / size * 34;
+				double sz = z + dx / size * 34;
+				float sideYaw = (float) Math.toDegrees(Math.atan2(-(x - sx), z - sz));
+				server.runCommand("tp @a " + sx + " " + (road.y[i] + 22) + " " + sz + " " + sideYaw + " 30");
+				context.waitTicks(80);
+				TestCompat.waitForChunksRender(sp);
+				context.takeScreenshot("road_" + view.name + "_above");
+				if (view.name.endsWith("_bridge")) {
+					// To see what holds the bridge up.
+					String spot = server.computeOnServer(sv -> sideView(sv.overworld(), road, i));
+					server.runCommand("tp @a " + spot);
+					context.waitTicks(40);
+					TestCompat.waitForChunksRender(sp);
+					context.takeScreenshot("road_" + view.name + "_side");
+				}
+				server.computeOnServer(s -> {
+					walk(s.overworld(), view, failures);
+					return null;
+				});
+			}
+		}
+		if (!failures.isEmpty()) {
+			throw new AssertionError("Roads test failed: " + String.join("; ", failures));
+		}
+	}
+
+	/** Sets the switch on the world settings page for the next world. */
+	private static void pickRoads(boolean roads) {
+		WorldSettings settings = new WorldSettings();
+		settings.villageRoads = roads;
+		WorldSettings.pick(settings);
+	}
+
+	/** A world keeps the choice it was made with, a world from before roads gets none, and saved roads are used again. */
+	private static void choices(ClientGameTestContext context, String seed, List<String> failures) {
+		pickRoads(false);
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+			if (VillageRoads.enabled()) {
+				failures.add("roads are on in a world created without them");
+			}
+		}
+		TestWorldSave save;
+		RoadNetwork.Link link;
+		float[] route;
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+			if (!VillageRoads.enabled()) {
+				failures.add("roads are off in a new world");
+				return;
+			}
+			save = sp.getWorldSave();
+			link = sp.getServer().computeOnServer(RoadsVisualTest::anyRoad);
+			route = sp.getServer().computeOnServer(s -> VillageRoads.network(s.overworld()).road(link).orElseThrow().x);
+		}
+		Path folder = save.getSaveDirectory().resolve("livingseasons");
+		try {
+			pickRoads(false);
+			try (TestSingleplayerContext sp = save.open()) {
+				if (!VillageRoads.enabled()) {
+					failures.add("an existing world lost its roads");
+				} else if (!sp.getServer().computeOnServer(s -> Arrays.equals(route, VillageRoads.network(s.overworld()).road(link).orElseThrow().x))) {
+					failures.add("a saved road moved");
+				}
+			}
+			if (!Files.exists(folder.resolve("roads").resolve(link.name() + ".road"))) {
+				failures.add("the road was not saved");
+			}
+			Files.delete(folder.resolve("roads.json"));
+			pickRoads(true);
+			try (TestSingleplayerContext sp = save.open()) {
+				if (VillageRoads.enabled() || Files.exists(folder.resolve("roads.json"))) {
+					failures.add("a world from before roads got roads");
+				}
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		log("choices: %s", failures.isEmpty() ? "all kept" : failures);
+	}
+
+	private static RoadNetwork.Link anyRoad(MinecraftServer server) {
+		RoadNetwork network = VillageRoads.network(server.overworld());
+		for (Village village : network.villagesWithin(0, 0, RADIUS)) {
+			for (RoadNetwork.Link link : network.linksOf(village)) {
+				if (network.road(link).isPresent()) {
+					return link;
+				}
+			}
+		}
+		throw new AssertionError("no road around spawn");
+	}
+
+	private static List<View> survey(MinecraftServer server, List<String> failures) {
+		ServerLevel level = server.overworld();
+		RoadNetwork network = VillageRoads.network(level);
+		List<View> views = new ArrayList<>();
+		if (network == null) {
+			failures.add("roads are off in a new world");
+			return views;
+		}
+		long start = System.nanoTime();
+		List<Village> villages = network.villagesWithin(0, 0, RADIUS);
+		log("%d villages within %d blocks, found in %d ms", villages.size(), RADIUS, (System.nanoTime() - start) / 1_000_000);
+		Set<String> seen = new HashSet<>();
+		List<Road> roads = new ArrayList<>();
+		int links = 0;
+		start = System.nanoTime();
+		int[] quick = new int[300];
+		for (int i = 0; i < quick.length; i++) {
+			quick[i] = network.ground(i * 36, i * 52, i == 0 ? network.maxY() : quick[i - 1]);
+		}
+		long quickTime = System.nanoTime() - start;
+		start = System.nanoTime();
+		int far = 0;
+		int sum = 0;
+		for (int i = 0; i < quick.length; i++) {
+			int off = Math.abs(quick[i] - network.exactGround(i * 36, i * 52));
+			far += off > 4 ? 1 : 0;
+			sum += off;
+		}
+		log("300 ground heights in %d ms, exact ones in %d ms. Off by %.2f blocks on average, %d by more than 4", quickTime / 1_000_000,
+			(System.nanoTime() - start) / 1_000_000, sum / (double) quick.length, far);
+		if (far > quick.length / 20) {
+			failures.add("quick ground heights are wrong in " + far + " of " + quick.length + " places");
+		}
+		start = System.nanoTime();
+		villages.stream().flatMap(v -> network.linksOf(v).stream()).distinct().toList().parallelStream().forEach(network::road);
+		for (Village village : villages) {
+			for (RoadNetwork.Link link : network.linksOf(village)) {
+				if (!seen.add(link.name())) {
+					continue;
+				}
+				links++;
+				long t = System.nanoTime();
+				Road road = network.road(link).orElse(null);
+				long ms = (System.nanoTime() - t) / 1_000_000;
+				double straight = link.a().distanceTo(link.b().x, link.b().z);
+				if (road == null) {
+					log("%s: %.0f blocks apart, no road (%d ms)", link.name(), straight, ms);
+					continue;
+				}
+				roads.add(road);
+				int bridge = 0;
+				int tunnel = 0;
+				int longest = 0;
+				int climb = 0;
+				for (int i = 0; i < road.length; i++) {
+					bridge += road.kind[i] == Road.BRIDGE ? 1 : 0;
+					tunnel += road.kind[i] == Road.TUNNEL ? 1 : 0;
+					longest = Math.max(longest, road.bridgeLength[i]);
+					climb += i > 0 && road.y[i] != road.y[i - 1] ? 1 : 0;
+				}
+				log("%s: %.0f blocks apart, road %d, bridges %d (longest %d), tunnels %d, steps %d (%d ms) from %.0f %.0f to %.0f %.0f", link.name(), straight,
+					road.length, bridge, longest, tunnel, climb, ms, road.x[0], road.z[0], road.x[road.length - 1], road.z[road.length - 1]);
+			}
+		}
+		log("%d roads for %d links, planned in %d ms", roads.size(), links, (System.nanoTime() - start) / 1_000_000);
+		if (roads.isEmpty()) {
+			failures.add("no roads around spawn");
+			return views;
+		}
+		int close = 0;
+		int points = 0;
+		for (Road road : roads) {
+			for (int i = 0; i < road.length; i++) {
+				if (road.kind[i] == Road.BRIDGE && i + 1 < road.length && road.kind[i + 1] == Road.BRIDGE
+						&& Math.abs(Math.abs(road.x[i + 1] - road.x[i]) + Math.abs(road.z[i + 1] - road.z[i]) - 1) > 0.01) {
+					failures.add("a bridge bends at " + road.x[i] + " " + road.z[i]);
+				}
+			}
+			for (int i = 0; i < road.length; i += 4) {
+				points++;
+				// None grow in water.
+				if (road.floor[i] >= network.seaLevel() && network.giantTreeNear(road.x[i], road.z[i], 8)) {
+					close++;
+					log("  may meet a giant tree at %.0f %d %.0f, ground %d, kind %d, %d of %d", road.x[i], road.y[i], road.z[i], road.floor[i], road.kind[i], i, road.length);
+				}
+			}
+		}
+		log("%d of %d road points are where a giant tree's trunk may stand", close, points);
+		if (close > 0) {
+			failures.add(close + " road points run through giant trees");
+		}
+		if (System.getenv("LS_ROADMAP") != null) {
+			map(network, roads, villages);
+		}
+
+		Road first = roads.getFirst();
+		views.add(new View("village_exit", first, 30));
+		views.add(new View("village_gate", first, 5));
+		for (BridgeDesign design : BridgeDesign.values()) {
+			log("%d %s bridges", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
+				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && r.look[i] == design.ordinal()).count()).sum(), design);
+			pick(views, roads, design.name().toLowerCase(java.util.Locale.ROOT) + "_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && i == r.bridgeStart[i] + r.bridgeLength[i] / 2
+				&& r.look[i] == design.ordinal() ? r.bridgeLength[i] : -1);
+		}
+		pick(views, roads, "tunnel", (r, i) -> r.kind[i] == Road.TUNNEL && r.kind[i - 1] != Road.TUNNEL ? r.floor[i + 5] - r.y[i + 5] : -1);
+		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);
+		pick(views, roads, "middle", (r, i) -> r.kind[i] == Road.GROUND && i == r.length / 2 ? r.length : -1);
+		return views;
+	}
+
+	/** Where to stand for the clearest look at a bridge from the side: position, yaw and pitch. */
+	private static String sideView(ServerLevel level, Road road, int middle) {
+		int from = Math.max(1, Math.max(road.bridgeStart[middle], middle - 24));
+		int to = Math.min(road.length - 2, Math.min(road.bridgeStart[middle] + road.bridgeLength[middle] - 1, middle + 24));
+		double dx = road.x[to] - road.x[from];
+		double dz = road.z[to] - road.z[from];
+		double size = Math.max(1, Math.hypot(dx, dz));
+		double best = -1;
+		String answer = "";
+		for (int side = -1; side <= 1; side += 2) {
+			for (int away = 14; away <= 38; away += 6) {
+				for (int up = -8; up <= 10; up += 3) {
+					for (int shift = -16; shift <= 16; shift += 16) {
+						double x = road.x[middle] - dz / size * away * side + dx / size * shift;
+						double z = road.z[middle] + dx / size * away * side + dz / size * shift;
+						double y = road.y[middle] + up;
+						double seen = level.getBlockState(BlockPos.containing(x, y + 1.6, z)).isAir() ? 0 : -1000;
+						for (int i = from; i <= to; i += 3) {
+							boolean clear = true;
+							for (double t = 0.02; t < 0.86 && clear; t += 0.03) {
+								clear = level.getBlockState(BlockPos.containing(x + (road.x[i] - x) * t, y + 1.6 + (road.y[i] - y - 1.6) * t, z + (road.z[i] - z) * t)).isAir();
+							}
+							seen += clear ? 1 : 0;
+						}
+						seen += up < 4 ? 0.5 : 0;
+						seen -= Math.abs(away - 26) / 40.0;
+						if (seen > best) {
+							best = seen;
+							float yaw = (float) Math.toDegrees(Math.atan2(-(road.x[middle] - x), road.z[middle] - z));
+							double pitch = Math.toDegrees(Math.atan2(y + 1.6 - road.y[middle], Math.hypot(road.x[middle] - x, road.z[middle] - z)));
+							answer = x + " " + y + " " + z + " " + yaw + " " + pitch;
+						}
+					}
+				}
+			}
+		}
+		return answer.isEmpty() ? road.x[middle] + " " + (road.y[middle] + 20) + " " + road.z[middle] + " 0 60" : answer;
+	}
+
+	private interface Score {
+		int of(Road road, int index);
+	}
+
+	private static void pick(List<View> views, List<Road> roads, String name, Score score) {
+		View best = null;
+		int bestScore = 0;
+		for (Road road : roads) {
+			for (int i = 30; i < road.length - 30; i++) {
+				int s = score.of(road, i);
+				if (s > bestScore) {
+					bestScore = s;
+					best = new View(name, road, i);
+				}
+			}
+		}
+		if (best == null) {
+			log("nothing to show for %s", name);
+		} else {
+			log("%s at %.0f %d %.0f", name, best.road.x[best.index], best.road.y[best.index], best.road.z[best.index]);
+			views.add(best);
+		}
+	}
+
+	/** Walks the centre line around a view: there must be floor to stand on, room to stand, and no step over half a block. */
+	private static void walk(ServerLevel level, View view, List<String> failures) {
+		Road road = view.road;
+		RoadNetwork network = VillageRoads.network(level);
+		double previous = Double.NaN;
+		int bad = 0;
+		int steps = 0;
+		int checked = 0;
+		String example = "";
+		// Four samples a block: a player on a diagonal also touches the blocks in between.
+		for (int k = 4 * Math.max(26, view.index - 40); k < 4 * Math.min(road.length - 26, view.index + 40); k++) {
+			int i = k / 4;
+			float t = k % 4 / 4f;
+			int x = (int) Math.floor(road.x[i] + (road.x[i + 1] - road.x[i]) * t);
+			int z = (int) Math.floor(road.z[i] + (road.z[i + 1] - road.z[i]) * t);
+			double feet = Double.NaN;
+			int deck = road.kind[i] == Road.BRIDGE ? road.deck(i, network) : road.y[i];
+			for (int y = deck + 1; y >= deck - 1; y--) {
+				BlockPos p = new BlockPos(x, y, z);
+				if (level.getBlockState(p).is(Blocks.SNOW)) {
+					// Fallen snow is the weather's doing, not the road's.
+					continue;
+				}
+				var shape = level.getBlockState(p).getCollisionShape(level, p);
+				if (!shape.isEmpty()) {
+					feet = y + shape.max(net.minecraft.core.Direction.Axis.Y);
+					break;
+				}
+			}
+			checked++;
+			if (Double.isNaN(feet)) {
+				bad++;
+				example = x + " " + deck + " " + z + " no floor, kind " + road.kind[i];
+				if (bad <= 6) {
+					StringBuilder column = new StringBuilder();
+					for (int up = -6; up <= 5; up++) {
+						column.append(' ').append(level.getBlockState(new BlockPos(x, deck + up, z)).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+					}
+					for (Road other : network.near(x >> 4, z >> 4)) {
+						int close = 0;
+						for (int j = 1; j < other.length; j++) {
+							if (Math.hypot(other.x[j] - x, other.z[j] - z) < Math.hypot(other.x[close] - x, other.z[close] - z)) {
+								close = j;
+							}
+						}
+						column.append(" | road ").append(other.id).append(other == road ? " (this)" : "").append(" point ").append(close).append(" of ").append(other.length)
+							.append(" at ").append(Math.round(other.x[close])).append(' ').append(other.y[close]).append(' ').append(Math.round(other.z[close]))
+							.append(" kind ").append(other.kind[close]);
+						for (int j = 0; j < other.length; j++) {
+							if (other.kind[j] == Road.BRIDGE && (j == 0 || other.kind[j - 1] != Road.BRIDGE) && Math.hypot(other.x[j] - x, other.z[j] - z) < 80) {
+								Blueprint bridge = other.bridge(other.bridgeStart[j], network);
+								column.append(" bridge ").append(j).append(" at ").append(Math.round(other.x[j])).append(' ').append(other.y[j]).append(' ').append(Math.round(other.z[j]))
+									.append(" design ").append(other.look[j]).append(" long ").append(bridge.length);
+							}
+						}
+					}
+					log("  no floor at %d of %d: %s,%s", i, road.length, example, column);
+				}
+				previous = feet;
+				continue;
+			}
+			BlockPos head = BlockPos.containing(x + 0.5, feet + 1.2, z + 0.5);
+			BlockState at = level.getBlockState(head);
+			if (Double.isNaN(feet) || !at.getCollisionShape(level, head).isEmpty()) {
+				bad++;
+				example = x + " " + road.y[i] + " " + z + " " + at + " kind " + road.kind[i];
+				if (bad <= 12) {
+					log("  blocked at %d of %d: %s", i, road.length, example + " feet " + feet + " floor " + road.floor[i]);
+				}
+			} else if (!Double.isNaN(previous) && Math.abs(feet - previous) > 0.6) {
+				steps++;
+				example = x + " " + road.y[i] + " " + z + " step " + (feet - previous) + " kind " + road.kind[i];
+				StringBuilder around = new StringBuilder();
+				for (int j = i - 4; j <= i + 4; j++) {
+					around.append(' ').append(road.y[j]).append(road.step[j] ? "s" : "").append('k').append(road.kind[j]);
+				}
+				for (int up = -2; up <= 2; up++) {
+					around.append(' ').append(level.getBlockState(new BlockPos(x, road.y[i] + up, z)).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+				}
+				log("  jump at %d: %s,%s", i, example, around);
+			}
+			previous = feet;
+		}
+		log("%s: walked %d spots, %d blocked, %d jumps %s", view.name, checked, bad, steps, example);
+		if (bad + steps > 2) {
+			failures.add(view.name + ": " + bad + " blocked, " + steps + " jumps, e.g. " + example);
+		}
+	}
+
+	private static void map(RoadNetwork network, List<Road> roads, List<Village> villages) {
+		int size = 2 * RADIUS / STEP;
+		BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
+		java.util.stream.IntStream.range(0, size).parallel().forEach(i -> {
+			for (int j = 0; j < size; j++) {
+				int h = network.ground(i * STEP - RADIUS, j * STEP - RADIUS, network.maxY());
+				int sea = network.seaLevel();
+				int v = Math.clamp(90 + (h - sea) * 3 / 4, 0, 255);
+				img.setRGB(i, j, h < sea - 1 ? 0x2850a0 : v << 16 | Math.min(255, v + 25) << 8 | v);
+			}
+		});
+		BufferedImage big = new BufferedImage(size * 3, size * 3, BufferedImage.TYPE_INT_RGB);
+		var g = big.createGraphics();
+		g.drawImage(img, 0, 0, size * 3, size * 3, null);
+		g.dispose();
+		for (Road road : roads) {
+			for (int i = 0; i < road.length; i++) {
+				dot(big, road.x[i], road.z[i], 1, road.kind[i] == Road.BRIDGE ? 0xffe000 : road.kind[i] == Road.TUNNEL ? 0xff00ff : 0xd03000);
+			}
+		}
+		for (Village v : villages) {
+			dot(big, v.x, v.z, 6, 0xffffff);
+		}
+		try {
+			new File("screenshots").mkdirs();
+			ImageIO.write(big, "png", new File("screenshots", "road_map.png"));
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private static void dot(BufferedImage img, double x, double z, int r, int color) {
+		int px = (int) ((x + RADIUS) * 3 / STEP);
+		int pz = (int) ((z + RADIUS) * 3 / STEP);
+		for (int i = px - r; i <= px + r; i++) {
+			for (int j = pz - r; j <= pz + r; j++) {
+				if (i >= 0 && j >= 0 && i < img.getWidth() && j < img.getHeight()) {
+					img.setRGB(i, j, color);
+				}
+			}
+		}
+	}
+
+	private static void log(String format, Object... args) {
+		System.out.printf("[Roads] " + format + "%n", args);
+	}
+}

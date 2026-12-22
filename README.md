@@ -28,6 +28,10 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ## Features
 
+**Roads between villages** (new worlds only)
+- Neighbouring villages are linked by worn paths, with bridges over rivers, short tunnels through hills and slab steps you can walk or ride without jumping.
+- Where the land allows no sensible route, there is no road.
+
 **The year**
 - Spring, summer, fall and winter, 7 in-game days each by default.
 - Higher ground is colder. Fall colors start on the mountain tops and roll down the slopes, and the first snow comes to the peaks.
@@ -90,7 +94,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
-| `villageRoads` | true | Paths that connect villages. |
+| `villageRoads` | true | Roads that connect villages. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
 
 **Tree felling**

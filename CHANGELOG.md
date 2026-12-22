@@ -7,6 +7,16 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 Not released yet. The next version bump takes these notes into its own section.
 
+- **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
+  - Every one gives a reward that fits it, once: leather boots for standing in deep snow, a goat horn for setting off an avalanche, skill XP for practicing a craft.
+  - Press J for the Chronicle, a book in the style of the skills book. Coins are deeds, shields are feats, stars are legends. Advancements of Minecraft and of data packs are in it too.
+  - A scroll rolls open when you earn one and shows what you got, and the chat says what it took. This goes for every advancement, not only ours. Set `advancementStyle` to false to get the plain ones back.
+  - Hold Tab for a parchment leaderboard. Renown is 1 for a deed, 3 for a feat and 10 for a legend. Pin it in the Chronicle to keep it on screen.
+  - In a world you already play, past work counts where Minecraft or the skills kept track of it.
+  - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.
+
+## 1.2.1
+
 - Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. The bigger the tree, the longer it takes. Sneak to break one log. Log houses are never felled.
 - Skills: Woodcutting, Mining, Digging, Farming, Swords, Archery and Toughness, each from level 1 to 100. XP comes from the work itself, harder work pays more, and every level makes you a little faster or stronger. A level 100 woodcutter fells a tree five times as fast as a beginner.
 - Trials every 20 levels lift you to the next title (Apprentice, Journeyman, Expert, Master, Grandmaster), and at Journeyman and Master you choose one of two perks, like Vein Miner, Replant, Lifesteal or Winter Coat.
@@ -19,13 +29,6 @@ Not released yet. The next version bump takes these notes into its own section.
   - Agility: up to 15% faster on your feet and half the fall damage. Perks include Mountain Goat, which walks up whole blocks, and Dodge.
 - The skills book now has two chapters, Crafts and Adventure.
 - New config file `config/livingseasons-skills.json`.
-- **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
-  - Every one gives a reward that fits it, once: leather boots for standing in deep snow, a goat horn for setting off an avalanche, skill XP for practicing a craft.
-  - Press J for the Chronicle, a book in the style of the skills book. Coins are deeds, shields are feats, stars are legends. Advancements of Minecraft and of data packs are in it too.
-  - A scroll rolls open when you earn one and shows what you got, and the chat says what it took. This goes for every advancement, not only ours. Set `advancementStyle` to false to get the plain ones back.
-  - Hold Tab for a parchment leaderboard. Renown is 1 for a deed, 3 for a feat and 10 for a legend. Pin it in the Chronicle to keep it on screen.
-  - In a world you already play, past work counts where Minecraft or the skills kept track of it.
-  - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.
 - **New terrain for new worlds.** Worlds you already have keep the terrain they were made with.
   - Mountain ranges up to about y 450 that cross whole continents, with wide valleys, steep walls and side ridges.
   - Rivers cut through the ranges at sea level. Tablelands with cliffs, and canyons where rivers cross them.
@@ -51,6 +54,12 @@ Not released yet. The next version bump takes these notes into its own section.
   - Oak, birch, dark oak, cherry, azalea, flowering azalea, pale oak and poplar each have their own fall colors, in soft patches that start at different times within a tree. All of them go bare in winter.
   - Cherry stays pink through spring and summer. Poplars come out green in spring.
   - Evergreens keep their leaves and shift color: spruce has bright tips in spring and frosted blue-green in winter, acacia turns golden in the dry season, jungle and mangrove yellow a little in the dry months.
+- **Roads between villages** (new worlds only): neighbouring villages are linked by worn paths about four blocks wide.
+  - Roads go around mountains, cross ravines and steep valleys in a straight line, climb hillsides with slab steps you can walk or ride without jumping, and take short tunnels where a hill is in the way. Where the land allows no sensible route, such as across open sea, there is no road.
+  - Twelve kinds of bridges, picked by biome, length and height: planks over brooks, heavy timber on braced posts, a garden bridge with hedges and glow berries, a roofed one with flower boxes, stone decks on columns, round-backed arches on buttresses, overgrown ruins, battlements, long bridges with turrets, tall arches for valleys, a grand bridge with lantern towers, and hanging rope bridges between tall timber towers.
+  - Bridges mix stones: stone bricks, andesite, tuff, cobbles, deepslate, and mud bricks where it is dry.
+  - Eight kinds of paths that suit the land, from trodden dirt and mossy boards to cobbles, slate, old paving and sandstone. Hedges, rocks, log fences, flowers and lamp posts line them.
+  - Village Roads on the world settings page turns them off. Each world keeps the choice it was made with, and worlds from before this version never get roads.
 
 ## 1.2.0
 
