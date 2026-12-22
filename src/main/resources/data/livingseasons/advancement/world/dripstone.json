@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/lush","display":{"icon":{"id":"minecraft:pointed_dripstone"},"title":"Mind Your Head","description":"Find Dripstone Caves","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

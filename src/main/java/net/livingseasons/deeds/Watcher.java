@@ -66,6 +66,7 @@ final class Watcher {
 			Identifier id = Identifier.withDefaultNamespace(parts[2]);
 			Stat<?> stat = switch (parts[1]) {
 				case "custom" -> Stats.CUSTOM.get(BuiltInRegistries.CUSTOM_STAT.getValue(id));
+				case "crafted" -> Stats.ITEM_CRAFTED.get(BuiltInRegistries.ITEM.getValue(id));
 				case "mined" -> Stats.BLOCK_MINED.get(BuiltInRegistries.BLOCK.getValue(id));
 				case "used" -> Stats.ITEM_USED.get(BuiltInRegistries.ITEM.getValue(id));
 				case "picked_up" -> Stats.ITEM_PICKED_UP.get(BuiltInRegistries.ITEM.getValue(id));
@@ -110,12 +111,16 @@ final class Watcher {
 			String name = key.identifier().getPath();
 			if (Deeds.tally(player).get("biome/" + name) == 0) {
 				Deeds.event(player, "biome", name, 1);
+				if (biome.is(BiomeTags.IS_OCEAN)) {
+					Deeds.event(player, "sea", name, 1);
+				}
 				if (key.identifier().getNamespace().equals(LivingSeasons.MOD_ID)) {
 					Deeds.add(player, "own_biomes", 1);
 				}
 			}
 		});
 		statistics(player, memory, level, pos, biome);
+		Explorer.look(player, level, pos, memory.position);
 		if (player.tickCount / 20 % 5 == 0) {
 			skills(player);
 		}

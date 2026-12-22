@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/root","display":{"icon":{"id":"minecraft:rail"},"title":"The Miners Went Home","description":"Find an abandoned mineshaft","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

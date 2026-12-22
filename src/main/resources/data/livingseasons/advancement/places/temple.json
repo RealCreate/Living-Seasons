@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/pyramid","display":{"icon":{"id":"minecraft:tripwire_hook"},"title":"Vines and Tripwires","description":"Find a jungle temple","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

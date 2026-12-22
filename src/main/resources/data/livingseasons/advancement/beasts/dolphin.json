@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/root","display":{"icon":{"id":"minecraft:tropical_fish"},"title":"Race You to the Horizon","description":"Watch a dolphin through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

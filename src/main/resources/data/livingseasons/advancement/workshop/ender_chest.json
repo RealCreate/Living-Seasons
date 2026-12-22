@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/beacon","display":{"icon":{"id":"minecraft:ender_chest"},"title":"The Same Chest, Everywhere","description":"Make an ender chest","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

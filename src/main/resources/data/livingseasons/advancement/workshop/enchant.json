@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/bookshelf","display":{"icon":{"id":"minecraft:enchanting_table"},"title":"Words That Glow","description":"Enchant something","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

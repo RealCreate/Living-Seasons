@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/end_islands","display":{"icon":{"id":"minecraft:purpur_block"},"title":"The Purple Towers","description":"Find an End city","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -179,6 +179,22 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		throw new AssertionError("no road around spawn");
 	}
 
+	/** Where to stand to walk over a bridge, and then the center of the village its road leaves from: x, y, z, x, y, z, x, z. */
+	public static double[] overABridge(MinecraftServer server) {
+		RoadNetwork network = VillageRoads.network(server.overworld());
+		for (Village village : network.villagesWithin(0, 0, RADIUS)) {
+			for (RoadNetwork.Link link : network.linksOf(village)) {
+				Road road = network.road(link).orElse(null);
+				for (int i = 0; road != null && i < road.length - 6; i++) {
+					if (road.kind[i] == Road.BRIDGE && road.bridgeLength[i] >= 8 && road.kind[i + 6] == Road.BRIDGE) {
+						return new double[]{road.x[i], road.y[i], road.z[i], road.x[i + 6], road.y[i + 6], road.z[i + 6], village.x, village.z};
+					}
+				}
+			}
+		}
+		throw new AssertionError("no bridge around spawn");
+	}
+
 	private static List<View> survey(MinecraftServer server, List<String> failures) {
 		ServerLevel level = server.overworld();
 		RoadNetwork network = VillageRoads.network(level);

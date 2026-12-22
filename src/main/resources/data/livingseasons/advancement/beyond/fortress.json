@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/warm_nether","display":{"icon":{"id":"minecraft:nether_bricks"},"title":"Castle on the Lava Sea","description":"Find a Nether fortress","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

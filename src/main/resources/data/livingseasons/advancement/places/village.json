@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/root","display":{"icon":{"id":"minecraft:bell"},"title":"Smoke on the Horizon","description":"Walk into a village","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
