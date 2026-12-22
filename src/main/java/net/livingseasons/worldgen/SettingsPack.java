@@ -45,8 +45,7 @@ final class SettingsPack implements PackResources {
 
 	SettingsPack(PackResources base, WorldSettings s) throws IOException {
 		this.base = base;
-		// Vanilla's top slide starts 40 blocks under the build limit; keep the highest peaks below it.
-		double peak = s.worldTop == WorldSettings.DEFAULT_TOP ? DEFAULT_PEAK : s.worldTop - 40;
+		double peak = peak(s.worldTop);
 		number("mountain_height", 3.1 * s.mountainHeight);
 		number("river_band", 0.009 * s.riverWidth);
 		number("river_band_low", -0.009 * s.riverWidth);
@@ -80,6 +79,18 @@ final class SettingsPack implements PackResources {
 		dimension.addProperty("height", top - MIN_Y);
 		dimension.addProperty("logical_height", top - MIN_Y);
 		put(dimensionId, dimension);
+	}
+
+	/**
+	 * How high the highest peaks reach under a build limit. Vanilla's top slide starts 40 blocks under the limit, so they
+	 * stay below that. Worlds depend on these numbers: 319 gives 279, 511 gives 455 and 703 gives 663.
+	 */
+	static double peak(int worldTop) {
+		int top = Math.min(worldTop, WorldSettings.TALLEST_TERRAIN_TOP);
+		if (top <= WorldSettings.DEFAULT_TOP) {
+			return DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * (DEFAULT_PEAK - 279) / (WorldSettings.DEFAULT_TOP - WorldSettings.VANILLA_TOP);
+		}
+		return Math.min(top - 40, DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * 208.0 / 192);
 	}
 
 	private static Identifier vanilla(String path) {

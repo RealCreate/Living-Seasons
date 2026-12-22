@@ -20,7 +20,7 @@ Not released yet. The next version bump takes these notes into its own section.
   - No more vanilla trees. About 50 kinds of our own, grown block by block from rules for each species, so no two are alike. Saplings grow into them too.
   - Giant oaks, cherries, willows and kapoks, up to 120 blocks tall.
   - 21 kinds of boulders, arches, spires and hoodoos.
-- **World settings.** On the world creation screen, open the World tab and press Customize: build limit (319, 511 or 703), mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, village roads and season length. Servers use `config/livingseasons-world.json` when the world is first made.
+- **World settings.** On the world creation screen, open the World tab and press Customize: build limit (a slider, or type any height from 319 to 2031), mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, village roads and season length. Servers use `config/livingseasons-world.json` when the world is first made.
 - Fixed: on Minecraft 26.1 to 26.1.2, a world with Living Worlds terrain could not be opened again after closing it. Worlds that got stuck open again too.
 - **A climate that follows real life:**
   - The open sea no longer freezes. Only polar seas (frozen oceans) have ice. Sea that froze in an existing world melts again when you come near it.
