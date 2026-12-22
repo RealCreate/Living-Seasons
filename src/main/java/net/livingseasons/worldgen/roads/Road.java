@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One finished road: a line of points about a block apart, each with the height of the road surface there.
@@ -22,7 +23,7 @@ final class Road {
 	static final byte TUNNEL = 2;
 
 	/** Blocks on each side of the centre line that a road can change, banks included. */
-	static final int REACH = 10;
+	static final int REACH = 12;
 
 	/** Tells roads apart when picking their looks. The same every time. */
 	final int id;
@@ -41,6 +42,7 @@ final class Road {
 	/** For bridge points: where the bridge starts and how long it is. */
 	final int[] bridgeStart;
 	final int[] bridgeLength;
+	private final ConcurrentHashMap<Integer, Blueprint> bridges = new ConcurrentHashMap<>();
 	private final Long2ObjectOpenHashMap<IntArrayList> byChunk = new Long2ObjectOpenHashMap<>();
 
 	Road(float[] x, float[] z, short[] y, short[] floor, byte[] kind, byte[] look) {
@@ -93,6 +95,19 @@ final class Road {
 				}
 			}
 		}
+	}
+
+	/** The bridge that starts at a point, drawn the first time it is needed. */
+	Blueprint bridge(int start, RoadNetwork network) {
+		return bridges.computeIfAbsent(start, s -> BridgeDesign.draw(this, s, network));
+	}
+
+	/** Height of the highest whole block of a bridge's deck at one of its points. */
+	int deck(int index, RoadNetwork network) {
+		int start = bridgeStart[index];
+		int end = start + bridgeLength[index] - 1;
+		boolean back = x[end] < x[start] || z[end] < z[start];
+		return bridge(start, network).base(back ? end - index : index - start);
 	}
 
 	/** The points that can affect a chunk, in order, or null if the road does not come near it. */

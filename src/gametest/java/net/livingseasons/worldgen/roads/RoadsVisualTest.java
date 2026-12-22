@@ -213,6 +213,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			failures.add("quick ground heights are wrong in " + far + " of " + quick.length + " places");
 		}
 		start = System.nanoTime();
+		villages.stream().flatMap(v -> network.linksOf(v).stream()).distinct().toList().parallelStream().forEach(network::road);
 		for (Village village : villages) {
 			for (RoadNetwork.Link link : network.linksOf(village)) {
 				if (!seen.add(link.name())) {
@@ -250,6 +251,12 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		int close = 0;
 		int points = 0;
 		for (Road road : roads) {
+			for (int i = 0; i < road.length; i++) {
+				if (road.kind[i] == Road.BRIDGE && i + 1 < road.length && road.kind[i + 1] == Road.BRIDGE
+						&& Math.abs(Math.abs(road.x[i + 1] - road.x[i]) + Math.abs(road.z[i + 1] - road.z[i]) - 1) > 0.01) {
+					failures.add("a bridge bends at " + road.x[i] + " " + road.z[i]);
+				}
+			}
 			for (int i = 0; i < road.length; i += 4) {
 				points++;
 				// None grow in water.
@@ -274,7 +281,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			log("%d %s bridges", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
 				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && r.look[i] == design.ordinal()).count()).sum(), design);
 			pick(views, roads, design.name().toLowerCase(java.util.Locale.ROOT) + "_bridge", (r, i) -> r.kind[i] == Road.BRIDGE && i == r.bridgeStart[i] + r.bridgeLength[i] / 2
-				&& r.look[i] == design.ordinal() ? design == BridgeDesign.AQUEDUCT ? r.y[i] - r.floor[i] : r.bridgeLength[i] : -1);
+				&& r.look[i] == design.ordinal() ? r.bridgeLength[i] : -1);
 		}
 		pick(views, roads, "tunnel", (r, i) -> r.kind[i] == Road.TUNNEL && r.kind[i - 1] != Road.TUNNEL ? r.floor[i + 5] - r.y[i + 5] : -1);
 		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);
@@ -348,6 +355,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 	/** Walks the centre line around a view: there must be floor to stand on, room to stand, and no step over half a block. */
 	private static void walk(ServerLevel level, View view, List<String> failures) {
 		Road road = view.road;
+		RoadNetwork network = VillageRoads.network(level);
 		double previous = Double.NaN;
 		int bad = 0;
 		int steps = 0;
@@ -360,9 +368,8 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			int x = (int) Math.floor(road.x[i] + (road.x[i + 1] - road.x[i]) * t);
 			int z = (int) Math.floor(road.z[i] + (road.z[i + 1] - road.z[i]) * t);
 			double feet = Double.NaN;
-			// A rope bridge sags below its ends, and a planned step may lie anywhere on it.
-			boolean rope = road.kind[i] == Road.BRIDGE && road.look[i] == BridgeDesign.ROPE.ordinal();
-			for (int y = road.y[i] + 1; y >= road.y[i] - (rope ? 6 : 1); y--) {
+			int deck = road.kind[i] == Road.BRIDGE ? road.deck(i, network) : road.y[i];
+			for (int y = deck + 1; y >= deck - 1; y--) {
 				BlockPos p = new BlockPos(x, y, z);
 				if (level.getBlockState(p).is(Blocks.SNOW)) {
 					// Fallen snow is the weather's doing, not the road's.

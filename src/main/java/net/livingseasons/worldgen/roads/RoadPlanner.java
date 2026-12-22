@@ -42,6 +42,12 @@ final class RoadPlanner {
 	/** Banks this high or low are fine. Beyond that the road becomes a bridge or a tunnel. */
 	private static final int MAX_FILL = 4;
 	private static final int MAX_CUT = 7;
+	/** Where no bridge fits, a bank may be this high. */
+	private static final int MAX_BANK = 14;
+	/** Widest water that is crossed on a bank of stones where no bridge fits, and where a village stands right at the shore. */
+	private static final int MAX_CAUSEWAY = 24;
+	private static final int SHORE = 8;
+	private static final int ATTEMPTS = 5;
 	private static final int[][] MOVES = {
 		{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1},
 		{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {1, -2}, {-1, 2}, {-1, -2}};
@@ -52,6 +58,10 @@ final class RoadPlanner {
 	private final int sea;
 	private final long seed;
 	private final List<Leap> leaps = new ArrayList<>();
+	private final List<double[]> causeways = new ArrayList<>();
+	/** Places where earlier attempts found no way through. */
+	private final List<double[]> avoid = new ArrayList<>();
+	private double @Nullable [] trouble;
 	private final Long2IntOpenHashMap heights = new Long2IntOpenHashMap();
 
 	RoadPlanner(RoadNetwork network, Village a, Village b) {
@@ -69,37 +79,408 @@ final class RoadPlanner {
 		b.layOut();
 		Village.Exit from = a.exitTowards(b.x, b.z);
 		Village.Exit to = b.exitTowards(a.x, a.z);
+		for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
+			leaps.clear();
+			causeways.clear();
+			trouble = null;
+			Road road = plan(from, to);
+			if (road != null || trouble == null) {
+				return road;
+			}
+			// Try another way that stays clear of the spot where this one went wrong.
+			avoid.add(trouble);
+		}
+		return null;
+	}
+
+	private @Nullable Road plan(Village.Exit from, Village.Exit to) {
 		List<double[]> route = route(from, to);
 		if (route == null) {
 			return null;
 		}
-		List<double[]> line = smooth(route);
-		// Straightening a bridge can move its ends a little, so look for water twice.
-		for (int pass = 0; pass < 2; pass++) {
-			line = straightenBridges(line, floors(line));
-		}
+		Course start = new Course(smooth(route), new ArrayList<>());
 		for (Leap leap : leaps) {
-			line = straightenLeap(line, leap);
-		}
-		boolean[] leaping = new boolean[line.size()];
-		for (Leap leap : leaps) {
-			int start = nearest(line, leap.x1, leap.z1);
-			int end = nearest(line, leap.x2, leap.z2);
-			if (start < end) {
-				Arrays.fill(leaping, start, end + 1, true);
+			int near = nearest(start.line, leap.x1, leap.z1);
+			int far = nearest(start.line, leap.x2, leap.z2);
+			Course leapt = near < far ? cross(start, new Gap(near, far), leap, 0) : null;
+			if (leapt == null) {
+				trouble = new double[] {(leap.x1 + leap.x2) / 2, (leap.z1 + leap.z2) / 2};
+				return null;
 			}
+			start = leapt;
 		}
-		short[] floor = floors(line);
+		start = crossWater(start);
+		if (start == null) {
+			return null;
+		}
 		for (float grade : GRADES) {
-			Road road = grade(line, floor, leaping, grade, grade == GRADES[GRADES.length - 1]);
-			if (road != null) {
-				return road;
+			boolean last = grade == GRADES[GRADES.length - 1];
+			Course course = start;
+			// Dips that the road cannot follow become bridges as well. That moves the road a little, so look again.
+			for (int pass = 0; pass < 6; pass++) {
+				List<Gap> dips = new ArrayList<>();
+				short[] floor = floors(course.line);
+				Road road = grade(course, floor, grade, last, dips);
+				if (road != null) {
+					return road;
+				}
+				if (dips.isEmpty()) {
+					break;
+				}
+				Course next = course;
+				boolean moved = false;
+				int[] deck = new int[dips.size()];
+				for (int k = 0; k < deck.length; k++) {
+					deck[k] = Math.min(heightAt(course, floor, dips.get(k).from), heightAt(course, floor, dips.get(k).to));
+				}
+				for (int k = dips.size() - 1; k >= 0; k--) {
+					Course bridged = cross(next, dips.get(k), null, deck[k]);
+					if (bridged != null) {
+						next = bridged;
+						moved = true;
+					}
+				}
+				next = moved ? crossWater(next) : null;
+				if (next == null || pass == 5) {
+					// No good place for a bridge. Rather build up the bank.
+					road = grade(course, floor, grade, last, null);
+					if (road != null) {
+						return road;
+					}
+					break;
+				}
+				course = next;
 			}
 		}
 		return null;
 	}
 
+	/** About where the road will run at a point next to a dip: the height of the land on that side. */
+	private int heightAt(Course course, short[] floor, int at) {
+		int highest = sea;
+		for (int i = Math.max(0, at - 12); i <= Math.min(floor.length - 1, at + 12); i++) {
+			if (!course.touches(i, i)) {
+				highest = Math.max(highest, floor[i]);
+			}
+		}
+		return highest;
+	}
+
+	/** A line of points about a block apart, and the straight pieces of it that are bridges, in order. */
+	private record Course(List<double[]> line, List<Gap> bridges) {
+		/** Whether a point is on one of the bridges. */
+		boolean contains(double[] point) {
+			return bridges.stream().anyMatch(g -> distance(line.get(g.from), point) + distance(line.get(g.to), point) < g.to - g.from + 0.5);
+		}
+
+		private static double distance(double[] p, double[] q) {
+			return Math.hypot(p[0] - q[0], p[1] - q[1]);
+		}
+
+		boolean touches(int from, int to) {
+			return bridges.stream().anyMatch(g -> g.from <= to && g.to >= from);
+		}
+	}
+
+	/** First and last point of a stretch of the line. */
+	private record Gap(int from, int to) {
+	}
+
+	/** Bridges every stretch of water that has none yet, or null when that does not work out. */
+	private @Nullable Course crossWater(Course course) {
+		for (int pass = 0; pass < 20; pass++) {
+			short[] floor = floors(course.line);
+			Gap wet = null;
+			for (int i = 0; i < floor.length && wet == null; i++) {
+				if (i >= SHORE && i < floor.length - SHORE && water(floor[i]) && !course.touches(i, i)) {
+					int end = i;
+					// Small islands belong to the same bridge.
+					for (int j = i; j < floor.length - SHORE && j - end < 10 && !course.touches(j, j); j++) {
+						if (water(floor[j])) {
+							end = j;
+						}
+					}
+					if (end - i < 2 || onCauseway(course, new Gap(i, end))) {
+						i = end;
+					} else {
+						wet = new Gap(i, end);
+					}
+				}
+			}
+			if (wet == null) {
+				return course;
+			}
+			trouble = line(course, wet);
+			Course bridged = cross(course, wet, null, 0);
+			if (bridged == null) {
+				if (wet.to - wet.from > MAX_CAUSEWAY) {
+					return null;
+				}
+				causeways.add(trouble);
+			} else {
+				course = bridged;
+			}
+		}
+		return null;
+	}
+
+	private static double[] line(Course course, Gap gap) {
+		return course.line.get((gap.from + gap.to) / 2);
+	}
+
+	/** Whether narrow water is crossed on a bank of stones because no bridge fits there. */
+	private boolean onCauseway(Course course, Gap gap) {
+		double[] at = line(course, gap);
+		return gap.to - gap.from <= MAX_CAUSEWAY && causeways.stream().anyMatch(c -> Math.hypot(c[0] - at[0], c[1] - at[1]) < 10);
+	}
+
+	/**
+	 * Puts a bridge over a gap. It runs exactly along x or z, so it can be built from straight blocks, and starts and ends
+	 * where the land is firm. The road before and after bends to meet it.
+	 */
+	private @Nullable Course cross(Course course, Gap gap, @Nullable Leap leap, int deck) {
+		List<double[]> line = course.line;
+		int n = line.size();
+		// How much of the road may move to make room.
+		int first = 6;
+		int last = n - 7;
+		for (Gap other : course.bridges) {
+			if (other.to < gap.from) {
+				first = Math.max(first, other.to + 3);
+			}
+			if (other.from > gap.to) {
+				last = Math.min(last, other.from - 3);
+			}
+		}
+		// Two bridges never touch. Make one of them instead.
+		for (Gap other : leap != null ? List.<Gap>of() : course.bridges) {
+			if (other.to + 12 > gap.from && other.from - 12 < gap.to && (first > gap.from - 9 || last < gap.to + 9)) {
+				List<Gap> rest = new ArrayList<>(course.bridges);
+				rest.remove(other);
+				Course merged = cross(new Course(line, rest), new Gap(Math.min(gap.from, other.from), Math.max(gap.to, other.to)), null, deck);
+				// If that only gives the same bridge again, the rest has to do without one.
+				return merged == null || merged.contains(line.get(other.from)) && merged.contains(line.get(other.to)) ? null : merged;
+			}
+		}
+		// Next to a village the first few blocks stay as they are.
+		gap = new Gap(first == 6 ? Math.max(first, gap.from) : gap.from, last == n - 7 ? Math.min(last, gap.to) : gap.to);
+		if (first > gap.from || last < gap.to || gap.to - gap.from < 2) {
+			return null;
+		}
+		double[] a = line.get(Math.max(first, gap.from - 8));
+		double[] b = line.get(Math.min(last, gap.to + 8));
+		int[] site = leap != null ? null : site(line.get(gap.from), line.get(gap.to), a, b, deck);
+		if (leap != null) {
+			site = trimmed((int) Math.floor(leap.x1), (int) Math.floor(leap.z1), (int) Math.floor(leap.x2), (int) Math.floor(leap.z2));
+		}
+		if (site == null) {
+			return null;
+		}
+		int dx = Integer.signum(site[2] - site[0]);
+		int dz = Integer.signum(site[3] - site[1]);
+		double[] p = {site[0] + 0.5, site[1] + 0.5};
+		double[] q = {site[2] + 0.5, site[3] + 0.5};
+		int from = joint(line, p, dx, dz, first, gap.from, -1);
+		int to = joint(line, q, dx, dz, last, gap.to, 1);
+
+		List<double[]> out = new ArrayList<>(line.subList(0, from + 1));
+		bend(out, direction(line, from), p, new double[] {dx, dz});
+		int start = out.size();
+		int length = Math.abs(site[2] - site[0]) + Math.abs(site[3] - site[1]) + 1;
+		for (int k = 0; k < length; k++) {
+			out.add(new double[] {p[0] + dx * k, p[1] + dz * k});
+		}
+		int end = out.size() - 1;
+		bend(out, new double[] {dx, dz}, line.get(to), direction(line, to));
+		int shift = out.size() - to;
+		out.addAll(line.subList(to, n));
+
+		List<Gap> bridges = new ArrayList<>();
+		for (Gap other : course.bridges) {
+			if (other.to < gap.from) {
+				bridges.add(other);
+			}
+		}
+		bridges.add(new Gap(start, end));
+		for (Gap other : course.bridges) {
+			if (other.from > gap.to) {
+				bridges.add(new Gap(other.from + shift, other.to + shift));
+			}
+		}
+		return new Course(out, bridges);
+	}
+
+	/** Which way the line runs at a point. */
+	private static double[] direction(List<double[]> line, int at) {
+		double[] p = line.get(Math.max(0, at - 2));
+		double[] q = line.get(Math.min(line.size() - 1, at + 2));
+		double size = Math.max(0.01, Math.hypot(q[0] - p[0], q[1] - p[1]));
+		return new double[] {(q[0] - p[0]) / size, (q[1] - p[1]) / size};
+	}
+
+	/** Where the old line should let go to reach the end of a bridge in an easy curve. */
+	private int joint(List<double[]> line, double[] end, int dx, int dz, int limit, int near, int step) {
+		int best = near;
+		double bestScore = Double.MAX_VALUE;
+		for (int i = near; step > 0 ? i <= limit : i >= limit; i += step) {
+			double ex = (end[0] - line.get(i)[0]) * -step;
+			double ez = (end[1] - line.get(i)[1]) * -step;
+			// Blocks ahead of the bridge end, and off to the side of it.
+			double ahead = -(ex * dx + ez * dz) * -1;
+			double off = Math.abs(ex * dz - ez * dx);
+			double wanted = 7 + off * 1.3;
+			double score = Math.abs(ahead - wanted) + (ahead < 3 ? 40 : 0) + Math.abs(i - near) * 0.15;
+			if (score > bestScore) {
+				continue;
+			}
+			for (double t = 0.15; t < 1; t += 0.2) {
+				double px = line.get(i)[0] + (end[0] - line.get(i)[0]) * t;
+				double pz = line.get(i)[1] + (end[1] - line.get(i)[1]) * t;
+				score += network.giantTreeNear(px, pz, TRUNK) || water(ground((int) Math.floor(px), (int) Math.floor(pz), network.maxY())) ? 15 : 0;
+			}
+			if (score < bestScore) {
+				bestScore = score;
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	/** Adds a smooth bend from the end of the line to a point, leaving out that point. */
+	private static void bend(List<double[]> line, double[] leaving, double[] to, double[] arriving) {
+		double[] from = line.getLast();
+		double reach = Math.hypot(to[0] - from[0], to[1] - from[1]);
+		if (reach < 1.5) {
+			return;
+		}
+		List<double[]> curve = new ArrayList<>();
+		int steps = (int) Math.ceil(reach * 3);
+		double pull = reach * 1.1;
+		for (int k = 0; k <= steps; k++) {
+			double t = (double) k / steps;
+			double h1 = 2 * t * t * t - 3 * t * t + 1;
+			double h2 = t * t * t - 2 * t * t + t;
+			double h3 = -2 * t * t * t + 3 * t * t;
+			double h4 = t * t * t - t * t;
+			curve.add(new double[] {h1 * from[0] + h2 * pull * leaving[0] + h3 * to[0] + h4 * pull * arriving[0],
+				h1 * from[1] + h2 * pull * leaving[1] + h3 * to[1] + h4 * pull * arriving[1]});
+		}
+		List<double[]> even = resample(curve, 1);
+		int last = even.size() - 1;
+		// The last point is the target, or so close to it that the next one would double up.
+		for (int k = 1; k < last; k++) {
+			line.add(even.get(k));
+		}
+	}
+
+	/** Ends of the best bridge over a gap, as x1, z1, x2, z2, or null. */
+	private int @Nullable [] site(double[] gapStart, double[] gapEnd, double[] before, double[] after, int deck) {
+		double mx = (gapStart[0] + gapEnd[0]) / 2;
+		double mz = (gapStart[1] + gapEnd[1]) / 2;
+		double dirX = after[0] - before[0];
+		double dirZ = after[1] - before[1];
+		double size = Math.max(0.01, Math.hypot(dirX, dirZ));
+		int middle = ground((int) Math.floor(mx), (int) Math.floor(mz), network.maxY());
+		boolean wet = water(middle) || water(ground((int) Math.floor(gapStart[0]), (int) Math.floor(gapStart[1]), network.maxY()));
+		int rim = Math.max(ground((int) Math.floor(before[0]), (int) Math.floor(before[1]), network.maxY()),
+			ground((int) Math.floor(after[0]), (int) Math.floor(after[1]), network.maxY()));
+		int firm = wet && deck < sea + 4 ? sea - 1 : Math.max(sea - 1, Math.min(rim, deck) - 3);
+		int[] best = null;
+		double bestCost = Double.MAX_VALUE;
+		for (int axis = 0; axis < 2; axis++) {
+			double along = (axis == 0 ? dirX : dirZ) / size;
+			if (Math.abs(along) < 0.3) {
+				continue;
+			}
+			int step = along > 0 ? 1 : -1;
+			for (int off = -32; off <= 32; off += 4) {
+				int cx = (int) Math.floor(axis == 0 ? mx : mx + off);
+				int cz = (int) Math.floor(axis == 0 ? mz + off : mz);
+				int back = bank(cx, cz, axis == 0 ? -step : 0, axis == 0 ? 0 : -step, firm);
+				int on = back < 0 ? -1 : bank(cx, cz, axis == 0 ? step : 0, axis == 0 ? 0 : step, firm);
+				if (on < 0 || back + on + 1 > MAX_BRIDGE + 20) {
+					continue;
+				}
+				// Short enough to be a plank, but still wide enough for posts at both ends.
+				while (back + on + 1 < 5) {
+					back++;
+					on++;
+				}
+				int[] ends = axis == 0 ? new int[] {cx - back * step, cz, cx + on * step, cz} : new int[] {cx, cz - back * step, cx, cz + on * step};
+				double cost = (back + on) * 1.7 + bendCost(before, ends[0], ends[1], axis, step, 1) + bendCost(after, ends[2], ends[3], axis, step, -1);
+				cost += 3 * Math.abs(ground(ends[0], ends[1], rim) - ground(ends[2], ends[3], rim));
+				cost += 60 * (troubleBetween(before, ends[0], ends[1]) + troubleBetween(after, ends[2], ends[3]));
+				if (network.giantTreeNear(ends[0], ends[1], TRUNK) || network.giantTreeNear(ends[2], ends[3], TRUNK)
+						|| a.covers(ends[0], ends[1], 2) || a.covers(ends[2], ends[3], 2) || b.covers(ends[0], ends[1], 2) || b.covers(ends[2], ends[3], 2)) {
+					cost += 200;
+				}
+				if (cost < bestCost) {
+					bestCost = cost;
+					best = ends;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Giant trees and water on the way from the road to a bridge. */
+	private int troubleBetween(double[] from, int x, int z) {
+		int count = 0;
+		for (double t = 0; t < 1; t += 0.2) {
+			double px = from[0] + (x - from[0]) * t;
+			double pz = from[1] + (z - from[1]) * t;
+			count += network.giantTreeNear(px, pz, TRUNK) || water(ground((int) Math.floor(px), (int) Math.floor(pz), network.maxY())) ? 1 : 0;
+		}
+		return count;
+	}
+
+	/** Longer ways round cost more, and going backwards costs a lot. */
+	private static double bendCost(double[] from, int x, int z, int axis, int step, int sign) {
+		double ex = x - from[0];
+		double ez = z - from[1];
+		double ahead = (axis == 0 ? ex : ez) * step * sign;
+		double off = Math.abs(axis == 0 ? ez : ex);
+		return Math.abs(ahead) + off * 1.5 + Math.max(0, off - ahead) * 2;
+	}
+
+	/** Steps from a point over a gap to firm ground, or -1 if that is too far. */
+	private int bank(int x, int z, int dx, int dz, int firm) {
+		int near = network.maxY();
+		int dry = 0;
+		for (int k = 0; k <= MAX_BRIDGE; k++) {
+			int here = ground(x + dx * k, z + dz * k, near);
+			near = here;
+			dry = here >= firm ? dry + 1 : 0;
+			if (dry >= 5) {
+				// One block back from the edge.
+				return Math.max(1, k - 3);
+			}
+		}
+		return -1;
+	}
+
+	/** Moves the ends of a leap in from its grid points to the rims of the valley. */
+	private int[] trimmed(int x1, int z1, int x2, int z2) {
+		int dx = Integer.signum(x2 - x1);
+		int dz = Integer.signum(z2 - z1);
+		int length = Math.abs(x2 - x1) + Math.abs(z2 - z1);
+		int from = 0;
+		int to = length;
+		int start = ground(x1, z1, network.maxY());
+		int end = ground(x2, z2, start);
+		while (from < length / 3 && ground(x1 + dx * (from + 2), z1 + dz * (from + 2), start) >= start - 2) {
+			from++;
+		}
+		while (to > length * 2 / 3 && ground(x1 + dx * (to - 2), z1 + dz * (to - 2), end) >= end - 2) {
+			to--;
+		}
+		return new int[] {x1 + dx * from, z1 + dz * from, x1 + dx * to, z1 + dz * to};
+	}
+
 	private int ground(int x, int z, int near) {
+		// Heights are worked out for cells of 4 by 4 blocks anyway.
+		x &= ~3;
+		z &= ~3;
 		long key = (long) x << 32 | z & 0xffffffffL;
 		int known = heights.get(key);
 		if (known == Integer.MIN_VALUE) {
@@ -207,6 +588,9 @@ final class RoadPlanner {
 					}
 					cost += length * 3 + (water(here) ? 0 : 50);
 				}
+				for (double[] spot : avoid) {
+					cost += Math.hypot(x - spot[0], z - spot[1]) < 56 ? length * 8 : 0;
+				}
 				if (a.covers(x, z, 6) || b.covers(x, z, 6)) {
 					cost += length * 12;
 				}
@@ -223,7 +607,8 @@ final class RoadPlanner {
 					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * HURRY, order++));
 				}
 			}
-			for (int k = 0; k < 8; k++) {
+			// Along x or z only, like every bridge.
+			for (int k = 0; k < 4; k++) {
 				Node far = leapFrom(node, MOVES[k], here, nodes, link);
 				if (far == null) {
 					continue;
@@ -382,110 +767,46 @@ final class RoadPlanner {
 		return best;
 	}
 
-	private static List<double[]> straightenLeap(List<double[]> line, Leap leap) {
-		int from = nearest(line, leap.x1, leap.z1);
-		int to = nearest(line, leap.x2, leap.z2);
-		if (to - from < 2) {
-			return line;
-		}
-		List<double[]> out = new ArrayList<>(line.subList(0, from + 1));
-		out.addAll(line.subList(to, line.size()));
-		return resample(out, 1);
-	}
-
-	private List<double[]> straightenBridges(List<double[]> line, short[] floor) {
-		List<double[]> out = new ArrayList<>();
-		int n = line.size();
-		int i = 0;
-		while (i < n) {
-			if (!water(floor[i])) {
-				out.add(line.get(i++));
-				continue;
-			}
-			int end = i;
-			// Small islands belong to the same bridge.
-			for (int j = i; j < n && j - end < 10; j++) {
-				if (water(floor[j])) {
-					end = j;
-				}
-			}
-			int from = Math.max(1, i - 5);
-			int to = Math.min(n - 2, end + 5);
-			if (end - i < 5 || to <= from) {
-				while (i <= end) {
-					out.add(line.get(i++));
-				}
-				continue;
-			}
-			double[] p = line.get(i);
-			for (int back = i - from; back > 0 && out.size() > 1; back--) {
-				p = out.removeLast();
-			}
-			double[] q = line.get(to);
-			int steps = Math.max(1, (int) Math.round(Math.hypot(q[0] - p[0], q[1] - p[1])));
-			for (int s = 0; s < steps; s++) {
-				double t = (double) s / steps;
-				out.add(new double[] {p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t});
-			}
-			i = to;
-		}
-		return resample(out, 1);
-	}
-
 	// ---------------------------------------------------------------- height
 
-	/** Works out the road surface for one steepness, or null if that needs too high a bank, bridge or tunnel. */
-	private @Nullable Road grade(List<double[]> line, short[] floor, boolean[] leaping, float grade, boolean last) {
+	/**
+	 * Works out the road surface for one steepness, or null if that needs too high a bank, bridge or tunnel.
+	 * Fills the list of dips that need a bridge of their own first. Without a list, dips get a high bank.
+	 */
+	private @Nullable Road grade(Course course, short[] floor, float grade, boolean last, List<Gap> dips) {
+		List<double[]> line = course.line;
 		int n = line.size();
+		boolean[] bridge = new boolean[n];
+		boolean[] deep = new boolean[n];
+		for (Gap gap : course.bridges) {
+			Arrays.fill(bridge, gap.from, gap.to + 1, true);
+		}
 		float[] wanted = new float[n];
 		for (int i = 0; i < n; i++) {
 			float sum = 0;
 			int count = 0;
 			for (int j = Math.max(0, i - 6); j <= Math.min(n - 1, i + 6); j++) {
-				sum += Math.max(floor[j], sea);
-				count++;
+				// What lies under a bridge does not pull the road down.
+				if (!bridge[j]) {
+					sum += Math.max(floor[j], sea);
+					count++;
+				}
 			}
-			wanted[i] = sum / count;
+			wanted[i] = count == 0 ? sea : sum / count;
 		}
-		// Straight across a valley, from the height of one rim to the other.
-		for (int i = 0; i < n; i++) {
-			if (!leaping[i]) {
-				continue;
+		// Straight from one bank to the other. The bridge itself may rise in between.
+		for (Gap gap : course.bridges) {
+			float from = rim(floor, gap.from - 1, -1);
+			float to = rim(floor, gap.to + 1, 1);
+			for (int j = gap.from; j <= gap.to; j++) {
+				wanted[j] = from + (to - from) * (j - gap.from) / Math.max(1, gap.to - gap.from);
 			}
-			int end = i;
-			while (end + 1 < n && leaping[end + 1]) {
-				end++;
+			int wet = 0;
+			for (int j = gap.from; j <= gap.to; j++) {
+				wet += water(floor[j]) ? 1 : 0;
 			}
-			float from = rim(floor, i, -1);
-			float to = rim(floor, end, 1);
-			for (int j = i; j <= end; j++) {
-				wanted[j] = from + (to - from) * (j - i) / Math.max(1, end - i);
-			}
-			i = end;
-		}
-
-		// The lowest the road may be: above the water, and high enough for a boat to pass under longer bridges.
-		float[] lowest = new float[n];
-		Arrays.fill(lowest, sea);
-		boolean[] wet = new boolean[n];
-		for (int i = 0; i < n; i++) {
-			if (water(floor[i])) {
-				int end = i;
-				for (int j = i; j < n && j - end < 10; j++) {
-					if (water(floor[j])) {
-						end = j;
-					}
-				}
-				int span = end - i + 1;
-				if (span > MAX_BRIDGE + 20) {
-					return null;
-				}
-				float height = span < 6 ? sea : span < 12 ? sea + 1 : sea + 3;
-				for (int j = i; j <= end; j++) {
-					lowest[j] = height;
-					wet[j] = true;
-				}
-				i = end;
+			if (wet * 2 < gap.to - gap.from) {
+				Arrays.fill(deep, gap.from, gap.to + 1, true);
 			}
 		}
 
@@ -493,13 +814,11 @@ final class RoadPlanner {
 		float[] down = wanted.clone();
 		spread(up, grade, 1);
 		spread(down, grade, -1);
-		spread(lowest, grade, 1);
+		short[] y = new short[n];
 		float[] height = new float[n];
 		for (int i = 0; i < n; i++) {
-			height[i] = Math.max((up[i] + down[i]) / 2, lowest[i]);
+			height[i] = Math.max((up[i] + down[i]) / 2, sea);
 		}
-
-		short[] y = new short[n];
 		int current = Math.round(height[0]);
 		for (int i = 0; i < n; i++) {
 			// Only move to a new height once the line is clearly there, so gentle slopes do not flicker.
@@ -511,31 +830,73 @@ final class RoadPlanner {
 			}
 			y[i] = (short) current;
 		}
+		// The ends of a bridge meet the road without a step.
+		for (Gap gap : course.bridges) {
+			y[gap.from] = y[gap.from - 1];
+			y[gap.to] = y[gap.to + 1];
+		}
 
 		byte[] kind = new byte[n];
 		int worst = 0;
+		int dip = -1;
 		for (int i = 0; i < n; i++) {
 			int over = y[i] - floor[i];
-			if (wet[i] || over > MAX_FILL) {
+			if (bridge[i]) {
 				kind[i] = Road.BRIDGE;
-			} else if (-over > MAX_CUT) {
+				continue;
+			}
+			if (-over > MAX_CUT) {
 				kind[i] = Road.TUNNEL;
 			}
-			if (!wet[i] && !leaping[i]) {
-				worst = Math.max(worst, Math.abs(over));
+			// A little too deep for a bank. Close to a bridge the bank may be higher.
+			boolean near = course.touches(i - 8, i + 8);
+			if (over > (near ? MAX_FILL + 4 : MAX_FILL) && dips != null) {
+				if (dip >= 0 && i - dips.getLast().to < 14 && !course.touches(dips.getLast().from, i)) {
+					dips.set(dips.size() - 1, new Gap(dips.getLast().from, i));
+				} else {
+					dips.add(new Gap(i, i));
+				}
+				dip = i;
+			}
+			worst = Math.max(worst, Math.abs(over));
+			if (dips == null && over > MAX_BANK) {
+				trouble = line.get(i);
+				return null;
 			}
 		}
-		if (!last && worst > MAX_CUT) {
+		if (dips != null) {
+			// Shallow or short ones are not worth a bridge.
+			dips.removeIf(gap -> {
+				int deepest = 0;
+				for (int i = gap.from; i <= gap.to; i++) {
+					deepest = Math.max(deepest, y[i] - floor[i]);
+				}
+				return deepest < 7 || gap.to - gap.from < 5 && deepest < 10;
+			});
+		}
+		if (!last && worst > MAX_CUT + 3) {
+			if (dips != null) {
+				dips.clear();
+			}
 			return null;
 		}
-		join(kind, Road.BRIDGE, 8);
+		if (dips != null && !dips.isEmpty()) {
+			return null;
+		}
 		join(kind, Road.TUNNEL, 6);
 		// Tunnels shorter than this are just cuttings.
 		dropShort(kind, Road.TUNNEL, 6);
+		for (Gap gap : course.bridges) {
+			Arrays.fill(kind, gap.from, gap.to + 1, Road.BRIDGE);
+		}
 		int tunnel = 0;
 		for (int i = 0; i < n; i++) {
 			tunnel = kind[i] == Road.TUNNEL ? tunnel + 1 : 0;
-			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (leaping[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP || y[i] + 8 > network.maxY()) {
+			if (tunnel == MAX_TUNNEL / 2) {
+				trouble = line.get(i);
+			}
+			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (deep[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP || y[i] + 8 > network.maxY()) {
+				trouble = line.get(i);
 				return null;
 			}
 		}

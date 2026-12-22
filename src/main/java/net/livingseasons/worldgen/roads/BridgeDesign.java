@@ -6,35 +6,30 @@ import net.minecraft.world.level.biome.Biome;
 
 /** What a bridge looks like. Picked once for the whole bridge from the biome, its length and the drop below it, then saved with the road. */
 enum BridgeDesign {
-	/** Wood all the way down: posts with beams and braces under the deck. */
-	TIMBER(8),
-	/** Timber with flowering planters and glow berries along the rail. */
-	FLOWERS(8),
-	/** Timber with a roof. */
-	COVERED(8),
-	/** A wooden deck on stone pillars. */
-	PILLARS(13),
-	/** A flat stone deck on slender columns. */
-	COLUMNS(10),
-	/** Low stone arches with buttresses. */
-	STONE(16),
-	/** Stone arches with lantern towers, joined by hanging railings. */
-	GRAND(18),
+	/** A few boards or slabs over a brook. */
+	SMALL,
+	/** Heavy timber on tall posts with beams and braces. */
+	TIMBER,
+	/** Timber with hedges in planters, lantern posts and glow berries. */
+	FLOWERS,
+	/** Timber with a stepped roof and flower boxes. */
+	COVERED,
+	/** A stone deck on pairs of columns. */
+	COLUMNS,
+	/** A round-backed bridge of mixed stone on buttresses. */
+	ARCH,
+	/** An old round-backed bridge with a pierced parapet, taken over by leaves. */
+	OVERGROWN,
+	/** Level, with battlements on corbelled piers. */
+	BATTLEMENT,
+	/** Long and level, with low arches, turrets on the piers and stone rails. */
+	VIADUCT,
 	/** Tall, slim stone arches for valleys. */
-	AQUEDUCT(22),
-	/** A rope bridge between two wooden towers, sagging in the middle, with nothing underneath. */
-	ROPE(0);
-
-	/** Blocks between supports, about. */
-	final int spacing;
-
-	BridgeDesign(int spacing) {
-		this.spacing = spacing;
-	}
-
-	boolean isStone() {
-		return this == COLUMNS || this == STONE || this == GRAND || this == AQUEDUCT;
-	}
+	AQUEDUCT,
+	/** Round arches with lantern towers, joined by hanging railings. */
+	GRAND,
+	/** A hanging bridge between two timber towers. */
+	ROPE;
 
 	/** Picks a design for every bridge of a new road. */
 	static void choose(Road road, RoadNetwork network) {
@@ -58,38 +53,54 @@ enum BridgeDesign {
 			wet += road.floor[i] < network.seaLevel() - 1 ? 1 : 0;
 		}
 		double roll = roll(network.seed(), road, start, 31);
-		if (length < 10) {
-			return roll < 0.65 ? TIMBER : COLUMNS;
+		if (length < 11) {
+			return SMALL;
 		}
-		boolean straight = Math.hypot(road.x[end] - road.x[start], road.z[end] - road.z[start]) > (length - 1) * 0.985;
 		Holder<Biome> biome = network.bridgeBiome(road, start);
 		boolean dry = biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS) || biome.value().getBaseTemperature() >= 1.5f;
 		boolean wild = biome.is(BiomeTags.IS_JUNGLE);
 		boolean cold = biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.3f;
-		boolean ropeFits = straight && length >= 18 && length <= 100;
-		boolean overLand = wet * 2 < length;
+		boolean level = road.y[start] == road.y[end];
 
-		if (drop >= 14 && overLand || drop >= 24) {
+		if (drop >= 13 && wet * 2 < length || drop >= 22) {
 			// Ravines and steep valleys.
-			double rope = !ropeFits ? 0 : wild ? 0.75 : dry ? 0.4 : 0.5;
-			return roll < rope ? ROPE : length >= 24 || drop >= 24 ? AQUEDUCT : COLUMNS;
+			boolean ropeFits = length >= 22 && length <= 90;
+			return ropeFits && roll < (wild ? 0.75 : 0.5) ? ROPE : AQUEDUCT;
 		}
 		if (length >= 60) {
 			// Wide rivers and arms of the sea.
-			return pick(roll, dry ? 25 : 40, TIMBER, 20, PILLARS, 20, GRAND, 20, STONE);
+			return pick(roll, 45, TIMBER, 25, GRAND, 30, VIADUCT);
 		}
-		if (length >= 28) {
-			if (wild && ropeFits) {
-				return pick(roll, 40, ROPE, 25, TIMBER, 35, STONE);
-			}
-			return dry ? pick(roll, 40, STONE, 25, COLUMNS, 20, TIMBER, 15, PILLARS)
-				: cold ? pick(roll, 35, TIMBER, 25, PILLARS, 15, COLUMNS, 15, STONE, 10, GRAND)
-				: pick(roll, 30, STONE, 15, COLUMNS, 15, TIMBER, 15, PILLARS, 15, FLOWERS, 10, GRAND);
+		if (length >= 32) {
+			return dry ? pick(roll, 30, VIADUCT, 25, BATTLEMENT, 20, TIMBER, 25, ARCH)
+				: wild ? pick(roll, 35, OVERGROWN, 25, ROPE, 20, TIMBER, 20, FLOWERS)
+				: cold ? pick(roll, 25, TIMBER, 25, BATTLEMENT, 20, GRAND, 15, VIADUCT, 15, ARCH)
+				: pick(roll, 18, GRAND, 18, VIADUCT, 16, ARCH, 16, OVERGROWN, 12, BATTLEMENT, 12, FLOWERS, 8, TIMBER);
 		}
-		return dry ? pick(roll, 35, STONE, 25, COLUMNS, 40, TIMBER)
-			: wild ? pick(roll, 40, FLOWERS, 30, STONE, 30, TIMBER)
-			: cold ? pick(roll, 40, COVERED, 35, TIMBER, 25, STONE)
-			: pick(roll, 25, FLOWERS, 20, COVERED, 25, STONE, 15, COLUMNS, 15, TIMBER);
+		return dry ? pick(roll, 35, ARCH, 30, COLUMNS, 20, BATTLEMENT, 15, FLOWERS)
+			: wild ? pick(roll, 45, OVERGROWN, 40, FLOWERS, 15, COLUMNS)
+			: cold ? pick(roll, 35, level ? COVERED : COLUMNS, 25, ARCH, 20, BATTLEMENT, 20, COLUMNS)
+			: pick(roll, 24, FLOWERS, 20, level ? COVERED : FLOWERS, 22, ARCH, 20, OVERGROWN, 14, COLUMNS);
+	}
+
+	/** Works out every block of the bridge that starts at a point of the road. */
+	static Blueprint draw(Road road, int start, RoadNetwork network) {
+		int length = road.bridgeLength[start];
+		int end = start + length - 1;
+		int x1 = (int) Math.floor(road.x[start]);
+		int z1 = (int) Math.floor(road.z[start]);
+		int x2 = (int) Math.floor(road.x[end]);
+		int z2 = (int) Math.floor(road.z[end]);
+		// Drawn from the west or north end, whichever way the road runs.
+		boolean back = x2 < x1 || z2 < z1;
+		int[] floor = new int[length];
+		for (int a = 0; a < length; a++) {
+			floor[a] = road.floor[back ? end - a : start + a];
+		}
+		Holder<Biome> biome = network.bridgeBiome(road, start);
+		return BridgeArchitect.draw(values()[road.look[start]], Masonry.in(biome, roll(network.seed(), road, start, 33)),
+			Timber.in(biome, roll(network.seed(), road, start, 32)), Math.min(x1, x2), Math.min(z1, z2), x1 != x2,
+			road.y[back ? end : start], road.y[back ? start : end], floor, network.seaLevel() - 1, network.seed());
 	}
 
 	/** Pairs of weight and design. */

@@ -11,33 +11,33 @@ import net.minecraft.world.level.block.state.BlockState;
 enum RoadStyle {
 	/** A dirt path with coarse dirt along the edges. */
 	DIRT(Blocks.DIRT, Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB,
-		mix(Blocks.DIRT_PATH, 80, Blocks.COARSE_DIRT, 14, Blocks.ROOTED_DIRT, 6),
-		mix(Blocks.COARSE_DIRT, 45, Blocks.ROOTED_DIRT, 25, Blocks.DIRT_PATH, 30)),
+		Masonry.mix(Blocks.DIRT_PATH, 80, Blocks.COARSE_DIRT, 14, Blocks.ROOTED_DIRT, 6),
+		Masonry.mix(Blocks.COARSE_DIRT, 45, Blocks.ROOTED_DIRT, 25, Blocks.DIRT_PATH, 30)),
 	/** Coarse earth and mud. */
 	EARTH(Blocks.DIRT, Blocks.PACKED_MUD, Blocks.MUD_BRICK_SLAB,
-		mix(Blocks.COARSE_DIRT, 52, Blocks.PACKED_MUD, 30, Blocks.ROOTED_DIRT, 18),
-		mix(Blocks.COARSE_DIRT, 50, Blocks.DIRT_PATH, 35, Blocks.GRAVEL, 15)),
+		Masonry.mix(Blocks.COARSE_DIRT, 52, Blocks.PACKED_MUD, 30, Blocks.ROOTED_DIRT, 18),
+		Masonry.mix(Blocks.COARSE_DIRT, 50, Blocks.DIRT_PATH, 35, Blocks.GRAVEL, 15)),
 	/** Cobbles with moss between them. */
 	COBBLE(Blocks.COBBLESTONE, Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB,
-		mix(Blocks.COBBLESTONE, 45, Blocks.ANDESITE, 23, Blocks.GRAVEL, 16, Blocks.MOSSY_COBBLESTONE, 16),
-		mix(Blocks.MOSSY_COBBLESTONE, 42, Blocks.COBBLESTONE, 33, Blocks.GRAVEL, 25)),
+		Masonry.mix(Blocks.COBBLESTONE, 45, Blocks.ANDESITE, 23, Blocks.GRAVEL, 16, Blocks.MOSSY_COBBLESTONE, 16),
+		Masonry.mix(Blocks.MOSSY_COBBLESTONE, 42, Blocks.COBBLESTONE, 33, Blocks.GRAVEL, 25)),
 	SLATE(Blocks.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE, Blocks.COBBLED_DEEPSLATE_SLAB,
-		mix(Blocks.COBBLED_DEEPSLATE, 52, Blocks.DEEPSLATE_TILES, 28, Blocks.TUFF, 20),
-		mix(Blocks.TUFF, 40, Blocks.COBBLED_DEEPSLATE, 32, Blocks.MOSSY_COBBLESTONE, 28)),
+		Masonry.mix(Blocks.COBBLED_DEEPSLATE, 52, Blocks.DEEPSLATE_TILES, 28, Blocks.TUFF, 20),
+		Masonry.mix(Blocks.TUFF, 40, Blocks.COBBLED_DEEPSLATE, 32, Blocks.MOSSY_COBBLESTONE, 28)),
 	/** An old paved road. */
 	BRICK(Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.STONE_BRICK_SLAB,
-		mix(Blocks.STONE_BRICKS, 48, Blocks.CRACKED_STONE_BRICKS, 20, Blocks.ANDESITE, 22, Blocks.STONE, 10),
-		mix(Blocks.ANDESITE, 35, Blocks.MOSSY_STONE_BRICKS, 30, Blocks.COBBLESTONE, 35)),
+		Masonry.mix(Blocks.STONE_BRICKS, 48, Blocks.CRACKED_STONE_BRICKS, 20, Blocks.ANDESITE, 22, Blocks.STONE, 10),
+		Masonry.mix(Blocks.ANDESITE, 35, Blocks.MOSSY_STONE_BRICKS, 30, Blocks.COBBLESTONE, 35)),
 	/** Wooden boards laid across a mossy forest path. */
 	BOARDS(Blocks.DIRT, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_SLAB,
-		mix(Blocks.DIRT_PATH, 48, Blocks.MOSSY_COBBLESTONE, 27, Blocks.COBBLESTONE, 25),
-		mix(Blocks.MOSS_BLOCK, 40, Blocks.MOSSY_COBBLESTONE, 30, Blocks.COARSE_DIRT, 30)),
+		Masonry.mix(Blocks.DIRT_PATH, 48, Blocks.MOSSY_COBBLESTONE, 27, Blocks.COBBLESTONE, 25),
+		Masonry.mix(Blocks.MOSS_BLOCK, 40, Blocks.MOSSY_COBBLESTONE, 30, Blocks.COARSE_DIRT, 30)),
 	SAND(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_SLAB,
-		mix(Blocks.SMOOTH_SANDSTONE, 88, Blocks.SANDSTONE, 12),
-		mix(Blocks.SANDSTONE, 40, Blocks.CUT_SANDSTONE, 22, Blocks.BIRCH_PLANKS, 22, Blocks.SMOOTH_SANDSTONE, 16)),
+		Masonry.mix(Blocks.SMOOTH_SANDSTONE, 88, Blocks.SANDSTONE, 12),
+		Masonry.mix(Blocks.SANDSTONE, 40, Blocks.CUT_SANDSTONE, 22, Blocks.BIRCH_PLANKS, 22, Blocks.SMOOTH_SANDSTONE, 16)),
 	RED_SAND(Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE_SLAB,
-		mix(Blocks.SMOOTH_RED_SANDSTONE, 85, Blocks.RED_SANDSTONE, 15),
-		mix(Blocks.RED_SANDSTONE, 40, Blocks.CUT_RED_SANDSTONE, 30, Blocks.TERRACOTTA, 30));
+		Masonry.mix(Blocks.SMOOTH_RED_SANDSTONE, 85, Blocks.RED_SANDSTONE, 15),
+		Masonry.mix(Blocks.RED_SANDSTONE, 40, Blocks.CUT_RED_SANDSTONE, 30, Blocks.TERRACOTTA, 30));
 
 	/** Goes under the road where the ground is too low. */
 	final BlockState fill;
@@ -53,21 +53,6 @@ enum RoadStyle {
 		this.slab = slab.defaultBlockState();
 		this.middle = middle;
 		this.edge = edge;
-	}
-
-	/** A list of 100 blocks, from pairs of block and share. */
-	private static BlockState[] mix(Object... parts) {
-		BlockState[] out = new BlockState[100];
-		int at = 0;
-		for (int i = 0; i < parts.length; i += 2) {
-			for (int n = (Integer) parts[i + 1]; n > 0; n--) {
-				out[at++] = ((Block) parts[i]).defaultBlockState();
-			}
-		}
-		if (at != 100) {
-			throw new IllegalStateException("Shares add up to " + at);
-		}
-		return out;
 	}
 
 	/** The style for a stretch of road. The roll, 0 to 1, is the same for the whole stretch. */

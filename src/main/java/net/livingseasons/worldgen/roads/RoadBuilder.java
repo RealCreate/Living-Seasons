@@ -25,6 +25,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** Draws the roads of one chunk while it generates. */
 final class RoadBuilder {
@@ -37,7 +39,8 @@ final class RoadBuilder {
 	/** Near a village the road follows the ground exactly, like the village's own streets, then eases into its planned height. */
 	private static final int STREET = 10;
 	private static final int EASE = 14;
-	private static final double DECK = BridgeBuilder.DECK;
+	/** Half the width that is kept free of branches. */
+	private static final double DECK = 2.0;
 	/** A road keeps one style for about this many blocks. */
 	private static final int STRETCH = 220;
 
@@ -49,7 +52,6 @@ final class RoadBuilder {
 	private final int minZ;
 	private final long seed;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-	private final BridgeBuilder bridges;
 	private List<BoundingBox> buildings = List.of();
 
 	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
@@ -60,7 +62,6 @@ final class RoadBuilder {
 		this.minX = chunk.getPos().getMinBlockX();
 		this.minZ = chunk.getPos().getMinBlockZ();
 		this.seed = level.getSeed();
-		this.bridges = new BridgeBuilder(this, network, seed);
 	}
 
 	/** A random number from 0 to 1 that is always the same for the same place. */
@@ -97,8 +98,34 @@ final class RoadBuilder {
 			}
 		}
 		for (Road road : roads) {
+			for (Blueprint bridge : bridges(road, chunk.getPos().x(), chunk.getPos().z())) {
+				bridge.build(this, chunk.getPos().x(), chunk.getPos().z());
+			}
 			lamps(road);
 		}
+	}
+
+	/** The bridges of a road that reach into a chunk or come close to it. */
+	private List<Blueprint> bridges(Road road, int chunkX, int chunkZ) {
+		IntArrayList points = road.pointsNear(chunkX, chunkZ);
+		if (points == null) {
+			return List.of();
+		}
+		Set<Integer> starts = new TreeSet<>();
+		for (int k = 0; k < points.size(); k++) {
+			// The stays of a rope bridge run on past its ends.
+			for (int d = -Blueprint.PAST; d <= Blueprint.PAST; d += Blueprint.PAST) {
+				int i = points.getInt(k) + d;
+				if (i >= 0 && i < road.length && road.kind[i] == Road.BRIDGE) {
+					starts.add(road.bridgeStart[i]);
+				}
+			}
+		}
+		List<Blueprint> out = new ArrayList<>();
+		for (int start : starts) {
+			out.add(road.bridge(start, network));
+		}
+		return out;
 	}
 
 	/** Clears leaves, branches and grass from just above every road that this chunk's trees can reach. */
@@ -113,10 +140,16 @@ final class RoadBuilder {
 				}
 				int fromX = cx + dx << 4;
 				int fromZ = cz + dz << 4;
+				for (Road road : roads) {
+					for (Blueprint bridge : bridges(road, cx + dx, cz + dz)) {
+						bridge.prune(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
+					}
+				}
 				for (int x = Math.max(fromX, minX - 8); x < Math.min(fromX + 16, minX + 24); x++) {
 					for (int z = Math.max(fromZ, minZ - 8); z < Math.min(fromZ + 16, minZ + 24); z++) {
 						Spot spot = nearest(roads, cx + dx, cz + dz, x, z);
-						if (spot == null || spot.distance > DECK + 0.5 || Math.min(spot.index, spot.road.length - 1 - spot.index) < STREET) {
+						if (spot == null || spot.distance > DECK + 0.5 || Math.min(spot.index, spot.road.length - 1 - spot.index) < STREET
+								|| spot.road.kind[spot.index] == Road.BRIDGE) {
 							continue;
 						}
 						int y = spot.road.y[spot.index];
@@ -190,7 +223,9 @@ final class RoadBuilder {
 		}
 		int ground = groundAt(x, z, planned);
 		switch (road.kind[i]) {
-			case Road.BRIDGE -> bridges.column(road, i, spot.distance, spot.side, x, z, ground);
+			case Road.BRIDGE -> {
+				// Drawn as a whole, see build.
+			}
 			case Road.TUNNEL -> tunnel(spot, x, z, planned);
 			default -> {
 				int target = planned;
@@ -201,7 +236,6 @@ final class RoadBuilder {
 					target = (int) Math.round(local + (planned - local) * t);
 				}
 				ground(spot, x, z, target, ground, target == planned && road.step[i]);
-				bridges.stays(road, i, spot.distance, x, z);
 			}
 		}
 	}
@@ -220,7 +254,7 @@ final class RoadBuilder {
 
 		if (beyond <= 0) {
 			boolean edge = beyond > -0.8;
-			if (ground < y - 7) {
+			if (ground < y - 16) {
 				// A cave mouth or ravine opened up under the road: cross it on planks.
 				clear(x, y + 1, z, y + 4);
 				set(x, y, z, Blocks.SPRUCE_PLANKS.defaultBlockState());
@@ -231,7 +265,7 @@ final class RoadBuilder {
 			}
 			for (int fy = Math.min(ground, y - 1); fy < y; fy++) {
 				if (fy > ground || isTurf(get(x, fy, z))) {
-					set(x, fy, z, style.fill);
+					set(x, fy, z, wet || y - ground > 5 ? Masonry.STONE.foot(hash(seed, x * 31 + fy, z, 25)) : style.fill);
 				}
 			}
 			clear(x, y + 1, z, Math.max(ground, y + 4));
@@ -257,7 +291,7 @@ final class RoadBuilder {
 			clear(x, highest + 1, z, ground);
 			set(x, highest, z, turf(top));
 			surface = highest;
-		} else if (ground < lowest && lowest - ground <= 6) {
+		} else if (ground < lowest && lowest - ground <= 9) {
 			if (isTurf(top)) {
 				set(x, ground, z, Blocks.DIRT.defaultBlockState());
 			}
@@ -276,7 +310,7 @@ final class RoadBuilder {
 	private void roadside(Spot spot, int x, int z, int surface, double beyond, Holder<Biome> biome, RoadStyle style) {
 		int fromEnd = Math.min(spot.index, spot.road.length - 1 - spot.index);
 		// Branches are kept off the road up to this distance, see trim.
-		if (fromEnd < STREET + 4 || spot.distance <= BridgeBuilder.OUTER || beyond > 2.6 || !get(x, surface + 1, z).isAir()) {
+		if (fromEnd < STREET + 4 || spot.distance <= DECK + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir()) {
 			return;
 		}
 		int side = spot.side > 0 ? 1 : 0;
@@ -441,7 +475,7 @@ final class RoadBuilder {
 	// ---------------------------------------------------------------- blocks
 
 	/** Top block of the land in a column, looking past water, plants and trees that reached in from the next chunk. */
-	private int groundAt(int x, int z, int planned) {
+	int groundAt(int x, int z, int planned) {
 		int y = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), planned) + 1;
 		int bottom = level.getMinY();
 		while (y > bottom) {
