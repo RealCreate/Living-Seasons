@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Surveys Living Worlds terrain: draws a height and biome map, finds a river cutting through
- * mountains and the highest peak, takes screenshots there, and times chunk generation.
+ * mountains and the highest peak, takes screenshots there, and times chunk generation (only that with LS_SPEED=1).
  */
 public class WorldgenVisualTest implements FabricClientGameTest {
 	private static final String SEED = "4242";
@@ -47,6 +47,16 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			server.runCommand("weather clear");
 			server.runCommand("season set summer 3");
 
+			// Time how long 15x15 new chunks take to generate.
+			int cx = 1000, cz = 1000;
+			long start = System.nanoTime();
+			server.runCommand("forceload add " + (cx << 4) + " " + (cz << 4) + " " + ((cx + 14) << 4) + " " + ((cz + 14) << 4));
+			TestCompat.waitFor(context, server, s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
+			System.out.printf("[LivingWorlds] 225 chunks generated in %.1f s%n", (System.nanoTime() - start) / 1e9);
+			if (System.getenv("LS_SPEED") != null) {
+				return;
+			}
+
 			int[] spots = server.computeOnServer(s -> {
 				try {
 					return survey(s);
@@ -75,13 +85,6 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 					look(context, sp, at[0], Math.min(ground, at[1] + 12) + 2, at[2] - 12, at[3], -8, "inside_" + biome);
 				}
 			}
-
-			// Time how long 15x15 new chunks take to generate.
-			int cx = (px >> 4) + 200, cz = (pz >> 4) + 200;
-			long start = System.nanoTime();
-			server.runCommand("forceload add " + (cx << 4) + " " + (cz << 4) + " " + ((cx + 14) << 4) + " " + ((cz + 14) << 4));
-			TestCompat.waitFor(context, server, s -> s.overworld().getChunkSource().hasChunk(cx + 14, cz + 14) && s.overworld().getChunkSource().hasChunk(cx, cz), 20 * 300);
-			System.out.printf("[LivingWorlds] 225 chunks generated in %.1f s%n", (System.nanoTime() - start) / 1e9);
 
 			for (String cave : new String[] {"fungal_caves", "frost_caves", "underground_jungle"}) {
 				server.runCommand("effect give @a night_vision infinite 0 true");
