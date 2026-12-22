@@ -71,6 +71,27 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Seasonal mobs: winter undead and wolf packs, fall spiders and swamp slimes, winter drowned, and summer dolphins, turtles and salmon.
 - Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
 
+**Tree felling**
+- Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. It takes about as long as chopping every log, so a big tree is real work.
+- Higher axe ranks make it faster: a Novice needs 1.5 times as long as chopping every log, a Master only 0.4 times.
+- Sneak to break just one log. Log houses and logs without natural leaves are never felled.
+
+**Ranks**
+- Every tool type and your armor has its own rank: Novice, Apprentice, Journeyman, Expert and Master. Ranks belong to you, not to the item, so they stay when a tool breaks or you die.
+- You rank up by doing the work:
+
+| Track | Mission | Goals | Perk per rank |
+|---|---|---|---|
+| Axe | Fell trees | 10, 50, 150, 400 | Faster felling (1.5x, 1.15x, 0.85x, 0.6x, 0.4x the time of chopping every log), +10% speed on other wood |
+| Pickaxe | Mine stone (1 point) and ore (10 points) | 500, 2500, 8000, 20000 | +10% mining speed |
+| Shovel | Dig dirt, sand, gravel, snow | 300, 1500, 5000, 12000 | +10% digging speed |
+| Hoe | Harvest ripe crops | 50, 250, 800, 2000 | +10% chance of an extra crop (with a hoe in hand) |
+| Sword | Slay hostile mobs with a sword | 25, 100, 300, 800 | +10% sword damage |
+| Bow | Hit with arrows (shots from 24+ blocks count 3) | 20, 100, 300, 800 | +10% arrow damage |
+| Armor | Take damage while wearing 2+ armor pieces, brave blizzards | 150, 750, 2500, 6000 | -3% damage taken, -15% freezing and hypothermia damage |
+
+- `/ranks` shows your ranks, progress and perks. A tool's tooltip shows your rank for it.
+
 ## Performance
 
 The mod is built to be light on the game and on your PC:
@@ -79,14 +100,18 @@ The mod is built to be light on the game and on your PC:
 - Avalanches run from a queue with a fixed step budget per tick.
 - On the client, seasonal colors only rebuild chunk meshes when the color actually changes (96 steps per year).
 
+- Ranks only count when something happens (a block breaks, a mob dies, a hit lands), plus one check every 10 seconds for players in a blizzard. Tree felling scans a tree once when you start chopping it.
+
 All of these budgets can be tuned in the config.
 
 ## Commands
 
-Everyone can use `/season`. The other commands are for operators.
+Everyone can use `/season` and `/ranks`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
+| `/ranks [player]` | Shows ranks, mission progress and perks. Naming another player is for operators. |
+| `/ranks set <player> <track> <0-4>` | Sets a rank (0 Novice to 4 Master). |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
@@ -109,6 +134,8 @@ Everyone can use `/season`. The other commands are for operators.
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
+
+`config/livingseasons-skills.json` holds tree felling and ranks: `treeFelling`, `maxTreeLogs`, `fellingTimeByRank` (felling time per rank, as a multiple of chopping each log), `ranks`, `missionGoalMultiplier` (0.5 makes every rank come twice as fast), `toolBonusPerRank`, `armorProtectionPerRank`, `armorColdResistPerRank`, `hoeExtraCropChancePerRank`. On a server, give players the same file as the server, or felling can look slower or faster on their screen than it really is.
 
 ## Building
 

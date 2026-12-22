@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+Not released yet. The next version bump takes these notes into its own section.
+
+- Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. It takes about as long as chopping every log. Sneak to break one log. Log houses are never felled.
+- Ranks for every tool type and for armor: Novice, Apprentice, Journeyman, Expert, Master. Fell trees, mine, dig, harvest, fight and brave blizzards to rank up. Each rank makes that tool faster or stronger (a Master fells a tree almost four times as fast as a Novice), and armor ranks protect you more and keep the cold out.
+- `/ranks` shows your ranks and progress, and tool tooltips show your rank.
+- New config file `config/livingseasons-skills.json`.
+
 ## 1.2.0
 
 - **Living Worlds terrain** (new worlds only, a built-in data pack you can switch off on the world creation screen):
