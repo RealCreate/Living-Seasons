@@ -49,6 +49,7 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -270,21 +271,51 @@ public final class Skills {
 		return -1;
 	}
 
-	/** What the skill's level gives, for chat and the skills screen. */
-	public static String effectText(Skill skill, int level) {
-		SkillsConfig cfg = SkillsConfig.INSTANCE;
-		int pct;
+	/** What the skill improves, in two words. */
+	public static String effectName(Skill skill) {
 		return switch (skill) {
-			case WOODCUTTING -> "Felling takes " + Math.round(Leveling.fellingTime(level) * 100) + "% of the time to chop every log";
-			case MINING, DIGGING -> "+" + Math.round(Leveling.bonus(level, cfg.miningSpeedAtMax) * 100) + "% speed";
-			case FARMING -> Math.round(Leveling.bonus(level, cfg.extraCropChanceAtMax) * 100) + "% chance of an extra crop";
-			case SWORDS -> "+" + Math.round(Leveling.bonus(level, cfg.combatDamageAtMax) * 100) + "% sword damage";
-			case ARCHERY -> "+" + Math.round(Leveling.bonus(level, cfg.combatDamageAtMax) * 100) + "% arrow damage";
-			case TOUGHNESS -> {
-				pct = Math.round(Leveling.bonus(level, cfg.armorProtectionAtMax) * 100);
-				yield "-" + pct + "% damage in armor, -" + Math.round(Leveling.bonus(level, cfg.coldResistanceAtMax) * 100) + "% cold damage";
-			}
+			case WOODCUTTING -> "Felling speed";
+			case MINING -> "Mining speed";
+			case DIGGING -> "Digging speed";
+			case FARMING -> "Extra crops";
+			case SWORDS -> "Sword damage";
+			case ARCHERY -> "Arrow damage";
+			case TOUGHNESS -> "Damage taken";
 		};
+	}
+
+	/** How much better the skill's level makes you. */
+	public static String effectValue(Skill skill, int level) {
+		SkillsConfig cfg = SkillsConfig.INSTANCE;
+		return switch (skill) {
+			case WOODCUTTING -> String.format(Locale.ROOT, "%.2fx", 1f / Leveling.fellingTime(level));
+			case MINING, DIGGING -> "+" + percent(level, cfg.miningSpeedAtMax);
+			case FARMING -> percent(level, cfg.extraCropChanceAtMax);
+			case SWORDS, ARCHERY -> "+" + percent(level, cfg.combatDamageAtMax);
+			case TOUGHNESS -> "-" + percent(level, cfg.armorProtectionAtMax);
+		};
+	}
+
+	/** One sentence on what the effect means. */
+	public static String effectHelp(Skill skill) {
+		return switch (skill) {
+			case WOODCUTTING -> "How fast a whole tree falls, compared with chopping it log by log.";
+			case MINING -> "How much faster you mine with a pickaxe.";
+			case DIGGING -> "How much faster you dig with a shovel.";
+			case FARMING -> "Your chance of an extra crop from every harvest.";
+			case SWORDS -> "How much harder your sword hits.";
+			case ARCHERY -> "How much harder your arrows hit.";
+			case TOUGHNESS -> "How much less damage you take in armor. The cold hurts you less too.";
+		};
+	}
+
+	/** The effect for chat, such as "Mining speed +24%". */
+	public static String effectText(Skill skill, int level) {
+		return effectName(skill) + " " + effectValue(skill, level);
+	}
+
+	private static String percent(int level, float atMax) {
+		return Math.round(Leveling.bonus(level, atMax) * 100) + "%";
 	}
 
 	public static int armorPieces(LivingEntity entity) {
