@@ -141,6 +141,8 @@ public final class Compat {
 	/** Lets a fence or wall connect to its neighbours once the chunk is finished. */
 	public static void finishShapeLater(ChunkAccess chunk, BlockPos pos) {
 		chunk.markPosForPostprocessing(pos);
+	}
+
 	/** An entity that takes part in a loot roll, or null. */
 	public static @Nullable Entity lootEntity(LootContext context, ContextKey<Entity> key) {
 		return context.getOptionalParameter(key);
