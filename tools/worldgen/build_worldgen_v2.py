@@ -45,7 +45,12 @@ def terrain(vanilla):
     for name in ("continents", "erosion", "ridges"):
         df = load(vanilla, WG + name + ".json")
         inner = arg(df, "input", "argument")
+        vanilla_scale = inner["xz_scale"]
         inner["xz_scale"] = {"continents": t2.CONTINENT_SCALE, "erosion": t2.EROSION_SCALE, "ridges": t2.VALLEY_SCALE}[name]
+        # Vanilla wobbles these noises by a fixed amount, which would turn ragged when they are stretched. Shrink it too.
+        for shift in ("shift_x", "shift_z"):
+            wobble = t2.mul(round(inner["xz_scale"] / vanilla_scale, 3), inner[shift])
+            inner[shift] = v1.old_df(wobble) if v1.OLD else wobble
         if name == "ridges":
             v1.write(V2 + "ridges_raw.json", df)
         else:
@@ -79,6 +84,13 @@ def terrain(vanilla):
     router["temperature"] = ref("overworld/v2/temperature")
     router["erosion"] = ref("overworld/v2/erosion")
     router["ridges"] = ref("overworld/v2/weirdness")
+
+    # How closely the ground follows the land height. Vanilla lets go of it in hilly land, which tears tall mountains
+    # into loose pieces and fills river valleys, so there is a lower limit, and a higher one along the rivers.
+    factor = load(vanilla, WG + "factor.json")
+    write_df(V2 + "factor_vanilla.json", factor["argument" if v1.OLD else "input"])
+    write_df(f"minecraft/{WG}factor.json", {"type": "minecraft:cache", "input": t2.high(ref("overworld/v2/factor_vanilla"), t2.spline(
+        ref("overworld/v2/valley"), (0.0, 7.0), (0.05, 6.5), (0.16, 4.5)))})
 
     jag = load(vanilla, WG + "jaggedness.json")
     if v1.OLD:

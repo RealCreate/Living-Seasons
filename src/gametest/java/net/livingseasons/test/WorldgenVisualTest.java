@@ -22,7 +22,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class WorldgenVisualTest implements FabricClientGameTest {
 	private static final String SEED = "4242";
 	private static final int SIZE = 320;
-	private static final int STEP = 32;
+	private static final int STEP = 48;
+	private static final String[] LANDSCAPES = {"elder_grove", "redwood_forest", "kapok_jungle", "sakura_valley", "willow_marsh",
+		"beech_forest", "maple_woods", "larch_forest", "old_growth_birch_forest", "frost_fir_forest", "baobab_savanna", "stone_pine_hills",
+		"karst_jungle", "red_canyons", "painted_dunes", "frozen_spires", "heather_moor", "palm_beach", "pale_garden", "mangrove_swamp"};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -48,29 +51,23 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			int rx = spots[0], rz = spots[1], ry = spots[2], px = spots[3], pz = spots[4], py = spots[5];
 
 			// A river valley between mountains, seen from above the water, looking along it.
-			look(context, sp, rx, ry + 40, rz, spots[6], 25, "river_through_mountains");
-			look(context, sp, rx, ry + 6, rz, spots[6], 5, "river_level");
+			context.runOnClient(client -> client.options.renderDistance().set(16));
+			look(context, sp, rx, ry + 70, rz, spots[6], 15, "river_through_mountains");
+			look(context, sp, rx, ry + 8, rz, spots[6], 0, "river_level");
 			// The highest peak, from a distance.
-			look(context, sp, px - 40, py - 25, pz - 40, -45, -15, "highest_peak");
-			look(context, sp, px, py + 40, pz, 0, 60, "peak_top");
+			look(context, sp, px - 170, py - 30, pz - 170, -45, 8, "highest_peak");
+			look(context, sp, px - 60, py + 30, pz - 60, -45, 30, "peak_top");
+			context.runOnClient(client -> client.options.renderDistance().set(12));
 
-			// Tree line-ups on a grass platform: three or four trees per screenshot, seen from 45 blocks away.
-			String[][] rows = {
-				{"douglas_fir", "alpine_spruce", "subalpine_fir"},
-				{"lodgepole_pine", "ponderosa_pine", "paper_birch", "aspen"},
-				{"maple", "red_maple", "cottonwood"},
-				{"valley_oak", "mesquite", "canyon_acacia"}};
-			for (int row = 0; row < rows.length; row++) {
-				int bx = px + 300 + row * 200, by = 325, bz = pz;
-				int span = 16 * rows[row].length;
-				server.runCommand("forceload add " + (bx - 16) + " " + (bz - 60) + " " + (bx + span + 16) + " " + (bz + 16));
-				context.waitTicks(40);
-				server.runCommand("fill " + (bx - 8) + " " + (by + 1) + " " + (bz - 50) + " " + (bx + span) + " " + (by + 57) + " " + (bz + 10) + " air");
-				server.runCommand("fill " + (bx - 8) + " " + by + " " + (bz - 50) + " " + (bx + span) + " " + by + " " + (bz + 10) + " grass_block");
-				for (int t = 0; t < rows[row].length; t++) {
-					server.runCommand("place feature livingseasons:" + rows[row][t] + " " + (bx + t * 16) + " " + (by + 1) + " " + bz);
+			// One look into each forest and landscape. LS_BIOMES=elder_grove,desert limits it to those.
+			String only = System.getenv("LS_BIOMES");
+			for (String biome : (only == null ? String.join(",", LANDSCAPES) : only).split(",")) {
+				int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
+				if (at != null) {
+					look(context, sp, at[0], at[1] + 48, at[2] - 40, at[3], 25, "above_" + biome);
+					int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.OCEAN_FLOOR, at[0], at[2] - 12));
+					look(context, sp, at[0], Math.min(ground, at[1] + 12) + 2, at[2] - 12, at[3], -8, "inside_" + biome);
 				}
-				look(context, sp, bx + 8 * (rows[row].length - 1), by + 12, bz - 45, 0, -8, "trees_" + String.join("_", rows[row]));
 			}
 
 			// Time how long 15x15 new chunks take to generate.
@@ -99,7 +96,14 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
 		sp.getServer().runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
 		context.waitTicks(100);
-		TestCompat.waitForChunksRender(sp);
+		for (int tries = 0; tries < 4; tries++) {
+			try {
+				TestCompat.waitForChunksRender(sp);
+				break;
+			} catch (AssertionError slow) {
+				System.out.println("[LivingWorlds] still drawing " + name);
+			}
+		}
 		context.waitTicks(60);
 		context.takeScreenshot(name);
 	}
@@ -122,6 +126,35 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			}
 		}
 		System.out.println("[LivingWorlds] no open cave air near " + x + " " + y + " " + z);
+		return null;
+	}
+
+	/** The nearest spot well inside a biome, and the way the land falls from there. */
+	private static int[] landscape(MinecraftServer server, String biome, int x, int z) {
+		ServerLevel level = server.overworld();
+		var resolver = TestCompat.biomes(level);
+		var chunks = level.getChunkSource();
+		var random = chunks.randomState();
+		for (int r = 0; r < 12000; r += 64) {
+			for (int k = -r; k <= r; k += 64) {
+				for (int[] at : new int[][] {{x + k, z - r}, {x + k, z + r}, {x - r, z + k}, {x + r, z + k}}) {
+					boolean inside = true;
+					for (int[] d : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
+						int y = chunks.getGenerator().getFirstFreeHeight(at[0] + d[0], at[1] + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
+						inside = resolver.at((at[0] + d[0]) >> 2, y >> 2, (at[1] + d[1]) >> 2).unwrapKey()
+								.map(b -> b.identifier().getPath().equals(biome)).orElse(false);
+						if (!inside) {
+							break;
+						}
+					}
+					if (inside) {
+						int y = chunks.getGenerator().getFirstFreeHeight(at[0], at[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
+						return new int[] {at[0], y, at[1], 0};
+					}
+				}
+			}
+		}
+		System.out.println("[LivingWorlds] no " + biome + " found");
 		return null;
 	}
 

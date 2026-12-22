@@ -86,7 +86,9 @@ def functions(vanilla_offset):
     band = low(high(r("ridges_raw"), r("setting/river_band_low")), r("setting/river_band"))
     f["ridges_banded"] = cache(mul(width, add(r("ridges_raw"), mul(-1.0, band))))
     lift = clamp(mul(-0.5, add(r("river_noise"), 0.25)), 0.0, 0.12)
-    side = clamp(mul(200.0, r("ridges_banded")), -1.0, 1.0)
+    # The raw noise says which side of the line we are on. The banded one is 0 across the whole river bed, which would
+    # leave a slit as deep as a river along every dry valley.
+    side = clamp(mul(1000000.0, r("ridges_raw")), -1.0, 1.0)
     f["ridges"] = cache(add(r("ridges_banded"), mul(side, lift)))
     f["valley"] = cache(absolute(r("ridges")))
 

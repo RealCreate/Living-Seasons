@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:flat_cache",
+ "argument": {
+  "type": "minecraft:max",
+  "argument1": "livingseasons:overworld/v2/factor_vanilla",
+  "argument2": {
+   "type": "minecraft:spline",
+   "spline": {
+    "coordinate": "livingseasons:overworld/v2/valley",
+    "points": [
+     {
+      "location": 0.0,
+      "value": 7.0,
+      "derivative": 0.0
+     },
+     {
+      "location": 0.05,
+      "value": 6.5,
+      "derivative": -12.903226
+     },
+     {
+      "location": 0.16,
+      "value": 4.5,
+      "derivative": 0.0
+     }
+    ]
+   }
+  }
+ }
+}

@@ -6,7 +6,9 @@
 		"AtmosphericFogEnvironmentMixin",
 		"BiomeColorsMixin",
 		"BlockColorsMixin",
-		"SectionCompilerMixin"
+		"SectionCompilerMixin",
+		"CreateWorldScreenAccessor",
+		"WorldCreationUiStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
