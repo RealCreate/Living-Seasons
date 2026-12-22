@@ -3,9 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
-
-Not released yet. The next version bump takes these notes into its own section.
+## 1.2.1
 
 - Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. The bigger the tree, the longer it takes. Sneak to break one log. Log houses are never felled.
 - Skills: Woodcutting, Mining, Digging, Farming, Swords, Archery and Toughness, each from level 1 to 100. XP comes from the work itself, harder work pays more, and every level makes you a little faster or stronger. A level 100 woodcutter fells a tree five times as fast as a beginner.
