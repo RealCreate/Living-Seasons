@@ -16,7 +16,8 @@ Not released yet. The next version bump takes these notes into its own section.
   - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.
 - **Less stutter.**
   - Opening a chest with a treasure map no longer freezes the game for seconds. The coastlines are worked out on other processor cores and appear on the map a moment later. This also goes for the maps of cartographers.
-  - Looking for the nearest treasure or other structure takes a fraction of the time, also for `/locate`.
+  - On 26.1 and 26.2 those maps also no longer miss coastlines or come out blank. Minecraft looked for the sea at height 0 there, where it found caves.
+  - Looking for the nearest buried treasure takes a fraction of the time.
   - Returning to land that you last saw in another season no longer makes the game hitch while snow comes or goes.
 
 ## 1.2.1

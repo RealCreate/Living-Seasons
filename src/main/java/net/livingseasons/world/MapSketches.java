@@ -115,8 +115,12 @@ public final class MapSketches {
 	/** The biome for one point of the map being drawn. */
 	public static Holder<Biome> biome(ServerLevel level, BlockPos pos, Operation<Holder<Biome>> original) {
 		Sketch sketch = drawing;
-		if (sketch == null || isLoaded(level, pos)) {
+		if (sketch == null) {
 			return original.call(level, pos);
+		}
+		if (isLoaded(level, pos)) {
+			// Before 26.3 Minecraft asks at height 0, where caves have biomes of their own and hide the coast.
+			return original.call(level, pos.atY(level.getSeaLevel()));
 		}
 		int column = pos.getX() / sketch.scale - sketch.left;
 		int row = pos.getZ() / sketch.scale - sketch.top;

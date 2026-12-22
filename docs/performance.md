@@ -6,6 +6,7 @@ to Minecraft's background threads (`Util.backgroundExecutor()`), and only the re
 - `MapSketches`: the coastlines on treasure maps. Looking up a biome in land that does not exist yet takes 0.1 to 0.2 ms with our
   terrain, and a map needs 16384 of them. Use a lookup from `Compat.biomeLookup` for many biomes: it remembers the layers
   of the last place. `level.getBiome` does not, outside loaded chunks.
+  Before 26.3 Minecraft asked at height 0, in the caves, so maps lost their coastlines. We always ask at sea level.
 - `StructureCheckMixin`: skips a disk read for each chunk that cannot have the structure that is searched for.
 - `CatchUp`: brings chunks up to date with the season when they load. The chunk next to it may not be there yet, and touching a
   block in it makes the game wait until it is. So changes there don't notify the blocks around them, and there is a time limit per tick.
