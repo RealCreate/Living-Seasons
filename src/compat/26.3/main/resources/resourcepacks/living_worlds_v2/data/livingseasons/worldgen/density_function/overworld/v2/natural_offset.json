@@ -55,33 +55,38 @@
     "points": [
      {
       "location": 0.0,
-      "value": -0.545,
+      "value": -0.6,
       "derivative": 0.0
      },
      {
-      "location": 0.008,
+      "location": 0.03,
+      "value": -0.545,
+      "derivative": 1.976048
+     },
+     {
+      "location": 0.044,
       "value": -0.515,
-      "derivative": 3.024862
+      "derivative": 2.322375
      },
      {
-      "location": 0.017,
+      "location": 0.053,
       "value": -0.4921875,
-      "derivative": 1.109557
+      "derivative": 1.500164
      },
      {
-      "location": 0.05,
+      "location": 0.075,
       "value": -0.46875,
-      "derivative": 1.101763
+      "derivative": 1.588983
      },
      {
-      "location": 0.12,
+      "location": 0.13,
       "value": -0.296875,
-      "derivative": 3.377456
+      "derivative": 4.076087
      },
      {
       "location": 0.25,
       "value": 0.40625,
-      "derivative": 5.798969
+      "derivative": 6.048387
      },
      {
       "location": 0.45,

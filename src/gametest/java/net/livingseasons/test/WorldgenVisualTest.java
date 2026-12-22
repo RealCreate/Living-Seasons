@@ -9,6 +9,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +46,8 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
-			server.runCommand("season set summer 3");
+			String season = System.getenv("LS_SEASON");
+			server.runCommand("season set " + (season == null ? "summer 3" : season));
 
 			// Time how long 15x15 new chunks take to generate.
 			int cx = 1000, cz = 1000;
@@ -75,7 +77,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			look(context, sp, px - 60, py + 30, pz - 60, -45, 30, "peak_top");
 			distance = 7;
 
-			// One look into each forest and landscape. LS_BIOMES=elder_grove,desert limits it to those.
+			// One look into each forest and landscape. LS_BIOMES=elder_grove,desert limits it to those, LS_SEASON="fall 5" picks the season.
 			String only = System.getenv("LS_BIOMES");
 			for (String biome : (only == null ? String.join(",", LANDSCAPES) : only).split(",")) {
 				int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
@@ -130,7 +132,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		// Seasons keep changing leaves, so the client never runs out of chunks to redraw. A fixed wait is enough to draw them all.
 		long start = System.nanoTime();
 		context.waitTicks(40);
-		context.takeScreenshot(name);
+		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1708, 960));
 		System.out.printf("[LivingWorlds] %s drawn in %.1f s%n", name, (System.nanoTime() - start) / 1e9);
 	}
 

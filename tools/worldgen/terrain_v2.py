@@ -107,8 +107,11 @@ def functions(vanilla_offset):
     f["mountains"] = cache(mul(mul(r("setting/mountain_height"), r("mountain_mask")), mul(profile, add(shape, spurs))))
 
     # Vanilla land, with everything above about y 105 pressed down: the ranges above replace vanilla's mountains.
+    # Vanilla also digs its own rivers, wider than ours in these stretched valleys. Those would be shallow seas full of forest
+    # and plains biomes, so past the shore the ground stays above the water, or right at it in swamps. The river bed is below.
     v = r("offset_vanilla")
-    f["land"] = cache(spline(v, (-1.6, -1.6), (y(64), y(64)), (y(90), y(88)), (y(128), y(104)), (y(256), y(126))))
+    dry_ground = add(spline(c, (-0.21, -1.6), (-0.16, y(58)), (-0.13, y(65))), mul(-3 / 128, spline(e, (0.5, 0.0), (0.58, 1.0))))
+    f["land"] = cache(high(dry_ground, spline(v, (-1.6, -1.6), (y(64), y(64)), (y(90), y(88)), (y(128), y(104)), (y(256), y(126)))))
 
     dry = spline(c, (-0.12, 0.0), (0.02, 1.0))
     open_land = spline(r("valley"), (0.03, 0.0), (0.16, 1.0))
@@ -120,8 +123,8 @@ def functions(vanilla_offset):
     flat = add(1.0, mul(-1.0, r("mountain_mask")))
     f["highland"] = cache(mul(dry, add(mul(open_land, hills), mul(mul(rim, flat), mul(tiers, spline(e, (0.42, 1.0), (0.6, 0.0)))))))
 
-    # River bed, bank, flood plain, then the valley wall. Far from the line this is out of the way.
-    channel = spline(r("valley"), (0.0, -0.545), (0.008, -0.515), (0.017, y(65)), (0.05, y(68)), (0.12, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
+    # River bed (as wide as the river biome, which ends at 0.05), bank, flood plain, then the valley wall. Far from the line this is out of the way.
+    channel = spline(r("valley"), (0.0, -0.6), (0.03, -0.545), (0.044, -0.515), (0.053, y(65)), (0.075, y(68)), (0.13, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
     f["natural_offset"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
                                    (y(420), y(400)), (y(560), y(440)), (y(760), y(455))), channel))
 
