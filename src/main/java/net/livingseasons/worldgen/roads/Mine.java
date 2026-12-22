@@ -167,6 +167,14 @@ final class Mine {
 		}
 	}
 
+	/** Whether wood at a position would be in the way of people in the mine. */
+	boolean cuts(int x, int y, int z) {
+		// The mine starts at the lowest x or z and runs up from there.
+		int a = along == Direction.Axis.X ? x - b.x(0, 0) : z - b.z(0, 0);
+		int c = along == Direction.Axis.X ? z - b.z(0, 0) : x - b.x(0, 0);
+		return a >= 0 && a < length && Math.abs(c) <= FREE && y > base(a) && y <= base(a) + 4;
+	}
+
 	private void dig(RoadBuilder at, int a, int c) {
 		int x = b.x(a, c);
 		int z = b.z(a, c);

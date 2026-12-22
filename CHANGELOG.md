@@ -20,6 +20,7 @@ Not released yet. The next version bump takes these notes into its own section.
 - The skills book has three chapters: Crafts, Combat and Adventure.
 - Nine more advancements for the new skills.
 - **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
+- **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
 - **176 more advancements, 404 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
   - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
   - Ruins and Roads: visit villages, temples, ruins, dungeons and giant trees, and follow the roads and bridges between villages.

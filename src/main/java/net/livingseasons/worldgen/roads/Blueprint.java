@@ -37,6 +37,8 @@ final class Blueprint {
 	/** Furthest that anything sticks out to the side, and past the ends. */
 	static final int WIDE = 7;
 	static final int PAST = 12;
+	/** Blocks above the deck that are kept free of wood and leaves. */
+	private static final int HEADROOM = 6;
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
 	/** A post or pier from a height down to the ground, or from the ground up to a height above it. */
@@ -273,7 +275,7 @@ final class Blueprint {
 				if (x < fromX || x > toX || z < fromZ || z > toZ) {
 					continue;
 				}
-				for (int y = base(a) + 1; y <= base(a) + 6; y++) {
+				for (int y = base(a) + 1; y <= base(a) + HEADROOM; y++) {
 					BlockState now = at.get(x, y, z);
 					// Branches, or a boulder of the chunk next door.
 					if ((grown(now) || now.isSolidRender()) && !blocks.containsKey(BlockPos.asLong(x, y, z))) {
@@ -297,6 +299,18 @@ final class Blueprint {
 				}
 			}
 		}
+	}
+
+	/** Whether wood here would be cut away or replaced, see {@link #prune}. */
+	boolean cuts(int x, int y, int z) {
+		long key = BlockPos.asLong(x, y, z);
+		if (blocks.containsKey(key)) {
+			return !soft.contains(key);
+		}
+		boolean alongX = ahead == Direction.EAST;
+		int a = alongX ? x - x0 : z - z0;
+		int c = alongX ? z - z0 : x0 - x;
+		return a >= 0 && a < length && Math.abs(c) <= DECK + 1 && y > base(a) && y <= base(a) + HEADROOM;
 	}
 
 	private static boolean grown(BlockState state) {

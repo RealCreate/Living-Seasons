@@ -152,6 +152,12 @@ public final class VillageRoads {
 		}
 	}
 
+	/** What the roads around a tree would cut away from it, or null if there are none that close. */
+	public static @Nullable RoadClearance clearance(WorldGenLevel level, int x, int z, int reach) {
+		RoadNetwork roads = network(level.getLevel());
+		return roads == null ? null : RoadClearance.around(roads, x, z, reach);
+	}
+
 	/** Trims leaves and branches that this chunk's trees hung over a road at head height. Runs once its trees have grown. */
 	public static void trim(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		RoadNetwork roads = network(level.getLevel());
