@@ -18,6 +18,9 @@ public class TreeFellingTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.skip(this)) {
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed("4242"))

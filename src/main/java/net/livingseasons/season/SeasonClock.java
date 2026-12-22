@@ -1,6 +1,7 @@
 package net.livingseasons.season;
 
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.world.ClimateZone;
 import net.minecraft.util.Mth;
 
 /**
@@ -118,34 +119,47 @@ public final class SeasonClock {
 
 	/**
 	 * Extra cooling with height, on top of vanilla's (very weak) height cooling. Living Worlds
-	 * mountains reach about y 350, so the cooling eases off higher up: hills still get long
-	 * winters, mid slopes keep snow most of the year, and only the highest peaks stay white all summer.
+	 * mountains reach far above y 300, and their biomes already get colder with height. So the cooling eases
+	 * off above about y 190: forests up there still get a summer, and the snowy peak biomes stay white.
 	 */
 	public static float altitudeChill(int y, int seaLevel) {
 		int above = y - (seaLevel + 8);
 		if (above <= 0) {
 			return 0f;
 		}
-		return above <= 120 ? above * 0.0035f : 0.42f + (above - 120) * 0.0024f;
+		return above <= 120 ? above * 0.0025f : 0.3f + (above - 120) * 0.0008f;
 	}
 
 	/** The temperature offset applied to a biome's temperature at a position. */
-	public static float temperatureOffset(float baseTemperature, int y, int seaLevel) {
+	public static float temperatureOffset(ClimateZone zone, float baseTemperature, int y, int seaLevel) {
 		if (!active) {
 			return 0f;
 		}
-		float offset = rawOffset();
-		if (baseTemperature >= 0.9f) {
-			// Tropical biomes barely have seasons.
-			offset *= 0.3f;
-		} else if (baseTemperature < 0.3f) {
-			// Already-cold biomes never warm up enough to lose their snow.
-			offset = Math.min(offset, 0.05f);
-		}
-		return offset - altitudeChill(y, seaLevel);
+		return zone.offset(rawOffset(), baseTemperature) - altitudeChill(y, seaLevel) * (zone == ClimateZone.TROPICAL ? 0.5f : 1f);
 	}
 
-	/** How cold it is for plants at a height: 0 in mid summer at sea level, ~1 in deep winter. */
+	/** The server thread and the client's render thread. World generation runs on other threads. */
+	private static volatile Thread serverThread;
+	private static volatile Thread clientThread;
+
+	public static void markServerThread() {
+		serverThread = Thread.currentThread();
+	}
+
+	public static void markClientThread() {
+		clientThread = Thread.currentThread();
+	}
+
+	/** True when the game itself is asking, false for world generation, which must not see the season. */
+	public static boolean onGameThread() {
+		if (!active) {
+			return false;
+		}
+		Thread t = Thread.currentThread();
+		return t == serverThread || t == clientThread;
+	}
+
+	/** How cold it is for plants in a temperate climate at a height: 0 in mid summer at sea level, ~1 in deep winter. */
 	public static float coldness(int y, int seaLevel) {
 		return -rawOffset() + altitudeChill(y, seaLevel);
 	}
@@ -159,18 +173,21 @@ public final class SeasonClock {
 	/**
 	 * Leaf color stage: 0 = green, 0.33 = yellow, 0.66 = orange, 1 = red, above ~1.05 = bare.
 	 * Returns -1 for "green, fresh spring leaves" and 2 for bare in the warming half.
+	 *
+	 * @param leafSwing how strongly trees feel the seasons in this climate ({@link ClimateZone#leafSwing})
+	 * @param baseTemperature the biome's own temperature: colder biomes turn earlier and bud later
 	 */
-	public static float leafStage(int y, int seaLevel, float jitter) {
-		float c = coldness(y, seaLevel) + jitter;
+	public static float leafStage(int y, int seaLevel, float jitter, float leafSwing, float baseTemperature) {
+		float c = -rawOffset() * leafSwing + jitter;
+		// Height and a cold climate move the dates, but only where there are seasons to speak of.
+		float early = (altitudeChill(y, seaLevel) + Math.clamp((0.6f - baseTemperature) * 0.3f, -0.06f, 0.15f)) * leafSwing;
 		if (coolingHalf()) {
+			// Eases in through late summer, so mountain trees don't change overnight.
+			c += early * Math.clamp((phase() - 0.375f) / 0.125f, 0f, 1f);
 			return Math.max(0f, c / 0.75f);
 		}
 		// Warming half: bare until it is mild enough to bud.
-		return c > 0.45f ? 2f : -1f;
-	}
-
-	public static boolean leafBare(int y, int seaLevel, float jitter) {
-		return leafStage(y, seaLevel, jitter) > 1.05f;
+		return c + early > 0.45f ? 2f : -1f;
 	}
 
 	/** 0..1 how dried out grass is in summer heat. */
@@ -199,12 +216,12 @@ public final class SeasonClock {
 		return Mth.sin((float) Math.PI * (p / 0.3f));
 	}
 
-	/** Stable pseudo random 0..1 for a block position. */
 	/** Small per-block offset so trees don't all turn on the same tick. Same on client and server. */
 	public static float leafJitter(int x, int y, int z) {
 		return (hash01(x, y, z) - 0.5f) * 0.12f;
 	}
 
+	/** Stable pseudo random 0..1 for a block position. */
 	public static float hash01(int x, int y, int z) {
 		long h = (long) x * 3129871L ^ (long) z * 116129781L ^ (long) y * 42317861L;
 		h = h * h * 42317861L + h * 11L;

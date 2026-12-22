@@ -34,7 +34,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Wind has a direction and strength that change with the weather.
 
 **Fall**
-- Every deciduous tree changes color (oak, birch, dark oak, cherry, azalea and more), in yellows, oranges, reds and browns.
+- Every tree changes color, on Minecraft's own leaf textures or your resource pack's. Oak, birch, dark oak, cherry, azalea, pale oak and poplar each have their own fall colors. Spruce, jungle, acacia and mangrove shift color but stay green.
 - Falling-leaf particles, and leaves that pile up on the ground in layers.
 - The wind drifts leaf piles against walls, deep enough to land in.
 
@@ -46,6 +46,8 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - The windward side of a wall is scoured bare and the lee side gets buried.
 - Blizzards: whiteout fog, freezing damage and hunger that drains twice as fast.
 - Torches, lanterns, campfires and fire keep snow away.
+- The sea stays open: only polar oceans have ice. Rivers freeze in taiga and snowy land, and stay open for boats elsewhere.
+- Coasts and swamps have mild winters, and the tropics never see snow.
 - Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint or land on it. Thick ice holds boats.
 - Avalanches: a pile more than 2 layers taller than its neighbour slides downhill. After a week of storms a slope can be one layer from letting go, and a thrown snowball sets it off. Tree trunks stop the slide.
 
@@ -55,6 +57,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Fresh green leaves and grass.
 
 **Summer**
+- Snowy plains and snowy taiga thaw for a few weeks. Glaciers and high peaks stay white.
 - Small ponds dry up and the grass turns yellow.
 - Dry lightning starts wildfires that spread downwind until they reach water.
 - Burned ground turns into scorched earth, which regrows trees faster than anywhere else.

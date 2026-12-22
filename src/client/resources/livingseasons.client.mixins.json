@@ -6,7 +6,10 @@
 		"AtmosphericFogEnvironmentMixin",
 		"BiomeColorsMixin",
 		"BlockColorsMixin",
-		"SectionCompilerMixin"
+		"ClientLevelMixin",
+		"SectionCompilerMixin",
+		"SpriteContentsAccessor",
+		"SpriteSourceListMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

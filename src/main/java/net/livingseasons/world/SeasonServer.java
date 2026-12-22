@@ -54,11 +54,13 @@ public final class SeasonServer {
 		IN_BLIZZARD.clear();
 		Avalanches.clear();
 		CatchUp.clear();
+		Climate.clearRivers(false);
 		SeasonClock.setActive(false);
 	}
 
 	/** Called at the end of each overworld tick. */
 	public static void tickOverworld(ServerLevel level) {
+		SeasonClock.markServerThread();
 		SeasonData data = level.getAttachedOrCreate(SEASON_DATA);
 		RandomSource random = level.getRandom();
 

@@ -11,6 +11,20 @@ Not released yet. The next version bump takes these notes into its own section.
 - Ranks for every tool type and for armor: Novice, Apprentice, Journeyman, Expert, Master. Fell trees, mine, dig, harvest, fight and brave blizzards to rank up. Each rank makes that tool faster or stronger (a Master fells a tree almost four times as fast as a Novice), and armor ranks protect you more and keep the cold out.
 - `/ranks` shows your ranks and progress, and tool tooltips show your rank.
 - New config file `config/livingseasons-skills.json`.
+- **A climate that follows real life:**
+  - The open sea no longer freezes. Only polar seas (frozen oceans) have ice. Sea that froze in an existing world melts again when you come near it.
+  - The cause was world generation: chunks explored in winter were generated with ice on all their water. New terrain is now the same in every season, and the season is applied afterwards.
+  - Rivers take the climate of the land they flow through. They stay open in plains and forests, and freeze in taiga and snowy land. Lakes and ponds still freeze, a little after the first snow.
+  - Coasts and swamps have mild winters with light snow. Jungles, mangroves and warm seas never get snow or ice.
+  - Snowy plains and snowy taiga thaw for a short summer. Glaciers, ice spikes, snowy peaks and frozen oceans stay frozen.
+  - High forests get a proper summer: cooling with height eases off sooner.
+  - Trees follow their climate too: earlier fall in cold places, no fall in the tropics.
+  - Bees stay out all year where winters are warm, tropical crops have no off-season, rainforests don't catch wildfire, and swamp and jungle ponds no longer dry up.
+- **Every tree changes color:**
+  - Fall colors use Minecraft's own leaf textures (or your resource pack's), turned bright enough to take the color properly instead of going muddy.
+  - Oak, birch, dark oak, cherry, azalea, flowering azalea, pale oak and poplar each have their own fall colors, in soft patches that start at different times within a tree. All of them go bare in winter.
+  - Cherry stays pink through spring and summer. Poplars come out green in spring.
+  - Evergreens keep their leaves and shift color: spruce has bright tips in spring and frosted blue-green in winter, acacia turns golden in the dry season, jungle and mangrove yellow a little in the dry months.
 
 ## 1.2.0
 

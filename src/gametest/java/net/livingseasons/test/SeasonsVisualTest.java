@@ -15,7 +15,7 @@ public class SeasonsVisualTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (SmokeTest.smokeOnly()) {
+		if (SmokeTest.skip(this)) {
 			return;
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder()

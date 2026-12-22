@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "livingseasons:block/seasonal/orange_poplar_leaves"
+  }
+}
