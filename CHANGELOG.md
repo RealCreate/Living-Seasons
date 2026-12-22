@@ -19,6 +19,7 @@ Not released yet. The next version bump takes these notes into its own section.
   - On 26.1 and 26.2 those maps also no longer miss coastlines or come out blank. Minecraft looked for the sea at height 0 there, where it found caves.
   - Looking for the nearest buried treasure takes a fraction of the time.
   - Returning to land that you last saw in another season no longer makes the game hitch while snow comes or goes.
+- **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
 
 ## 1.2.1
 

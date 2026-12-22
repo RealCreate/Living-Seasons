@@ -61,6 +61,9 @@ RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks t
 - Trees and rocks are grown in Java (`worldgen/trees`, `worldgen/rocks`) from a seed, by the features `livingseasons:tree` and
   `livingseasons:rock`. A feature may only write one chunk away from its own, so bigger trees are structures
   (`livingseasons:giant_tree`).
+- Rocks can still change for new worlds: `WorldSettings.rockShapes` is the look a world was made with (no such line in its file
+  means 1, the look of 1.2.1). Raise `ROCK_SHAPES` for a change and keep the older look working. Look 2 has the sea stacks of
+  `SeaStack.java` and no grass blocks under water. Check it with SeaStackTest; `LS_ROCKS=1` shows look 1.
 - World settings (`WorldSettings.java`) are applied to the pack in memory by `SettingsPack.java`. Each world keeps its own in
   `livingseasons-world.json` in its folder.
 - 26.1 and 26.2 only cache density functions while making a chunk, so the pack wraps them in `livingseasons:column_cache` there.
