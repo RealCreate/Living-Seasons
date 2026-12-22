@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/sunken","display":{"icon":{"id":"minecraft:sea_lantern"},"title":"Temple of the Deep","description":"Find an ocean monument","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

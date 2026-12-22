@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/diamonds","display":{"icon":{"id":"minecraft:diamond_chestplate"},"title":"The Knight Who Glitters","description":"Wear a full set of diamond armor","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

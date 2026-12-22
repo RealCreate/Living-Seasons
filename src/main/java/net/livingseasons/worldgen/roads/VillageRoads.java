@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.livingseasons.worldgen.WorldSettings;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -107,6 +109,33 @@ public final class VillageRoads {
 			}
 		}
 		return current;
+	}
+
+	/** A place on a road, and which bridge that is on, if any. */
+	public record Spot(@Nullable String bridge) {
+	}
+
+	/** The road under someone's feet, or null. Never waits: a road that is not known yet is looked up in the background. */
+	public static @Nullable Spot at(ServerLevel level, BlockPos pos) {
+		RoadNetwork roads = network(level);
+		if (roads == null) {
+			return null;
+		}
+		int chunkX = pos.getX() >> 4;
+		int chunkZ = pos.getZ() >> 4;
+		for (Road road : roads.known(chunkX, chunkZ)) {
+			IntArrayList points = road.pointsNear(chunkX, chunkZ);
+			for (int i = 0; points != null && i < points.size(); i++) {
+				int at = points.getInt(i);
+				boolean bridge = road.kind[at] == Road.BRIDGE;
+				// The deck of an arched bridge is higher than the line of its road.
+				if (Math.hypot(road.x[at] - pos.getX() - 0.5, road.z[at] - pos.getZ() - 0.5) <= 2.5
+						&& pos.getY() >= road.y[at] - 1 && pos.getY() <= road.y[at] + (bridge ? 12 : 3)) {
+					return new Spot(bridge ? road.id + "." + road.bridgeStart[at] : null);
+				}
+			}
+		}
+		return null;
 	}
 
 	/** Lays this chunk's stretch of road. Runs after villages are placed and before anything grows. */

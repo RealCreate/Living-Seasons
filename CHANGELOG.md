@@ -9,6 +9,14 @@ Not released yet. The next version bump takes these notes into its own section.
 
 - **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
 - **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
+- **167 more advancements, 395 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
+  - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
+  - Ruins and Roads: visit villages, temples, ruins, dungeons and giant trees, and follow the roads and bridges between villages.
+  - Fur and Feather: watch animals through a spyglass, some of them in every season, and ride what lets you.
+  - The Treasury: music discs, pottery sherds, armor trims, rare finds and full sets of armor.
+  - The Workshop: crafting, building, enchanting, brewing and redstone.
+  - Strange Shores has 11 more, for the lands and buildings of the Nether and the End.
+- Potions given as a reward are now called by their own name, not "Uncraftable Potion".
 
 ## 1.3.0
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/root","display":{"icon":{"id":"minecraft:oak_log"},"title":"Older than the Kingdom","description":"Stand under a giant tree of the old world","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

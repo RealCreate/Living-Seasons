@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/glow_squid","display":{"icon":{"id":"minecraft:nautilus_shell"},"title":"A Shell with a Mind of Its Own","description":"Watch a nautilus through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

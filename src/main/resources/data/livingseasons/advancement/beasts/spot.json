@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/root","display":{"icon":{"id":"minecraft:spyglass"},"title":"Did You See That?","description":"Watch an animal or a monster through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

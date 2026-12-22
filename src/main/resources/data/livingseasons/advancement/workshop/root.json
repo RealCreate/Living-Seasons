@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:smithing_table"
+		},
+		"title": "The Workshop",
+		"description": "Sawdust, sparks and spells.",
+		"background": "minecraft:block/smooth_stone",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

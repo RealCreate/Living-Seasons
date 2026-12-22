@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/armadillo","display":{"icon":{"id":"minecraft:cactus"},"title":"Ship of the Dunes","description":"Watch a camel through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

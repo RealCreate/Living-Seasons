@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:map"
+		},
+		"title": "The Wide World",
+		"description": "Go and see for yourself.",
+		"background": "minecraft:block/dirt_path_top",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

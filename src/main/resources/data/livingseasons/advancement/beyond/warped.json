@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/crimson","display":{"icon":{"id":"minecraft:warped_nylium"},"title":"The Quiet Blue Wood","description":"Find a Warped Forest","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

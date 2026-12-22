@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hoard/chain_set","display":{"icon":{"id":"minecraft:golden_chestplate"},"title":"More Money than Sense","description":"Wear a full set of golden armor","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

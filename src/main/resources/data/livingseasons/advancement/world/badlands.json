@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/desert","display":{"icon":{"id":"minecraft:terracotta"},"title":"Painted by the Wind","description":"Find the Badlands","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

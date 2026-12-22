@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/panda","display":{"icon":{"id":"minecraft:red_mushroom"},"title":"The Rarest Cow","description":"Watch a mooshroom through a spyglass","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

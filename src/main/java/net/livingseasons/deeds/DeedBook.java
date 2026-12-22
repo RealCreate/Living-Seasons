@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.skills.Skill;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Our own advancements, in the order of the book: what to do for each and what you get for it. Read from
@@ -49,7 +52,16 @@ public final class DeedBook {
 		/** The item for display. On the client it carries no enchantment. */
 		public ItemStack icon() {
 			Skill s = skill == null ? null : Skill.byId(skill);
-			return new ItemStack(s != null ? Items.EXPERIENCE_BOTTLE : DeedBook.item(Objects.requireNonNull(item)));
+			return s != null ? new ItemStack(Items.EXPERIENCE_BOTTLE) : stack(DeedBook.item(Objects.requireNonNull(item)));
+		}
+
+		private boolean isPotion(Item type) {
+			return with != null && (type == Items.POTION || type == Items.TIPPED_ARROW);
+		}
+
+		private ItemStack stack(Item type) {
+			var potion = isPotion(type) ? BuiltInRegistries.POTION.get(Identifier.withDefaultNamespace(with)) : Optional.<Holder.Reference<Potion>>empty();
+			return potion.isPresent() ? PotionContents.createItemStack(type, potion.get()) : new ItemStack(type);
 		}
 
 		public Component text() {
@@ -61,21 +73,17 @@ public final class DeedBook {
 			if (amount > 1) {
 				name.append(amount + "x ");
 			}
-			name.append(icon().getHoverName());
-			return with == null ? name : name.append(" (" + with.replace('_', ' ') + ")");
+			ItemStack icon = icon();
+			name.append(icon.getHoverName());
+			return with == null || isPotion(icon.getItem()) ? name : name.append(" (" + with.replace('_', ' ') + ")");
 		}
 
 		/** The real thing, in stacks that the item allows. */
 		void give(ServerPlayer player, java.util.function.Consumer<ItemStack> to) {
 			Item type = DeedBook.item(Objects.requireNonNull(item));
 			for (int left = amount; left > 0; ) {
-				ItemStack stack = new ItemStack(type);
-				if (with != null && (type == Items.POTION || type == Items.TIPPED_ARROW)) {
-					var potion = BuiltInRegistries.POTION.get(Identifier.withDefaultNamespace(with));
-					if (potion.isPresent()) {
-						stack = PotionContents.createItemStack(type, potion.get());
-					}
-				} else if (with != null) {
+				ItemStack stack = stack(type);
+				if (with != null && !isPotion(type)) {
 					var enchantment = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
 						.get(ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(with)));
 					if (enchantment.isPresent()) {

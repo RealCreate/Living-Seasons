@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/badlands","display":{"icon":{"id":"minecraft:red_sand"},"title":"A Forest of Stone Needles","description":"Find Eroded Badlands or Red Canyons","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

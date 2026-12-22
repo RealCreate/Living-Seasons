@@ -73,6 +73,7 @@ public final class Deeds {
 		}
 		Standings.init();
 		Watcher.watchGameStats(WAITING.keySet());
+		Explorer.init(WAITING.keySet());
 
 		PayloadTypeRegistry.clientboundPlay().register(StandingsPayload.TYPE, StandingsPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -183,7 +184,12 @@ public final class Deeds {
 		return player.getAttachedOrCreate(TALLY);
 	}
 
-	private static String seasonSuffix() {
+	/** The name that visits to a structure are counted under, so that all villages are villages. */
+	public static String placeGroup(String structure) {
+		return Explorer.group(structure);
+	}
+
+	static String seasonSuffix() {
 		return "@" + SeasonClock.season().id();
 	}
 

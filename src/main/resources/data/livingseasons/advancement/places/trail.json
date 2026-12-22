@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/pyramid","display":{"icon":{"id":"minecraft:brush"},"title":"Layers of Yesterday","description":"Find trail ruins","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
