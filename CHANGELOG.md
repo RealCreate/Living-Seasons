@@ -19,6 +19,13 @@ Not released yet. The next version bump takes these notes into its own section.
   - Agility: up to 15% faster on your feet and half the fall damage. Perks include Mountain Goat, which walks up whole blocks, and Dodge.
 - The skills book now has two chapters, Crafts and Adventure.
 - New config file `config/livingseasons-skills.json`.
+- **228 advancements in 9 chapters**, about the seasons, winter, fire and flood, the new lands, trees, farming, your skills, daring and other worlds.
+  - Every one gives a reward that fits it, once: leather boots for standing in deep snow, a goat horn for setting off an avalanche, skill XP for practicing a craft.
+  - Press J for the Chronicle, a book in the style of the skills book. Coins are deeds, shields are feats, stars are legends. Advancements of Minecraft and of data packs are in it too.
+  - A scroll rolls open when you earn one and shows what you got, and the chat says what it took. This goes for every advancement, not only ours. Set `advancementStyle` to false to get the plain ones back.
+  - Hold Tab for a parchment leaderboard. Renown is 1 for a deed, 3 for a feat and 10 for a legend. Pin it in the Chronicle to keep it on screen.
+  - In a world you already play, past work counts where Minecraft or the skills kept track of it.
+  - Runs next to BlazeandCave's Advancements Pack, which is not included. Its advancements show up in the Chronicle.
 - **New terrain for new worlds.** Worlds you already have keep the terrain they were made with.
   - Mountain ranges up to about y 450 that cross whole continents, with wide valleys, steep walls and side ridges.
   - Rivers cut through the ranges at sea level. Tablelands with cliffs, and canyons where rivers cross them.

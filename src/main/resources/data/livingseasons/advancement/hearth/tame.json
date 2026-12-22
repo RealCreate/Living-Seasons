@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearth/breed","display":{"icon":{"id":"minecraft:lead"},"title":"Good Company","description":"Tame an animal","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

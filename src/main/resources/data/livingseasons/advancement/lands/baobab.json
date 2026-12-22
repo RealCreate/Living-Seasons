@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/steppe","display":{"icon":{"id":"minecraft:acacia_log"},"title":"The Upside-Down Tree","description":"Find a Baobab Savanna","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:year/leaf_deep","display":{"icon":{"id":"minecraft:feather"},"title":"Nature's Cushion","description":"Fall 10 blocks or more into a deep pile of leaves and walk away","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

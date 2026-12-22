@@ -2,6 +2,7 @@ package net.livingseasons.world;
 
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
+import net.livingseasons.deeds.Deeds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -228,6 +229,7 @@ public final class SnowSim {
 		}
 		if (broken > 0) {
 			Sounds.snow(level, roof, 1.5f, 0.6f);
+			Deeds.near(level, roof, 16, "roof_fall");
 		}
 	}
 

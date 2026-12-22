@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/maple","display":{"icon":{"id":"minecraft:allium"},"title":"Purple as Far as You Can See","description":"Find the Lavender Fields","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

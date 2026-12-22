@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/caves_fungal","display":{"icon":{"id":"minecraft:vine"},"title":"A Jungle with a Roof","description":"Find the Underground Jungle","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

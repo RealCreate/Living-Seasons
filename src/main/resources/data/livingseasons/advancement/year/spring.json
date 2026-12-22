@@ -1,0 +1,1 @@
+{"parent":"livingseasons:year/root","display":{"icon":{"id":"minecraft:pink_tulip"},"title":"First Thaw","description":"Be there when spring is in the land","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,10 +1,12 @@
 package net.livingseasons.block;
 
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -81,6 +83,9 @@ public class LeafPileBlock extends Block {
 		// A deep enough pile catches you completely.
 		double factor = Math.max(0.0, 1.0 - state.getValue(LAYERS) / 6.0);
 		super.fallOn(level, state, pos, entity, fallDistance * factor);
+		if (fallDistance >= 10 && state.getValue(LAYERS) >= 6 && entity instanceof ServerPlayer player && player.isAlive()) {
+			Deeds.add(player, "leaf_landing", 1);
+		}
 	}
 
 	@Override

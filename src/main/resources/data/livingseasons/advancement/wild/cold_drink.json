@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/cooled","display":{"icon":{"id":"minecraft:glass_bottle"},"title":"Thirsty Work","description":"Drink water while the summer sun beats down","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:snow_block"
+		},
+		"title": "Deep Winter",
+		"description": "Storms want you indoors.",
+		"background": "minecraft:block/spruce_planks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/warm_nether","display":{"icon":{"id":"minecraft:snowball"},"title":"A Snowball's Chance","description":"Throw a snowball in the Nether","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

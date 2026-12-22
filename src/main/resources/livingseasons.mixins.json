@@ -23,7 +23,9 @@
 		"SheepShearMixin",
 		"MinecraftServerPacksMixin",
 		"PackConfigMixin",
-		"ServerPacksSourceMixin"
+		"ServerPacksSourceMixin",
+		"PlayerAdvancementsMixin",
+		"BeehiveBlockMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

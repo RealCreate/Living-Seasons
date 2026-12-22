@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wild/overheat","display":{"icon":{"id":"minecraft:comparator"},"title":"From Ice to Fire","description":"Reach both ends of the thermometer","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"},"1_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"],["1_1"]],"rewards":{"experience":200}}

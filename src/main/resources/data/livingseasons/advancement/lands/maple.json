@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/root","display":{"icon":{"id":"minecraft:orange_dye"},"title":"Syrup Country","description":"Find the Maple Woods","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

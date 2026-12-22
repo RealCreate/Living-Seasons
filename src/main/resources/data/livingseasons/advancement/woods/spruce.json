@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/oak","display":{"icon":{"id":"minecraft:spruce_sapling"},"title":"Needles Everywhere","description":"Fell a spruce","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/jungle","display":{"icon":{"id":"minecraft:crimson_fungus"},"title":"Lumberjack of the Underworld","description":"Fell a huge fungus in the Nether","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

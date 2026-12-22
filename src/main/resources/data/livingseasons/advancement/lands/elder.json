@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/beech","display":{"icon":{"id":"minecraft:mossy_cobblestone"},"title":"The Trees Remember","description":"Find an Elder Grove","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

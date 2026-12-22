@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/lavender","display":{"icon":{"id":"minecraft:pink_petals"},"title":"Out on the Moor","description":"Find a Heather Moor","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

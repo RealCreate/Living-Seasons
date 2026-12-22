@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/root","display":{"icon":{"id":"minecraft:oak_sapling"},"title":"Put One Back","description":"Plant a sapling","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

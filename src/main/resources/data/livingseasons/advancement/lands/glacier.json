@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/meadow","display":{"icon":{"id":"minecraft:blue_ice"},"title":"River of Ice","description":"Find a Glacier","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

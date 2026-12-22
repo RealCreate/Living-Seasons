@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/meadow","display":{"icon":{"id":"minecraft:fern"},"title":"Northern Woods","description":"Find the Highland Taiga","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

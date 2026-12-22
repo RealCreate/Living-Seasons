@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.SeasonData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -165,6 +166,7 @@ public final class WaterSim {
 		}
 		level.setBlockAndUpdate(target, Blocks.WATER.defaultBlockState());
 		data.flooded.add(target.asLong());
+		Deeds.near(level, target, 32, "flood");
 	}
 
 	/** As summer comes, the floods drain away. */

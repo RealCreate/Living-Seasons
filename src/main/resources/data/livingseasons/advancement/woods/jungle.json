@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/acacia","display":{"icon":{"id":"minecraft:jungle_sapling"},"title":"Mind the Vines","description":"Fell a jungle tree","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

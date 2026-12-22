@@ -1,0 +1,256 @@
+# Every advancement of the Living Seasons book. build_advancements.py turns this list into game files.
+#
+# @ chapter | title | description | icon | background block
+# id | parent | icon | frame | title | description | goal | reward
+#
+# parent  "-" hangs from the chapter's first page
+# frame   task, goal or challenge
+# goal    "stat" (once), "stat x N" (N times, or at least N), or "stat, stat, stat" (every one of them).
+#         "chapter" means everything else in the chapter. The stats are written by Deeds.java.
+# reward  "item", "item x N", "skill:luck x 200" (skill XP), joined with "+". Experience comes on top, by frame.
+
+@ year | The Turning Year | Four seasons, one world. | clock | oak_planks
+spring | - | pink_tulip | task | First Thaw | Be there when spring is in the land | season/spring | bone_meal x 8
+summer | spring | sunflower | task | Long Days | Be there in summer | season/summer | melon_slice x 6
+fall | summer | livingseasons:leaf_pile | task | The Leaves Turn | Be there in fall | season/fall | pumpkin_pie x 2
+winter | fall | snowball | task | The Quiet Months | Be there in winter | season/winter | rabbit_stew
+one_year | winter | clock | goal | Once Around the Sun | Live through four changes of season | seasons_passed x 4 | golden_carrot x 8
+three_years | one_year | bell | challenge | Old Timer | Live through twelve changes of season | seasons_passed x 12 | golden_apple x 2
+sleep_seasons | winter | white_bed | goal | A Bed for All Seasons | Go to bed in every season | slept@spring, slept@summer, slept@fall, slept@winter | white_wool x 16
+hibernate | sleep_seasons | brown_bed | goal | Bear's Rest | Go to bed seven times in winter | slept@winter x 7 | honey_bottle x 4
+leaf_pile | fall | livingseasons:leaf_pile | task | Knee Deep in October | Stand in a pile of fallen leaves | max/leaves x 2 | livingseasons:leaf_pile x 16
+leaf_deep | leaf_pile | oak_leaves | task | Lost in the Litter | Stand in leaves piled as high as a block | max/leaves x 7 | livingseasons:leaf_pile x 32
+leaf_landing | leaf_deep | feather | goal | Nature's Cushion | Fall 10 blocks or more into a deep pile of leaves and walk away | leaf_landing | feather x 16
+fall_walk | fall | leather_boots | task | A Crisp Walk | Walk 1,000 blocks in fall | walked@fall x 1000 | leather x 4
+winter_walk | winter | iron_boots | task | Tracks in the Snow | Walk 1,000 blocks in winter | walked@winter x 1000 | baked_potato x 8
+spring_rain | spring | water_bucket | task | April Showers | Spend 3 minutes out in the spring rain | rain@spring x 180 | lily_pad x 8
+summer_night | summer | firefly_bush | task | Midsummer Night | Be outdoors at night in summer | night@summer x 30 | glow_berries x 8
+winter_night | winter | soul_lantern | task | The Longest Night | Spend 5 minutes outdoors on winter nights | night@winter x 300 | lantern x 4
+gale | leaf_pile | wind_charge | goal | Hold On to Your Hat | Stand outside for a minute while a gale blows | gale x 60 | wind_charge x 8
+winter_stroll | winter_walk | rabbit_foot | goal | Winter Wanderer | Walk 5,000 blocks in winter | walked@winter x 5000 | rabbit_foot
+postcards | one_year | painting | challenge | Postcards from Everywhere | Stand in a forest in all four seasons | forest@spring, forest@summer, forest@fall, forest@winter | painting x 4 + spyglass
+year_done | three_years | nether_star | challenge | Keeper of the Calendar | Finish every other page of this chapter | chapter | enchanted_golden_apple
+
+@ winter | Deep Winter | Storms want you indoors. | snow_block | spruce_planks
+snow_ankle | - | snow | task | Boots Full of Snow | Stand in snow four layers deep | max/snow x 4 | leather_boots
+snow_deep | snow_ankle | snow_block | goal | Up to the Knees | Stand on snow a full block deep | max/snow x 8 | iron_shovel
+snow_drift | snow_deep | powder_snow_bucket | challenge | Where Did the Fence Go? | Stand on a snowdrift two blocks deep | max/snow x 16 | diamond_shovel
+shovel | snow_ankle | iron_shovel | task | Clear the Path | Shovel 64 snow | dug/snow x 64 | skill:digging x 60
+shovel_more | shovel | diamond_shovel | goal | Town Plough | Shovel 1,000 snow | dug/snow x 1000 | skill:digging x 400
+blizzard | - | white_stained_glass | task | Whiteout | Get caught in a blizzard | blizzard | cooked_mutton x 4
+blizzard_five | blizzard | leather_chestplate | goal | Stormwalker | Spend 5 minutes in blizzards | blizzard x 300 | rabbit_stew x 2
+blizzard_hour | blizzard_five | leather_helmet | challenge | Born of the Storm | Spend 30 minutes in blizzards | blizzard x 1800 | golden_apple x 3
+blizzard_kill | blizzard | iron_sword | goal | Fight Blind | Slay 5 monsters in a blizzard | kill_blizzard x 5 | arrow x 32
+cold | - | blue_ice | task | Chilled to the Bone | Let yourself get cold | max/cold x 60 | mushroom_stew
+freezing | cold | packed_ice | task | Can't Feel My Toes | Get as cold as a body can stand | max/cold x 85 | campfire
+warm_again | cold | campfire | goal | Back from the Brink | Warm up again after being cold | recovered_cold | baked_potato x 16
+snug | warm_again | furnace | goal | Snug as a Bug | Stay warm for 5 minutes while a snowstorm rages | warm_in_storm x 300 | coal x 32
+soup | warm_again | mushroom_stew | task | Good for What Ails You | Eat a hot stew in winter | hot_meal@winter | bowl x 8
+soup_more | soup | rabbit_stew | goal | Soup Kitchen | Eat 20 hot meals in winter | hot_meal@winter x 20 | rabbit_stew x 3
+thin_ice | - | ice | task | It Holds. For Now. | Stand on thin ice | thin_ice | leather_boots
+ice_break | thin_ice | water_bucket | task | Cold Bath | Have thin ice break under you | ice_break | dried_kelp x 16
+ice_careful | thin_ice | feather | goal | Tiptoe | Spend 2 minutes on thin ice | thin_ice x 120 | feather x 8
+ice_boat | thin_ice | oak_boat | task | Frozen Highway | Race a boat over the ice in winter | ice_boat x 5 | packed_ice x 16
+ice_boat_far | ice_boat | spruce_boat | goal | No Brakes | Spend 5 minutes boating over ice in winter | ice_boat x 300 | blue_ice x 8
+avalanche | snow_deep | snowball | goal | One Small Snowball | Set off an avalanche with a snowball | avalanche_start | snowball x 16 + goat_horn
+avalanche_hit | avalanche | cobweb | goal | Downhill Fast | Be swept along by an avalanche | avalanche_hit | shield
+avalanche_five | avalanche | goat_horn | challenge | The Mountain Answers | Set off ten avalanches | avalanche_start x 10 | wind_charge x 16
+roof | snow_deep | oak_slab | goal | Should Have Built It Steeper | See a flat roof cave in under the snow | roof_fall | oak_stairs x 64
+snowballs | - | snowball | task | Snow Day | Throw 50 snowballs | mc/used/snowball x 50 | pumpkin
+snow_golem | snowballs | carved_pumpkin | task | A Friend for the Winter | Build a snow golem in winter | snow_golem@winter | carrot x 8
+stray | blizzard | bow | goal | Bones in the Snow | Slay 10 strays | kill/stray x 10 | tipped_arrow{slowness} x 16
+wolf_winter | cold | bone | goal | Winter Pack | Tame a wolf in winter | tame/wolf@winter | bone x 16 + wolf_armor
+winter_done | blizzard_hour | conduit | challenge | Heart of Winter | Finish every other page of this chapter | chapter | netherite_ingot
+
+@ wild | Fire and Flood | The land bites back. | flint_and_steel | red_terracotta
+hot | - | magma_block | task | Feeling the Heat | Let yourself get too hot | max/heat x 60 | potion{water}
+overheat | hot | lava_bucket | task | Boiling Over | Get as hot as a body can stand | max/heat x 85 | potion{fire_resistance}
+cooled | hot | melon_slice | goal | Sweet Relief | Cool down again after being too hot | recovered_heat | melon_slice x 16
+cold_drink | cooled | glass_bottle | task | Thirsty Work | Drink water while the summer sun beats down | drink@summer | glass_bottle x 8
+both | overheat | comparator | challenge | From Ice to Fire | Reach both ends of the thermometer | max/cold x 85, max/heat x 85 | golden_apple x 2
+wildfire | - | flint_and_steel | goal | The Hills Are Burning | See a wildfire spread near you | wildfire | water_bucket
+wildfire_big | wildfire | blaze_powder | goal | Faster than You Can Run | Be near a wildfire as it spreads 200 times | wildfire x 200 | potion{fire_resistance} + shield
+scorched | wildfire | livingseasons:scorched_earth | task | Nothing but Ash | Stand on scorched earth | scorched | bone_meal x 16
+regrow | scorched | oak_sapling | goal | Green Shoots | Plant 20 saplings | saplings x 20 | oak_sapling x 8 + bone_meal x 16
+lightning | - | lightning_rod | goal | Out of a Clear Sky | See dry lightning set the grass alight | dry_lightning | lightning_rod x 2
+flood | - | water_bucket | goal | Over the Banks | See a river burst its banks | flood | sponge
+flood_big | flood | sponge | goal | Better Build an Ark | Be near a flood as it rises 100 times | flood x 100 | oak_boat + sponge x 2
+storm | - | trident | task | Weather the Storm | Spend 5 minutes out in thunderstorms | thunder x 300 | copper_ingot x 16
+storm_sea | storm | dark_oak_boat | goal | Any Port in a Storm | Sail the open sea in a winter or fall storm | rough_sea x 30 | cod x 16
+storm_sea_long | storm_sea | nautilus_shell | challenge | Old Salt | Spend 10 minutes on a stormy sea | rough_sea x 600 | heart_of_the_sea
+bloom | - | cactus_flower | goal | The Desert Wakes | Stand beside a cactus in flower in spring | desert_bloom | cactus x 16
+mud | flood | mud | task | Monsoon Mud | Stand in the mud in a jungle or a swamp in summer | mud@summer | packed_mud x 16
+dunes_night | hot | sand | goal | Never Trust a Desert | Get cold in a desert | desert_cold | leather_chestplate
+desert_noon | hot | dead_bush | goal | High Summer Crossing | Walk 1,000 blocks in the desert in summer | desert_walk@summer x 1000 | potion{water} + rabbit_stew
+savanna_fire | wildfire | acacia_sapling | goal | Dry Season | See a wildfire spread on the savanna | wildfire_savanna | acacia_log x 16
+wild_done | storm_sea_long | fire_charge | challenge | Friend of the Elements | Finish every other page of this chapter | chapter | trident
+
+@ lands | Far Lands | What waits behind the ridge? | compass | stone_bricks
+maple | - | orange_dye | task | Syrup Country | Find the Maple Woods | biome/maple_woods | honey_bottle x 2
+beech | maple | oak_log | task | Under the Beeches | Find a Beech Forest | biome/beech_forest | oak_sapling x 4
+elder | beech | mossy_cobblestone | goal | The Trees Remember | Find an Elder Grove | biome/elder_grove | dark_oak_sapling x 8
+redwood | beech | spruce_log | goal | Look Up | Find a Redwood Forest | biome/redwood_forest | spruce_sapling x 8
+sakura | maple | cherry_sapling | goal | Petals on the Wind | Find the Sakura Valley | biome/sakura_valley | cherry_sapling x 4
+lavender | maple | allium | task | Purple as Far as You Can See | Find the Lavender Fields | biome/lavender_fields | allium x 16
+heather | lavender | pink_petals | task | Out on the Moor | Find a Heather Moor | biome/heather_moor | sweet_berries x 8
+steppe | - | wheat | task | Sea of Grass | Find the Golden Steppe | biome/golden_steppe | hay_block x 4
+baobab | steppe | acacia_log | goal | The Upside-Down Tree | Find a Baobab Savanna | biome/baobab_savanna | acacia_sapling x 8
+canyons | steppe | red_sandstone | goal | Written in Red Stone | Find the Red Canyons | biome/red_canyons | red_sandstone x 32
+dunes | canyons | orange_terracotta | goal | A Hundred Shades of Sand | Find the Painted Dunes | biome/painted_dunes | orange_dye x 8 + red_dye x 8
+palms | steppe | sand | task | Wish You Were Here | Find a Palm Beach | biome/palm_beach | tropical_fish x 4
+karst | palms | jungle_log | goal | Pillars of the Jungle | Find a Karst Jungle | biome/karst_jungle | cocoa_beans x 16
+kapok | karst | cocoa_beans | goal | Beneath the Giants | Find a Kapok Jungle | biome/kapok_jungle | jungle_sapling x 8
+willow | palms | lily_pad | task | Weeping Waters | Find a Willow Marsh | biome/willow_marsh | slime_ball x 8
+pines | steppe | spruce_sapling | task | Scent of Resin | Find the Stone Pine Hills | biome/stone_pine_hills | spruce_log x 16
+meadow | - | cornflower | task | Where the Air Is Clear | Find an Alpine Meadow | biome/alpine_meadow | milk_bucket
+taiga | meadow | fern | task | Northern Woods | Find the Highland Taiga | biome/highland_taiga | sweet_berries x 8
+larch | taiga | yellow_dye | goal | Needles of Gold | Find a Larch Forest | biome/larch_forest | spruce_sapling x 8
+frost_fir | taiga | snow_block | goal | Silent Firs | Find a Frost Fir Forest | biome/frost_fir_forest | leather_helmet
+glacier | meadow | blue_ice | goal | River of Ice | Find a Glacier | biome/glacier | blue_ice x 8
+spires | glacier | packed_ice | goal | Teeth of the Giant | Find the Frozen Spires | biome/frozen_spires | packed_ice x 32
+caves_fungal | - | red_mushroom_block | goal | Mushrooms All the Way Down | Find the Fungal Caves | biome/fungal_caves | mushroom_stew x 2
+caves_frost | caves_fungal | ice | goal | The Cold Below | Find the Frost Caves | biome/frost_caves | torch x 32
+caves_jungle | caves_fungal | vine | goal | A Jungle with a Roof | Find the Underground Jungle | biome/underground_jungle | glow_berries x 16
+high | meadow | goat_horn | task | Above the Clouds | Stand under open sky at y 200 | max/y x 200 | cooked_mutton x 4
+higher | high | iron_pickaxe | goal | Where Eagles Turn Back | Stand under open sky at y 300 | max/y x 300 | firework_rocket x 16
+highest | higher | elytra | challenge | Roof of the World | Climb a mountain to y 400 | max/y x 400 | diamond x 5
+river | - | oak_boat | task | Down the River | Travel 1,000 blocks by boat | mc/custom/boat_one_cm x 100000 | cooked_salmon x 4
+river_far | river | mangrove_boat | goal | The River Knows the Way | Travel 10,000 blocks by boat | mc/custom/boat_one_cm x 1000000 | fishing_rod + cooked_salmon x 16
+all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 20 lands that only exist in Living Seasons | own_biomes x 20 | diamond x 8 + spyglass
+all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
+lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16
+
+@ woods | Timber and Leaf | Every tree has a story. | iron_axe | dark_oak_planks
+fell | - | stone_axe | task | Timber! | Fell a whole tree | fell | apple x 4
+fell_ten | fell | iron_axe | task | Honest Work | Fell 10 trees | fell x 10 | iron_axe
+fell_hundred | fell_ten | diamond_axe | goal | Lumber Baron | Fell 100 trees | fell x 100 | diamond_axe
+fell_thousand | fell_hundred | netherite_axe | challenge | The Forest Fears You | Fell 1,000 trees | fell x 1000 | netherite_ingot
+big | fell | oak_log | goal | A Proper Tree | Fell a tree of 40 or more logs | max/fell x 40 | skill:woodcutting x 200
+huge | big | dark_oak_log | goal | Stand Well Back | Fell a tree of 150 or more logs | max/fell x 150 | golden_axe + skill:woodcutting x 500
+colossal | huge | jungle_log | challenge | The Ground Shook | Fell a tree of 400 or more logs | max/fell x 400 | diamond_block
+winter_wood | fell_ten | campfire | task | Firewood Season | Fell 15 trees in winter | fell@winter x 15 | charcoal x 32
+all_seasons | winter_wood | clock | goal | A Tree for Every Season | Fell a tree in all four seasons | fell@spring, fell@summer, fell@fall, fell@winter | skill:woodcutting x 300
+oak | fell | oak_sapling | task | Old Reliable | Fell an oak | fell/oak | oak_sapling x 4
+birch | oak | birch_sapling | task | White as Paper | Fell a birch | fell/birch | paper x 16
+spruce | oak | spruce_sapling | task | Needles Everywhere | Fell a spruce | fell/spruce | spruce_sapling x 4
+dark_oak | birch | dark_oak_sapling | task | Into the Gloom | Fell a dark oak | fell/dark_oak | dark_oak_sapling x 4
+cherry | birch | cherry_sapling | task | Sorry About the Blossoms | Fell a cherry tree | fell/cherry | pink_petals x 16
+acacia | spruce | acacia_sapling | task | Crooked Timber | Fell an acacia | fell/acacia | acacia_sapling x 4
+jungle | acacia | jungle_sapling | task | Mind the Vines | Fell a jungle tree | fell/jungle | vine x 16
+mangrove | acacia | mangrove_propagule | task | Roots and All | Fell a mangrove | fell/mangrove | mangrove_propagule x 4
+pale_oak | dark_oak | pale_oak_sapling | goal | It Looked at Me First | Fell a pale oak | fell/pale_oak | pale_oak_sapling x 4
+nether_tree | jungle | crimson_fungus | goal | Lumberjack of the Underworld | Fell a huge fungus in the Nether | fell/crimson|fell/warped | shroomlight x 4
+kinds | pale_oak | bookshelf | challenge | The Whole Lumberyard | Fell 9 kinds of trees | kinds/fell x 9 | skill:woodcutting x 1500 + emerald x 16
+saplings | - | oak_sapling | task | Put One Back | Plant a sapling | saplings | bone_meal x 8
+saplings_many | saplings | bone_meal | goal | Think of the Grandchildren | Plant 100 saplings | saplings x 100 | bone_block x 8
+replant_spring | saplings | cherry_sapling | goal | Planting Season | Plant 25 saplings in spring | saplings@spring x 25 | bee_nest
+treetop | - | ladder | goal | Bird's Eye View | Stand on a treetop 25 blocks above the ground | max/treetop x 25 | feather x 8 + spyglass
+treetop_giant | treetop | scaffolding | challenge | King of the Canopy | Stand on a treetop 60 blocks above the ground | max/treetop x 60 | diamond_boots{feather_falling}
+apples | saplings | apple | task | Windfall | Pick up 32 apples | mc/picked_up/apple x 32 | golden_apple
+woods_done | fell_thousand | enchanted_golden_apple | challenge | Warden of the Woods | Finish every other page of this chapter | chapter | diamond_axe{efficiency}
+
+@ hearth | Hearth and Field | Sow in spring, feast in winter. | bread | hay_block_side
+harvest | - | wheat | task | Bringing In the Sheaves | Harvest 32 ripe crops | harvest x 32 | wheat_seeds x 16
+harvest_fall | harvest | golden_hoe | goal | Harvest Festival | Harvest 200 ripe crops in fall | harvest@fall x 200 | pumpkin_pie x 8 + skill:farming x 300
+harvest_big | harvest_fall | diamond_hoe | challenge | Feed the Kingdom | Harvest 5,000 ripe crops | harvest x 5000 | diamond_hoe + golden_carrot x 32
+crops | harvest | beetroot | goal | A Bit of Everything | Harvest 6 kinds of crops | kinds/harvest x 6 | skill:farming x 200
+winter_crop | harvest | glass | goal | Greenhouse Effect | Harvest 32 ripe crops in winter | harvest@winter x 32 | glass x 32
+melons | crops | melon | task | Summer Sweetness | Harvest 32 melons in summer | harvest/melon@summer x 32 | melon_slice x 32
+pumpkins | crops | pumpkin | task | Pumpkin Patch | Harvest 32 pumpkins in fall | harvest/pumpkin@fall x 32 | jack_o_lantern x 8
+pie | pumpkins | pumpkin_pie | task | Grandmother's Recipe | Eat a pumpkin pie in fall | eat/pumpkin_pie@fall | egg x 8 + sugar x 8
+feast | pie | cooked_beef | goal | Winter Feast | Eat 10 kinds of food in winter | kinds/eat@winter x 10 | cake
+larder | feast | barrel | goal | A Full Larder | Eat 100 meals | eat x 100 | barrel x 4 + bread x 32
+fruit | melons | sweet_berries | task | Berry Picking | Eat 32 sweet berries in summer | eat/sweet_berries@summer x 32 | sweet_berries x 32
+breed | - | wheat | task | New Arrivals | Breed two animals in spring | breed@spring | wheat x 16
+breed_many | breed | egg | goal | Lambing Season | Breed 50 animals in spring | breed@spring x 50 | skill:husbandry x 500
+breed_kinds | breed | carrot | goal | Room in the Ark | Breed 6 kinds of animals | kinds/breed x 6 | golden_carrot x 8
+shear | breed | shears | task | Winter Coats | Shear 10 sheep in fall or winter | shear_coat x 10 | white_wool x 16
+shear_many | shear | loom | goal | Woolgathering | Shear 100 sheep | shear x 100 | skill:husbandry x 300 + loom
+tame | breed | lead | task | Good Company | Tame an animal | tame | lead x 2
+tame_kinds | tame | name_tag | goal | Room by the Fire | Tame 4 kinds of animals | kinds/tame x 4 | name_tag x 3
+fish | - | cod | task | Gone Fishing | Catch 5 fish | catch x 5 | bread x 4
+fish_ice | fish | ice | goal | Hole in the Ice | Catch 10 fish in winter | catch@winter x 10 | cooked_cod x 16 + skill:fishing x 200
+fish_seasons | fish_ice | fishing_rod | goal | Whatever the Weather | Catch a fish in every season | catch@spring, catch@summer, catch@fall, catch@winter | skill:fishing x 300
+fish_many | fish_seasons | tropical_fish_bucket | challenge | The River Is My Pantry | Catch 300 fish | catch x 300 | skill:fishing x 2000 + nautilus_shell x 4
+treasure_fish | fish | enchanted_book | goal | That's No Fish | Fish up a treasure | catch/treasure | skill:luck x 200
+honey | breed | honeycomb | task | Before the Bees Go In | Collect honey in summer | honey@summer | honeycomb x 8
+campfire | - | campfire | task | Stories by the Fire | Stand by a lit campfire on a winter night | campfire@winter x 30 | cooked_porkchop x 4
+home_winter | campfire | red_bed | goal | Home for the Holidays | Go to bed in winter while snow falls outside | slept_snow | cookie x 32
+hearth_done | harvest_big | cake | challenge | Master of the House | Finish every other page of this chapter | chapter | enchanted_golden_apple + golden_carrot x 64
+
+@ skills | The Working Hands | Practice makes master. | writable_book | bookshelf
+level_10 | - | book | task | Beginner's Luck | Reach level 10 in any skill | max/skill x 10 | bread x 8
+level_20 | level_10 | iron_ingot | task | Learning the Ropes | Reach level 20 in any skill | max/skill x 20 | iron_ingot x 8
+trial | level_20 | target | goal | Put to the Test | Pass your first trial | trials | experience_bottle x 8
+trial_five | trial | crossbow | goal | Trial by Trial | Pass 5 trials | trials x 5 | experience_bottle x 16
+trial_twenty | trial_five | mace | challenge | Tried and True | Pass 20 trials | trials x 20 | experience_bottle x 64
+perk | trial | blue_dye | goal | The Choice Is Yours | Choose your first perk | perks | lapis_lazuli x 32
+perk_five | perk | lapis_block | goal | Decisions, Decisions | Choose 5 perks | perks x 5 | lapis_block x 8
+journeyman | trial | golden_pickaxe | goal | On the Road | Become a Journeyman in any skill | max/title x 2 | gold_ingot x 8
+expert | journeyman | diamond_pickaxe | goal | People Ask You Things | Become an Expert in any skill | max/title x 3 | diamond x 2
+master | expert | netherite_pickaxe | challenge | Nothing Left to Learn? | Become a Master in any skill | max/title x 4 | diamond x 6
+grandmaster | master | nether_star | challenge | A Life's Work | Reach level 100 in any skill | max/skill x 100 | netherite_ingot x 2
+all_rounder | level_20 | crafting_table | goal | Jack of All Trades | Reach level 10 in all 11 skills | skills_at/10 x 11 | emerald x 16
+all_apprentice | all_rounder | smithing_table | challenge | Master of Some | Reach level 40 in 6 skills | skills_at/40 x 6 | diamond x 8
+wood | level_10 | iron_axe | goal | Splinters and Sweat | Reach Woodcutting level 40 | skill/woodcutting x 40 | diamond_axe
+mine | level_10 | iron_pickaxe | goal | Dust in Your Lungs | Reach Mining level 40 | skill/mining x 40 | diamond_pickaxe
+dig | mine | iron_shovel | goal | Down to Earth | Reach Digging level 40 | skill/digging x 40 | diamond_shovel
+farm | wood | iron_hoe | goal | Green Fingers | Reach Farming level 40 | skill/farming x 40 | bone_block x 16
+fishing | farm | fishing_rod | goal | Patience Itself | Reach Fishing level 40 | skill/fishing x 40 | fishing_rod{lure}
+husbandry | farm | hay_block | goal | Friend to the Herd | Reach Husbandry level 40 | skill/husbandry x 40 | saddle + hay_block x 16
+swords | level_10 | iron_sword | goal | Sharp End First | Reach Swords level 40 | skill/swords x 40 | diamond_sword
+archery | swords | bow | goal | Loose! | Reach Archery level 40 | skill/archery x 40 | bow{power} + arrow x 64
+toughness | swords | iron_chestplate | goal | Thick as Old Boots | Reach Toughness level 40 | skill/toughness x 40 | diamond_chestplate
+agility | toughness | rabbit_foot | goal | Light on Your Feet | Reach Agility level 40 | skill/agility x 40 | diamond_boots{feather_falling}
+luck | archery | emerald | goal | Four-Leaf Clover | Reach Luck level 40 | skill/luck x 40 | emerald x 24
+skills_done | grandmaster | beacon | challenge | Hands of a Legend | Finish every other page of this chapter | chapter | netherite_block
+
+@ deeds | Tales of Daring | Songs for the tavern. | iron_sword | cobblestone
+hunt_spring | - | wooden_sword | task | Spring Cleaning | Slay 25 monsters in spring | kill@spring x 25 | iron_sword
+hunt_summer | hunt_spring | stone_sword | task | Summer Campaign | Slay 25 monsters in summer | kill@summer x 25 | shield
+hunt_fall | hunt_summer | iron_sword | task | Hunting Season | Slay 25 monsters in fall | kill@fall x 25 | arrow x 32
+hunt_winter | hunt_fall | diamond_sword | goal | Winter Is No Excuse | Slay 100 monsters in winter | kill@winter x 100 | golden_apple x 2
+hunt_all | hunt_winter | netherite_sword | challenge | The Long War | Slay 2,000 monsters | kill x 2000 | diamond_sword{sharpness}
+spider_fall | hunt_fall | spider_eye | goal | Cobwebs in the Corners | Slay 20 spiders in fall | kill/spider@fall x 20 | string x 32
+slime_fall | spider_fall | slime_ball | goal | Something in the Swamp | Slay 20 slimes in fall | kill/slime@fall x 20 | slime_block x 4
+kinds | hunt_spring | writable_book | goal | Field Guide | Slay 15 kinds of monsters | kinds/kill x 15 | experience_bottle x 16
+kinds_more | kinds | enchanted_book | challenge | The Complete Bestiary | Slay 28 kinds of monsters | kinds/kill x 28 | totem_of_undying
+long_shot | - | bow | task | Good Eye | Hit something with an arrow from 30 blocks away | max/arrow x 30 | arrow x 32
+longer_shot | long_shot | spectral_arrow | goal | They Never Heard It | Hit something with an arrow from 60 blocks away | max/arrow x 60 | spectral_arrow x 32
+longest_shot | longer_shot | target | challenge | From the Next Valley | Hit something with an arrow from 80 blocks away | max/arrow x 80 | bow{infinity}
+fall_ten | - | feather | task | That Hurt | Survive a fall of 12 blocks | max/fall x 12 | cooked_beef x 4
+fall_far | fall_ten | slime_block | goal | Walk It Off | Survive a fall of 30 blocks | max/fall x 30 | slime_block x 8
+chest | - | chest | task | Finders Keepers | Open a treasure chest | chest | gold_nugget x 16
+chest_many | chest | ender_chest | goal | A Nose for Gold | Open 50 treasure chests | chest x 50 | skill:luck x 500
+chest_kinds | chest | barrel | goal | Leave No Stone Unturned | Open treasure chests in 6 kinds of places | kinds/chest x 6 | gold_ingot x 16
+chest_all | chest_kinds | trapped_chest | challenge | The Great Collector | Open treasure chests in 14 kinds of places | kinds/chest x 14 | diamond x 12
+run | - | sugar | task | Stretch Your Legs | Run 5,000 blocks | mc/custom/sprint_one_cm x 500000 | cooked_chicken x 8
+run_far | run | golden_boots | goal | Cross-Country | Run 50,000 blocks | mc/custom/sprint_one_cm x 5000000 | potion{swiftness} + skill:agility x 500
+swim | run | cod | goal | Channel Crossing | Swim 2,000 blocks | mc/custom/swim_one_cm x 200000 | turtle_helmet
+winter_swim | swim | ice | goal | Polar Plunge | Swim 100 blocks in winter | swam@winter x 100 | potion{fire_resistance}
+ride | run | saddle | goal | The Long Ride | Ride a horse 5,000 blocks | mc/custom/horse_one_cm x 500000 | golden_carrot x 8 + diamond_horse_armor
+raid | hunt_summer | crossbow | goal | Not This Village | Defend a village from a raid | mc/custom/raid_win | emerald x 16
+villager | chest | emerald | task | A Fair Price | Trade with villagers 25 times | mc/custom/traded_with_villager x 25 | emerald x 8
+no_sleep | hunt_winter | phantom_membrane | goal | Burning the Candle | Stay awake for five nights | mc/custom/time_since_rest x 120000 | phantom_membrane x 4
+deeds_done | hunt_all | dragon_head | challenge | Sing My Name | Finish every other page of this chapter | chapter | netherite_sword
+
+@ beyond | Strange Shores | No calendar works here. | ender_eye | blackstone
+warm_nether | - | netherrack | task | Gone South for the Winter | Step into the Nether in winter | nether@winter | obsidian x 4
+nether_hot | warm_nether | magma_cream | goal | It's a Dry Heat | Overheat in the Nether | nether_overheat | potion{fire_resistance} x 2
+nether_snow | warm_nether | snowball | goal | A Snowball's Chance | Throw a snowball in the Nether | nether_snowball | snow_block x 16
+nether_year | nether_hot | quartz | goal | All Year Round | Visit the Nether in every season | nether@spring, nether@summer, nether@fall, nether@winter | quartz_block x 16
+blazes | nether_hot | blaze_rod | goal | Putting Out Fires | Slay 25 blazes | kill/blaze x 25 | blaze_rod x 8
+debris | nether_year | ancient_debris | challenge | Older than the Seasons | Mine 16 ancient debris | mc/mined/ancient_debris x 16 | netherite_upgrade_smithing_template
+end | - | end_stone | goal | A Land Without Seasons | Step into the End | end | ender_pearl x 8
+end_year | end | ender_eye | goal | Homesick | Spend 20 minutes in the End | end x 1200 | cherry_leaves x 32 + grass_block x 16
+endermen | end | ender_pearl | goal | Don't Look Now | Slay 50 endermen | kill/enderman x 50 | ender_pearl x 16
+dragon_winter | end | dragon_breath | challenge | Winter's Tale | Slay the Ender Dragon in winter | kill/ender_dragon@winter | diamond x 8 + firework_rocket x 32
+wither_summer | blazes | wither_skeleton_skull | challenge | Shadow at Noon | Slay the Wither in summer | kill/wither@summer | nether_star
+glide | dragon_winter | elytra | goal | Migrating South | Glide 10,000 blocks in fall | glided@fall x 10000 | firework_rocket x 64
+deep | - | deepslate | task | Where Winter Never Comes | Go down to y -50 | max/depth x 50 | torch x 32
+city | deep | sculk_shrieker | goal | Quiet as Fallen Snow | Open a chest in an ancient city | chest/ancient_city | white_wool x 32
+warden | city | echo_shard | challenge | The Dark Had Teeth | Slay a warden | kill/warden | enchanted_golden_apple
+ocean | - | prismarine | task | Under the Waves | Open a chest in a shipwreck or an ocean ruin | chest/shipwreck|chest/underwater_ruin | sponge x 2
+guardian | ocean | prismarine_shard | goal | Eyes in the Deep | Slay 20 guardians | kill/guardian x 20 | sea_lantern x 16
+turtle | ocean | turtle_egg | goal | Summer Hatchlings | Breed turtles in summer | breed/turtle@summer | turtle_scute x 3
+beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | elytra

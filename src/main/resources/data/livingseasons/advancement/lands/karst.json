@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/palms","display":{"icon":{"id":"minecraft:jungle_log"},"title":"Pillars of the Jungle","description":"Find a Karst Jungle","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -2,6 +2,7 @@ package net.livingseasons.world;
 
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
@@ -93,6 +94,10 @@ public final class Wildfires {
 			BlockState fire = BaseFireBlock.getState(level, p);
 			if (fire.canSurvive(level, p)) {
 				level.setBlockAndUpdate(p, fire);
+				Deeds.near(level, p, 32, "wildfire");
+				if (drySavanna(level, p)) {
+					Deeds.near(level, p, 32, "wildfire_savanna");
+				}
 			}
 			return;
 		}
@@ -129,6 +134,7 @@ public final class Wildfires {
 			bolt.snapTo(Vec3.atBottomCenterOf(top));
 			level.addFreshEntity(bolt);
 			tryIgnite(level, top);
+			Deeds.add(player, "dry_lightning", 1);
 		}
 	}
 }

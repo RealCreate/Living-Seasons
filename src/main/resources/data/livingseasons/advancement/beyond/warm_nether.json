@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/root","display":{"icon":{"id":"minecraft:netherrack"},"title":"Gone South for the Winter","description":"Step into the Nether in winter","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

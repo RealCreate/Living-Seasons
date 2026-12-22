@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/root","display":{"icon":{"id":"minecraft:white_stained_glass"},"title":"Whiteout","description":"Get caught in a blizzard","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

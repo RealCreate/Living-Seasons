@@ -142,6 +142,15 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
+## Advancements
+
+228 advancements in 9 chapters, each with a reward that fits it. They also show up in Minecraft's own advancement screen.
+
+- Press **J** for the Chronicle, a book with every chapter: coins are deeds, shields are feats, stars are legends. Point at a seal to read what it takes and what it gives. Chapters of Minecraft and of data packs come after ours.
+- Hold **Tab** for the leaderboard: 1 renown for a deed, 3 for a feat, 10 for a legend. Pin it in the Chronicle, under Hall of Renown, to keep it on screen.
+- The Far Lands chapter needs a world with our terrain, The Working Hands needs skills switched on, and those about being cold or hot need a `difficulty` other than `cozy`.
+- The list is `tools/advancements/list.txt`. After a change, run `tools/advancements/build_advancements.py`.
+
 ## Performance
 
 The mod is built to be light on the game and on your PC:
@@ -184,6 +193,8 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `dryLightningChancePerHour` | 0.04 | Chance of a dry lightning strike near a player per in-game hour in a hot summer. |
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
+
+`advancementStyle` (true) shows advancements as scrolls and with our chat message, `leaderboardPinned` (false) keeps the leaderboard on screen.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/glacier","display":{"icon":{"id":"minecraft:packed_ice"},"title":"Teeth of the Giant","description":"Find the Frozen Spires","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

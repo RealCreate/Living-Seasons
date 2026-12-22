@@ -75,6 +75,19 @@ public final class SeasonsConfig {
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */
 	public float leafParticleMultiplier = 6.0f;
 
+	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
+	public boolean advancementStyle = true;
+	/** Keep the leaderboard on screen. It always shows while you hold the player list key (Tab). */
+	public boolean leaderboardPinned = false;
+
+	public void save() {
+		try (Writer writer = Files.newBufferedWriter(FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + ".json"))) {
+			GSON.toJson(this, writer);
+		} catch (java.io.IOException e) {
+			LivingSeasons.LOGGER.error("Could not save the settings", e);
+		}
+	}
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + ".json");
 		try {

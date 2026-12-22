@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.survival.BodyTemperature;
@@ -214,6 +215,9 @@ public final class Skills {
 
 	/** Counts something toward the skill's current trial. */
 	public static void trialEvent(ServerPlayer player, Skill skill, Trial.Kind kind, String key, int amount, double distance) {
+		if (!player.isSpectator()) {
+			Deeds.trial(player, kind, key, amount, distance);
+		}
 		if (!SkillsConfig.INSTANCE.skills || !SkillsConfig.INSTANCE.trials || player.isCreative() || player.isSpectator()) {
 			return;
 		}

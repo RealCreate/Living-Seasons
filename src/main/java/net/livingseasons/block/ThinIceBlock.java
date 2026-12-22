@@ -1,6 +1,7 @@
 package net.livingseasons.block;
 
 import net.livingseasons.compat.Compat;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.world.Climate;
 import net.livingseasons.world.WaterSim;
 import net.minecraft.core.BlockPos;
@@ -55,6 +56,9 @@ public class ThinIceBlock extends IceBlock {
 			return false;
 		}
 		this.melt(state, level, pos);
+		if (level instanceof ServerLevel serverLevel) {
+			Deeds.near(serverLevel, pos, 1.5, "ice_break");
+		}
 		return true;
 	}
 

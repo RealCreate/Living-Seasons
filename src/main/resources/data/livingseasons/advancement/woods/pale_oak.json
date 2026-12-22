@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/dark_oak","display":{"icon":{"id":"minecraft:pale_oak_sapling"},"title":"It Looked at Me First","description":"Fell a pale oak","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

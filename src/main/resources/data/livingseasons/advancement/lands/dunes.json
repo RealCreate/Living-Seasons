@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/canyons","display":{"icon":{"id":"minecraft:orange_terracotta"},"title":"A Hundred Shades of Sand","description":"Find the Painted Dunes","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

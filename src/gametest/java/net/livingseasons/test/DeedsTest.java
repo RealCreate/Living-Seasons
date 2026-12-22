@@ -1,0 +1,307 @@
+package net.livingseasons.test;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.deeds.DeedsScreen;
+import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.deeds.DeedBook;
+import net.livingseasons.deeds.Deeds;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.function.Function;
+
+/** The advancements: every one loads and can be earned, counting works, rewards arrive once, and pictures of what players see. */
+public class DeedsTest implements FabricClientGameTest {
+	private static final int Y = 150;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.skip(this)) {
+			return;
+		}
+		String difficulty = SeasonsConfig.INSTANCE.difficulty;
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set noon",
+				"weather clear", "forceload add -32 -32 48 48", "fill -16 " + (Y - 1) + " -16 16 " + (Y - 1) + " 16 grass_block",
+				"tp @p 0.5 " + Y + " 0.5 0 0", "gamemode survival @p", "effect give @p resistance infinite 255 true", "season set fall"}) {
+				server.runCommand(c);
+			}
+			context.waitTicks(60);
+			everythingLoads(server);
+			check(done(server, "year/fall"), "Being there in fall must count");
+			context.takeScreenshot("deeds_toast_first");
+
+			world(context, server);
+			counting(context, server);
+			catchingUp(context, server);
+			pictures(context, server);
+			everythingCanBeEarned(context, server);
+		} finally {
+			SeasonsConfig.INSTANCE.difficulty = difficulty;
+			SeasonsConfig.INSTANCE.leaderboardPinned = false;
+		}
+	}
+
+	private static void everythingLoads(TestServerContext server) {
+		String missing = on(server, p -> {
+			StringBuilder out = new StringBuilder();
+			for (DeedBook.Chapter c : DeedBook.CHAPTERS) {
+				if (!holder(p, c.id() + "/root").value().display().isPresent()) {
+					out.append(c.id()).append(' ');
+				}
+				for (DeedBook.Deed d : c.deeds()) {
+					AdvancementHolder h = p.level().getServer().getAdvancements().get(DeedBook.id(c, d));
+					if (h == null) {
+						out.append(DeedBook.id(c, d)).append(' ');
+						continue;
+					}
+					if (d.goals() != null && h.value().criteria().size() != d.goals().stream().mapToInt(DeedBook.Goal::steps).sum()) {
+						out.append(DeedBook.id(c, d)).append(" has other steps ");
+					}
+					for (DeedBook.Goal g : d.goals() == null ? java.util.List.<DeedBook.Goal>of() : d.goals()) {
+						for (String stat : g.stats()) {
+							out.append(unknown(stat));
+						}
+					}
+					if (BuiltInRegistries.ITEM.getOptional(Identifier.parse(d.icon())).isEmpty()) {
+						out.append("icon ").append(d.icon()).append(' ');
+					}
+				}
+			}
+			return out.toString();
+		});
+		check(missing.isEmpty(), "Missing: " + missing);
+	}
+
+	/** Names in stats that do not exist on this Minecraft version. */
+	private static String unknown(String stat) {
+		String[] parts = stat.replaceAll("@.*", "").split("/");
+		String name = parts[parts.length - 1];
+		boolean ok = switch (parts[0]) {
+			case "mc" -> switch (parts[1]) {
+				case "custom" -> BuiltInRegistries.CUSTOM_STAT.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+				case "mined" -> BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+				default -> BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			};
+			case "kill", "breed", "tame" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			case "eat" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			case "biome" -> java.nio.file.Files.exists(net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(LivingSeasons.MOD_ID).orElseThrow()
+				.findPath("resourcepacks/living_worlds_v2/data/livingseasons/worldgen/biome/" + name + ".json").orElse(java.nio.file.Path.of("missing")));
+			default -> true;
+		};
+		return ok ? "" : stat + " ";
+	}
+
+	/** Things that happen in the world, not just numbers we report ourselves. */
+	private static void world(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=!player]");
+		// Snow, thin ice, scorched earth, mud and leaves under your feet.
+		server.runCommand("season set winter");
+		server.runCommand("setblock 0 " + Y + " 0 livingseasons:leaf_pile[layers=3]");
+		context.waitTicks(25);
+		check(done(server, "year/leaf_pile"), "Standing in leaves must count");
+		server.runCommand("setblock 0 " + Y + " 0 snow[layers=5]");
+		server.runCommand("tp @p 0.5 " + (Y + 1) + " 0.5 0 0");
+		context.waitTicks(45);
+		check(done(server, "winter/snow_ankle"), "Standing in snow must count");
+		server.runCommand("setblock 0 " + Y + " 0 air");
+		server.runCommand("setblock 0 " + (Y - 1) + " 0 livingseasons:scorched_earth");
+		context.waitTicks(45);
+		check(done(server, "wild/scorched"), "Standing on scorched earth must count");
+		server.runCommand("setblock 0 " + (Y - 1) + " 0 livingseasons:thin_ice");
+		context.waitTicks(25);
+		check(done(server, "winter/thin_ice"), "Standing on thin ice must count");
+		server.runCommand("setblock 0 " + (Y - 1) + " 0 grass_block");
+		// A slay, by the game's own path.
+		server.runCommand("summon zombie 2 " + Y + " 2 {NoAI:1b}");
+		server.runCommand("damage @e[type=zombie,limit=1] 100 player_attack by @p");
+		context.waitTicks(2);
+		check(tally(server, "kill/zombie") == 1 && tally(server, "kill@winter") == 1 && tally(server, "kinds/kill") == 1, "A slain zombie must count once");
+		// Something hot on a winter day.
+		int stew = on(server, p -> {
+			ItemStack food = new ItemStack(Items.MUSHROOM_STEW);
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, food);
+			p.getFoodData().setFoodLevel(5);
+			return 0;
+		});
+		context.getInput().holdKeyFor(o -> o.keyUse, 45);
+		context.waitTicks(5);
+		check(done(server, "winter/soup"), "A hot meal in winter must count " + stew);
+		// A fall into deep leaves.
+		server.runCommand("setblock 0 " + Y + " 0 livingseasons:leaf_pile[layers=8]");
+		server.runCommand("tp @p 0.5 " + (Y + 20) + " 0.5 0 0");
+		context.waitTicks(60);
+		check(done(server, "year/leaf_landing"), "A soft landing must count");
+		server.runCommand("setblock 0 " + Y + " 0 air");
+	}
+
+	private static void counting(ClientGameTestContext context, TestServerContext server) {
+		// 9 trees do not make 10, and the bar shows it.
+		on(server, p -> {
+			for (int i = 0; i < 9; i++) {
+				Deeds.event(p, "fell", "oak", 1);
+			}
+			return 0;
+		});
+		check(done(server, "woods/fell") && done(server, "woods/oak") && !done(server, "woods/fell_ten"), "9 trees are not 10");
+		check(Math.abs(on(server, p -> p.getAdvancements().getOrStartProgress(holder(p, "woods/fell_ten")).getPercent()) - 0.9f) < 0.01f, "9 of 10 must show");
+		server.runCommand("clear @p");
+		on(server, p -> {
+			Deeds.event(p, "fell", "oak", 1);
+			return 0;
+		});
+		check(done(server, "woods/fell_ten"), "10 trees are 10");
+		check(on(server, p -> p.getInventory().countItem(Items.IRON_AXE)) == 1, "The reward must arrive");
+		// Taken away and earned again: no second reward.
+		server.runCommand("advancement revoke @p only livingseasons:woods/fell_ten");
+		server.runCommand("advancement grant @p only livingseasons:woods/fell_ten");
+		check(on(server, p -> p.getInventory().countItem(Items.IRON_AXE)) == 1, "The reward must come once");
+		context.waitTicks(20);
+	}
+
+	/** Someone who installs the mod in an old world: past work counts, in one line of chat. */
+	private static void catchingUp(ClientGameTestContext context, TestServerContext server) {
+		context.waitTicks(260);
+		on(server, p -> {
+			p.getStats().setValue(p, Stats.CUSTOM.get(Stats.TRADED_WITH_VILLAGER), 30);
+			p.getStats().setValue(p, Stats.CUSTOM.get(Stats.RAID_WIN), 1);
+			p.getStats().setValue(p, Stats.ITEM_PICKED_UP.get(Items.APPLE), 40);
+			Deeds.joined(p);
+			return 0;
+		});
+		check(done(server, "deeds/villager") && done(server, "deeds/raid") && done(server, "woods/apples"), "Past work must count");
+		context.waitTicks(10);
+		context.takeScreenshot("deeds_catching_up");
+	}
+
+	private static void pictures(ClientGameTestContext context, TestServerContext server) {
+		context.getInput().resizeWindow(1280, 720);
+		// Let older pop-ups go away.
+		context.waitTicks(700);
+		server.runCommand("advancement grant @p only livingseasons:winter/avalanche");
+		context.waitTicks(16);
+		context.takeScreenshot("deeds_toast_opening");
+		context.waitTicks(20);
+		context.takeScreenshot("deeds_toast_feat");
+		context.waitTicks(140);
+		server.runCommand("advancement grant @p only livingseasons:winter/blizzard_hour");
+		server.runCommand("advancement grant @p only minecraft:story/mine_diamond");
+		context.waitTicks(45);
+		context.takeScreenshot("deeds_toast_legend");
+		context.waitTicks(200);
+
+		context.runOnClient(mc -> net.livingseasons.client.deeds.Leaderboard.onSync(new net.livingseasons.deeds.StandingsPayload(java.util.List.of(
+			entry("Aldric", 88, 214), entry("Rowena", 71, 180), entry(mc.player.getScoreboardName(), 40, 97), entry("Osbert", 22, 41), entry("AVeryLongPlayerName", 9, 12)))));
+		context.getInput().holdKey(o -> o.keyPlayerList);
+		context.waitTicks(3);
+		context.takeScreenshot("deeds_leaderboard");
+		context.getInput().releaseKey(o -> o.keyPlayerList);
+
+		context.getInput().pressKey(InputConstants.KEY_J);
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "J must open the Chronicle");
+		context.takeScreenshot("deeds_book_year");
+		click(context, 100, 39 + 22 + 11);
+		hover(context, 217 + 13, 63 + 13);
+		context.takeScreenshot("deeds_book_winter");
+		click(context, 100, 39 + 5 * 22 + 11);
+		context.takeScreenshot("deeds_book_hearth");
+		click(context, 20 + 162 - 11, 202);
+		context.takeScreenshot("deeds_book_second_page");
+		click(context, 100, 39 + 4 * 22 + 11);
+		context.takeScreenshot("deeds_book_vanilla");
+		click(context, 100, 202);
+		context.takeScreenshot("deeds_book_hall");
+		click(context, 217 + 60, 202);
+		check(SeasonsConfig.INSTANCE.leaderboardPinned, "The pin must keep the leaderboard on screen");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+		context.waitTicks(3);
+		context.takeScreenshot("deeds_leaderboard_pinned");
+	}
+
+	private static net.livingseasons.deeds.Standings.Entry entry(String name, int done, int renown) {
+		return new net.livingseasons.deeds.Standings.Entry(name, done, renown);
+	}
+
+	/** Reports every stat as high as it needs to be. All advancements have to follow, the last of each chapter too. */
+	private static void everythingCanBeEarned(ClientGameTestContext context, TestServerContext server) {
+		String left = on(server, p -> {
+			for (DeedBook.Chapter c : DeedBook.CHAPTERS) {
+				for (DeedBook.Deed d : c.deeds()) {
+					if (d.goals() != null) {
+						d.goals().forEach(g -> Deeds.max(p, g.stats().getLast(), g.need()));
+					}
+				}
+			}
+			StringBuilder out = new StringBuilder();
+			for (DeedBook.Chapter c : DeedBook.CHAPTERS) {
+				for (DeedBook.Deed d : c.deeds()) {
+					if (!p.getAdvancements().getOrStartProgress(holder(p, c.id() + "/" + d.id())).isDone()) {
+						out.append(c.id()).append('/').append(d.id()).append(' ');
+					}
+				}
+			}
+			return out.toString();
+		});
+		check(left.isEmpty(), "Can not be earned: " + left);
+		context.waitTicks(30);
+		context.getInput().pressKey(InputConstants.KEY_J);
+		context.waitTicks(5);
+		click(context, 20 + 11, 202);
+		click(context, 100, 39 + 22 + 11);
+		context.takeScreenshot("deeds_book_all_done");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+	}
+
+	private static void hover(ClientGameTestContext context, int x, int y) {
+		double[] at = context.computeOnClient(mc -> {
+			int w = mc.getWindow().getGuiScaledWidth();
+			int h = mc.getWindow().getGuiScaledHeight();
+			double scale = Math.min(1, Math.min((w - 4) / 400.0, (h - 4) / 228.0));
+			double gui = mc.getWindow().getScreenWidth() / (double) w;
+			return new double[]{((w - 400 * scale) / 2 + x * scale) * gui, ((h - 228 * scale) / 2 + y * scale) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+	}
+
+	private static void click(ClientGameTestContext context, int x, int y) {
+		hover(context, x, y);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+	}
+
+	private static AdvancementHolder holder(ServerPlayer p, String path) {
+		return java.util.Objects.requireNonNull(p.level().getServer().getAdvancements().get(LivingSeasons.id(path)), path);
+	}
+
+	private static boolean done(TestServerContext server, String path) {
+		return on(server, p -> p.getAdvancements().getOrStartProgress(holder(p, path)).isDone());
+	}
+
+	private static int tally(TestServerContext server, String stat) {
+		return on(server, p -> p.getAttachedOrCreate(Deeds.TALLY).get(stat));
+	}
+
+	private static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {
+		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
+	}
+
+	private static void check(boolean ok, String message) {
+		if (!ok) {
+			throw new AssertionError(message);
+		}
+	}
+}

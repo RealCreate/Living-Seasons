@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/steppe","display":{"icon":{"id":"minecraft:sand"},"title":"Wish You Were Here","description":"Find a Palm Beach","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

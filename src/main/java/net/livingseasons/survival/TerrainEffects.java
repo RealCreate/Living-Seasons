@@ -65,7 +65,7 @@ public final class TerrainEffects {
 	}
 
 	/** Snow layers you are standing in or on, looking at your block and the one below. */
-	private static int snowDepth(ServerLevel level, BlockPos feet) {
+	public static int snowDepth(ServerLevel level, BlockPos feet) {
 		BlockState here = level.getBlockState(feet);
 		if (here.is(Blocks.SNOW)) {
 			return SnowColumn.at(level, feet.getX(), feet.getZ()).layers;

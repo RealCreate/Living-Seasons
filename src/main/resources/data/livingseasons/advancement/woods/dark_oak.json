@@ -1,0 +1,1 @@
+{"parent":"livingseasons:woods/birch","display":{"icon":{"id":"minecraft:dark_oak_sapling"},"title":"Into the Gloom","description":"Fell a dark oak","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearth/root","display":{"icon":{"id":"minecraft:wheat"},"title":"New Arrivals","description":"Breed two animals in spring","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:deeds/root","display":{"icon":{"id":"minecraft:chest"},"title":"Finders Keepers","description":"Open a treasure chest","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

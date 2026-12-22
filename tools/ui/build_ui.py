@@ -281,8 +281,114 @@ def font(name, ttf, size, ascent):
     print(name, "cell", cell_w, cell_h, "up", up, "down", down, "A", f.getbbox("A", anchor="ls"))
 
 
+def star_mask(s, points=8, depth=0.2):
+    """A round seal with a scalloped edge."""
+    yy, xx = np.mgrid[0:s, 0:s] - (s - 1) / 2
+    r = np.hypot(xx, yy)
+    a = np.arctan2(yy, xx)
+    return r <= (s / 2) * (1 - depth / 2 + depth / 2 * np.cos(points * a))
+
+
+BRONZE, BRONZE_L, BRONZE_D = (178, 112, 62), (226, 166, 112), (104, 58, 28)
+SILVER, SILVER_L, SILVER_D = (152, 168, 184), (222, 232, 240), (82, 96, 112)
+
+
+def parchment(d_im, box, seed, tint=PAGE):
+    """Fills a box with aged paper that is darker toward its edges."""
+    l, t, r, b = box
+    h, w = b - t, r - l
+    own = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    grain = (own.random((h, w)) - 0.5) * 9
+    small = Image.fromarray((own.random((h // 8 + 2, w // 8 + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+    grain += (np.asarray(small, np.float32) / 127.5 - 1) * 8
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    grain -= np.clip(6 - edge, 0, 6) ** 1.5 * 2
+    a = np.stack([np.clip(tint[c] + grain * (1, 1.05, 1.2)[c], 0, 255) for c in range(3)] + [np.full((h, w), 255)], -1)
+    d_im.paste(Image.fromarray(a.astype(np.uint8)), (l, t))
+
+
+def roller(d, box, upright):
+    """A turned wooden rod with gold knobs, which the parchment is wound around."""
+    l, t, r, b = box
+    shades = [(54, 30, 18), (110, 68, 38), (150, 98, 56), (128, 80, 46), (88, 52, 30), (44, 24, 14)]
+    if upright:
+        for i, c in enumerate(shades):
+            d.line((l + i, t + 4, l + i, b - 5), fill=c)
+        for y in (t, b - 5):
+            d.rectangle((l, y, l + 5, y + 4), fill=GOLD, outline=GOLD_D)
+            d.line((l + 1, y + 1, l + 1, y + 3), fill=GOLD_L)
+    else:
+        for i, c in enumerate(shades):
+            d.line((l + 4, t + i, r - 5, t + i), fill=c)
+        for x in (l, r - 5):
+            d.rectangle((x, t, x + 4, t + 5), fill=GOLD, outline=GOLD_D)
+            d.line((x + 1, t + 1, x + 3, t + 1), fill=GOLD_L)
+
+
+def chronicle():
+    """scroll.png: the advancement pop-up, the leaderboard and the seals. Positions must match Seals.java."""
+    im = Image.new("RGBA", (256, 256))
+    d = ImageDraw.Draw(im)
+
+    # y 0: pop-up, 208x46: parchment stretched between two upright rods.
+    parchment(im, (4, 4, 204, 42), 7)
+    d.rectangle((9, 7, 198, 38), outline=(178, 92, 66))
+    for x, y in ((9, 7), (198, 7), (9, 38), (198, 38)):
+        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=GOLD, outline=GOLD_D)
+    # A torn lower edge.
+    own = np.random.default_rng(3)
+    for x in range(10, 198):
+        if own.random() < 0.35:
+            im.putpixel((x, 41), (0, 0, 0, 0))
+        if own.random() < 0.35:
+            im.putpixel((x, 4), (0, 0, 0, 0))
+    roller(d, (0, 0, 6, 46), True)
+    roller(d, (202, 0, 208, 46), True)
+
+    # y 48: leaderboard, 132 wide: top with its rod (12), a strip of paper to repeat (16), bottom with its rod (14).
+    parchment(im, (5, 52, 127, 90), 11)
+    for x in (9, 122):
+        d.line((x, 54, x, 89), fill=(178, 92, 66))
+    roller(d, (0, 48, 132, 54), False)
+    roller(d, (0, 84, 132, 90), False)
+
+    # y 92: seals, 26x26. Rows: deed (coin), feat (shield), legend (star). Columns: earned, under way, not yet.
+    shapes = (round_mask(26), shield_mask(26, 26), star_mask(26))
+    metals = ((BRONZE_D, BRONZE_L, (222, 178, 138), (214, 168, 126), BRONZE),
+              (SILVER_D, SILVER_L, (206, 216, 226), (194, 206, 218), SILVER),
+              (GOLD_D, GOLD_L, (244, 206, 104), (236, 192, 84), GOLD))
+    for row, (mask, metal) in enumerate(zip(shapes, metals)):
+        dull = tuple(tuple(int(a * 0.35 + b * 0.65) for a, b in zip(m, s)) for m, s in zip(metal, (STONE_D, STONE_L, (212, 192, 152), (208, 188, 148), STONE)))
+        for column, look in enumerate((metal, dull, (STONE, PAGE, (216, 196, 156), (214, 194, 154), STONE_L))):
+            seal = framed(mask, *look)
+            im.paste(seal, (column * 28, 92 + row * 28), seal)
+
+    # x 84, y 92: medals with ribbons for the first three places, 12x15 each.
+    for i, (metal, ribbon) in enumerate((((GOLD_D, GOLD_L, GOLD, GOLD, GOLD_L), RED), ((SILVER_D, SILVER_L, SILVER, SILVER, SILVER_L), BLUE),
+                                         ((BRONZE_D, BRONZE_L, BRONZE, BRONZE, BRONZE_L), GREEN))):
+        x = 84 + i * 14
+        d.polygon([(x + 2, 92), (x + 5, 92), (x + 7, 99), (x + 4, 99)], fill=ribbon)
+        d.polygon([(x + 9, 92), (x + 6, 92), (x + 4, 99), (x + 7, 99)], fill=ribbon)
+        c = framed(round_mask(9), *metal)
+        im.paste(c, (x + 1, 98), c)
+    # x 84, y 110: page arrows, 14x11, left and right, plain and hovered.
+    for i, f in enumerate((RED, RED_L)):
+        y = 110 + i * 13
+        d.polygon([(84, y + 5), (90, y), (90, y + 3), (97, y + 3), (97, y + 7), (90, y + 7), (90, y + 10)], fill=f, outline=RED_D)
+        d.polygon([(113, y + 5), (107, y), (107, y + 3), (100, y + 3), (100, y + 7), (107, y + 7), (107, y + 10)], fill=f, outline=RED_D)
+    # x 84, y 138: pin, 11x11: out and in.
+    for i, f in enumerate((STONE, RED)):
+        x = 84 + i * 13
+        c = framed(round_mask(11), GOLD_D, GOLD_L, f, f, GOLD)
+        im.paste(c, (x, 138), c)
+        d.rectangle((x + 4, 142, x + 6, 144), fill=GOLD_L)
+    im.save(GUI / "scroll.png")
+
+
 book()
 parts()
+chronicle()
 font("heading", "jacquard-12.ttf", 21, 10)
 font("initial", "jacquard-24.ttf", 43, 20)
 tooltip()

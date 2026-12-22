@@ -1,11 +1,13 @@
 package net.livingseasons.world;
 
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.deeds.Deeds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -55,26 +57,27 @@ public final class Avalanches {
 		}
 	}
 
-	/** Something hit the snow here (a snowball). Starts an avalanche if the slope is close to the limit. */
-	public static void disturb(ServerLevel level, BlockPos hit) {
+	/** Something hit the snow here (a snowball). Starts an avalanche if the slope is close to the limit, and says whether it did. */
+	public static boolean disturb(ServerLevel level, BlockPos hit) {
 		if (!SeasonsConfig.INSTANCE.avalanches) {
-			return;
+			return false;
 		}
 		SnowColumn col = SnowColumn.at(level, hit.getX(), hit.getZ());
 		if (col.layers < 2) {
-			return;
+			return false;
 		}
 		for (Direction d : DIRS) {
 			SnowColumn n = SnowColumn.at(level, hit.getX() + d.getStepX(), hit.getZ() + d.getStepZ());
 			if (n.base.getY() <= col.base.getY() && col.layers - n.layers >= SLIDE_DIFFERENCE - 1) {
 				startAvalanche(level, hit.getX(), hit.getZ());
-				return;
+				return true;
 			}
 			if (n.base.getY() < col.base.getY() && n.layers >= 2) {
 				startAvalanche(level, hit.getX(), hit.getZ());
-				return;
+				return true;
 			}
 		}
+		return false;
 	}
 
 	private static void startAvalanche(ServerLevel level, int x, int z) {
@@ -246,6 +249,9 @@ public final class Avalanches {
 		AABB box = new AABB(pos).inflate(0.5, 1.5, 0.5);
 		for (Entity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
 			e.push(new Vec3(d.getStepX() * 0.6, 0.25, d.getStepZ() * 0.6));
+			if (e instanceof ServerPlayer player) {
+				Deeds.add(player, "avalanche_hit", 1);
+			}
 		}
 	}
 }
