@@ -74,6 +74,10 @@ final class Blueprint {
 		this.seed = seed;
 	}
 
+	long seed() {
+		return seed;
+	}
+
 	int x(int a, int c) {
 		return x0 + ahead.getStepX() * a + right.getStepX() * c;
 	}
@@ -224,7 +228,6 @@ final class Blueprint {
 
 	/** Builds the part that lies in one chunk. */
 	void build(RoadBuilder at, int chunkX, int chunkZ) {
-		long chunk = ChunkPos.pack(chunkX, chunkZ);
 		for (int a = 0; a < length; a++) {
 			for (int c = -DECK - 1; c <= DECK + 1; c++) {
 				int x = x(a, c);
@@ -234,6 +237,12 @@ final class Blueprint {
 				}
 			}
 		}
+		stamp(at, chunkX, chunkZ);
+	}
+
+	/** Places the planned blocks that lie in one chunk, without making room for the deck first. */
+	void stamp(RoadBuilder at, int chunkX, int chunkZ) {
+		long chunk = ChunkPos.pack(chunkX, chunkZ);
 		for (Leg leg : legsByChunk.getOrDefault(chunk, List.of())) {
 			int x = x(leg.a, leg.c);
 			int z = z(leg.a, leg.c);

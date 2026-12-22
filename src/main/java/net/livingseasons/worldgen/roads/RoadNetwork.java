@@ -55,8 +55,11 @@ import java.util.zip.GZIPOutputStream;
  * while the others wait for that one result.
  */
 final class RoadNetwork {
-	/** Longest straight distance between two villages that a road will bridge. */
-	static final int MAX_DISTANCE = 1400;
+	/** Longest straight distance between two villages that a road will bridge, and the shorter one of the first layout. */
+	private static final int MAX_DISTANCE = 2000;
+	private static final int FIRST_MAX_DISTANCE = 1400;
+	/** A road between two villages is left out if going through a third one is at most this much longer. */
+	private static final double WAY_ROUND = 1.25;
 	/** How much longer than the straight line a road may run, as an ellipse around both villages. */
 	static final double DETOUR = 1.3;
 	private static final int TILE = 16;
@@ -71,6 +74,9 @@ final class RoadNetwork {
 	private final RandomState random;
 	private final @Nullable TerrainDensity density;
 	private final Path folder;
+	/** The rules the world was made with, see {@link VillageRoads}. */
+	private final int layout;
+	private final int maxDistance;
 	private final List<StructureSet> villageSets = new ArrayList<>();
 
 	private final List<RandomSpreadStructurePlacement> giantTrees = new ArrayList<>();
@@ -92,9 +98,10 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Village>>> villages = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Link>>> links = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> roads = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> drafts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Road>>> tiles = new ConcurrentHashMap<>();
 
-	private final ConcurrentHashMap<Long, Holder<Biome>> bridgeBiomes = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
 
 	private final Set<Long> ahead = ConcurrentHashMap.newKeySet();
 	private final ExecutorService planner = Executors.newSingleThreadExecutor(task -> {
@@ -104,9 +111,11 @@ final class RoadNetwork {
 		return thread;
 	});
 
-	RoadNetwork(ServerLevel level, Path folder) {
+	RoadNetwork(ServerLevel level, Path folder, int layout) {
 		this.level = level;
 		this.folder = folder;
+		this.layout = layout;
+		this.maxDistance = layout == 1 ? FIRST_MAX_DISTANCE : MAX_DISTANCE;
 		generator = level.getChunkSource().getGenerator();
 		state = level.getChunkSource().getGeneratorState();
 		random = level.getChunkSource().randomState();
@@ -125,6 +134,16 @@ final class RoadNetwork {
 
 	int seaLevel() {
 		return generator.getSeaLevel();
+	}
+
+	/** Whether roads are mined through mountains in this world. */
+	boolean mines() {
+		return layout >= 2;
+	}
+
+	/** Whether roads that meet ease to the same height there. In older worlds that would leave steps next to finished land. */
+	boolean joinsRoads() {
+		return layout >= 2;
 	}
 
 	int maxY() {
@@ -203,10 +222,14 @@ final class RoadNetwork {
 
 	/** The biome where a bridge starts, so that all of it can be built from the same wood, however far apart its chunks are. */
 	Holder<Biome> bridgeBiome(Road road, int index) {
-		int start = road.bridgeStart[index];
+		return biome(road, road.bridgeStart[index]);
+	}
+
+	/** The biome at a point of a road, without looking at chunks. */
+	Holder<Biome> biome(Road road, int start) {
 		int x = (int) Math.floor(road.x[start]);
 		int z = (int) Math.floor(road.z[start]);
-		return bridgeBiomes.computeIfAbsent(ChunkPos.pack(x, z),
+		return biomes.computeIfAbsent(ChunkPos.pack(x, z),
 			key -> Compat.biomeLookup(generator, random).at(x >> 2, road.y[start] >> 2, z >> 2));
 	}
 
@@ -223,7 +246,7 @@ final class RoadNetwork {
 		if (!tiles.containsKey(key)) {
 			planAhead(tileX, tileZ);
 		}
-		List<Road> found = once(tiles, key, () -> roadsInTile(tileX, tileZ));
+		List<Road> found = once(tiles, key, () -> roadsInTile(tileX, tileZ, true));
 		if (found.isEmpty()) {
 			return found;
 		}
@@ -247,7 +270,7 @@ final class RoadNetwork {
 		}
 		if (ahead.add(key)) {
 			try {
-				planner.execute(() -> once(tiles, key, () -> roadsInTile(tileX, tileZ)));
+				planner.execute(() -> once(tiles, key, () -> roadsInTile(tileX, tileZ, false)));
 			} catch (RejectedExecutionException e) {
 				return List.of();
 			}
@@ -264,7 +287,7 @@ final class RoadNetwork {
 				long key = ChunkPos.pack(x, z);
 				if ((dx != 0 || dz != 0) && !tiles.containsKey(key) && ahead.add(key)) {
 					try {
-						planner.execute(() -> once(tiles, key, () -> roadsInTile(x, z)));
+						planner.execute(() -> once(tiles, key, () -> roadsInTile(x, z, false)));
 					} catch (RejectedExecutionException e) {
 						return;
 					}
@@ -278,28 +301,29 @@ final class RoadNetwork {
 		planner.shutdownNow();
 	}
 
-	private List<Road> roadsInTile(int tileX, int tileZ) {
+	/** The roads that touch a tile. In a hurry, when a chunk waits for them, they are planned on several threads at once. */
+	private List<Road> roadsInTile(int tileX, int tileZ, boolean hurry) {
 		int size = TILE * 16;
 		double cx = (tileX + 0.5) * size;
 		double cz = (tileZ + 0.5) * size;
 		double margin = size * 0.71 + Road.REACH;
-		List<Road> found = new ArrayList<>();
-		for (Village village : villagesWithin(cx, cz, MAX_DISTANCE * (1 + DETOUR) / 2 + margin)) {
+		List<Link> links = new ArrayList<>();
+		for (Village village : villagesWithin(cx, cz, maxDistance * (1 + DETOUR) / 2 + margin)) {
 			for (Link link : linksOf(village)) {
 				// Every link belongs to both of its villages: handle it at the first one.
 				if (link.a == village && link.reaches(cx, cz, margin)) {
-					road(link).ifPresent(road -> {
-						for (long chunk : road.chunks()) {
-							if (Math.floorDiv(ChunkPos.getX(chunk), TILE) == tileX && Math.floorDiv(ChunkPos.getZ(chunk), TILE) == tileZ) {
-								found.add(road);
-								break;
-							}
-						}
-					});
+					links.add(link);
 				}
 			}
 		}
-		return List.copyOf(found);
+		return (hurry ? links.parallelStream() : links.stream()).map(this::road).flatMap(Optional::stream).filter(road -> {
+			for (long chunk : road.chunks()) {
+				if (Math.floorDiv(ChunkPos.getX(chunk), TILE) == tileX && Math.floorDiv(ChunkPos.getZ(chunk), TILE) == tileZ) {
+					return true;
+				}
+			}
+			return false;
+		}).toList();
 	}
 
 	/** Villages whose centre is within a distance, in a fixed order. */
@@ -376,33 +400,62 @@ final class RoadNetwork {
 		return Optional.empty();
 	}
 
-	/**
-	 * The villages connected to one village. Two villages are connected when no third village is closer to both of
-	 * them. That gives a natural network: near neighbours are linked, and there are no pointless parallel roads.
-	 */
+	/** The villages connected to one village. */
 	List<Link> linksOf(Village village) {
 		return once(links, ChunkPos.pack(village.chunkX, village.chunkZ), () -> {
-			List<Village> around = villagesWithin(village.x, village.z, MAX_DISTANCE);
+			List<Village> around = villagesWithin(village.x, village.z, maxDistance);
 			List<Link> found = new ArrayList<>();
 			for (Village other : around) {
-				double distance = village.distanceTo(other.x, other.z);
 				if (same(village, other)) {
 					continue;
 				}
-				boolean closest = true;
-				for (Village third : around) {
-					if (!same(third, village) && !same(third, other)
-							&& Math.max(third.distanceTo(village.x, village.z), third.distanceTo(other.x, other.z)) < distance) {
-						closest = false;
-						break;
-					}
-				}
-				if (closest) {
+				if (layout == 1 ? closest(village, other, around) : neighbours(village, other)) {
 					found.add(first(village, other) ? new Link(village, other) : new Link(other, village));
 				}
 			}
 			return List.copyOf(found);
 		});
+	}
+
+	/** The rule of the first layout: no third village is closer to both. */
+	private static boolean closest(Village a, Village b, List<Village> around) {
+		double distance = a.distanceTo(b.x, b.z);
+		for (Village third : around) {
+			if (!same(third, a) && !same(third, b) && Math.max(third.distanceTo(a.x, a.z), third.distanceTo(b.x, b.z)) < distance) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Whether two villages are neighbours: they share a side when the villages are joined into a web of triangles
+	 * (a Delaunay triangulation), and no village in between is nearly on the way. So every village is linked to the
+	 * nearest ones all around it, no road runs past a village to one behind it, and no two links cross.
+	 */
+	private boolean neighbours(Village a, Village b) {
+		double distance = a.distanceTo(b.x, b.z);
+		double left = 0;
+		double right = 0;
+		// The same villages, whichever of the two asks.
+		for (Village third : villagesWithin((a.x + b.x) / 2, (a.z + b.z) / 2, distance)) {
+			if (same(third, a) || same(third, b)) {
+				continue;
+			}
+			double toA = third.distanceTo(a.x, a.z);
+			double toB = third.distanceTo(b.x, b.z);
+			if (Math.max(toA, toB) < distance && toA + toB < distance * WAY_ROUND) {
+				return false;
+			}
+			double angle = Math.acos(Math.clamp(((a.x - third.x) * (b.x - third.x) + (a.z - third.z) * (b.z - third.z)) / Math.max(1, toA * toB), -1, 1));
+			if ((b.x - a.x) * (third.z - a.z) - (b.z - a.z) * (third.x - a.x) > 0) {
+				left = Math.max(left, angle);
+			} else {
+				right = Math.max(right, angle);
+			}
+		}
+		// No village lies inside the smallest circle through both that has none on one side.
+		return left + right <= Math.PI;
 	}
 
 	private static boolean same(Village a, Village b) {
@@ -424,7 +477,7 @@ final class RoadNetwork {
 			long start = System.nanoTime();
 			Optional<Road> planned;
 			try {
-				planned = Optional.ofNullable(new RoadPlanner(this, link.a, link.b).plan());
+				planned = joinsRoads() ? settled(link) : draft(link);
 			} catch (RuntimeException e) {
 				// A missing road is better than a chunk that cannot generate.
 				LivingSeasons.LOGGER.error("Could not plan road {}, leaving it out", link.name(), e);
@@ -435,6 +488,62 @@ final class RoadNetwork {
 			save(file, planned);
 			return planned;
 		});
+	}
+
+	/** The road for a link as if it were the only one. */
+	private Optional<Road> draft(Link link) {
+		return once(drafts, link.name(), () -> Optional.ofNullable(new RoadPlanner(this, link.a, link.b, List.of()).plan()));
+	}
+
+	/**
+	 * The road for a link, moved out of the way where its bridges and mines would run into another road, or a road into
+	 * them. Of two such roads the one with the later name moves. It only looks at drafts, so the outcome does not depend
+	 * on which road is asked for first.
+	 */
+	private Optional<Road> settled(Link link) {
+		Optional<Road> draft = draft(link);
+		if (draft.isEmpty()) {
+			return draft;
+		}
+		List<Road> others = new ArrayList<>();
+		for (Village village : villagesWithin((link.a.x + link.b.x) / 2, (link.a.z + link.b.z) / 2, link.a.distanceTo(link.b.x, link.b.z) / 2 + maxDistance / 2)) {
+			for (Link other : linksOf(village)) {
+				if (other.a == village && other.name().compareTo(link.name()) < 0 && close(link, other)) {
+					draft(other).ifPresent(others::add);
+				}
+			}
+		}
+		Road best = draft.get();
+		List<double[]> clashes = best.clashes(others);
+		int fewest = clashes.size();
+		List<double[]> avoid = new ArrayList<>();
+		for (int attempt = 0; attempt < 3 && !clashes.isEmpty(); attempt++) {
+			avoid.addAll(clashes);
+			Road next = new RoadPlanner(this, link.a, link.b, avoid).plan();
+			if (next == null) {
+				break;
+			}
+			clashes = next.clashes(others);
+			if (clashes.size() < fewest) {
+				fewest = clashes.size();
+				best = next;
+			}
+		}
+		return Optional.of(best);
+	}
+
+	/** Whether the roads of two links may meet: they share a village, or pass within a few hundred blocks. */
+	private static boolean close(Link link, Link other) {
+		return same(link.a, other.a) || same(link.a, other.b) || same(link.b, other.a) || same(link.b, other.b)
+			|| Math.min(Math.min(apart(other.a, link), apart(other.b, link)), Math.min(apart(link.a, other), apart(link.b, other))) < 250;
+	}
+
+	/** How far a village is from the straight line of a link. */
+	private static double apart(Village village, Link link) {
+		double dx = link.b.x - link.a.x;
+		double dz = link.b.z - link.a.z;
+		double t = Math.clamp(((village.x - link.a.x) * dx + (village.z - link.a.z) * dz) / Math.max(1, dx * dx + dz * dz), 0, 1);
+		return village.distanceTo(link.a.x + dx * t, link.a.z + dz * t);
 	}
 
 	/** A saved road, empty if the link was found impossible, or null if it was never planned. */

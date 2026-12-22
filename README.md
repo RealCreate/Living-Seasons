@@ -29,7 +29,9 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 ## Features
 
 **Roads between villages** (new worlds only)
-- Neighbouring villages are linked by worn paths, with bridges over rivers, short tunnels through hills and slab steps you can walk or ride without jumping.
+- Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
+- Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping.
+- Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
 - Where the land allows no sensible route, there is no road.
 
 **The year**

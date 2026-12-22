@@ -133,8 +133,9 @@ public final class Compat {
 			return null;
 		}
 		var density = random.getSampler(noise.generatorSettings().value().noiseRouter().finalDensity());
-		SamplerContext context = SamplerContext.builder().build();
-		return (x, y, z) -> density.sampleValue(context, x, y, z);
+		// The caches keep what is the same all the way up a column, such as the continents. They are not safe to share between threads.
+		ThreadLocal<SamplerContext> context = ThreadLocal.withInitial(() -> SamplerContext.builder().enableCaches().build());
+		return (x, y, z) -> density.sampleValue(context.get(), x, y, z);
 	}
 
 	/** Every structure that reaches into a chunk. */
