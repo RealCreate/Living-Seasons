@@ -8,6 +8,7 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 Not released yet. The next version bump takes these notes into its own section.
 
 - **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
+- **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
 
 ## 1.3.0
 

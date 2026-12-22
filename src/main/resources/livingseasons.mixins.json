@@ -20,6 +20,7 @@
 		"MapItemMixin",
 		"SpreadingSnowyBlockMixin",
 		"StructureCheckMixin",
+		"TreeFeatureMixin",
 		"LivingEntityConsumeMixin",
 		"AnimalBreedingMixin",
 		"BeeMixin",
