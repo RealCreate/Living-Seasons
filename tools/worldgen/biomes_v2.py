@@ -301,7 +301,7 @@ def _(b):
 
 @biome("larch_forest", "taiga", ["larch_trees", "spruce_bushes"], ["forest_rocks"])
 def _(b):
-    b["temperature"] = 0.3
+    b["temperature"] = 0.28
     v1.tint(b, grass="#90a85a")
 
 @biome("highland_taiga", "taiga", ["highland_taiga_trees", "spruce_bushes"], ["mountain_rocks"])
@@ -597,3 +597,5 @@ def tags(vanilla):
             extra = sorted({b for v in values if isinstance(v, str) for b in like.get(v, [])})
             if extra:
                 write("minecraft/tags/worldgen/biome/" + rel, {"replace": False, "values": extra})
+    # Common tags that vanilla has no version of; ClimateZone.java reads this one.
+    write("c/tags/worldgen/biome/is_swamp.json", {"replace": False, "values": [ref("willow_marsh")]})

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.livingseasons.net.BodyTemperaturePayload;
 import net.livingseasons.survival.BodyTemperature;
@@ -21,6 +22,8 @@ import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.world.CatchUp;
+import net.livingseasons.world.Climate;
+import net.minecraft.core.registries.Registries;
 import net.livingseasons.world.SeasonServer;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.minecraft.resources.Identifier;
@@ -60,6 +63,14 @@ public class LivingSeasons implements ModInitializer {
 		});
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> CatchUp.onChunkLoad(level, chunk));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sender.sendPacket(SeasonServer.payload()));
+		// Before any chunk loads, and again whenever biome tags change.
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> Climate.assignZones(server.registryAccess()));
+		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+			if (!client) {
+				registries.lookup(Registries.BIOME).ifPresent(biomes -> Climate.assignZones(biomes));
+				Climate.clearRivers(false);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SeasonServer.onServerStopped();
 			BodyTemperature.clear();

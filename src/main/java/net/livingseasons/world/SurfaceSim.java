@@ -47,9 +47,9 @@ public final class SurfaceSim {
 		Season season = SeasonClock.season();
 
 		// --- Water and ice ---
-		if (freezing) {
-			if (waterBelow) {
-				WaterSim.freeze(level, below, biomeHolder);
+		if (waterBelow) {
+			if (freezing) {
+				WaterSim.freeze(level, below);
 			}
 		} else if (belowState.is(Blocks.ICE) || belowState.is(ModBlocks.THIN_ICE)) {
 			WaterSim.thaw(level, below, belowState, random);
@@ -83,7 +83,7 @@ public final class SurfaceSim {
 
 		// Keep vanilla behaviour for rain/snow falling on blocks (cauldrons filling and so on).
 		if (raining) {
-			Biome.Precipitation precipitation = biome.getPrecipitationAt(below, level.getSeaLevel());
+			Biome.Precipitation precipitation = Climate.precipitation(level, below);
 			if (precipitation != Biome.Precipitation.NONE) {
 				belowState.getBlock().handlePrecipitation(belowState, level, below, precipitation);
 			}

@@ -135,8 +135,8 @@ public final class SnowSim {
 		BlockPos g = col.ground();
 		BlockState state = level.getBlockState(g);
 		// Once most of the leaves have turned and are dropping, snow sifts through instead of piling on top.
-		return state.getBlock() instanceof LeavesBlock && Climate.isDeciduous(state.getBlock()) && !state.getValue(LeavesBlock.PERSISTENT)
-			&& SeasonClock.leafStage(g.getY(), level.getSeaLevel(), SeasonClock.leafJitter(g.getX(), g.getY(), g.getZ())) > 0.6f;
+		return state.getBlock() instanceof LeavesBlock && Climate.isDeciduous(state) && !state.getValue(LeavesBlock.PERSISTENT)
+			&& Climate.leafStage(level, g, SeasonClock.leafJitter(g.getX(), g.getY(), g.getZ())) > 0.6f;
 	}
 
 	/** Add snow to a column. Returns true if anything was added. */

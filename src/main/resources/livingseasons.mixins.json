@@ -13,6 +13,8 @@
 		"ProjectileMixin",
 		"SaplingBlockMixin",
 		"ServerLevelMixin",
+		"LevelMixin",
+		"SpreadingSnowyBlockMixin",
 		"LivingEntityConsumeMixin",
 		"AnimalBreedingMixin",
 		"BeeMixin",

@@ -26,6 +26,9 @@ public class SmokeTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (skip(this)) {
+			return;
+		}
 		// Applies every mixin now instead of when its class first loads, so a missing target fails here.
 		MixinEnvironment.getCurrentEnvironment().audit();
 		log("mixins: all applied");
@@ -128,8 +131,10 @@ public class SmokeTest implements FabricClientGameTest {
 		}
 	}
 
-	static boolean smokeOnly() {
-		return System.getenv("LS_SMOKE") != null;
+	/** LS_SMOKE=1 runs only the smoke test, LS_ONLY=ClimateTest only that one. */
+	static boolean skip(FabricClientGameTest test) {
+		String only = System.getenv("LS_ONLY");
+		return only != null ? !only.equals(test.getClass().getSimpleName()) : System.getenv("LS_SMOKE") != null && !(test instanceof SmokeTest);
 	}
 
 	private static void log(String s) {

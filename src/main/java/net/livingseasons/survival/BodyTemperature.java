@@ -159,7 +159,7 @@ public final class BodyTemperature {
 		}
 
 		if (outside && level.isRaining()) {
-			Biome.Precipitation precipitation = biome.getPrecipitationAt(pos, level.getSeaLevel());
+			Biome.Precipitation precipitation = Climate.precipitation(level, pos);
 			if (precipitation == Biome.Precipitation.SNOW) {
 				feel -= SeasonServer.isInBlizzard(player) ? 0.5f : 0.25f;
 			} else if (precipitation == Biome.Precipitation.RAIN) {

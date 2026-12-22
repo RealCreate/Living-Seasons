@@ -8,7 +8,9 @@
 		"BlockColorsMixin",
 		"SectionCompilerMixin",
 		"CreateWorldScreenAccessor",
-		"WorldCreationUiStateMixin"
+		"WorldCreationUiStateMixin",
+		"SpriteContentsAccessor",
+		"SpriteSourceListMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

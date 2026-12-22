@@ -1,5 +1,6 @@
 package net.livingseasons.world;
 
+import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.livingseasons.block.ModBlocks;
@@ -11,6 +12,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,30 +34,98 @@ public final class WaterSim {
 		return f.isSourceOfType(Fluids.WATER) && level.getBlockState(pos).is(Blocks.WATER);
 	}
 
-	/** Lakes freeze from the shore inward (vanilla only freezes water next to non-water). New ice starts thin. */
-	public static void freeze(ServerLevel level, BlockPos water, Holder<Biome> biome) {
-		if (!seasonallyFreezes(biome)) {
-			return;
-		}
-		if (biome.value().shouldFreeze(level, water)) {
-			boolean thin = SeasonsConfig.INSTANCE.thinIce;
-			level.setBlockAndUpdate(water, thin ? ModBlocks.THIN_ICE.defaultBlockState() : Blocks.ICE.defaultBlockState());
+	/** Lakes freeze from the shore inward: water only freezes next to something that isn't water. New ice starts thin. */
+	public static void freeze(ServerLevel level, BlockPos water) {
+		if (coldEnough(level, water) && touchesShore(level, water) && level.getBrightness(LightLayer.BLOCK, water) < 10
+			&& canFreeze(level, water)) {
+			level.setBlockAndUpdate(water, SeasonsConfig.INSTANCE.thinIce ? ModBlocks.THIN_ICE.defaultBlockState() : Blocks.ICE.defaultBlockState());
 		}
 	}
 
-	/** Lakes and rivers freeze in winter; the open sea doesn't (frozen ocean biomes are cold anyway). */
-	public static boolean seasonallyFreezes(Holder<Biome> biome) {
-		boolean sea = biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH);
-		return !sea || biome.value().getBaseTemperature() < 0.2f;
+	/** Water holds its warmth, so the first snow lies on the ground before the lakes freeze. */
+	public static boolean coldEnough(ServerLevel level, BlockPos water) {
+		ClimateZone zone = Climate.zone(level, water);
+		return Climate.temperature(level, water) < (zone == ClimateZone.TEMPERATE ? 0.05f : Climate.FREEZING);
 	}
 
-	/** Above freezing: surface ice on water thins and breaks up. */
+	public static boolean touchesShore(ServerLevel level, BlockPos water) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (!level.isWaterAt(water.relative(d))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether water here can freeze at all in winter. Lakes and ponds do. Salt water only freezes in the
+	 * polar seas, and rivers keep flowing unless they run through really cold country.
+	 */
+	public static boolean canFreeze(ServerLevel level, BlockPos water) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return true;
+		}
+		ClimateZone here = ClimateZone.of(level.getBiome(water).value());
+		if (here == ClimateZone.RIVER) {
+			return Climate.zone(level, water).riversFreeze() && !nearOpenWater(level, water, false);
+		}
+		return here == ClimateZone.POLAR || here.lakesFreeze() && !nearOpenWater(level, water, !here.riversFreeze());
+	}
+
+	/** Per 8x8 column: is the open sea, or a river that stays open, close by? Biomes never move, so each answer is only worked out once. */
+	private static final Long2BooleanOpenHashMap NEAR_OPEN_WATER = new Long2BooleanOpenHashMap();
+
+	static void clearCache() {
+		NEAR_OPEN_WATER.clear();
+	}
+
+	/** Bays and wide rivers reach into the land biomes beside them, and the water there is still the same water. */
+	private static boolean nearOpenWater(ServerLevel level, BlockPos water, boolean riversStayOpen) {
+		long key = ((long) (water.getX() >> 3) << 32) | ((water.getZ() >> 3) & 0xFFFFFFFFL);
+		if (riversStayOpen) {
+			key ^= 1L << 62;
+		}
+		if (NEAR_OPEN_WATER.containsKey(key)) {
+			return NEAR_OPEN_WATER.get(key);
+		}
+		if (NEAR_OPEN_WATER.size() > 65536) {
+			NEAR_OPEN_WATER.clear();
+		}
+		boolean near = findOpenWater(level, new BlockPos((water.getX() & ~7) + 4, water.getY(), (water.getZ() & ~7) + 4), riversStayOpen);
+		NEAR_OPEN_WATER.put(key, near);
+		return near;
+	}
+
+	private static boolean findOpenWater(ServerLevel level, BlockPos center, boolean riversStayOpen) {
+		for (int dist = 12; dist <= 60; dist += 12) {
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					Holder<Biome> biome = level.getBiome(center.offset(dx * dist, 0, dz * dist));
+					if (biome.is(BiomeTags.IS_OCEAN) && ClimateZone.of(biome.value()) != ClimateZone.POLAR) {
+						return true;
+					}
+					if (riversStayOpen && dist <= 24 && ClimateZone.of(biome.value()) == ClimateZone.RIVER) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Ice that was water: thin ice, ice floating on water, and the shallow edges of sea-level water, frozen to the ground. */
+	public static boolean isFrozenWater(ServerLevel level, BlockPos pos, BlockState ice) {
+		return ice.is(ModBlocks.THIN_ICE) || ice.is(Blocks.ICE) && (level.getFluidState(pos.below()).is(Fluids.WATER)
+			|| pos.getY() == level.getSeaLevel() - 1 && Climate.isNaturalGround(level.getBlockState(pos.below())));
+	}
+
+	/** Above freezing, or where water never freezes: surface ice on water thins and breaks up. */
 	public static void thaw(ServerLevel level, BlockPos icePos, BlockState ice, RandomSource random) {
-		if (Climate.temperature(level, icePos) < 0.25f) {
+		if (Climate.temperature(level, icePos) < 0.25f && canFreeze(level, icePos)) {
 			return;
 		}
-		if (!level.getFluidState(icePos.below()).is(Fluids.WATER)) {
-			return; // only lake/river ice, never ice someone built with
+		if (!isFrozenWater(level, icePos, ice)) {
+			return; // never ice someone built with
 		}
 		if (ice.is(ModBlocks.THIN_ICE)) {
 			if (random.nextInt(2) == 0) {
@@ -115,6 +186,10 @@ public final class WaterSim {
 	public static void evaporate(ServerLevel level, BlockPos water, Holder<Biome> biome, RandomSource random) {
 		if (biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
 			return;
+		}
+		ClimateZone zone = ClimateZone.of(biome.value());
+		if (zone == ClimateZone.TROPICAL || zone == ClimateZone.COASTAL) {
+			return; // swamps and rainforests stay wet
 		}
 		if (random.nextInt(2) != 0) {
 			return;

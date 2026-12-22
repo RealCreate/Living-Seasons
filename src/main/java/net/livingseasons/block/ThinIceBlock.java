@@ -2,6 +2,7 @@ package net.livingseasons.block;
 
 import net.livingseasons.compat.Compat;
 import net.livingseasons.world.Climate;
+import net.livingseasons.world.WaterSim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -110,11 +111,11 @@ public class ThinIceBlock extends IceBlock {
 
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (Climate.isFreezing(level, pos)) {
+		if (Climate.isFreezing(level, pos) && WaterSim.canFreeze(level, pos)) {
 			// Heal small cracks, then thicken into real ice.
 			if (state.getValue(AGE) > 0) {
 				level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) - 1), 2);
-			} else if (random.nextInt(6) == 0) {
+			} else if (random.nextInt(6) == 0 && !level.getFluidState(pos.below()).isEmpty()) {
 				level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
 			}
 		} else {

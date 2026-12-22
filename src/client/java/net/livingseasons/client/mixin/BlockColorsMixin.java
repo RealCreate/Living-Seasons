@@ -1,7 +1,9 @@
 package net.livingseasons.client.mixin;
 
 import net.livingseasons.block.ModBlocks;
+import net.livingseasons.client.LeafTint;
 import net.livingseasons.client.SeasonalColors;
+import net.livingseasons.client.SeasonalLeaves;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -11,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -24,28 +27,13 @@ public abstract class BlockColorsMixin {
 	@Inject(method = "createDefault", at = @At("RETURN"))
 	private static void livingseasons$seasonalTints(CallbackInfoReturnable<BlockColors> cir) {
 		BlockColors colors = cir.getReturnValue();
-		for (Block leaves : new Block[]{Blocks.OAK_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES}) {
-			BlockTintSource original = colors.getTintSource(leaves.defaultBlockState(), 0);
-			if (original == null) {
-				continue;
-			}
-			colors.register(List.of(new BlockTintSource() {
-				@Override
-				public int color(BlockState state) {
-					return original.color(state);
-				}
-
-				@Override
-				public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-					return SeasonalColors.leaves(state, level, pos, original.colorInWorld(state, level, pos));
-				}
-
-				@Override
-				public Set<Property<?>> relevantProperties() {
-					return original.relevantProperties();
-				}
-			}), leaves);
+		for (Block leaves : SeasonalLeaves.blocks()) {
+			livingseasons$wrap(colors, leaves, SeasonalColors::leaves);
 		}
+		livingseasons$wrap(colors, Blocks.SPRUCE_LEAVES, (state, level, pos, base) -> SeasonalColors.spruce(level, pos, base));
+		livingseasons$wrap(colors, Blocks.JUNGLE_LEAVES, (state, level, pos, base) -> SeasonalColors.jungle(pos, base));
+		livingseasons$wrap(colors, Blocks.ACACIA_LEAVES, (state, level, pos, base) -> SeasonalColors.acacia(pos, base));
+		livingseasons$wrap(colors, Blocks.MANGROVE_LEAVES, (state, level, pos, base) -> SeasonalColors.mangrove(pos, base));
 		colors.register(List.of(new BlockTintSource() {
 			@Override
 			public int color(BlockState state) {
@@ -57,5 +45,27 @@ public abstract class BlockColorsMixin {
 				return SeasonalColors.leafPile(pos);
 			}
 		}), ModBlocks.LEAF_PILE);
+	}
+
+	@Unique
+	private static void livingseasons$wrap(BlockColors colors, Block block, LeafTint tint) {
+		// Cherry, azalea, pale oak and poplar have no tint of their own: treat it as white.
+		BlockTintSource original = colors.getTintSource(block.defaultBlockState(), 0);
+		colors.register(List.of(new BlockTintSource() {
+			@Override
+			public int color(BlockState state) {
+				return original == null ? -1 : original.color(state);
+			}
+
+			@Override
+			public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+				return tint.color(state, level, pos, original == null ? -1 : original.colorInWorld(state, level, pos));
+			}
+
+			@Override
+			public Set<Property<?>> relevantProperties() {
+				return original == null ? Set.of() : original.relevantProperties();
+			}
+		}), block);
 	}
 }
