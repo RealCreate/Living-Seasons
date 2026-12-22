@@ -14,6 +14,7 @@
 			"net.livingseasons.test.AdventuringTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.FeaturesTest",
+			"net.livingseasons.test.FloodTest",
 			"net.livingseasons.test.TemperatureTest",
 			"net.livingseasons.test.SeasonsVisualTest",
 			"net.livingseasons.test.WorldSettingsTest",

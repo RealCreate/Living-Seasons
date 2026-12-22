@@ -20,6 +20,10 @@ Not released yet. The next version bump takes these notes into its own section.
   - Looking for the nearest buried treasure takes a fraction of the time.
   - Returning to land that you last saw in another season no longer makes the game hitch while snow comes or goes.
 
+- **Fixed: water piling up on rivers and the sea.**
+  - Spring floods climbed on top of the water itself and left mounds and walls of water that never went away. Floods now only cover the low banks of a river, a few blocks in, and all of it drains in summer.
+  - Worlds that already have it are cleaned up by themselves as you visit the places. Pools with walls around them stay.
+
 ## 1.2.1
 
 - Tree felling: chop the bottom log of a natural tree with an axe and the whole tree comes down, leaves and all. The bigger the tree, the longer it takes. Sneak to break one log. Log houses are never felled.

@@ -35,6 +35,10 @@ public final class SeasonServer {
 	public static final AttachmentType<Integer> CHUNK_STAMP = AttachmentRegistry.create(LivingSeasons.id("season_stamp"),
 		b -> b.persistent(Codec.INT));
 
+	/** Set once a chunk is known to be free of the raised water that floods left behind up to version 1.2.1. */
+	public static final AttachmentType<Boolean> FLOOD_CHECKED = AttachmentRegistry.create(LivingSeasons.id("flood_checked"),
+		b -> b.persistent(Codec.BOOL));
+
 	/** Players currently caught in a blizzard (hunger drains twice as fast). */
 	private static final Set<UUID> IN_BLIZZARD = new HashSet<>();
 
@@ -54,6 +58,7 @@ public final class SeasonServer {
 		IN_BLIZZARD.clear();
 		Avalanches.clear();
 		CatchUp.clear();
+		FloodRepair.clear();
 		Climate.clearRivers(false);
 		SeasonClock.setActive(false);
 	}
@@ -110,6 +115,7 @@ public final class SeasonServer {
 		}
 		Avalanches.tick(level);
 		CatchUp.tick(level);
+		FloodRepair.tick(level);
 	}
 
 	private static void updateWind(ServerLevel level, SeasonData data, RandomSource random) {

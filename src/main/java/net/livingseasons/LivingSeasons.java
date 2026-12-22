@@ -22,6 +22,7 @@ import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.world.CatchUp;
+import net.livingseasons.world.FloodRepair;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.registries.Registries;
 import net.livingseasons.world.MapSketches;
@@ -67,7 +68,10 @@ public class LivingSeasons implements ModInitializer {
 			}
 			SeasonServer.tickLevel(level);
 		});
-		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> CatchUp.onChunkLoad(level, chunk));
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+			CatchUp.onChunkLoad(level, chunk);
+			FloodRepair.onChunkLoad(level, chunk, generated);
+		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sender.sendPacket(SeasonServer.payload()));
 		// Before any chunk loads, and again whenever biome tags change.
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> Climate.assignZones(server.registryAccess()));

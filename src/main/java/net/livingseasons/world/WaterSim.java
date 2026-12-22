@@ -30,6 +30,9 @@ public final class WaterSim {
 	private WaterSim() {
 	}
 
+	/** How many blocks from the river its floods can still spread. */
+	private static final int FLOOD_REACH = 4;
+
 	private static boolean isWaterSource(ServerLevel level, BlockPos pos) {
 		FluidState f = level.getFluidState(pos);
 		return f.isSourceOfType(Fluids.WATER) && level.getBlockState(pos).is(Blocks.WATER);
@@ -137,14 +140,16 @@ public final class WaterSim {
 		}
 	}
 
-	/** Spring meltwater: rivers spill over their low banks. */
+	/**
+	 * Spring meltwater: rivers spill over their low banks. Only onto land: a block of water on top of other water
+	 * stands out as a mound, and once it spreads it buries the whole river and the sea behind it.
+	 */
 	public static void flood(ServerLevel level, SeasonData data, BlockPos water, Holder<Biome> biome, RandomSource random) {
-		boolean river = biome.is(BiomeTags.IS_RIVER);
 		boolean floodWater = data.flooded.contains(water.asLong());
-		if (!river && !floodWater) {
+		if (data.flooded.size() > 6000 || random.nextInt(3) != 0) {
 			return;
 		}
-		if (data.flooded.size() > 6000 || random.nextInt(3) != 0) {
+		if (floodWater ? !nearRiverWater(level, water) : water.getY() != level.getSeaLevel() - 1 || !isRiver(level, water, biome)) {
 			return;
 		}
 		// River water rises one block; flood water spreads at its own level.
@@ -158,7 +163,7 @@ public final class WaterSim {
 		}
 		BlockPos below = target.below();
 		BlockState belowState = level.getBlockState(below);
-		if (belowState.getCollisionShape(level, below).isEmpty() && !belowState.is(Blocks.WATER)) {
+		if (belowState.getCollisionShape(level, below).isEmpty() || !belowState.getFluidState().isEmpty()) {
 			return;
 		}
 		if (!level.canSeeSky(target)) {
@@ -167,6 +172,54 @@ public final class WaterSim {
 		level.setBlockAndUpdate(target, Blocks.WATER.defaultBlockState());
 		data.flooded.add(target.asLong());
 		Deeds.near(level, target, 32, "flood");
+	}
+
+	/** Rivers lie at sea level. The water along their banks often belongs to the land biome there, so look a little further out. */
+	private static boolean isRiver(ServerLevel level, BlockPos water, Holder<Biome> biome) {
+		if (biome.is(BiomeTags.IS_RIVER)) {
+			return true;
+		}
+		if (biome.is(BiomeTags.IS_OCEAN)) {
+			return false;
+		}
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (level.getBiome(water.relative(d, 8)).is(BiomeTags.IS_RIVER) || level.getBiome(water.relative(d, 16)).is(BiomeTags.IS_RIVER)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Floods stay on the banks. On flat land they would otherwise spread without end. */
+	private static boolean nearRiverWater(ServerLevel level, BlockPos flood) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			for (int dist = 1; dist <= FLOOD_REACH; dist++) {
+				if (level.isWaterAt(flood.offset(d.getStepX() * dist, -1, d.getStepZ() * dist))) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Is there flood water beside this block? Minecraft makes a new water source between two others. Beside flood water
+	 * it must not: nobody would know of the new source, so it would stay behind when the flood drains away.
+	 */
+	public static boolean touchesFlood(ServerLevel level, BlockPos pos) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return false;
+		}
+		SeasonData data = SeasonServer.data(level);
+		if (data.flooded.isEmpty()) {
+			return false;
+		}
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (data.flooded.contains(BlockPos.asLong(pos.getX() + d.getStepX(), pos.getY(), pos.getZ() + d.getStepZ()))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** As summer comes, the floods drain away. */
