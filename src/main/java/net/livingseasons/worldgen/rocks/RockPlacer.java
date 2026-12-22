@@ -10,6 +10,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -18,6 +19,8 @@ import java.util.List;
 /** Sets one boulder, arch or spire into the ground. */
 public final class RockPlacer {
 	private static final int MAX_REACH = 23, MAX_BASE = 14;
+	/** Rocks that ask for at least this much water are out at sea. */
+	private static final int OPEN_SEA = 3;
 
 	public record Choice(RockGrower.Kind rock, int weight) {
 		static final Codec<Choice> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -61,8 +64,10 @@ public final class RockPlacer {
 		long seed = random.nextLong();
 		// Worlds made before the redrawn rocks keep the old ones, so the sea looks the same on both sides of explored land.
 		boolean redrawn = WorldSettings.active().rockShapes >= 2, stack = redrawn && kind.name().equals("sea_stack");
+		// Out in the sea a low reef, pillars only at the foot of rocky shores.
+		boolean reef = stack && config.minWater >= OPEN_SEA;
 		RockGrower.Rock rock = stack ? null : RockGrower.grow(kind, seed, 1);
-		int reach = stack ? SeaStack.REACH : rock.reach();
+		int reach = reef ? SeaRocks.REACH : stack ? SeaStack.REACH : rock.reach();
 		if (reach > MAX_REACH) {
 			return false;
 		}
@@ -73,7 +78,7 @@ public final class RockPlacer {
 		}
 		int ground = level.getHeight(floor, x, z), low = ground;
 		int water = level.getHeight(generating ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.WORLD_SURFACE, x, z) - ground;
-		if (water < config.minWater || water > config.maxWater) {
+		if (water < config.minWater || water > config.maxWater || stack && !reef && water >= OPEN_SEA) {
 			return false;
 		}
 		int d = Math.max(1, reach / 2);
@@ -90,7 +95,7 @@ public final class RockPlacer {
 		}
 		int y = (ground + low) / 2;
 		if (stack) {
-			rock = SeaStack.grow(seed, level.getSeaLevel() - y);
+			rock = reef ? SeaRocks.grow(seed, level.getSeaLevel() - y) : SeaStack.grow(seed, level.getSeaLevel() - y);
 		}
 		if (y + rock.top() >= level.getMaxY()) {
 			return false;
@@ -99,6 +104,9 @@ public final class RockPlacer {
 		int[] cells = rock.cells();
 		for (int i = 0; i < cells.length; i += 3) {
 			BlockState there = level.getBlockState(p.set(x + cells[i], y + cells[i + 1], z + cells[i + 2]));
+			if (stack && (there.is(Blocks.KELP) || there.is(Blocks.KELP_PLANT) || buried(level, floor, p, 3))) {
+				continue;
+			}
 			if (!WorldgenBlocks.isOpen(there) && !WorldgenBlocks.isNatural(there) || there.is(BlockTags.LOGS)) {
 				return false;
 			}
@@ -107,6 +115,9 @@ public final class RockPlacer {
 		for (int i = 0; i < names.length; i++) {
 			int cy = cells[i * 3 + 1];
 			p.set(x + cells[i * 3], y + cy, z + cells[i * 3 + 2]);
+			if (stack && buried(level, floor, p, 1)) {
+				continue;
+			}
 			String name = names[i];
 			if (redrawn && name.equals("grass_block") && !level.getFluidState(p.move(0, 1, 0)).isEmpty()) {
 				// Grass does not grow under water.
@@ -122,6 +133,11 @@ public final class RockPlacer {
 			}
 		}
 		return true;
+	}
+
+	/** Whether a spot is at least this far under the sea floor, where a rock would only replace ore or a mineshaft. */
+	private static boolean buried(WorldGenLevel level, Heightmap.Types floor, BlockPos pos, int depth) {
+		return pos.getY() < level.getHeight(floor, pos.getX(), pos.getZ()) - depth;
 	}
 
 	private static RockGrower.Kind pick(Config config, RandomSource random) {

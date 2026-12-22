@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.SplittableRandom;
 
 /**
- * Pillars of rock that the sea has cut off from a coast: steep, layered cliffs that are worn thin at the waterline,
+ * Pillars of rock at the foot of a rocky shore: steep, layered cliffs that are worn thin at the waterline,
  * stand on a wider foot, and have soil and grass only on top. One tall stack, often with lower ones beside it.
  */
 final class SeaStack {

@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Rocks in the sea: generates a stretch of ocean, checks that no grass grows under water and takes pictures of the first
- * stacks. Also checks that worlds from 1.3.0 and older keep their old rocks. LS_ROCKS=1 shows those old rocks instead, LS_SEED picks the seed.
+ * stacks. Also checks that worlds from 1.3.1 and older keep their old rocks. LS_ROCKS=1 shows those old rocks instead, LS_SEED picks the seed.
  */
 public class SeaStackTest implements FabricClientGameTest {
 	private static final int CHUNKS = 28;
@@ -69,9 +69,12 @@ public class SeaStackTest implements FabricClientGameTest {
 			System.out.printf("[SeaStacks] %d stacks near %d %d, %d grass blocks under water%n", stacks.size(), ocean[0], ocean[1], drowned);
 			check(!stacks.isEmpty(), "no rocks in the sea");
 			check(old || drowned == 0, drowned + " grass blocks under water");
+			if (!old) {
+				net.livingseasons.worldgen.rocks.RockChecks.nothingFloats();
+			}
 			int n = 0;
 			for (int[] at : stacks.subList(0, Math.min(6, stacks.size()))) {
-				server.runCommand("tp @a " + (at[0] - 19) + " " + 75 + " " + (at[1] - 19) + " -45 12");
+				server.runCommand("tp @a " + (at[0] - 24) + " " + 78 + " " + (at[1] - 24) + " -45 22");
 				context.runOnClient(client -> client.options.renderDistance().set(6));
 				context.runOnClient(client -> client.options.fov().set(80));
 				context.waitTicks(n == 0 ? 160 : 50);
@@ -83,7 +86,7 @@ public class SeaStackTest implements FabricClientGameTest {
 		System.out.println("[SeaStacks] all passed");
 	}
 
-	/** The world's own file names its rocks, and a file without that line means the rocks of 1.3.0 and older. */
+	/** The world's own file names its rocks, and a file without that line means the rocks of 1.3.1 and older. */
 	private static int savedShapes(MinecraftServer server) {
 		Path file = server.getWorldPath(LevelResource.ROOT).resolve(WorldSettings.FILE);
 		WorldSettings saved = WorldSettings.read(file);
@@ -121,14 +124,14 @@ public class SeaStackTest implements FabricClientGameTest {
 		throw new AssertionError("no ocean found");
 	}
 
-	/** Middles of rocks that stand at least five blocks out of the water, no two within 40 blocks. */
+	/** Middles of rocks that stand at least four blocks out of the water, no two within 40 blocks. */
 	private static List<int[]> stacks(ServerLevel level, int x0, int z0) {
 		List<int[]> out = new ArrayList<>();
 		var biomes = TestCompat.biomes(level);
 		for (int x = 0; x < CHUNKS * 16; x += 3) {
 			for (int z = 0; z < CHUNKS * 16; z += 3) {
 				int px = x0 + x, pz = z0 + z;
-				if (level.getHeight(Heightmap.Types.OCEAN_FLOOR, px, pz) >= level.getSeaLevel() + 5
+				if (level.getHeight(Heightmap.Types.OCEAN_FLOOR, px, pz) >= level.getSeaLevel() + 4
 						&& biomes.at(px >> 2, 15, pz >> 2).unwrapKey().map(b -> b.identifier().getPath().contains("ocean")).orElse(false)
 						&& out.stream().noneMatch(o -> Math.abs(o[0] - px) + Math.abs(o[1] - pz) < 40)) {
 					out.add(new int[] {px + 3, pz});
