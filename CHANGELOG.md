@@ -19,6 +19,8 @@ Not released yet. The next version bump takes these notes into its own section.
   - Snowy plains and snowy taiga thaw for a short summer. Glaciers, ice spikes, snowy peaks and frozen oceans stay frozen.
   - High forests get a proper summer: cooling with height eases off sooner.
   - Trees follow their climate too: earlier fall in cold places, no fall in the tropics.
+  - Grass survives the winter under deep snow. Before, it died and spring came up as bare dirt.
+  - Shallow ice along shores melts in spring too, instead of staying all year.
   - Bees stay out all year where winters are warm, tropical crops have no off-season, rainforests don't catch wildfire, and swamp and jungle ponds no longer dry up.
 - **Every tree changes color:**
   - Fall colors use Minecraft's own leaf textures (or your resource pack's), turned bright enough to take the color properly instead of going muddy.

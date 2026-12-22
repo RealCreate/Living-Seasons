@@ -6,7 +6,6 @@
 		"AtmosphericFogEnvironmentMixin",
 		"BiomeColorsMixin",
 		"BlockColorsMixin",
-		"ClientLevelMixin",
 		"SectionCompilerMixin",
 		"SpriteContentsAccessor",
 		"SpriteSourceListMixin"

@@ -67,38 +67,44 @@ public final class WaterSim {
 		}
 		ClimateZone here = ClimateZone.of(level.getBiome(water).value());
 		if (here == ClimateZone.RIVER) {
-			return Climate.zone(level, water).riversFreeze() && !nearOpenSea(level, water);
+			return Climate.zone(level, water).riversFreeze() && !nearOpenWater(level, water, false);
 		}
-		return here == ClimateZone.POLAR || here.lakesFreeze() && !nearOpenSea(level, water);
+		return here == ClimateZone.POLAR || here.lakesFreeze() && !nearOpenWater(level, water, !here.riversFreeze());
 	}
 
-	/** Per 8x8 column: is the open sea close by? Biomes never move, so each answer is only worked out once. */
-	private static final Long2BooleanOpenHashMap NEAR_SEA = new Long2BooleanOpenHashMap();
+	/** Per 8x8 column: is the open sea, or a river that stays open, close by? Biomes never move, so each answer is only worked out once. */
+	private static final Long2BooleanOpenHashMap NEAR_OPEN_WATER = new Long2BooleanOpenHashMap();
 
 	static void clearCache() {
-		NEAR_SEA.clear();
+		NEAR_OPEN_WATER.clear();
 	}
 
-	/** Bays and coasts reach into land biomes, so the sea there is still the sea. */
-	private static boolean nearOpenSea(ServerLevel level, BlockPos water) {
+	/** Bays and wide rivers reach into the land biomes beside them, and the water there is still the same water. */
+	private static boolean nearOpenWater(ServerLevel level, BlockPos water, boolean riversStayOpen) {
 		long key = ((long) (water.getX() >> 3) << 32) | ((water.getZ() >> 3) & 0xFFFFFFFFL);
-		if (NEAR_SEA.containsKey(key)) {
-			return NEAR_SEA.get(key);
+		if (riversStayOpen) {
+			key ^= 1L << 62;
 		}
-		if (NEAR_SEA.size() > 65536) {
-			NEAR_SEA.clear();
+		if (NEAR_OPEN_WATER.containsKey(key)) {
+			return NEAR_OPEN_WATER.get(key);
 		}
-		boolean near = findOpenSea(level, new BlockPos((water.getX() & ~7) + 4, water.getY(), (water.getZ() & ~7) + 4));
-		NEAR_SEA.put(key, near);
+		if (NEAR_OPEN_WATER.size() > 65536) {
+			NEAR_OPEN_WATER.clear();
+		}
+		boolean near = findOpenWater(level, new BlockPos((water.getX() & ~7) + 4, water.getY(), (water.getZ() & ~7) + 4), riversStayOpen);
+		NEAR_OPEN_WATER.put(key, near);
 		return near;
 	}
 
-	private static boolean findOpenSea(ServerLevel level, BlockPos center) {
+	private static boolean findOpenWater(ServerLevel level, BlockPos center, boolean riversStayOpen) {
 		for (int dist = 12; dist <= 60; dist += 12) {
 			for (int dx = -1; dx <= 1; dx++) {
 				for (int dz = -1; dz <= 1; dz++) {
 					Holder<Biome> biome = level.getBiome(center.offset(dx * dist, 0, dz * dist));
 					if (biome.is(BiomeTags.IS_OCEAN) && ClimateZone.of(biome.value()) != ClimateZone.POLAR) {
+						return true;
+					}
+					if (riversStayOpen && dist <= 24 && ClimateZone.of(biome.value()) == ClimateZone.RIVER) {
 						return true;
 					}
 				}
@@ -107,13 +113,19 @@ public final class WaterSim {
 		return false;
 	}
 
+	/** Ice that was water: thin ice, ice floating on water, and the shallow edges of sea-level water, frozen to the ground. */
+	public static boolean isFrozenWater(ServerLevel level, BlockPos pos, BlockState ice) {
+		return ice.is(ModBlocks.THIN_ICE) || ice.is(Blocks.ICE) && (level.getFluidState(pos.below()).is(Fluids.WATER)
+			|| pos.getY() == level.getSeaLevel() - 1 && Climate.isNaturalGround(level.getBlockState(pos.below())));
+	}
+
 	/** Above freezing, or where water never freezes: surface ice on water thins and breaks up. */
 	public static void thaw(ServerLevel level, BlockPos icePos, BlockState ice, RandomSource random) {
 		if (Climate.temperature(level, icePos) < 0.25f && canFreeze(level, icePos)) {
 			return;
 		}
-		if (!level.getFluidState(icePos.below()).is(Fluids.WATER)) {
-			return; // only lake/river ice, never ice someone built with
+		if (!isFrozenWater(level, icePos, ice)) {
+			return; // never ice someone built with
 		}
 		if (ice.is(ModBlocks.THIN_ICE)) {
 			if (random.nextInt(2) == 0) {

@@ -89,7 +89,7 @@ public final class CatchUp {
 				}
 				float temp = Climate.temperature(level, top);
 				BlockState belowState = chunk.getBlockState(below);
-				boolean ice = (belowState.is(Blocks.ICE) || belowState.is(ModBlocks.THIN_ICE)) && chunk.getFluidState(below.below()).is(Fluids.WATER);
+				boolean ice = WaterSim.isFrozenWater(level, below, belowState);
 				if (ice && (temp > 0.25f || !WaterSim.canFreeze(level, below))) {
 					// The thaw, or sea ice from before the sea stopped freezing. Snow on it goes too.
 					if (chunk.getBlockState(top).is(Blocks.SNOW)) {
@@ -104,7 +104,9 @@ public final class CatchUp {
 						boolean deepWinter = temp < -0.05f;
 						if (WaterSim.coldEnough(level, below) && (deepWinter || WaterSim.touchesShore(level, below))
 							&& level.getBrightness(LightLayer.BLOCK, below) < 10 && WaterSim.canFreeze(level, below)) {
-							level.setBlock(below, deepWinter ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
+							// Puddles stay thin ice, so the thaw can tell them from ice someone placed.
+							boolean deep = chunk.getFluidState(below.below()).is(Fluids.WATER);
+							level.setBlock(below, deepWinter && deep ? Blocks.ICE.defaultBlockState() : ModBlocks.THIN_ICE.defaultBlockState(), Block.UPDATE_CLIENTS);
 						}
 						continue;
 					}

@@ -115,7 +115,7 @@ public class ThinIceBlock extends IceBlock {
 			// Heal small cracks, then thicken into real ice.
 			if (state.getValue(AGE) > 0) {
 				level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) - 1), 2);
-			} else if (random.nextInt(6) == 0) {
+			} else if (random.nextInt(6) == 0 && !level.getFluidState(pos.below()).isEmpty()) {
 				level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
 			}
 		} else {

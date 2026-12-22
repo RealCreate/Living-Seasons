@@ -31,7 +31,7 @@ public class ClimateTest implements FabricClientGameTest {
 	private final List<String> failures = new ArrayList<>();
 
 	/** Ice, snow and open water around a spot, in percent of columns. */
-	private record Cover(int ice, int snow, int water, float temperature) {
+	private record Cover(int ice, int snow, int water, int grass, float temperature) {
 	}
 
 	@Override
@@ -49,7 +49,9 @@ public class ClimateTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
 
-			leafWall(context, sp);
+			if (System.getenv("LS_PLACES") == null) {
+				leafWall(context, sp);
+			}
 
 			// Nobody has been to these places yet, so their chunks are generated in the middle of winter.
 			server.runCommand("season set winter 4");
@@ -64,7 +66,7 @@ public class ClimateTest implements FabricClientGameTest {
 			river(context, server);
 
 			server.runCommand("season set summer 4");
-			expect(context, sp, "minecraft:snowy_plains", c -> c.snow == 0 && c.ice == 0, "thawed");
+			expect(context, sp, "minecraft:snowy_plains", c -> c.snow == 0 && c.ice == 0 && c.grass > 50, "thawed, green");
 			expect(context, sp, "minecraft:frozen_ocean", c -> c.ice > 5, "sea ice");
 			expect(context, sp, "minecraft:snowy_slopes", c -> c.snow > 20, "snow");
 		}
@@ -121,6 +123,11 @@ public class ClimateTest implements FabricClientGameTest {
 	}
 
 	private void expect(ClientGameTestContext context, TestSingleplayerContext sp, String biome, java.util.function.Predicate<Cover> check, String wanted) {
+		// LS_PLACES=plains,swamp checks only those biomes.
+		String places = System.getenv("LS_PLACES");
+		if (places != null && !List.of(places.split(",")).contains(biome.substring(10))) {
+			return;
+		}
 		TestServerContext server = sp.getServer();
 		BlockPos pos = find(server, biome);
 		if (pos == null) {
@@ -163,7 +170,7 @@ public class ClimateTest implements FabricClientGameTest {
 	}
 
 	private static Cover cover(ServerLevel level, BlockPos center, String biome) {
-		int columns = 0, ice = 0, snow = 0, water = 0;
+		int columns = 0, ice = 0, snow = 0, water = 0, grass = 0;
 		for (int x = center.getX() - 48; x <= center.getX() + 48; x++) {
 			for (int z = center.getZ() - 48; z <= center.getZ() + 48; z++) {
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
@@ -174,11 +181,12 @@ public class ClimateTest implements FabricClientGameTest {
 				BlockState below = level.getBlockState(top.below());
 				if (below.is(Blocks.ICE) || below.is(ModBlocks.THIN_ICE)) ice++;
 				if (below.is(Blocks.WATER)) water++;
+				if (below.is(Blocks.GRASS_BLOCK)) grass++;
 				if (level.getBlockState(top).is(Blocks.SNOW) || below.is(Blocks.SNOW)) snow++;
 			}
 		}
 		int n = Math.max(1, columns);
-		return new Cover(ice * 100 / n, snow * 100 / n, water * 100 / n, Climate.temperature(level, new BlockPos(center.getX(), 64, center.getZ())));
+		return new Cover(ice * 100 / n, snow * 100 / n, water * 100 / n, grass * 100 / n, Climate.temperature(level, new BlockPos(center.getX(), 64, center.getZ())));
 	}
 
 	/** Mid winter: every river column near a few rivers follows the land it runs through. */
