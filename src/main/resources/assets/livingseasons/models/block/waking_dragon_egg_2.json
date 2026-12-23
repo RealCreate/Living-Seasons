@@ -1,0 +1,6 @@
+{
+  "parent": "livingseasons:block/waking_dragon_egg",
+  "textures": {
+    "cracks": "livingseasons:block/waking_dragon_egg/cracks_2"
+  }
+}

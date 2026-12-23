@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "cracks=0": {
+      "model": "livingseasons:block/waking_dragon_egg_0"
+    },
+    "cracks=1": {
+      "model": "livingseasons:block/waking_dragon_egg_1"
+    },
+    "cracks=2": {
+      "model": "livingseasons:block/waking_dragon_egg_2"
+    },
+    "cracks=3": {
+      "model": "livingseasons:block/waking_dragon_egg_3"
+    },
+    "cracks=4": {
+      "model": "livingseasons:block/waking_dragon_egg_4"
+    }
+  }
+}
