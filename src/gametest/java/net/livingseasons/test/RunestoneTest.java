@@ -26,13 +26,20 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -57,8 +64,8 @@ public class RunestoneTest implements FabricClientGameTest {
 			save = sp.getWorldSave();
 			TestServerContext server = sp.getServer();
 			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "time set 3000",
-				"weather clear", "season set summer 3", "gamerule show_advancement_messages false", "forceload add -48 -48 48 48", "forceload add 1488 -16 1512 16",
-				"fill -40 " + (Y - 1) + " -40 40 " + (Y - 1) + " 40 grass_block", "fill 1490 " + (Y - 1) + " -10 1510 " + (Y - 1) + " 10 grass_block",
+				"weather clear", "season set summer 3", "gamerule show_advancement_messages false", "forceload add -48 -48 48 48", "forceload add 1472 -32 1528 32",
+				"fill -40 " + (Y - 1) + " -40 40 " + (Y - 1) + " 40 grass_block", "fill 1476 " + (Y - 1) + " -24 1524 " + (Y - 1) + " 24 grass_block",
 				"tp @p 0.5 " + Y + " 3.5 180 0", "gamemode survival @p"}) {
 				server.runCommand(c);
 			}
@@ -66,6 +73,7 @@ public class RunestoneTest implements FabricClientGameTest {
 			recipes(server);
 			breaking(context, server);
 			travel(context, sp);
+			mounts(context, sp);
 			gallery(context, sp);
 		}
 		try (TestSingleplayerContext sp = save.open()) {
@@ -219,6 +227,78 @@ public class RunestoneTest implements FabricClientGameTest {
 			return 0;
 		});
 		log("tablet works and rests");
+	}
+
+	/** Mounts come along, land where all of them fits, and nobody goes where they do not fit. */
+	private static void mounts(ClientGameTestContext context, TestSingleplayerContext sp) {
+		TestServerContext server = sp.getServer();
+		server.runCommand("xp set @p 40 levels");
+		server.runCommand("effect give @p resistance infinite 4 true");
+		// Pillars around the stone leave room for a player, but not for anything wide.
+		on(server, p -> {
+			for (int x = -6; x <= 6; x += 2) {
+				for (int z = -6; z <= 6; z += 2) {
+					if (x != 0 || z != 0) {
+						p.level().setBlockAndUpdate(AWAY.offset(x, 0, z), Blocks.OAK_LOG.defaultBlockState());
+						p.level().setBlockAndUpdate(AWAY.offset(x, 1, z), Blocks.OAK_LOG.defaultBlockState());
+					}
+				}
+			}
+			return 0;
+		});
+		for (EntityType<? extends Mob> type : List.of(EntityTypes.HORSE, EntityTypes.HAPPY_GHAST, EntityTypes.RAVAGER)) {
+			ride(context, sp, type, HOME, AWAY, true);
+			context.takeScreenshot("runes_mount_" + BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+			dismiss(server);
+		}
+		// A roof over the whole place: the ghast finds room above it, the ravager has to stay.
+		server.runCommand("fill 1476 " + (Y + 2) + " -24 1524 " + (Y + 6) + " 24 stone keep");
+		ride(context, sp, EntityTypes.HAPPY_GHAST, HOME, AWAY, true);
+		check(on(server, p -> p.getY()) > Y + 7, "The ghast must arrive in the air");
+		dismiss(server);
+		ride(context, sp, EntityTypes.RAVAGER, HOME, AWAY, false);
+		dismiss(server);
+		server.runCommand("effect clear @p");
+		server.runCommand("clear @p");
+		log("mounts land where they fit");
+	}
+
+	private static void ride(ClientGameTestContext context, TestSingleplayerContext sp, EntityType<? extends Mob> type, BlockPos from, BlockPos to, boolean fits) {
+		TestServerContext server = sp.getServer();
+		String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+		server.runCommand("tp @p 0.5 " + Y + " 5.5 180 0");
+		server.runCommand("xp set @p 40 levels");
+		context.waitTicks(5);
+		on(server, p -> {
+			Mob mount = type.create(p.level(), EntitySpawnReason.COMMAND);
+			mount.setNoAi(true);
+			mount.setPos(0.5, Y, 5.5);
+			p.level().addFreshEntity(mount);
+			check(p.startRiding(mount, true, false), "Cannot ride a " + name);
+			return 0;
+		});
+		context.waitTicks(5);
+		go(sp, context, from, to);
+		context.waitTicks(80);
+		TestCompat.waitForChunksRender(sp);
+		on(server, p -> {
+			check(p.getVehicle() != null && p.getVehicle().getType() == type, "Fell off the " + name);
+			check(p.getX() > 1000 == fits, "The " + name + (fits ? " did not arrive" : " must not go where it does not fit") + ", x " + p.getX());
+			// Exploration grows on the way, so later trips are cheaper.
+			check(p.experienceLevel < 40 == fits, "The price of a trip on a " + name + " was " + (40 - p.experienceLevel));
+			check(p.level().noCollision(p.getVehicle(), p.getVehicle().getBoundingBox()) && p.level().noCollision(p), "The " + name + " is stuck in a wall at " + p.getVehicle().position());
+			log(name + " at " + p.getVehicle().position());
+			return 0;
+		});
+	}
+
+	private static void dismiss(TestServerContext server) {
+		on(server, p -> {
+			Entity mount = p.getVehicle();
+			p.stopRiding();
+			mount.discard();
+			return 0;
+		});
 	}
 
 	private static void go(TestSingleplayerContext sp, ClientGameTestContext context, BlockPos from, BlockPos to) {

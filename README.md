@@ -107,7 +107,8 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![Runestones in fall](docs/runestones.png)
 
-- Carved standing stones that take you from one to another. Touch one to wake it, touch it again for the travel map, pick a stone and stand still for two seconds. Your mount and animals on a lead come along.
+- Carved standing stones that take you from one to another. Touch one to wake it, touch it again for the travel map, pick a stone and stand still for two seconds. Your mount and animals on a lead come along, and land where all of them fits; a mount that flies can also arrive in the air above the stone.
+- New worlds have them from the start: a Great Runestone on every village square, and a wayshrine where one road joins another. The travel map draws the roads.
 - The runes glow in the color of the season. Ivy climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing.
 
 | | Made of | Trips | Reach |
