@@ -1,5 +1,6 @@
 package net.livingseasons.client.worldgen;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Opens from the Customize button next to the Default world type. The build limit is a slider with a box to type it in.
@@ -49,7 +51,8 @@ public class WorldSettingsScreen extends Screen {
 		}
 	}
 
-	private static final List<Choice> CHOICES = List.of(
+	private static final boolean PLENTY = FabricLoader.getInstance().isModLoaded("biomesoplenty");
+	private static final List<Choice> CHOICES = Stream.of(
 			new Choice("mountains", values("low", 0.5, "normal", 1, "huge", 1.4), s -> s.mountainHeight, (s, v) -> s.mountainHeight = v),
 			new Choice("slopes", values("gentle", 0.7, "normal", 1, "steep", 1.5), s -> s.mountainSteepness, (s, v) -> s.mountainSteepness = v),
 			new Choice("rivers", values("narrow", 0.55, "normal", 1, "wide", 2), s -> s.riverWidth, (s, v) -> s.riverWidth = v),
@@ -59,10 +62,13 @@ public class WorldSettingsScreen extends Screen {
 			new Choice("trees", values("small", 0.75, "normal", 1, "large", 1.25), s -> s.treeSize, (s, v) -> s.treeSize = v),
 			new Choice("giants", values("off", 0, "rare", 0.4, "normal", 1, "common", 1.5), s -> s.giantTrees, (s, v) -> s.giantTrees = v),
 			new Choice("boulders", values("off", 0, "rare", 0.4, "normal", 1, "common", 2), s -> s.boulders, (s, v) -> s.boulders = v),
+			new Choice("volcanoes", values("off", 0, "rare", 0.4, "normal", 1, "common", 1.3), s -> s.volcanoes, (s, v) -> s.volcanoes = v),
 			new Choice("roads", values("off", 0, "on", 1), s -> s.villageRoads ? 1.0 : 0.0, (s, v) -> s.villageRoads = v > 0.5),
 			new Choice("structures", values("off", 0, "on", 1), s -> s.yungsStructures.isEmpty() ? 0.0 : 1.0, (s, v) -> s.setYungsStructures(v > 0.5)),
+			new Choice("plenty", values("off", 0, "plenty_biomes", 1, "plenty_blocks", 2), s -> (double) s.biomesOPlenty, (s, v) -> s.biomesOPlenty = v.intValue()),
 			new Choice("season", List.of(new Value("season_default", 0), new Value("season_3", 3), new Value("season_7", 7),
-					new Value("season_14", 14), new Value("season_28", 28)), s -> (double) s.daysPerSeason, (s, v) -> s.daysPerSeason = v.intValue()));
+					new Value("season_14", 14), new Value("season_28", 28)), s -> (double) s.daysPerSeason, (s, v) -> s.daysPerSeason = v.intValue()))
+			.filter(choice -> PLENTY || !choice.key.equals("plenty")).toList();
 
 	private static List<Value> values(Object... namesAndNumbers) {
 		List<Value> out = new ArrayList<>();
@@ -78,7 +84,7 @@ public class WorldSettingsScreen extends Screen {
 
 	private final Screen parent;
 	private final Consumer<WorldSettings> done;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, PLENTY ? 26 : 33, PLENTY ? 30 : 33);
 	private final List<Button> buttons = new ArrayList<>();
 	private WorldSettings settings;
 	private HeightSlider heightSlider;
@@ -95,7 +101,7 @@ public class WorldSettingsScreen extends Screen {
 	protected void init() {
 		buttons.clear();
 		layout.addTitleHeader(title, font);
-		GridLayout grid = new GridLayout().spacing(4);
+		GridLayout grid = new GridLayout().columnSpacing(4).rowSpacing(PLENTY ? 2 : 4);
 		GridLayout.RowHelper rows = grid.createRowHelper(2);
 		heightSlider = new HeightSlider();
 		heightBox = new HeightBox();

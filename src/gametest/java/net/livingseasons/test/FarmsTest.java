@@ -188,7 +188,7 @@ public class FarmsTest implements FabricClientGameTest {
 		Map<String, Integer> drops = on(server, FarmsTest::drops);
 		log("grinder at " + x + ": " + seen + " mobs, " + drops);
 		check(!drops.isEmpty(), "The grinder must give drops");
-		check(drops.keySet().stream().noneMatch(d -> d.contains("diamond") || d.contains("netherite") || d.contains("emerald") || d.contains("golden_apple")),
+		check(drops.keySet().stream().noneMatch(d -> d.contains("diamond") || d.contains("netherite") || d.contains("emerald") || d.contains("golden_apple") || d.contains("rune")),
 			"No treasure from a grinder");
 		return seen;
 	}
@@ -196,7 +196,7 @@ public class FarmsTest implements FabricClientGameTest {
 	private static Map<String, Integer> drops(ServerPlayer p) {
 		Map<String, Integer> out = new TreeMap<>();
 		for (ItemEntity e : p.level().getEntitiesOfClass(ItemEntity.class, new AABB(p.blockPosition()).inflate(30))) {
-			out.merge(e.getItem().typeHolder().getRegisteredName().substring(10), e.getItem().getCount(), Integer::sum);
+			out.merge(e.getItem().typeHolder().getRegisteredName().replace("minecraft:", ""), e.getItem().getCount(), Integer::sum);
 		}
 		return out;
 	}
@@ -206,7 +206,7 @@ public class FarmsTest implements FabricClientGameTest {
 	}
 
 	private static String name(Entity e) {
-		return e.typeHolder().getRegisteredName().substring(10);
+		return e.typeHolder().getRegisteredName().replace("minecraft:", "");
 	}
 
 	private static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {

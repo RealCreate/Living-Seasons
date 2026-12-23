@@ -130,10 +130,20 @@ public final class LivingWorlds {
 			if (!isNew) {
 				settings.setYungsStructures(false);
 			}
+			settings.volcanoes = isNew ? settings.volcanoes : 0;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
-		if (settings.hasDefaultTerrain()) {
+		if (settings.biomesOPlenty != WorldSettings.PLENTY_BIOMES) {
+			opened.removeIf(pack -> {
+				boolean addon = pack.packId().equals(BOP_PACK);
+				if (addon) {
+					pack.close();
+				}
+				return addon;
+			});
+		}
+		if (settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty()) {
 			return opened;
 		}
 		try {
@@ -144,6 +154,15 @@ public final class LivingWorlds {
 			// Going on without them would generate different terrain next to what is already there.
 			throw new IllegalStateException("Could not apply this world's Living Seasons settings", e);
 		}
+	}
+
+	/** The height that land of a given height gets under this world's build limit, and the other way round. */
+	public static double scaled(double height) {
+		return height <= SettingsPack.FIXED_BELOW ? height : SettingsPack.FIXED_BELOW + (height - SettingsPack.FIXED_BELOW) * SettingsPack.heightScale(WorldSettings.active().worldTop);
+	}
+
+	public static double natural(double height) {
+		return height <= SettingsPack.FIXED_BELOW ? height : SettingsPack.FIXED_BELOW + (height - SettingsPack.FIXED_BELOW) / SettingsPack.heightScale(WorldSettings.active().worldTop);
 	}
 
 	/** An add-on for our terrain pack changes or names what is in it, so it belongs right above it and is nothing without it. */
@@ -157,7 +176,7 @@ public final class LivingWorlds {
 			}
 		}
 		if (addon == null) {
-			return selected;
+			return new ArrayList<>(selected);
 		}
 		List<PackResources> out = new ArrayList<>(selected);
 		out.remove(addon);

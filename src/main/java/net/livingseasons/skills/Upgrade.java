@@ -65,6 +65,9 @@ public record Upgrade(Skill skill, String id, String displayName, String text, f
 	public static final Upgrade HIGH_LEAP = add(Skill.RIDING, "high_leap", "High Leap", "Your mount jumps {}% stronger.", 0.08f, 100);
 	public static final Upgrade BARDING = add(Skill.RIDING, "barding", "Barding", "{} more armor for the animal you ride.", 2f, 1);
 
+	public static final Upgrade STEADY_HAND = add(Skill.ENCHANTING, "steady_hand", "Steady Hand", "{}% chance that carving does not use up the runes.", 0.08f, 100);
+	public static final Upgrade KEEN_EYE = add(Skill.ENCHANTING, "keen_eye", "Keen Eye", "{}% more chance that a rune you find is a greater one.", 0.05f, 100);
+
 	private static Upgrade add(Skill skill, String id, String displayName, String text, float perRank, float scale) {
 		Upgrade upgrade = new Upgrade(skill, id, displayName, text, perRank, scale);
 		ALL.computeIfAbsent(skill, s -> new ArrayList<>()).add(upgrade);

@@ -17,8 +17,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.HangingMossBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
@@ -48,7 +50,7 @@ public final class TreePlacer {
 	 * @param maxWater deepest water it grows in
 	 * @param dry also grows on sand, gravel and rock
 	 * @param bees chance of a bee nest
-	 * @param extras what grows on the tree: cocoa, vines, propagules, pale_moss, creaking_heart
+	 * @param extras what grows on the tree: cocoa, vines, propagules, glow_berries, lights, pale_moss, creaking_heart
 	 */
 	public record Config(List<Choice> trees, int spacing, int maxWater, boolean dry, float bees, List<String> extras) {
 		public static final MapCodec<Config> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -241,14 +243,14 @@ public final class TreePlacer {
 	static BlockState state(TreeSpecies species, byte kind) {
 		if (kind < TreeGrower.LEAF) {
 			if (kind == TreeGrower.WOOD) {
-				return WorldgenBlocks.block(species.wood + "_wood");
+				return species.block("_wood");
 			}
 			Direction.Axis axis = kind == TreeGrower.LOG_X ? Direction.Axis.X : kind == TreeGrower.LOG_Z ? Direction.Axis.Z : Direction.Axis.Y;
-			return WorldgenBlocks.block(species.wood + "_log").setValue(RotatedPillarBlock.AXIS, axis);
+			return species.block("_log").setValue(RotatedPillarBlock.AXIS, axis);
 		}
 		boolean second = kind > TreeGrower.LEAF_2;
-		return WorldgenBlocks.block((second ? species.leaves2 : species.leaves) + "_leaves")
-				.setValue(LeavesBlock.DISTANCE, kind - (second ? TreeGrower.LEAF_2 : TreeGrower.LEAF)).setValue(LeavesBlock.PERSISTENT, false);
+		BlockState leaf = second ? WorldgenBlocks.block(species.leaves2 + "_leaves") : species.block("_leaves");
+		return leaf.trySetValue(LeavesBlock.DISTANCE, kind - (second ? TreeGrower.LEAF_2 : TreeGrower.LEAF)).trySetValue(LeavesBlock.PERSISTENT, false);
 	}
 
 	/** Fills the gap between the lowest wood and the ground on a slope. */
@@ -359,6 +361,33 @@ public final class TreePlacer {
 					if (!GrownTree.isWood(tree.kinds[i]) && random.nextInt(8) == 0 && level.isEmptyBlock(p) && level.isEmptyBlock(p.below())) {
 						level.setBlock(p, Blocks.MANGROVE_PROPAGULE.defaultBlockState().setValue(MangrovePropaguleBlock.HANGING, true)
 								.setValue(MangrovePropaguleBlock.AGE, random.nextInt(5)), UPDATE);
+					}
+				}
+			}
+			case "lights" -> {
+				// At the lower ends of hanging leaves, where nothing else depends on the leaf that makes way.
+				for (int i = 0; i < n; i++) {
+					BlockPos p = at(foot, tree.positions[i]);
+					if (!GrownTree.isWood(tree.kinds[i]) && random.nextInt(22) == 0 && level.isEmptyBlock(p.below()) && level.getBlockState(p).is(BlockTags.LEAVES)) {
+						level.setBlock(p, Blocks.VERDANT_FROGLIGHT.defaultBlockState(), UPDATE);
+					}
+				}
+			}
+			case "glow_berries" -> {
+				// Under bare limbs, where they have wood to hang from.
+				for (int i = 0; i < n && GrownTree.isWood(tree.kinds[i]); i++) {
+					BlockPos p = at(foot, tree.positions[i]).below();
+					if (GrownTree.y(tree.positions[i]) < 5 || random.nextInt(4) != 0) {
+						continue;
+					}
+					int len = 0, most = 2 + random.nextInt(5);
+					while (len < most && level.isEmptyBlock(p.below(len))) {
+						len++;
+					}
+					for (int j = 0; j < len; j++) {
+						BlockState vine = j == len - 1 ? Blocks.CAVE_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, GrowingPlantHeadBlock.MAX_AGE)
+								: Blocks.CAVE_VINES_PLANT.defaultBlockState();
+						level.setBlock(p.below(j), vine.setValue(CaveVines.BERRIES, random.nextInt(3) == 0), UPDATE);
 					}
 				}
 			}

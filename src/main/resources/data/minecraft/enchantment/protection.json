@@ -1,0 +1,68 @@
+{
+	"anvil_cost": 1,
+	"description": {
+		"translate": "enchantment.minecraft.protection"
+	},
+	"effects": {
+		"minecraft:damage_protection": [
+			{
+				"effect": {
+					"type": "minecraft:add",
+					"value": {
+						"type": "minecraft:clamped",
+						"value": {
+							"type": "minecraft:linear",
+							"base": 1.0,
+							"per_level_above_first": 1.0
+						},
+						"min": 0.0,
+						"max": 4.0
+					}
+				},
+				"requirements": {
+					"type": "minecraft:damage_source_properties",
+					"predicate": {
+						"tags": [
+							{
+								"expected": false,
+								"id": "#minecraft:bypasses_invulnerability"
+							}
+						]
+					}
+				}
+			}
+		],
+		"minecraft:attributes": [
+			{
+				"id": "livingseasons:enchantment.protection_health",
+				"attribute": "minecraft:max_health",
+				"operation": "add_value",
+				"amount": {
+					"type": "minecraft:clamped",
+					"value": {
+						"type": "minecraft:linear",
+						"base": -1.5,
+						"per_level_above_first": 0.5
+					},
+					"min": 0.0,
+					"max": 3.0
+				}
+			}
+		]
+	},
+	"exclusive_set": "#minecraft:exclusive_set/armor",
+	"max_cost": {
+		"base": 12,
+		"per_level_above_first": 11
+	},
+	"max_level": 4,
+	"min_cost": {
+		"base": 1,
+		"per_level_above_first": 11
+	},
+	"slots": [
+		"armor"
+	],
+	"supported_items": "#minecraft:enchantable/armor",
+	"weight": 10
+}

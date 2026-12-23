@@ -2,14 +2,17 @@
  "replace": false,
  "values": [
   "livingseasons:alpine_meadow",
+  "livingseasons:amethyst_vale",
   "livingseasons:aspen_glade",
   "livingseasons:bamboo_highlands",
   "livingseasons:baobab_savanna",
   "livingseasons:beech_forest",
   "livingseasons:birch_taiga",
+  "livingseasons:blossom_heights",
   "livingseasons:bluebell_wood",
   "livingseasons:chalk_downs",
   "livingseasons:cloud_forest",
+  "livingseasons:cloudwood",
   "livingseasons:cypress_hills",
   "livingseasons:cypress_swamp",
   "livingseasons:elder_grove",
@@ -27,6 +30,7 @@
   "livingseasons:larch_forest",
   "livingseasons:lavender_fields",
   "livingseasons:maple_woods",
+  "livingseasons:moonglow_grove",
   "livingseasons:mushroom_woods",
   "livingseasons:olive_grove",
   "livingseasons:painted_dunes",
@@ -42,6 +46,7 @@
   "livingseasons:stone_pine_hills",
   "livingseasons:underground_jungle",
   "livingseasons:volcanic_fields",
+  "livingseasons:volcano",
   "livingseasons:willow_marsh"
  ]
 }

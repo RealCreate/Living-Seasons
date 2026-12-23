@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "moon_tree",
+   "weight": 1
+  }
+ ],
+ "spacing": 9,
+ "extras": [
+  "lights",
+  "glow_berries"
+ ]
+}

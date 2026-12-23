@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * Surveys Living Worlds terrain: draws a height and biome map, finds a river cutting through
  * mountains and the highest peak, takes screenshots there, and times chunk generation (only that with LS_SPEED=1).
- * LS_TOP=1023 does it all under another build limit.
+ * LS_TOP=1023 does it all under another build limit, LS_PLENTY=2 with the blocks of Biomes O' Plenty but not its biomes.
  */
 public class WorldgenVisualTest implements FabricClientGameTest {
 	private static final String SEED = "4242";
@@ -37,10 +37,15 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
-		String top = System.getenv("LS_TOP");
-		if (top != null) {
+		String top = System.getenv("LS_TOP"), plenty = System.getenv("LS_PLENTY");
+		if (top != null || plenty != null) {
 			WorldSettings settings = new WorldSettings();
-			settings.worldTop = WorldSettings.nearestTop(Integer.parseInt(top));
+			if (top != null) {
+				settings.worldTop = WorldSettings.nearestTop(Integer.parseInt(top));
+			}
+			if (plenty != null) {
+				settings.biomesOPlenty = Integer.parseInt(plenty);
+			}
 			context.runOnClient(client -> WorldSettings.pick(settings));
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
@@ -58,7 +63,9 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			String season = System.getenv("LS_SEASON");
 			server.runCommand("season set " + (season == null ? "summer 3" : season));
 
-			// LS_BIOMES=elder_grove,desert only looks at those, LS_SEASON="fall 5" picks the season.
+			System.out.println("[LivingWorlds] biomes of Biomes O' Plenty in this world: " + server.computeOnServer(s -> s.overworld().getChunkSource()
+					.getGenerator().getBiomeSource().possibleBiomes().stream().filter(b -> b.unwrapKey().orElseThrow().identifier().getNamespace().equals("biomesoplenty")).count()));
+			// LS_BIOMES=elder_grove,desert only looks at those, LS_SEASON="fall 5" picks the season, LS_TIME=18000 the time.
 			String only = System.getenv("LS_BIOMES");
 			if (only != null) {
 				landscapes(context, sp, only.split(","), 0, 0);
@@ -114,11 +121,16 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	/** One look into each forest and landscape, from above and from inside. */
 	private static void landscapes(ClientGameTestContext context, TestSingleplayerContext sp, String[] biomes, int px, int pz) {
 		var server = sp.getServer();
+		context.runOnClient(client -> client.gui.hud.toggle());
+		String time = System.getenv("LS_TIME");
+		if (time != null) {
+			server.runCommand("time set " + time);
+		}
 		for (String biome : biomes) {
 			int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
 			if (at != null) {
 				System.out.println("[LivingWorlds] " + biome + " at " + at[0] + " " + at[1] + " " + at[2]);
-				look(context, sp, at[0], at[1] + 48, at[2] - 40, at[3], 25, "above_" + biome);
+				look(context, sp, at[0], at[1] + 62, at[2] - 40, at[3], 25, "above_" + biome);
 				int[] clear = server.computeOnServer(s -> clearing(s, at[0], at[2] - 12));
 				look(context, sp, clear[0], clear[1] + 2, clear[2], at[3], 0, "inside_" + biome);
 			}
@@ -146,14 +158,22 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	 * Takes a picture. Every tick of a client test also draws a frame, which is slow without a graphics card, so the land is made
 	 * first while the client sees next to nothing, and only then drawn.
 	 */
+	static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name, int chunks) {
+		distance = chunks;
+		look(context, sp, x, y, z, yaw, pitch, name);
+	}
+
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
 		var server = sp.getServer();
 		see(context, 2);
 		context.waitTicks(2);
 		int cx = x >> 4, cz = z >> 4, r = distance;
 		server.runCommand("forceload remove all");
-		for (int[] d : new int[][] {{-r, -r}, {-r, 0}, {0, -r}, {0, 0}}) {
-			server.runCommand("forceload add " + ((cx + d[0]) << 4) + " " + ((cz + d[1]) << 4) + " " + ((cx + d[0] + r - 1) << 4) + " " + ((cz + d[1] + r - 1) << 4));
+		// One command may load 16 by 16 chunks at most.
+		for (int i = -r; i < r; i += 16) {
+			for (int j = -r; j < r; j += 16) {
+				server.runCommand("forceload add " + ((cx + i) << 4) + " " + ((cz + j) << 4) + " " + ((cx + Math.min(i + 15, r - 1)) << 4) + " " + ((cz + Math.min(j + 15, r - 1)) << 4));
+			}
 		}
 		server.runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
 		TestCompat.waitFor(context, server, s -> {

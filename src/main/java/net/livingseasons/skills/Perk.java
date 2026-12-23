@@ -90,7 +90,12 @@ public enum Perk {
 	HORSE_WHISPERER("horse_whisperer", "Horse Whisperer", "A wild horse, donkey or mule trusts you the moment you sit on it."),
 	WAR_MOUNT("war_mount", "War Mount", "Your mount takes 40% less damage while you ride it."),
 	WHISTLE("whistle", "Whistle", "Press H to call your last mount, from anywhere in the same dimension. Once a minute."),
-	GOOD_CARE("good_care", "Good Care", "Your mount heals half a heart every 2 seconds while you ride it.");
+	GOOD_CARE("good_care", "Good Care", "Your mount heals half a heart every 2 seconds while you ride it."),
+
+	FINE_GRINDER("fine_grinder", "Fine Grinder", "Every rune you are missing takes one rune dust less."),
+	THRIFTY_CARVER("thrifty_carver", "Thrifty Carver", "Carving takes a third less iron, gold and other material."),
+	DEEP_CARVER("deep_carver", "Deep Carver", "Everything you carve holds one more rune."),
+	RUNE_FINDER("rune_finder", "Rune Finder", "Find runes half again as often, in chests and from monsters.");
 
 	public final String id;
 	public final String displayName;

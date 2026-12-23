@@ -71,6 +71,8 @@ public final class SkillsConfig {
 	public float hungerSavingAtMax = 0.4f;
 	/** At level 100 Riding: extra speed for the animal you ride. */
 	public float mountSpeedAtMax = 0.3f;
+	/** At level 100 Enchanting: how many fewer experience levels carving a rune costs. */
+	public float carvingSavingAtMax = 0.3f;
 	/** Mounts that a data pack or mod gives demands, such as dragons, only let you ride them once your skills are high enough. */
 	public boolean mountDemands = true;
 
@@ -121,5 +123,6 @@ public final class SkillsConfig {
 		shieldReturnAtMax = Math.clamp(shieldReturnAtMax, 0f, 5f);
 		hungerSavingAtMax = Math.clamp(hungerSavingAtMax, 0f, 0.9f);
 		mountSpeedAtMax = Math.clamp(mountSpeedAtMax, 0f, 2f);
+		carvingSavingAtMax = Math.clamp(carvingSavingAtMax, 0f, 0.9f);
 	}
 }

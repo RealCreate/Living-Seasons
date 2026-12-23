@@ -57,6 +57,8 @@ public final class RockGrower {
 		add("basalt_spire", Shape.SPIRE, 3, 8, true, null, 0, "smooth_basalt", "blackstone", "tuff");
 		add("chalk_boulder", Shape.BOULDER, 1.6, 6, false, "grass_block", 0.25, "calcite", "diorite", "calcite");
 		add("chalk_arch", Shape.ARCH, 5, 11, true, null, 0, "calcite", "diorite", "calcite");
+		add("amethyst_spire", Shape.SPIRE, 2, 5.5, false, null, 0, "amethyst_block", "amethyst_block", "calcite");
+		add("amethyst_boulder", Shape.BOULDER, 1.6, 4.5, false, "grass_block", 0.3, "calcite", "amethyst_block", "smooth_basalt");
 	}
 
 	public static Map<String, Kind> kinds() {
@@ -240,7 +242,7 @@ public final class RockGrower {
 	}
 
 	/** Smooth value noise from -1 to 1. */
-	static double noise(long seed, double x, double y, double z) {
+	public static double noise(long seed, double x, double y, double z) {
 		int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
 		double fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz);
 		double out = 0;
