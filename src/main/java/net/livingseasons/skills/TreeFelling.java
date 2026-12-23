@@ -1,5 +1,6 @@
 package net.livingseasons.skills;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrays;
@@ -67,8 +68,8 @@ public final class TreeFelling {
 	/** From this many leaves on, what they drop is gathered in stacks at the stump. */
 	private static final int BIG_CROWN = 2000;
 	private static final int LEAVES_PER_TICK = 48;
-	/** How many blocks the falling crown stays above the falling wood. */
-	private static final int LEAF_LAG = 5;
+	/** How many ticks the falling crown is behind the falling wood. */
+	private static final int LEAF_LAG = 12;
 
 	/** Result of a scan, for the log at a position. */
 	private record Scan(BlockPos pos, long gameTime, int max, TreeShape.Result tree) {
@@ -123,6 +124,8 @@ public final class TreeFelling {
 		/** The crown from the top down, found in the tick after the chop. */
 		long @Nullable [] leaves;
 		int nextLeaf;
+		/** How high the wood still stood after each tick. */
+		final IntArrayList heights = new IntArrayList();
 		/** Leaves that still had wood close by when their turn came. */
 		final LongArrayList held = new LongArrayList();
 
@@ -160,7 +163,10 @@ public final class TreeFelling {
 				}
 			}
 			if (left > 0) {
-				dropLeavesAbove(BlockPos.getY(logs[left]) + LEAF_LAG);
+				heights.add(BlockPos.getY(logs[left]));
+				if (heights.size() > LEAF_LAG) {
+					dropLeavesAbove(heights.getInt(heights.size() - 1 - LEAF_LAG) + 1);
+				}
 				return false;
 			}
 			haul.deliver(level, stump, carrier != null && !carrier.isRemoved() ? carrier : null);
@@ -173,7 +179,7 @@ public final class TreeFelling {
 		/** The crown comes down with the wood. It stays a little behind, because leaves need a few ticks to notice that their log is gone. */
 		private void dropLeavesAbove(int y) {
 			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-			int most = Math.max(LEAVES_PER_TICK, leaves.length / 60);
+			int most = Math.max(LEAVES_PER_TICK, leaves.length / 40);
 			for (int broken = 0; broken < most && nextLeaf < leaves.length && BlockPos.getY(leaves[nextLeaf]) > y; nextLeaf++) {
 				p.set(leaves[nextLeaf]);
 				BlockState state = level.isLoaded(p) ? level.getBlockState(p) : Blocks.AIR.defaultBlockState();
