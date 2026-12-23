@@ -16,11 +16,13 @@ import java.util.function.IntFunction;
  * the way a player would build it, and both halves of a bridge mirror each other.
  */
 final class BridgeArchitect {
-	private static final int DECK = Blueprint.DECK;
-	private static final int RAIL = DECK + 1;
-	private static final int OUT = DECK + 2;
-
 	private final Blueprint b;
+	/** Sideways from the middle: the last lane of the deck, the railing on it, and what sticks out past that. */
+	private final int deckEdge;
+	private final int railing;
+	private final int outside;
+	/** How much higher roofs and gates are than on the first, narrower bridges. */
+	private final int taller;
 	private final Masonry stone;
 	/** A second stone for arch rings, copings and bands. */
 	private final Masonry band;
@@ -30,6 +32,10 @@ final class BridgeArchitect {
 
 	private BridgeArchitect(Blueprint b, Masonry stone, Timber wood) {
 		this.b = b;
+		deckEdge = b.deck;
+		railing = deckEdge + 1;
+		outside = deckEdge + 2;
+		taller = deckEdge - Road.NARROW;
 		this.stone = stone;
 		this.band = stone.partner();
 		this.wood = wood;
@@ -37,9 +43,9 @@ final class BridgeArchitect {
 		this.length = b.length;
 	}
 
-	static Blueprint draw(BridgeDesign design, Masonry stone, Timber wood, int x0, int z0, boolean alongX, int first, int last, int[] floor, int water, long seed) {
+	static Blueprint draw(int half, BridgeDesign design, Masonry stone, Timber wood, int x0, int z0, boolean alongX, int first, int last, int[] floor, int water, long seed) {
 		int[] top = profile(design, first, last, floor.length);
-		Blueprint b = new Blueprint(x0, z0, alongX, top, floor, water, seed);
+		Blueprint b = new Blueprint(half, x0, z0, alongX, top, floor, water, seed);
 		BridgeArchitect architect = new BridgeArchitect(b, stone, wood);
 		switch (design) {
 			case SMALL -> architect.small();
@@ -159,8 +165,8 @@ final class BridgeArchitect {
 
 	private void stoneDeck() {
 		for (int a = 0; a < length; a++) {
-			for (int c = -DECK; c <= DECK; c++) {
-				boolean kerb = Math.abs(c) == DECK;
+			for (int c = -deckEdge; c <= deckEdge; c++) {
+				boolean kerb = Math.abs(c) == deckEdge;
 				double patch = b.patches(a, c, base(a));
 				surface(a, c, kerb ? stone.trim : stone.body(patch), stone.slab);
 			}
@@ -173,7 +179,7 @@ final class BridgeArchitect {
 			if (in(a) >= deep) {
 				continue;
 			}
-			for (int c = -RAIL; c <= RAIL; c++) {
+			for (int c = -railing; c <= railing; c++) {
 				b.bank(a, c, base(a) - 1, masonry(a, c));
 			}
 		}
@@ -182,7 +188,7 @@ final class BridgeArchitect {
 	/** A pillar at each corner of the bridge, with a lamp. */
 	private void newels(int height, boolean lamps) {
 		for (int a = 0; a < length; a += length - 1) {
-			for (int c = -RAIL; c <= RAIL; c += 2 * RAIL) {
+			for (int c = -railing; c <= railing; c += 2 * railing) {
 				int foot = base(a) + 1;
 				b.bank(a, c, foot - 1, masonry(a, c));
 				for (int up = 0; up < height; up++) {
@@ -296,7 +302,7 @@ final class BridgeArchitect {
 		for (int a = from; a <= to; a++) {
 			int here = under[a - from];
 			int falls = falls(under, a - from);
-			for (int c = -RAIL; c <= RAIL; c++) {
+			for (int c = -railing; c <= railing; c++) {
 				for (int y = here; y < base(a); y++) {
 					BlockState state = fill.at(a, c, y, y - here);
 					if (y == here && falls != 0) {
@@ -314,7 +320,7 @@ final class BridgeArchitect {
 	private void piers(int[][] openings, int narrow, IntFunction<IntFunction<BlockState>> of) {
 		for (int k = 0; k + 1 < openings.length; k++) {
 			for (int a = openings[k][1] + 1; a < openings[k + 1][0]; a++) {
-				for (int c = -RAIL + narrow; c <= RAIL - narrow; c++) {
+				for (int c = -railing + narrow; c <= railing - narrow; c++) {
 					b.leg(a, c, base(a) - 1, of == null ? masonry(a, c) : of.apply(c));
 				}
 			}
@@ -326,14 +332,14 @@ final class BridgeArchitect {
 		for (int a : piers) {
 			for (int s = -1; s <= 1; s += 2) {
 				int top = base(a) - below;
-				int c = s * OUT;
+				int c = s * outside;
 				b.put(a, c, top + 1, Blueprint.stairs(steps(a, c, top), b.side(-s)));
 				b.leg(a, c, top, masonry(a, c));
 				for (int d = -1; d <= 1; d += 2) {
 					b.hang(a + d, c, top - 2, stone.wall.defaultBlockState());
 					b.leg(a + d, c, top - 3, masonry(a + d, c));
 				}
-				c = s * (OUT + 1);
+				c = s * (outside + 1);
 				b.put(a, c, top - 2, Blueprint.stairs(steps(a, c, top - 2), b.side(-s)));
 				b.leg(a, c, top - 3, masonry(a, c));
 			}
@@ -345,9 +351,9 @@ final class BridgeArchitect {
 		for (int a = 1; a < length - 1; a++) {
 			for (int s = -1; s <= 1; s += 2) {
 				for (int y = base(a) - 4; y <= base(a) + 1; y++) {
-					BlockState wall = b.planned(a, s * RAIL, y);
+					BlockState wall = b.planned(a, s * railing, y);
 					if (wall != null && wall.isSolidRender() && b.hash(a, s, y, 55) < share) {
-						b.hang(a, s * OUT, y, Blocks.STONE_BUTTON.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, b.side(s)));
+						b.hang(a, s * outside, y, Blocks.STONE_BUTTON.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, b.side(s)));
 					}
 				}
 			}
@@ -364,20 +370,20 @@ final class BridgeArchitect {
 			int from = base(a + d) + (d == 0 ? 2 : b.hash(a + d, s, 0, 56) < 0.5 ? 1 : 0);
 			int to = from - (d == 0 ? drop : (int) (b.hash(a + d, s, 0, 57) * drop * 0.7));
 			for (int y = from; y >= to; y--) {
-				b.hang(a + d, s * OUT, y, y < from && b.hash(a + d, s, y, 58) < 0.25 ? Blueprint.leaves(Blocks.OAK_LEAVES) : leaves);
+				b.hang(a + d, s * outside, y, y < from && b.hash(a + d, s, y, 58) < 0.25 ? Blueprint.leaves(Blocks.OAK_LEAVES) : leaves);
 			}
 			if (d == 0) {
 				// It climbs onto the parapet too.
 				int rail = from;
-				while (b.planned(a, s * RAIL, rail) != null) {
+				while (b.planned(a, s * railing, rail) != null) {
 					rail++;
 				}
-				if (b.planned(a, s * RAIL, rail - 1) != null) {
+				if (b.planned(a, s * railing, rail - 1) != null) {
 					// In place of the coping, so it does not float above a slab.
-					b.put(a, s * RAIL, b.planned(a, s * RAIL, rail - 1).isSolidRender() ? rail : rail - 1, leaves);
+					b.put(a, s * railing, b.planned(a, s * railing, rail - 1).isSolidRender() ? rail : rail - 1, leaves);
 				}
 				if (drop > 3) {
-					b.hang(a, s * (OUT + 1), from - 2, leaves);
+					b.hang(a, s * (outside + 1), from - 2, leaves);
 				}
 			}
 		}
@@ -391,7 +397,7 @@ final class BridgeArchitect {
 			}
 			for (int s = -1; s <= 1; s += 2) {
 				for (int d = -2; d <= 2; d++) {
-					for (int c = OUT; c <= OUT + 1; c++) {
+					for (int c = outside; c <= outside + 1; c++) {
 						double roll = b.hash(a + d, s * c, 0, 59);
 						if (roll < 0.55) {
 							int tall = roll < 0.15 ? 3 : roll < 0.3 ? 2 : 1;
@@ -422,14 +428,14 @@ final class BridgeArchitect {
 		abutments(2);
 		int[][] openings = openings(length < 24 ? 20 : 15, 3, 2);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 0.85, 1), (a, c, y, above) -> above <= 1 && Math.abs(c) == RAIL ? body(band, a, c, y) : body(a, c, y), band.stairs(0));
+			vault(opening, underside(opening, 0.85, 1), (a, c, y, above) -> above <= 1 && Math.abs(c) == railing ? body(band, a, c, y) : body(a, c, y), band.stairs(0));
 		}
 		piers(openings, 0, null);
 		int[] piers = piers(openings);
 		buttresses(piers, 2);
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				fill(a, c, base(a), base(a));
 				sideWall(a, c);
 				// A coping of slabs and stairs, broken here and there.
@@ -443,9 +449,9 @@ final class BridgeArchitect {
 		}
 		for (int a : piers) {
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a) + 1, body(a, s, base(a) + 1));
-				b.put(a, s * RAIL, base(a) + 2, stone.accent);
-				b.put(a, s * RAIL, base(a) + 3, Blueprint.lantern(false));
+				b.put(a, s * railing, base(a) + 1, body(a, s, base(a) + 1));
+				b.put(a, s * railing, base(a) + 2, stone.accent);
+				b.put(a, s * railing, base(a) + 3, Blueprint.lantern(false));
 			}
 		}
 		newels(1, false);
@@ -459,16 +465,16 @@ final class BridgeArchitect {
 		abutments(2);
 		int[][] openings = openings(10, 3, 2);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 1, 1), (a, c, y, above) -> y == base(a) - 1 && Math.abs(c) == RAIL
-				? null : above == 0 && Math.abs(c) == RAIL ? body(band, a, c, y) : body(a, c, y), null);
+			vault(opening, underside(opening, 1, 1), (a, c, y, above) -> y == base(a) - 1 && Math.abs(c) == railing
+				? null : above == 0 && Math.abs(c) == railing ? body(band, a, c, y) : body(a, c, y), null);
 		}
 		piers(openings, 0, null);
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				// A dark, recessed band under the parapet.
 				b.put(a, c, base(a) - 1, in(a) < 2 ? body(a, c, base(a) - 1) : Blueprint.under(Blocks.DEEPSLATE_TILE_STAIRS, b.side(-s)));
-				b.put(a, s * DECK, base(a) - 1, body(a, s * DECK, base(a) - 1));
+				b.put(a, s * deckEdge, base(a) - 1, body(a, s * deckEdge, base(a) - 1));
 				fill(a, c, base(a), base(a));
 				int rail = base(a) + 1;
 				if (b.half(a)) {
@@ -483,8 +489,8 @@ final class BridgeArchitect {
 		for (int a : piers) {
 			for (int s = -1; s <= 1; s += 2) {
 				for (int d = -1; d <= 1; d++) {
-					b.leg(a + d, s * OUT, base(a) - 4, masonry(a + d, s * OUT));
-					b.put(a + d, s * OUT, base(a) - 3, Blueprint.stairs(steps(a, s, d), b.side(-s)));
+					b.leg(a + d, s * outside, base(a) - 4, masonry(a + d, s * outside));
+					b.put(a + d, s * outside, base(a) - 3, Blueprint.stairs(steps(a, s, d), b.side(-s)));
 				}
 				if (b.hash(a, s, 0, 62) < 0.75) {
 					ivy(a, s, 4 + (int) (b.hash(a, s, 0, 63) * 4), b.hash(a, s, 0, 64) < 0.35);
@@ -510,7 +516,7 @@ final class BridgeArchitect {
 		int[][] openings = openings(13, 3, 2);
 		for (int[] opening : openings) {
 			int[] under = underside(opening, 0.75, 1);
-			vault(opening, under, (a, c, y, above) -> Math.abs(c) == RAIL && above == 0 ? band.trim : body(a, c, y), band.trimStairs);
+			vault(opening, under, (a, c, y, above) -> Math.abs(c) == railing && above == 0 ? band.trim : body(a, c, y), band.trimStairs);
 		}
 		piers(openings, 0, null);
 		int[] piers = piers(openings);
@@ -518,15 +524,15 @@ final class BridgeArchitect {
 			// Each pier widens in steps towards the deck, and again at its foot.
 			for (int d = -1; d <= 1; d++) {
 				for (int s = -1; s <= 1; s += 2) {
-					b.put(a + d, s * OUT, base(a) - 1, Blueprint.under(steps(a, s, 1), b.side(-s)));
-					b.put(a + d, s * OUT, base(a) - 4, Blueprint.under(steps(a, s, 2), b.side(-s)));
-					b.put(a + d, s * OUT, base(a) - 3, d == 0 ? stone.accent : stone.trim);
-					b.put(a + d, s * OUT, base(a) - 2, Blueprint.stairs(steps(a, s, 3), b.side(-s)));
+					b.put(a + d, s * outside, base(a) - 1, Blueprint.under(steps(a, s, 1), b.side(-s)));
+					b.put(a + d, s * outside, base(a) - 4, Blueprint.under(steps(a, s, 2), b.side(-s)));
+					b.put(a + d, s * outside, base(a) - 3, d == 0 ? stone.accent : stone.trim);
+					b.put(a + d, s * outside, base(a) - 2, Blueprint.stairs(steps(a, s, 3), b.side(-s)));
 				}
 			}
 			for (int d = -2; d <= 2; d++) {
-				for (int c = -OUT; c <= OUT; c++) {
-					if (Math.abs(d) == 2 || Math.abs(c) == OUT) {
+				for (int c = -outside; c <= outside; c++) {
+					if (Math.abs(d) == 2 || Math.abs(c) == outside) {
 						int column = a + d;
 						int row = c;
 						b.foot(column, c, 2, base(a) - 6, y -> stone.foot(b.patches(column, row, y)));
@@ -544,8 +550,8 @@ final class BridgeArchitect {
 	private void cornice() {
 		for (int a = 1; a < length - 1; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				if (b.planned(a, s * OUT, base(a)) == null) {
-					b.put(a, s * OUT, base(a), Blueprint.under(band.trimStairs, b.side(-s)));
+				if (b.planned(a, s * outside, base(a)) == null) {
+					b.put(a, s * outside, base(a), Blueprint.under(band.trimStairs, b.side(-s)));
 				}
 			}
 		}
@@ -559,7 +565,7 @@ final class BridgeArchitect {
 			int out = 2 * a < length - 1 ? middle - a : a - (length - 1 - middle);
 			int spot = Math.floorMod(out + 1, period);
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				fill(a, c, base(a), base(a));
 				int y = base(a) + 1;
 				if (b.half(a)) {
@@ -585,13 +591,13 @@ final class BridgeArchitect {
 		abutments(3);
 		int[][] openings = openings(15, 3, 3);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 0.5, 1), (a, c, y, above) -> above == 0 && Math.abs(c) == RAIL ? band.trim : body(a, c, y), band.trimStairs);
+			vault(opening, underside(opening, 0.5, 1), (a, c, y, above) -> above == 0 && Math.abs(c) == railing ? band.trim : body(a, c, y), band.trimStairs);
 		}
 		piers(openings, 0, null);
 		int[] piers = piers(openings);
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				fill(a, c, base(a), base(a));
 				int y = base(a) + 1;
 				if (b.half(a)) {
@@ -604,7 +610,7 @@ final class BridgeArchitect {
 				if (in(a) % 3 != 0) {
 					b.put(a, c, y, stone.wall.defaultBlockState());
 				}
-				b.put(a, s * OUT, base(a), Blueprint.topSlab(band.slab));
+				b.put(a, s * outside, base(a), Blueprint.topSlab(band.slab));
 			}
 		}
 		for (int a : piers) {
@@ -620,21 +626,21 @@ final class BridgeArchitect {
 	private void turret(int a, int s, int height) {
 		int deck = base(a);
 		for (int d = -1; d <= 1; d++) {
-			b.leg(a + d, s * OUT, deck - 3, masonry(a + d, s * OUT));
-			b.put(a + d, s * OUT, deck - 2, body(a + d, s * OUT, deck - 2));
-			b.put(a + d, s * OUT, deck - 1, band.trim);
-			b.put(a + d, s * (OUT + 1), deck - 1, Blueprint.under(band.trimStairs, b.side(-s)));
+			b.leg(a + d, s * outside, deck - 3, masonry(a + d, s * outside));
+			b.put(a + d, s * outside, deck - 2, body(a + d, s * outside, deck - 2));
+			b.put(a + d, s * outside, deck - 1, band.trim);
+			b.put(a + d, s * (outside + 1), deck - 1, Blueprint.under(band.trimStairs, b.side(-s)));
 			for (int y = deck; y <= deck + height; y++) {
-				for (int c = RAIL; c <= OUT; c++) {
+				for (int c = railing; c <= outside; c++) {
 					boolean cap = y == deck + height;
 					b.put(a + d, s * c, y, cap ? d == 0 ? band.trim : Blueprint.stairs(band.trimStairs, b.along(-d)) : body(a + d, s * c, y));
 				}
 			}
-			b.put(a + d, s * (OUT + 1), deck, Blueprint.stairs(steps(a, s, d), b.side(-s)));
+			b.put(a + d, s * (outside + 1), deck, Blueprint.stairs(steps(a, s, d), b.side(-s)));
 		}
-		b.put(a, s * OUT, deck + 1, stone.accent);
-		b.put(a, s * RAIL, deck + height + 1, stone.slab.defaultBlockState());
-		b.put(a, s * OUT, deck + height + 1, Blueprint.lantern(false));
+		b.put(a, s * outside, deck + 1, stone.accent);
+		b.put(a, s * railing, deck + height + 1, stone.slab.defaultBlockState());
+		b.put(a, s * outside, deck + height + 1, Blueprint.lantern(false));
 	}
 
 	/** Slim piers and tall round arches with open corners, for deep valleys. */
@@ -652,13 +658,13 @@ final class BridgeArchitect {
 				int thick = Math.max(2, under[a - from] - under[next - from] + 1);
 				if (above < thick) {
 					// Two ribs with a darker web between them.
-					return Math.abs(c) == RAIL ? body(band, a, c, y) : above == 0 ? null : body(stone.contrast(), a, c, y);
+					return Math.abs(c) == railing ? body(band, a, c, y) : above == 0 ? null : body(stone.contrast(), a, c, y);
 				}
 				if (y >= base(a) - 1) {
 					return body(a, c, y);
 				}
 				// Lattice in the open corners.
-				return Math.abs(c) == DECK ? frame.fence.defaultBlockState() : null;
+				return Math.abs(c) == deckEdge ? frame.fence.defaultBlockState() : null;
 			}, null);
 		}
 		int[] piers = piers(openings);
@@ -666,23 +672,23 @@ final class BridgeArchitect {
 		for (int a : piers) {
 			for (int s = -1; s <= 1; s += 2) {
 				// A strip of timber runs up the face of each pier between two stone corners.
-				b.leg(a, s * RAIL, base(a) - 3, y -> frame.log);
+				b.leg(a, s * railing, base(a) - 3, y -> frame.log);
 				for (int d = -1; d <= 1; d += 2) {
-					b.leg(a + d, s * OUT, base(a) - 9, masonry(a + d, s * OUT));
-					b.put(a + d, s * OUT, base(a) - 8, Blueprint.stairs(steps(a, s, d), b.side(-s)));
+					b.leg(a + d, s * outside, base(a) - 9, masonry(a + d, s * outside));
+					b.put(a + d, s * outside, base(a) - 8, Blueprint.stairs(steps(a, s, d), b.side(-s)));
 				}
-				b.put(a, s * OUT, base(a) - 8, Blueprint.under(stone.trimStairs, b.side(-s)));
+				b.put(a, s * outside, base(a) - 8, Blueprint.under(stone.trimStairs, b.side(-s)));
 			}
 		}
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				// A warm band of wood under a crenellated parapet.
 				b.put(a, c, base(a), frame.strippedBeam(along));
 				b.put(a, c, base(a) - 1, body(a, c, base(a) - 1));
 				if (in(a) > 0) {
-					b.put(a, s * OUT, base(a) - 1, in(a) % 2 == 0 ? Blueprint.under(steps(a, c, 0), b.side(-s)) : Blueprint.topSlab(stone.slab));
-					b.put(a, s * OUT, base(a), Blueprint.lid(frame.trapdoor, b.side(s), true));
+					b.put(a, s * outside, base(a) - 1, in(a) % 2 == 0 ? Blueprint.under(steps(a, c, 0), b.side(-s)) : Blueprint.topSlab(stone.slab));
+					b.put(a, s * outside, base(a), Blueprint.lid(frame.trapdoor, b.side(s), true));
 				}
 				int y = base(a) + 1;
 				fill(a, c, y, y);
@@ -707,7 +713,7 @@ final class BridgeArchitect {
 		abutments(3);
 		int[][] openings = openings(17, 3, 3);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 0.9, 1), (a, c, y, above) -> Math.abs(c) < RAIL ? body(a, c, y) : above <= 1 ? stone.trim : body(dark, a, c, y), stone.trimStairs);
+			vault(opening, underside(opening, 0.9, 1), (a, c, y, above) -> Math.abs(c) < railing ? body(a, c, y) : above <= 1 ? stone.trim : body(dark, a, c, y), stone.trimStairs);
 			// A lamp hangs under the crown of each arch.
 			int middle = (opening[0] + opening[1]) / 2;
 			int[] under = underside(opening, 0.9, 1);
@@ -724,27 +730,27 @@ final class BridgeArchitect {
 		towers[towers.length - 1] = length - 2;
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				b.put(a, c, base(a), stone.trim);
 				b.put(a, c, base(a) - 1, body(dark, a, c, base(a) - 1));
 				// A deep cornice: brackets below, a smooth ledge above.
 				if (in(a) > 0) {
-					b.put(a, s * OUT, base(a) - 1, a % 2 == 0 ? Blueprint.under(steps(a, c, 0), b.side(-s)) : Blueprint.topSlab(stone.slab));
-					b.put(a, s * OUT, base(a), Blueprint.stairs(stone.trimStairs, b.side(-s)));
+					b.put(a, s * outside, base(a) - 1, a % 2 == 0 ? Blueprint.under(steps(a, c, 0), b.side(-s)) : Blueprint.topSlab(stone.slab));
+					b.put(a, s * outside, base(a), Blueprint.stairs(stone.trimStairs, b.side(-s)));
 				}
 			}
 		}
 		for (int a : piers) {
 			for (int s = -1; s <= 1; s += 2) {
 				// Dark oak columns on a wide stone foot.
-				b.put(a, s * OUT, base(a) - 1, stone.accent);
-				b.leg(a, s * OUT, base(a) - 2, y -> frame.log);
+				b.put(a, s * outside, base(a) - 1, stone.accent);
+				b.leg(a, s * outside, base(a) - 2, y -> frame.log);
 				for (int d = -2; d <= 2; d++) {
-					for (int c = RAIL; c <= OUT + 1; c++) {
-						if (Math.abs(d) < 2 || c < OUT + 1) {
+					for (int c = railing; c <= outside + 1; c++) {
+						if (Math.abs(d) < 2 || c < outside + 1) {
 							int column = a + d;
 							int row = s * c;
-							b.leg(column, row, Math.min(b.below(a) + (c == OUT + 1 || Math.abs(d) == 2 ? 1 : 2), base(a) - 4), y -> stone.foot(b.patches(column, row, y)));
+							b.leg(column, row, Math.min(b.below(a) + (c == outside + 1 || Math.abs(d) == 2 ? 1 : 2), base(a) - 4), y -> stone.foot(b.patches(column, row, y)));
 						}
 					}
 				}
@@ -757,7 +763,7 @@ final class BridgeArchitect {
 		}
 		for (int a : towers) {
 			for (int s = -1; s <= 1; s += 2) {
-				lanternTower(a, s * RAIL);
+				lanternTower(a, s * railing);
 			}
 		}
 		bushes(piers);
@@ -767,7 +773,7 @@ final class BridgeArchitect {
 
 	/** The railing sags from tower to tower. Slim walls carry it. */
 	private void hangingRail(int from, int to, int s) {
-		int c = s * RAIL;
+		int c = s * railing;
 		int before = Integer.MIN_VALUE;
 		for (int a = from + 1; a < to; a++) {
 			double t = 2.0 * (a - from) / (to - from) - 1;
@@ -819,10 +825,10 @@ final class BridgeArchitect {
 		int[] piers = piers(openings);
 		boolean single = b.hash(0, 0, 0, 66) < 0.4;
 		for (int a : piers) {
-			for (int c = -OUT; c <= OUT; c++) {
-				b.put(a, c, base(a) - 1, Math.abs(c) == OUT ? Blueprint.under(steps(a, c, 0), b.side(-c)) : stone.trim);
+			for (int c = -outside; c <= outside; c++) {
+				b.put(a, c, base(a) - 1, Math.abs(c) == outside ? Blueprint.under(steps(a, c, 0), b.side(-c)) : stone.trim);
 			}
-			for (int c = -DECK; c <= DECK; c += single ? DECK : 2 * DECK) {
+			for (int c = -deckEdge; c <= deckEdge; c += single ? deckEdge : 2 * deckEdge) {
 				int row = c;
 				b.leg(a, c, base(a) - 2, y -> stone == Masonry.SLATE ? Blocks.POLISHED_TUFF.defaultBlockState() : b.hash(a, row, y, 67) < 0.3 ? body(a, row, y) : stone.trim);
 				for (int d = -1; d <= 1; d += 2) {
@@ -838,7 +844,7 @@ final class BridgeArchitect {
 		}
 		for (int a = 0; a < length; a++) {
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				fill(a, c, base(a), base(a));
 				int y = base(a) + 1;
 				if (b.half(a)) {
@@ -868,12 +874,12 @@ final class BridgeArchitect {
 		boolean boards = b.hash(0, 0, 0, 69) < 0.6;
 		for (int a = 0; a < length; a++) {
 			boolean sill = in(a) == 0;
-			for (int c = -DECK; c <= DECK; c++) {
-				BlockState block = sill ? body(a, c, base(a)) : boards ? Math.abs(c) == DECK ? frame.strippedBeam(b.ahead.getAxis()) : wood.planks : b.hash(a, c, 0, 70) < 0.6 ? stone.trim : body(a, c, base(a));
+			for (int c = -deckEdge; c <= deckEdge; c++) {
+				BlockState block = sill ? body(a, c, base(a)) : boards ? Math.abs(c) == deckEdge ? frame.strippedBeam(b.ahead.getAxis()) : wood.planks : b.hash(a, c, 0, 70) < 0.6 ? stone.trim : body(a, c, base(a));
 				surface(a, c, block, boards && !sill ? slabOf(wood) : stone.slab);
 			}
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				if (sill) {
 					b.bank(a, c, base(a), masonry(a, c));
 					b.put(a, c, base(a) + 1, stone.wall.defaultBlockState());
@@ -898,7 +904,7 @@ final class BridgeArchitect {
 	// ---------------------------------------------------------------- wooden bridges
 
 	private void boards(int a, double odd) {
-		for (int c = -DECK; c <= DECK; c++) {
+		for (int c = -deckEdge; c <= deckEdge; c++) {
 			boolean other = b.hash(a, c, 0, 71) < odd;
 			surface(a, c, other ? frame.planks : wood.planks, slabOf(other ? frame : wood));
 		}
@@ -907,7 +913,7 @@ final class BridgeArchitect {
 	/** Feet of stone under the ends of a wooden bridge. */
 	private void sills() {
 		for (int a = 0; a < length; a += length - 1) {
-			for (int c = -RAIL; c <= RAIL; c++) {
+			for (int c = -railing; c <= railing; c++) {
 				b.bank(a, c, base(a) - 1, masonry(a, c));
 			}
 		}
@@ -923,57 +929,57 @@ final class BridgeArchitect {
 		for (int a = 0; a < length; a++) {
 			boards(a, 0.16);
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a), frame.beam(along));
-				b.put(a, s * OUT, base(a), Blueprint.lid(frame.trapdoor, b.side(s), true));
+				b.put(a, s * railing, base(a), frame.beam(along));
+				b.put(a, s * outside, base(a), Blueprint.lid(frame.trapdoor, b.side(s), true));
 				int y = base(a) + 1;
 				if (b.half(a)) {
-					b.put(a, s * RAIL, y++, slabOf(frame).defaultBlockState());
+					b.put(a, s * railing, y++, slabOf(frame).defaultBlockState());
 				}
-				b.put(a, s * RAIL, y, b.half(a) || in(a) % 4 != 2 ? wood.fence.defaultBlockState() : Blueprint.gate(wood.gate, b.side(s)));
+				b.put(a, s * railing, y, b.half(a) || in(a) % 4 != 2 ? wood.fence.defaultBlockState() : Blueprint.gate(wood.gate, b.side(s)));
 			}
 		}
 		for (int a : posts) {
 			int y = base(a);
-			for (int c = -OUT - 1; c <= OUT + 1; c++) {
+			for (int c = -outside - 1; c <= outside + 1; c++) {
 				b.put(a, c, y - 1, frame.beam(across));
 			}
 			for (int s = -1; s <= 1; s += 2) {
-				b.leg(a, s * RAIL, y - 2, h -> frame.log);
+				b.leg(a, s * railing, y - 2, h -> frame.log);
 				// Arms curve out from each post to the deck.
 				for (int d = -1; d <= 1; d += 2) {
-					b.put(a + d, s * RAIL, y - 1, frame.strippedBeam(along));
-					b.put(a + d, s * RAIL, y - 2, Blueprint.under(frame.stairs, b.along(-d)));
-					b.put(a + 2 * d, s * RAIL, y - 1, Blueprint.under(frame.stairs, b.along(-d)));
+					b.put(a + d, s * railing, y - 1, frame.strippedBeam(along));
+					b.put(a + d, s * railing, y - 2, Blueprint.under(frame.stairs, b.along(-d)));
+					b.put(a + 2 * d, s * railing, y - 1, Blueprint.under(frame.stairs, b.along(-d)));
 				}
 				// Struts from the ends of the cross beam back to the post.
-				b.put(a, s * OUT, y - 2, Blueprint.under(frame.stairs, b.side(-s)));
+				b.put(a, s * outside, y - 2, Blueprint.under(frame.stairs, b.side(-s)));
 				int rail = b.half(a) ? y + 2 : y + 1;
-				b.put(a, s * RAIL, rail, frame.log);
-				b.put(a, s * RAIL, rail + 1, frame.log);
-				b.put(a, s * RAIL, rail + 2, slabOf(frame).defaultBlockState());
-				b.put(a, s * OUT, rail + 1, frame.fence.defaultBlockState());
-				b.put(a, s * OUT, rail, Blueprint.lantern(true));
+				b.put(a, s * railing, rail, frame.log);
+				b.put(a, s * railing, rail + 1, frame.log);
+				b.put(a, s * railing, rail + 2, slabOf(frame).defaultBlockState());
+				b.put(a, s * outside, rail + 1, frame.fence.defaultBlockState());
+				b.put(a, s * outside, rail, Blueprint.lantern(true));
 				// Stone boots where the posts meet the bed.
 				for (int d = -1; d <= 1; d += 2) {
 					int column = a + d;
-					b.foot(column, s * RAIL, 1, y - 4, h -> stone.foot(b.hash(column, RAIL, h, 72)));
+					b.foot(column, s * railing, 1, y - 4, h -> stone.foot(b.hash(column, railing, h, 72)));
 				}
 			}
 			// Cross ties below, clear of boats.
 			for (int tie = y - 7; tie > b.water + 3 && tie > b.floor[a] + 1; tie -= 6) {
-				for (int c = -DECK; c <= DECK; c++) {
+				for (int c = -deckEdge; c <= deckEdge; c++) {
 					b.put(a, c, tie, frame.strippedBeam(across));
 				}
 				for (int s = -1; s <= 1; s += 2) {
-					b.put(a, s * DECK, tie + 1, Blueprint.stairs(frame.stairs, b.side(s)));
-					b.put(a, s * DECK, tie - 1, Blueprint.under(frame.stairs, b.side(s)));
+					b.put(a, s * deckEdge, tie + 1, Blueprint.stairs(frame.stairs, b.side(s)));
+					b.put(a, s * deckEdge, tie - 1, Blueprint.under(frame.stairs, b.side(s)));
 				}
 			}
 		}
 		for (int a = 0; a < length; a += length - 1) {
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a) + 1, frame.log);
-				b.put(a, s * RAIL, base(a) + 2, Blueprint.lantern(false));
+				b.put(a, s * railing, base(a) + 1, frame.log);
+				b.put(a, s * railing, base(a) + 2, Blueprint.lantern(false));
 			}
 		}
 	}
@@ -986,12 +992,12 @@ final class BridgeArchitect {
 		for (int a = 0; a < length; a++) {
 			boards(a, 0.1);
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a), frame.beam(along));
+				b.put(a, s * railing, base(a), frame.beam(along));
 				if (in(a) > 0) {
-					b.put(a, s * RAIL, base(a) - 1, Blueprint.under(wood.stairs, b.side(-s)));
+					b.put(a, s * railing, base(a) - 1, Blueprint.under(wood.stairs, b.side(-s)));
 				}
 				if (b.half(a)) {
-					b.put(a, s * RAIL, base(a) + 1, slabOf(frame).defaultBlockState());
+					b.put(a, s * railing, base(a) + 1, slabOf(frame).defaultBlockState());
 				}
 			}
 		}
@@ -999,23 +1005,23 @@ final class BridgeArchitect {
 			for (int a = 1; a < length - 1; a++) {
 				int spot = Math.floorMod(in(a) + (s > 0 ? 0 : 4), 9);
 				int rail = base(a) + (b.half(a) ? 2 : 1);
-				int c = s * RAIL;
+				int c = s * railing;
 				BlockState blossom = Blueprint.leaves(Blocks.FLOWERING_AZALEA_LEAVES);
 				if (spot >= 2 && spot <= 4) {
 					// The hedge fills the rail and a box that sticks out over the side.
 					b.put(a, c, rail, blossom);
-					b.put(a, s * OUT, base(a), frame.beam(along));
-					b.put(a, s * OUT, base(a) + 1, blossom);
+					b.put(a, s * outside, base(a), frame.beam(along));
+					b.put(a, s * outside, base(a) + 1, blossom);
 					if (rail > base(a) + 1) {
-						b.put(a, s * OUT, rail, blossom);
+						b.put(a, s * outside, rail, blossom);
 					}
-					b.put(a, s * (OUT + 1), base(a), Blueprint.shutter(wood.trapdoor, b.side(s)));
-					b.put(a, s * OUT, base(a) - 1, spot == 3 ? frame.log : Blueprint.under(frame.stairs, b.along(spot == 2 ? a * 2 < length ? 1 : -1 : a * 2 < length ? -1 : 1)));
+					b.put(a, s * (outside + 1), base(a), Blueprint.shutter(wood.trapdoor, b.side(s)));
+					b.put(a, s * outside, base(a) - 1, spot == 3 ? frame.log : Blueprint.under(frame.stairs, b.along(spot == 2 ? a * 2 < length ? 1 : -1 : a * 2 < length ? -1 : 1)));
 					if (spot == 3) {
 						int hang = 1 + (int) (b.hash(a, s, 0, 73) * 3);
 						for (int k = 1; k <= hang; k++) {
 							boolean tip = k == hang;
-							b.hang(a, s * OUT, base(a) - 1 - k, (tip ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState().setValue(CaveVines.BERRIES, k % 2 == 1 || tip));
+							b.hang(a, s * outside, base(a) - 1 - k, (tip ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState().setValue(CaveVines.BERRIES, k % 2 == 1 || tip));
 						}
 					}
 				} else if (spot == 6 || spot == 0) {
@@ -1029,29 +1035,29 @@ final class BridgeArchitect {
 			}
 		}
 		for (int a : posts) {
-			for (int c = -RAIL; c <= RAIL; c++) {
+			for (int c = -railing; c <= railing; c++) {
 				b.put(a, c, base(a) - 1, frame.beam(b.right.getAxis()));
 			}
 			for (int s = -1; s <= 1; s += 2) {
-				b.leg(a, s * RAIL, base(a) - 2, y -> frame.log);
+				b.leg(a, s * railing, base(a) - 2, y -> frame.log);
 				for (int d = -1; d <= 1; d += 2) {
-					b.put(a + d, s * RAIL, base(a) - 2, Blueprint.under(frame.stairs, b.along(-d)));
+					b.put(a + d, s * railing, base(a) - 2, Blueprint.under(frame.stairs, b.along(-d)));
 				}
 			}
 		}
 		// Big log posts welcome you at each end.
 		for (int a = 0; a < length; a += length - 1) {
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a) + 1, frame.beam(b.right.getAxis()));
-				b.put(a, s * OUT, base(a) + 1, frame.beam(b.right.getAxis()));
-				b.leg(a, s * OUT, base(a), y -> frame.log);
-				b.put(a, s * OUT, base(a) + 2, Blueprint.lantern(false));
-				b.put(a, s * RAIL, base(a) + 2, slabOf(frame).defaultBlockState());
+				b.put(a, s * railing, base(a) + 1, frame.beam(b.right.getAxis()));
+				b.put(a, s * outside, base(a) + 1, frame.beam(b.right.getAxis()));
+				b.leg(a, s * outside, base(a), y -> frame.log);
+				b.put(a, s * outside, base(a) + 2, Blueprint.lantern(false));
+				b.put(a, s * railing, base(a) + 2, slabOf(frame).defaultBlockState());
 			}
 		}
 	}
 
-	/** A roof in three steps on posts of stone and light wood, with flower boxes between them and lamps in the water. */
+	/** A stepped roof on posts of stone and light wood, with flower boxes between them and lamps in the water. */
 	private void covered() {
 		Direction.Axis along = b.ahead.getAxis();
 		Timber light = wood.dark() ? Timber.BIRCH : wood;
@@ -1063,23 +1069,23 @@ final class BridgeArchitect {
 		System.arraycopy(piers(openings), 0, posts, 1, openings.length - 1);
 		int roof = 0;
 		for (int a = 0; a < length; a++) {
-			roof = Math.max(roof, base(a) + 5);
+			roof = Math.max(roof, base(a) + 5 + taller);
 		}
 		for (int a = 0; a < length; a++) {
-			for (int c = -DECK; c <= DECK; c++) {
-				surface(a, c, Math.abs(c) == DECK ? dark.planks : light.planks, slabOf(light));
+			for (int c = -deckEdge; c <= deckEdge; c++) {
+				surface(a, c, Math.abs(c) == deckEdge ? dark.planks : light.planks, slabOf(light));
 			}
 			for (int s = -1; s <= 1; s += 2) {
-				b.put(a, s * RAIL, base(a), dark.beam(along));
-				b.put(a, s * RAIL, base(a) - 1, Blueprint.under(dark.stairs, b.side(-s)));
-				b.put(a, s * RAIL, roof - 1, light.strippedBeam(along));
+				b.put(a, s * railing, base(a), dark.beam(along));
+				b.put(a, s * railing, base(a) - 1, Blueprint.under(dark.stairs, b.side(-s)));
+				b.put(a, s * railing, roof - 1, light.strippedBeam(along));
 			}
 		}
 		BlockState blossom = Blueprint.leaves(Blocks.FLOWERING_AZALEA_LEAVES);
 		for (int k = 0; k < posts.length; k++) {
 			int a = posts[k];
 			for (int s = -1; s <= 1; s += 2) {
-				int c = s * RAIL;
+				int c = s * railing;
 				int y = base(a);
 				b.leg(a, c, y - 1, h -> h <= b.below(a) + 1 ? stone.foot(b.hash(a, c, h, 74)) : dark.log);
 				b.put(a, c, y, stone.trim);
@@ -1088,7 +1094,7 @@ final class BridgeArchitect {
 					b.put(a, c, h, light.stripped);
 				}
 				b.put(a, c, roof - 1, Blocks.STONE_BRICKS.defaultBlockState());
-				b.put(a, s * OUT, roof - 1, Blueprint.under(Blocks.STONE_BRICK_STAIRS, b.side(-s)));
+				b.put(a, s * outside, roof - 1, Blueprint.under(Blocks.STONE_BRICK_STAIRS, b.side(-s)));
 				// Brackets under the eaves.
 				for (int d = -1; d <= 1; d += 2) {
 					if (a + d >= 0 && a + d < length) {
@@ -1108,37 +1114,37 @@ final class BridgeArchitect {
 						b.put(p, c, deck + 2, k % 2 == 0 == p < middle ? Blocks.POTTED_POPPY.defaultBlockState() : dark.slab);
 					} else if (Math.abs(p - middle) <= (next - a) % 2) {
 						b.put(p, c, deck + 1, blossom);
-						b.put(p, s * OUT, deck, blossom);
-						b.hang(p, s * OUT, deck - 1, blossom);
-						b.put(p, s * OUT, deck + 1, blossom);
+						b.put(p, s * outside, deck, blossom);
+						b.hang(p, s * outside, deck - 1, blossom);
+						b.put(p, s * outside, deck + 1, blossom);
 					} else {
 						b.put(p, c, deck + 1, Blueprint.gate(light.gate, b.side(s)));
 					}
 				}
 				// Lamps on posts that stand in the water beside the bridge.
 				int lamp = a + 1;
-				b.leg(lamp, s * (OUT + 1), base(lamp), h -> light.stripped);
-				b.put(lamp, s * (OUT + 1), base(lamp) + 1, Blueprint.lantern(false));
+				b.leg(lamp, s * (outside + 1), base(lamp), h -> light.stripped);
+				b.put(lamp, s * (outside + 1), base(lamp) + 1, Blueprint.lantern(false));
 			}
 			if (k > 0 && k + 1 < posts.length) {
 				b.put(a, 0, roof - 1, Blueprint.lantern(true));
 			}
-			for (int c = -DECK; c <= DECK; c++) {
+			for (int c = -deckEdge; c <= deckEdge; c++) {
 				if (c != 0) {
 					b.put(a, c, roof - 1, Blueprint.topSlab(slabOf(light)));
 				}
 			}
 		}
 		for (int a = -1; a <= length; a++) {
-			for (int c = -OUT - 1; c <= OUT + 1; c++) {
+			for (int c = -outside - 1; c <= outside + 1; c++) {
 				int far = Math.abs(c);
 				boolean gable = a == -1 || a == length;
-				b.put(a, c, roof, far == OUT + 1 ? Blueprint.lid(dark.trapdoor, b.side(c), false) : gable ? dark.slab : far == OUT ? dark.slab : dark.planks);
-				if (!gable && far <= DECK) {
-					b.put(a, c, roof + 1, far == DECK ? Blueprint.stairs(dark.stairs, b.side(-c)) : light.planks);
-				}
-				if (in(a) > 0 && !gable && far <= 1) {
-					b.put(a, c, roof + 2, far == 0 ? light.planks : Blueprint.stairs(light.stairs, b.side(-c)));
+				b.put(a, c, roof, far == outside + 1 ? Blueprint.lid(dark.trapdoor, b.side(c), false) : gable ? dark.slab : far == outside ? dark.slab : dark.planks);
+				for (int step = 1; step <= deckEdge && !gable; step++) {
+					int eaves = deckEdge + 1 - step;
+					if (far <= eaves && (step == 1 || in(a) > 0)) {
+						b.put(a, c, roof + step, far < eaves ? light.planks : Blueprint.stairs(step == 1 ? dark.stairs : light.stairs, b.side(-c)));
+					}
 				}
 			}
 		}
@@ -1149,7 +1155,7 @@ final class BridgeArchitect {
 	/** How high above the deck the ropes start, and how high the towers reach. */
 	private static final int ROPE_TOP = 12;
 	private static final int ROPE_TOWER = 17;
-	/** Height of the gate beam. The struts of a tower lean against it. */
+	/** Height of the gate beam on a narrow bridge. The struts of a tower lean against it. */
 	private static final int ROPE_GATE = 6;
 
 	/** A sagging bridge of loose boards on dark ropes, between two tall timber towers that narrow to a pair of horns. */
@@ -1159,9 +1165,9 @@ final class BridgeArchitect {
 		Timber pale = dark ? Timber.OAK : wood;
 		Timber ropes = dark ? wood : wood.partner();
 		for (int a = 0; a < length; a++) {
-			for (int c = -DECK; c <= DECK; c++) {
+			for (int c = -deckEdge; c <= deckEdge; c++) {
 				if (in(a) < 4) {
-					surface(a, c, Math.abs(c) == DECK ? ropes.planks : pale.planks, slabOf(pale));
+					surface(a, c, Math.abs(c) == deckEdge ? ropes.planks : pale.planks, slabOf(pale));
 					continue;
 				}
 				double roll = b.hash(a, c, 0, 75);
@@ -1169,7 +1175,7 @@ final class BridgeArchitect {
 				if (b.half(a)) {
 					b.put(a, c, base(a) + 1, slabOf(board).defaultBlockState());
 				} else {
-					b.put(a, c, base(a), roll > 0.94 && Math.abs(c) < DECK ? Blueprint.lid(pale.trapdoor, b.ahead, true) : board.topSlab);
+					b.put(a, c, base(a), roll > 0.94 && Math.abs(c) < deckEdge ? Blueprint.lid(pale.trapdoor, b.ahead, true) : board.topSlab);
 				}
 			}
 		}
@@ -1186,7 +1192,7 @@ final class BridgeArchitect {
 			cable[a] = (int) Math.round(Math.max(base(a) + 2, middle + (line - middle) * low * low));
 		}
 		for (int s = -1; s <= 1; s += 2) {
-			int c = s * RAIL;
+			int c = s * railing;
 			for (int a = from + 1; a < to; a++) {
 				int deck = base(a) + (b.half(a) ? 1 : 0);
 				b.put(a, c, deck, ropes.topSlab);
@@ -1209,14 +1215,14 @@ final class BridgeArchitect {
 		for (int e = -1; e <= 1; e += 2) {
 			ropeTower(e, pale, ropes);
 			int a = e < 0 ? 0 : length - 1;
-			for (int c = -OUT; c <= OUT; c++) {
+			for (int c = -outside; c <= outside; c++) {
 				for (int d = 0; d < 4; d++) {
-					if (d == 0 || Math.abs(c) == OUT) {
+					if (d == 0 || Math.abs(c) == outside) {
 						b.leg(a - e * d, c, base(a) - 1, masonry(a, c));
 					}
 				}
 			}
-			for (int c = -RAIL; c <= RAIL; c++) {
+			for (int c = -railing; c <= railing; c++) {
 				// The deck of the tower rests on beams that reach back to the bank.
 				b.put(a - 3 * e, c, base(a - 3 * e) - 1, ropes.beam(b.right.getAxis()));
 				b.put(a - 4 * e, c, base(a - 4 * e) - 1, Blueprint.under(ropes.stairs, b.along(e)));
@@ -1230,38 +1236,42 @@ final class BridgeArchitect {
 		int in = -e;
 		int a = end + in;
 		int y = base(end);
+		int gate = ROPE_GATE + taller;
+		// The tower narrows twice: from the railing to these two lanes.
+		int waist = railing - 1;
+		int horn = railing - 2;
 		Direction.Axis across = b.right.getAxis();
 		Direction.Axis along = b.ahead.getAxis();
 		for (int s = -1; s <= 1; s += 2) {
-			int c = s * RAIL;
+			int c = s * railing;
 			// Rocks around the foot.
 			for (int d = -1; d <= 1; d++) {
 				b.put(a + d, c, y, masonry(a + d, c).apply(y));
-				b.put(a + d, s * OUT, y, masonry(a + d, s * OUT).apply(y));
+				b.put(a + d, s * outside, y, masonry(a + d, s * outside).apply(y));
 			}
 			b.put(a - 1, c, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.along(1)));
 			b.put(a + 1, c, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.along(-1)));
-			b.put(a, s * OUT, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.side(-s)));
+			b.put(a, s * outside, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 77)), b.side(-s)));
 			// Legs with their bark on up to the gate, bare above it.
 			for (int up = 1; up <= 9; up++) {
-				b.put(a, c, y + up, up < ROPE_GATE - 1 ? pale.log : pale.stripped);
+				b.put(a, c, y + up, up < gate - 1 ? pale.log : pale.stripped);
 			}
 			b.put(a, c, y + 10, Blueprint.stairs(pale.stairs, b.side(-s)));
 			for (int up = 8; up <= 14; up++) {
-				b.put(a, s * 2, y + up, pale.stripped);
+				b.put(a, s * waist, y + up, pale.stripped);
 			}
-			b.put(a, s * 2, y + 15, Blueprint.stairs(pale.stairs, b.side(-s)));
+			b.put(a, s * waist, y + 15, Blueprint.stairs(pale.stairs, b.side(-s)));
 			for (int up = 13; up <= ROPE_TOWER; up++) {
-				b.put(a, s, y + up, up == ROPE_TOWER ? pale.planks : pale.stripped);
+				b.put(a, s * horn, y + up, up == ROPE_TOWER ? pale.planks : pale.stripped);
 			}
 			// Beam ends that stick out on all sides, two at the gate and one where the ropes start.
-			for (int up = ROPE_GATE; up <= ROPE_GATE + 1; up++) {
-				b.put(a, s * OUT, y + up, up == ROPE_GATE ? pale.strippedBeam(across) : Blueprint.shutter(pale.trapdoor, b.side(s)));
+			for (int up = gate; up <= gate + 1; up++) {
+				b.put(a, s * outside, y + up, up == gate ? pale.strippedBeam(across) : Blueprint.shutter(pale.trapdoor, b.side(s)));
 			}
 			for (int d = -1; d <= 1; d += 2) {
-				b.put(a + d, c, y + ROPE_GATE, pale.strippedBeam(along));
-				b.put(a + d, c, y + ROPE_GATE - 1, Blueprint.under(pale.stairs, b.along(-d)));
-				b.put(a + d, s * 2, y + ROPE_TOP, ropes.beam(along));
+				b.put(a + d, c, y + gate, pale.strippedBeam(along));
+				b.put(a + d, c, y + gate - 1, Blueprint.under(pale.stairs, b.along(-d)));
+				b.put(a + d, s * waist, y + ROPE_TOP, ropes.beam(along));
 			}
 			b.put(a, c, y + ROPE_TOP, ropes.beam(across));
 			b.put(a, c, y + ROPE_TOP - 1, Blueprint.under(ropes.stairs, b.side(-s)));
@@ -1269,13 +1279,13 @@ final class BridgeArchitect {
 			b.put(a + in, c, y + ROPE_TOP + 1, Blueprint.lantern(false));
 
 			// The struts, a stair of timber from the gate down to a heap of rocks.
-			for (int k = 0; k <= ROPE_GATE + 3; k++) {
+			for (int k = 0; k <= gate + 3; k++) {
 				int at = a + e * (2 + k);
-				int h = y + ROPE_GATE - k;
+				int h = y + gate - k;
 				b.hang(at, c, h, pale.strippedBeam(along));
 				b.hang(at, c, h - 1, Blueprint.under(pale.stairs, b.along(e)));
 			}
-			int heap = a + e * (ROPE_GATE + 1);
+			int heap = a + e * (gate + 1);
 			for (int d = -1; d <= 2; d++) {
 				for (int o = -1; o <= 1; o++) {
 					int far = Math.abs(o) + (d < 0 || d > 1 ? 1 : 0);
@@ -1286,14 +1296,16 @@ final class BridgeArchitect {
 			}
 		}
 		// Beams between the legs, each with a grille under it.
-		grille(a, y + ROPE_GATE, DECK, pale, ropes, across, true);
-		b.put(a, 0, y + ROPE_GATE - 2, Blueprint.lantern(true));
-		grille(a, y + ROPE_TOP, 1, pale, ropes, across, false);
-		for (int c = -1; c <= 1; c++) {
+		grille(a, y + gate, deckEdge, pale, ropes, across, true);
+		b.put(a, 0, y + gate - 2, Blueprint.lantern(true));
+		grille(a, y + ROPE_TOP, horn, pale, ropes, across, false);
+		for (int c = -horn; c <= horn; c++) {
 			b.put(a, c, y + 9, ropes.fence.defaultBlockState());
 		}
-		b.put(a, 0, y + 14, pale.strippedBeam(across));
-		b.put(a, 0, y + 16, ropes.fence.defaultBlockState());
+		for (int c = 1 - horn; c < horn; c++) {
+			b.put(a, c, y + 14, pale.strippedBeam(across));
+			b.put(a, c, y + 16, ropes.fence.defaultBlockState());
+		}
 	}
 
 	/** A cross beam from -half to half, with dark trapdoors below. At the gate the corners are braced. */

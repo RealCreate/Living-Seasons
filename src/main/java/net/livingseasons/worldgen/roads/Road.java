@@ -29,12 +29,18 @@ final class Road {
 	/** Blocks on each side of the centre line that a road can change, banks included. */
 	static final int REACH = 12;
 
+	/** The free width to each side in worlds from before there were carts, and since then. */
+	static final int NARROW = 2;
+	static final int WIDE = 3;
+
 	/** Roads out of one village may run side by side for this many blocks. */
 	private static final int VILLAGE = 26;
 
 	/** Tells roads apart when picking their looks. The same every time. */
 	final int id;
 	final int length;
+	/** Blocks on each side of the middle that are free on its bridges and in its mines, see {@link RoadNetwork#half}. */
+	final int half;
 	final float[] x;
 	final float[] z;
 	/** Height of the block you walk on. */
@@ -59,7 +65,8 @@ final class Road {
 	private final ConcurrentHashMap<Integer, Mine> mines = new ConcurrentHashMap<>();
 	private final Long2ObjectOpenHashMap<IntArrayList> byChunk = new Long2ObjectOpenHashMap<>();
 
-	Road(float[] x, float[] z, short[] y, short[] floor, byte[] kind, byte[] look) {
+	Road(int half, float[] x, float[] z, short[] y, short[] floor, byte[] kind, byte[] look) {
+		this.half = half;
 		this.length = x.length;
 		this.id = (int) Math.floor(x[0]) * 31 + (int) Math.floor(z[0]) + (int) Math.floor(x[length - 1]) * 17;
 		this.x = x;
@@ -129,6 +136,16 @@ final class Road {
 		return Math.min(index + beyondStart, length - 1 - index + beyondEnd);
 	}
 
+	/** Whether the road is made for carts. */
+	boolean wide() {
+		return half > NARROW;
+	}
+
+	/** Blocks above the road that are kept free of wood and leaves. */
+	int headroom() {
+		return wide() ? 6 : 4;
+	}
+
 	/** Whether a point is in a mine, which {@link Mine} draws. */
 	boolean mine(int index) {
 		return kind[index] == TUNNEL && look[index] > 0;
@@ -175,7 +192,7 @@ final class Road {
 					// Two roads on the ground ease to the same height, unless they are too far apart for that.
 					int least = kind[i] == GROUND && other.kind[j] == GROUND ? 4 : land ? 1 : 0;
 					if (apart >= least && apart <= 8 && j >= VILLAGE && j < other.length - VILLAGE
-							&& Math.hypot(x[i] - other.x[j], z[i] - other.z[j]) < (land ? 4.5 : 9)) {
+							&& Math.hypot(x[i] - other.x[j], z[i] - other.z[j]) < (land ? half + 2.5 : 2 * half + 5)) {
 						found.add(new double[] {x[i], z[i]});
 						last = i;
 						break;
@@ -205,7 +222,7 @@ final class Road {
 		out.writeInt(beyondEnd);
 	}
 
-	static Road read(DataInputStream in) throws IOException {
+	static Road read(DataInputStream in, int half) throws IOException {
 		int n = in.readInt();
 		if (n < 2 || n > 100_000) {
 			throw new IOException("Bad road length " + n);
@@ -227,7 +244,7 @@ final class Road {
 				throw new IOException("Unknown bridge design " + look[i]);
 			}
 		}
-		Road road = new Road(x, z, y, floor, kind, look);
+		Road road = new Road(half, x, z, y, floor, kind, look);
 		try {
 			road.beyondStart = in.readInt();
 			road.beyondEnd = in.readInt();
