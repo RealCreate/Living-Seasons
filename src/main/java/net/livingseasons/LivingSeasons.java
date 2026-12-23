@@ -58,6 +58,7 @@ public class LivingSeasons implements ModInitializer {
 		LivingWorlds.init();
 		net.livingseasons.deeds.Deeds.init();
 		net.livingseasons.villagers.Villages.init();
+		net.livingseasons.dragonfight.DragonFights.init();
 		net.livingseasons.caravans.Caravans.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);

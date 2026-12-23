@@ -3,12 +3,25 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.34.1
+## 1.36.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
 - **Heavier wingbeats for your dragon.** The wings beat about half as often, push down fast, bend at the tips and fold on the way up, and every stroke lifts the dragon a little.
 - **A breath to fear.** All seven kinds of dragon now breathe a thick, roaring stream that spreads out as it goes, with a bright core, darker edges, sparks and smoke in their own colors.
+- **A walk with weight.** Your dragon prowls with its head low: every foot is set down and stays where it stands, the shoulders roll, the neck and the tail sway, and a large dragon shakes dust from the ground. It walks slower than before, also under a rider, and breaks into a run when it has to.
+
+## 1.36.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The End portal asks for skills.** The last eye settles only for someone with Strength 30 (your best weapon skill), Toughness 30, Exploration 25 and Enchanting 20. A parchment shows what you have and what is missing, and a refused eye stays in your hand. One skilled player can open the portal for everyone.
+- **The ender dragon is a real fight.** It takes four times the damage of before and no more than 12 from a single blow. The End crystals ward it, so most of a blow is lost while any of them stands, and a crystal breaks only at the third blow. Weapon skill below 45 makes your blows weaker.
+- **Three stages.** At two thirds and at one third of its health the dragon calls crystals back, roars for phantoms and learns new attacks: strikes from the void under your feet (leave the ring), gusts along the ground (jump), volleys of fireballs, and charges.
+- **Harder for groups.** Each further player makes the dragon much tougher, its hits stronger and its crystals firmer, and it aims at several of you at once.
+- **Every win counts.** The next dragon you call is stronger, up to Ender Dragon V. Everyone who fought gets greater runes and experience, and every dragon leaves an egg. Stronger dragons also give more scales.
+- `config/livingseasons-dragon.json` holds all numbers, and `portalAsksForSkills` and `hardDragon` turn the two parts off.
+- Fixed: on YUNG's End island, walking to the tower quickly could make the game think the dragon had been killed before, and the first win left no egg.
 
 ## 1.34.0
 

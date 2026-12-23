@@ -47,6 +47,7 @@
 			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.test.YungsStructuresTest",
 			"net.livingseasons.test.EndIslandTest",
+			"net.livingseasons.dragonfight.DragonFightTest",
 			"net.livingseasons.test.WildRuinsTest",
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.test.StructureGroundTest",

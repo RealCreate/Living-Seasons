@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragonfight.DragonFights;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.Trial;
 import net.minecraft.ChatFormatting;
@@ -53,7 +54,7 @@ public final class DragonSpoils {
 		});
 	}
 
-	/** Pays everyone who hurt the dragon. To be replaced by one call of {@link #reward} from the dragon fight, which knows better who took part. */
+	/** Pays everyone who hurt a dragon outside our dragon fight. The fight pays for its own dragon, see {@link DragonFights#onKilled}. */
 	private static void rewardFighters() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof EnderDragon dragon && source.getEntity() instanceof ServerPlayer player) {
@@ -61,7 +62,7 @@ public final class DragonSpoils {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof EnderDragon dragon && dragon.level() instanceof ServerLevel level) {
+			if (entity instanceof EnderDragon dragon && dragon.level() instanceof ServerLevel level && !DragonFights.owns(dragon)) {
 				Set<UUID> fighters = FIGHTERS.computeIfAbsent(dragon, d -> new HashSet<>());
 				if (source.getEntity() instanceof ServerPlayer player) {
 					fighters.add(player.getUUID());

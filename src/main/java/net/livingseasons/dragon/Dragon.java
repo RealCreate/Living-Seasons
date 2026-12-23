@@ -4,6 +4,7 @@ import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.mixin.MobLootAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -142,7 +143,7 @@ public class Dragon extends TamableAnimal {
 			.add(Attributes.ATTACK_DAMAGE, 3)
 			.add(Attributes.ARMOR, 4)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.7)
-			.add(Attributes.MOVEMENT_SPEED, 0.28)
+			.add(Attributes.MOVEMENT_SPEED, 0.26)
 			// Blocks per tick, unlike for other animals.
 			.add(Attributes.FLYING_SPEED, 0.8)
 			.add(Attributes.STEP_HEIGHT, 1.1)
@@ -158,7 +159,7 @@ public class Dragon extends TamableAnimal {
 		goalSelector.addGoal(3, new DragonGoals.FlyToOwner(this));
 		goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.15, 9, 4));
 		goalSelector.addGoal(4, new DragonGoals.CircleHome(this));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.68));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
@@ -597,7 +598,7 @@ public class Dragon extends TamableAnimal {
 		Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
 		float s = size();
 		if (!isFlying()) {
-			return position().add(ahead.scale(3.2 * s)).add(0, 2.9 * s, 0);
+			return position().add(ahead.scale(3.2 * s)).add(0, 2.65 * s, 0);
 		}
 		double tilt = pitch * Mth.DEG_TO_RAD;
 		return position().add(ahead.scale(3.7 * s * Math.cos(tilt))).add(0, (1.75 + 3.7 * Math.sin(tilt)) * s - bob(), 0);
@@ -797,7 +798,7 @@ public class Dragon extends TamableAnimal {
 
 	@Override
 	protected float getRiddenSpeed(Player rider) {
-		return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
+		return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.65f;
 	}
 
 	@Override
@@ -837,7 +838,7 @@ public class Dragon extends TamableAnimal {
 		double up = 2.1 * s - 1.7 * s;
 		double back = (second ? -0.95 : 0.05) * s;
 		double tilt = pitch * Mth.DEG_TO_RAD;
-		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob(), 0)
+		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * CROUCH * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
 	}
 
@@ -905,6 +906,7 @@ public class Dragon extends TamableAnimal {
 		}
 		jaw = Mth.approach(jaw, isBreathing() ? 1 : snap > 0 && snap % 4 > 1 ? 0.7f : 0, 0.25f);
 		sit = Mth.approach(sit, isInSittingPose() ? 1 : 0, 0.1f);
+		walk(dx, dz, flying);
 		drawBreath();
 		if (isYoung() && random.nextInt(flying && along > 0.5 ? 1 : 12) == 0) {
 			sparkle(flying && along > 0.5);
@@ -912,6 +914,91 @@ public class Dragon extends TamableAnimal {
 	}
 
 	private float lastYaw;
+
+	/** How far the body of a dragon on its feet hangs below its place in the air, in pixels of the model. */
+	public static final float CROUCH = 4;
+	/** Steps so far: a whole number each time all four feet have been set down once. */
+	public float stride, strideO;
+	/** 0 when it stands, 1 when it walks. */
+	public float gait, gaitO;
+	/** 0 at a walk, 1 at a run. */
+	public float haste, hasteO;
+	/** How much of its steps goes ahead: 1 when it walks, 0 when it turns on the spot, below 0 when it goes back. */
+	public float ahead, aheadO;
+	private float lastBody;
+
+	/** The steps follow the ground that it covers, so that a foot stays where it was set down. */
+	private void walk(double dx, double dz, boolean flying) {
+		strideO = stride;
+		gaitO = gait;
+		hasteO = haste;
+		aheadO = ahead;
+		float s = Math.max(0.1f, size() * getScale());
+		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+		float on = flying ? 0 : (float) (dx * nose.x + dz * nose.z) / s;
+		float turn = flying ? 0 : Math.abs(Mth.wrapDegrees(yBodyRot - lastBody)) * Mth.DEG_TO_RAD * 0.8f;
+		lastBody = yBodyRot;
+		float way = Math.abs(on) + turn;
+		boolean moves = way > 0.004f;
+		gait += ((moves ? 1 : 0) - gait) * 0.18f;
+		haste += (Math.clamp((Math.abs(on) - 0.13f) * 5, 0, 1) - haste) * 0.12f;
+		if (moves) {
+			ahead += (on / way - ahead) * 0.3f;
+		}
+		// Standing still it only finishes the step.
+		stride += moves ? way * 16 / strideLength(haste) : gait > 0.05f ? 0.02f : 0;
+		if (gait < 0.3f || flying) {
+			return;
+		}
+		for (int leg = 0; leg < 4; leg++) {
+			if (Mth.floor(stride + legPhase(leg, haste)) != Mth.floor(strideO + legPhase(leg, hasteO)) && onGround()) {
+				setDown(leg, s);
+			}
+		}
+	}
+
+	/** The way from one print of a foot to its next, in pixels of the model. */
+	public static float strideLength(float haste) {
+		return Mth.lerp(haste, 36, 66);
+	}
+
+	/** The part of a step for which a foot stays on the ground. */
+	public static float footing(float haste) {
+		return Mth.lerp(haste, 0.68f, 0.42f);
+	}
+
+	/** Legs 0 and 1 are the left and the right hind leg, 2 and 3 the front ones. Walking it sets down one after the other, running two at a time. */
+	public static float legPhase(int leg, float haste) {
+		return leg % 2 * 0.5f + (leg < 2 ? 0 : 0.75f - 0.25f * haste);
+	}
+
+	/** A foot comes down: a thud, and some dust from under a large one. */
+	private void setDown(int leg, float s) {
+		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+		Vec3 at = position().add(nose.scale((leg < 2 ? -0.35 : 1.2) * s)).add(new Vec3(nose.z, 0, -nose.x).scale((leg % 2 == 0 ? 0.5 : -0.5) * s));
+		BlockState ground = level().getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
+		if (ground.isAir()) {
+			return;
+		}
+		if (!isSilent()) {
+			ground.getSounds(level()).stepSound().ifPresent(step ->
+				level().playLocalSound(at.x, at.y, at.z, step.value(), getSoundSource(), 0.12f + 0.25f * s, 0.75f - 0.2f * Math.min(s, 1.5f), false));
+			if (isYoung() && leg >= 2) {
+				level().playLocalSound(at.x, at.y, at.z, SoundEvents.RAVAGER_STEP, getSoundSource(), 0.3f * s, 0.75f - 0.15f * s + 0.1f * random.nextFloat(), false);
+			}
+		}
+		if (isYoung()) {
+			for (int i = 0; i < 3 + 5 * s; i++) {
+				level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x + random.nextGaussian() * 0.22 * s, at.y + 0.05, at.z + random.nextGaussian() * 0.22 * s,
+					random.nextGaussian() * 0.1, 0.08, random.nextGaussian() * 0.1);
+			}
+		}
+	}
+
+	/** The steps are heard where the feet come down, see above. */
+	@Override
+	protected void playStepSound(BlockPos pos, BlockState state) {
+	}
 
 	/** Where the wings are in their beat, in radians: at a quarter they are up, at three quarters down. The way down is the quick one. */
 	public static float swing(float wing) {

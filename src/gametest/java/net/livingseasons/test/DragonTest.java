@@ -535,7 +535,7 @@ public class DragonTest implements FabricClientGameTest {
 		}
 	}
 
-	/** The dragon in motion, a frame for every tick. LS_SCENES picks from fly, breath and ride. */
+	/** The dragon in motion, a frame for every tick. LS_SCENES picks from walk, sit, fly, breath and ride. */
 	private static void film(ClientGameTestContext context) {
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
@@ -570,7 +570,42 @@ public class DragonTest implements FabricClientGameTest {
 			});
 			ClientTickEvents.END_CLIENT_TICK.register(DragonTest::shoot);
 			context.getInput().resizeWindow(1280, 720);
-			String scenes = System.getenv().getOrDefault("LS_SCENES", "fly|breath|ride");
+			String scenes = System.getenv().getOrDefault("LS_SCENES", "walk|fly|breath|ride");
+			if (scenes.contains("walk")) {
+				for (double[] view : new double[][]{{88, 5.6, 2, 0, 0}, {28, 7.5, 1.5, 0.25, 0}, {150, 7, 3.2, 0, 0}}) {
+					on(server, p -> {
+						all(p).forEach(Entity::discard);
+						Dragon d = own(p, DragonKind.EMBER, 1.4f, 0, 0);
+						d.setOrderedToSit(false);
+						d.snapTo(open.getX() + 0.5, ground(p, open.getX(), open.getZ()), open.getZ() - 12.5, 0, 0);
+						return 0;
+					});
+					look = view;
+					act = d -> d.getNavigation().moveTo(open.getX() + 0.5, d.getY(), open.getZ() + 30, 0.68);
+					context.waitTicks(30);
+					roll(context, 100);
+				}
+				on(server, p -> {
+					all(p).forEach(Entity::discard);
+					return 0;
+				});
+			}
+			if (scenes.contains("sit")) {
+				on(server, p -> {
+					all(p).forEach(Entity::discard);
+					Dragon d = own(p, DragonKind.FROST, 1.4f, 0, 0);
+					d.snapTo(open.getX() + 0.5, ground(p, open.getX(), open.getZ()), open.getZ() + 0.5, 0, 0);
+					d.setOrderedToSit(true);
+					return 0;
+				});
+				look = new double[]{75, 6, 2, 3, 0};
+				context.waitTicks(40);
+				roll(context, 60);
+				on(server, p -> {
+					all(p).forEach(Entity::discard);
+					return 0;
+				});
+			}
 			if (scenes.contains("fly")) {
 				on(server, p -> {
 					Dragon d = (Dragon) Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
@@ -654,7 +689,7 @@ public class DragonTest implements FabricClientGameTest {
 				context.waitTicks(30);
 				rolling = true;
 				context.getInput().holdKey(o -> o.keyUp);
-				context.waitTicks(10);
+				context.waitTicks(45);
 				context.getInput().holdKey(o -> o.keyJump);
 				context.waitTicks(70);
 				context.getInput().releaseKey(o -> o.keyJump);
