@@ -43,5 +43,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SeasonDial.reset());
 		ClientCompat.registerSeasonDial();
 		net.livingseasons.client.skills.SkillsClient.init();
+		net.livingseasons.client.runes.RunesClient.init();
 	}
 }
