@@ -43,6 +43,7 @@ public final class DragonsClient {
 		ModelLayerRegistry.registerModelLayer(DragonModel.LAYER, DragonModel::create);
 		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, Dragons.DRAGON, DragonRenderer::new);
 		KeyMapping breath = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_breath", InputConstants.KEY_R, SkillsClient.CATEGORY));
+		BreathParticle.init();
 		BlockColorRegistry.register(List.<BlockTintSource>of(state -> 0xff000000 | state.getValue(WakingEggBlock.KIND).color), Dragons.EGG);
 		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, LivingSeasons.id("dragon"), EggColor.CODEC);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

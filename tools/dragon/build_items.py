@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from paint import KINDS
+from paint import KINDS, smooth
 
 RES = Path(__file__).resolve().parents[2] / "src/main/resources"
 ASSETS = RES / "assets/livingseasons"
@@ -150,7 +150,37 @@ def foods():
               {"values": [{"id": n[1:], "required": False} if n[0] == "?" else n for n in names]})
 
 
+PUFFS = 8
+
+
+def puffs():
+    """A ragged cloud of white pixels that breaks up into scraps, for the breath. The game gives it its color.
+
+    Pixels are full or empty: half clear ones would cut holes into the flame behind them.
+    """
+    folder = ASSETS / "textures/particle"
+    folder.mkdir(parents=True, exist_ok=True)
+    names = []
+    for n in range(PUFFS):
+        image = Image.new("RGBA", (16, 16))
+        gone = n / PUFFS
+        for y in range(16):
+            for x in range(16):
+                far = math.hypot(x - 7.5, y - 7.5) / 7
+                rough = smooth(x / 3.1, y / 3.1, 7.3, 60)
+                fine = smooth(x / 1.6 + 9, y / 1.6, 3.1, 61)
+                if far + 0.6 * (rough - 0.45) + 0.3 * (fine - 0.5) < 1 and 0.6 * rough + 0.4 * fine > 0.2 + gone * 0.5:
+                    light = round(255 - 75 * max(0, min(1, far - 0.2 + 0.5 * (fine - 0.5))))
+                    image.putpixel((x, y), (light, light, light, 255))
+        names.append(f"dragon_puff_{n}")
+        image.save(folder / (names[-1] + ".png"))
+    for kind in ("fire", "smoke"):
+        write(ASSETS / f"particles/dragon_{kind}.json", {"textures": ["livingseasons:" + n for n in names]})
+    write(ASSETS / "particles/dragon_spark.json", {"textures": ["livingseasons:rune_mote"]})
+
+
 if __name__ == "__main__":
+    puffs()
     egg()
     for k in KINDS:
         morsel(k)

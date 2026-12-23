@@ -14,6 +14,11 @@ public class DragonRenderState extends LivingEntityRenderState {
 	/** Wing beats so far, and how hard they are. */
 	float wing;
 	float beat;
+	/** Its steps, see Dragon. */
+	float stride;
+	float gait;
+	float haste;
+	float ahead;
 	float pitch;
 	float roll;
 	float jaw;

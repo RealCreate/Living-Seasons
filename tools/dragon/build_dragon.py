@@ -18,7 +18,7 @@ from paint import KINDS, paint, ramp
 
 RES = Path(__file__).resolve().parents[2] / "src/main/resources/assets/livingseasons"
 SIZE = 256
-HEIGHT = 128
+HEIGHT = 144
 FACES = ("down", "up", "west", "north", "east", "south")
 
 # --- Shape ---
@@ -120,14 +120,14 @@ def shape():
         box(b, (-1, -1, 0), (2, 2, 7), "horntip")
     fan = bone("tail_fan", "tail8", (0, 0, -8))
     box(fan, (0, -10, 0), (1, 20, 24), "fan", ["east"])
-    # Legs. The feet stand on the ground when the leg is stretched as in the game's resting pose.
-    pair("arm_*", "body", (8, 2, -13), (0.35, 0, -0.08), [((-3, -3, -3), (6, 13, 7), "hide")])
-    pair("forearm_*", "arm_*", (0, 9, 0), (-0.7, 0, 0.08), [((-2, -1, -2), (4, 12, 5), "hide")])
-    pair("hand_*", "forearm_*", (0, 10, 0.5), (0.35, 0, 0), [((-3, -1, -5), (6, 3, 8), "hide"),
+    # Legs. DragonModel bends them so that the feet stand on the ground; it knows how long they are from these places.
+    pair("arm_*", "body", (8, 2, -13), (0.35, 0, -0.08), [((-3, -3, -3), (6, 15, 7), "hide")])
+    pair("forearm_*", "arm_*", (0, 11, 0), (-0.7, 0, 0.08), [((-2, -1, -2), (4, 14, 5), "hide")])
+    pair("hand_*", "forearm_*", (0, 12, 0.5), (0.35, 0, 0), [((-3, -1, -5), (6, 3, 8), "hide"),
         ((-3, 0, -8), (1, 2, 3), "claw"), ((-0.5, 0, -8), (1, 2, 3), "claw"), ((2, 0, -8), (1, 2, 3), "claw")])
-    pair("thigh_*", "body", (7, 0, 8), (-0.55, 0, -0.06), [((-3, -4, -5), (7, 15, 10), "hide")])
-    pair("shin_*", "thigh_*", (0.5, 10, 1), (1.05, 0, 0.06), [((-2.5, -2, -2.5), (5, 12, 6), "hide")])
-    pair("foot_*", "shin_*", (0, 9, 1), (-0.5, 0, 0), [((-3.5, -1, -7), (7, 3, 10), "hide"),
+    pair("thigh_*", "body", (7, 0, 8), (-0.55, 0, -0.06), [((-3, -4, -5), (7, 17, 10), "hide")])
+    pair("shin_*", "thigh_*", (0.5, 12, 1), (1.05, 0, 0.06), [((-2.5, -2, -2.5), (5, 15, 6), "hide")])
+    pair("foot_*", "shin_*", (0, 12, 1), (-0.5, 0, 0), [((-3.5, -1, -7), (7, 3, 10), "hide"),
         ((-3.5, 0, -10), (1, 2, 3), "claw"), ((-0.5, 0, -10), (1, 2, 3), "claw"), ((2.5, 0, -10), (1, 2, 3), "claw")])
     # Wings: three long bones, each with a sail behind it. The sails are bones of their own, so that the game can fold them.
     pair("wing_*", "body", (7, -7, -12), (0, 0, 0), [((-2, -2.5, -2.5), (24, 5, 5), "hide")])

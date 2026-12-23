@@ -4,6 +4,8 @@ import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.mixin.MobLootAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -56,6 +59,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -76,13 +81,15 @@ public class Dragon extends TamableAnimal {
 	private static final EntityDataAccessor<Float> GROWTH = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> BREATHING = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.BOOLEAN);
+	/** Where its breath goes, for the eyes of everyone but the rider, whose own game knows it better. */
+	private static final EntityDataAccessor<Vector3fc> AIM = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.VECTOR3);
 
 	/** Growth at which it can fight and flutter after you, at which it can carry you, and at which it stops to grow. */
 	public static final float YOUNG = 0.25f;
 	public static final float GROWN = 1f;
 	public static final float ANCIENT = 3f;
 
-	private static final int BREATH_TICKS = 25;
+	private static final int BREATH_TICKS = 40;
 	private static final int BREATH_REST = 100;
 	/** After a meal it is full for this long. */
 	private static final int FULL_TICKS = 600;
@@ -136,7 +143,7 @@ public class Dragon extends TamableAnimal {
 			.add(Attributes.ATTACK_DAMAGE, 3)
 			.add(Attributes.ARMOR, 4)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.7)
-			.add(Attributes.MOVEMENT_SPEED, 0.28)
+			.add(Attributes.MOVEMENT_SPEED, 0.26)
 			// Blocks per tick, unlike for other animals.
 			.add(Attributes.FLYING_SPEED, 0.8)
 			.add(Attributes.STEP_HEIGHT, 1.1)
@@ -152,7 +159,7 @@ public class Dragon extends TamableAnimal {
 		goalSelector.addGoal(3, new DragonGoals.FlyToOwner(this));
 		goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.15, 9, 4));
 		goalSelector.addGoal(4, new DragonGoals.CircleHome(this));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.68));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
@@ -170,6 +177,7 @@ public class Dragon extends TamableAnimal {
 		data.define(GROWTH, 0f);
 		data.define(FLYING, false);
 		data.define(BREATHING, false);
+		data.define(AIM, new Vector3f(0, 0, 1));
 	}
 
 	@Override
@@ -580,6 +588,7 @@ public class Dragon extends TamableAnimal {
 		}
 		breath = BREATH_TICKS;
 		breathRest = BREATH_REST + BREATH_TICKS;
+		entityData.set(AIM, aim().toVector3f());
 		entityData.set(BREATHING, true);
 		playSound(SoundEvents.ENDER_DRAGON_SHOOT, 1.5f, 1.4f - 0.4f * Math.min(size(), 1));
 		return true;
@@ -588,7 +597,11 @@ public class Dragon extends TamableAnimal {
 	public Vec3 mouth() {
 		Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
 		float s = size();
-		return position().add(ahead.scale(3.1 * s)).add(0, (isFlying() ? 1.9 : 2.7) * s, 0);
+		if (!isFlying()) {
+			return position().add(ahead.scale(3.2 * s)).add(0, 2.65 * s, 0);
+		}
+		double tilt = pitch * Mth.DEG_TO_RAD;
+		return position().add(ahead.scale(3.7 * s * Math.cos(tilt))).add(0, (1.75 + 3.7 * Math.sin(tilt)) * s - bob(), 0);
 	}
 
 	private Vec3 aim() {
@@ -599,18 +612,17 @@ public class Dragon extends TamableAnimal {
 		return target != null ? target.getEyePosition().subtract(mouth()).normalize() : getLookAngle();
 	}
 
+	private double reach() {
+		return 6 + 9 * size();
+	}
+
 	private void breatheOn(ServerLevel level) {
 		Vec3 mouth = mouth();
 		Vec3 aim = aim();
-		double reach = 6 + 9 * size();
-		DustParticleOptions dust = new DustParticleOptions(kind().color, 2.2f);
-		for (int i = 0; i < 9; i++) {
-			double far = random.nextDouble() * reach;
-			double wide = 0.1 + far * 0.16;
-			Vec3 at = mouth.add(aim.scale(far));
-			level.sendParticles(i % 3 == 0 ? dust : kind().breath, at.x, at.y, at.z, 2, wide, wide, wide, 0.02);
-		}
-		if (breath % 5 != 0) {
+		entityData.set(AIM, aim.toVector3f());
+		double reach = reach();
+		// The first moment is only the deep breath before it.
+		if (breath % 7 != 0) {
 			return;
 		}
 		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.4f;
@@ -758,6 +770,8 @@ public class Dragon extends TamableAnimal {
 		if (rider.xxa != 0) {
 			wanted = wanted.add(new Vec3(look.z, 0, -look.x).scale(Math.signum(rider.xxa) * 0.25 * top));
 		}
+		// Every stroke of the wings pushes it up, and between them it sinks a little.
+		wanted = wanted.add(0, stroke() * beat * (rider.isJumping() ? 0.32 : 0.12), 0);
 		wanted = wanted.add(0, (rider.isJumping() ? 0.45 : 0) - (rider.isShiftKeyDown() ? 0.45 : 0), 0);
 		fly(wanted, rider.zza > 0 ? 0.1 : 0.12);
 		if (onGround() && !rider.isJumping() && getDeltaMovement().y <= 0.05) {
@@ -784,7 +798,7 @@ public class Dragon extends TamableAnimal {
 
 	@Override
 	protected float getRiddenSpeed(Player rider) {
-		return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
+		return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.65f;
 	}
 
 	@Override
@@ -824,8 +838,8 @@ public class Dragon extends TamableAnimal {
 		double up = 2.1 * s - 1.7 * s;
 		double back = (second ? -0.95 : 0.05) * s;
 		double tilt = pitch * Mth.DEG_TO_RAD;
-		return position().add(0, 1.7 * s + up * Math.cos(tilt) - back * Math.sin(tilt), 0)
-			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) + up * Math.sin(tilt)));
+		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * CROUCH * s / 16, 0)
+			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
 	}
 
 	@Override
@@ -870,10 +884,15 @@ public class Dragon extends TamableAnimal {
 		air = Mth.approach(air, flying ? 1 : 0, flying ? 0.14f : 0.1f);
 		// It beats hard to climb, to hover and to get going, and glides otherwise.
 		float want = !flying ? 1 : (float) Math.clamp(1 - along * 1.5 + dy * 3.5, 0.06, 1);
+		if (flying && want < 0.55f && dy > -0.12 && Mth.sin((tickCount + getId() * 37) * 0.042f) > 0.45f) {
+			// Now and then a few strokes between long glides.
+			want = 0.55f;
+		}
 		beat += (want - beat) * 0.12f;
-		float turns = Mth.lerp(air, 0, (0.045f + 0.05f * beat) / Mth.sqrt(Math.max(0.3f, size())));
+		// A grown one takes a little over a second for a full stroke, a small one flutters.
+		float turns = Mth.lerp(air, 0, (0.034f + 0.011f * beat) / Mth.sqrt(Math.max(0.2f, size())));
 		wing += turns;
-		if (flying && Mth.floor(wing) != Mth.floor(wingO) && beat > 0.2f && !isSilent()) {
+		if (flying && Mth.floor(wing - 0.36f) != Mth.floor(wingO - 0.36f) && beat > 0.2f && !isSilent()) {
 			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), 0.4f + 1.6f * beat * size(), 1.5f - 0.6f * Math.min(size(), 1), false);
 		}
 		// At low speed it sinks and rises with its body level, and does not stand on its head.
@@ -887,12 +906,173 @@ public class Dragon extends TamableAnimal {
 		}
 		jaw = Mth.approach(jaw, isBreathing() ? 1 : snap > 0 && snap % 4 > 1 ? 0.7f : 0, 0.25f);
 		sit = Mth.approach(sit, isInSittingPose() ? 1 : 0, 0.1f);
+		walk(dx, dz, flying);
+		drawBreath();
 		if (isYoung() && random.nextInt(flying && along > 0.5 ? 1 : 12) == 0) {
 			sparkle(flying && along > 0.5);
 		}
 	}
 
 	private float lastYaw;
+
+	/** How far the body of a dragon on its feet hangs below its place in the air, in pixels of the model. */
+	public static final float CROUCH = 4;
+	/** Steps so far: a whole number each time all four feet have been set down once. */
+	public float stride, strideO;
+	/** 0 when it stands, 1 when it walks. */
+	public float gait, gaitO;
+	/** 0 at a walk, 1 at a run. */
+	public float haste, hasteO;
+	/** How much of its steps goes ahead: 1 when it walks, 0 when it turns on the spot, below 0 when it goes back. */
+	public float ahead, aheadO;
+	private float lastBody;
+
+	/** The steps follow the ground that it covers, so that a foot stays where it was set down. */
+	private void walk(double dx, double dz, boolean flying) {
+		strideO = stride;
+		gaitO = gait;
+		hasteO = haste;
+		aheadO = ahead;
+		float s = Math.max(0.1f, size() * getScale());
+		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+		float on = flying ? 0 : (float) (dx * nose.x + dz * nose.z) / s;
+		float turn = flying ? 0 : Math.abs(Mth.wrapDegrees(yBodyRot - lastBody)) * Mth.DEG_TO_RAD * 0.8f;
+		lastBody = yBodyRot;
+		float way = Math.abs(on) + turn;
+		boolean moves = way > 0.004f;
+		gait += ((moves ? 1 : 0) - gait) * 0.18f;
+		haste += (Math.clamp((Math.abs(on) - 0.13f) * 5, 0, 1) - haste) * 0.12f;
+		if (moves) {
+			ahead += (on / way - ahead) * 0.3f;
+		}
+		// Standing still it only finishes the step.
+		stride += moves ? way * 16 / strideLength(haste) : gait > 0.05f ? 0.02f : 0;
+		if (gait < 0.3f || flying) {
+			return;
+		}
+		for (int leg = 0; leg < 4; leg++) {
+			if (Mth.floor(stride + legPhase(leg, haste)) != Mth.floor(strideO + legPhase(leg, hasteO)) && onGround()) {
+				setDown(leg, s);
+			}
+		}
+	}
+
+	/** The way from one print of a foot to its next, in pixels of the model. */
+	public static float strideLength(float haste) {
+		return Mth.lerp(haste, 36, 66);
+	}
+
+	/** The part of a step for which a foot stays on the ground. */
+	public static float footing(float haste) {
+		return Mth.lerp(haste, 0.68f, 0.42f);
+	}
+
+	/** Legs 0 and 1 are the left and the right hind leg, 2 and 3 the front ones. Walking it sets down one after the other, running two at a time. */
+	public static float legPhase(int leg, float haste) {
+		return leg % 2 * 0.5f + (leg < 2 ? 0 : 0.75f - 0.25f * haste);
+	}
+
+	/** A foot comes down: a thud, and some dust from under a large one. */
+	private void setDown(int leg, float s) {
+		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+		Vec3 at = position().add(nose.scale((leg < 2 ? -0.35 : 1.2) * s)).add(new Vec3(nose.z, 0, -nose.x).scale((leg % 2 == 0 ? 0.5 : -0.5) * s));
+		BlockState ground = level().getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
+		if (ground.isAir()) {
+			return;
+		}
+		if (!isSilent()) {
+			ground.getSounds(level()).stepSound().ifPresent(step ->
+				level().playLocalSound(at.x, at.y, at.z, step.value(), getSoundSource(), 0.12f + 0.25f * s, 0.75f - 0.2f * Math.min(s, 1.5f), false));
+			if (isYoung() && leg >= 2) {
+				level().playLocalSound(at.x, at.y, at.z, SoundEvents.RAVAGER_STEP, getSoundSource(), 0.3f * s, 0.75f - 0.15f * s + 0.1f * random.nextFloat(), false);
+			}
+		}
+		if (isYoung()) {
+			for (int i = 0; i < 3 + 5 * s; i++) {
+				level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x + random.nextGaussian() * 0.22 * s, at.y + 0.05, at.z + random.nextGaussian() * 0.22 * s,
+					random.nextGaussian() * 0.1, 0.08, random.nextGaussian() * 0.1);
+			}
+		}
+	}
+
+	/** The steps are heard where the feet come down, see above. */
+	@Override
+	protected void playStepSound(BlockPos pos, BlockState state) {
+	}
+
+	/** Where the wings are in their beat, in radians: at a quarter they are up, at three quarters down. The way down is the quick one. */
+	public static float swing(float wing) {
+		float t = wing * Mth.TWO_PI;
+		return t - 0.45f * Mth.sin(t);
+	}
+
+	/** How hard the wings press on the air: 1 in the middle of the way down, below 0 on the way up. */
+	private double stroke() {
+		return -Mth.cos(swing(wing));
+	}
+
+	/** How far the body hangs below its middle height, in blocks. The wings lift it with every stroke. */
+	private double bob() {
+		return air * dip(swing(wing)) * beat * size() / 16;
+	}
+
+	/** The same in pixels of the model. */
+	public static float dip(float swing) {
+		return Mth.sin(swing + 0.6f) * 5;
+	}
+
+	/** Draws its breath: a stream of fire that starts white and narrow and ends wide and dark, with sparks and smoke. */
+	private void drawBreath() {
+		if (!isBreathing()) {
+			blowing = 0;
+			return;
+		}
+		if (++blowing < 5) {
+			return;
+		}
+		DragonKind kind = kind();
+		RandomSource random = this.random;
+		Vec3 aim = getControllingPassenger() instanceof Player rider && isLocalInstanceAuthoritative() ? rider.getLookAngle() : new Vec3(entityData.get(AIM));
+		Vec3 mouth = mouth();
+		// Particles lose speed, the dragon does not. With this much more they stay ahead of it in full flight.
+		Vec3 along = new Vec3(getX() - xo, getY() - yo, getZ() - zo).scale(1.7);
+		float s = Math.max(0.3f, size());
+		// Particles lose speed on their way. This much makes the stream end where the breath does.
+		double fast = reach() * 0.1;
+		ColorParticleOption spark = ColorParticleOption.create(Dragons.SPARK, 0xff000000 | kind.hot);
+		ColorParticleOption smoke = ColorParticleOption.create(Dragons.SMOKE, 0xff000000 | kind.smoke);
+		// A dark, ragged edge around the flame, and a bright, narrow jet in the middle.
+		blow(kind.deep, 6, 0.08, fast * 0.9, mouth, aim, along);
+		blow(kind.color, 18, 0.055, fast, mouth, aim, along);
+		blow(kind.hot, 14, 0.032, fast * 1.05, mouth, aim, along);
+		for (int i = 0; i < 5; i++) {
+			Vec3 way = aim.add(random.nextGaussian() * 0.13, random.nextGaussian() * 0.13, random.nextGaussian() * 0.13).scale(fast * (0.7 + 0.6 * random.nextDouble()));
+			level().addParticle(spark, mouth.x, mouth.y, mouth.z, way.x + along.x, way.y + along.y, way.z + along.z);
+		}
+		// At speed most of the smoke would only blow into the rider's face.
+		int smokes = along.lengthSqr() < 0.3 ? 3 : random.nextInt(2);
+		for (int i = 0; i < smokes; i++) {
+			double far = reach() * (0.5 + 0.55 * random.nextDouble());
+			Vec3 at = mouth.add(aim.scale(far)).add(random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07);
+			level().addParticle(smoke, at.x, at.y, at.z, aim.x * 0.08 + along.x * 0.5, 0.05, aim.z * 0.08 + along.z * 0.5);
+			level().addParticle(kind.breath, at.x, at.y, at.z, aim.x * 0.15 + along.x * 0.5, 0.02, aim.z * 0.15 + along.z * 0.5);
+		}
+		if (blowing % 5 == 0 && !isSilent()) {
+			level().playLocalSound(getX(), getY(), getZ(), kind.roar, getSoundSource(), 0.7f + s, 0.55f + 0.15f * random.nextFloat() + 0.3f / (1 + s), false);
+		}
+	}
+
+	private void blow(int color, int count, double spread, double fast, Vec3 mouth, Vec3 aim, Vec3 along) {
+		ColorParticleOption fire = ColorParticleOption.create(Dragons.FIRE, 0xff000000 | color);
+		for (int i = 0; i < count; i++) {
+			Vec3 way = aim.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).scale(fast * (0.85 + 0.3 * random.nextDouble()));
+			// Spread over the way of this tick, so that the stream has no gaps.
+			Vec3 at = mouth.add(way.scale(random.nextDouble()));
+			level().addParticle(fire, at.x, at.y, at.z, way.x + along.x, way.y + along.y, way.z + along.z);
+		}
+	}
+
+	private int blowing;
 
 	/** Sparks in the color of its glow: a few when it rests, and a trail from the wing tips at speed. */
 	private void sparkle(boolean fast) {
@@ -903,7 +1083,7 @@ public class Dragon extends TamableAnimal {
 			return;
 		}
 		Vec3 side = Vec3.directionFromRotation(0, getYRot() + 90).scale(4.6 * s);
-		double lift = Math.sin(wing * Mth.TWO_PI) * 1.6 * beat * s + roll * 0;
+		double lift = Math.sin(swing(wing) - 0.5) * 2 * beat * s;
 		level().addParticle(dust, getX() + side.x, getY() + 2.1 * s + lift, getZ() + side.z, 0, 0, 0);
 		level().addParticle(dust, getX() - side.x, getY() + 2.1 * s + lift, getZ() - side.z, 0, 0, 0);
 	}

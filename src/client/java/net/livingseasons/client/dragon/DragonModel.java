@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -29,7 +30,7 @@ import java.util.Set;
 public class DragonModel extends EntityModel<DragonRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(LivingSeasons.id("dragon"), "main");
 	private static final int TEXTURE_WIDTH = 256;
-	private static final int TEXTURE_HEIGHT = 128;
+	private static final int TEXTURE_HEIGHT = 144;
 	/** The horns and the tail end of every kind. The names are the beginnings of bones. */
 	private static final Map<DragonKind, String[]> FINERY = Map.of(
 		DragonKind.VOID, new String[]{"swept", "tail_spade"},
@@ -166,37 +167,59 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float sit = s.sit * ground;
 		float time = s.ageInTicks;
 		float breath = Mth.sin(time * 0.07f);
-		float beat = s.wing * Mth.TWO_PI;
+		float beat = Dragon.swing(s.wing);
 		float power = s.beat;
 
-		// The body rises against the beat of the wings, and lies down when it sits.
-		body.y += air * Mth.sin(beat + 0.6f) * 3.2f * power + sit * 9.5f - ground * breath * 0.25f;
+		// The walk. At 0 the left hind foot comes down, then the left front one, and half a turn later the two on the right.
+		float turn = s.stride * Mth.TWO_PI;
+		float gait = s.gait * ground * (1 - sit);
+		float haste = s.haste;
+		float prowl = gait * (1 - s.jaw) * (1 - 0.6f * s.childish);
 
-		// Neck: an S on the ground, stretched out in the air.
+		// The body rises against the beat of the wings, and lies down when it sits. Walking it sinks onto each front foot and leans over to the side that carries it.
+		body.y += air * Dragon.dip(beat) * power + sit * 12 - ground * breath * 0.25f + ground * Dragon.CROUCH + gait * (0.6f + (0.9f + haste) * Mth.cos(2 * turn - 4.1f));
+		body.x += gait * 1.4f * Mth.cos(turn - 2.9f);
+		body.xRot += gait * (0.03f + 0.05f * haste * Mth.sin(2 * turn));
+		body.yRot += gait * 0.07f * Mth.cos(turn - 1.57f);
+		body.zRot += gait * (1 - 0.5f * haste) * 0.055f * Mth.cos(turn - 6);
+
+		// Neck: an S on the ground, low and reaching ahead at a walk, stretched out in the air.
 		float[] stand = {-0.55f, -0.45f, -0.05f, 0.35f, 0.45f};
+		float[] stalk = {-0.06f, -0.24f, -0.12f, 0.14f, 0.2f};
 		float[] fly = {-0.12f, -0.1f, 0.02f, 0.08f, 0.1f};
 		float yaw = s.yRot * Mth.DEG_TO_RAD * mix(air, 1, 0.6f);
 		float nod = s.xRot * Mth.DEG_TO_RAD * mix(air, 1, 0.3f);
+		float swayed = body.yRot;
+		float bowed = 0;
 		for (int i = 0; i < neck.length; i++) {
 			float wave = Mth.sin(time * 0.05f - i * 0.6f) * 0.025f + air * Mth.sin(beat - i * 0.5f) * 0.05f * power;
-			add(neck[i], mix(air, stand[i] + sit * (i < 2 ? 0.28f : -0.08f), fly[i]) + wave + nod * 0.08f, yaw * 0.13f, 0);
+			float weave = gait * 0.075f * Mth.sin(turn - 1.2f - i * 0.75f);
+			float bow = gait * 0.04f * Mth.cos(2 * turn - 4.6f - i * 0.5f);
+			swayed += weave;
+			bowed += bow;
+			float low = Mth.lerp(prowl, stand[i], stalk[i]);
+			add(neck[i], mix(air, low + sit * (i < 2 ? 0.28f : -0.08f), fly[i]) + wave + bow + nod * 0.08f, yaw * 0.13f + weave, 0);
 		}
-		add(head, mix(air, 0.28f - sit * 0.25f, 0.02f) + nod * 0.6f - s.jaw * 0.18f, yaw * 0.35f, 0);
+		// The head keeps its eyes on the way while the neck moves under it.
+		add(head, mix(air, Mth.lerp(prowl, 0.28f, 0.12f) - sit * 0.25f, 0.02f) + nod * 0.6f - s.jaw * 0.18f - bowed * 0.8f, yaw * 0.35f - swayed * 0.8f, -body.zRot * 0.8f);
 		jaw.xRot += 0.06f + s.jaw * 0.6f + breath * 0.02f;
 
-		// Tail: swings when it walks, trails when it flies, and curls round when it sits.
-		float walk = s.walkAnimationPos * 0.3f / Math.max(0.5f, Mth.sqrt(s.size));
-		float pace = s.walkAnimationSpeed * ground;
-		float[] hang = {-0.28f, -0.14f, 0.04f, 0.1f, 0.12f, 0.08f, 0.05f, 0.03f};
+		// Tail: a wave runs down it when it walks, it trails when it flies, and curls round when it sits.
+		float[] hang = {-0.24f, -0.12f, 0.04f, 0.1f, 0.12f, 0.06f, 0.03f, 0.01f};
+		float[] lie = {0.35f, 0.1f, -0.15f, -0.3f, 0, 0, 0, 0};
 		for (int i = 0; i < tail.length; i++) {
-			float sway = Mth.sin(time * 0.045f - i * 0.45f) * (0.05f + 0.012f * i) + Mth.sin(walk - i * 0.5f) * 0.06f * pace;
+			float sway = Mth.sin(time * 0.045f - i * 0.45f) * (0.05f + 0.012f * i) * (1 - 0.7f * gait) + Mth.sin(turn - 2 - i * 0.6f) * (0.1f + 0.012f * i) * gait;
 			float whip = Mth.sin(beat - 0.9f - i * 0.55f) * 0.055f * power * air;
-			add(tail[i], mix(air, hang[i] * (1 - sit) - sit * (i == 0 ? 0.1f : i == 1 ? -0.12f : 0), 0) + whip, sway + sit * 0.3f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, 0);
+			add(tail[i], mix(air, hang[i] * (1 - sit) * (1 - 0.6f * haste * gait) - sit * lie[i], 0) + whip, sway + sit * 0.3f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, i == 0 ? -body.zRot * 0.7f : 0);
 		}
 
 		for (Side side : sides) {
-			legs(side, s, air, sit, walk, pace, beat, power);
+			front(side, s, air, sit, gait, beat, power);
+			hind(side, s, air, sit, gait, beat, power);
 			wings(side, air, beat, power, time, breath, sit);
+			// The folded wings ride on the shoulders.
+			side.wing.y += (side.arm.y - side.arm.getInitialPose().y()) * 0.6f;
+			side.wing.zRot += side.sign * gait * 0.07f * Mth.sin(turn - (side.sign > 0 ? 0 : Mth.PI));
 		}
 		childish(s.childish);
 	}
@@ -210,20 +233,69 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		return false;
 	}
 
-	private static void legs(Side side, DragonRenderState s, float air, float sit, float walk, float pace, float beat, float power) {
-		float phase = side.sign > 0 ? 0 : Mth.PI;
-		float front = Mth.cos(walk + phase) * 0.75f * pace;
-		float back = Mth.cos(walk + phase + Mth.PI * 0.85f) * 0.65f * pace;
-		float liftFront = Math.max(0, -Mth.sin(walk + phase)) * 0.7f * pace;
-		float liftBack = Math.max(0, -Mth.sin(walk + phase + Mth.PI * 0.85f)) * 0.6f * pace;
-		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power * air;
-		// Sitting: elbows back and forearms ahead, haunches folded.
-		add(side.arm, front + air * 0.95f + dangle + sit * 0.75f, 0, -side.sign * sit * 0.12f);
-		add(side.forearm, -liftFront - air * 0.75f - sit * 1.6f, 0, 0);
-		add(side.hand, liftFront * 0.6f + air * 0.8f + sit * 0.85f, 0, 0);
-		add(side.thigh, back + air * 1.45f + dangle - sit * 0.75f, 0, -side.sign * sit * 0.2f);
-		add(side.shin, liftBack - air * 0.35f + sit * 1.15f, 0, 0);
-		add(side.foot, -liftBack * 0.6f + air * 0.95f - sit * 0.4f, 0, 0);
+	/** Where a foot is: how far behind the middle of its step, how high, and how far its toes point down. */
+	private record Foot(float back, float up, float toes) {
+	}
+
+	private static Foot step(DragonRenderState s, int leg, float gait) {
+		float on = Mth.positiveModulo(s.stride + Dragon.legPhase(leg, s.haste), 1);
+		float footing = Dragon.footing(s.haste);
+		float reach = Dragon.strideLength(s.haste) * footing / 2 * s.ahead * gait;
+		if (on < footing) {
+			// It stands still on the ground, and the body goes over it. In the end the heel comes up.
+			float t = on / footing;
+			return new Foot(Mth.lerp(t, -reach, reach), 0, 0.5f * gait * Mth.smoothstep(Math.clamp((t - 0.7f) / 0.3f, 0, 1)));
+		}
+		// Quickly up, ahead in a bow, and heavily down.
+		float t = (on - footing) / (1 - footing);
+		float toes = t < 0.3f ? Mth.lerp(t / 0.3f, 0.5f, 0.95f) : t < 0.85f ? Mth.lerp(Mth.smoothstep((t - 0.3f) / 0.55f), 0.95f, -0.25f) : Mth.lerp((t - 0.85f) / 0.15f, -0.25f, 0);
+		return new Foot(Mth.lerp(Mth.smoothstep(t), reach, -reach), gait * (6.5f + 2 * s.haste) * Mth.sin(Mth.PI * (float) Math.pow(t, 0.85)), gait * toes);
+	}
+
+	/** The height of the ground, and of the ankle above it, in the model. */
+	private static final float GROUND = 24;
+	private static final float ANKLE = 2;
+
+	private void front(Side side, DragonRenderState s, float air, float sit, float gait, float beat, float power) {
+		Foot foot = step(s, side.sign > 0 ? 2 : 3, gait);
+		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power;
+		// The shoulder blade goes ahead with the foot, and is pushed up when the leg carries the weight.
+		float reach = Math.max(1, Dragon.strideLength(s.haste) * Dragon.footing(s.haste) / 2);
+		side.arm.z += foot.back / reach * 2;
+		side.arm.y += foot.up * 0.18f - gait * 1.1f * (1 - Math.min(1, Math.abs(foot.back) / reach));
+		bend(side.arm, side.forearm, side.hand, side.sign, -14.5f - sit * 3 + foot.back, foot, 1, air,
+			1.3f + dangle, -1.45f, 1.15f);
+	}
+
+	private void hind(Side side, DragonRenderState s, float air, float sit, float gait, float beat, float power) {
+		Foot foot = step(s, side.sign > 0 ? 0 : 1, gait);
+		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power;
+		side.thigh.zRot -= side.sign * sit * 0.25f * (1 - air);
+		bend(side.thigh, side.shin, side.foot, side.sign, 9 - sit * 5 + foot.back, foot, -1, air,
+			0.9f + dangle, 0.7f, 0.45f);
+	}
+
+	/** Bends a leg so that its foot comes to a place on the ground. The knee goes back for 1 and ahead for -1. In the air it takes the three turns given last. */
+	private void bend(ModelPart upper, ModelPart lower, ModelPart foot, float sign, float z, Foot step, float knee, float air, float flyUpper, float flyLower, float flyFoot) {
+		float sin = Mth.sin(body.xRot);
+		float cos = Mth.cos(body.xRot);
+		float hipY = body.y + upper.y * cos - upper.z * sin + upper.x * Mth.sin(body.zRot);
+		float hipZ = upper.y * sin + upper.z * cos - upper.x * Mth.sin(body.yRot);
+		// With the toes down the ankle is lifted over them.
+		float toY = GROUND - ANKLE - step.up - 6 * Math.max(0, Mth.sin(step.toes)) - hipY;
+		float toZ = z - 6 * (1 - Mth.cos(step.toes)) - hipZ;
+		float a = Mth.sqrt(lower.y * lower.y + lower.z * lower.z);
+		float b = Mth.sqrt(foot.y * foot.y + foot.z * foot.z);
+		float far = Math.clamp(Mth.sqrt(toY * toY + toZ * toZ), Math.abs(a - b) + 0.1f, a + b - 0.05f);
+		float line = (float) Mth.atan2(toZ, toY);
+		float first = line + knee * (float) Math.acos(Math.clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1));
+		float second = line - knee * (float) Math.acos(Math.clamp((b * b + far * far - a * a) / (2 * b * far), -1, 1));
+		first -= (float) Mth.atan2(lower.z, lower.y);
+		second -= (float) Mth.atan2(foot.z, foot.y);
+		upper.xRot = mix(air, first - body.xRot, flyUpper);
+		lower.xRot = mix(air, second - first, flyLower);
+		foot.xRot = mix(air, step.toes - second, flyFoot);
+		foot.zRot = -body.zRot * (1 - air);
 	}
 
 	private static void wings(Side side, float air, float beat, float power, float time, float breath, float sit) {
@@ -233,14 +305,15 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float later = Mth.sin(beat - 1.7f);
 		// Gliding they are held up a little and tremble in the wind.
 		float tremble = Mth.sin(time * 0.35f) * 0.012f * (1 - power);
-		float flyZ = -0.16f - down * 0.75f * power + tremble;
-		float flyMidZ = 0.1f - late * 0.45f * power + tremble;
-		float flyTipZ = 0.12f - later * 0.5f * power + tremble * 2;
-		float fold = Math.max(0, Mth.cos(beat)) * power;
+		// Down with the whole sail stretched, the outer parts bent up by the air. Up with the hand hanging and drawn in.
+		float flyZ = -0.14f - down * 0.8f * power + tremble;
+		float flyMidZ = 0.1f - late * 0.55f * power + tremble;
+		float flyTipZ = 0.12f - later * 0.62f * power + tremble * 2;
+		float fold = Math.max(0, Mth.cos(beat - 0.2f)) * power;
 		// Folded at rest: the arm back and up, the middle down again and ahead, the fingers along the back.
-		add(side.wing, mix(air, 0.25f, down * 0.1f * power), k * mix(air, -1.02f, 0.12f - fold * 0.08f), k * mix(air, -0.72f - breath * 0.015f + sit * 0.1f, flyZ));
-		add(side.mid, mix(air, 0, 0), k * mix(air, 2.35f, -0.22f - fold * 0.2f), k * mix(air, 0.12f, flyMidZ));
-		add(side.tip, 0, k * mix(air, -2.5f, -0.16f - fold * 0.35f), k * mix(air, -0.06f, flyTipZ));
+		add(side.wing, mix(air, 0.25f, down * 0.1f * power), k * mix(air, -1.02f, 0.12f - fold * 0.14f), k * mix(air, -0.72f - breath * 0.015f + sit * 0.1f, flyZ));
+		add(side.mid, mix(air, 0, 0), k * mix(air, 2.35f, -0.22f + fold * 0.45f), k * mix(air, 0.12f, flyMidZ));
+		add(side.tip, 0, k * mix(air, -2.5f, -0.16f - fold * 0.75f), k * mix(air, -0.06f, flyTipZ));
 		float[] narrow = {0.5f, 0.3f, 0.42f};
 		for (int i = 0; i < 3; i++) {
 			side.sails[i].zScale = mix(air, narrow[i], 1);

@@ -75,6 +75,10 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		state.air = Mth.lerp(partial, dragon.airO, dragon.air);
 		state.wing = Mth.lerp(partial, dragon.wingO, dragon.wing);
 		state.beat = Mth.lerp(partial, dragon.beatO, dragon.beat);
+		state.stride = Mth.lerp(partial, dragon.strideO, dragon.stride);
+		state.gait = Mth.lerp(partial, dragon.gaitO, dragon.gait);
+		state.haste = Mth.lerp(partial, dragon.hasteO, dragon.haste);
+		state.ahead = Mth.lerp(partial, dragon.aheadO, dragon.ahead);
 		state.pitch = Mth.lerp(partial, dragon.pitchO, dragon.pitch);
 		state.roll = Mth.lerp(partial, dragon.rollO, dragon.roll);
 		state.jaw = Mth.lerp(partial, dragon.jawO, dragon.jaw);

@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.38.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Heavier wingbeats for your dragon.** The wings beat about half as often, push down fast, bend at the tips and fold on the way up, and every stroke lifts the dragon a little.
+- **A breath to fear.** All seven kinds of dragon now breathe a thick, roaring stream that spreads out as it goes, with a bright core, darker edges, sparks and smoke in their own colors.
+- **A walk with weight.** Your dragon prowls with its head low: every foot is set down and stays where it stands, the shoulders roll, the neck and the tail sway, and a large dragon shakes dust from the ground. It walks slower than before, also under a rider, and breaks into a run when it has to.
+
 ## 1.38.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
