@@ -22,6 +22,10 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.validation.DirectoryValidator;
 
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.UncheckedIOException;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -35,6 +39,7 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			return;
 		}
 		existingWorldsKeepTheirPacks();
+		oldDefaults();
 		settingsScreen(context);
 
 		WorldSettings small = new WorldSettings();
@@ -70,6 +75,25 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			check(low < 300 && highest > low, "mountains do not follow the build limit");
 		}
 		System.out.println("[WorldSettings] all passed");
+	}
+
+	/** The defaults that an older version wrote name none of the newer choices. New worlds get those as we ship them; old worlds never do. */
+	private static void oldDefaults() {
+		Path file = FabricLoader.getInstance().getConfigDir().resolve(WorldSettings.FILE);
+		try {
+			byte[] kept = Files.exists(file) ? Files.readAllBytes(file) : null;
+			Files.writeString(file, "{\"riverWidth\": 2.0}");
+			WorldSettings fresh = WorldSettings.defaults(), world = WorldSettings.read(file);
+			if (kept == null) {
+				Files.delete(file);
+			} else {
+				Files.write(file, kept);
+			}
+			check(fresh.riverWidth == 2 && !fresh.yungsStructures.isEmpty(), "defaults from an older version switch new things off");
+			check(world.yungsStructures.isEmpty(), "a world from an older version got new things");
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	/** World height, then the ground height on a grid 16 km wide. */
