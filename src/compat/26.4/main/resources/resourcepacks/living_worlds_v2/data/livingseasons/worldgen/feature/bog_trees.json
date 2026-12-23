@@ -1,0 +1,23 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "young_spruce",
+   "weight": 4
+  },
+  {
+   "tree": "krummholz",
+   "weight": 2
+  },
+  {
+   "tree": "snag",
+   "weight": 2
+  },
+  {
+   "tree": "birch",
+   "weight": 1
+  }
+ ],
+ "spacing": 3,
+ "max_water": 1
+}

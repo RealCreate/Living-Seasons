@@ -1,3 +1,40 @@
 {
-  "values": []
+  "values": [
+    {
+      "id": "biomesoplenty:pink_maple_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:magenta_maple_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:purple_maple_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:jacaranda_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:snowblossom_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:flowering_oak_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:origin_oak_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:willow_leaves",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:cypress_leaves",
+      "required": false
+    }
+  ]
 }

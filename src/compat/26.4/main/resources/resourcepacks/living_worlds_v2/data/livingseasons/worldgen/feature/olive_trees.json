@@ -1,0 +1,15 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "olive",
+   "weight": 8
+  },
+  {
+   "tree": "cypress",
+   "weight": 1
+  }
+ ],
+ "spacing": 5,
+ "bees": 0.02
+}

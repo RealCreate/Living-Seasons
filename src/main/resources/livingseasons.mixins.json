@@ -28,6 +28,7 @@
 		"BeeMixin",
 		"SheepShearMixin",
 		"MinecraftServerPacksMixin",
+		"TerraBlenderMixin",
 		"PackConfigMixin",
 		"ServerPacksSourceMixin",
 		"PlayerAdvancementsMixin",
