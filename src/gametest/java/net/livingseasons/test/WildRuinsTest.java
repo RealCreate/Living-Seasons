@@ -53,7 +53,7 @@ public class WildRuinsTest implements FabricClientGameTest {
 					"gamerule spawn_mobs false", "time set 5000"}) {
 				server.runCommand(command);
 			}
-			for (String[] where : new String[][] {{"minecraft:desert", "sandstone_stairs|sandstone_slab|sandstone_wall|cut_sandstone|chiseled_sandstone|smooth_sandstone"},
+			for (String[] where : new String[][] {{"minecraft:desert", "sandstone_wall|birch_fence|polished_blackstone_bricks|chiseled_sandstone"},
 					{"minecraft:swamp", "mossy_stone_bricks|cracked_stone_bricks"}}) {
 				wild(context, server, where[0], where[1]);
 			}
@@ -65,11 +65,7 @@ public class WildRuinsTest implements FabricClientGameTest {
 	}
 
 	private static void wild(ClientGameTestContext context, TestServerContext server, String biome, String sign) {
-		BlockPos at = server.computeOnServer(s -> {
-			var found = s.overworld().findClosestBiome3d(b -> b.is(Identifier.parse(biome)), BlockPos.ZERO.atY(70), 6400, 64, 64);
-			check(found != null, "no " + biome);
-			return found.getFirst();
-		});
+		BlockPos at = server.computeOnServer(s -> middle(s.overworld(), Identifier.parse(biome)));
 		int cx = at.getX() >> 4, cz = at.getZ() >> 4;
 		server.runCommand("tp @a " + at.getX() + " 200 " + at.getZ());
 		for (int x = -AROUND; x <= AROUND; x += 16) {
@@ -120,6 +116,34 @@ public class WildRuinsTest implements FabricClientGameTest {
 		server.runCommand("forceload remove all");
 	}
 
+	/** The middle of the largest piece of a biome within 6400 blocks, going by one sample every 64 blocks. */
+	private static BlockPos middle(ServerLevel level, Identifier biome) {
+		int side = 201, near = 3;
+		boolean[][] is = new boolean[side][side];
+		TestCompat.Biomes biomes = TestCompat.biomes(level);
+		for (int i = 0; i < side; i++) {
+			for (int j = 0; j < side; j++) {
+				is[i][j] = biomes.at((i - side / 2) * 16, 18, (j - side / 2) * 16).is(biome);
+			}
+		}
+		int most = 0;
+		BlockPos best = null;
+		for (int i = near; i < side - near; i++) {
+			for (int j = near; j < side - near; j++) {
+				int count = 0;
+				for (int k = 0; k < (2 * near + 1) * (2 * near + 1); k++) {
+					count += is[i - near + k % (2 * near + 1)][j - near + k / (2 * near + 1)] ? 1 : 0;
+				}
+				if (count > most) {
+					most = count;
+					best = new BlockPos((i - side / 2) * 64, 72, (j - side / 2) * 64);
+				}
+			}
+		}
+		check(best != null, "no " + biome);
+		return best;
+	}
+
 	private static void tables(ClientGameTestContext context, TestServerContext server) {
 		int count = server.computeOnServer(s -> all(s).size());
 		check(count == 62, count + " kinds instead of 62");
@@ -150,7 +174,7 @@ public class WildRuinsTest implements FabricClientGameTest {
 				check(built > 5, ruin.getKey() + " is only " + built + " blocks");
 			}
 		});
-		context.runOnClient(client -> client.options.renderDistance().set(12));
+		context.runOnClient(client -> client.options.renderDistance().set(5));
 		for (int row = 0; row < rows; row += 2) {
 			for (int side = 0; side < 2; side++) {
 				server.runCommand("tp @a " + (TABLE * ROW * (1 + 2 * side) / 4) + " " + (HIGH + 32) + " " + (row * TABLE - 26) + " 0 38");

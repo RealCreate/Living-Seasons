@@ -517,7 +517,7 @@ public class BigTunnel extends BetterMineshaftPiece {
         for (int z = 0; z <= LOCAL_Z_END; z++) {
             for (int x = 3; x <= LOCAL_X_END - 3; x++) {
                 if (randomSource.nextFloat() < BetterMineshaftsCommon.CONFIG.spawnRates.lanternSpawnRate) {
-                    if (LANTERN.canSurvive(world, this.getWorldPos(x, LOCAL_Y_END - 1, z))) {
+                    if (this.canSurviveAt(world, LANTERN, x, LOCAL_Y_END - 1, z, box)) {
                         this.placeBlock(world, LANTERN, x, LOCAL_Y_END - 1, z, box);
                         z += 20;
                     }

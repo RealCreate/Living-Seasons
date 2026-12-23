@@ -41,6 +41,7 @@ In all of them:
 
 And in single ones:
 
+- **Mineshafts:** pieces only look at blocks in the chunk that is being made. The original also read chunks further away, which filled the log with thousands of warnings.
 - **Desert temples:** the advancement for a cleared temple is written differently, for the new format.
 - **Fortresses:** the vanilla fortress is passed over while the game picks a structure, so bastions stay as common as they were.
 - **End island:** every change to the dragon fight steps aside in worlds without it. Its additional data is attached to the level without making the fight twice. Support for the Endergetic Expansion is left out. `/end_island reset forceNewPortalPos true` is `/end_island reset force_new_portal_position`.

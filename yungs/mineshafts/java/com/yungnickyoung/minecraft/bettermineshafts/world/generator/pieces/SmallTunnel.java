@@ -218,14 +218,14 @@ public class SmallTunnel extends BetterMineshaftPiece {
             if (r < BetterMineshaftsCommon.CONFIG.spawnRates.torchSpawnRate / 2) {
                 BlockPos pos = this.getWorldPos(1, 2, z);
                 BlockPos adjPos = this.getWorldPos(0, 2, z);
-                boolean canPlace = world.getBlockState(pos).isAir() && world.getBlockState(adjPos) != AIR;
+                boolean canPlace = box.isInside(pos) && world.getBlockState(pos).isAir() && world.getBlockState(adjPos) != AIR;
                 if (canPlace) {
                     this.replaceAirOrChains(world, box, 1, 2, z, 1, 2, z, torchBlock.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
                 }
             } else if (r < BetterMineshaftsCommon.CONFIG.spawnRates.torchSpawnRate) {
                 BlockPos pos = this.getWorldPos(LOCAL_X_END - 1, 2, z);
                 BlockPos adjPos = this.getWorldPos(LOCAL_X_END, 2, z);
-                boolean canPlace = world.getBlockState(pos).isAir() && world.getBlockState(adjPos) != AIR;
+                boolean canPlace = box.isInside(pos) && world.getBlockState(pos).isAir() && world.getBlockState(adjPos) != AIR;
                 if (canPlace) {
                     this.replaceAirOrChains(world, box, LOCAL_X_END - 1, 2, z, LOCAL_X_END - 1, 2, z, torchBlock.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
                 }
