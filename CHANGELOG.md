@@ -3,13 +3,20 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.11.0
+## 1.12.0
 
 For Minecraft 26.4 and 26.4.1. Runestones stand in new worlds only; the roads on the map show up in worlds you already have too.
 
 - **Old runestones stand in the world.** In new worlds every village has a Great Runestone on its square, with no trees crowding it, and a wayshrine waits where one road joins another. They are carved from the rock of the land around them, on a worn patch of paving. Touch one to wake it.
 - **Roads on the travel map.** The map of your runestones now draws the roads between villages through the land you have seen.
 - Two new advancements for waking stones, 411 in all.
+
+## 1.11.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; roads in worlds you already have keep their wood.
+
+- **More kinds of wood in bridges, mines and paths.** Cherry, mangrove, pale oak, bamboo and poplar join the first six, and most bridges are now built from the trees that grow around them: cherry in a cherry grove, bamboo in a bamboo jungle, mangrove in a swamp. Board paths, lamp posts and fences along the road follow.
+- **With Biomes O' Plenty installed**, twelve of its woods join in too: fir, pine, maple, redwood, mahogany, jacaranda, palm, willow, dead wood, magic, umbran and origin oak.
 
 ## 1.10.0
 

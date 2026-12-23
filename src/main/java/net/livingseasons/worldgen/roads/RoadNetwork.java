@@ -182,6 +182,11 @@ final class RoadNetwork {
 		return layout >= 3;
 	}
 
+	/** Whether roads, bridges and mines may use every kind of wood, not just the first six. */
+	boolean everyWood() {
+		return layout >= 4;
+	}
+
 	int maxY() {
 		return level.getMinY() + level.getHeight() - 1;
 	}

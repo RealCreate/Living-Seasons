@@ -72,7 +72,7 @@ final class Mine {
 		Holder<Biome> biome = network.biome(road, start);
 		Masonry local = Masonry.in(biome, roll(33));
 		stone = design == MineDesign.DEEP ? roll(33) < 0.6 ? Masonry.SLATE : Masonry.TUFF : design == MineDesign.LUSH ? roll(33) < 0.5 ? Masonry.TUFF : Masonry.MOSSY : local;
-		wood = Timber.in(biome, roll(32));
+		wood = Timber.in(biome, roll(32), network.everyWood());
 		frame = wood.partner();
 		leaves = Blueprint.leaves(biome.is(BiomeTags.IS_JUNGLE) ? Blocks.JUNGLE_LEAVES : roll(34) < 0.5 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
 		for (int a = FIRST; a < length - 2; a += SPAN) {

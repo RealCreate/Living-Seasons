@@ -82,10 +82,10 @@ enum RoadStyle {
 		return roll < 0.38 ? DIRT : roll < 0.55 ? EARTH : roll < 0.75 ? COBBLE : roll < 0.88 ? forest ? BOARDS : BRICK : BRICK;
 	}
 
-	/** One block of road surface. The roll is 0 to 1. */
-	BlockState surface(boolean edges, int index, double roll) {
+	/** One block of road surface. The roll is 0 to 1; the boards are the wood of the style that has them. */
+	BlockState surface(boolean edges, int index, double roll, Timber boards) {
 		if (this == BOARDS && !edges && Math.floorMod(index, 5) < 2 && roll < 0.85) {
-			return Blocks.SPRUCE_PLANKS.defaultBlockState();
+			return boards.planks;
 		}
 		return (edges ? edge : middle)[Math.min(99, (int) (roll * 100))];
 	}

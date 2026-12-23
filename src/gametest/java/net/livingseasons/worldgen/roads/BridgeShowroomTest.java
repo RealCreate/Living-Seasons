@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * Builds every bridge design over a river or ravine in an empty world, checks that each can be walked without jumping,
- * and photographs it. LS_BRIDGE picks designs by name, LS_ROLL changes the random details.
+ * and photographs it. LS_BRIDGE picks designs by name, LS_WOOD=cherry,mangrove the wood of each, LS_ROLL changes the random details.
  */
 public class BridgeShowroomTest implements FabricClientGameTest {
 	private static final int BANK = 90;
@@ -48,6 +48,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 		List<String> failures = new ArrayList<>();
 		long roll = Long.parseLong(System.getenv().getOrDefault("LS_ROLL", "1"));
 		String only = System.getenv().getOrDefault("LS_BRIDGE", ".*");
+		String[] woods = System.getenv("LS_WOOD") == null ? null : System.getenv("LS_WOOD").split(",");
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			TestServerContext server = sp.getServer();
 			for (String command : List.of("gamerule send_command_feedback false", "gamemode spectator @a", "gamerule advance_time false", "gamerule advance_weather false", "time set 4200",
@@ -57,6 +58,14 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 			for (int k = 0; k < SHOWS.length; k++) {
 				Show show = SHOWS[k];
 				String name = show.design.name().toLowerCase(Locale.ROOT);
+				if (woods != null) {
+					Timber wood = Timber.valueOf(woods[k % woods.length].toUpperCase(Locale.ROOT));
+					if (!wood.here) {
+						failures.add(wood + " is not there");
+					}
+					show = new Show(show.design, show.stone, wood, show.length, show.deep, show.rise);
+				}
+				Show built = show;
 				if (!name.matches(only)) {
 					continue;
 				}
@@ -64,7 +73,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 				server.runCommand("tp @a 0 " + (BANK + 30) + " " + z);
 				context.waitTicks(20);
 				server.computeOnServer(s -> {
-					build(s.overworld(), show, z, roll, failures);
+					build(s.overworld(), built, z, roll, failures);
 					return null;
 				});
 				double half = show.length / 2.0;

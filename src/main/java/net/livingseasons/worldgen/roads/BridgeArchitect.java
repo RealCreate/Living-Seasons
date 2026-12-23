@@ -1046,7 +1046,7 @@ final class BridgeArchitect {
 	/** A roof in three steps on posts of stone and light wood, with flower boxes between them and lamps in the water. */
 	private void covered() {
 		Direction.Axis along = b.ahead.getAxis();
-		Timber light = wood == Timber.DARK_OAK || wood == Timber.SPRUCE ? Timber.BIRCH : wood;
+		Timber light = wood.dark() ? Timber.BIRCH : wood;
 		Timber dark = light == wood ? frame : wood;
 		sills();
 		int[][] openings = openings(6, 1, 1);
@@ -1147,7 +1147,7 @@ final class BridgeArchitect {
 	/** A sagging bridge of loose boards on dark ropes, between two tall timber towers that narrow to a pair of horns. */
 	private void rope() {
 		// Pale towers and dark ropes, so that the ropes stand out as lines.
-		boolean dark = wood == Timber.SPRUCE || wood == Timber.DARK_OAK;
+		boolean dark = wood.dark();
 		Timber pale = dark ? Timber.OAK : wood;
 		Timber ropes = dark ? wood : wood.partner();
 		for (int a = 0; a < length; a++) {

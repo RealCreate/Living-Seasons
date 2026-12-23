@@ -39,7 +39,7 @@ kilometre around.
 - Bridges run exactly along x or z. `RoadPlanner.cross` finds the place and bends the road to meet it.
 - `BridgeDesign` picks what each bridge looks like and is saved with the road. Only add designs at the end of the list, because
   saved roads store their number. `BridgeArchitect` draws the whole bridge once as a `Blueprint`, which is then placed chunk by
-  chunk. `Masonry` and `Timber` hold the stones and woods, `RoadStyle` the path blocks.
+  chunk. `Masonry` and `Timber` hold the stones and woods (since layout 4 also those of Biomes O' Plenty, looked up by name), `RoadStyle` the path blocks.
 - `BridgeShowroomTest` builds every design in an empty world, walks it and takes pictures. `LS_BRIDGE` picks designs by name.
 - `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
   feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
