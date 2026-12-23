@@ -82,6 +82,8 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 				shot(context, sp, name + "_1", half + away * 0.55, BANK + 1 + away * 0.18 - low, z + away, half - 1, BANK + 1 - low, z);
 				shot(context, sp, name + "_2", half - 8, BANK + 5, z + 11.5, half + 1, BANK + 1, z);
 				shot(context, sp, name + "_3", -5, BANK + 3, z + 0.5, half, BANK + 1.5, z + 0.5);
+				// Up at the arches from just above the water.
+				shot(context, sp, name + "_under", half * 0.8, BANK - 1.5 - low, z + 12, half * 0.45, BANK + 2 - low * 0.5, z);
 				if (show.design == BridgeDesign.ROPE) {
 					// Over the shoulder of the near tower, with the whole bridge in view.
 					shot(context, sp, name + "_4", -10, BANK + 10, z + 13, half * 0.55, BANK + 5, z);
