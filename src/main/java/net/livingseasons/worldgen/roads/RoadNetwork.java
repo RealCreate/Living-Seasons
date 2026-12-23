@@ -72,10 +72,6 @@ final class RoadNetwork {
 	/** How much longer than the straight line a road may run, as an ellipse around both villages. */
 	static final double DETOUR = 1.3;
 	private static final int TILE = 16;
-	/** Height of one cell of terrain noise. */
-	private static final int CELL = 8;
-	/** How far above an expected height the search for the ground starts. */
-	private static final int SEARCH = 32;
 
 	private final ServerLevel level;
 	private final ChunkGenerator generator;
@@ -232,35 +228,7 @@ final class RoadNetwork {
 		if (density == null) {
 			return exactGround(x, z);
 		}
-		// Terrain noise is worked out on the corners of 4 by 8 blocks and blended in between: stay on those corners.
-		int cx = x & ~3;
-		int cz = z & ~3;
-		int bottom = level.getMinY();
-		int y = Math.min(near + SEARCH, maxY()) - bottom & ~(CELL - 1);
-		double above = density.at(cx, bottom + y, cz);
-		if (above > 0) {
-			// Higher than expected: climb out into the air.
-			double below = above;
-			while (above > 0 && bottom + y + CELL <= maxY()) {
-				below = above;
-				y += CELL;
-				above = density.at(cx, bottom + y, cz);
-			}
-			return above > 0 ? maxY() : surface(bottom + y - CELL, below, above);
-		}
-		while (y >= CELL) {
-			y -= CELL;
-			double below = density.at(cx, bottom + y, cz);
-			if (below > 0) {
-				return surface(bottom + y, below, above);
-			}
-			above = below;
-		}
-		return bottom;
-	}
-
-	private static int surface(int y, double below, double above) {
-		return y + (int) (CELL * below / (below - above));
+		return density.ground(x, z, near, level.getMinY(), maxY());
 	}
 
 	/**
@@ -515,7 +483,7 @@ final class RoadNetwork {
 	/** Surface biomes where a village starting in this chunk can have its first building. Rules out most chunks quickly. */
 	private Set<Holder<Biome>> biomesAround(ChunkPos chunk) {
 		BiomeLookup lookup = Compat.biomeLookup(generator, random);
-		int y = ground(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), seaLevel() + SEARCH);
+		int y = ground(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), seaLevel() + TerrainDensity.SEARCH);
 		Set<Holder<Biome>> found = new HashSet<>();
 		for (int dx = -24; dx <= 40; dx += 8) {
 			for (int dz = -24; dz <= 40; dz += 8) {

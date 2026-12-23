@@ -25,6 +25,11 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ## Features
 
+**Our own villages** (new worlds only)
+- Hamlets, villages and towns in 33 styles that suit the climate and biome they stand in, from turf houses in the tundra to Japanese villages under cherry trees. No two houses are the same.
+- They follow the land: streets bend with the hills, houses stand at the height of the street, and docks reach out where a street meets water.
+- Minecraft's own villages can be chosen instead on the world settings page.
+
 **Roads between villages** (new worlds only)
 - Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
 - Roads to the same village meet on the way and share one bridge. They keep clear of large buildings and houses, and wind up to villages high in the mountains.
@@ -101,6 +106,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
+| `villages` | 1 | 1 is our own villages, 0 is Minecraft's. |
 | `villageRoads` | true | Roads that connect villages. |
 | `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
@@ -144,6 +150,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 - **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
 - **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
 - **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back.
+- **More runes together.** Protection, Fire, Blast and Projectile Protection can share a piece of armor, and Sharpness, Smite and Bane of Arthropods a sword or axe. Each takes its own place. Protection of all kinds together still keeps off 80% of a hit at most, as in Minecraft.
 - **Trial chambers** are the only place with runes of Wind Burst, Density and Breach. Ominous vaults always hold a greater rune, also close to the start.
 - **Missing a rune?** Crush others in the crafting grid. 3 rune dust stand in for any rune, and 3 greater rune dust for any greater one. Only the first rune of Wind Burst, Density and Breach has to be a real one.
 - Your **Enchanting** level opens the steps:

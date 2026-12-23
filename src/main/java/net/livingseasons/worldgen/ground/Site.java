@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.livingseasons.mixin.SinglePoolElementAccessor;
+import net.livingseasons.worldgen.villages.VillagePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -167,6 +168,9 @@ public final class Site {
 		}
 		record House(Part part, int floor, int off) {
 		}
+		if (pieces.getFirst() instanceof VillagePieces.Heart heart) {
+			return ofOwnVillage(start, pieces, heart);
+		}
 		BoundingBox box = null;
 		List<House> houses = new ArrayList<>();
 		for (StructurePiece piece : pieces) {
@@ -210,6 +214,45 @@ public final class Site {
 			}
 		}
 		return edge.isEmpty() ? null : new Site(start, minX, minZ, sizeX, sizeZ, houses.getLast().floor, VILLAGE, ground, edge);
+	}
+
+	/** The same for one of our own villages, which knows the height of every floor and street. */
+	private static @Nullable Site ofOwnVillage(ChunkPos start, List<StructurePiece> pieces, VillagePieces.Heart heart) {
+		BoundingBox box = null;
+		for (StructurePiece piece : pieces) {
+			if (piece instanceof VillagePieces.OnLand) {
+				box = box == null ? piece.getBoundingBox() : BoundingBox.encapsulating(box, piece.getBoundingBox());
+			}
+		}
+		if (box == null) {
+			return null;
+		}
+		// One more on each side for the level ground around a house.
+		int minX = box.minX() - 1, minZ = box.minZ() - 1, sizeX = box.getXSpan() + 2, sizeZ = box.getZSpan() + 2;
+		int[] ground = new int[sizeX * sizeZ];
+		Arrays.fill(ground, NOTHING);
+		for (boolean wanted : new boolean[] {true, false}) {
+			for (StructurePiece piece : pieces) {
+				if (piece instanceof VillagePieces.OnLand land) {
+					land.columns((x, z, height, apron) -> {
+						if (apron == wanted) {
+							ground[(x - minX) * sizeZ + z - minZ] = height;
+						}
+					});
+				}
+			}
+		}
+		boolean[] filled = new boolean[ground.length];
+		for (int i = 0; i < ground.length; i++) {
+			filled[i] = ground[i] != NOTHING;
+		}
+		List<int[]> edge = new ArrayList<>();
+		for (int i = 0; i < ground.length; i++) {
+			if (filled[i] && isEdge(filled, sizeX, sizeZ, i / sizeZ, i % sizeZ)) {
+				edge.add(new int[] {minX + i / sizeZ, minZ + i % sizeZ, ground[i]});
+			}
+		}
+		return new Site(start, minX, minZ, sizeX, sizeZ, heart.stone.getY(), VILLAGE, ground, edge);
 	}
 
 	/** All columns that hang together with one. */
