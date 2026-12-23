@@ -307,6 +307,8 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 **Goods of the season.** Friends of a village find something extra in the trades, different for every job and season: berries in spring, honey and stew in winter.
 
+![A caravan at a village square](docs/caravan.png)
+
 **Trader caravans.** Where villages are joined by roads, traders travel them in a cart with two llamas and two guards, and a parchment tells you where one comes from and where it goes.
 
 - They sell goods from the lands they came through, most from the last one: blue ice and snow from the cold, cactus and terracotta from the desert, cherry wood from the blossom lands. They pay well for what the next village lacks.
