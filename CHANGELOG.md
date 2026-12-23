@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+- **A season dial at the top of the screen.** A big golden ring with a mosaic wheel inside that turns slowly through the year.
+  - Today is always in the middle, the next season comes in from the right, and every day has its number. The season length from the config sets how many there are.
+  - Behind the wheel, the sun crosses a small sky by day and the moon by night.
+  - Boss bars move below it, and it pulls itself up while you look at a screen, the player list or the debug text. `seasonDial` in the config turns it off.
+
 ## 1.4.0
 
 This version is for Minecraft 26.4 and 26.4.1 only. For 26.1 to 26.3, 1.3.1 is the last version for now.
