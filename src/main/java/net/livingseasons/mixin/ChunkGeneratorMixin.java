@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import net.livingseasons.worldgen.WildRuins;
 import net.livingseasons.worldgen.WorldSettings;
+import net.livingseasons.worldgen.nether.NetherPlacer;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.livingseasons.worldgen.villages.VillageStructure;
 import net.minecraft.world.level.StructureManager;
@@ -21,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.stream.Stream;
 
 /**
- * Places small ruins and lays village roads between two steps of chunk decoration. They are not a feature in the biomes' feature lists on
+ * Places small ruins, the large things of our Nether and village roads between two steps of chunk decoration. They are not a feature in the biomes' feature lists on
  * purpose: adding one there reshuffles the random numbers of other features, which would change existing worlds.
  */
 @Mixin(ChunkGenerator.class)
@@ -42,6 +43,9 @@ public abstract class ChunkGeneratorMixin {
 			@Share("step") LocalIntRef step) {
 		int next = step.get();
 		step.set(next + 1);
+		if (next == GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() + 1) {
+			NetherPlacer.place(level, chunk, (ChunkGenerator) (Object) this, structures.shouldGenerateStructures());
+		}
 		if (!structures.shouldGenerateStructures()) {
 			return;
 		}

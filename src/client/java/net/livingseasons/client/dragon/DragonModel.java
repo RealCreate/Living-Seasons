@@ -185,7 +185,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		jaw.xRot += 0.06f + s.jaw * 0.6f + breath * 0.02f;
 
 		// Tail: swings when it walks, trails when it flies, and curls round when it sits.
-		float walk = s.walkAnimationPos * 0.55f / Math.max(0.5f, Mth.sqrt(s.size));
+		float walk = s.walkAnimationPos * 0.3f / Math.max(0.5f, Mth.sqrt(s.size));
 		float pace = s.walkAnimationSpeed * ground;
 		float[] hang = {-0.28f, -0.14f, 0.04f, 0.1f, 0.12f, 0.08f, 0.05f, 0.03f};
 		for (int i = 0; i < tail.length; i++) {

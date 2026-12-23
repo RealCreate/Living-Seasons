@@ -1,0 +1,80 @@
+{
+ "debug_functions": [],
+ "default_fluid": "minecraft:lava",
+ "disable_mob_generation": false,
+ "legacy_random_source": false,
+ "material_rule": "livingseasons:nether",
+ "noise": {
+  "height": 128,
+  "min_y": 0
+ },
+ "noise_router": {
+  "chunk_surface_level": 0.0,
+  "continents": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "livingseasons:nether",
+    "part": "lake"
+   }
+  },
+  "depth": 0.0,
+  "erosion": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "livingseasons:nether",
+    "part": "rare"
+   }
+  },
+  "final_density": {
+   "type": "minecraft:add",
+   "right": {
+    "type": "minecraft:beardifier"
+   },
+   "left": {
+    "type": "minecraft:squeeze",
+    "input": {
+     "type": "minecraft:upscale",
+     "input": {
+      "type": "livingseasons:nether",
+      "part": "density"
+     },
+     "x": {
+      "mode": "interpolate_linear",
+      "cell_size": 4
+     },
+     "y": {
+      "mode": "interpolate_linear",
+      "cell_size": 4
+     },
+     "z": {
+      "mode": "interpolate_linear",
+      "cell_size": 4
+     }
+    }
+   }
+  },
+  "ridges": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "livingseasons:nether",
+    "part": "strange"
+   }
+  },
+  "temperature": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "livingseasons:nether",
+    "part": "heat"
+   }
+  },
+  "vegetation": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "livingseasons:nether",
+    "part": "damp"
+   }
+  }
+ },
+ "sea_level": 32,
+ "spawn_target": []
+}
