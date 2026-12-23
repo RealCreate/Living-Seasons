@@ -92,6 +92,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 					context.takeScreenshot("village_" + spot[0]);
 				}
 			}
+			if (System.getenv("LS_CART") != null) {
+				server.runOnServer(s -> drive(s.overworld(), number("LS_CART", 0), failures));
+			}
 			if (System.getenv("LS_ENDS") != null) {
 				ends(context, sp);
 			}
@@ -775,6 +778,166 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		if (bad + steps > 2) {
 			failures.add(view.name + ": " + bad + " blocked, " + steps + " jumps, e.g. " + example);
 		}
+	}
+
+	/** The largest cart: half its width, its height, and half the length of its body. */
+	private static final double CART = 1.2;
+	private static final double CART_HEIGHT = 3.3;
+	private static final int CART_LENGTH = 2;
+
+	/** Takes a box as large as the largest cart along the roads nearest to the middle, LS_CART of them, and two of them side by side. */
+	private static void drive(ServerLevel level, int most, List<String> failures) {
+		RoadNetwork network = VillageRoads.network(level);
+		List<Road> roads = network.villagesWithin(CENTRE_X, CENTRE_Z, RADIUS).stream()
+			.sorted(java.util.Comparator.comparingDouble(v -> v.distanceTo(CENTRE_X, CENTRE_Z)))
+			.flatMap(v -> network.linksOf(v).stream()).distinct().flatMap(link -> network.road(link).stream()).distinct().limit(most).toList();
+		int[] total = new int[6];
+		for (Road road : roads) {
+			for (long chunk : road.chunks()) {
+				level.getChunk(net.minecraft.world.level.ChunkPos.getX(chunk), net.minecraft.world.level.ChunkPos.getZ(chunk));
+			}
+			int lanes = 11;
+			double[][] floors = new double[road.length][lanes];
+			for (int i = 0; i < road.length; i++) {
+				double[] ahead = heading(road, i, 2);
+				for (int lane = 0; lane < lanes; lane++) {
+					double side = (lane - 5) * 0.48;
+					floors[i][lane] = floor(level, road, network, i, road.x[i] - ahead[1] * side, road.z[i] + ahead[0] * side);
+				}
+			}
+			int[] shown = new int[6];
+			for (int i = CART_LENGTH; i < road.length - CART_LENGTH; i++) {
+				// 0: streets, 1 to 3: road, bridge, mine.
+				boolean street = road.fromVillage(i) < 26;
+				String where = street ? "street" : road.mine(i) ? "mine" : road.kind[i] == Road.BRIDGE ? "bridge " + BridgeDesign.values()[road.look[i]] : "road";
+				String wrong = "";
+				for (int cart = -1; cart <= 1; cart++) {
+					int from = cart == 0 ? 3 : cart < 0 ? 0 : 5;
+					int to = cart == 0 ? 7 : cart < 0 ? 5 : 10;
+					double highest = -999;
+					double step = 0;
+					for (int lane = from; lane <= to; lane++) {
+						for (int k = i - CART_LENGTH; k <= i + CART_LENGTH; k++) {
+							highest = Math.max(highest, floors[k][lane]);
+						}
+						step = Math.max(step, Math.abs(floors[i][lane] - floors[i - 1][lane]));
+					}
+					int kind = -1;
+					if (step > 1.1) {
+						kind = cart == 0 ? 0 : 1;
+						wrong = "step of " + step;
+					} else {
+						double[] ahead = heading(road, i, 2);
+						for (int lane = from; lane <= to && kind < 0; lane++) {
+							double side = (lane - 5) * 0.48;
+							int x = (int) Math.floor(road.x[i] - ahead[1] * side);
+							int z = (int) Math.floor(road.z[i] + ahead[0] * side);
+							for (int y = (int) Math.floor(highest + 0.01); y <= (int) Math.floor(highest + CART_HEIGHT) && kind < 0; y++) {
+								BlockPos p = new BlockPos(x, y, z);
+								var shape = level.getBlockState(p).getCollisionShape(level, p);
+								if (!shape.isEmpty() && y + shape.max(net.minecraft.core.Direction.Axis.Y) > highest + 0.01 && y + shape.min(net.minecraft.core.Direction.Axis.Y) < highest + CART_HEIGHT) {
+									kind = cart == 0 ? 2 : 3;
+									wrong = level.getBlockState(p).getBlock().getDescriptionId().replace("block.minecraft.", "") + " " + (y - highest) + " up, lane " + (lane - 5);
+								}
+							}
+						}
+					}
+					if (kind >= 0) {
+						if (street) {
+							total[5]++;
+							break;
+						}
+						total[kind]++;
+						if (shown[kind]++ < 3) {
+							log("  %s %s for %s at %d of %d, %.0f %d %.0f: %s", where, kind < 2 ? "steps" : "is blocked", cart == 0 ? "a cart" : "two carts", i, road.length, road.x[i], road.y[i], road.z[i], wrong);
+						}
+						if (cart == 0 && kind == 0 || step > 1.6 && shown[kind] < 5) {
+							StringBuilder around = new StringBuilder("village " + road.fromVillage(i));
+							for (int j = Math.max(0, i - 6); j <= Math.min(road.length - 1, i + 6); j++) {
+								around.append(' ').append(road.y[j]).append(road.step[j] ? "s" : "").append('k').append(road.kind[j]).append('f').append(road.floor[j]).append('/').append(floors[j][0]).append('/').append(floors[j][5]).append('/').append(floors[j][10]);
+							}
+							for (Road other : network.near((int) road.x[i] >> 4, (int) road.z[i] >> 4)) {
+								int close = 0;
+								for (int j = 1; j < other.length; j++) {
+									close = Math.hypot(other.x[j] - road.x[i], other.z[j] - road.z[i]) < Math.hypot(other.x[close] - road.x[i], other.z[close] - road.z[i]) ? j : close;
+								}
+								around.append(String.format(" | %s %.1f away at %d, point %d of %d kind %d", other == road ? "this" : "other", Math.hypot(other.x[close] - road.x[i], other.z[close] - road.z[i]), other.y[close], close, other.length, other.kind[close]));
+							}
+							for (int lane = 0; lane < lanes; lane += 5) {
+								double[] ahead = heading(road, i, 2);
+								double side = (lane - 5) * 0.48;
+								BlockPos on = BlockPos.containing(road.x[i] - ahead[1] * side, floors[i][lane] - 0.1, road.z[i] + ahead[0] * side);
+								around.append(" | ").append(level.getBlockState(on).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+							}
+							var names = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+							for (var start : net.livingseasons.compat.Compat.structuresAt(level.structureManager(), new net.minecraft.world.level.ChunkPos((int) Math.floor(road.x[i]) >> 4, (int) Math.floor(road.z[i]) >> 4))) {
+								for (var piece : start.getPieces()) {
+									var box = piece.getBoundingBox();
+									if (box.maxX() >= road.x[i] - 4 && box.minX() <= road.x[i] + 4 && box.maxZ() >= road.z[i] - 4 && box.minZ() <= road.z[i] + 4 && box.maxY() >= road.y[i] - 6) {
+										around.append(" | ").append(names.getKey(start.getStructure())).append(' ').append(box.minY()).append(" to ").append(box.maxY()).append(' ').append(piece.getClass().getSimpleName());
+									}
+								}
+							}
+							log("    %s", around);
+						}
+						if (cart != 0) {
+							break;
+						}
+					}
+				}
+				if (!street && i > 8 && i < road.length - 8 && road.kind[i] == Road.GROUND) {
+					double[] before = heading(road, i - 4, 2);
+					double[] after = heading(road, i + 4, 2);
+					double turn = Math.acos(Math.clamp(before[0] * after[0] + before[1] * after[1], -1, 1));
+					if (turn > 8 / 6.0) {
+						total[4]++;
+						if (shown[4]++ < 2) {
+							log("  tight bend at %d of %d, %.0f %d %.0f: %.0f degrees in 8 blocks", i, road.length, road.x[i], road.y[i], road.z[i], Math.toDegrees(turn));
+							StringBuilder around = new StringBuilder();
+							for (int j = Math.max(0, i - 14); j <= Math.min(road.length - 1, i + 14); j++) {
+								around.append(String.format(" %.1f,%.1f,%d,%d", road.x[j], road.z[j], road.y[j], road.kind[j]));
+							}
+							log("    bend%s, joined %d %d", around, road.beyondStart, road.beyondEnd);
+						}
+					}
+				}
+			}
+		}
+		int length = roads.stream().mapToInt(road -> road.length).sum();
+		log("a cart on %d roads, %d blocks: %d steps and %d blocked; two side by side: %d steps and %d blocked; %d in tight bends; %d in village streets", roads.size(), length,
+			total[0], total[2], total[1], total[3], total[4], total[5]);
+		if (total[0] + total[2] > 0) {
+			failures.add("a cart cannot get through everywhere");
+		}
+	}
+
+	private static double[] heading(Road road, int i, int span) {
+		int before = Math.max(0, i - span);
+		int after = Math.min(road.length - 1, i + span);
+		double dx = road.x[after] - road.x[before];
+		double dz = road.z[after] - road.z[before];
+		double size = Math.max(0.01, Math.hypot(dx, dz));
+		return new double[] {dx / size, dz / size};
+	}
+
+	/** Top of what a wheel stands on. */
+	private static double floor(ServerLevel level, Road road, RoadNetwork network, int i, double x, double z) {
+		int deck = road.kind[i] == Road.BRIDGE ? road.deck(i, network) : road.y[i];
+		for (int y = deck + 3; y >= deck - 6; y--) {
+			BlockPos p = BlockPos.containing(x, y, z);
+			BlockState state = level.getBlockState(p);
+			var shape = state.getCollisionShape(level, p);
+			if (!shape.isEmpty() && !state.is(Blocks.SNOW)) {
+				double top = y + shape.max(net.minecraft.core.Direction.Axis.Y);
+				BlockPos above = p.above();
+				// Overhead, not underfoot.
+				if (y > deck + 1 && level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty() || !level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+					continue;
+				}
+				return top;
+			}
+		}
+		return deck - 6;
 	}
 
 	private record End(Road road, boolean start, int steep) {

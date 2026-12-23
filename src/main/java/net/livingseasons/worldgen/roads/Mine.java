@@ -20,10 +20,6 @@ import net.minecraft.world.level.block.state.properties.RailShape;
  * <p>Positions are given like in a blueprint: a along the mine, c across it, y up.
  */
 final class Mine {
-	/** Half the width that is always free, not counting the frames. */
-	private static final int FREE = 2;
-	private static final int WALL = FREE + 1;
-	private static final int OUTSIDE = WALL + 1;
 	/** Blocks from one frame to the next. */
 	private static final int SPAN = 7;
 	private static final int FIRST = 3;
@@ -36,6 +32,12 @@ final class Mine {
 	private static final BlockState[] FLOOR = Masonry.mix(Blocks.COBBLESTONE, 26, Blocks.STONE, 18, Blocks.ANDESITE, 24, Blocks.TUFF, 12, Blocks.COARSE_DIRT, 12, Blocks.PACKED_MUD, 8);
 	private static final Block[] ORES = {Blocks.COAL_ORE, Blocks.COAL_ORE, Blocks.COPPER_ORE, Blocks.COPPER_ORE, Blocks.IRON_ORE};
 
+	/** Half the width that is always free, not counting the frames. */
+	private final int free;
+	private final int wall;
+	private final int outside;
+	/** How much higher it is than the first, narrower mines. */
+	private final int taller;
 	private final Road road;
 	private final int start;
 	private final int length;
@@ -51,6 +53,10 @@ final class Mine {
 
 	Mine(Road road, int start, RoadNetwork network) {
 		this.road = road;
+		free = road.half;
+		wall = free + 1;
+		outside = wall + 1;
+		taller = road.wide() ? 2 : 0;
 		this.start = start;
 		length = road.mineLength[start];
 		int end = start + length - 1;
@@ -65,7 +71,7 @@ final class Mine {
 			top[a] = 2 * (road.y[at(a)] + 1);
 			floor[a] = road.y[at(a)];
 		}
-		b = new Blueprint(Math.min(x1, x2), Math.min(z1, z2), x1 != x2, top, floor, network.seaLevel() - 1, network.seed());
+		b = new Blueprint(free, Math.min(x1, x2), Math.min(z1, z2), x1 != x2, top, floor, network.seaLevel() - 1, network.seed());
 		along = b.ahead.getAxis();
 		across = b.right.getAxis();
 		design = MineDesign.values()[road.look[start] - 1];
@@ -124,7 +130,7 @@ final class Mine {
 
 	void draw(RoadBuilder at, int chunkX, int chunkZ) {
 		for (int a = 0; a < length; a++) {
-			for (int c = -OUTSIDE; c <= OUTSIDE; c++) {
+			for (int c = -outside; c <= outside; c++) {
 				if (b.x(a, c) >> 4 == chunkX && b.z(a, c) >> 4 == chunkZ) {
 					dig(at, a, c);
 				}
@@ -132,7 +138,7 @@ final class Mine {
 		}
 		b.stamp(at, chunkX, chunkZ);
 		for (int a = FIRST + SPAN / 2; a < length; a += SPAN) {
-			for (int c = -WALL; c <= WALL; c += 2 * WALL) {
+			for (int c = -wall; c <= wall; c += 2 * wall) {
 				if (cart(a, c) && b.x(a, c) >> 4 == chunkX && b.z(a, c) >> 4 == chunkZ) {
 					at.cart(b.x(a, c), base(a) + 1, b.z(a, c), along == Direction.Axis.X, b.hash(a, c, 0, 78) < 0.3);
 				}
@@ -143,15 +149,15 @@ final class Mine {
 	/** Takes out what later grew into the passage, such as dripstone or a geode of the chunk next door. */
 	void clear(RoadBuilder at, int fromX, int fromZ, int toX, int toZ) {
 		for (int a = 0; a < length; a++) {
-			for (int c = -FREE; c <= FREE; c++) {
+			for (int c = -free; c <= free; c++) {
 				int x = b.x(a, c);
 				int z = b.z(a, c);
 				if (x < fromX || x > toX || z < fromZ || z > toZ) {
 					continue;
 				}
-				for (int y = base(a) + 1; y <= base(a) + 4; y++) {
+				for (int y = base(a) + 1; y <= base(a) + 4 + taller; y++) {
 					BlockState now = at.get(x, y, z);
-					if (now.isSolidRender() && y <= base(a) + 3 || now.is(Blocks.POINTED_DRIPSTONE)) {
+					if (now.isSolidRender() && y <= base(a) + 3 + taller || now.is(Blocks.POINTED_DRIPSTONE)) {
 						at.set(x, y, z, AIR);
 					}
 				}
@@ -173,7 +179,7 @@ final class Mine {
 		// The mine starts at the lowest x or z and runs up from there.
 		int a = along == Direction.Axis.X ? x - b.x(0, 0) : z - b.z(0, 0);
 		int c = along == Direction.Axis.X ? z - b.z(0, 0) : x - b.x(0, 0);
-		return a >= 0 && a < length && Math.abs(c) <= FREE && y > base(a) && y <= base(a) + 4;
+		return a >= 0 && a < length && Math.abs(c) <= free && y > base(a) && y <= base(a) + 4 + taller;
 	}
 
 	private void dig(RoadBuilder at, int a, int c) {
@@ -184,9 +190,9 @@ final class Mine {
 		int side = Integer.signum(c);
 		boolean hollow = !at.get(x, y, z).isSolid() && !at.get(x, y - 1, z).isSolid();
 		boolean cave = at.get(x, y + 1, z).isAir() && at.get(x, y + 2, z).isAir();
-		boolean post = off == WALL && isFrame(a);
-		boolean open = off <= FREE || off == WALL && niche(a, side);
-		int roof = off < FREE ? 5 : off == FREE ? b.patches(a, c, 90) > 0.4 ? 5 : 4 : b.patches(a, c, 91) > 0.5 ? 4 : 3;
+		boolean post = off == wall && isFrame(a);
+		boolean open = off <= free || off == wall && niche(a, side);
+		int roof = taller + (off < free ? 5 : off == free ? b.patches(a, c, 90) > 0.4 ? 5 : 4 : b.patches(a, c, 91) > 0.5 ? 4 : 3);
 		if (post && hollow) {
 			hold(at, a, c);
 		}
@@ -196,7 +202,7 @@ final class Mine {
 			}
 		}
 		// Walls and ceiling: keeps water, lava and sand out, and walls up part of the rock.
-		for (int h = open ? roof + 1 : 0; h <= 6; h++) {
+		for (int h = open ? roof + 1 : 0; h <= 6 + taller; h++) {
 			BlockState now = at.get(x, y + h, z);
 			boolean leaks = !now.getFluidState().isEmpty() || open && h == roof + 1 && now.getBlock() instanceof FallingBlock;
 			if (leaks) {
@@ -209,19 +215,19 @@ final class Mine {
 				}
 			}
 		}
-		if (off > WALL) {
+		if (off > wall) {
 			return;
 		}
 		if (hollow) {
 			// Boards over the cave, with a railing where one could fall.
-			at.set(x, y, z, b.hash(a / 2, 0, 0, 66) < 0.25 || off == WALL ? frame.planks : wood.planks);
-			if (off == WALL && cave && !post) {
+			at.set(x, y, z, b.hash(a / 2, 0, 0, 66) < 0.25 || off == wall ? frame.planks : wood.planks);
+			if (off == wall && cave && !post) {
 				at.connected(x, y + 1, z, frame.fence);
 			}
 		} else if (open) {
 			at.set(x, y, z, c == TRACK && rails(a) && a % 2 == 0 ? wood.planks : b.patches(a + 23, c, 3) < 0.4 ? masonry(a, c, y) : FLOOR[(int) (b.patches(a, c, 4) * 99)]);
 		}
-		if (off <= FREE && road.step[at(a)] && !(c == TRACK && rails(a))) {
+		if (off <= free && road.step[at(a)] && !(c == TRACK && rails(a))) {
 			at.set(x, y, z, hollow ? wood.planks : stone.trim);
 			at.set(x, y + 1, z, hollow ? wood.slab : stone.slab.defaultBlockState());
 			return;
@@ -236,19 +242,19 @@ final class Mine {
 	private void grow(RoadBuilder at, int a, int c, int x, int y, int z, int roof, boolean hollow) {
 		int off = Math.abs(c);
 		double green = b.patches(a + 91, c, 7);
-		if (off >= FREE && green < design.green) {
-			if (off == WALL || green < design.green * 0.5) {
+		if (off >= free && green < design.green) {
+			if (off == wall || green < design.green * 0.5) {
 				at.set(x, y + roof, z, leaves);
-				if (off == WALL && b.hash(a, c, 0, 67) < 0.5) {
+				if (off == wall && b.hash(a, c, 0, 67) < 0.5) {
 					at.set(x, y + roof - 1, z, leaves);
 				}
 			} else if (b.hash(a, c, 0, 68) < 0.55) {
 				at.set(x, y + roof, z, Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true));
 			}
-			if (off == FREE && !hollow && b.hash(a, c, 0, 69) < 0.5) {
+			if (off == free && !hollow && b.hash(a, c, 0, 69) < 0.5) {
 				at.set(x, y + 1, z, Blocks.MOSS_CARPET.defaultBlockState());
 			}
-		} else if (off == FREE && b.hash(a, c, 0, 70) < 0.02) {
+		} else if (off == free && b.hash(a, c, 0, 70) < 0.02) {
 			at.set(x, y + roof, z, Blocks.COBWEB.defaultBlockState());
 		}
 	}
@@ -271,12 +277,12 @@ final class Mine {
 			}
 			return;
 		}
-		int top = y + 6;
+		int top = y + 6 + taller;
 		while (top < y + REACH && !at.get(x, top, z).isSolid()) {
 			top++;
 		}
 		if (at.get(x, top, z).isSolid()) {
-			for (int h = y + 6; h < top; h++) {
+			for (int h = y + 6 + taller; h < top; h++) {
 				at.set(x, h, z, Blocks.IRON_CHAIN.defaultBlockState());
 			}
 		}
@@ -286,12 +292,15 @@ final class Mine {
 
 	private void frame(int a) {
 		int y = base(a);
+		// Height of the beam overhead, and of the corners right below it.
+		int beam = 5 + taller;
+		int corner = beam - 1;
 		MineDesign.Frame kind = kind(a);
 		for (int s = -1; s <= 1; s += 2) {
-			int c = s * WALL;
+			int c = s * wall;
 			switch (kind) {
 				case TIMBER -> {
-					for (int h = 1; h <= 4; h++) {
+					for (int h = 1; h <= corner; h++) {
 						b.put(a, c, y + h, h == 2 ? wood.stripped : wood.log);
 					}
 					for (int h = 1; h <= 3; h += 2) {
@@ -299,57 +308,63 @@ final class Mine {
 					}
 					for (int d = -1; d <= 1; d += 2) {
 						b.put(a + d, c, y + 1, Blueprint.stairs(frame.stairs, b.along(-d)));
-						b.put(a + d, c, y + 4, Blueprint.under(frame.stairs, b.along(-d)));
+						b.put(a + d, c, y + corner, Blueprint.under(frame.stairs, b.along(-d)));
 					}
-					b.put(a, c - s, y + 4, Blueprint.under(frame.stairs, b.side(s)));
+					b.put(a, c - s, y + corner, Blueprint.under(frame.stairs, b.side(s)));
 				}
 				case POSTS -> {
 					for (int d = 0; d <= 1; d++) {
 						b.put(a + d, c, y + 1, frame.log);
-						b.put(a + d, c, y + 2, frame.log);
-						b.put(a + d, c, y + 3, d == 0 ? frame.planks : Blueprint.stairs(frame.stairs, b.along(-1)));
+						for (int h = 2; h < corner - 1; h++) {
+							b.put(a + d, c, y + h, frame.log);
+						}
+						b.put(a + d, c, y + corner - 1, d == 0 ? frame.planks : Blueprint.stairs(frame.stairs, b.along(-1)));
 						b.put(a + d, c - s, y + 2, Blueprint.shutter(wood.trapdoor, b.side(-s)));
 					}
-					b.put(a, c, y + 4, frame.beam(across));
-					b.put(a, c - s, y + 4, Blueprint.under(frame.stairs, b.side(s)));
+					b.put(a, c, y + corner, frame.beam(across));
+					b.put(a, c - s, y + corner, Blueprint.under(frame.stairs, b.side(s)));
 				}
 				case PILLARS -> {
 					b.put(a, c, y + 1, stone.trim);
-					b.put(a, c, y + 2, masonry(a, c, y + 2));
-					b.put(a, c, y + 3, masonry(a, c, y + 3));
-					b.put(a, c, y + 4, stone.accent);
-					b.put(a, c - s, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 54)), b.side(s)));
-					b.put(a, c - s, y + 4, Blueprint.under(stone.trimStairs, b.side(s)));
+					for (int h = 2; h < corner; h++) {
+						b.put(a, c, y + h, masonry(a, c, y + h));
+					}
+					b.put(a, c, y + corner, stone.accent);
+					if (!road.wide()) {
+						// Carts would bump into it.
+						b.put(a, c - s, y + 1, Blueprint.stairs(stone.stairs(b.hash(a, c, y, 54)), b.side(s)));
+					}
+					b.put(a, c - s, y + corner, Blueprint.under(stone.trimStairs, b.side(s)));
 					for (int d = -1; d <= 1; d += 2) {
-						b.put(a + d, c, y + 5, frame.strippedBeam(along));
-						b.put(a + d, c, y + 4, Blueprint.shutter(frame.trapdoor, b.along(d)));
+						b.put(a + d, c, y + beam, frame.strippedBeam(along));
+						b.put(a + d, c, y + corner, Blueprint.shutter(frame.trapdoor, b.along(d)));
 					}
 				}
 				case VAULT -> {
-					for (int h = 1; h <= 3; h++) {
+					for (int h = 1; h < corner; h++) {
 						b.put(a, c, y + h, h == 1 ? stone.trim : masonry(a, c, y + h));
 					}
-					b.put(a, c, y + 4, stone.trim);
-					b.put(a, c - s, y + 4, Blueprint.under(stone.stairs(b.hash(a, c, y, 54)), b.side(s)));
+					b.put(a, c, y + corner, stone.trim);
+					b.put(a, c - s, y + corner, Blueprint.under(stone.stairs(b.hash(a, c, y, 54)), b.side(s)));
 				}
 			}
 		}
-		for (int c = -WALL; c <= WALL; c++) {
-			b.put(a, c, y + 5, switch (kind) {
+		for (int c = -wall; c <= wall; c++) {
+			b.put(a, c, y + beam, switch (kind) {
 				case TIMBER -> frame.strippedBeam(across);
-				case POSTS -> Math.abs(c) == WALL ? frame.planks : frame.topSlab;
+				case POSTS -> Math.abs(c) == wall ? frame.planks : frame.topSlab;
 				case PILLARS -> frame.beam(across);
-				case VAULT -> c == 0 ? stone.accent : masonry(a, c, y + 5);
+				case VAULT -> c == 0 ? stone.accent : masonry(a, c, y + beam);
 			});
 		}
-		b.put(a, 0, y + 4, Blueprint.lantern(true));
+		b.put(a, 0, y + corner, Blueprint.lantern(true));
 	}
 
 	/** Barrels, logs and rocks in the niches between two frames. */
 	private void things(int a) {
 		int y = base(a);
 		for (int s = -1; s <= 1; s += 2) {
-			int c = s * WALL;
+			int c = s * wall;
 			if (!room(a, c)) {
 				continue;
 			}
@@ -418,69 +433,71 @@ final class Mine {
 	private void gate(int e) {
 		int a = e < 0 ? 0 : length - 1;
 		int y = base(a);
+		// Height of the opening, and what is left out of it by the corbels.
+		int lintel = 6 + taller;
 		double roll = b.hash(a, 0, 0, 75);
 		boolean green = design == MineDesign.LUSH || design == MineDesign.VAULT && roll < 0.5;
 		boolean porch = design != MineDesign.LUSH && roll > (design == MineDesign.VAULT ? 0.7 : 0.45);
 		boolean pillars = design == MineDesign.VAULT || design == MineDesign.LUSH || design == MineDesign.DEEP && roll < 0.5;
-		int far = OUTSIDE;
+		int far = outside;
 		for (int s = -1; s <= 1; s += 2) {
 			int c = s * far;
-			for (int h = 0; h <= 7; h++) {
-				b.put(a, c, y + h, pillars ? h == 5 ? stone.accent : h == 0 || h == 7 ? stone.trim : masonry(a, c, y + h) : h == 3 || h == 4 ? wood.stripped : frame.log);
+			for (int h = 0; h <= lintel + 1; h++) {
+				b.put(a, c, y + h, pillars ? h == lintel - 1 ? stone.accent : h == 0 || h == lintel + 1 ? stone.trim : masonry(a, c, y + h) : h == 3 || h == 4 ? wood.stripped : frame.log);
 			}
-			b.put(a, c, y + 8, pillars ? stone.slab.defaultBlockState() : frame.log);
+			b.put(a, c, y + lintel + 2, pillars ? stone.slab.defaultBlockState() : frame.log);
 			// In front of the pillar: a foot, a wrapping, and the end of a beam.
 			b.leg(a + e, c, y, h -> stone.foot(b.patches(a + e, c, h)));
 			b.put(a + e, c, y + 1, Blueprint.stairs(pillars ? stone.stairs(roll) : frame.stairs, b.along(-e)));
-			b.put(a + e, c, y + 5, Blueprint.under(pillars ? stone.trimStairs : frame.stairs, b.along(-e)));
-			b.put(a + e, c, y + 6, wood.beam(along));
+			b.put(a + e, c, y + lintel - 1, Blueprint.under(pillars ? stone.trimStairs : frame.stairs, b.along(-e)));
+			b.put(a + e, c, y + lintel, wood.beam(along));
 			if (!pillars) {
 				b.put(a + e, c, y + 3, Blueprint.shutter(frame.trapdoor, b.along(e)));
 			}
 			// Corbels narrow the opening upwards.
-			for (int h = 1; h <= 5; h++) {
-				b.put(a, s * WALL, y + h, h < 4 ? masonry(a, s * WALL, y + h) : h == 4 ? frame.planks : wood.planks);
+			for (int h = 1; h < lintel; h++) {
+				b.put(a, s * wall, y + h, h < lintel - 2 ? masonry(a, s * wall, y + h) : h == lintel - 2 ? frame.planks : wood.planks);
 			}
-			b.put(a, s * FREE, y + 5, Blueprint.under(wood.stairs, b.side(s)));
-			b.put(a, s * WALL + s * 2, y + 6, frame.beam(across));
+			b.put(a, s * free, y + lintel - 1, Blueprint.under(wood.stairs, b.side(s)));
+			b.put(a, s * wall + s * 2, y + lintel, frame.beam(across));
 			// The rock beside the gate is walled up.
-			for (int h = 0; h <= 5; h++) {
-				b.put(a - e, s * (far + 1), y + h, masonry(a, s * 5, y + h));
+			for (int h = 0; h < lintel; h++) {
+				b.put(a - e, s * (far + 1), y + h, masonry(a, c + s, y + h));
 				b.put(a - e, c, y + h, masonry(a, c + s, y + h));
 			}
 		}
-		for (int c = -WALL; c <= WALL; c++) {
-			b.put(a, c, y + 6, wood.strippedBeam(across));
+		for (int c = -wall; c <= wall; c++) {
+			b.put(a, c, y + lintel, wood.strippedBeam(across));
 			if (!porch) {
-				b.put(a, c, y + 7, c % 3 == 0 && !pillars ? frame.planks : frame.fence.defaultBlockState());
-				b.put(a, c, y + 8, Math.abs(c) == WALL ? Blueprint.stairs(frame.stairs, b.side(Integer.signum(c))) : frame.slab);
+				b.put(a, c, y + lintel + 1, c % 3 == 0 && !pillars ? frame.planks : frame.fence.defaultBlockState());
+				b.put(a, c, y + lintel + 2, Math.abs(c) == wall ? Blueprint.stairs(frame.stairs, b.side(Integer.signum(c))) : frame.slab);
 			}
 		}
-		b.put(a, -1, y + 5, Blueprint.lantern(true));
-		b.put(a, 1, y + 5, Blueprint.lantern(true));
+		b.put(a, -1, y + lintel - 1, Blueprint.lantern(true));
+		b.put(a, 1, y + lintel - 1, Blueprint.lantern(true));
 		if (porch) {
 			porch(a, e, y);
 		}
 		if (green) {
 			for (int c = -far - 1; c <= far + 1; c++) {
 				double thick = b.patches(a + c * 2, 3, y);
-				int low = Math.abs(c) >= WALL ? 5 : 7;
-				for (int h = low; h <= 9; h++) {
+				int low = lintel + (Math.abs(c) >= wall ? -1 : 1);
+				for (int h = low; h <= lintel + 3; h++) {
 					if (thick < 0.62 - (h - low) * 0.12) {
 						b.hang(a + e, c, y + h, leaves);
 					}
 				}
-				if (Math.abs(c) <= FREE && c % 2 == 0) {
-					b.hang(a, c, y + 5, Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true));
+				if (Math.abs(c) <= free && c % 2 == 0) {
+					b.hang(a, c, y + lintel - 1, Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true));
 				}
 			}
 		}
 		// Rocks from the digging on one side, supplies on the other.
 		int s = roll * 10 % 1 < 0.5 ? 1 : -1;
 		for (int d = 2; d <= 5; d++) {
-			for (int c = 6; c <= 8; c++) {
+			for (int c = outside + 2; c <= outside + 4; c++) {
 				double here = b.hash(a + e * d, c * s, 0, 76);
-				int high = d == 3 && c == 7 ? 3 : (d == 3 || d == 4) && c <= 7 ? here < 0.6 ? 2 : 1 : here < 0.4 ? 1 : 0;
+				int high = d == 3 && c == outside + 3 ? 3 : (d == 3 || d == 4) && c <= outside + 3 ? here < 0.6 ? 2 : 1 : here < 0.4 ? 1 : 0;
 				if (high > 0) {
 					int row = a + e * d;
 					int lane = c * s;
@@ -488,54 +505,54 @@ final class Mine {
 				}
 			}
 		}
-		b.foot(a + e * 3, -s * 6, 1, y + 5, h -> Blocks.BARREL.defaultBlockState());
-		b.foot(a + e * 4, -s * 6, roll < 0.6 ? 2 : 1, y + 5, h -> Blocks.BARREL.defaultBlockState());
-		b.foot(a + e * 3, -s * 7, 1, y + 5, h -> wood.beam(along));
-		b.foot(a + e * 4, -s * 7, 1, y + 5, h -> wood.beam(along));
+		b.foot(a + e * 3, -s * (outside + 2), 1, y + 5, h -> Blocks.BARREL.defaultBlockState());
+		b.foot(a + e * 4, -s * (outside + 2), roll < 0.6 ? 2 : 1, y + 5, h -> Blocks.BARREL.defaultBlockState());
+		b.foot(a + e * 3, -s * (outside + 3), 1, y + 5, h -> wood.beam(along));
+		b.foot(a + e * 4, -s * (outside + 3), 1, y + 5, h -> wood.beam(along));
 	}
 
 	/** A gabled roof on posts in front of the gate. */
 	private void porch(int a, int e, int y) {
 		int out = a + e * 4;
+		int eaves = 5 + taller;
 		for (int s = -1; s <= 1; s += 2) {
-			int c = s * OUTSIDE;
-			for (int h = 1; h <= 4; h++) {
+			int c = s * outside;
+			for (int h = 1; h < eaves; h++) {
 				b.put(out, c, y + h, h == 1 ? stone.trim : frame.log);
 			}
 			b.leg(out, c, y, h -> stone.foot(b.patches(out, c, h)));
-			b.put(out - e, c, y + 4, Blueprint.under(frame.stairs, b.along(e)));
-			b.put(out, c - s, y + 4, Blueprint.under(frame.stairs, b.side(s)));
+			b.put(out - e, c, y + eaves - 1, Blueprint.under(frame.stairs, b.along(e)));
+			b.put(out, c - s, y + eaves - 1, Blueprint.under(frame.stairs, b.side(s)));
 			for (int d = 1; d <= 4; d++) {
-				b.put(a + e * d, c, y + 5, wood.beam(along));
+				b.put(a + e * d, c, y + eaves, wood.beam(along));
 			}
 		}
 		for (int d = 0; d <= 5; d++) {
 			int row = a + e * d;
 			for (int s = -1; s <= 1; s += 2) {
-				// Five steps up to the ridge, partly mended with stone.
-				for (int k = 0; k < 5; k++) {
-					int c = s * (5 - k);
+				// Steps up to the ridge, partly mended with stone.
+				for (int k = 0; k <= outside; k++) {
+					int c = s * (outside + 1 - k);
 					boolean mended = b.patches(row, s * 3, k * 2 + 40) < 0.38;
-					b.put(row, c, y + 5 + k, Blueprint.stairs(mended ? stone.stairs(b.hash(row, c, k, 77)) : d == 5 ? frame.stairs : wood.stairs, b.side(-s)));
+					b.put(row, c, y + eaves + k, Blueprint.stairs(mended ? stone.stairs(b.hash(row, c, k, 77)) : d == 5 ? frame.stairs : wood.stairs, b.side(-s)));
 					if (k > 0 && (d == 5 || d == 0)) {
-						b.put(row, c, y + 4 + k, Blueprint.under(frame.stairs, b.side(s)));
+						b.put(row, c, y + eaves - 1 + k, Blueprint.under(frame.stairs, b.side(s)));
 					}
 				}
 			}
-			b.put(row, 0, y + 9, wood.planks);
-			b.put(row, 0, y + 10, d == 5 ? frame.planks : frame.slab);
+			b.put(row, 0, y + eaves + outside, wood.planks);
+			b.put(row, 0, y + eaves + outside + 1, d == 5 ? frame.planks : frame.slab);
 		}
-		for (int c = -WALL; c <= WALL; c++) {
-			b.put(out, c, y + 5, frame.strippedBeam(across));
-			if (Math.abs(c) <= FREE) {
-				b.put(out, c, y + 6, c == 0 ? frame.log : Blueprint.shutter(wood.trapdoor, b.along(e)));
-			}
-			if (Math.abs(c) <= 1) {
-				b.put(out, c, y + 7, c == 0 ? frame.log : Blueprint.shutter(wood.trapdoor, b.along(e)));
+		for (int c = -wall; c <= wall; c++) {
+			b.put(out, c, y + eaves, frame.strippedBeam(across));
+		}
+		// The gable: a post up to the ridge between boards.
+		for (int up = 1; up <= wall; up++) {
+			for (int c = up - wall; c <= wall - up; c++) {
+				b.put(out, c, y + eaves + up, c == 0 ? frame.log : Blueprint.shutter(wood.trapdoor, b.along(e)));
 			}
 		}
-		b.put(out, 0, y + 8, frame.log);
-		b.put(out, -FREE, y + 4, Blueprint.lantern(true));
-		b.put(out, FREE, y + 4, Blueprint.lantern(true));
+		b.put(out, -free, y + eaves - 1, Blueprint.lantern(true));
+		b.put(out, free, y + eaves - 1, Blueprint.lantern(true));
 	}
 }
