@@ -133,7 +133,7 @@ public class RoadTreesTest implements FabricClientGameTest {
 							}
 							if (level.getBlockState(p.set(x, y - 1, z)).is(BlockTags.LOGS)) {
 								trees++;
-							} else if (spot.distance() <= 2.5 && level.getBlockState(p).isAir()) {
+							} else if (spot.distance() <= 2.5 && level.getBlockState(p).isAir() && !porch(spot)) {
 								cut.add(new BlockPos(x, y, z));
 							}
 						}
@@ -142,6 +142,15 @@ public class RoadTreesTest implements FabricClientGameTest {
 			}
 		}
 		return new Found(points, trees, cut);
+	}
+
+	/** Whether this is the middle post in the gable of a mine's porch, which stands on a beam. */
+	private static boolean porch(RoadBuilder.Spot spot) {
+		Road road = spot.road();
+		int i = spot.index();
+		boolean near = i + 5 < road.length && road.mine(i + 5) || i >= 5 && road.mine(i - 5);
+		boolean under = i + 2 < road.length && road.mine(i + 2) || i >= 2 && road.mine(i - 2);
+		return spot.distance() < 0.9 && near && !under;
 	}
 
 	/** Counts pieces of wood in a square of chunks that touch neither the ground nor the edge of the square. */

@@ -3,10 +3,17 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
+## 1.4.0
 
-Not released yet. The next version bump takes these notes into its own section.
+This version is for Minecraft 26.4 and 26.4.1 only. For 26.1 to 26.3, 1.3.1 is the last version for now.
 
+- **A road network across the whole land, and mines through mountains.** In new worlds every village is linked to its neighbours all around, four or five roads each instead of two, and no road runs past another village.
+  - Where a mountain stands in the way, a mine goes straight through it, up to 640 blocks long. Five styles by biome: heavy timber, cobbled walls, mossy stone with glow berries, brick vaults and dark stone. Rails, lanterns, barrels and mine carts lie inside, some carts with a chest.
+  - Where a mine breaks into a cave it goes on over a boardwalk with railings, on posts or hanging from chains.
+  - Gates of heavy beams, gabled porches or leaves mark the entrances.
+  - Roads leave a village by another street if water or a cliff is in front of the first one, so more villages are connected. Roads that meet do so at the same height.
+  - Worlds that already have roads keep them and the way their villages are linked.
+- Fixed: leaving a world while its roads were still being planned could keep every other world from loading until the game was started again.
 - **Six more skills**, 17 in all, each with four trials and four perks:
   - Axes, Spears, Maces and Tridents: now every weapon has its own skill and deals up to 40% more damage. Archery covers bows and crossbows. Thrown tridents train Tridents and no longer Archery. Chopping trees still trains Woodcutting, fighting with the axe trains Axes.
   - Shields: blocked damage strikes the attacker, up to 40%. Perks include Shield Bash and Arrow Catcher.

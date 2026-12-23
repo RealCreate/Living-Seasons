@@ -45,7 +45,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		}
 		List<String> failures = new ArrayList<>();
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
-		if (System.getenv("LS_VIEW") == null) {
+		if (System.getenv().getOrDefault("LS_VIEW", "choices").equals("choices")) {
 			choices(context, seed, failures);
 		}
 		pickRoads(true);
@@ -79,12 +79,39 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				context.waitTicks(100);
 				TestCompat.waitForChunksRender(sp);
 				context.takeScreenshot("road_" + view.name);
-				if (gate || view.name.equals("tunnel")) {
+				if (gate || view.name.equals("tunnel") || view.name.endsWith("_mine")) {
 					server.computeOnServer(s -> {
 						walk(s.overworld(), view, failures);
 						return null;
 					});
+					// A cart in one of the niches near by, seen from the middle of the mine.
+					String cart = !view.name.endsWith("_mine") ? "" : server.computeOnServer(s -> {
+						for (net.minecraft.world.entity.Entity e : s.overworld().getAllEntities()) {
+							if (e instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart) {
+								for (int k = road.mineStart[i]; k < road.mineStart[i] + road.mineLength[i]; k++) {
+									if (Math.hypot(road.x[k] - e.getX(), road.z[k] - e.getZ()) < 3.6 && Math.abs(road.y[k] + 1 - e.getY()) < 1.2) {
+										double bx = road.x[Math.max(0, k - 5)];
+										double bz = road.z[Math.max(0, k - 5)];
+										return bx + " " + (road.y[k] + 1.6) + " " + bz + " " + Math.toDegrees(Math.atan2(-(e.getX() - bx), e.getZ() - bz)) + " 14";
+									}
+								}
+							}
+						}
+						return "";
+					});
+					if (!cart.isEmpty()) {
+						server.runCommand("tp @a " + cart);
+						context.waitTicks(60);
+						TestCompat.waitForChunksRender(sp);
+						context.takeScreenshot("road_" + view.name + "_cart");
+					}
 					continue;
+				}
+				if (view.name.endsWith("_gate")) {
+					server.runCommand("tp @a " + road.x[i - 11] + " " + (road.y[i - 11] + 3) + " " + road.z[i - 11] + " " + (yaw + 12) + " 0");
+					context.waitTicks(40);
+					TestCompat.waitForChunksRender(sp);
+					context.takeScreenshot("road_" + view.name + "_close");
 				}
 				// From the side and above.
 				double size = Math.max(1, Math.hypot(dx, dz));
@@ -112,6 +139,43 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		if (!failures.isEmpty()) {
 			throw new AssertionError("Roads test failed: " + String.join("; ", failures));
 		}
+	}
+
+	/** What is different from the roads of the first layout, or nothing: only the closest villages are linked, there are no mines, and saved roads stay. */
+	private static String firstLayout(RoadNetwork network, RoadNetwork.Link saved, float[] route) {
+		if (!Arrays.equals(route, network.road(saved).orElseThrow().x)) {
+			return "a saved road moved";
+		}
+		List<Village> all = network.villagesWithin(0, 0, 4200);
+		int links = 0;
+		for (Village a : all) {
+			if (a.distanceTo(0, 0) > 2400) {
+				continue;
+			}
+			Set<String> found = new HashSet<>();
+			for (RoadNetwork.Link link : network.linksOf(a)) {
+				found.add(link.name());
+				if (link.a().distanceTo(link.b().x, link.b().z) < 700) {
+					Road road = network.road(link).orElse(null);
+					for (int i = 0; road != null && i < road.length; i++) {
+						if (road.mine(i)) {
+							return "a mine on " + link.name();
+						}
+					}
+				}
+			}
+			for (Village b : all) {
+				double distance = a.distanceTo(b.x, b.z);
+				boolean linked = a != b && distance <= 1400 && all.stream().noneMatch(c -> c != a && c != b && c.distanceTo(a.x, a.z) < distance && c.distanceTo(b.x, b.z) < distance);
+				boolean is = found.contains(new RoadNetwork.Link(a, b).name()) || found.contains(new RoadNetwork.Link(b, a).name());
+				if (linked != is) {
+					return (is ? "a new link " : "a lost link ") + new RoadNetwork.Link(a, b).name();
+				}
+				links += linked ? 1 : 0;
+			}
+		}
+		log("a world with the first layout keeps its %d links", links / 2);
+		return links == 0 ? "no links at all" : "";
 	}
 
 	/** Sets the switch on the world settings page for the next world. */
@@ -153,6 +217,14 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			}
 			if (!Files.exists(folder.resolve("roads").resolve(link.name() + ".road"))) {
 				failures.add("the road was not saved");
+			}
+			// A world from 1.2.1 or 1.3.0.
+			Files.writeString(folder.resolve("roads.json"), "{\"enabled\": true, \"layout\": 1}");
+			try (TestSingleplayerContext sp = save.open()) {
+				String wrong = sp.getServer().computeOnServer(s -> firstLayout(VillageRoads.network(s.overworld()), link, route));
+				if (!wrong.isEmpty()) {
+					failures.add("an older world changed: " + wrong);
+				}
 			}
 			Files.delete(folder.resolve("roads.json"));
 			pickRoads(true);
@@ -228,6 +300,10 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		if (far > quick.length / 20) {
 			failures.add("quick ground heights are wrong in " + far + " of " + quick.length + " places");
 		}
+		// A place far from what is known already, as when someone travels there.
+		start = System.nanoTime();
+		network.near(500, 500);
+		log("the roads at a new place took %d ms", (System.nanoTime() - start) / 1_000_000);
 		start = System.nanoTime();
 		villages.stream().flatMap(v -> network.linksOf(v).stream()).distinct().toList().parallelStream().forEach(network::road);
 		for (Village village : villages) {
@@ -268,20 +344,21 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		int points = 0;
 		for (Road road : roads) {
 			for (int i = 0; i < road.length; i++) {
-				if (road.kind[i] == Road.BRIDGE && i + 1 < road.length && road.kind[i + 1] == Road.BRIDGE
+				if ((road.kind[i] == Road.BRIDGE && i + 1 < road.length && road.kind[i + 1] == Road.BRIDGE || road.mine(i) && i + 1 < road.length && road.mine(i + 1))
 						&& Math.abs(Math.abs(road.x[i + 1] - road.x[i]) + Math.abs(road.z[i + 1] - road.z[i]) - 1) > 0.01) {
-					failures.add("a bridge bends at " + road.x[i] + " " + road.z[i]);
+					failures.add("a bridge or mine bends at " + road.x[i] + " " + road.z[i]);
 				}
 			}
 			for (int i = 0; i < road.length; i += 4) {
 				points++;
 				// None grow in water.
-				if (road.floor[i] >= network.seaLevel() && network.giantTreeNear(road.x[i], road.z[i], 8)) {
+				if (road.floor[i] >= network.seaLevel() && !road.mine(i) && network.giantTreeNear(road.x[i], road.z[i], 8)) {
 					close++;
 					log("  may meet a giant tree at %.0f %d %.0f, ground %d, kind %d, %d of %d", road.x[i], road.y[i], road.z[i], road.floor[i], road.kind[i], i, road.length);
 				}
 			}
 		}
+		crossings(roads);
 		log("%d of %d road points are where a giant tree's trunk may stand", close, points);
 		if (close > 0) {
 			failures.add(close + " road points run through giant trees");
@@ -300,9 +377,64 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				&& r.look[i] == design.ordinal() ? r.bridgeLength[i] : -1);
 		}
 		pick(views, roads, "tunnel", (r, i) -> r.kind[i] == Road.TUNNEL && r.kind[i - 1] != Road.TUNNEL ? r.floor[i + 5] - r.y[i + 5] : -1);
+		for (MineDesign design : MineDesign.values()) {
+			log("%d %s mines, longest %d", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
+				.filter(i -> r.mine(i) && r.mineStart[i] == i && r.look[i] == design.ordinal() + 1).count()).sum(), design,
+				roads.stream().flatMapToInt(r -> java.util.stream.IntStream.range(0, r.length).filter(i -> r.mine(i) && r.look[i] == design.ordinal() + 1).map(i -> r.mineLength[i])).max().orElse(0));
+			String name = design.name().toLowerCase(java.util.Locale.ROOT);
+			pick(views, roads, name + "_mine", (r, i) -> r.mine(i) && r.look[i] == design.ordinal() + 1 && i == r.mineStart[i] + r.mineLength[i] / 2 ? r.mineLength[i] : -1);
+			pick(views, roads, name + "_gate", (r, i) -> i > 30 && r.mine(i) && r.look[i] == design.ordinal() + 1 && i == r.mineStart[i] ? r.mineLength[i] : -1);
+		}
+		// Where another road joins at a different height.
+		pick(views, roads, "meeting", (r, i) -> {
+			int most = 0;
+			for (Road other : r.kind[i] != Road.GROUND ? List.<Road>of() : roads) {
+				it.unimi.dsi.fastutil.ints.IntArrayList near = other == r ? null : other.pointsNear((int) Math.floor(r.x[i]) >> 4, (int) Math.floor(r.z[i]) >> 4);
+				for (int k = 0; near != null && k < near.size(); k++) {
+					int j = near.getInt(k);
+					int apart = Math.abs(r.y[i] - other.y[j]);
+					if (apart <= 5 && other.kind[j] == Road.GROUND && j >= 26 && j < other.length - 26 && Math.hypot(r.x[i] - other.x[j], r.z[i] - other.z[j]) < 1.5) {
+						most = Math.max(most, apart);
+					}
+				}
+			}
+			return most;
+		});
 		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);
 		pick(views, roads, "middle", (r, i) -> r.kind[i] == Road.GROUND && i == r.length / 2 ? r.length : -1);
 		return views;
+	}
+
+	/** Counts the places where one road meets another at a different height, away from the villages. */
+	private static void crossings(List<Road> roads) {
+		int meet = 0;
+		int uneven = 0;
+		for (int p = 0; p < roads.size(); p++) {
+			for (int q = p + 1; q < roads.size(); q++) {
+				Road r = roads.get(p);
+				Road o = roads.get(q);
+				int last = -100;
+				for (int i = 26; i < r.length - 26; i += 2) {
+					for (int j = 26; j < o.length - 26; j += 2) {
+						if (i - last > 40 && Math.abs(r.x[i] - o.x[j]) < 2 && Math.abs(r.z[i] - o.z[j]) < 2) {
+							last = i;
+							meet++;
+							int apart = Math.abs(r.y[i] - o.y[j]);
+							if (apart > 0) {
+								uneven++;
+								log("  roads meet %d apart at %.0f %d %.0f, kinds %d and %d", apart, r.x[i], r.y[i], r.z[i], r.kind[i], o.kind[j]);
+							}
+						}
+					}
+				}
+			}
+		}
+		int clashes = 0;
+		for (int p = 0; p < roads.size(); p++) {
+			clashes += roads.get(p).clashes(roads.subList(0, p)).size();
+		}
+		log("%d places where a bridge or mine runs into another road", clashes);
+		log("roads meet in %d places away from villages, %d of them uneven", meet, uneven);
 	}
 
 	/** Where to stand for the clearest look at a bridge from the side: position, yaw and pitch. */
@@ -378,15 +510,21 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		int checked = 0;
 		String example = "";
 		// Four samples a block: a player on a diagonal also touches the blocks in between.
-		for (int k = 4 * Math.max(26, view.index - 40); k < 4 * Math.min(road.length - 26, view.index + 40); k++) {
+		int reach = Math.max(40, road.mine(view.index) ? road.mineLength[view.index] / 2 + 20 : 0);
+		for (int k = 4 * Math.max(26, view.index - reach); k < 4 * Math.min(road.length - 26, view.index + reach); k++) {
 			int i = k / 4;
 			float t = k % 4 / 4f;
 			int x = (int) Math.floor(road.x[i] + (road.x[i + 1] - road.x[i]) * t);
 			int z = (int) Math.floor(road.z[i] + (road.z[i + 1] - road.z[i]) * t);
 			double feet = Double.NaN;
 			int deck = road.kind[i] == Road.BRIDGE ? road.deck(i, network) : road.y[i];
-			for (int y = deck + 1; y >= deck - 1; y--) {
+			// Where two roads meet, the ground is a little higher or lower than planned.
+			int off = road.kind[i] == Road.GROUND ? 3 : 1;
+			for (int y = deck + off; y >= deck - off; y--) {
 				BlockPos p = new BlockPos(x, y, z);
+				if (y > deck + 1 && !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
+					continue;
+				}
 				if (level.getBlockState(p).is(Blocks.SNOW)) {
 					// Fallen snow is the weather's doing, not the road's.
 					continue;
@@ -461,8 +599,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		int size = 2 * RADIUS / STEP;
 		BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
 		java.util.stream.IntStream.range(0, size).parallel().forEach(i -> {
+			int h = network.maxY();
 			for (int j = 0; j < size; j++) {
-				int h = network.ground(i * STEP - RADIUS, j * STEP - RADIUS, network.maxY());
+				h = network.ground(i * STEP - RADIUS, j * STEP - RADIUS, h);
 				int sea = network.seaLevel();
 				int v = Math.clamp(90 + (h - sea) * 3 / 4, 0, 255);
 				img.setRGB(i, j, h < sea - 1 ? 0x2850a0 : v << 16 | Math.min(255, v + 25) << 8 | v);

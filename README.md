@@ -9,7 +9,7 @@ A Fabric mod that gives the whole Minecraft world real seasons. Mountains turn f
 
 ## Install
 
-Living Seasons runs on **Minecraft 26.1 to 26.4.1**.
+Living Seasons runs on **Minecraft 26.4 and 26.4.1**. For 26.1 to 26.3, version 1.3.1 is the last one for now.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
@@ -17,9 +17,6 @@ Living Seasons runs on **Minecraft 26.1 to 26.4.1**.
 
 | Minecraft | Jar |
 |---|---|
-| 26.1, 26.1.1, 26.1.2 | `living-seasons-<version>+26.1-26.1.2.jar` |
-| 26.2 | `living-seasons-<version>+26.2.jar` |
-| 26.3 | `living-seasons-<version>+26.3.jar` |
 | 26.4, 26.4.1 | `living-seasons-<version>+26.4-26.4.1.jar` |
 
 The mod is needed on the server. Players need it on the client too, to see the seasonal colors, bare trees and blizzard fog. It needs Java 25, which the official launcher already uses for 26.x.
@@ -29,7 +26,9 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 ## Features
 
 **Roads between villages** (new worlds only)
-- Neighbouring villages are linked by worn paths, with bridges over rivers, short tunnels through hills and slab steps you can walk or ride without jumping.
+- Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
+- Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping.
+- Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
 - Where the land allows no sensible route, there is no road.
 
 **The year**
@@ -258,10 +257,12 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 ```
 ./gradlew build              # for the newest Minecraft (set by `mc` in gradle.properties)
-./gradlew build -Pmc=26.1    # for another version: any file in versions/
+./gradlew build -Pmc=26.4    # for another version: any file in versions/
 ```
 
 The jar ends up in `build/libs/`. You need JDK 25.
+
+The versions in `versions/paused/` are not built or released for now. Move a file back to `versions/` to pick it up again.
 
 Each file in `versions/` names a Minecraft version, the Fabric API to build against and its version group. Almost all code is shared. The few things Minecraft changed between versions (command arguments, block sounds, the falling-leaf and fog-color hooks, the HUD callback) live in `src/compat/<group>`, where every group has the same classes (`Compat`, `ClientCompat`, `LeafFallMixin`, `FogColorMixin`, `TestCompat`). Vanilla blocks and mobs that only exist in some versions are looked up by id.
 
@@ -269,7 +270,7 @@ Each file in `versions/` names a Minecraft version, the Fabric API to build agai
 
 ## Releases
 
-Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.1.1 for Minecraft 26.1 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
+Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.4.0 for Minecraft 26.4 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](CHANGELOG.md) as the description.
 
 To make a release:
 1. Bump `version` in `gradle.properties`.

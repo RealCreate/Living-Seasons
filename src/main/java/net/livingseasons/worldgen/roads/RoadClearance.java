@@ -39,7 +39,7 @@ public final class RoadClearance {
 		}
 		RoadBuilder.Spot spot = RoadBuilder.nearest(near, x >> 4, z >> 4, x, z);
 		if (spot != null && RoadBuilder.trimmed(spot) && spot.road().kind[spot.index()] == Road.GROUND) {
-			int up = y - spot.road().y[spot.index()];
+			int up = y - RoadBuilder.height(network, near, x >> 4, z >> 4, spot, x, z);
 			if (up >= 1 && up <= RoadBuilder.HEADROOM) {
 				return true;
 			}
@@ -47,6 +47,11 @@ public final class RoadClearance {
 		for (Road road : near) {
 			for (Blueprint bridge : RoadBuilder.bridges(road, x >> 4, z >> 4, network)) {
 				if (bridge.cuts(x, y, z)) {
+					return true;
+				}
+			}
+			for (Mine mine : RoadBuilder.mines(road, x >> 4, z >> 4, network)) {
+				if (mine.cuts(x, y, z)) {
 					return true;
 				}
 			}
@@ -66,7 +71,7 @@ public final class RoadClearance {
 		if (spot == null || !RoadBuilder.planned(spot) || spot.road().kind[spot.index()] != Road.GROUND) {
 			return false;
 		}
-		int y = spot.road().y[spot.index()];
+		int y = RoadBuilder.height(network, near, x >> 4, z >> 4, spot, x, z);
 		double beyond = RoadBuilder.beyond(network.seed(), spot);
 		if (beyond <= 0 || RoadBuilder.trimmed(spot)) {
 			return ground >= y;

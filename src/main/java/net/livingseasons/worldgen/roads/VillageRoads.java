@@ -30,11 +30,15 @@ import java.nio.file.Path;
  * part while it generates: after villages, before trees.
  */
 public final class VillageRoads {
-	/** The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads. */
-	private static final int LAYOUT = 1;
+	/**
+	 * The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads.
+	 * 1: version 1.2.1, few links. 2: every village is linked to its neighbours all around, and roads are mined through mountains.
+	 */
+	private static final int LAYOUT = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private static volatile boolean enabled;
+	private static volatile int layout;
 	private static volatile @Nullable Path folder;
 	private static volatile @Nullable RoadNetwork network;
 
@@ -73,13 +77,15 @@ public final class VillageRoads {
 		try {
 			if (Files.exists(file)) {
 				WorldFile saved = GSON.fromJson(Files.readString(file), WorldFile.class);
-				enabled = saved != null && saved.enabled && saved.layout == LAYOUT;
+				enabled = saved != null && saved.enabled && saved.layout >= 1 && saved.layout <= LAYOUT;
+				layout = saved == null ? LAYOUT : saved.layout;
 			} else if (!server.getWorldData().overworldData().isInitialized()) {
 				WorldFile fresh = new WorldFile();
 				fresh.enabled = chosen(server);
 				Files.createDirectories(dir);
 				Files.writeString(file, GSON.toJson(fresh));
 				enabled = fresh.enabled;
+				layout = LAYOUT;
 			}
 		} catch (IOException | RuntimeException e) {
 			LivingSeasons.LOGGER.error("Could not read or write {}, this world gets no new roads for now", file, e);
@@ -103,7 +109,7 @@ public final class VillageRoads {
 			synchronized (VillageRoads.class) {
 				current = network;
 				if (current == null) {
-					current = new RoadNetwork(level, dir);
+					current = new RoadNetwork(level, dir, layout);
 					network = current;
 				}
 			}

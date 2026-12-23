@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /** A village as the world generator will build it: where it is, its buildings, and where its streets end. */
 final class Village {
@@ -99,8 +100,12 @@ final class Village {
 		return Math.hypot(px - x, pz - z);
 	}
 
-	/** The street end that leads best towards a point: closest to it, with no buildings in the way. */
-	Exit exitTowards(double tx, double tz) {
+	/**
+	 * The street end that leads best towards a point: closest to it, with no buildings in the way.
+	 *
+	 * @param hardship how bad the land in front of a street end is, in blocks of detour that it is worth to avoid it
+	 */
+	Exit exitTowards(double tx, double tz, ToDoubleFunction<Exit> hardship) {
 		Exit best = null;
 		double bestScore = Double.MAX_VALUE;
 		double length = Math.max(1, distanceTo(tx, tz));
@@ -113,6 +118,7 @@ final class Village {
 					score += 25;
 				}
 			}
+			score += hardship.applyAsDouble(exit);
 			if (score < bestScore) {
 				bestScore = score;
 				best = exit;

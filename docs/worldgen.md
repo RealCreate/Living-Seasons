@@ -19,11 +19,19 @@ to `build/run/clientGameTest/screenshots` and logs chunk generation time.
 Unlike the terrain, roads are Java code (`net.livingseasons.worldgen.roads`), because a road has to know the land for a
 kilometre around.
 
-- `RoadNetwork` works out from the seed where villages will be and links two villages when no third one is closer to both.
+- `RoadNetwork` works out from the seed where villages will be and links each to its neighbours all around, up to 2000
+  blocks away, unless the way through a third village is hardly longer. Layout 1 (1.2.1 to 1.3.1) only linked two
+  villages when no third one was closer to both.
 - `RoadPlanner` finds the route with an A* search over the generator's own heights, then smooths it and works out the
-  height of the road, bridges and tunnels along the whole line. A road takes about
-  a second to plan on 26.4 and around five on 26.1, where looking up heights is slower. That happens once per road, mostly
-  ahead of time on a background thread.
+  height of the road, bridges and tunnels along the whole line. A road takes a
+  few tenths of a second to plan, and a second or two on 26.1 and 26.2, where looking up heights is slower. That happens
+  once per road, mostly ahead of time on a background thread. When a chunk has to wait, several roads are planned at once.
+- Each road is first planned on its own (`draft`). Where a bridge or mine would run into another road, the one with the
+  later name is planned again (`settled`). It only looks at drafts, so the order in which land is explored changes nothing.
+  Where two roads meet on the ground, `RoadBuilder.height` eases both to the same height.
+- `RoadPlanner.mineFrom` lets the search go straight through a mountain. `MineDesign` picks the style, saved with the road
+  like a bridge's, and `Mine` draws it: frames, rails and gates once as a `Blueprint`, the digging chunk by chunk because
+  it depends on the rock, water and caves there.
 - Bridges run exactly along x or z. `RoadPlanner.cross` finds the place and bends the road to meet it.
 - `BridgeDesign` picks what each bridge looks like and is saved with the road. Only add designs at the end of the list, because
   saved roads store their number. `BridgeArchitect` draws the whole bridge once as a `Blueprint`, which is then placed chunk by

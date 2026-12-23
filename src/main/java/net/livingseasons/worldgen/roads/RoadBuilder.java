@@ -6,8 +6,14 @@ import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -26,6 +32,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +52,11 @@ final class RoadBuilder {
 	private static final int EASE = 14;
 	/** Half the width of a road with its edges. */
 	private static final double LANE = 2.7;
+	/** From how far away a road starts to bend up or down to another one that it meets. */
+	private static final double JOIN = 11;
+	/** Up to the first difference in height two roads meet fully, from the second on not at all. In between it fades, so that there is no sudden step. */
+	private static final int JOIN_ALL = 4;
+	private static final int JOIN_NONE = 8;
 	/** Half the width that is kept free of branches. */
 	private static final double DECK = 2.0;
 	/** Blocks above a road that are kept free of wood and leaves. */
@@ -102,7 +114,7 @@ final class RoadBuilder {
 			for (int z = minZ; z < minZ + 16; z++) {
 				Spot spot = nearest(roads, chunk.getPos().x(), chunk.getPos().z(), x, z);
 				if (spot != null) {
-					column(spot, x, z);
+					column(roads, spot, x, z);
 				}
 			}
 		}
@@ -110,7 +122,10 @@ final class RoadBuilder {
 			for (Blueprint bridge : bridges(road, chunk.getPos().x(), chunk.getPos().z(), network)) {
 				bridge.build(this, chunk.getPos().x(), chunk.getPos().z());
 			}
-			lamps(road);
+			for (Mine mine : mines(road, chunk.getPos().x(), chunk.getPos().z(), network)) {
+				mine.draw(this, chunk.getPos().x(), chunk.getPos().z());
+			}
+			lamps(roads, road);
 		}
 	}
 
@@ -137,6 +152,25 @@ final class RoadBuilder {
 		return out;
 	}
 
+	/** The mines of a road that reach into a chunk or come close to it. */
+	static List<Mine> mines(Road road, int chunkX, int chunkZ, RoadNetwork network) {
+		IntArrayList points = road.pointsNear(chunkX, chunkZ);
+		if (points == null) {
+			return List.of();
+		}
+		Set<Integer> starts = new TreeSet<>();
+		for (int k = 0; k < points.size(); k++) {
+			if (road.mine(points.getInt(k))) {
+				starts.add(road.mineStart[points.getInt(k)]);
+			}
+		}
+		List<Mine> out = new ArrayList<>();
+		for (int start : starts) {
+			out.add(road.mine(start, network));
+		}
+		return out;
+	}
+
 	/** Clears leaves, branches and grass from just above every road that this chunk's trees can reach. */
 	void trim() {
 		int cx = chunk.getPos().x();
@@ -153,6 +187,9 @@ final class RoadBuilder {
 					for (Blueprint bridge : bridges(road, cx + dx, cz + dz, network)) {
 						bridge.prune(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
 					}
+					for (Mine mine : mines(road, cx + dx, cz + dz, network)) {
+						mine.clear(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
+					}
 				}
 				for (int x = Math.max(fromX, minX - 8); x < Math.min(fromX + 16, minX + 24); x++) {
 					for (int z = Math.max(fromZ, minZ - 8); z < Math.min(fromZ + 16, minZ + 24); z++) {
@@ -160,7 +197,7 @@ final class RoadBuilder {
 						if (spot == null || !trimmed(spot) || spot.road.kind[spot.index] == Road.BRIDGE) {
 							continue;
 						}
-						int y = spot.road.y[spot.index];
+						int y = height(network, roads, cx + dx, cz + dz, spot, x, z);
 						for (int up = 1; up <= HEADROOM; up++) {
 							BlockState grown = get(x, y + up, z);
 							// The logs in a tunnel are its frame.
@@ -220,6 +257,10 @@ final class RoadBuilder {
 			if (points == null) {
 				continue;
 			}
+			if (inMine(road, points, x, z)) {
+				// Drawn as a whole, see build. The land above it may carry another road.
+				continue;
+			}
 			for (int k = 0; k < points.size(); k++) {
 				int i = points.getInt(k);
 				double dx = x + 0.5 - road.x[i];
@@ -254,10 +295,96 @@ final class RoadBuilder {
 		return new Spot(best, bestIndex, Math.sqrt(bestDistance), side);
 	}
 
-	private void column(Spot spot, int x, int z) {
+	/** Whether the nearest point of a road is in one of its mines, and the column not just past the end of it. */
+	private static boolean inMine(Road road, IntArrayList points, int x, int z) {
+		double best = Double.MAX_VALUE;
+		boolean mine = false;
+		for (int k = 0; k < points.size(); k++) {
+			int i = points.getInt(k);
+			double d = Math.hypot(x + 0.5 - road.x[i], z + 0.5 - road.z[i]);
+			if (d < best) {
+				best = d;
+				mine = road.mine(i) && !past(road, i, i - 1, x, z) && !past(road, i, i + 1, x, z);
+			}
+		}
+		return mine;
+	}
+
+	/**
+	 * Height of the road at a column. Where two roads meet, both ease to the same height in between, so that people can
+	 * turn from one into the other.
+	 */
+	static int height(RoadNetwork network, List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
+		int own = spot.road.y[spot.index];
+		if (roads.size() < 2 || !network.joinsRoads() || spot.road.kind[spot.index] != Road.GROUND) {
+			return own;
+		}
+		double sum = own;
+		double weights = 1;
+		for (Road other : roads) {
+			IntArrayList points = other == spot.road ? null : other.pointsNear(chunkX, chunkZ);
+			if (points == null) {
+				continue;
+			}
+			double nearest = JOIN * JOIN;
+			int at = -1;
+			for (int k = 0; k < points.size(); k++) {
+				int i = points.getInt(k);
+				double dx = x + 0.5 - other.x[i];
+				double dz = z + 0.5 - other.z[i];
+				if (dx * dx + dz * dz < nearest) {
+					nearest = dx * dx + dz * dz;
+					at = i;
+				}
+			}
+			if (at < 0 || Math.abs(other.y[at] - own) >= JOIN_NONE) {
+				continue;
+			}
+			double away = Math.sqrt(nearest);
+			// Bridges and mines stay as they are, so there this road has to do all of it.
+			double weight = other.kind[at] == Road.GROUND ? Math.clamp(1 - (away - spot.distance) / JOIN, 0, 1) : Math.min(30, JOIN / Math.max(0.1, away) - 1);
+			weight *= Math.min(1, (JOIN_NONE - Math.abs(other.y[at] - own)) / (double) (JOIN_NONE - JOIN_ALL));
+			sum += weight * other.y[at];
+			weights += weight;
+		}
+		if (weights == 1) {
+			return own;
+		}
+		// The ends of this road's own bridges and mines stay where they are too.
+		int free = 0;
+		while (free < 10 && (spot.index - free - 1 < 0 || spot.road.kind[spot.index - free - 1] == Road.GROUND)
+				&& (spot.index + free + 1 >= spot.road.length || spot.road.kind[spot.index + free + 1] == Road.GROUND)) {
+			free++;
+		}
+		return (int) Math.round(own + (sum / weights - own) * free / 10);
+	}
+
+	/** Whether the road goes up by a block right next to a column, so that a slab is needed there. */
+	private boolean stepsUp(List<Road> roads, int x, int z, int height) {
+		int cx = chunk.getPos().x();
+		int cz = chunk.getPos().z();
+		for (int side = 0; side < 4; side++) {
+			int nx = x + (side == 0 ? 1 : side == 1 ? -1 : 0);
+			int nz = z + (side == 2 ? 1 : side == 3 ? -1 : 0);
+			Spot next = nearest(roads, cx, cz, nx, nz);
+			if (next != null && next.distance < DECK && height(network, roads, cx, cz, next, nx, nz) == height + 1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether a column lies beyond the end of a mine, on the side of the next point, which is outside. */
+	private static boolean past(Road road, int end, int next, int x, int z) {
+		return next >= 0 && next < road.length && !road.mine(next)
+			&& (x + 0.5 - road.x[end]) * (road.x[next] - road.x[end]) + (z + 0.5 - road.z[end]) * (road.z[next] - road.z[end]) > 0.4;
+	}
+
+	private void column(List<Road> roads, Spot spot, int x, int z) {
 		Road road = spot.road;
 		int i = spot.index;
-		int planned = road.y[i];
+		int planned = height(network, roads, chunk.getPos().x(), chunk.getPos().z(), spot, x, z);
+		boolean joined = planned != road.y[i];
 		// Between villages a road may pass over what lies buried or sunk. Near them it can still move down a little.
 		int under = Math.min(i, road.length - 1 - i) < STREET + EASE ? planned - 6 : planned;
 		for (BoundingBox b : buildings) {
@@ -283,7 +410,13 @@ final class RoadBuilder {
 					double t = Math.clamp((fromEnd - STREET) / (double) EASE, 0, 1);
 					target = (int) Math.round(local + (planned - local) * t);
 				}
-				ground(spot, x, z, target, ground, target == planned && road.step[i]);
+				boolean step = target == planned && road.step[i];
+				if (roads.size() > 1 && network.joinsRoads() && spot.distance < LANE && target == planned) {
+					// Two roads make a slope of their own where they meet.
+					boolean up = stepsUp(roads, x, z, planned);
+					step = joined ? up : step || up;
+				}
+				ground(spot, x, z, target, ground, step);
 			}
 		}
 	}
@@ -492,7 +625,7 @@ final class RoadBuilder {
 	}
 
 	/** Lanterns on posts along the last stretch before a village, on alternating sides. */
-	private void lamps(Road road) {
+	private void lamps(List<Road> roads, Road road) {
 		IntArrayList points = road.pointsNear(chunk.getPos().x(), chunk.getPos().z());
 		if (points == null) {
 			return;
@@ -511,7 +644,7 @@ final class RoadBuilder {
 			int side = fromEnd / 22 % 2 == 0 ? 1 : -1;
 			int x = (int) Math.floor(road.x[i] - tz / size * 3.6 * side);
 			int z = (int) Math.floor(road.z[i] + tx / size * 3.6 * side);
-			if (x >> 4 != minX >> 4 || z >> 4 != minZ >> 4 || inBuilding(x, z)) {
+			if (x >> 4 != minX >> 4 || z >> 4 != minZ >> 4 || inBuilding(x, z) || onOther(roads, road, x, z)) {
 				continue;
 			}
 			int ground = groundAt(x, z, road.y[i]);
@@ -521,6 +654,12 @@ final class RoadBuilder {
 			lamp(x, ground, z, (int) Math.signum(road.x[i] - x), (int) Math.signum(road.z[i] - z), Math.abs(tx) > Math.abs(tz),
 				Timber.in(level.getBiome(pos.set(x, ground, z)), hash(seed, road.id, 0, 45)), hash(seed, road.id, fromEnd < i ? 1 : 0, 47));
 		}
+	}
+
+	/** Whether a place is on another road. */
+	private boolean onOther(List<Road> roads, Road road, int x, int z) {
+		Spot spot = roads.size() < 2 ? null : nearest(roads, chunk.getPos().x(), chunk.getPos().z(), x, z);
+		return spot != null && spot.road != road && spot.distance < LANE;
 	}
 
 	/** One lamp post, in one of three shapes. */
@@ -545,6 +684,20 @@ final class RoadBuilder {
 				connected(ax, ground + 4, az, wood.fence);
 				set(ax, ground + 3, az, LANTERN.setValue(LanternBlock.HANGING, true));
 			}
+		}
+	}
+
+	/** Leaves a mine cart on a rail, some with a chest like those in a mineshaft. */
+	void cart(int x, int y, int z, boolean alongX, boolean chest) {
+		Entity cart = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(chest ? "chest_minecart" : "minecart"))
+			.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+		if (cart instanceof AbstractMinecart minecart) {
+			minecart.setInitialPos(x + 0.5, y + 0.0625, z + 0.5);
+			minecart.setYRot(alongX ? 0 : 90);
+			if (minecart instanceof AbstractMinecartContainer container) {
+				container.setLootTable(BuiltInLootTables.ABANDONED_MINESHAFT, (long) (hash(seed, x, z, 79) * Long.MAX_VALUE));
+			}
+			level.addFreshEntity(minecart);
 		}
 	}
 

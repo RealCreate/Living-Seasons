@@ -8,6 +8,9 @@ import org.jspecify.annotations.Nullable;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -25,6 +28,9 @@ final class Road {
 	/** Blocks on each side of the centre line that a road can change, banks included. */
 	static final int REACH = 12;
 
+	/** Roads out of one village may run side by side for this many blocks. */
+	private static final int VILLAGE = 26;
+
 	/** Tells roads apart when picking their looks. The same every time. */
 	final int id;
 	final int length;
@@ -35,14 +41,18 @@ final class Road {
 	/** Height of the natural ground or river bed under the centre line. */
 	final short[] floor;
 	final byte[] kind;
-	/** For bridge points: the bridge's design, as {@link BridgeDesign} ordinal. */
+	/** For bridge points: the bridge's design, as {@link BridgeDesign} ordinal. For tunnel points: the mine's design plus 1, or 0 for a plain tunnel. */
 	final byte[] look;
 	/** True where a slab makes the step up to the next height walkable without jumping. */
 	final boolean[] step;
 	/** For bridge points: where the bridge starts and how long it is. */
 	final int[] bridgeStart;
 	final int[] bridgeLength;
+	/** For the points of a mine: where it starts and how long it is. */
+	final int[] mineStart;
+	final int[] mineLength;
 	private final ConcurrentHashMap<Integer, Blueprint> bridges = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Integer, Mine> mines = new ConcurrentHashMap<>();
 	private final Long2ObjectOpenHashMap<IntArrayList> byChunk = new Long2ObjectOpenHashMap<>();
 
 	Road(float[] x, float[] z, short[] y, short[] floor, byte[] kind, byte[] look) {
@@ -57,6 +67,8 @@ final class Road {
 		this.step = new boolean[length];
 		this.bridgeStart = new int[length];
 		this.bridgeLength = new int[length];
+		this.mineStart = new int[length];
+		this.mineLength = new int[length];
 		for (int i = 0; i + 1 < length; i++) {
 			// The slab lies on the lower side. Two points deep where there is room, so no column misses it.
 			if (y[i + 1] > y[i]) {
@@ -85,6 +97,17 @@ final class Road {
 			}
 		}
 		for (int i = 0; i < length; i++) {
+			if (mine(i)) {
+				int end = i;
+				while (end < length && mine(end)) {
+					end++;
+				}
+				Arrays.fill(mineStart, i, end, i);
+				Arrays.fill(mineLength, i, end, end - i);
+				i = end;
+			}
+		}
+		for (int i = 0; i < length; i++) {
 			int minX = (int) Math.floor(x[i] - REACH) >> 4;
 			int maxX = (int) Math.floor(x[i] + REACH) >> 4;
 			int minZ = (int) Math.floor(z[i] - REACH) >> 4;
@@ -97,9 +120,19 @@ final class Road {
 		}
 	}
 
+	/** Whether a point is in a mine, which {@link Mine} draws. */
+	boolean mine(int index) {
+		return kind[index] == TUNNEL && look[index] > 0;
+	}
+
 	/** The bridge that starts at a point, drawn the first time it is needed. */
 	Blueprint bridge(int start, RoadNetwork network) {
 		return bridges.computeIfAbsent(start, s -> BridgeDesign.draw(this, s, network));
+	}
+
+	/** The mine that starts at a point, drawn the first time it is needed. */
+	Mine mine(int start, RoadNetwork network) {
+		return mines.computeIfAbsent(start, s -> new Mine(this, s, network));
 	}
 
 	/** Height of the highest whole block of a bridge's deck at one of its points. */
@@ -113,6 +146,35 @@ final class Road {
 	/** The points that can affect a chunk, in order, or null if the road does not come near it. */
 	@Nullable IntArrayList pointsNear(int chunkX, int chunkZ) {
 		return byChunk.get(ChunkPos.pack(chunkX, chunkZ));
+	}
+
+	/**
+	 * Places, about 24 blocks apart, where a bridge or mine of this road would run into another road or the other way
+	 * round, or where two roads meet at very different heights. Far enough above or below each other they do no harm.
+	 */
+	List<double[]> clashes(List<Road> others) {
+		List<double[]> found = new ArrayList<>();
+		for (Road other : others) {
+			int last = -24;
+			for (int i = VILLAGE; i < length - VILLAGE; i += 2) {
+				IntArrayList points = i - last < 24 ? null : other.pointsNear((int) Math.floor(x[i]) >> 4, (int) Math.floor(z[i]) >> 4);
+				for (int k = 0; points != null && k < points.size(); k++) {
+					int j = points.getInt(k);
+					int apart = Math.abs(y[i] - other.y[j]);
+					boolean land = kind[i] == GROUND || other.kind[j] == GROUND;
+					// A road may well end up on another one's bridge head, so land and bridge only clash at different heights.
+					// Two roads on the ground ease to the same height, unless they are too far apart for that.
+					int least = kind[i] == GROUND && other.kind[j] == GROUND ? 4 : land ? 1 : 0;
+					if (apart >= least && apart <= 8 && j >= VILLAGE && j < other.length - VILLAGE
+							&& Math.hypot(x[i] - other.x[j], z[i] - other.z[j]) < (land ? 4.5 : 9)) {
+						found.add(new double[] {x[i], z[i]});
+						last = i;
+						break;
+					}
+				}
+			}
+		}
+		return found;
 	}
 
 	/** Every chunk the road can affect. */
