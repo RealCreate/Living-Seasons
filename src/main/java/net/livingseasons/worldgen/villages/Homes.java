@@ -147,7 +147,7 @@ class Homes extends HouseArchitect {
 			roofs.add(same ? new Roof(extra, 4, true, left, !left, shape == Shape.STEPPED ? Shape.GABLE : shape) : new Roof(extra, 4, false, true, true));
 		}
 		// The door, and what is over it.
-		int dx = alongX ? 2 + pick(16, w - 4) : chance(17, 0.6) ? w / 2 : 2 + pick(16, w - 4);
+		int dx = form == Form.CHINA ? w / 2 : alongX ? 2 + pick(16, w - 4) : chance(17, 0.6) ? w / 2 : 2 + pick(16, w - 4);
 		boolean porch = !two && alongX && !form.eastern() && form != Form.STILT && form != Form.TURF && chance(18, 0.6);
 		if (porch) {
 			dx = Math.clamp(dx, 2, w - 3);
@@ -1078,6 +1078,9 @@ class Homes extends HouseArchitect {
 		kept.add(new BlockPos(x, y, z));
 	}
 
+	/** Beds and workplaces, which must stay within reach. */
+	private final Set<BlockPos> needed = new HashSet<>();
+
 	private boolean free(int x, int y, int z) {
 		BlockState here = plan.get(x, y, z), floor = plan.get(x, y - 1, z);
 		return here != null && here.isAir() && plan.open(x, y + 1, z) && floor != null && !floor.isAir() && !(floor.getBlock() instanceof StairBlock);
@@ -1107,7 +1110,8 @@ class Homes extends HouseArchitect {
 				}
 			}
 		}
-		return all.isEmpty();
+		return all.isEmpty() && needed.stream().allMatch(pos -> pos.getY() != room.y || Direction.Plane.HORIZONTAL.stream().map(pos::relative)
+			.anyMatch(to -> free(to.getX(), to.getY(), to.getZ())));
 	}
 
 	/** Puts things down if the room stays walkable, or leaves it as it was. */
@@ -1201,6 +1205,7 @@ class Homes extends HouseArchitect {
 			for (Direction foot : new Direction[] {spot.in.getClockWise(), spot.in.getCounterClockWise(), spot.in}) {
 				BlockState bed = style.bed().defaultBlockState().setValue(BedBlock.FACING, foot.getOpposite());
 				if (put(room, Map.of(spot.pos, bed.setValue(BedBlock.PART, BedPart.HEAD), spot.pos.relative(foot), bed.setValue(BedBlock.PART, BedPart.FOOT)))) {
+					needed.add(spot.pos);
 					return true;
 				}
 			}
@@ -1237,7 +1242,10 @@ class Homes extends HouseArchitect {
 			bench(shed, left);
 			return;
 		}
-		put(room, trade.block);
+		BlockPos job = put(room, trade.block);
+		if (job != null) {
+			needed.add(job);
+		}
 		BlockPos chest = put(room, in -> chest(in), null);
 		if (chest != null) {
 			plan.loot.put(chest, trade.loot);

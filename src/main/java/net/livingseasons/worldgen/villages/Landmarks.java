@@ -79,7 +79,7 @@ class Landmarks extends Homes {
 		for (int x = 8; x <= 10; x++) {
 			for (int y = 1; y <= 8; y++) {
 				if (y != 5) {
-					plan.set(x, y, 0, Blocks.AIR);
+					plan.air(x, y, 0, x, y, 2);
 				}
 			}
 		}

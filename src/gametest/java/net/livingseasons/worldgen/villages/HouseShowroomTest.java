@@ -92,6 +92,7 @@ public class HouseShowroomTest implements FabricClientGameTest {
 	private static void check() {
 		int houses = 0, beds = 0, lost = 0, big = 0;
 		List<String> bad = new ArrayList<>();
+		Set<String> drawn = new HashSet<>();
 		long start = System.nanoTime();
 		for (String style : VillageStyles.names()) {
 			for (Kind kind : Kind.values()) {
@@ -128,6 +129,9 @@ public class HouseShowroomTest implements FabricClientGameTest {
 					long missing = goals.stream().filter(goal -> Direction.stream().noneMatch(to -> reached.contains(goal.relative(to)) || reached.contains(goal.relative(to).above()) || reached.contains(goal.relative(to).below()))).count();
 					if (missing > 0 || goals.isEmpty() || !job) {
 						lost++;
+						if (drawn.add(style.replaceAll("^(?!bamboo|ice|steppe|redwood).*", "x") + kind) && drawn.size() < 14) {
+							draw(plan, b, reached, goals, style + " " + kind + " " + trade + " " + i);
+						}
 						bad.add(style + " " + kind + " " + trade + " " + i + (missing > 0 ? " unreachable " + missing : job ? " no bed" : " no workplace"));
 					}
 				}
@@ -135,6 +139,23 @@ public class HouseShowroomTest implements FabricClientGameTest {
 		}
 		System.out.printf("[Houses] %d drawn in %d ms, %d beds, widest %d, %d with something wrong%n", houses, (System.nanoTime() - start) / 1000000, beds, big, lost);
 		bad.stream().map(s -> s.replaceAll(" \\d+ ", " ")).collect(java.util.stream.Collectors.groupingBy(s -> s, java.util.TreeMap::new, java.util.stream.Collectors.counting())).forEach((k, n) -> System.out.println("[Houses]   " + n + "x " + k));
+	}
+
+	/** Floor plans in letters, to see what is in the way: a dot was reached, a G could not be. */
+	private static void draw(HousePlan plan, int[] b, Set<BlockPos> reached, List<BlockPos> goals, String name) {
+		for (int y = 1; y <= 7; y++) {
+			System.out.println("[Plan] " + name + ", height " + y);
+			for (int z = b[5]; z >= b[2] - 1; z--) {
+				StringBuilder line = new StringBuilder();
+				for (int x = b[0] - 1; x <= b[3] + 1; x++) {
+					BlockPos at = new BlockPos(x, y, z);
+					BlockState state = plan.get(x, y, z);
+					line.append(reached.contains(at) ? '.' : goals.contains(at) ? 'G' : state == null || state.isAir() ? ' '
+						: net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().contains("stairs") ? '/' : solid(state) ? '#' : '-');
+				}
+				System.out.println("[Plan] " + line);
+			}
+		}
 	}
 
 	private static boolean passable(HousePlan plan, BlockPos pos) {
