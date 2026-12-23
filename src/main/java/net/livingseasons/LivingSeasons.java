@@ -52,11 +52,13 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.danger.DangerZones.init();
 		// Last, so that nothing above doubles the runes that a mob drops.
 		net.livingseasons.carving.Carving.init();
+		net.livingseasons.dragonarmor.DragonArmor.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
 		LivingWorlds.init();
 		net.livingseasons.deeds.Deeds.init();
 		net.livingseasons.villagers.Villages.init();
+		net.livingseasons.caravans.Caravans.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 		BodyTemperature.init();

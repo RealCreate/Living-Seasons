@@ -8,6 +8,7 @@ import json
 import os
 
 import build_worldgen as v1
+import nether
 from build_worldgen import NS, ref, walk, load, write
 
 VEGETATION, ROCKS = 9, 4        # generation steps: rocks come after structures, so none lands in a village house
@@ -737,6 +738,7 @@ def placement(vanilla, report, choose=pick, other={}, caves=(), volcanic="volcan
         raise SystemExit(f"biomes that lie nowhere: {missing}")
     preset = load(vanilla, "worldgen/world_preset/normal.json")
     preset["dimensions"]["minecraft:overworld"]["generator"]["biome_source"] = {"type": "minecraft:multi_noise", "biomes": out}
+    preset["dimensions"]["minecraft:the_nether"]["generator"] = nether.generator(volcanic.startswith(nether.BOP))
     write("minecraft/worldgen/world_preset/normal.json", preset)
 
 # ---------------------------------------------------------------- giant trees

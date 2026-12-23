@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:ash_waste",
+  "livingseasons:dusk_forest",
+  "livingseasons:crystal_grove",
+  "livingseasons:obsidian_crags",
+  "livingseasons:frostfire_hollow"
+ ]
+}

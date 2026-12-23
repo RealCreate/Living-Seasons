@@ -406,6 +406,47 @@ final class RoadNetwork {
 		planner.shutdown();
 	}
 
+	/** Works something out on the background thread. If the world closes first, it is cancelled. */
+	<T> CompletableFuture<T> later(Supplier<T> work) {
+		try {
+			return CompletableFuture.supplyAsync(() -> {
+				if (closed) {
+					throw new CancellationException();
+				}
+				return work.get();
+			}, planner);
+		} catch (RejectedExecutionException e) {
+			return CompletableFuture.failedFuture(e);
+		}
+	}
+
+	/** The road for a link if it was planned before, by whoever made the land around it. Plans nothing. */
+	@Nullable Road ready(Link link) {
+		CompletableFuture<Optional<Road>> known = roads.get(link.name());
+		if (known != null ? !known.isDone() || known.isCompletedExceptionally() : !Files.exists(folder.resolve(link.name() + ".road"))) {
+			return null;
+		}
+		return road(link).orElse(null);
+	}
+
+	/** The connected villages whose road may come near a place, each once. */
+	List<Link> linksNear(double x, double z, double margin) {
+		List<Link> found = new ArrayList<>();
+		for (Village village : villagesWithin(x, z, maxDistance * (1 + DETOUR) / 2 + margin)) {
+			for (Link link : linksOf(village)) {
+				if (link.a == village && link.reaches(x, z, margin)) {
+					found.add(link);
+				}
+			}
+		}
+		return found;
+	}
+
+	/** The biome at a place, without looking at chunks. */
+	Holder<Biome> biomeAt(int x, int y, int z) {
+		return Compat.biomeLookup(generator, random).at(x >> 2, y >> 2, z >> 2);
+	}
+
 	/** Works out a tile on the background thread, unless the world closes first. */
 	private void planLater(int tileX, int tileZ) {
 		if (closed) {

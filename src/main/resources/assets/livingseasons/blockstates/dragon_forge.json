@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "livingseasons:block/dragon_forge"
+		},
+		"facing=east": {
+			"model": "livingseasons:block/dragon_forge",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "livingseasons:block/dragon_forge",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "livingseasons:block/dragon_forge",
+			"y": 270
+		}
+	}
+}

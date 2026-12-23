@@ -4,6 +4,9 @@
 	"version": "1.0.0",
 	"name": "Living Seasons tests",
 	"environment": "*",
+	"mixins": [
+		"livingseasons-test.mixins.json"
+	],
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"net.livingseasons.test.SmokeTest",
@@ -17,8 +20,10 @@
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
+			"net.livingseasons.caravans.CaravanTest",
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.test.CarvingTest",
+			"net.livingseasons.test.DragonArmorTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
 			"net.livingseasons.test.VillagersTest",
@@ -35,6 +40,8 @@
 			"net.livingseasons.test.BiomeMapTest",
 			"net.livingseasons.test.OldWorldTest",
 			"net.livingseasons.test.VolcanoTest",
+			"net.livingseasons.worldgen.nether.NetherTest",
+			"net.livingseasons.worldgen.nether.NetherFarmTest",
 			"net.livingseasons.test.TreePhotoTest",
 			"net.livingseasons.test.FallenPetalsTest",
 			"net.livingseasons.test.SeaStackTest",

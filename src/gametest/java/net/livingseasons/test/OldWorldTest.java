@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 import org.apache.commons.io.FileUtils;
 
@@ -26,7 +28,7 @@ import java.util.TreeMap;
 public class OldWorldTest implements FabricClientGameTest {
 	private static final Path KEPT = Path.of("/tmp/old-world"), NOTES = Path.of("/tmp/old-world.txt");
 	private static final int CHUNKS = 6;
-	private static final int[][] PLACES = {{3000, 3000}, {-2500, 1800}, {800, -3600}};
+	private static final int[][] PLACES = {{3000, 3000}, {-2500, 1800}, {800, -3600}}, NETHER_PLACES = {{400, 400}, {-700, 200}};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -77,16 +79,21 @@ public class OldWorldTest implements FabricClientGameTest {
 	}
 
 	private static List<String> describe(MinecraftServer server) {
-		var level = server.overworld();
-		var biomes = TestCompat.biomes(level);
 		List<String> out = new ArrayList<>();
+		describe(server.overworld(), new int[] {500, -20}, PLACES, 40, 200, out);
+		describe(server.getLevel(Level.NETHER), new int[] {60}, NETHER_PLACES, 1, 127, out);
+		return out;
+	}
+
+	private static void describe(ServerLevel level, int[] heights, int[][] places, int low, int high, List<String> out) {
+		var biomes = TestCompat.biomes(level);
 		for (int i = 0; i < 160 * 160; i++) {
 			int x = (i % 160 - 80) * 100, z = (i / 160 - 80) * 100;
-			for (int y : new int[] {500, -20}) {
+			for (int y : heights) {
 				out.add("biome " + biomes.at(x >> 2, y >> 2, z >> 2).unwrapKey().orElseThrow().identifier());
 			}
 		}
-		for (int[] place : PLACES) {
+		for (int[] place : places) {
 			for (int cx = 0; cx < CHUNKS; cx++) {
 				for (int cz = 0; cz < CHUNKS; cz++) {
 					level.getChunk((place[0] >> 4) + cx, (place[1] >> 4) + cz);
@@ -94,14 +101,13 @@ public class OldWorldTest implements FabricClientGameTest {
 			}
 			for (int x = 16; x < CHUNKS * 16 - 16; x++) {
 				for (int z = 16; z < CHUNKS * 16 - 16; z++) {
-					for (int y = 40; y < 200; y++) {
+					for (int y = low; y < high; y++) {
 						var pos = new BlockPos((place[0] >> 4 << 4) + x, y, (place[1] >> 4 << 4) + z);
 						out.add(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath());
 					}
 				}
 			}
 		}
-		return out;
 	}
 
 	private static void copy(Path from, Path to) throws IOException {

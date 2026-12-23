@@ -164,6 +164,8 @@ quest_many | quest | paper | goal | The Name on Every Door | Finish 25 quests fo
 quest_masters | quest | lectern | challenge | Student of All Trades | Finish quests for 13 different masters | kinds/quest x 13 | diamond x 6 + experience_bottle x 16
 village_all | village_five | emerald_ore | challenge | Five Ways to Build a House | Visit a plains, desert, savanna, taiga and snowy village | place/village_plains, place/village_desert, place/village_savanna, place/village_taiga, place/village_snowy | bell + emerald x 24
 road | village | coarse_dirt | task | It Must Lead Somewhere | Walk 100 blocks along a road between villages | road x 100 | cooked_beef x 4
+caravan | road | white_banner | task | Safe Travels | Fight for a trader caravan, and see it arrive at the next village | caravan | emerald x 6
+caravan_many | caravan | golden_horse_armor | goal | Friend of the Long Road | Help 8 trader caravans to the next village | caravan x 8 | emerald_block x 3 + golden_carrot x 8
 road_far | road | cobblestone_stairs | goal | All Roads Lead to Supper | Walk 3,000 blocks along roads between villages | road x 3000 | saddle + golden_carrot x 8
 road_most | road_far | diamond_horse_armor | challenge | King of the Road | Walk 15,000 blocks along roads between villages | road x 15000 | diamond_horse_armor + diamond x 6
 bridge | road | oak_fence | task | Mind the Troll | Cross a road bridge | kinds/bridge | lantern x 4
@@ -324,6 +326,7 @@ enchanting | exploration | enchanting_table | goal | Set in Stone | Reach Enchan
 carve_first | level_10 | amethyst_shard | task | First Marks | Carve a rune at a rune table | kinds/rune | experience_bottle x 8
 carve_ten | enchanting | gold_block | challenge | Ten Deep | Carve a rune up to step X | max/rune x 10 | diamond_block x 2
 carve_twenty | carve_ten | netherite_sword | challenge | The Twentieth Mark | Carve a rune up to step XX | max/rune x 20 | netherite_ingot x 4
+dragoncraft | enchanting | dragon_breath | goal | Hammer and Fang | Reach Dragoncraft level 40 | skill/dragoncraft x 40 | livingseasons:dragon_scale x 4
 exploration_master | exploration | filled_map | challenge | No Blank Spaces | Reach Exploration level 80 | skill/exploration x 80 | diamond x 6
 all_weapons | all_apprentice | iron_sword | challenge | The Whole Armory | Reach level 20 in all six weapon skills | skill/swords x 20, skill/axes x 20, skill/spears x 20, skill/maces x 20, skill/tridents x 20, skill/archery x 20 | netherite_scrap x 4
 all_seventeen | all_rounder | nether_star | challenge | A Hand in Everything | Reach level 10 in all 19 skills | skills_at/10 x 19 | diamond_block x 2
@@ -390,6 +393,12 @@ strider | nether_hot | warped_fungus_on_a_stick | goal | The Floor Is Lava, Sir 
 end_islands | end | chorus_flower | goal | Islands in the Dark | Find the highlands of the outer End | biome/end_highlands | chorus_fruit x 16
 end_city | end_islands | purpur_block | goal | The Purple Towers | Find an End city | sites/end_city | firework_rocket x 32
 end_city_many | end_city | end_rod | challenge | Landlord of Nowhere | Find 5 different End cities | sites/end_city x 5 | shulker_shell x 4 + diamond x 8
+dragon_scroll | end | livingseasons:dragon_scroll | goal | What the Old Smith Knew | Learn Dragoncraft in the End | dragoncraft/learned | experience_bottle x 16
+dragon_scales | dragon_scroll | livingseasons:dragon_scale | goal | Thick Skin | Put dragon scales on a piece of armor | dragoncraft/scales | diamond x 4
+dragon_set | dragon_scales | netherite_chestplate | challenge | More Dragon Than Knight | Put scales on armor 12 times, enough for a whole set at level III | dragoncraft/scales x 12 | netherite_ingot x 2
+dragon_wings | dragon_scales | livingseasons:dragon_wings | challenge | Spread Them | Put dragon wings on a chestplate | dragoncraft/wings | phantom_membrane x 16 + golden_carrot x 32
+dragon_shards | dragon_wings | livingseasons:dragon_shard | challenge | A Knife on Every Finger | Put shards on your wings 3 times | dragoncraft/shards x 3 | diamond_block x 2
+dragon_guard | dragon_wings | arrow | goal | Not in the Back | Stop 100 arrows with your wings | dragoncraft/arrow x 100 | spectral_arrow x 64
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | elytra
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block

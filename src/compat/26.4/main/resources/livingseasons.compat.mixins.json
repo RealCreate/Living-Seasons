@@ -5,6 +5,7 @@
 	"mixins": [
 		"BredAnimalsTriggerMixin",
 		"LeafFallMixin",
+		"LegacyRandomSourceAccessor",
 		"TameAnimalTriggerMixin"
 	],
 	"injectors": {

@@ -3,6 +3,50 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.34.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Heavier wingbeats for your dragon.** The wings beat about half as often, push down fast, bend at the tips and fold on the way up, and every stroke lifts the dragon a little.
+- **A breath to fear.** All seven kinds of dragon now breathe a thick, roaring stream that spreads out as it goes, with a bright core, darker edges, sparks and smoke in their own colors.
+
+## 1.34.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads between villages.
+
+- **Trader caravans.** A trader in a covered wagon, pulled by two llamas and watched over by two guards, travels the roads from village to village. A parchment tells you where a caravan comes from and where it goes.
+- **Goods from far away.** They sell what the lands they came through have, from blue ice to cactus and cherry wood, and pay well for what the next village lacks. Twelve kinds of land have their own goods and their own colors on the wagon.
+- **They stop at the square**, rest for some minutes, wait for the morning if it is late, and go on to another village.
+- **Robbers** sometimes attack on the way, and the guards get off to fight. Help them, and once the caravan arrives you get a gift and the village thinks better of you. Attack the caravan, and it thinks worse.
+- Minecraft's own wandering trader comes as he always did.
+- Two new advancements: Safe Travels and Friend of the Long Road.
+- New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
+
+## 1.33.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Dragon armor.** The Ender Dragon gives scales to everyone who fought it. At a dragon forge they go on the armor you already have, in three levels, and it keeps its runes. Every piece gets abilities of its own, from calm endermen to landings that throw monsters back, and a whole set roars when you are in danger.
+- **Dragon wings** of bone and skin. They fold on your back, open when you fly, beat when you jump, and tuck in for a dive. You can even take off from the ground. They grow only from a chestplate with scales.
+- **The wings guard you.** Folded they stop arrows from behind, and when you sneak they wrap around you. Split scales into shards and put them on the wings to stop more, and in the end to send the arrows back.
+- **Dragoncraft**, a new skill that you learn in the End from a Dragonsmith's Scroll. It opens all of this step by step.
+- Dragons in the air lose a scale now and then.
+- 7 new advancements. All numbers are in `config/livingseasons-dragonarmor.json`.
+
+## 1.32.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep the Nether they have.
+
+- **A new Nether.** Great halls with natural pillars and hanging spikes, terraces, massifs with tunnels through them, rock bridges, lava rivers in canyons and wide lava seas.
+- **Six new biomes**: the Molten Sea with its basalt islands and falls of lava, the Ash Waste with charred trees, the Dusk Forest where crimson and warped fungi grow together, the glowing Crystal Grove, the Obsidian Crags and the icy Frostfire Hollow. All five of Minecraft's are still there, and the Crimson and Warped Forests have giant fungi.
+- **Every fortress stands in a soul sand valley or in the middle of a lava lake**, so there is always a good place for a wither skeleton farm.
+- **The roof is as it was**: flat bedrock with free space above it. Zombified piglins live in all new biomes, so gold farms work above them as well.
+- **Ruins of an old blackstone road** with broken bridges, a chest and a Great Runestone of crimson, warped, basalt or blackstone.
+- **Biomes O' Plenty joins in**: with that mod installed, its Crystalline Chasm, Withered Abyss, Undergrowth and Erupting Inferno have their place on the same map.
+- You see further through the fog of the Nether, in every world with our terrain.
+- "Nether" on the world settings page, or `nether` in `livingseasons-world.json`, gives a new world Minecraft's own Nether instead.
+- The volcano has its name on the screen when you walk in.
+
 ## 1.30.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
