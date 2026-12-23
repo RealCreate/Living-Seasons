@@ -47,5 +47,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
 		net.livingseasons.client.skills.SkillsClient.init();
 		net.livingseasons.client.runes.RunesClient.init();
+		net.livingseasons.client.carving.CarvingClient.init();
 	}
 }

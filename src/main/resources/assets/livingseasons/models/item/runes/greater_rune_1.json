@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "livingseasons:item/greater_rune",
+		"layer1": "livingseasons:item/runes/greater_rune_mark_1"
+	}
+}

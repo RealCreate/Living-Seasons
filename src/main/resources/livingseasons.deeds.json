@@ -7344,6 +7344,106 @@
     ]
    },
    {
+    "id": "enchanting",
+    "parent": "exploration",
+    "icon": "minecraft:enchanting_table",
+    "frame": "goal",
+    "title": "Set in Stone",
+    "description": "Reach Enchanting level 40",
+    "reward": [
+     {
+      "item": "minecraft:lapis_block",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/enchanting"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "carve_first",
+    "parent": "level_10",
+    "icon": "minecraft:amethyst_shard",
+    "frame": "task",
+    "title": "First Marks",
+    "description": "Carve a rune at a rune table",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/rune"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "carve_ten",
+    "parent": "enchanting",
+    "icon": "minecraft:gold_block",
+    "frame": "challenge",
+    "title": "Ten Deep",
+    "description": "Carve a rune up to step X",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/rune"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "carve_twenty",
+    "parent": "carve_ten",
+    "icon": "minecraft:netherite_sword",
+    "frame": "challenge",
+    "title": "The Twentieth Mark",
+    "description": "Carve a rune up to step XX",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/rune"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "exploration_master",
     "parent": "exploration",
     "icon": "minecraft:filled_map",
@@ -7437,7 +7537,7 @@
     "icon": "minecraft:nether_star",
     "frame": "challenge",
     "title": "A Hand in Everything",
-    "description": "Reach level 10 in all 18 skills",
+    "description": "Reach level 10 in all 19 skills",
     "reward": [
      {
       "item": "minecraft:diamond_block",
@@ -7449,8 +7549,8 @@
       "stats": [
        "skills_at/10"
       ],
-      "need": 18,
-      "steps": 18,
+      "need": 19,
+      "steps": 19,
       "name": "0_"
      }
     ]

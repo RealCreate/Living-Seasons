@@ -1,0 +1,146 @@
+package net.livingseasons.carving;
+
+import net.livingseasons.skills.Perk;
+import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.SkillData;
+import net.livingseasons.skills.SkillsConfig;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Repairable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/** The rules of carving, the same on the server and in the rune table's book. */
+public final class Runes {
+	public static final int HIGHEST = 20;
+
+	/** How far an enchantment can go, where that is not as far as in Minecraft. */
+	private static final Map<String, Integer> TOPS = Map.ofEntries(
+		Map.entry("sharpness", 20), Map.entry("smite", 20), Map.entry("bane_of_arthropods", 20), Map.entry("power", 20),
+		Map.entry("impaling", 20), Map.entry("density", 20),
+		// More of the number would break the game, so these get something else from step V or VI on: see data/minecraft/enchantment.
+		Map.entry("protection", 10), Map.entry("efficiency", 10),
+		Map.entry("unbreaking", 10), Map.entry("sweeping_edge", 10), Map.entry("respiration", 10),
+		Map.entry("fortune", 5), Map.entry("looting", 5), Map.entry("luck_of_the_sea", 5), Map.entry("thorns", 5), Map.entry("fire_aspect", 5),
+		Map.entry("piercing", 5), Map.entry("loyalty", 5));
+
+	private Runes() {
+	}
+
+	public static int top(Holder<Enchantment> enchantment) {
+		return enchantment.unwrapKey().filter(k -> k.identifier().getNamespace().equals("minecraft")).map(k -> TOPS.get(k.identifier().getPath()))
+			.orElse(Math.min(HIGHEST, enchantment.value().getMaxLevel()));
+	}
+
+	/**
+	 * The step whose price and level count for a level of an enchantment. One that ends early climbs in bigger steps:
+	 * Mending has only one level, which is worth as much as Sharpness V.
+	 */
+	public static int step(Holder<Enchantment> enchantment, int level) {
+		int top = top(enchantment);
+		return Math.min(HIGHEST, top >= 5 ? level : (level * 5 + top - 1) / top);
+	}
+
+	public static boolean isCurse(Holder<Enchantment> enchantment) {
+		return enchantment.is(EnchantmentTags.CURSE);
+	}
+
+	/** Whether a rune of this can go on this item at all. */
+	public static boolean fits(Holder<Enchantment> enchantment, ItemStack stack) {
+		return !isCurse(enchantment) && enchantment.value().canEnchant(stack);
+	}
+
+	/** Whether nothing that is on the item already rules this one out. */
+	public static boolean compatible(Holder<Enchantment> enchantment, ItemEnchantments on) {
+		for (Holder<Enchantment> other : on.keySet()) {
+			if (!other.equals(enchantment) && !Enchantment.areCompatible(enchantment, other)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Gear: anything that wears out. */
+	public static boolean carvable(ItemStack stack) {
+		return stack.getCount() == 1 && stack.has(DataComponents.MAX_DAMAGE);
+	}
+
+	/** Every enchantment that can be carved into an item, the ones that go furthest first. */
+	public static List<Holder<Enchantment>> choices(HolderLookup.Provider registries, ItemStack stack) {
+		List<Holder<Enchantment>> out = new ArrayList<>();
+		registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(e -> fits(e, stack)).forEach(out::add);
+		out.sort(Comparator.<Holder<Enchantment>>comparingInt(e -> -top(e)).thenComparingInt(e -> -e.value().getWeight()).thenComparing(e -> e.unwrapKey().map(k -> k.identifier().toString()).orElse("")));
+		return out;
+	}
+
+	/** Enchantments on an item that take up a slot. Curses do not. */
+	public static int used(ItemStack stack) {
+		int n = 0;
+		for (Holder<Enchantment> e : EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet()) {
+			n += isCurse(e) ? 0 : 1;
+		}
+		return n;
+	}
+
+	/** How many different runes an item can hold: the better its material, the more. Told by what repairs it, so it works for other mods too. */
+	public static int slots(ItemStack stack, SkillData data) {
+		int extra = data.has(Perk.DEEP_CARVER) ? 1 : 0;
+		Repairable repairable = stack.get(DataComponents.REPAIRABLE);
+		if (repairable == null || repairable.items().size() == 0) {
+			return 5 + extra;
+		}
+		return extra + (mendedWith(repairable, Items.NETHERITE_INGOT) ? 7
+			: mendedWith(repairable, Items.DIAMOND) ? 5
+			: mendedWith(repairable, Items.GOLD_INGOT) ? 4
+			: mendedWith(repairable, Items.IRON_INGOT) || mendedWith(repairable, Items.COPPER_INGOT) ? 3
+			: mendedWith(repairable, Items.LEATHER) || mendedWith(repairable, Items.OAK_PLANKS) || mendedWith(repairable, Items.COBBLESTONE) ? 2 : 5);
+	}
+
+	private static boolean mendedWith(Repairable repairable, Item item) {
+		return repairable.isValidRepairItem(new ItemStack(item));
+	}
+
+	/** Whether the player's Enchanting is far enough for a step. What was reached once stays, also in a prestige. */
+	public static boolean unlocked(SkillData data, RuneConfig.Step step) {
+		if (!SkillsConfig.INSTANCE.skills) {
+			return true;
+		}
+		return data.prestige(Skill.ENCHANTING) >= Math.min(step.prestige(), SkillsConfig.INSTANCE.maxPrestige) && data.bestLevel(Skill.ENCHANTING) >= step.level();
+	}
+
+	/** What a step costs this player. */
+	public record Price(int runes, int dust, int xp, Item material, int amount) {
+	}
+
+	/** Runes that are there are used first, and dust stands in for the rest. */
+	public static Price price(RuneConfig.Step step, int dustPerRune, SkillData data, int runesOwned) {
+		int runes = Math.min(step.runes(), runesOwned);
+		int perRune = Math.max(1, data.has(Perk.FINE_GRINDER) ? dustPerRune - 1 : dustPerRune);
+		int xp = step.xp() == 0 ? 0 : Math.max(1, Math.round(step.xp() * (1f - Math.min(0.9f, SkillsConfig.INSTANCE.carvingSavingAtMax * data.power(Skill.ENCHANTING)))));
+		int amount = data.has(Perk.THRIFTY_CARVER) ? (step.amount() * 2 + 2) / 3 : step.amount();
+		return new Price(runes, (step.runes() - runes) * perRune, xp, step.item(), amount);
+	}
+
+	public static int count(Inventory inventory, Predicate<ItemStack> what) {
+		int n = 0;
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack s = inventory.getItem(i);
+			n += what.test(s) ? s.getCount() : 0;
+		}
+		return n;
+	}
+}

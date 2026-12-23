@@ -215,10 +215,12 @@ public class DeedsTest implements FabricClientGameTest {
 			server.runCommand("gamerule spawn_mobs false");
 			double[] at = server.computeOnServer(net.livingseasons.worldgen.roads.RoadsVisualTest::overABridge);
 			server.runCommand("tp @p " + at[0] + " " + (at[1] + 2) + " " + at[2]);
+			// Players are looked at every 20 ticks, and only what they walk on the ground counts. 33 ticks at each end make
+			// sure that one of the looks comes after the landing: with 30 it could be always the same one, in the air.
 			for (int i = 0; i < 40 && tally(server, "kinds/bridge") == 0; i++) {
 				int to = i % 2 == 0 ? 3 : 0;
 				server.runCommand("tp @p " + at[to] + " " + (at[to + 1] + 2) + " " + at[to + 2]);
-				context.waitTicks(30);
+				context.waitTicks(33);
 			}
 			context.takeScreenshot("deeds_on_a_bridge");
 			check(tally(server, "kinds/bridge") == 1 && tally(server, "road") > 0, "Walking over a bridge must count once");

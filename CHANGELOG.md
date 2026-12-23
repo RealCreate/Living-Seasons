@@ -3,6 +3,29 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.20.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.
+
+- **Volcanoes.** Great cones that you recognise from far away, up to 300 blocks high, with a lava lake in a real crater, streams of lava down their sides, red cinders at the rim and black sand around the foot. They stand far apart on land, and some are islands in the open sea. `/locate biome livingseasons:volcano` finds the nearest one.
+  - With Biomes O' Plenty installed, they have its black sand, and its volcanic plains lie around them.
+  - "Volcanoes" on the world settings page makes them rare, common or turns them off.
+
+## 1.19.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Runes take the place of random enchanting.** The enchanting table is now a rune table. Its book shows your gear and every rune that fits, and you pick the one to carve. Nothing is left to luck.
+  - Find runes in treasure chests, from monsters you fight yourself, and in enchanted books. The further from the start, the more there are, and from about 2700 blocks out also greater ones.
+  - Every step takes runes, experience, and iron, gold or better from your farms.
+  - **Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX.** Protection and Efficiency go up to X and give health and reach on the way. Fortune, Looting and more go up to V.
+  - Better gear holds more runes. Crush runes you don't need into rune dust, which stands in for the ones you miss.
+- **New skill: Enchanting**, with four trials, four perks and two upgrades. Its level opens the steps: X at level 100, then two more for every prestige.
+- **The skills book has a fourth chapter, Lore**, with Enchanting, Exploration and Luck.
+- 4 new advancements.
+- Gear that is already enchanted keeps everything, and can be carved further. Anvils repair and rename as before, but no longer put books on gear or make a V out of two times IV.
+- Everything can be changed in `config/livingseasons-runes.json`. `"runes": false` brings the old enchanting back.
+
 ## 1.18.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

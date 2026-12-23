@@ -83,7 +83,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
 
 **A new world**
-- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 39 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
+- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 40 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
 - Biomes O' Plenty is supported, not required: with it installed, a new world mixes its overworld biomes with ours on one climate map. Make the world with it from the start. Added to a world that already exists, it places its biomes its own way, in patches.
 - Towns and Towers is supported, not required: with it installed, a new world also puts its villages and outposts in our biomes, and our roads link its villages and go round its towers.
 - Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are about 50 kinds, from krummholz to redwoods. Saplings grow into them too.
@@ -133,11 +133,33 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Your Woodcutting level makes it faster: 1.5 times as long at level 1, down to 0.3 times at level 100.
 - Sneak to break just one log. Log houses and logs without natural leaves are never felled.
 
+**Runes**
+
+![The book of the rune table](docs/rune-table.png)
+
+Runes take the place of random enchanting. The enchanting table is now a rune table: you pick the rune, so nothing is left to luck.
+
+- **Find runes** in treasure chests, from monsters you fight yourself, and in enchanted books (right-click one to take its runes out). Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2700 blocks out.
+- **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
+- **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
+- **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back.
+- **Missing a rune?** Crush others in the crafting grid. 3 rune dust stand in for any rune, and 3 greater rune dust for any greater one.
+- Your **Enchanting** level opens the steps:
+
+| Steps | Needs | Takes |
+|---|---|---|
+| I to III | Enchanting 1, 5, 12 | 1 to 3 runes, iron and gold ingots |
+| IV and V | Enchanting 25, 40 | 4 to 5 runes, 4 blocks of iron or gold |
+| VI to X | Enchanting 50, 62, 75, 88, 100 | 1 to 5 greater runes, 8 to 16 blocks, diamond blocks for X |
+| XI to XX | two steps for every prestige | 5 to 10 greater runes, 24 to 64 blocks, netherite for XX |
+
+- Gear that is already enchanted keeps everything and can be carved further. Anvils still repair and rename, but put no books on gear and no longer make V out of two times IV.
+
 **Skills**
 
 ![Skills screen](docs/skills-screen.png)
 
-- 18 skills in three chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Exploration, Agility, Luck, Toughness (armor), Shields and Riding. They belong to you, not to an item, and stay when a tool breaks or you die.
+- 19 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Exploration and Luck. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
 - Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), and faster mounts (up to +30%).
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
@@ -148,7 +170,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![A mount that asks for more](docs/mount-card.png)
 
-- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry, Luck and Riding in spring, Toughness in winter.
+- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry, Luck and Riding in spring, Toughness and Enchanting in winter.
 - **Trials.** Every 20 levels a skill stops until you pass its trial, which gives you the next title: Apprentice, Journeyman, Expert, Master, and Grandmaster at level 100.
 
 | Skill | Trials (levels 20, 40, 60, 80) |
@@ -171,6 +193,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Shields | Block 20 attacks · Block 30 arrows · Block 5 creeper explosions · Block 5 hits from ravagers |
 | Exploration | Discover 8 biomes · Find 5 kinds of structures · Discover 5 biomes outside the Overworld · Discover 40 biomes |
 | Riding | Ride 3000 blocks · Slay 10 monsters while riding · Ride 5 kinds of animal · Ride 3000 blocks in the Nether or the End |
+| Enchanting | Carve 5 different runes · Carve a rune in every season · Carve 3 runes that are worth step V or more · Carve 5 times with greater runes |
 
 - **Perks.** At Journeyman and at Master you choose one of two perks:
 
@@ -194,6 +217,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Shields | Bulwark (-10% damage while carrying a shield) or Shield Bash (throws the attacker back) | Rally (blocking heals half a heart) or Arrow Catcher (blocked arrows go into your inventory) |
 | Exploration | Pathfinder (20% faster on roads) or Fresh Eyes (+50% XP in every skill for 5 minutes after a discovery) | Trailblazer (a discovery heals you and gives Speed) or Cave Eyes (see in the dark underground) |
 | Riding | Horse Whisperer (wild horses, donkeys and mules trust you at once) or War Mount (your mount takes 40% less damage) | Whistle (press H to call your last mount from anywhere in the dimension, once a minute) or Good Care (your mount heals while you ride) |
+| Enchanting | Fine Grinder (a missing rune takes 1 rune dust less) or Thrifty Carver (a third less iron, gold and other material) | Deep Carver (everything holds one more rune) or Rune Finder (find runes half again as often) |
 
 - **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. You keep the bonus, the perks and the trials you passed. Levels take 1.5 times the XP in Prestige I, up to 3.5 times in Prestige V.
 
@@ -221,6 +245,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Toughness | **Stone Blood**: 2 / 4 / 6 absorption hearts that come back after 30 seconds without damage. **Fireproof**: Fire and lava hurt you 33 / 67 / 100% less. |
 | Shields | **Braced**: Hits push you 25 / 50 / 75% less far while you carry a shield. **Plated**: 1 / 2 / 3 more armor while you carry a shield. |
 | Riding | **High Leap**: Your mount jumps 8 / 16 / 24% stronger. **Barding**: 2 / 4 / 6 more armor for the animal you ride. |
+| Enchanting | **Steady Hand**: 8 / 16 / 24% chance that carving does not use up the runes. **Keen Eye**: 5 / 10 / 15% more chance that a rune you find is a greater one. |
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
@@ -249,7 +274,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-412 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+416 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -315,6 +340,8 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 `dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), and `dangerMessages` (true) shows the line above the hotbar.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
+
+`config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
 
 `config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 

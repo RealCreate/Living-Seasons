@@ -1,5 +1,6 @@
 package net.livingseasons.client.skills;
 
+import net.livingseasons.carving.Carving;
 import net.livingseasons.season.Season;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
@@ -43,6 +44,7 @@ final class SkillIcons {
 			case SHIELDS -> Items.SHIELD;
 			case EXPLORATION -> Items.COMPASS;
 			case RIDING -> Items.SADDLE;
+			case ENCHANTING -> Items.ENCHANTING_TABLE;
 		});
 	}
 
@@ -85,6 +87,8 @@ final class SkillIcons {
 			case "plated" -> Items.IRON_INGOT;
 			case "high_leap" -> Items.RABBIT_HIDE;
 			case "barding" -> Items.IRON_HORSE_ARMOR;
+			case "steady_hand" -> Items.AMETHYST_SHARD;
+			case "keen_eye" -> Items.ENDER_EYE;
 			default -> Items.PAPER;
 		});
 	}
@@ -172,6 +176,10 @@ final class SkillIcons {
 			case "ri2" -> Items.IRON_SPEAR;
 			case "ri3" -> Items.CARROT_ON_A_STICK;
 			case "ri4" -> Items.WARPED_FUNGUS_ON_A_STICK;
+			case "en1" -> Items.ENCHANTING_TABLE;
+			case "en2" -> Items.CLOCK;
+			case "en3" -> Items.GOLD_BLOCK;
+			case "en4" -> Carving.GREATER_DUST;
 			default -> Items.PAPER;
 		});
 	}
@@ -250,6 +258,10 @@ final class SkillIcons {
 			case WAR_MOUNT -> Items.DIAMOND_HORSE_ARMOR;
 			case WHISTLE -> Items.GOAT_HORN;
 			case GOOD_CARE -> Items.GLISTERING_MELON_SLICE;
+			case FINE_GRINDER -> Carving.DUST;
+			case THRIFTY_CARVER -> Items.IRON_INGOT;
+			case DEEP_CARVER -> Items.NETHERITE_CHESTPLATE;
+			case RUNE_FINDER -> Items.CHEST;
 		});
 	}
 }
