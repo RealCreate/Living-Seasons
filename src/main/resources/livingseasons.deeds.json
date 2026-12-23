@@ -3655,6 +3655,58 @@
     ]
    },
    {
+    "id": "caravan",
+    "parent": "road",
+    "icon": "minecraft:white_banner",
+    "frame": "task",
+    "title": "Safe Travels",
+    "description": "Fight for a trader caravan, and see it arrive at the next village",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "caravan"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "caravan_many",
+    "parent": "caravan",
+    "icon": "minecraft:golden_horse_armor",
+    "frame": "goal",
+    "title": "Friend of the Long Road",
+    "description": "Help 8 trader caravans to the next village",
+    "reward": [
+     {
+      "item": "minecraft:emerald_block",
+      "amount": 3
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "caravan"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "road_far",
     "parent": "road",
     "icon": "minecraft:cobblestone_stairs",

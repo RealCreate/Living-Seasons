@@ -340,6 +340,20 @@ public final class Villages {
 		}
 	}
 
+	/** A caravan has arrived, and its trader tells who helped. */
+	public static void caravanSafe(ServerPlayer player, Town town, int points) {
+		if (VillagerConfig.INSTANCE.reputation && !player.isCreative()) {
+			change(player, town, points, "caravan");
+		}
+	}
+
+	/** Someone laid hands on a caravan that belongs to this village. */
+	public static void caravanHarmed(ServerPlayer player, Town town, int points) {
+		if (VillagerConfig.INSTANCE.reputation && !player.isCreative()) {
+			change(player, town, points, "robbery");
+		}
+	}
+
 	/** Called for every trade and every cure, anywhere. */
 	public static void onReputationEvent(net.minecraft.world.entity.ai.village.ReputationEventType type, Entity source, Entity villager) {
 		if (!(source instanceof ServerPlayer player) || !(villager instanceof Villager) || player.isCreative()) {

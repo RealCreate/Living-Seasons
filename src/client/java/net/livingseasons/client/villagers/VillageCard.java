@@ -1,5 +1,7 @@
 package net.livingseasons.client.villagers;
 
+import net.livingseasons.caravans.CaravanNews;
+import net.livingseasons.caravans.Land;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.VillagePayloads;
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -29,8 +32,8 @@ public final class VillageCard {
 	private static final int TUCKED = 11;
 	private static final int HEIGHT = 52;
 
-	private static final ArrayDeque<VillagePayloads.News> WAITING = new ArrayDeque<>();
-	private static VillagePayloads.@Nullable News card;
+	private static final ArrayDeque<CustomPacketPayload> WAITING = new ArrayDeque<>();
+	private static @Nullable CustomPacketPayload card;
 	private static long opened;
 	private static boolean chimed;
 
@@ -39,6 +42,11 @@ public final class VillageCard {
 
 	public static void show(VillagePayloads.News news) {
 		VillageArt.levels = news.levels();
+		WAITING.add(news);
+	}
+
+	/** A caravan comes by: where from, and where to. */
+	public static void show(CaravanNews news) {
 		WAITING.add(news);
 	}
 
@@ -52,8 +60,8 @@ public final class VillageCard {
 		return card == null ? -1 : Util.getMillis() - opened;
 	}
 
-	private static long length(VillagePayloads.News news) {
-		return news.before() == news.after() ? WELCOME_MS : NEWS_MS;
+	private static long length(CustomPacketPayload card) {
+		return !(card instanceof VillagePayloads.News news) || news.before() == news.after() ? WELCOME_MS : NEWS_MS;
 	}
 
 	public static void extract(GuiGraphicsExtractor g) {
@@ -79,6 +87,29 @@ public final class VillageCard {
 		int visible = Seals.BOARD_W - TUCKED;
 		int x = Math.round(visible * (1f - t * t * t)) - Seals.BOARD_W;
 		int y = Math.max(4, g.guiHeight() / 4 - HEIGHT / 2);
+		Seals.board(g, x, y, HEIGHT);
+		if (card instanceof VillagePayloads.News news) {
+			reputation(g, mc, news, age, x, y);
+		} else if (card instanceof CaravanNews news) {
+			caravan(g, mc, news, x, y);
+		}
+	}
+
+	private static void caravan(GuiGraphicsExtractor g, Minecraft mc, CaravanNews news, int x, int y) {
+		int left = x + TUCKED + 5;
+		int text = left + VillageArt.ARMS_W + 5;
+		int right = x + Seals.BOARD_W - 9;
+		VillageArt.wagon(g, left, y + 11);
+		g.text(mc.font, Seals.heading(mc.font, Component.translatable("livingseasons.caravan"), right - text), text, y + 10, Seals.INK, false);
+		g.text(mc.font, Seals.cut(mc.font, place(news.fromTown(), news.from(), "from"), right - text), text, y + 24, Seals.INK, false);
+		g.text(mc.font, Seals.cut(mc.font, place(news.toTown(), news.to(), "to"), right - text), text, y + 35, Seals.GREEN, false);
+	}
+
+	private static String place(String town, Land land, String way) {
+		return Component.translatable("livingseasons.caravan." + way, town.isEmpty() ? land.title() : Component.literal(town)).getString();
+	}
+
+	private static void reputation(GuiGraphicsExtractor g, Minecraft mc, VillagePayloads.News card, long age, int x, int y) {
 		float moved = Math.clamp((age - MOVE_AT) / (float) MOVE_MS, 0f, 1f);
 		float points = card.before() + (card.after() - card.before()) * moved * moved * (3 - 2 * moved);
 		Standing standing = VillageArt.standing(Math.round(points));
@@ -88,7 +119,6 @@ public final class VillageCard {
 				card.after() > card.before() ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO), 1f, 0.6f));
 		}
 
-		Seals.board(g, x, y, HEIGHT);
 		int left = x + TUCKED + 5;
 		int text = left + VillageArt.ARMS_W + 5;
 		int right = x + Seals.BOARD_W - 9;
