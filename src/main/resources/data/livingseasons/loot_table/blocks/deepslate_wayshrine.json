@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "livingseasons:deepslate_wayshrine",
+            "state": {
+              "part": "0"
+            }
+          },
+          "name": "livingseasons:deepslate_wayshrine"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "livingseasons:blocks/deepslate_wayshrine"
+}

@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:item/warped_great_runestone",
+    "tints": [
+      {
+        "type": "livingseasons:season"
+      }
+    ]
+  }
+}

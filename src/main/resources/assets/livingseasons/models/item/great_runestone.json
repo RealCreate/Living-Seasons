@@ -1,0 +1,7 @@
+{
+  "parent": "livingseasons:block/runestone/shape/great_runestone_item",
+  "textures": {
+    "stone": "livingseasons:block/runestone/great_runestone",
+    "particle": "minecraft:block/stone"
+  }
+}
