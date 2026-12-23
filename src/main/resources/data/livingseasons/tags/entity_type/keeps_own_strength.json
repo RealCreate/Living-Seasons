@@ -13,6 +13,7 @@
       "id": "minecraft:warden",
       "required": false
     },
-    "livingseasons:crystal_colossus"
+    "livingseasons:crystal_colossus",
+    "livingseasons:dragon"
   ]
 }

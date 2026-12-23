@@ -5,6 +5,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.compat.EndLandFunction;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.Dragons;
 import net.livingseasons.end.EndCreatures;
 import net.livingseasons.end.Endling;
 import net.livingseasons.runes.RuneKind;
@@ -71,6 +74,8 @@ public final class EndPlaces extends Structure {
 	private static final int CLEAR = 6;
 	/** How deep a building may reach down to find the ground. */
 	private static final int FOOTING = 14;
+
+	private static final DragonKind[] NESTING = {DragonKind.VOID, DragonKind.SOUL, DragonKind.EMBER, DragonKind.FROST};
 
 	private final Place place;
 
@@ -394,10 +399,7 @@ public final class EndPlaces extends Structure {
 				case "runestone_small" -> runestone(level, p, RuneKind.WAYSHRINE);
 				case "void_stalker" -> spawn(level, p, EndCreatures.VOID_STALKER);
 				case "shardling" -> spawn(level, p, EndCreatures.SHARDLING);
-				case "dragon" -> {
-					spawn(level, p, EndCreatures.VOID_STALKER);
-					spawn(level, p.above(), EndCreatures.VOID_STALKER);
-				}
+				case "dragon" -> dragon(level, p, RandomSource.create(seed));
 				default -> Endling.settle(level, p, Endling.Trade.valueOf(who.toUpperCase(Locale.ROOT)), Math.floorMod((int) (seed >> 8), 3));
 			}
 		}
@@ -412,6 +414,20 @@ public final class EndPlaces extends Structure {
 					// Only the lowest block keeps data, but the generator reserves some for every block of the kind.
 					level.getChunk(q).removeBlockEntity(q);
 				}
+			}
+		}
+
+		/** The owner of a nest. It circles above it and comes down on whoever climbs up. */
+		private static void dragon(WorldGenLevel level, BlockPos nest, RandomSource random) {
+			@Nullable Dragon dragon = Dragons.DRAGON.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+			if (dragon != null) {
+				dragon.snapTo(nest.getX() + 0.5, nest.getY(), nest.getZ() + 0.5, random.nextFloat() * 360, 0);
+				dragon.setKind(NESTING[random.nextInt(NESTING.length)]);
+				dragon.setGrowth(1 + random.nextFloat() * 0.7f);
+				dragon.setHealth(dragon.getMaxHealth());
+				dragon.setHome(nest, 44);
+				dragon.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, LivingSeasons.id("entities/nest_dragon")));
+				level.addFreshEntityWithPassengers(dragon);
 			}
 		}
 

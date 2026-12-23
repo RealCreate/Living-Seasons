@@ -860,6 +860,11 @@ def write_creatures():
     drops("shardling", (f"{NS}:star_shard", 0, 1, 1.0))
     drops("crystal_colossus")
     drops("endling")
+    # The scales belong to the dragon armor. Without it the tag is empty and nothing falls.
+    drops("nest_dragon", (f"{NS}:star_shard", 3, 8, 1.0), ("minecraft:dragon_breath", 1, 3, 1.0), ("minecraft:experience_bottle", 4, 10, 1.0))
+    file = DATA / NS / "loot_table/entities/nest_dragon.json"
+    files[file]["pools"].append({"rolls": 1, "condition": {"type": f"{MC}:random_chance", "chance": 0.5}, "entries": [{"type": f"{MC}:tag", "expand": False, "items": f"#{NS}:dragon_scraps"}]})
+    put(DATA / NS / "tags/item/dragon_scraps.json", {"values": [{"id": f"{NS}:dragon_scale", "required": False}]})
     tag("entity_type", f"{NS}:keeps_own_strength", "crystal_colossus")
 
 
