@@ -247,6 +247,14 @@ public final class Riding {
 		Skills.trialEvent(player, Skill.RIDING, Trial.Kind.RIDE, key(ride.mount), blocks, player.level().dimension() == Level.OVERWORLD ? 0 : 1);
 	}
 
+	/** Driving a cart teaches the same as riding. */
+	public static void drove(ServerPlayer player, int blocks) {
+		if (SkillsConfig.INSTANCE.skills) {
+			Skills.addXp(player, Skill.RIDING, blocks / BLOCKS_PER_XP, false);
+			Skills.trialEvent(player, Skill.RIDING, Trial.Kind.RIDE, "cart", blocks, player.level().dimension() == Level.OVERWORLD ? 0 : 1);
+		}
+	}
+
 	private static void end(ServerPlayer player, Ride ride) {
 		strengthen(ride.mount, 0, 0, 0);
 		if (!player.isRemoved()) {

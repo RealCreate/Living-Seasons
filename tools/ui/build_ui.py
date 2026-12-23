@@ -535,10 +535,74 @@ def travel_map():
     im.save(folder / "map.png")
 
 
+def cart_book():
+    """carts/book.png: the book of a cart, 196x232, and its bookmarks. Positions must match CartScreen.java."""
+    w, h = 98, 116
+    im = Image.new("RGBA", (128, 128))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w - 1, h - 1), fill=LEATHER[1], outline=LEATHER[3])
+    own = np.random.default_rng(77)
+    for _ in range(150):
+        x, y, n = int(own.integers(1, w - 4)), int(own.integers(1, h - 1)), int(own.integers(1, 4))
+        d.line((x, y, x + n, y), fill=LEATHER[int(own.choice((0, 2)))])
+    d.rectangle((0, 0, w - 1, h - 1), outline=LEATHER[3])
+    d.line((1, 1, w - 2, 1), fill=LEATHER[0])
+    d.line((1, 1, 1, h - 2), fill=LEATHER[0])
+    d.rectangle((3, 3, w - 4, h - 4), fill=PAPER[4])
+    im.paste(paper(h - 8, w - 8, 78, 3), (4, 4))
+    d.rectangle((5, 5, w - 6, h - 6), outline=(186, 96, 66))
+    for x, y in ((5, 5), (w - 6, 5), (5, h - 6), (w - 6, h - 6)):
+        stud(d, x, y)
+    # x 200: a bookmark, 26x25, open and closed. It goes under the edge of the book.
+    for row, tones in enumerate(((PAPER[1], PAPER[0], PAPER[3]), (LEATHER[0], (164, 104, 62), LEATHER[2]))):
+        x, y = 100, row * 13
+        d.rectangle((x, y, x + 12, y + 11), fill=tones[0], outline=LEATHER[3])
+        d.line((x + 1, y + 1, x + 11, y + 1), fill=tones[1])
+        d.line((x + 1, y + 10, x + 11, y + 10), fill=tones[2])
+        for corner in (y, y + 11):
+            im.putpixel((x, corner), (0, 0, 0, 0))
+    folder = ASSETS / "textures/gui/carts"
+    folder.mkdir(parents=True, exist_ok=True)
+    big(im).save(folder / "book.png")
+
+
+CART = """
+................
+................
+.....wwwwww.....
+...wwrrwwrrww...
+..wwwrrwwrrwww..
+..wwwrrwwrrwww..
+..wwwrrwwrrwww..
+..wwwrrwwrrwww..
+.bbbbbbbbbbbbbb.
+.oooooooooooooo.
+.bbbbbbbbbbbbbbd
+..dkkkd..dkkkd..
+..kd.dk..kd.dk..
+..k.i.k..k.i.k..
+..kd.dk..kd.dk..
+...kkk....kkk...""".split()
+
+
+def cart_item():
+    colors = {"w": (232, 224, 208), "r": (176, 58, 46), "b": (120, 84, 48), "o": (164, 122, 74), "d": (88, 58, 34), "k": (62, 42, 28), "i": (196, 196, 200)}
+    im = Image.new("RGBA", (16, 16))
+    for y, line in enumerate(CART):
+        for x, key in enumerate(line):
+            if key != ".":
+                r, g, b = colors[key]
+                shade = 1 - 0.05 * ((x * 3 + y * 5) % 3) - (0.12 if key in "wr" and (x < 4 or y == 7) else 0)
+                im.putpixel((x, y), (int(r * shade), int(g * shade), int(b * shade), 255))
+    im.save(ASSETS / "textures/item/cart.png")
+
+
 book()
 parts()
 chronicle()
 travel_map()
+cart_book()
+cart_item()
 font("heading", "jacquard-12.ttf", 21, 10)
 font("initial", "jacquard-24.ttf", 43, 20)
 tooltip()

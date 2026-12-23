@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:dirt_path",
+    "minecraft:gravel",
+    "minecraft:packed_mud",
+    "minecraft:coarse_dirt",
+    "#minecraft:planks",
+    "#minecraft:slabs",
+    "#minecraft:stone_bricks",
+    "minecraft:cobblestone",
+    "minecraft:mossy_cobblestone",
+    "minecraft:stone",
+    "minecraft:andesite",
+    "minecraft:tuff",
+    "minecraft:tuff_bricks",
+    "minecraft:bricks",
+    "minecraft:mud_bricks"
+  ]
+}

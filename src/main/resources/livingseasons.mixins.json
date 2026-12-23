@@ -13,6 +13,7 @@
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
+		"LivingEntityWalkMixin",
 		"MobInteractMixin",
 		"AnvilRunesMixin",
 		"EntityRidingMixin",

@@ -16,6 +16,7 @@
 			"net.livingseasons.test.WeaponsTest",
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.RidingTest",
+			"net.livingseasons.test.CartTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
@@ -40,6 +41,7 @@
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
+			"net.livingseasons.worldgen.roads.CartRoadsTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
 			"net.livingseasons.worldgen.roads.OldStonesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
