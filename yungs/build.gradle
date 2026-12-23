@@ -50,3 +50,11 @@ java {
 tasks.withType(Jar).configureEach {
 	from('LICENSE', 'COPYING', 'README.md')
 }
+
+// Used by tools/data.py when a mod is copied in: ./gradlew :yungs:upgradeStructures -Pfolder=<folder with .nbt files>
+tasks.register('upgradeStructures', JavaExec) {
+	classpath = sourceSets.main.compileClasspath
+	mainClass = 'tools/UpgradeStructures.java'
+	args providers.gradleProperty('folder').getOrElse('')
+	workingDir = projectDir
+}

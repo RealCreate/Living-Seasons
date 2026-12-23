@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -28,7 +29,7 @@ public final class Yungs implements ModInitializer {
 	}
 
 	public static void setActive(Iterable<String> mods) {
-		Set<String> next = new java.util.HashSet<>();
+		Set<String> next = new HashSet<>();
 		mods.forEach(next::add);
 		active = Set.copyOf(next);
 	}
@@ -38,11 +39,12 @@ public final class Yungs implements ModInitializer {
 		return active.contains(mod);
 	}
 
-	/** False for a set of ours that the running world was made without. */
+	/** False for a structure or set of ours that the running world was made without. */
+	public static boolean allows(Identifier id) {
+		return !ALL.contains(id.getNamespace()) || has(id.getNamespace());
+	}
+
 	public static boolean allows(Holder<StructureSet> set) {
-		return set.unwrapKey().map(key -> {
-			Identifier id = key.identifier();
-			return !ALL.contains(id.getNamespace()) || has(id.getNamespace());
-		}).orElse(true);
+		return set.unwrapKey().map(key -> allows(key.identifier())).orElse(true);
 	}
 }

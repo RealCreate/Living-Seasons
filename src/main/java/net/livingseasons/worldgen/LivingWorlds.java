@@ -98,7 +98,7 @@ public final class LivingWorlds {
 			}
 		}
 		if (at < 0) {
-			WorldSettings.activate(new WorldSettings());
+			WorldSettings.activateNone();
 			return opened;
 		}
 		Path folder = FOLDERS.get(repository);
@@ -110,6 +110,9 @@ public final class LivingWorlds {
 			settings = (isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults()).copy();
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
 			settings.fallenPetals = isNew;
+			if (!isNew) {
+				settings.setYungsStructures(false);
+			}
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);

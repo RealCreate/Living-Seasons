@@ -1,5 +1,4 @@
 {
-  "replace": false,
   "values": [
     "#minecraft:is_mountain",
     "#minecraft:is_badlands",
@@ -7,86 +6,62 @@
     "#minecraft:is_taiga",
     "#minecraft:is_jungle",
     {
-      "id": "#forge:is_jungle",
-      "required": false
-    },
-    {
-      "id": "#c:in_jungle",
+      "id": "#c:is_jungle",
       "required": false
     },
     "#minecraft:is_forest",
     {
-      "id": "#forge:is_forest",
-      "required": false
-    },
-    {
-      "id": "#c:forest",
+      "id": "#c:is_forest",
       "required": false
     },
     "minecraft:stony_shore",
     "minecraft:mushroom_fields",
     {
-      "id": "#forge:is_mushroom",
-      "required": false
-    },
-    {
-      "id": "#c:mushroom",
+      "id": "#c:is_mushroom",
       "required": false
     },
     "minecraft:ice_spikes",
+    {
+      "id": "livingseasons:frozen_spires",
+      "required": false
+    },
     "minecraft:frozen_peaks",
     {
-      "id": "#byg:is_icy",
+      "id": "#c:is_icy",
+      "required": false
+    },
+    "minecraft:desert",
+    {
+      "id": "livingseasons:painted_dunes",
       "required": false
     },
     {
-      "id": "#forge:is_icy",
-      "required": false
-    },
-    {
-      "id": "#c:icy",
-      "required": false
-    },    "minecraft:desert",
-    {
-      "id": "#forge:is_desert",
-      "required": false
-    },
-    {
-      "id": "#c:desert",
+      "id": "#c:is_desert",
       "required": false
     },
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
     {
-      "id": "#forge:is_savanna",
+      "id": "#c:is_savanna",
       "required": false
     },
     {
-      "id": "#c:savanna",
-      "required": false
-    },
-    "#minecraft:is_badlands",
-    {
-      "id": "#forge:is_mesa",
-      "required": false
-    },
-    {
-      "id": "#c:in_mesa",
-      "required": false
-    },
-    {
-      "id": "#forge:is_badlands",
-      "required": false
-    },
-    {
-      "id": "#c:badlands",
+      "id": "#c:is_badlands",
       "required": false
     },
     "minecraft:snowy_plains",
     "minecraft:plains",
     {
-      "id": "#c:plains",
+      "id": "livingseasons:golden_steppe",
+      "required": false
+    },
+    {
+      "id": "livingseasons:lavender_fields",
+      "required": false
+    },
+    {
+      "id": "#c:is_plains",
       "required": false
     },
     "minecraft:sunflower_plains",
@@ -95,6 +70,18 @@
     "minecraft:jagged_peaks",
     "minecraft:swamp",
     "minecraft:dripstone_caves",
-    "minecraft:lush_caves"
+    "minecraft:lush_caves",
+    {
+      "id": "livingseasons:frost_caves",
+      "required": false
+    },
+    {
+      "id": "livingseasons:fungal_caves",
+      "required": false
+    },
+    {
+      "id": "livingseasons:underground_jungle",
+      "required": false
+    }
   ]
 }
