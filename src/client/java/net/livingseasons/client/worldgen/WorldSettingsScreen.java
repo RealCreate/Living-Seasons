@@ -84,7 +84,7 @@ public class WorldSettingsScreen extends Screen {
 
 	private final Screen parent;
 	private final Consumer<WorldSettings> done;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, PLENTY ? 26 : 33, PLENTY ? 30 : 33);
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 26, 30);
 	private final List<Button> buttons = new ArrayList<>();
 	private WorldSettings settings;
 	private HeightSlider heightSlider;
@@ -102,7 +102,7 @@ public class WorldSettingsScreen extends Screen {
 	protected void init() {
 		buttons.clear();
 		layout.addTitleHeader(title, font);
-		GridLayout grid = new GridLayout().columnSpacing(4).rowSpacing(PLENTY ? 2 : 4);
+		GridLayout grid = new GridLayout().columnSpacing(4).rowSpacing(2);
 		GridLayout.RowHelper rows = grid.createRowHelper(2);
 		heightSlider = new HeightSlider();
 		heightBox = new HeightBox();
