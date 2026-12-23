@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.30.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Dragons walk with long, calm steps instead of quick ones.
+- A dragon that slows down in the air no longer tips over onto its nose.
+
 ## 1.30.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
