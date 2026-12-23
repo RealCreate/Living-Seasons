@@ -20,6 +20,7 @@ import net.livingseasons.skills.Skills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
@@ -36,7 +37,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -50,7 +53,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -85,6 +90,8 @@ public final class Runestones {
 	private static final int OTHER_DIMENSION = 8;
 	private static final int CAST_TICKS = 45;
 	private static final int REACH = 8;
+	/** Mounts that may arrive in the air above a stone when there is no room on the ground. */
+	private static final TagKey<EntityType<?>> FLIERS = TagKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("arrives_in_the_air"));
 	public static final int NAME_LENGTH = 24;
 
 	static {
@@ -375,9 +382,11 @@ public final class Runestones {
 			fail(player, "livingseasons.runes.poor");
 			return;
 		}
-		Vec3 spot = landing(level, target.pos(), player, List.of());
+		Entity rides = player.getRootVehicle();
+		AABB body = body(rides);
+		Vec3 spot = landing(level, target.pos(), rides, body, List.of());
 		if (spot == null) {
-			fail(player, "livingseasons.runes.blocked");
+			fail(player, rides == player ? "livingseasons.runes.blocked" : "livingseasons.runes.blocked_mount");
 			return;
 		}
 		if (cost > 0) {
@@ -392,16 +401,17 @@ public final class Runestones {
 		show(old, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, left, player.getId(), RunePayloads.Effect.VANISHED));
 		old.playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.8f);
 		List<Entity> company = company(player);
-		Entity mount = player.getVehicle();
 		Vec3 stoneMiddle = Vec3.atBottomCenterOf(target.pos());
 		float yaw = (float) Math.toDegrees(Math.atan2(stoneMiddle.z - spot.z, stoneMiddle.x - spot.x)) - 90f;
-		(mount != null ? mount : player).teleport(new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0f, TeleportTransition.PLACE_PORTAL_TICKET));
-		List<Vec3> taken = new ArrayList<>(List.of(spot));
+		rides.teleport(new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0f, TeleportTransition.PLACE_PORTAL_TICKET));
+		List<AABB> taken = new ArrayList<>(List.of(body.move(spot)));
 		for (Entity animal : company) {
 			// Beside the player if there is room, or else in the same place.
-			Vec3 beside = landing(level, target.pos(), player, taken);
-			taken.add(beside == null ? spot : beside);
-			Entity there = animal.teleport(new TeleportTransition(level, taken.getLast(), Vec3.ZERO, animal.getYRot(), animal.getXRot(), TeleportTransition.DO_NOTHING));
+			AABB size = body(animal);
+			Vec3 beside = landing(level, target.pos(), animal, size, taken);
+			Vec3 place = beside == null ? spot : beside;
+			taken.add(size.move(place));
+			Entity there = animal.teleport(new TeleportTransition(level, place, Vec3.ZERO, animal.getYRot(), animal.getXRot(), TeleportTransition.DO_NOTHING));
 			if (there instanceof Leashable leashed) {
 				leashed.setLeashedTo(player, true);
 			}
@@ -424,7 +434,7 @@ public final class Runestones {
 	private static List<Entity> company(ServerPlayer player) {
 		List<Entity> out = new ArrayList<>();
 		for (Leashable animal : Leashable.leashableLeashedTo(player)) {
-			if (animal instanceof Entity entity && entity != player.getVehicle()) {
+			if (animal instanceof Entity entity && entity != player.getRootVehicle()) {
 				animal.removeLeash();
 				out.add(entity);
 			}
@@ -432,32 +442,95 @@ public final class Runestones {
 		return out;
 	}
 
+	/** The room that someone needs with everybody who rides on them, around their own position. It is as deep as it is wide, so they can turn. */
+	private static AABB body(Entity traveller) {
+		if (traveller instanceof ServerPlayer player) {
+			return player.getLocalBoundsForPose(Pose.STANDING);
+		}
+		Vec3 at = traveller.position();
+		double half = 0;
+		double tall = 0;
+		for (Entity part : traveller.getSelfAndPassengers().toList()) {
+			AABB box = part.getBoundingBox().move(at.reverse());
+			half = Math.max(half, Math.max(Math.max(-box.minX, box.maxX), Math.max(-box.minZ, box.maxZ)));
+			tall = Math.max(tall, box.maxY);
+		}
+		return new AABB(-half, 0, -half, half, tall, half);
+	}
+
 	/**
-	 * A safe place to stand next to a stone, the closest first, or null if it is walled in.
+	 * A safe place next to a stone, the closest first, or null if there is none. Someone big may land further away, and
+	 * someone who flies above the stone.
 	 *
-	 * @param taken places to stay away from, because someone stands there already
+	 * @param body  the room they need, see {@link #body}
+	 * @param taken places to stay out of, because someone stands there already
 	 */
-	private static @Nullable Vec3 landing(ServerLevel level, BlockPos stone, ServerPlayer player, List<Vec3> taken) {
+	private static @Nullable Vec3 landing(ServerLevel level, BlockPos stone, Entity traveller, AABB body, List<AABB> taken) {
+		double half = body.getXsize() / 2;
+		boolean big = half > 0.8;
+		int reach = big ? (int) Math.ceil(half) + 10 : 3;
+		int climb = big ? 3 : 2;
+		// Two steps away is best: close, with the whole stone in view.
+		double best = Math.max(2, half + 1.5);
 		List<BlockPos> spots = new ArrayList<>();
-		for (BlockPos pos : BlockPos.betweenClosed(stone.offset(-3, -2, -3), stone.offset(3, 2, 3))) {
+		for (BlockPos pos : BlockPos.betweenClosed(stone.offset(-reach, -climb, -reach), stone.offset(reach, climb, reach))) {
 			if (pos.getX() != stone.getX() || pos.getZ() != stone.getZ()) {
 				spots.add(pos.immutable());
 			}
 		}
-		// Two steps away is best: close, with the whole stone in view.
-		spots.sort(java.util.Comparator.comparingDouble(pos -> Math.abs(Math.sqrt(pos.distToLowCornerSqr(stone.getX(), pos.getY(), stone.getZ())) - 2)
+		spots.sort(java.util.Comparator.comparingDouble(pos -> Math.abs(Math.sqrt(pos.distToLowCornerSqr(stone.getX(), pos.getY(), stone.getZ())) - best)
 			+ 1.5 * Math.abs(pos.getY() - stone.getY())));
 		for (BlockPos pos : spots) {
+			// Loads the chunk, so that its blocks count.
+			level.getChunk(pos);
 			double floor = level.getBlockFloorHeight(pos);
-			if (!DismountHelper.isBlockFloorValid(floor) || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.above()).isEmpty()) {
+			if (!DismountHelper.isBlockFloorValid(floor)) {
 				continue;
 			}
 			Vec3 at = Vec3.upFromBottomCenterOf(pos, floor);
-			if (taken.stream().noneMatch(other -> other.closerThan(at, 1.6)) && DismountHelper.canDismountTo(level, at, player, Pose.STANDING)) {
-				return at;
+			// A wide body rests on the highest ground below it.
+			for (int lift = 0; lift <= (big ? 2 : 0); lift++) {
+				if (isFree(level, traveller, body.move(at.add(0, lift, 0)), taken)) {
+					return at.add(0, lift, 0);
+				}
+			}
+		}
+		if (flies(traveller)) {
+			for (int up = 3; up <= 48; up++) {
+				Vec3 at = Vec3.atBottomCenterOf(stone.above(up));
+				if (isFree(level, traveller, body.move(at), taken)) {
+					return at;
+				}
 			}
 		}
 		return null;
+	}
+
+	private static boolean isFree(ServerLevel level, Entity traveller, AABB room, List<AABB> taken) {
+		if (!level.getWorldBorder().isWithinBounds(room) || room.maxY > level.getMaxY() || taken.stream().anyMatch(other -> other.inflate(0.3).intersects(room))) {
+			return false;
+		}
+		// A chunk that is not loaded would look like air.
+		for (int x = SectionPos.blockToSectionCoord(room.minX); x <= SectionPos.blockToSectionCoord(room.maxX); x++) {
+			for (int z = SectionPos.blockToSectionCoord(room.minZ); z <= SectionPos.blockToSectionCoord(room.maxZ); z++) {
+				level.getChunk(x, z);
+			}
+		}
+		for (VoxelShape shape : level.getBlockCollisions(traveller, room)) {
+			if (!shape.isEmpty()) {
+				return false;
+			}
+		}
+		return !level.containsAnyLiquid(room);
+	}
+
+	/** Whether someone can arrive in the air: an animal that flies, or any mount that hovers right now. */
+	private static boolean flies(Entity traveller) {
+		if (traveller instanceof ServerPlayer) {
+			return false;
+		}
+		return traveller.is(FLIERS) || traveller.isNoGravity()
+			|| !traveller.onGround() && !traveller.isInWater() && traveller.level().noCollision(traveller, traveller.getBoundingBox().expandTowards(0, -2, 0));
 	}
 
 	private static void show(ServerLevel level, RunePayloads.Effect effect) {

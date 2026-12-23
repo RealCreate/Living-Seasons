@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.12.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Travel by runestone on something big.** You now arrive where your whole mount fits, a little further from the stone if need be, instead of with its sides in a wall. Everybody else on its back comes along.
+  - A mount that flies, such as a happy ghast or anything that hovers when you leave, arrives in the air above the stone if there is no room on the ground.
+  - If your mount fits nowhere, the trip does not start and costs nothing.
+  - Animals on a lead get room for their size too.
+- For data packs: the entity type tag `livingseasons:arrives_in_the_air` lists mounts that may arrive above a stone.
+
 ## 1.12.0
 
 For Minecraft 26.4 and 26.4.1. Runestones stand in new worlds only; the roads on the map show up in worlds you already have too.
