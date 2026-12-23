@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "livingseasons:block/amberwood_slab"
+    },
+    "type=top": {
+      "model": "livingseasons:block/amberwood_slab_top"
+    },
+    "type=double": {
+      "model": "livingseasons:block/amberwood_planks"
+    }
+  }
+}

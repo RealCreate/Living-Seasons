@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#livingseasons:duskwood_logs"
+  ],
+  "result": {
+    "id": "livingseasons:duskwood_planks",
+    "count": 4
+  }
+}

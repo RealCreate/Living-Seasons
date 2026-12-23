@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "livingseasons:entities/crystal_colossus",
+  "pools": []
+}

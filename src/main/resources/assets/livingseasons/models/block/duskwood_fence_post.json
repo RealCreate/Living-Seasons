@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "livingseasons:block/duskwood_planks"
+  }
+}

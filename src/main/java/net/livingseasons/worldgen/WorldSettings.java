@@ -41,6 +41,8 @@ public final class WorldSettings {
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
 	/** The game's own villages, or ours in their place. */
 	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1;
+	/** The game's own End, or ours, see {@link net.livingseasons.worldgen.end.EndLand}. */
+	public static final int END_GAME = 0, END_OURS = 1;
 	/** The game's own Nether, or ours in its place. */
 	public static final int NETHER_GAME = 0, NETHER_OURS = 1;
 	/** Fewest, most and usual number of rare buildings, next to the plain game's. */
@@ -68,6 +70,8 @@ public final class WorldSettings {
 	public int biomesOPlenty = PLENTY_BIOMES;
 	/** Whose villages there are, see the two constants. Files of worlds that do not have this mean the game's. */
 	public int villages = VILLAGES_OURS;
+	/** Which End there is, see the two constants. Files of worlds that do not have this mean the game's. */
+	public int end = END_OURS;
 	/** Whose Nether a new world gets, see the two constants. Files of worlds that do not have this mean the game's. */
 	public int nether = NETHER_OURS;
 	/**
@@ -178,6 +182,9 @@ public final class WorldSettings {
 			if (!json.has("villages")) {
 				json.addProperty("villages", VILLAGES_GAME);
 			}
+			if (!json.has("end")) {
+				json.addProperty("end", END_GAME);
+			}
 			if (!json.has("nether")) {
 				json.addProperty("nether", NETHER_GAME);
 			}
@@ -220,6 +227,7 @@ public final class WorldSettings {
 		rareBuildings = rareBuildings == 0 ? 0 : limit(rareBuildings, FEWEST_BUILDINGS, MOST_BUILDINGS);
 		biomesOPlenty = Math.clamp(biomesOPlenty, PLENTY_OFF, PLENTY_BLOCKS);
 		villages = Math.clamp(villages, VILLAGES_GAME, VILLAGES_OURS);
+		end = Math.clamp(end, END_GAME, END_OURS);
 		nether = Math.clamp(nether, NETHER_GAME, NETHER_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		if (yungsStructures == null) {

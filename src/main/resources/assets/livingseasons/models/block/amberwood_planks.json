@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "livingseasons:block/amberwood_planks"
+  }
+}

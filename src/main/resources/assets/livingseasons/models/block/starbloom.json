@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "livingseasons:block/starbloom",
+    "cross_emissive": "livingseasons:block/starbloom_glow"
+  }
+}

@@ -1,0 +1,7 @@
+{
+ "type": "livingseasons:end_place",
+ "place": "star_observatory",
+ "biomes": "#livingseasons:has_structure/star_observatory",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

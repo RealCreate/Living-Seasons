@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "livingseasons:block/voidstone_bricks",
+    "top": "livingseasons:block/voidstone_bricks",
+    "side": "livingseasons:block/voidstone_bricks"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "livingseasons:duskwood_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "livingseasons:duskwood_slab",
+    "count": 6
+  }
+}

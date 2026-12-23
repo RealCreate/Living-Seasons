@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "livingseasons:duskwood_log",
+    "livingseasons:duskwood_wood",
+    "livingseasons:stripped_duskwood_log",
+    "livingseasons:stripped_duskwood_wood",
+    "livingseasons:duskwood_planks",
+    "livingseasons:duskwood_stairs",
+    "livingseasons:duskwood_slab",
+    "livingseasons:duskwood_fence",
+    "livingseasons:duskwood_fence_gate",
+    "livingseasons:duskwood_door",
+    "livingseasons:duskwood_trapdoor",
+    "livingseasons:amberwood_log",
+    "livingseasons:amberwood_wood",
+    "livingseasons:stripped_amberwood_log",
+    "livingseasons:stripped_amberwood_wood",
+    "livingseasons:amberwood_planks",
+    "livingseasons:amberwood_stairs",
+    "livingseasons:amberwood_slab",
+    "livingseasons:amberwood_fence",
+    "livingseasons:amberwood_fence_gate",
+    "livingseasons:amberwood_door",
+    "livingseasons:amberwood_trapdoor",
+    "livingseasons:weeping_amberwood_log"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "livingseasons:block/voidstone_bricks",
+    "top": "livingseasons:block/voidstone_bricks",
+    "side": "livingseasons:block/voidstone_bricks"
+  }
+}

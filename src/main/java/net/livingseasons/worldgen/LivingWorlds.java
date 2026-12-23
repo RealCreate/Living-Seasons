@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.GrownFeatures;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.worldgen.end.EndPlaces;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.livingseasons.worldgen.villages.VillageStructure;
 import net.minecraft.network.chat.Component;
@@ -52,6 +53,7 @@ public final class LivingWorlds {
 	public static void init() {
 		GrownFeatures.register();
 		GiantTreeStructure.register();
+		EndPlaces.register();
 		VillageStructure.register();
 		FabricLoader.getInstance().getModContainer(LivingSeasons.MOD_ID).ifPresent(mod -> {
 			ResourceLoader.registerBuiltinPack(LivingSeasons.id("living_worlds"), mod,
@@ -116,6 +118,7 @@ public final class LivingWorlds {
 			WorldSettings other = new WorldSettings();
 			other.groundShapes = 0;
 			other.villages = WorldSettings.VILLAGES_GAME;
+			other.end = WorldSettings.END_GAME;
 			other.nether = WorldSettings.NETHER_GAME;
 			other.setYungsStructures(false);
 			WorldSettings.activate(other);
@@ -138,6 +141,7 @@ public final class LivingWorlds {
 			settings.villages = isNew ? settings.villages : WorldSettings.VILLAGES_GAME;
 			settings.nether = isNew ? settings.nether : WorldSettings.NETHER_GAME;
 			settings.rareBuildings = isNew ? settings.rareBuildings : 0;
+			settings.end = isNew ? settings.end : WorldSettings.END_GAME;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
@@ -151,6 +155,9 @@ public final class LivingWorlds {
 			});
 		}
 		boolean plainTerrain = settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty();
+		if (plainTerrain && settings.rareBuildings == 0 && settings.end == WorldSettings.END_OURS && settings.nether == WorldSettings.NETHER_OURS) {
+			return opened;
+		}
 		try {
 			List<PackResources> out = new ArrayList<>(opened);
 			if (!plainTerrain) {
@@ -160,8 +167,15 @@ public final class LivingWorlds {
 				out.add(new RareBuildings(opened, settings.rareBuildings));
 			}
 			// Only the creation screen and a world's first start read the preset; later the world has its generators saved.
+			List<String> plain = new ArrayList<>();
 			if (settings.nether == WorldSettings.NETHER_GAME) {
-				out.add(new PlainDimensions(opened, List.of("minecraft:the_nether")));
+				plain.add("minecraft:the_nether");
+			}
+			if (settings.end == WorldSettings.END_GAME) {
+				plain.add("minecraft:the_end");
+			}
+			if (!plain.isEmpty()) {
+				out.add(new PlainDimensions(opened, plain));
 			}
 			return out;
 		} catch (Exception e) {

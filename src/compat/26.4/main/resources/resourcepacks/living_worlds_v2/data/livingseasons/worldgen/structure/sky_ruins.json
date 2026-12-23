@@ -1,0 +1,7 @@
+{
+ "type": "livingseasons:end_place",
+ "place": "sky_ruins",
+ "biomes": "#livingseasons:has_structure/sky_ruins",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

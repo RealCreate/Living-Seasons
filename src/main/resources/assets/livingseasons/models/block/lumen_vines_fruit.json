@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "livingseasons:block/lumen_vines_fruit",
+    "cross_emissive": "livingseasons:block/lumen_vines_fruit_glow"
+  }
+}
