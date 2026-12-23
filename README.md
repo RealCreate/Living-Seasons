@@ -252,7 +252,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen.
+`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, which the J key also switches. `seasonDialSize` is `small`, `medium` or `large`.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 

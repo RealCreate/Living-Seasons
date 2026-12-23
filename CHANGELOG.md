@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.5.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The season dial is half as big**, and boss bars below it hang higher. `seasonDialSize` in the config makes it `medium` or `large` again.
+- The J key tucks the dial away and brings it back. You can change the key in the controls.
+- Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
 ## 1.5.0
 
 For Minecraft 26.4 and 26.4.1.

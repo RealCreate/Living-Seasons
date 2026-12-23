@@ -1,11 +1,17 @@
 package net.livingseasons.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.livingseasons.client.hud.SeasonDial;
+import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.config.SeasonsConfig;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 
 /** Pictures of the season dial through the year, by day and night and with other season lengths. Checks when it hides. */
 public class SeasonDialTest implements FabricClientGameTest {
@@ -33,6 +39,12 @@ public class SeasonDialTest implements FabricClientGameTest {
 			picture(context, server, 120, "spring 101", 6000, "dial_120_days");
 			picture(context, server, 7, "fall 3", 9000, "dial_fall");
 
+			for (String size : new String[] {"large", "medium", "small"}) {
+				context.runOnClient(mc -> SeasonsConfig.INSTANCE.seasonDialSize = size);
+				context.waitTicks(10);
+				context.takeScreenshot("dial_size_" + size);
+			}
+
 			int full = height(context);
 			check(full > 0, "the dial is not on the screen");
 			server.runCommand("bossbar add test \"A boss\"");
@@ -49,10 +61,15 @@ public class SeasonDialTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			check(height(context) == full, "the dial did not come back");
 
-			context.runOnClient(mc -> SeasonsConfig.INSTANCE.seasonDial = false);
-			context.waitTicks(10);
-			check(height(context) == 0, "the dial cannot be switched off");
-			context.runOnClient(mc -> SeasonsConfig.INSTANCE.seasonDial = true);
+			// The J key tucks it away and brings it back, and does not save the season length of this world.
+			context.runOnClient(mc -> SeasonsConfig.INSTANCE.daysPerSeason = 9);
+			context.getInput().pressKey(InputConstants.KEY_J);
+			context.waitTicks(40);
+			check(height(context) == 0, "the key does not hide the dial");
+			check(saved("\"seasonDial\": false") && !saved("\"daysPerSeason\": 9"), "the setting is not saved right");
+			context.getInput().pressKey(InputConstants.KEY_J);
+			context.waitTicks(40);
+			check(height(context) == full && saved("\"seasonDial\": true"), "the key does not bring the dial back");
 
 			context.runOnClient(mc -> mc.options.guiScale().set(3));
 			context.waitTicks(40);
@@ -75,6 +92,14 @@ public class SeasonDialTest implements FabricClientGameTest {
 		context.waitTicks(80);
 		TestCompat.clearToasts(context);
 		context.takeScreenshot(name);
+	}
+
+	private static boolean saved(String text) {
+		try {
+			return Files.readString(FabricLoader.getInstance().getConfigDir().resolve("livingseasons.json")).contains(text);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private static int height(ClientGameTestContext context) {

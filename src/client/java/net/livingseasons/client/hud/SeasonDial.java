@@ -80,7 +80,18 @@ public final class SeasonDial {
 
 	/** How far other things at the top of the screen, like boss bars, have to move down. */
 	public static int height() {
-		return Math.round((1f - ease(raised)) * HEIGHT);
+		return Math.round((1f - ease(raised)) * HEIGHT * scale());
+	}
+
+	/** Smaller than the rest of the interface, but always in whole pixels of the screen, so that it stays sharp. */
+	private static float scale() {
+		int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		float share = switch (SeasonsConfig.INSTANCE.seasonDialSize) {
+			case "large" -> 1f;
+			case "medium" -> 0.75f;
+			default -> 0.5f;
+		};
+		return Math.clamp(Math.round(gui * share), Math.min(2, gui), gui) / (float) gui;
 	}
 
 	private static float ease(float t) {
@@ -88,14 +99,14 @@ public final class SeasonDial {
 	}
 
 	private static boolean available(Minecraft mc) {
-		return SeasonsConfig.INSTANCE.seasonDial && SeasonClock.isActive() && mc.player != null && mc.level != null
+		return SeasonClock.isActive() && mc.player != null && mc.level != null
 			&& mc.level.dimensionType().hasSkyLight() && mc.level.dimension() != Level.END;
 	}
 
-	/** Out of the way of the player list, the debug text and open screens. */
+	/** Switched off, or out of the way of the player list, the debug text and open screens. */
 	private static boolean covered(Minecraft mc) {
 		Screen screen = ClientCompat.screen(mc);
-		return screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
+		return !SeasonsConfig.INSTANCE.seasonDial || screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
 	}
 
 	/** Moves the wheel and the dial. Called once a frame, before anything at the top of the screen is drawn. */
@@ -127,7 +138,9 @@ public final class SeasonDial {
 		int middle = g.guiWidth() / 2;
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(middle, height() - HEIGHT);
+		float scale = scale();
+		pose.translate(middle, height() - HEIGHT * scale);
+		pose.scale(scale, scale);
 
 		sky(g, mc);
 
