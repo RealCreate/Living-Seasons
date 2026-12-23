@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.26.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **More runes go together.** Protection, Fire, Blast and Projectile Protection can share a piece of armor, and Sharpness, Smite and Bane of Arthropods a sword or axe. Each takes its own rune place. Protection of all kinds together still keeps off 80% of a hit at most, as in Minecraft.
+
 ## 1.26.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Minecraft's villages.

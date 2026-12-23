@@ -556,7 +556,7 @@ public class CarvingScreen extends DrawnScreen {
 			}
 			lines.add(plain(Runes.top(which) == 1 ? "Has one step" : "Goes up to " + roman(Runes.top(which))));
 			for (Holder<Enchantment> other : EnchantmentHelper.getEnchantmentsForCrafting(gear()).keySet()) {
-				if (!other.equals(which) && !Enchantment.areCompatible(which, other)) {
+				if (Runes.rivals(which, other)) {
 					lines.add(Component.literal("Doesn't go with " + name(other).getString()).withStyle(ChatFormatting.RED));
 				}
 			}

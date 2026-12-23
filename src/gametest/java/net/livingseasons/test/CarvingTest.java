@@ -68,6 +68,7 @@ public class CarvingTest implements FabricClientGameTest {
 			rules(server);
 			carving(context, server);
 			noWayAround(server);
+			together(context, server);
 			extras(context, server);
 			finds(server);
 			fights(context, server);
@@ -146,8 +147,6 @@ public class CarvingTest implements FabricClientGameTest {
 		server.runCommand("give @p livingseasons:rune_dust 64");
 		carve(context, 0, "sharpness", 1, false);
 		check(level(server, 0, "sharpness") == 2, "A late click must do nothing");
-		carve(context, 0, "smite", 0, false);
-		check(level(server, 0, "smite") == 0, "Smite doesn't go with Sharpness");
 		for (String s : new String[]{"knockback", "unbreaking", "looting"}) {
 			carve(context, 0, s, 0, false);
 		}
@@ -234,6 +233,108 @@ public class CarvingTest implements FabricClientGameTest {
 		menu.getSlot(1).set(right);
 		menu.createResult();
 		return menu.getSlot(2).getItem();
+	}
+
+	/** The kinds of protection share a piece of armor, and those of damage a sword, without anyone becoming unkillable. */
+	private static void together(ClientGameTestContext context, TestServerContext server) {
+		String[] kinds = {"protection", "fire_protection", "blast_protection", "projectile_protection"};
+		String[] damage = {"sharpness", "smite", "bane_of_arthropods"};
+		on(server, p -> {
+			p.getInventory().clearContent();
+			p.getInventory().setItem(0, new ItemStack(Items.NETHERITE_CHESTPLATE));
+			p.getInventory().setItem(1, new ItemStack(Items.NETHERITE_SWORD));
+			p.getInventory().setItem(2, enchanted(p, Items.NETHERITE_PICKAXE, "fortune", 1));
+			return 0;
+		});
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(5);
+		for (String s : kinds) {
+			carve(context, 0, s, 0, false);
+			check(level(server, 0, s) == 1, "All kinds of protection must fit on one piece, not " + s);
+		}
+		for (String s : damage) {
+			carve(context, 1, s, 0, false);
+			check(level(server, 1, s) == 1, "All kinds of damage must fit on one sword, not " + s);
+		}
+		carve(context, 2, "silk_touch", 0, false);
+		check(level(server, 2, "silk_touch") == 0, "Silk Touch still doesn't go with Fortune");
+		server.runCommand("gamemode survival @p");
+
+		// Hits with a full set of armor: only Protection, and then all four at their top.
+		var types = java.util.List.of(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO, net.minecraft.world.damagesource.DamageTypes.EXPLOSION,
+			net.minecraft.world.damagesource.DamageTypes.LAVA);
+		float[][] taken = new float[2][types.size()];
+		for (int i = 0; i < 2; i++) {
+			boolean all = i == 1;
+			on(server, p -> {
+				Item[] set = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
+				var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+					net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+				for (int k = 0; k < 4; k++) {
+					ItemStack piece = new ItemStack(set[k]);
+					EnchantmentHelper.updateEnchantments(piece, e -> {
+						for (String s : kinds) {
+							if (all || s.equals("protection")) {
+								e.set(rune(p, s), Runes.top(rune(p, s)));
+							}
+						}
+					});
+					p.setItemSlot(slots[k], piece);
+				}
+				return 0;
+			});
+			context.waitTicks(25);
+			for (int k = 0; k < types.size(); k++) {
+				var type = types.get(k);
+				context.waitTicks(22); // a second hit right after another does nothing
+				taken[i][k] = on(server, p -> {
+					p.removeAllEffects();
+					Skills.set(p, SkillData.EMPTY); // hits train Toughness
+					p.setHealth(p.getMaxHealth());
+					p.setInvulnerableTime(0);
+					float before = p.getHealth();
+					p.hurtServer(p.level(), p.damageSources().source(type), 40);
+					return before - p.getHealth();
+				});
+			}
+		}
+		log("A hit of 40 by a mob, an explosion and lava: " + java.util.Arrays.toString(taken[0]) + " with Protection X, " + java.util.Arrays.toString(taken[1]) + " with all four");
+		check(Math.abs(taken[1][0] - taken[0][0]) < 0.05, "The other kinds must not help against a mob's blow");
+		for (int k = 1; k < types.size(); k++) {
+			check(taken[1][k] < taken[0][k] && taken[1][k] > taken[0][k] * 0.5f, "All kinds together must help, but stop at the game's own 80%");
+		}
+
+		// Blows with a sword: Sharpness XX alone, Smite XX alone, and all three.
+		float[][] dealt = new float[3][3];
+		String[] targets = {"zombie", "spider", "iron_golem"};
+		for (int k = 0; k < 3; k++) {
+			String target = targets[k];
+			for (int i = 0; i < 3; i++) {
+				int which = i;
+				server.runCommand("summon " + target + " 0.5 " + Y + " 5.5 {NoAI:1b,Silent:1b,attributes:[{id:max_health,base:1000},{id:armor,base:0}],Health:1000f}");
+				context.waitTicks(3);
+				dealt[i][k] = on(server, p -> {
+					ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
+					EnchantmentHelper.updateEnchantments(sword, e -> {
+						for (int n = 0; n < 3; n++) {
+							if (which == 2 || n == which) {
+								e.set(rune(p, damage[n]), 20);
+							}
+						}
+					});
+					p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+					var mob = p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(12), e -> e != p).getFirst();
+					float bonus = EnchantmentHelper.modifyDamage(p.level(), sword, mob, p.damageSources().playerAttack(p), 8);
+					mob.discard();
+					return bonus;
+				});
+			}
+		}
+		log("Netherite sword against a zombie, a spider and a golem: " + java.util.Arrays.toString(dealt[0]) + " with Sharpness XX, " + java.util.Arrays.toString(dealt[1])
+			+ " with Smite XX, " + java.util.Arrays.toString(dealt[2]) + " with all three");
+		check(dealt[2][0] <= dealt[1][0] + dealt[0][0] - 8 + 0.01f, "Bane of Arthropods must not add to Smite");
+		server.runCommand("clear @p");
+		context.waitTicks(5);
 	}
 
 	/** Protection and Efficiency: as before up to their old limit, then something else. */

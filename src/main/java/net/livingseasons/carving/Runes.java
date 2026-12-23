@@ -41,13 +41,17 @@ public final class Runes {
 
 	/** Runes of the mace, which are found only in trial chambers. */
 	private static final Set<String> CHAMBER = Set.of("wind_burst", "density", "breach");
+	/** Enchantments that rule each other out in Minecraft, but not here. */
+	private static final List<Set<String>> TOGETHER = List.of(
+		Set.of("protection", "fire_protection", "blast_protection", "projectile_protection"),
+		Set.of("sharpness", "smite", "bane_of_arthropods"));
 
 	private Runes() {
 	}
 
 	/** Whether this rune is found only in trial chambers. Dust can stand in for it, but not for the first one on a piece of gear. */
 	public static boolean fromChambers(Holder<Enchantment> enchantment) {
-		return enchantment.unwrapKey().filter(k -> k.identifier().getNamespace().equals("minecraft") && CHAMBER.contains(k.identifier().getPath())).isPresent();
+		return isOneOf(enchantment, CHAMBER);
 	}
 
 	public static int top(Holder<Enchantment> enchantment) {
@@ -73,10 +77,23 @@ public final class Runes {
 		return !isCurse(enchantment) && enchantment.value().canEnchant(stack);
 	}
 
+	/**
+	 * Whether two enchantments can't be on the same item. As in Minecraft, except that the kinds of protection go together,
+	 * and so do Sharpness, Smite and Bane of Arthropods. Each takes a slot. The game never lets protection of all kinds
+	 * together keep off more than 80% of a hit.
+	 */
+	public static boolean rivals(Holder<Enchantment> a, Holder<Enchantment> b) {
+		return !a.equals(b) && !Enchantment.areCompatible(a, b) && TOGETHER.stream().noneMatch(group -> isOneOf(a, group) && isOneOf(b, group));
+	}
+
+	private static boolean isOneOf(Holder<Enchantment> enchantment, Set<String> names) {
+		return enchantment.unwrapKey().filter(k -> k.identifier().getNamespace().equals("minecraft") && names.contains(k.identifier().getPath())).isPresent();
+	}
+
 	/** Whether nothing that is on the item already rules this one out. */
 	public static boolean compatible(Holder<Enchantment> enchantment, ItemEnchantments on) {
 		for (Holder<Enchantment> other : on.keySet()) {
-			if (!other.equals(enchantment) && !Enchantment.areCompatible(enchantment, other)) {
+			if (rivals(enchantment, other)) {
 				return false;
 			}
 		}
