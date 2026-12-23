@@ -99,7 +99,7 @@ enum BridgeDesign {
 		}
 		Holder<Biome> biome = network.bridgeBiome(road, start);
 		return BridgeArchitect.draw(values()[road.look[start]], Masonry.in(biome, roll(network.seed(), road, start, 33)),
-			Timber.in(biome, roll(network.seed(), road, start, 32)), Math.min(x1, x2), Math.min(z1, z2), x1 != x2,
+			Timber.in(biome, roll(network.seed(), road, start, 32), network.everyWood()), Math.min(x1, x2), Math.min(z1, z2), x1 != x2,
 			road.y[back ? end : start], road.y[back ? start : end], floor, network.seaLevel() - 1, network.seed());
 	}
 

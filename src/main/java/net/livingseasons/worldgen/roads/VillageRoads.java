@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -20,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.BiConsumer;
 
 /**
  * Roads that connect villages. Each world decides once, when it is created, whether it has roads, and keeps
@@ -33,15 +35,19 @@ public final class VillageRoads {
 	/**
 	 * The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads.
 	 * 1: version 1.2.1, few links. 2: every village is linked to its neighbours all around, and roads are mined through mountains.
-	 * 3: roads to the same village join on the way, and go round buildings, bays and holes.
+	 * 3: roads to the same village join on the way, and go round buildings, bays and holes. 4: every kind of wood, routes as in 3.
+	 * 5: runestones stand in villages and where roads join, also in worlds without roads; routes and woods as in 4.
 	 */
-	private static final int LAYOUT = 3;
+	private static final int LAYOUT = 5;
+	private static final int FIRST_WITH_STONES = 5;
 	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
 	static int newLayout = LAYOUT;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private static volatile boolean enabled;
 	private static volatile int layout;
+	/** Whether villages and junctions of this world have runestones. */
+	private static volatile boolean stones;
 	private static volatile @Nullable Path folder;
 	private static volatile @Nullable RoadNetwork network;
 
@@ -57,6 +63,7 @@ public final class VillageRoads {
 		ServerLifecycleEvents.SERVER_STARTING.register(VillageRoads::start);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			enabled = false;
+			stones = false;
 			RoadNetwork roads = network;
 			if (roads != null) {
 				roads.close();
@@ -74,6 +81,7 @@ public final class VillageRoads {
 	private static void start(MinecraftServer server) {
 		network = null;
 		enabled = false;
+		stones = false;
 		Path dir = server.getWorldPath(LevelResource.ROOT).resolve(LivingSeasons.MOD_ID);
 		Path file = dir.resolve("roads.json");
 		folder = dir.resolve("roads");
@@ -82,6 +90,7 @@ public final class VillageRoads {
 				WorldFile saved = GSON.fromJson(Files.readString(file), WorldFile.class);
 				enabled = saved != null && saved.enabled && saved.layout >= 1 && saved.layout <= LAYOUT;
 				layout = saved == null ? LAYOUT : saved.layout;
+				stones = saved != null && saved.layout >= FIRST_WITH_STONES && saved.layout <= LAYOUT;
 			} else if (!server.getWorldData().overworldData().isInitialized()) {
 				WorldFile fresh = new WorldFile();
 				fresh.enabled = chosen(server);
@@ -89,6 +98,7 @@ public final class VillageRoads {
 				Files.writeString(file, GSON.toJson(fresh));
 				enabled = fresh.enabled;
 				layout = fresh.layout;
+				stones = fresh.layout >= FIRST_WITH_STONES;
 			}
 		} catch (IOException | RuntimeException e) {
 			LivingSeasons.LOGGER.error("Could not read or write {}, this world gets no new roads for now", file, e);
@@ -176,11 +186,30 @@ public final class VillageRoads {
 		return roads == null ? null : RoadClearance.around(roads, x, z, reach);
 	}
 
+	/** Whether a tree here would crowd the runestone on a village's square. */
+	public static boolean onSquare(WorldGenLevel level, int x, int z) {
+		return stones && level instanceof WorldGenRegion region && level.getLevel().dimension() == Level.OVERWORLD
+				&& OldStones.onSquare(level, level.getLevel().structureManager().forWorldGenRegion(region), x, z);
+	}
+
 	/** Trims leaves and branches that this chunk's trees hung over a road at head height. Runs once its trees have grown. */
 	public static void trim(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		RoadNetwork roads = network(level.getLevel());
 		if (roads != null) {
 			new RoadBuilder(roads, level, chunk, structures).trim();
+		}
+		if (stones && level.getLevel().dimension() == Level.OVERWORLD) {
+			OldStones.place(level, chunk, structures, roads);
+		}
+	}
+
+	/** Draws every road that is planned by now, as lines of x and z. Reads files, so not for the server thread. */
+	public static void eachRoad(ServerLevel level, int minX, int minZ, int maxX, int maxZ, BiConsumer<float[], float[]> lines) {
+		RoadNetwork roads = network(level);
+		if (roads != null) {
+			for (Road road : roads.planned(minX, minZ, maxX, maxZ)) {
+				lines.accept(road.x, road.z);
+			}
 		}
 	}
 }

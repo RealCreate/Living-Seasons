@@ -107,7 +107,8 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![Runestones in fall](docs/runestones.png)
 
-- Carved standing stones that take you from one to another. Touch one to wake it, touch it again for the travel map, pick a stone and stand still for two seconds. Your mount and animals on a lead come along.
+- Carved standing stones that take you from one to another. Touch one to wake it, touch it again for the travel map, pick a stone and stand still for two seconds. Your mount and animals on a lead come along, and land where all of them fits; a mount that flies can also arrive in the air above the stone.
+- New worlds have them from the start: a Great Runestone on every village square, and a wayshrine where one road joins another. The travel map draws the roads.
 - The runes glow in the color of the season. Ivy climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing.
 
 | | Made of | Trips | Reach |
@@ -215,7 +216,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-409 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+411 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.

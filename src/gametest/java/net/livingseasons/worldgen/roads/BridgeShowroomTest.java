@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * Builds every bridge design over a river or ravine in an empty world, checks that each can be walked without jumping,
- * and photographs it. LS_BRIDGE picks designs by name, LS_ROLL changes the random details.
+ * and photographs it. LS_BRIDGE picks designs by name, LS_WOOD=cherry,mangrove the wood of each, LS_ROLL changes the random details.
  */
 public class BridgeShowroomTest implements FabricClientGameTest {
 	private static final int BANK = 90;
@@ -48,6 +48,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 		List<String> failures = new ArrayList<>();
 		long roll = Long.parseLong(System.getenv().getOrDefault("LS_ROLL", "1"));
 		String only = System.getenv().getOrDefault("LS_BRIDGE", ".*");
+		String[] woods = System.getenv("LS_WOOD") == null ? null : System.getenv("LS_WOOD").split(",");
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			TestServerContext server = sp.getServer();
 			for (String command : List.of("gamerule send_command_feedback false", "gamemode spectator @a", "gamerule advance_time false", "gamerule advance_weather false", "time set 4200",
@@ -57,6 +58,14 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 			for (int k = 0; k < SHOWS.length; k++) {
 				Show show = SHOWS[k];
 				String name = show.design.name().toLowerCase(Locale.ROOT);
+				if (woods != null) {
+					Timber wood = Timber.valueOf(woods[k % woods.length].toUpperCase(Locale.ROOT));
+					if (!wood.here) {
+						failures.add(wood + " is not there");
+					}
+					show = new Show(show.design, show.stone, wood, show.length, show.deep, show.rise);
+				}
+				Show built = show;
 				if (!name.matches(only)) {
 					continue;
 				}
@@ -64,7 +73,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 				server.runCommand("tp @a 0 " + (BANK + 30) + " " + z);
 				context.waitTicks(20);
 				server.computeOnServer(s -> {
-					build(s.overworld(), show, z, roll, failures);
+					build(s.overworld(), built, z, roll, failures);
 					return null;
 				});
 				double half = show.length / 2.0;
@@ -73,6 +82,8 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 				shot(context, sp, name + "_1", half + away * 0.55, BANK + 1 + away * 0.18 - low, z + away, half - 1, BANK + 1 - low, z);
 				shot(context, sp, name + "_2", half - 8, BANK + 5, z + 11.5, half + 1, BANK + 1, z);
 				shot(context, sp, name + "_3", -5, BANK + 3, z + 0.5, half, BANK + 1.5, z + 0.5);
+				// Up at the arches from just above the water.
+				shot(context, sp, name + "_under", half * 0.8, BANK - 1.5 - low, z + 12, half * 0.45, BANK + 2 - low * 0.5, z);
 				if (show.design == BridgeDesign.ROPE) {
 					// Over the shoulder of the near tower, with the whole bridge in view.
 					shot(context, sp, name + "_4", -10, BANK + 10, z + 13, half * 0.55, BANK + 5, z);

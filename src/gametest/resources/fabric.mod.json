@@ -35,6 +35,7 @@
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
+			"net.livingseasons.worldgen.roads.OldStonesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
 		]
 	},

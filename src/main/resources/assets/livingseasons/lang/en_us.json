@@ -147,6 +147,7 @@
   "livingseasons.runes.moved": "You moved, the runes fade",
   "livingseasons.runes.hurt": "You were hurt, the runes fade",
   "livingseasons.runes.blocked": "There is no room to stand there",
+  "livingseasons.runes.blocked_mount": "There is no room for your mount there",
   "livingseasons.runes.map": "Runestones",
   "livingseasons.runes.pick": "Pick a stone",
   "livingseasons.runes.only": "Wake more stones",

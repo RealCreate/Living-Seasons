@@ -17,6 +17,7 @@ final class LandPainter {
 	private static final int PINE = 0xFF4E6840;
 	private static final int BRIGHT = 0xFFF6EDD4;
 	private static final int SAND = 0xFFBC9450;
+	private static final int PATH = 0xFF94552E;
 	private static final int WAVE = 0xFF6F8D88;
 
 	/** Small drawings: # dark, g the color of the drawing, w white. */
@@ -38,7 +39,12 @@ final class LandPainter {
 	}
 
 	static int[] paint(RunePayloads.Land land) {
-		byte[] cells = land.cells();
+		byte[] cells = land.cells().clone();
+		boolean[] road = new boolean[cells.length];
+		for (int i = 0; i < cells.length; i++) {
+			road[i] = (cells[i] & ROAD) != 0;
+			cells[i] &= ~ROAD;
+		}
 		int[] out = new int[WIDTH * HEIGHT];
 		// Drawings and colors stay in place when the map is dragged.
 		int left = Math.floorDiv(land.centerX(), land.blocksPerCell()) - WIDTH / 2;
@@ -88,6 +94,11 @@ final class LandPainter {
 				if (stamp != null) {
 					stamp(cells, out, x, y, stamp, kind);
 				}
+			}
+		}
+		for (int i = 0; i < out.length; i++) {
+			if (road[i]) {
+				out[i] = PATH;
 			}
 		}
 		return out;

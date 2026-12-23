@@ -240,36 +240,48 @@ final class BridgeArchitect {
 		return out;
 	}
 
-	/** Height of the underside of an arch over each block of an opening. Roundness 1 is half a circle, less is flatter. */
+	/**
+	 * Height of the underside of an arch over each block of an opening. Roundness 1 is half a circle, less is flatter.
+	 * Under a sloping deck the whole curve leans with it. It never follows the single steps of the deck, so it rises to
+	 * one highest place and falls again, with at least `crown` blocks left above it.
+	 */
 	private int[] underside(int[] opening, double roundness, int crown) {
 		int from = opening[0];
 		int to = opening[1];
-		double middle = (from + to) / 2.0;
-		double half = (to - from + 1) / 2.0;
+		int width = to - from + 1;
+		double half = width / 2.0;
 		int lowestDeck = Integer.MAX_VALUE;
 		int ground = Integer.MIN_VALUE;
 		for (int a = from; a <= to; a++) {
 			lowestDeck = Math.min(lowestDeck, base(a));
 			ground = Math.max(ground, Math.max(b.water, Math.min(b.floor[a], base(a) - 3)));
 		}
-		int[] out = new int[to - from + 1];
 		double rise = Math.clamp(half * roundness, 0, Math.max(1, lowestDeck - crown - ground - 1));
-		for (int a = from; a <= to; a++) {
-			double u = Math.min(1, Math.abs(a - middle) / half);
-			double drop = rise * (1 - Math.sqrt(1 - u * u));
-			out[a - from] = base(a) - crown - (int) Math.round(drop);
+		double slope = (base(to) - base(from)) / Math.max(1.0, width - 1);
+		double[] curve = new double[width];
+		double foot = Double.MAX_VALUE;
+		for (int k = 0; k < width; k++) {
+			double u = (k + 0.5 - half) / half;
+			curve[k] = rise * Math.sqrt(1 - u * u) + slope * (k + 0.5 - half);
+			foot = Math.min(foot, base(from + k) - crown + 0.49 - curve[k]);
 		}
-		// Under a sloping deck that can dip and rise again. An arch only ever rises towards its middle.
-		int last = out.length - 1;
-		for (int k = 1; 2 * k <= last; k++) {
-			out[k] = Math.clamp(out[k - 1], out[k], base(from + k) - crown);
-			out[last - k] = Math.clamp(out[last - k + 1], out[last - k], base(to - k) - crown);
-		}
-		for (int k = last / 2; k > 0; k--) {
-			out[k - 1] = Math.min(out[k - 1], out[k]);
-			out[last - k + 1] = Math.min(out[last - k + 1], out[last - k]);
+		int[] out = new int[width];
+		for (int k = 0; k < width; k++) {
+			out[k] = (int) Math.round(foot + curve[k]);
 		}
 		return out;
+	}
+
+	/** Which way an arch falls at one of its blocks: -1, 1 or 0 where it is level. */
+	private static int falls(int[] under, int k) {
+		int toPier = 2 * k < under.length - 1 ? -1 : 1;
+		for (int side : new int[] {toPier, -toPier}) {
+			int next = k + side;
+			if (next < 0 || next >= under.length || under[next] < under[k]) {
+				return side;
+			}
+		}
+		return 0;
 	}
 
 	private interface Fill {
@@ -283,15 +295,12 @@ final class BridgeArchitect {
 		int to = opening[1];
 		for (int a = from; a <= to; a++) {
 			int here = under[a - from];
-			int toPier = 2 * a < from + to ? -1 : 1;
-			int next = a + toPier;
-			int lower = next < from || next > to ? here - 1 : under[next - from];
-			boolean middle = 2 * a == from + to;
+			int falls = falls(under, a - from);
 			for (int c = -RAIL; c <= RAIL; c++) {
 				for (int y = here; y < base(a); y++) {
 					BlockState state = fill.at(a, c, y, y - here);
-					if (y == here && lower < here && !middle) {
-						state = Blueprint.under(edge == null ? steps(a, c, y) : edge, b.along(toPier));
+					if (y == here && falls != 0) {
+						state = Blueprint.under(edge == null ? steps(a, c, y) : edge, b.along(falls));
 					}
 					if (state != null) {
 						b.put(a, c, y, state);
@@ -450,7 +459,7 @@ final class BridgeArchitect {
 		abutments(2);
 		int[][] openings = openings(10, 3, 2);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 1, 2), (a, c, y, above) -> y == base(a) - 1 && Math.abs(c) == RAIL
+			vault(opening, underside(opening, 1, 1), (a, c, y, above) -> y == base(a) - 1 && Math.abs(c) == RAIL
 				? null : above == 0 && Math.abs(c) == RAIL ? body(band, a, c, y) : body(a, c, y), null);
 		}
 		piers(openings, 0, null);
@@ -639,8 +648,7 @@ final class BridgeArchitect {
 			int from = opening[0];
 			int to = opening[1];
 			vault(opening, under, (a, c, y, above) -> {
-				int toPier = 2 * a < from + to ? -1 : 1;
-				int next = Math.clamp(a + toPier, from, to);
+				int next = Math.clamp(a + falls(under, a - from), from, to);
 				int thick = Math.max(2, under[a - from] - under[next - from] + 1);
 				if (above < thick) {
 					// Two ribs with a darker web between them.
@@ -699,10 +707,10 @@ final class BridgeArchitect {
 		abutments(3);
 		int[][] openings = openings(17, 3, 3);
 		for (int[] opening : openings) {
-			vault(opening, underside(opening, 0.9, 2), (a, c, y, above) -> Math.abs(c) < RAIL ? body(a, c, y) : above <= 1 ? stone.trim : body(dark, a, c, y), stone.trimStairs);
+			vault(opening, underside(opening, 0.9, 1), (a, c, y, above) -> Math.abs(c) < RAIL ? body(a, c, y) : above <= 1 ? stone.trim : body(dark, a, c, y), stone.trimStairs);
 			// A lamp hangs under the crown of each arch.
 			int middle = (opening[0] + opening[1]) / 2;
-			int[] under = underside(opening, 0.9, 2);
+			int[] under = underside(opening, 0.9, 1);
 			if (under[middle - opening[0]] - b.below(middle) > 5) {
 				b.put(middle, 0, under[middle - opening[0]] - 1, Blocks.IRON_CHAIN.defaultBlockState());
 				b.put(middle, 0, under[middle - opening[0]] - 2, Blueprint.lantern(true));
@@ -1046,7 +1054,7 @@ final class BridgeArchitect {
 	/** A roof in three steps on posts of stone and light wood, with flower boxes between them and lamps in the water. */
 	private void covered() {
 		Direction.Axis along = b.ahead.getAxis();
-		Timber light = wood == Timber.DARK_OAK || wood == Timber.SPRUCE ? Timber.BIRCH : wood;
+		Timber light = wood.dark() ? Timber.BIRCH : wood;
 		Timber dark = light == wood ? frame : wood;
 		sills();
 		int[][] openings = openings(6, 1, 1);
@@ -1147,7 +1155,7 @@ final class BridgeArchitect {
 	/** A sagging bridge of loose boards on dark ropes, between two tall timber towers that narrow to a pair of horns. */
 	private void rope() {
 		// Pale towers and dark ropes, so that the ropes stand out as lines.
-		boolean dark = wood == Timber.SPRUCE || wood == Timber.DARK_OAK;
+		boolean dark = wood.dark();
 		Timber pale = dark ? Timber.OAK : wood;
 		Timber ropes = dark ? wood : wood.partner();
 		for (int a = 0; a < length; a++) {

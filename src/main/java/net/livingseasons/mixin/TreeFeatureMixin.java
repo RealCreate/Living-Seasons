@@ -12,12 +12,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Minecraft's own trees, in worlds without our terrain, do not grow where a road would cut their trunk. Ours check this in TreePlacer. */
+/** Minecraft's own trees, in worlds without our terrain, do not grow where a road would cut their trunk, or on a village's square. Ours check this in TreePlacer. */
 @Mixin(TreeFeature.class)
 public abstract class TreeFeatureMixin {
 	@Inject(method = "doPlace", at = @At("HEAD"), cancellable = true)
 	private void livingseasons$clearOfRoads(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) WorldGenLevel level, @Local(argsOnly = true) BlockPos origin) {
 		if (!(level instanceof WorldGenRegion)) {
+			return;
+		}
+		if (VillageRoads.onSquare(level, origin.getX(), origin.getZ())) {
+			cir.setReturnValue(false);
 			return;
 		}
 		RoadClearance roads = VillageRoads.clearance(level, origin.getX(), origin.getZ(), 1);
