@@ -33,9 +33,9 @@ public final class VillageRoads {
 	/**
 	 * The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads.
 	 * 1: version 1.2.1, few links. 2: every village is linked to its neighbours all around, and roads are mined through mountains.
-	 * 3: roads to the same village join on the way, and go round buildings, bays and holes.
+	 * 3: roads to the same village join on the way, and go round buildings, bays and holes. 4: every kind of wood, routes as in 3.
 	 */
-	private static final int LAYOUT = 3;
+	private static final int LAYOUT = 4;
 	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
 	static int newLayout = LAYOUT;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
