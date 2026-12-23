@@ -295,9 +295,13 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 - Minecraft's own discounts, such as for curing, come on top.
 - **Your farms and trading halls are left alone.** Only villages that the world made have an opinion. Golems you built, and golems in a farm, don't count.
 
-**Quests.** Every villager with a job is a master of it. Click the scroll beside the trading window to see their quests, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and all villages you know.
+**Quests.** Every villager with a job is a master of it. Click the scroll at the top of the trading page to see their quests, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and all villages you know.
 
 ![The quests of a master](docs/village-quests.png)
+
+![Trading](docs/trading.png)
+
+**Trading** has a page of the same book, with your reputation and the way to the quests at its top.
 
 **Librarians are rune carvers.** They sell no enchanted books any more. Their quests give rune dust and runes instead.
 
@@ -391,7 +395,7 @@ Everyone can use `/season`, `/skills` and `/village`. The other commands are for
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `placeTitles` (true) shows the name of a biome or dimension when you enter it.
+`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `tradingStyle` (true) shows trading as a page of a book, off brings back Minecraft's own window or that of your resource pack. `placeTitles` (true) shows the name of a biome or dimension when you enter it.
 
 `dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), and `dangerMessages` (true) shows the line above the hotbar.
 

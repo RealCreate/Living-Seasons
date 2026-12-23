@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.28.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Trading has a new page**, in the style of the quest book: the trades on the left with your reputation in this village, the counter and your inventory on the right. It shows the old price beside a changed one, marks goods of the season with a leaf, and opens the quests with the scroll at its top. It works for the wandering trader too, and every slot is where it was.
+- `tradingStyle` in `config/livingseasons.json` turns it off, for example for the trading window of a resource pack.
+- The scroll that opens the quests stays in its place when the window changes its size.
+
 ## 1.27.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
