@@ -95,7 +95,12 @@ public enum Perk {
 	FINE_GRINDER("fine_grinder", "Fine Grinder", "Every rune you are missing takes one rune dust less."),
 	THRIFTY_CARVER("thrifty_carver", "Thrifty Carver", "Carving takes a third less iron, gold and other material."),
 	DEEP_CARVER("deep_carver", "Deep Carver", "Everything you carve holds one more rune."),
-	RUNE_FINDER("rune_finder", "Rune Finder", "Find runes half again as often, in chests and from monsters.");
+	RUNE_FINDER("rune_finder", "Rune Finder", "Find runes half again as often, in chests and from monsters."),
+
+	SCALE_SAVER("scale_saver", "Scale Saver", "Grafting takes a quarter fewer scales and shards."),
+	DEEP_LUNGS("deep_lungs", "Deep Lungs", "The Dragon's Roar rests half as long."),
+	STRONG_PINIONS("strong_pinions", "Strong Pinions", "Your dragon wings have one more wingbeat."),
+	UNBROKEN_GUARD("unbroken_guard", "Unbroken Guard", "Your dragon wings stop 4 more arrows before they need a rest.");
 
 	public final String id;
 	public final String displayName;

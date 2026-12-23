@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/dragon_scroll","display":{"icon":{"id":"livingseasons:dragon_scale"},"title":"Thick Skin","description":"Put dragon scales on a piece of armor","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -53,7 +53,10 @@
 		"StructureTemplateAccessor",
 		"StructureManagerAccessor",
 		"BeardifierMixin",
-		"VillagerMixin"
+		"VillagerMixin",
+		"DragonArmorEndermanMixin",
+		"DragonArmorRepairMixin",
+		"DragonWingsWearMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
