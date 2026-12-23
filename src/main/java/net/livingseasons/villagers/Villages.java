@@ -71,7 +71,7 @@ public final class Villages {
 		int before;
 		@Nullable String why;
 		int quiet;
-		long raid = Long.MIN_VALUE;
+		long raid = -1000;
 		/** An open chest of a village. */
 		@Nullable BlockPos chest;
 	}

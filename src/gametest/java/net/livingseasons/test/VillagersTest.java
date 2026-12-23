@@ -51,7 +51,7 @@ public class VillagersTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
-		String part = System.getenv("LS_VILLAGERS"); // deeds, quests or outlaw for one part of it
+		String part = System.getenv("LS_VILLAGERS"); // deeds, help, quests or outlaw for one part of it
 		TestWorldSave save;
 		int points;
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
@@ -69,6 +69,9 @@ public class VillagersTest implements FabricClientGameTest {
 				trades(context, server);
 				elsewhere(context, server);
 			}
+			if (part == null || part.equals("help")) {
+				help(context, server);
+			}
 			if (part == null || part.equals("quests")) {
 				quests(context, server);
 			}
@@ -78,7 +81,7 @@ public class VillagersTest implements FabricClientGameTest {
 			}
 			points = points(server);
 		}
-		if ("deeds".equals(part)) {
+		if ("deeds".equals(part) || "help".equals(part)) {
 			return;
 		}
 		try (TestSingleplayerContext sp = save.open()) {
@@ -258,6 +261,64 @@ public class VillagersTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		return points(server);
+	}
+
+	/** A cure, a gift for a hero, and a real raid from the first wave to the last. */
+	private void help(ClientGameTestContext context, TestServerContext server) {
+		set(server, START);
+		String spot = (stage.getX() + 0.5) + " " + stage.getY() + " " + (stage.getZ() + 2.5);
+		on(server, p -> {
+			int[] id = net.minecraft.core.UUIDUtil.uuidToIntArray(p.getUUID());
+			p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(),
+				"summon zombie_villager " + spot + " {Silent:1b,ConversionTime:5,ConversionPlayer:[I;" + id[0] + "," + id[1] + "," + id[2] + "," + id[3] + "]}");
+			return 0;
+		});
+		context.waitTicks(60);
+		check(points(server) == START + 100, "A cure gives 100: " + points(server));
+
+		villager(server, "farmer", 2);
+		on(server, p -> {
+			near(p, Villager.class).setNoAi(false);
+			p.getInventory().clearContent();
+			Renown.Entry e = Villages.renown(p).get(town);
+			java.util.Map<String, Renown.Entry> all = new java.util.HashMap<>(Villages.renown(p).towns());
+			all.put(town, new Renown.Entry(e.name(), 950, e.day(), 0, 0, e.day() - 5));
+			p.setAttached(Villages.RENOWN, new Renown(java.util.Map.copyOf(all)));
+			return 0;
+		});
+		context.waitTicks(60);
+		check(on(server, p -> Villages.renown(p).get(town).gift() == Villages.renown(p).get(town).day()), "A hero must get a gift");
+		check(on(server, p -> !p.getInventory().isEmpty() || !p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(9)).isEmpty()), "The gift must be there");
+
+		server.runCommand("execute at @p run kill @e[type=villager,distance=..9]");
+		server.runCommand("effect give @p resistance infinite 4 true");
+		server.runCommand("difficulty easy");
+		set(server, START);
+		on(server, p -> {
+			p.level().getRaids().createOrExtendRaid(p, p.blockPosition());
+			return 0;
+		});
+		check(on(server, p -> p.level().getRaidAt(p.blockPosition()) != null), "A raid must begin");
+		int waited = 0;
+		int slain = 0;
+		while (!on(server, p -> p.hasEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE)) && waited < 6000) {
+			context.waitTicks(20);
+			waited += 20;
+			slain += on(server, p -> {
+				var raid = p.level().getRaidAt(p.blockPosition());
+				int n = 0;
+				if (raid != null) {
+					for (var raider : java.util.List.copyOf(raid.getAllRaiders())) {
+						n += stab(p, raider, 1000) + 1;
+					}
+				}
+				return n;
+			});
+		}
+		context.waitTicks(40);
+		log("The raid took " + waited + " ticks and " + slain + " raiders, and brought " + (points(server) - START));
+		check(points(server) >= START + 200 && points(server) <= START + 240, "A raid gives 200, and up to 40 for its raiders: " + points(server));
+		server.runCommand("effect clear @p");
 	}
 
 	private void trades(ClientGameTestContext context, TestServerContext server) {
