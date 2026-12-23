@@ -51,7 +51,7 @@ public class VillagersTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
-		String part = System.getenv("LS_VILLAGERS"); // deeds, help, quests or outlaw for one part of it
+		String part = System.getenv("LS_VILLAGERS"); // deeds, help, page, quests or outlaw for one part of it
 		TestWorldSave save;
 		int points;
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
@@ -72,6 +72,9 @@ public class VillagersTest implements FabricClientGameTest {
 			if (part == null || part.equals("help")) {
 				help(context, server);
 			}
+			if (part == null || part.equals("page")) {
+				page(context, server);
+			}
 			if (part == null || part.equals("quests")) {
 				quests(context, server);
 			}
@@ -81,7 +84,7 @@ public class VillagersTest implements FabricClientGameTest {
 			}
 			points = points(server);
 		}
-		if ("deeds".equals(part) || "help".equals(part)) {
+		if ("deeds".equals(part) || "help".equals(part) || "page".equals(part)) {
 			return;
 		}
 		try (TestSingleplayerContext sp = save.open()) {
@@ -415,7 +418,7 @@ public class VillagersTest implements FabricClientGameTest {
 		// The scroll at the side of the trading window.
 		double[] scroll = context.computeOnClient(mc -> {
 			double gui = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
-			return new double[]{((mc.getWindow().getGuiScaledWidth() + 276) / 2.0 + 8) * gui, ((mc.getWindow().getGuiScaledHeight() - 166) / 2.0 + 24) * gui};
+			return new double[]{((mc.getWindow().getGuiScaledWidth() + 276) / 2.0 - 20) * gui, ((mc.getWindow().getGuiScaledHeight() - 166) / 2.0 - 9) * gui};
 		});
 		context.getInput().setCursorPos(scroll[0], scroll[1]);
 		context.waitTicks(2);
@@ -521,6 +524,81 @@ public class VillagersTest implements FabricClientGameTest {
 		}
 		check(points(server) == before + 80, "Making up gives 80: " + before + " became " + points(server));
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+	}
+
+	/** The page of the trades with a real trade by hand: choose, take, and what is left. */
+	private void page(ClientGameTestContext context, TestServerContext server) {
+		set(server, 780);
+		villager(server, "farmer", 5);
+		context.waitTicks(3);
+		on(server, p -> {
+			Villager v = near(p, Villager.class);
+			for (Object[] o : new Object[][]{{Items.POTATO, 26, Items.EMERALD, 1}, {Items.PUMPKIN, 6, Items.EMERALD, 1}, {Items.EMERALD, 1, Items.PUMPKIN_PIE, 4}, {Items.EMERALD, 3, Items.COOKIE, 18},
+				{Items.MELON, 14, Items.EMERALD, 1}, {Items.EMERALD, 4, Items.GLISTERING_MELON_SLICE, 3}}) {
+				v.getOffers().add(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost((net.minecraft.world.item.Item) o[0], (int) o[1]),
+					new net.minecraft.world.item.ItemStack((net.minecraft.world.item.Item) o[2], (int) o[3]), 12, 5, 0.05f));
+			}
+			v.setVillagerData(v.getVillagerData().withLevel(3));
+			v.setVillagerXp(100);
+			v.getOffers().addFirst(new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 5), java.util.Optional.of(new net.minecraft.world.item.trading.ItemCost(Items.WHEAT, 2)),
+				new net.minecraft.world.item.ItemStack(Items.GOLDEN_CARROT, 3), 1, 5, 0.05f));
+			p.getInventory().clearContent();
+			p.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(Items.EMERALD, 12));
+			p.getInventory().setItem(10, new net.minecraft.world.item.ItemStack(Items.WHEAT, 20));
+			return 0;
+		});
+		talk(context);
+		window(context, 40, 28, false);
+		tidy(context);
+		context.takeScreenshot("trading_page");
+		window(context, 40, 28, true);
+		context.waitTicks(5);
+		window(context, 60, 120, false);
+		context.takeScreenshot("trading_page_chosen");
+		int[] cost = context.computeOnClient(mc -> new int[]{((MerchantScreen) ClientCompat.screen(mc)).getMenu().getOffers().getFirst().getCostA().getCount()});
+		window(context, 228, 45, true); // take it
+		context.waitTicks(5);
+		window(context, 170, -10, true); // on the rim: what is held must stay in hand
+		context.waitTicks(5);
+		check(on(server, p -> p.containerMenu.getCarried().is(Items.GOLDEN_CARROT) && p.containerMenu.getCarried().getCount() == 3), "The trade must give 3 golden carrots, and the rim must not throw them away");
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
+		check(on(server, p -> p.getInventory().countItem(Items.EMERALD)) == 12 - cost[0] && on(server, p -> p.getInventory().countItem(Items.WHEAT)) == 18, "It must cost " + cost[0] + " emeralds and 2 wheat");
+		talk(context);
+		window(context, 40, 28, true);
+		context.waitTicks(5);
+		tidy(context);
+		context.takeScreenshot("trading_page_sold_out");
+		context.getInput().resizeWindow(640, 480);
+		context.waitTicks(5);
+		context.takeScreenshot("trading_page_small");
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(5);
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(3);
+		// Someone without a village or a job.
+		server.runCommand("execute at @p run kill @e[type=villager,distance=..9]");
+		server.runCommand("summon wandering_trader " + (stage.getX() + 0.5) + " " + stage.getY() + " " + (stage.getZ() + 2 + 0.5) + " {NoAI:1b,Silent:1b,Rotation:[180f,0f]}");
+		talk(context);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof MerchantScreen), "The wandering trader must trade");
+		tidy(context);
+		context.takeScreenshot("trading_page_wanderer");
+		context.runOnClient(mc -> mc.player.closeContainer());
+		server.runCommand("kill @e[type=wandering_trader]");
+	}
+
+	/** Points at, or clicks, a spot in the window of the trades, as the game counts. */
+	private static void window(ClientGameTestContext context, int x, int y, boolean click) {
+		double[] at = context.computeOnClient(mc -> {
+			double gui = mc.getWindow().getScreenWidth() / (double) mc.getWindow().getGuiScaledWidth();
+			return new double[]{((mc.getWindow().getGuiScaledWidth() - 276) / 2 + x) * gui, ((mc.getWindow().getGuiScaledHeight() - 166) / 2 + y) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		if (click) {
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(2);
+		}
 	}
 
 	/** Far from any village nothing changes. */

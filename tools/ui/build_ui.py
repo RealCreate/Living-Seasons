@@ -620,11 +620,110 @@ def village():
     im.save(folder / "village.png")
 
 
+def trading():
+    """trading.png: the page of the trading screen, 296x210, and its parts. Positions must match TradingPage.java, and the slots those of the game."""
+    w, h = 148, 105
+    im = Image.new("RGBA", (256, 128))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w - 1, h - 1), fill=LEATHER[1])
+    own = np.random.default_rng(77)
+    for _ in range(300):
+        x, y, n = int(own.integers(1, w - 4)), int(own.integers(1, h - 1)), int(own.integers(1, 4))
+        d.line((x, y, x + n, y), fill=LEATHER[int(own.choice((0, 2)))])
+    d.rectangle((0, 0, w - 1, h - 1), outline=LEATHER[3])
+    d.line((1, 1, w - 2, 1), fill=LEATHER[0])
+    d.line((1, 1, 1, h - 2), fill=LEATHER[0])
+    spine = 56
+    for left in (True, False):
+        l, r = (3, spine - 1) if left else (spine, w - 4)
+        d.rectangle((l, 3, r, h - 4), fill=PAPER[4])
+        im.paste(paper(h - 8, r - l, 21 + left, 3, "right" if left else "left"), (l + left, 3))
+    d.line((spine - 1, 3, spine - 1, h - 4), fill=PAPER[4])
+    for cx, cy, sx, sy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
+        for a in range(7):
+            for b in range(7 - a):
+                edge = a == 0 or b == 0 or a + b == 6
+                d.point((cx + sx * a, cy + sy * b), fill=GOLD_D if edge else GOLD_L if a == 1 or b == 1 else GOLD)
+    im = big(im)
+    d = ImageDraw.Draw(im)
+
+    def slot(x, y, grow=0, edge=PAPER[4]):
+        """Around the 16x16 of an item, given as the game counts: from the corner of its own window."""
+        l, t, r, b = x + 9 - grow, y + 33 - grow, x + 26 + grow, y + 50 + grow
+        d.rectangle((l, t, r, b), fill=(196, 170, 124), outline=edge)
+        d.line((l + 1, t + 1, r - 1, t + 1), fill=(172, 142, 96))
+        d.line((l + 1, t + 1, l + 1, b - 1), fill=(172, 142, 96))
+        d.line((l + 1, b, r, b), fill=PAPER[0])
+        d.line((r, t + 1, r, b), fill=PAPER[0])
+
+    slot(136, 37)
+    slot(162, 37)
+    d.rectangle((220 + 3, 37 + 27, 220 + 32, 37 + 56), fill=GOLD_L, outline=GOLD_D)
+    d.rectangle((220 + 4, 37 + 28, 220 + 31, 37 + 55), outline=GOLD)
+    d.rectangle((220 + 6, 37 + 30, 220 + 29, 37 + 53), fill=(214, 190, 142), outline=GOLD_D)
+    for row in range(4):
+        for col in range(9):
+            slot(108 + col * 18, 84 + row * 18 + (4 if row == 3 else 0))
+
+    # x 300: the rows of the trades, 88x20: plain, under the mouse, chosen, sold out.
+    for i, (fill, top, edge) in enumerate((((222, 199, 154), PAPER[0], (176, 146, 98)), ((240, 222, 184), (250, 238, 208), GOLD_D),
+                                           ((240, 212, 144), GOLD_L, GOLD_D), ((204, 184, 144), (212, 194, 156), (180, 156, 114)))):
+        c = Image.new("RGBA", (44, 10))
+        e = ImageDraw.Draw(c)
+        e.rectangle((0, 0, 43, 9), fill=fill, outline=edge)
+        e.line((1, 1, 42, 1), fill=top)
+        for x, y in ((0, 0), (43, 0), (0, 9), (43, 9)):
+            c.putpixel((x, y), (0, 0, 0, 0))
+        im.paste(big(c), (300, i * 22))
+    # y 90: the arrow to what you get, 28x18, and crossed out. y 112: the small ones of the rows, 12x10.
+    for i, (a, b) in enumerate(((INK, (96, 68, 40)), (STONE_D, STONE))):
+        c = Image.new("RGBA", (14, 9))
+        e = ImageDraw.Draw(c)
+        e.rectangle((0, 3, 8, 5), fill=a)
+        e.line((1, 4, 8, 4), fill=b)
+        for k in range(5):
+            e.line((8 + k, k, 8 + k, 8 - k), fill=a)
+        if i:
+            for k in range(7):
+                e.line((3 + k, 1 + k, 4 + k, 1 + k), fill=RED)
+                e.line((9 - k, 1 + k, 10 - k, 1 + k), fill=RED)
+        im.paste(big(c), (300 + i * 30, 90))
+        c = Image.new("RGBA", (6, 5))
+        e = ImageDraw.Draw(c)
+        e.line((0, 2, 3, 2), fill=RED if i else INK)
+        for k in range(3):
+            e.line((3 + k, k, 3 + k, 4 - k), fill=RED if i else INK)
+        im.paste(big(c), (300 + i * 14, 112))
+    # y 126: a leaf for goods of the season, 10x10.
+    leaf = Image.new("RGBA", (5, 5))
+    for y, row in enumerate((".##..", "####.", "####.", ".####", "...#.")):
+        for x, key in enumerate(row):
+            if key == "#":
+                leaf.putpixel((x, y), (*(GREEN_L if y < 2 else GREEN), 255))
+    leaf.putpixel((3, 4), (*INK, 255))
+    im.paste(big(leaf), (300, 126))
+    im.save(ASSETS / "textures/gui/villages/trading.png")
+
+    # The handle of the list, 6x27, and the same for a list that is short enough.
+    folder = ASSETS / "textures/gui/sprites/trading"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, (light, middle, dark) in (("scroller", (LEATHER[0], LEATHER[1], LEATHER[3])), ("scroller_disabled", (PAPER[2], PAPER[3], PAPER[4]))):
+        c = Image.new("RGBA", (6, 27), (*middle, 255))
+        e = ImageDraw.Draw(c)
+        e.rectangle((0, 0, 5, 26), outline=dark)
+        e.line((1, 1, 4, 1), fill=light)
+        e.line((1, 1, 1, 25), fill=light)
+        for y in (11, 13, 15):
+            e.line((2, y, 3, y), fill=GOLD_L if name == "scroller" else PAPER[4])
+        c.save(folder / f"{name}.png")
+
+
 book()
 parts()
 chronicle()
 travel_map()
 village()
+trading()
 font("heading", "jacquard-12.ttf", 21, 10)
 font("initial", "jacquard-24.ttf", 43, 20)
 tooltip()

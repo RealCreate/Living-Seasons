@@ -98,6 +98,9 @@ public final class SeasonsConfig {
 	/** The name of a biome or dimension, for a moment after you enter it. */
 	public boolean placeTitles = true;
 
+	/** Shows trading as a page of a book. Off = the window of the game or your resource pack. */
+	public boolean tradingStyle = true;
+
 	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
 	public boolean advancementStyle = true;
 	/** Keep the leaderboard on screen. It always shows while you hold the player list key (Tab). */

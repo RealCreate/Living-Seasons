@@ -19,7 +19,10 @@
 		"RecipeToastMixin",
 		"ToastInstanceAccessor",
 		"ToastInstanceMixin",
-		"ToastManagerMixin"
+		"ToastManagerMixin",
+		"MerchantScreenAccessor",
+		"MerchantScreenMixin",
+		"TradeOfferButtonMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -70,22 +70,34 @@ public final class VillagesClient {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof MerchantScreen) {
 				ScreenEvents.remove(screen).register(s -> counter = null);
+				// The game keeps the widgets when the window changes its size.
+				ScreenEvents.beforeExtract(screen).register((s, g) -> Screens.getWidgets(s).forEach(w -> {
+					if (w instanceof Tag tag) {
+						tag.place(s);
+					}
+				}));
 				ScreenEvents.afterExtract(screen).register((s, g) -> drawBar(client, s, g));
 				addTag(screen);
 			}
 		});
 	}
 
+	static VillagePayloads.@Nullable Counter counter() {
+		return counter;
+	}
+
 	private static void addTag(Screen screen) {
 		if (counter != null && counter.villager() >= 0 && Screens.getWidgets(screen).stream().noneMatch(w -> w instanceof Tag)) {
-			Screens.getWidgets(screen).add(new Tag((screen.width + WINDOW_W) / 2 - 4, (screen.height - WINDOW_H) / 2 + 12, counter.villager(), counter.waiting()));
+			Tag tag = new Tag(counter.villager(), counter.waiting());
+			tag.place(screen);
+			Screens.getWidgets(screen).add(tag);
 		}
 	}
 
 	/** Above the window: what this village thinks of you. */
 	private static void drawBar(Minecraft client, Screen screen, GuiGraphicsExtractor g) {
 		int top = (screen.height - WINDOW_H) / 2 - 22;
-		if (counter == null || top < 0) {
+		if (counter == null || top < 0 || TradingPage.on()) {
 			return;
 		}
 		Standing standing = VillageArt.standing(counter.points());
@@ -110,11 +122,17 @@ public final class VillagesClient {
 		private final int villager;
 		private final boolean waiting;
 
-		Tag(int x, int y, int villager, boolean waiting) {
-			super(x, y, 28, 24, Component.translatable("livingseasons.village.quests"));
+		Tag(int villager, boolean waiting) {
+			super(0, 0, 28, 24, Component.translatable("livingseasons.village.quests"));
 			this.villager = villager;
 			this.waiting = waiting;
 			setTooltip(Tooltip.create(getMessage()));
+		}
+
+		/** At the head of our page, or at the side of the game's own window. */
+		void place(Screen screen) {
+			boolean page = TradingPage.on();
+			setPosition((screen.width - WINDOW_W) / 2 + WINDOW_W - (page ? 34 : 4), (screen.height - WINDOW_H) / 2 + (page ? -21 : 12));
 		}
 
 		@Override
