@@ -3,9 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
-
-Not released yet. The next version bump takes these notes into its own section.
+## 1.4.0
 
 - **A road network across the whole land, and mines through mountains.** In new worlds every village is linked to its neighbours all around, four or five roads each instead of two, and no road runs past another village.
   - Where a mountain stands in the way, a mine goes straight through it, up to 640 blocks long. Five styles by biome: heavy timber, cobbled walls, mossy stone with glow berries, brick vaults and dark stone. Rails, lanterns, barrels and mine carts lie inside, some carts with a chest.
