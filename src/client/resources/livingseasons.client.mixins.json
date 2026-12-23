@@ -22,7 +22,10 @@
 		"ToastManagerMixin",
 		"MerchantScreenAccessor",
 		"MerchantScreenMixin",
-		"TradeOfferButtonMixin"
+		"TradeOfferButtonMixin",
+		"DragonWingsPoseMixin",
+		"DragonArmorIconMixin",
+		"CapeLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

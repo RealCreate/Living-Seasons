@@ -68,6 +68,9 @@ public record Upgrade(Skill skill, String id, String displayName, String text, f
 	public static final Upgrade STEADY_HAND = add(Skill.ENCHANTING, "steady_hand", "Steady Hand", "{}% chance that carving does not use up the runes.", 0.08f, 100);
 	public static final Upgrade KEEN_EYE = add(Skill.ENCHANTING, "keen_eye", "Keen Eye", "{}% more chance that a rune you find is a greater one.", 0.05f, 100);
 
+	public static final Upgrade TAILWIND = add(Skill.DRAGONCRAFT, "tailwind", "Tailwind", "Every wingbeat is {}% stronger.", 0.1f, 100);
+	public static final Upgrade WRATH = add(Skill.DRAGONCRAFT, "wrath", "Wrath", "The Dragon's Roar deals {} hearts of damage.", 4f, 0.5f);
+
 	private static Upgrade add(Skill skill, String id, String displayName, String text, float perRank, float scale) {
 		Upgrade upgrade = new Upgrade(skill, id, displayName, text, perRank, scale);
 		ALL.computeIfAbsent(skill, s -> new ArrayList<>()).add(upgrade);

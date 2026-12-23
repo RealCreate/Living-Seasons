@@ -7572,6 +7572,30 @@
     ]
    },
    {
+    "id": "dragoncraft",
+    "parent": "enchanting",
+    "icon": "minecraft:dragon_breath",
+    "frame": "goal",
+    "title": "Hammer and Fang",
+    "description": "Reach Dragoncraft level 40",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/dragoncraft"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "exploration_master",
     "parent": "exploration",
     "icon": "minecraft:filled_map",
@@ -9150,6 +9174,154 @@
       ],
       "need": 5,
       "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_scroll",
+    "parent": "end",
+    "icon": "livingseasons:dragon_scroll",
+    "frame": "goal",
+    "title": "What the Old Smith Knew",
+    "description": "Learn Dragoncraft in the End",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/learned"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_scales",
+    "parent": "dragon_scroll",
+    "icon": "livingseasons:dragon_scale",
+    "frame": "goal",
+    "title": "Thick Skin",
+    "description": "Put dragon scales on a piece of armor",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/scales"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_set",
+    "parent": "dragon_scales",
+    "icon": "minecraft:netherite_chestplate",
+    "frame": "challenge",
+    "title": "More Dragon Than Knight",
+    "description": "Put scales on armor 12 times, enough for a whole set at level III",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/scales"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_wings",
+    "parent": "dragon_scales",
+    "icon": "livingseasons:dragon_wings",
+    "frame": "challenge",
+    "title": "Spread Them",
+    "description": "Put dragon wings on a chestplate",
+    "reward": [
+     {
+      "item": "minecraft:phantom_membrane",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/wings"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_shards",
+    "parent": "dragon_wings",
+    "icon": "livingseasons:dragon_shard",
+    "frame": "challenge",
+    "title": "A Knife on Every Finger",
+    "description": "Put shards on your wings 3 times",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/shards"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_guard",
+    "parent": "dragon_wings",
+    "icon": "minecraft:arrow",
+    "frame": "goal",
+    "title": "Not in the Back",
+    "description": "Stop 100 arrows with your wings",
+    "reward": [
+     {
+      "item": "minecraft:spectral_arrow",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/arrow"
+      ],
+      "need": 100,
+      "steps": 100,
       "name": "0_"
      }
     ]

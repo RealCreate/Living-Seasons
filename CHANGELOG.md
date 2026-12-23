@@ -15,6 +15,17 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads be
 - Two new advancements: Safe Travels and Friend of the Long Road.
 - New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
 
+## 1.33.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Dragon armor.** The Ender Dragon gives scales to everyone who fought it. At a dragon forge they go on the armor you already have, in three levels, and it keeps its runes. Every piece gets abilities of its own, from calm endermen to landings that throw monsters back, and a whole set roars when you are in danger.
+- **Dragon wings** of bone and skin. They fold on your back, open when you fly, beat when you jump, and tuck in for a dive. You can even take off from the ground. They grow only from a chestplate with scales.
+- **The wings guard you.** Folded they stop arrows from behind, and when you sneak they wrap around you. Split scales into shards and put them on the wings to stop more, and in the end to send the arrows back.
+- **Dragoncraft**, a new skill that you learn in the End from a Dragonsmith's Scroll. It opens all of this step by step.
+- Dragons in the air lose a scale now and then.
+- 7 new advancements. All numbers are in `config/livingseasons-dragonarmor.json`.
+
 ## 1.32.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep the Nether they have.
