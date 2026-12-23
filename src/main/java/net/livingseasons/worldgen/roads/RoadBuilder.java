@@ -74,6 +74,7 @@ final class RoadBuilder {
 	private static final int STRETCH = 220;
 
 	private final RoadNetwork network;
+	private final boolean everyWood;
 	private final WorldGenLevel level;
 	private final ChunkAccess chunk;
 	private final StructureManager structures;
@@ -86,6 +87,7 @@ final class RoadBuilder {
 
 	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		this.network = network;
+		everyWood = network != null && network.everyWood();
 		this.level = level;
 		this.chunk = chunk;
 		this.structures = structures;
@@ -439,6 +441,7 @@ final class RoadBuilder {
 		// Styles take turns along a road, and mix a little where they meet.
 		int stretch = (int) ((spot.index + hash(seed, x, z, 27) * 14) / STRETCH);
 		RoadStyle style = RoadStyle.on(top, biome, hash(seed, spot.road.id, stretch, 28));
+		Timber boards = everyWood ? Timber.in(biome, hash(seed, spot.road.id, stretch, 46), true) : Timber.SPRUCE;
 		double beyond = beyond(seed, spot);
 
 		if (beyond <= 0) {
@@ -446,9 +449,9 @@ final class RoadBuilder {
 			if (ground < y - 16) {
 				// A cave mouth or ravine opened up under the road: cross it on planks.
 				clear(x, y + 1, z, y + 4);
-				set(x, y, z, Blocks.SPRUCE_PLANKS.defaultBlockState());
+				set(x, y, z, boards.planks);
 				if (step) {
-					set(x, y + 1, z, Blocks.SPRUCE_SLAB.defaultBlockState());
+					set(x, y + 1, z, boards.slab);
 				}
 				return;
 			}
@@ -458,10 +461,11 @@ final class RoadBuilder {
 				}
 			}
 			clear(x, y + 1, z, Math.max(ground, y + 4));
-			BlockState surface = style.surface(beyond > -0.9, spot.index, worn(x, z));
+			BlockState surface = style.surface(beyond > -0.9, spot.index, worn(x, z), boards);
 			if (step) {
-				set(x, y, z, style.solid);
-				set(x, y + 1, z, style.slab);
+				boolean wooden = style == RoadStyle.BOARDS;
+				set(x, y, z, wooden ? boards.planks : style.solid);
+				set(x, y + 1, z, wooden ? boards.slab : style.slab);
 			} else if (!edge || wet || hash(seed, x, z, 23) > 0.22) {
 				pave(x, y, z, surface, style);
 				if (edge && !wet && !surface.is(Blocks.DIRT_PATH) && hash(seed, x, z, 50) < 0.05) {
@@ -559,7 +563,7 @@ final class RoadBuilder {
 		}
 		if (kind < 0.62 && within >= 1 && within <= 5) {
 			if (first) {
-				Timber wood = Timber.in(biome, hash(seed, spot.road.id, 0, 45));
+				Timber wood = Timber.in(biome, hash(seed, spot.road.id, 0, 45), everyWood);
 				if (within == 1 || within == 5) {
 					set(x, surface + 1, z, wood.log);
 				} else {
@@ -619,7 +623,7 @@ final class RoadBuilder {
 			set(x, y, z, RoadStyle.COBBLE.solid);
 			set(x, y + 1, z, RoadStyle.COBBLE.slab);
 		} else {
-			pave(x, y, z, RoadStyle.COBBLE.surface(wall, spot.index, hash(seed, x, z, 22)), RoadStyle.COBBLE);
+			pave(x, y, z, RoadStyle.COBBLE.surface(wall, spot.index, hash(seed, x, z, 22), Timber.SPRUCE), RoadStyle.COBBLE);
 		}
 		if (frame) {
 			if (wall) {
@@ -663,7 +667,7 @@ final class RoadBuilder {
 				continue;
 			}
 			lamp(x, ground, z, (int) Math.signum(road.x[i] - x), (int) Math.signum(road.z[i] - z), Math.abs(tx) > Math.abs(tz),
-				Timber.in(level.getBiome(pos.set(x, ground, z)), hash(seed, road.id, 0, 45)), hash(seed, road.id, fromEnd < i ? 1 : 0, 47));
+				Timber.in(level.getBiome(pos.set(x, ground, z)), hash(seed, road.id, 0, 45), everyWood), hash(seed, road.id, fromEnd < i ? 1 : 0, 47));
 		}
 	}
 
