@@ -1,6 +1,7 @@
 package net.livingseasons.client.deeds;
 
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.skills.MountCard;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Standings;
 import net.livingseasons.deeds.StandingsPayload;
@@ -36,7 +37,7 @@ public final class Leaderboard {
 	public static void extract(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		if (entries.isEmpty() || mc.player == null || !(SeasonsConfig.INSTANCE.leaderboardPinned || mc.options.keyPlayerList.isDown())
-			|| ClientCompat.screen(mc) instanceof DeedsScreen) {
+			|| ClientCompat.screen(mc) instanceof DeedsScreen || MountCard.showing()) {
 			return;
 		}
 		Font font = mc.font;
