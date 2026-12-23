@@ -90,7 +90,7 @@ def main():
     with open(os.path.join(out, "pack.mcmeta"), "w") as f:
         json.dump({"pack": {"description": "Living Worlds 2 with the biomes of Biomes O' Plenty",
                             "min_format": [pack_format, 0], "max_format": [pack_format, 0]}}, f, indent=1)
-    b2.placement(vanilla, report, lowland, OTHER, CAVES, BOP + "volcanic_plains")
+    b2.placement(vanilla, report, lowland, OTHER, CAVES)
 
 if __name__ == "__main__":
     main()

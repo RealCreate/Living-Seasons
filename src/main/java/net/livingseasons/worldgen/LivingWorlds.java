@@ -117,7 +117,6 @@ public final class LivingWorlds {
 			settings = (isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults()).copy();
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
 			settings.fallenPetals = isNew;
-			settings.volcanoes = isNew ? settings.volcanoes : 0;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
@@ -132,15 +131,6 @@ public final class LivingWorlds {
 			// Going on without them would generate different terrain next to what is already there.
 			throw new IllegalStateException("Could not apply this world's Living Seasons settings", e);
 		}
-	}
-
-	/** The height that land of a given height gets under this world's build limit, and the other way round. */
-	public static double scaled(double height) {
-		return height <= SettingsPack.FIXED_BELOW ? height : SettingsPack.FIXED_BELOW + (height - SettingsPack.FIXED_BELOW) * SettingsPack.heightScale(WorldSettings.active().worldTop);
-	}
-
-	public static double natural(double height) {
-		return height <= SettingsPack.FIXED_BELOW ? height : SettingsPack.FIXED_BELOW + (height - SettingsPack.FIXED_BELOW) / SettingsPack.heightScale(WorldSettings.active().worldTop);
 	}
 
 	/** The Biomes O' Plenty pack replaces one file of our terrain pack, so it belongs right above it and is nothing without it. */

@@ -1,8 +1,0 @@
-{
- "type": "livingseasons:volcano",
- "part": "height",
- "input": "livingseasons:overworld/v2/natural_land",
- "land": "livingseasons:overworld/v2/natural_land",
- "valley": "livingseasons:overworld/v2/valley",
- "continents": "minecraft:overworld/continents"
-}

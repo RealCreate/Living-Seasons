@@ -32,11 +32,6 @@ def cache(a): return {"type": "minecraft:cache", "input": a}
 def clamp(a, lo, hi): return {"type": "minecraft:clamp", "input": a, "min": lo, "max": hi}
 def noise(name, scale=1.0): return {"type": "minecraft:noise", "noise": ref(name), "xz_scale": scale, "y_scale": 0.0}
 
-def volcano(part, value):
-    """Adds volcanoes to one function of the terrain; the mod knows where they stand (VolcanoFunction.java)."""
-    return {"type": ref("volcano"), "part": part, "input": value, "land": ref("overworld/v2/natural_land"),
-            "valley": ref("overworld/v2/valley"), "continents": "minecraft:overworld/continents"}
-
 def spline(coordinate, *points):
     """A smooth curve through (x, value) points; slopes are chosen so it never overshoots."""
     out = []
@@ -130,12 +125,8 @@ def functions(vanilla_offset):
 
     # River bed (as wide as the river biome, which ends at 0.05), bank, flood plain, then the valley wall. Far from the line this is out of the way.
     channel = spline(r("valley"), (0.0, -0.6), (0.03, -0.545), (0.044, -0.515), (0.053, y(65)), (0.075, y(68)), (0.13, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
-    f["natural_land"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
+    f["natural_offset"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
                                    (y(420), y(400)), (y(560), y(440)), (y(760), y(455))), channel))
-
-    # Volcanoes stand on that land. In worlds from before they existed these functions are the same as their input.
-    f["volcano"] = volcano("height", r("natural_land"))
-    f["natural_offset"] = cache(r("volcano"))
 
     above = high(0.0, add(r("natural_offset"), -y(90)))
     f["offset"] = cache(add(low(r("natural_offset"), y(90)), mul(r("setting/height_scale"), above)))
@@ -143,7 +134,7 @@ def functions(vanilla_offset):
     # Climate follows the real height of the land, so mountains in warm zones still go up through forest, meadow, bare
     # rock and snow, and peaks always get peak biomes.
     rise = high(0.0, add(r("natural_offset"), -y(165)))
-    f["temperature"] = cache(volcano("heat", clamp(add(r("temperature_zones"), mul(-0.62, rise)), -1.0, 1.0)))
+    f["temperature"] = cache(clamp(add(r("temperature_zones"), mul(-0.62, rise)), -1.0, 1.0))
     f["peak"] = cache(clamp(mul(1.6, add(r("natural_offset"), -y(215))), 0.0, 1.0))
     keep = add(1.0, mul(-1.0, r("peak")))
     f["erosion"] = cache(add(mul(keep, e), mul(-0.85, r("peak"))))

@@ -23,7 +23,6 @@
 			"net.livingseasons.test.WorldgenVisualTest",
 			"net.livingseasons.test.BiomeMapTest",
 			"net.livingseasons.test.OldWorldTest",
-			"net.livingseasons.test.VolcanoTest",
 			"net.livingseasons.test.FallenPetalsTest",
 			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",

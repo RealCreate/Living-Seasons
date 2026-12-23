@@ -240,7 +240,7 @@ public final class RockGrower {
 	}
 
 	/** Smooth value noise from -1 to 1. */
-	public static double noise(long seed, double x, double y, double z) {
+	static double noise(long seed, double x, double y, double z) {
 		int ix = (int) Math.floor(x), iy = (int) Math.floor(y), iz = (int) Math.floor(z);
 		double fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz);
 		double out = 0;

@@ -146,11 +146,6 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	 * Takes a picture. Every tick of a client test also draws a frame, which is slow without a graphics card, so the land is made
 	 * first while the client sees next to nothing, and only then drawn.
 	 */
-	static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name, int chunks) {
-		distance = chunks;
-		look(context, sp, x, y, z, yaw, pitch, name);
-	}
-
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
 		var server = sp.getServer();
 		see(context, 2);

@@ -36,7 +36,7 @@ final class SettingsPack implements PackResources {
 	private static final String DENSITY = "worldgen/density_function/overworld/";
 	private static final int MIN_Y = -64;
 	/** Mountains keep their shape and are squeezed or stretched above this height, see terrain_v2.py. */
-	static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
+	private static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
 
 	private final PackResources base;
 	private final Map<Identifier, byte[]> files = new HashMap<>();
@@ -45,10 +45,11 @@ final class SettingsPack implements PackResources {
 
 	SettingsPack(PackResources base, WorldSettings s) throws IOException {
 		this.base = base;
+		double peak = peak(s.worldTop);
 		number("mountain_height", 3.1 * s.mountainHeight);
 		number("river_band", 0.009 * s.riverWidth);
 		number("river_band_low", -0.009 * s.riverWidth);
-		number("height_scale", heightScale(s.worldTop));
+		number("height_scale", (peak - FIXED_BELOW) / (DEFAULT_PEAK - FIXED_BELOW));
 		// Vanilla is 0.27; higher means less open space.
 		number("cave_bias", 0.2 + 0.1 * (1 - s.caveSize));
 		scale(vanilla(DENSITY + "continents.json"), 1 / s.continentSize);
@@ -90,11 +91,6 @@ final class SettingsPack implements PackResources {
 			return DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * (DEFAULT_PEAK - 279) / (WorldSettings.DEFAULT_TOP - WorldSettings.VANILLA_TOP);
 		}
 		return Math.min(top - 40, DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * 208.0 / 192);
-	}
-
-	/** How much the land above {@link #FIXED_BELOW} is squeezed or stretched. */
-	static double heightScale(int worldTop) {
-		return (peak(worldTop) - FIXED_BELOW) / (DEFAULT_PEAK - FIXED_BELOW);
 	}
 
 	private static Identifier vanilla(String path) {
