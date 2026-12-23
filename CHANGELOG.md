@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.33.0
+## 1.35.0
 
 For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already have keep the End they were made with.
 
@@ -17,6 +17,20 @@ For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already
 - **Building blocks**: duskwood and amberwood with everything that belongs to a wood, voidstone and its bricks, two kinds of crystal, star lamps, three kinds of ground and glowing plants.
 - Wayshrines and Great Runestones of the End stand in the shrines and village squares.
 - The new line **The End** on the world settings page keeps Minecraft's own End instead. Enderman farms by the main island work as before.
+
+## 1.32.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep the Nether they have.
+
+- **A new Nether.** Great halls with natural pillars and hanging spikes, terraces, massifs with tunnels through them, rock bridges, lava rivers in canyons and wide lava seas.
+- **Six new biomes**: the Molten Sea with its basalt islands and falls of lava, the Ash Waste with charred trees, the Dusk Forest where crimson and warped fungi grow together, the glowing Crystal Grove, the Obsidian Crags and the icy Frostfire Hollow. All five of Minecraft's are still there, and the Crimson and Warped Forests have giant fungi.
+- **Every fortress stands in a soul sand valley or in the middle of a lava lake**, so there is always a good place for a wither skeleton farm.
+- **The roof is as it was**: flat bedrock with free space above it. Zombified piglins live in all new biomes, so gold farms work above them as well.
+- **Ruins of an old blackstone road** with broken bridges, a chest and a Great Runestone of crimson, warped, basalt or blackstone.
+- **Biomes O' Plenty joins in**: with that mod installed, its Crystalline Chasm, Withered Abyss, Undergrowth and Erupting Inferno have their place on the same map.
+- You see further through the fog of the Nether, in every world with our terrain.
+- "Nether" on the world settings page, or `nether` in `livingseasons-world.json`, gives a new world Minecraft's own Nether instead.
+- The volcano has its name on the screen when you walk in.
 
 ## 1.30.1
 

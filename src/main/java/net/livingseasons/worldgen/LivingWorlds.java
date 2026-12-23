@@ -119,6 +119,7 @@ public final class LivingWorlds {
 			other.groundShapes = 0;
 			other.villages = WorldSettings.VILLAGES_GAME;
 			other.end = WorldSettings.END_GAME;
+			other.nether = WorldSettings.NETHER_GAME;
 			other.setYungsStructures(false);
 			WorldSettings.activate(other);
 			return opened;
@@ -138,6 +139,7 @@ public final class LivingWorlds {
 			}
 			settings.volcanoes = isNew ? settings.volcanoes : 0;
 			settings.villages = isNew ? settings.villages : WorldSettings.VILLAGES_GAME;
+			settings.nether = isNew ? settings.nether : WorldSettings.NETHER_GAME;
 			settings.rareBuildings = isNew ? settings.rareBuildings : 0;
 			settings.end = isNew ? settings.end : WorldSettings.END_GAME;
 		}
@@ -153,7 +155,7 @@ public final class LivingWorlds {
 			});
 		}
 		boolean plainTerrain = settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty();
-		if (plainTerrain && settings.rareBuildings == 0 && settings.end == WorldSettings.END_OURS) {
+		if (plainTerrain && settings.rareBuildings == 0 && settings.end == WorldSettings.END_OURS && settings.nether == WorldSettings.NETHER_OURS) {
 			return opened;
 		}
 		try {
@@ -164,8 +166,16 @@ public final class LivingWorlds {
 			if (settings.rareBuildings > 0) {
 				out.add(new RareBuildings(opened, settings.rareBuildings));
 			}
+			// Only the creation screen and a world's first start read the preset; later the world has its generators saved.
+			List<String> plain = new ArrayList<>();
+			if (settings.nether == WorldSettings.NETHER_GAME) {
+				plain.add("minecraft:the_nether");
+			}
 			if (settings.end == WorldSettings.END_GAME) {
-				out.add(new GameDimensions(opened, List.of("minecraft:the_end")));
+				plain.add("minecraft:the_end");
+			}
+			if (!plain.isEmpty()) {
+				out.add(new PlainDimensions(opened, plain));
 			}
 			return out;
 		} catch (Exception e) {

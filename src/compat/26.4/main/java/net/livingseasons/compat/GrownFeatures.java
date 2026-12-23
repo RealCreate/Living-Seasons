@@ -29,6 +29,7 @@ public final class GrownFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_ground"), EndGround.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_garden"), EndPlants.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("end_land"), EndLandFunction.CODEC);
+		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("nether"), NetherFunction.CODEC);
 	}
 
 	public record Tree(TreePlacer.Config config) implements Feature {
