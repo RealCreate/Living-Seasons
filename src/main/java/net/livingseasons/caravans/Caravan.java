@@ -4,6 +4,8 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.carts.Cart;
 import net.livingseasons.caravans.Journey.Part;
 import net.livingseasons.caravans.Journey.Place;
+import net.livingseasons.danger.Danger;
+import net.livingseasons.danger.Fights;
 import net.livingseasons.guards.Guard;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.VillagerConfig;
@@ -34,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -71,6 +72,8 @@ final class Caravan {
 	private int stuck;
 	private int trouble;
 	private int noAnimals;
+	/** How long it has stood because of a fight, in ticks. */
+	private int fighting;
 	private long alarm = -1000;
 	private long robbers = -1;
 	private boolean ours;
@@ -105,6 +108,10 @@ final class Caravan {
 		return null;
 	}
 
+	private List<Guard> guards(ServerLevel level) {
+		return level.getEntitiesOfClass(Guard.class, cart.getBoundingBox().inflate(48), g -> g.post() == cart);
+	}
+
 	/** Whether someone or something belongs to this caravan. */
 	boolean has(Entity entity) {
 		return entity == cart || entity.getVehicle() == cart || entity instanceof Guard guard && guard.post() == cart;
@@ -129,8 +136,8 @@ final class Caravan {
 			trader.removeAllGoals(goal -> goal instanceof UseItemGoal);
 		}
 		long now = level.getGameTime();
-		Player close = level.getNearestPlayer(cart, FAR);
-		if (close != null) {
+		// Those who only watch count too.
+		if (level.players().stream().anyMatch(p -> p.distanceToSqr(cart) < FAR * FAR)) {
 			if (now - journey.seen() > 100) {
 				set(journey.seenAt(now));
 			}
@@ -144,9 +151,20 @@ final class Caravan {
 			robbers = -1;
 			robbers(level);
 		}
-		if (trader.getLastHurtByMob() != null && trader.tickCount - trader.getLastHurtByMobTimestamp() < 60 || level.getEntitiesOfClass(Guard.class, cart.getBoundingBox().inflate(30), g -> g.post() == cart)
-			.stream().anyMatch(g -> g.getTarget() != null || !g.isPassenger())) {
+		if (trader.getLastHurtByMob() != null && trader.tickCount - trader.getLastHurtByMobTimestamp() < 60 || guards(level).stream().anyMatch(g -> g.getTarget() != null || !g.isPassenger())) {
 			alarm = now;
+			fighting += EVERY;
+			// Some fights have no end, such as one with a monster that nobody can get to.
+			if (fighting > 20 * 90) {
+				guards(level).forEach(Guard::recall);
+				alarm = -1000;
+				fighting = 0;
+			}
+		} else {
+			fighting = 0;
+			if (cart.tickCount % 60 < EVERY) {
+				trader.heal(1);
+			}
 		}
 		if (journey.part() == Part.RESTING) {
 			cart.halt();
@@ -487,6 +505,8 @@ final class Caravan {
 			if (robber != null) {
 				came++;
 				robber.setTarget(trader());
+				// No farm makes these, wherever they stand and whoever hit them first.
+				Fights.setFought(robber, Danger.level(level, at));
 			}
 		}
 		if (came > 0) {
@@ -501,6 +521,11 @@ final class Caravan {
 
 	/** New ones come when the old ones are dead, or it would stand there forever. */
 	private void llamas(ServerLevel level) {
+		for (Mob llama : cart.animals()) {
+			if (llama.getTarget() instanceof Guard || llama.getTarget() instanceof Player) {
+				llama.setTarget(null);
+			}
+		}
 		noAnimals = cart.animals().isEmpty() ? noAnimals + EVERY : 0;
 		if (noAnimals > 400) {
 			noAnimals = 0;
@@ -528,6 +553,7 @@ final class Caravan {
 
 	/** Without its trader there is no caravan: the llamas run off, the guards go home, and what was on the cart lies on the road. */
 	private void fallApart(ServerLevel level) {
+		LivingSeasons.LOGGER.info("A caravan at {} has lost its trader, on board are {}", cart.blockPosition(), cart.getPassengers());
 		for (Mob animal : cart.animals()) {
 			animal.stopRiding();
 			if (animal instanceof TraderLlama llama) {
@@ -535,7 +561,7 @@ final class Caravan {
 				llama.setDespawnDelay(48000);
 			}
 		}
-		level.getEntitiesOfClass(Guard.class, new AABB(cart.blockPosition()).inflate(48), g -> g.post() == cart).forEach(Guard::dismiss);
+		guards(level).forEach(Guard::dismiss);
 		level.sendParticles(ParticleTypes.POOF, cart.getX(), cart.getY() + 1, cart.getZ(), 30, 1, 0.7, 1, 0.02);
 		cart.playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.8f, 0.8f);
 		cart.ejectPassengers();
@@ -545,7 +571,7 @@ final class Caravan {
 	/** Goes without a trace. */
 	void vanish() {
 		if (cart.level() instanceof ServerLevel level) {
-			level.getEntitiesOfClass(Guard.class, new AABB(cart.blockPosition()).inflate(48), g -> g.post() == cart).forEach(Entity::discard);
+			guards(level).forEach(Entity::discard);
 		}
 		cart.clearContent();
 		List.copyOf(cart.getPassengers()).forEach(Entity::discard);

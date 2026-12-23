@@ -113,7 +113,7 @@ public final class Caravans {
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, killed, source) -> {
 			if (killer instanceof ServerPlayer player && killed instanceof Enemy && Fights.rewardLevel(killed) >= 0) {
 				for (Caravan caravan : ALL.values()) {
-					if (caravan.cart.level() == level && caravan.cart.distanceToSqr(killed) < 28 * 28) {
+					if (caravan.cart.level() == level && caravan.cart.distanceToSqr(killed) < 36 * 36) {
 						caravan.helped(player);
 					}
 				}

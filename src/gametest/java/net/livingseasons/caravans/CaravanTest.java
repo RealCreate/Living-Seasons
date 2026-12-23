@@ -35,7 +35,7 @@ import java.util.function.Function;
 /**
  * A trader caravan on a real road: it comes when called, drives into the village, rests at the square, goes on to the next one,
  * is robbed and defended, is there again after the world was closed, and falls apart without its trader.
- * LS_PART picks parts by name: village, robbers, end. LS_SEED picks the world.
+ * LS_PART picks parts by name: village, robbers, call, end; photo, only by its name, takes pictures of four caravans on a meadow. LS_SEED picks the world.
  */
 public class CaravanTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -43,6 +43,10 @@ public class CaravanTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (SmokeTest.skip(this)) {
+			return;
+		}
+		if ("photo".equals(PART)) {
+			pictures(context);
 			return;
 		}
 		WorldSettings settings = new WorldSettings();
@@ -68,6 +72,9 @@ public class CaravanTest implements FabricClientGameTest {
 			}
 			if ("robbers".matches(PART)) {
 				robbers(context, server, trip);
+			}
+			if ("call".matches(PART)) {
+				call(context, server, trip);
 			}
 			if (!"end".matches(PART)) {
 				return;
@@ -158,7 +165,7 @@ public class CaravanTest implements FabricClientGameTest {
 
 	private void village(ClientGameTestContext context, TestServerContext server, Trip trip) {
 		context.getInput().resizeWindow(427, 240);
-		Caravan caravan = meet(context, server, trip, trip.length() - 70);
+		Caravan caravan = meet(context, server, trip, trip.length() - 40);
 		watch(server, caravan, 2.6, 7, 2);
 		context.waitTicks(25);
 		photo(context, "caravan_road");
@@ -204,6 +211,11 @@ public class CaravanTest implements FabricClientGameTest {
 			return 0;
 		});
 		for (t = 0; t < 240 && on(server, p -> caravan.journey().part()) != Part.ROAD; t++) {
+			check(on(server, p -> !caravan.cart.isRemoved()), "It must not fall apart in the village: " + on(server, p -> caravan.cart.position() + " " + caravan.cart.getRemovalReason()));
+			if (t % 20 == 0) {
+				String place = on(server, p -> caravan.journey().part() + " " + caravan.cart.position());
+				System.out.println("[CaravanTest] " + place);
+			}
 			context.waitTicks(10);
 			watch(server, caravan, 6, 7, 5);
 		}
@@ -219,6 +231,71 @@ public class CaravanTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		check(on(server, p -> p.level().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(60), e -> e instanceof Guard || e instanceof Cart || e instanceof WanderingTrader || e.is(EntityTypes.TRADER_LLAMA) || e.is(EntityTypes.ITEM)).size()) == 0, "It must leave nothing behind");
+	}
+
+	private static void pictures(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : List.of("gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 3000",
+				"weather clear", "season set summer 3", "difficulty normal", "gamemode spectator @p", "forceload add -32 -32 40 60", "fill -30 149 -30 40 149 60 grass_block")) {
+				server.runCommand(c);
+			}
+			for (int x = 0; x < 28; x += 7) {
+				server.runCommand("fill " + (x - 2) + " 149 -30 " + (x + 1) + " 149 60 dirt_path");
+			}
+			server.runCommand("tp @p 10 153 24 180 10");
+			context.waitTicks(100);
+			List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> biomes = List.of(net.minecraft.world.level.biome.Biomes.DESERT,
+				net.minecraft.world.level.biome.Biomes.CHERRY_GROVE, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS, net.minecraft.world.level.biome.Biomes.JUNGLE);
+			List<Caravan> caravans = on(server, p -> {
+				List<Caravan> out = new java.util.ArrayList<>();
+				var all = p.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
+				for (int k = 0; k < 4; k++) {
+					float[] x = new float[80];
+					float[] z = new float[80];
+					short[] y = new short[80];
+					for (int i = 0; i < 80; i++) {
+						x[i] = k * 7;
+						z[i] = i - 25;
+						y[i] = 149;
+					}
+					var stop = new RoadTrips.Stop(1000, 1000, 0, 0, all.getOrThrow(biomes.get(k)));
+					out.add(Caravans.spawn(p.level(), new Trip(stop, stop, x, z, y, new byte[80]), 10 + k % 2 * 3));
+				}
+				return out;
+			});
+			context.waitTicks(60);
+			view(server, -7, 153.5, 14, 11, 150, -4);
+			context.waitTicks(20);
+			photo(context, "caravan_lands");
+			double z = on(server, p -> caravans.get(1).cart.getZ());
+			view(server, 4.2, 152.6, z + 5.6, 7, 151.9, z + 0.8);
+			context.waitTicks(3);
+			photo(context, "caravan_guards");
+			on(server, p -> {
+				for (int k = 1; k < 4; k++) {
+					caravans.get(k).vanish();
+				}
+				caravans.getFirst().robbers(p.level());
+				return 0;
+			});
+			for (int t = 0; t < 60 && on(server, p -> guards(p).stream().noneMatch(g -> g.getTarget() != null && g.distanceTo(g.getTarget()) < 4)); t++) {
+				context.waitTicks(3);
+			}
+			var at = on(server, p -> guards(p).stream().filter(g -> g.getTarget() != null).findFirst().map(Entity::position).orElse(caravans.getFirst().cart.position()));
+			var cart = on(server, p -> caravans.getFirst().cart.position());
+			view(server, at.x + (at.x - cart.x) * 0.5 + 3, 153, at.z + (at.z - cart.z) * 0.5 + 3, (at.x + cart.x) / 2, 150.6, (at.z + cart.z) / 2);
+			context.waitTicks(3);
+			photo(context, "caravan_battle");
+		}
+	}
+
+	private static void view(TestServerContext server, double x, double y, double z, double toX, double toY, double toZ) {
+		double eye = y + 1.62;
+		on(server, p -> {
+			p.teleportTo(p.level(), x, y, z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(x - toX, toZ - z)), (float) Math.toDegrees(Math.atan2(eye - toY, Math.hypot(toX - x, toZ - z))), true);
+			return 0;
+		});
 	}
 
 	private void robbers(ClientGameTestContext context, TestServerContext server, Trip trip) {
@@ -294,6 +371,35 @@ public class CaravanTest implements FabricClientGameTest {
 			return 0;
 		});
 		server.runCommand("gamemode spectator @p");
+	}
+
+	/** One that comes by itself, out of sight, and the game's own trader, who has nothing to do with it. */
+	private void call(ClientGameTestContext context, TestServerContext server, Trip trip) {
+		int at = trip.length() / 2;
+		server.runCommand(String.format(Locale.ROOT, "tp @p %.1f %d %.1f", trip.x()[at], trip.y()[at] + 3, trip.z()[at]));
+		context.waitTicks(140);
+		server.runCommand("execute as @p at @s run caravan");
+		for (int t = 0; t < 40 && on(server, p -> Caravans.all().isEmpty()); t++) {
+			context.waitTicks(5);
+		}
+		check(on(server, p -> Caravans.all().size()) == 1, "A caravan must come when called");
+		Caravan caravan = on(server, p -> Caravans.all().getFirst());
+		double far = on(server, p -> Math.sqrt(p.distanceToSqr(caravan.cart)));
+		check(far > 40, "It must not appear in front of the player, but " + far + " away");
+		double near = far;
+		for (int t = 0; t < 120 && near > 12; t++) {
+			context.waitTicks(10);
+			near = Math.min(near, on(server, p -> Math.sqrt(p.distanceToSqr(caravan.cart))));
+		}
+		System.out.printf("[CaravanTest] called from %.0f blocks away, came as near as %.0f%n", far, near);
+		check(near <= 12, "It must pass by the player, not stay " + near + " away");
+		on(server, p -> {
+			WanderingTrader usual = EntityTypes.WANDERING_TRADER.spawn(p.level(), p.blockPosition(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			check(!usual.isPassenger() && !usual.hasCustomName() && usual.getOffers().stream().noneMatch(Land::isCaravan), "The game's own trader must stay as he is");
+			usual.discard();
+			caravan.vanish();
+			return 0;
+		});
 	}
 
 	private void end(ClientGameTestContext context, TestServerContext server) {

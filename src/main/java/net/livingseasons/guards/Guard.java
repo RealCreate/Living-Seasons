@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
@@ -104,6 +105,15 @@ public class Guard extends PathfinderMob {
 		return post != null && level() instanceof ServerLevel level ? level.getEntity(post) : null;
 	}
 
+	/** Enough of it: back on the cart at once. */
+	public void recall() {
+		Entity at = post();
+		if (at != null) {
+			setTarget(null);
+			startRiding(at, true, true);
+		}
+	}
+
 	/** Nobody needs them any more. They go home. */
 	public void dismiss() {
 		post = null;
@@ -144,7 +154,8 @@ public class Guard extends PathfinderMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return !(target instanceof AbstractVillager) && !(target instanceof IronGolem) && !(target instanceof Guard) && super.canAttack(target);
+		// The llamas of a caravan spit at robbers, and don't always hit them.
+		return !(target instanceof AbstractVillager) && !(target instanceof TraderLlama) && !(target instanceof IronGolem) && !(target instanceof Guard) && super.canAttack(target);
 	}
 
 	@Override
