@@ -13,10 +13,21 @@ For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already
 - **The Crystal Colossus** sleeps in the crystal sanctums. Four star shards on the altar wake it. Every blow announces itself, but it is not easy.
 - **New creatures**: the skyray, which carries you from island to island for some lumen fruit, the void stalker, which steps behind you, and the shardlings of the crags.
 - **Ways to get around**: gale vents that throw you up, the Gale Heart that does so anywhere, and the Void Charm, which brings you back when you fall.
-- **Ender amber**, the rarest thing here: in guarded treasures, from the first Colossus of each sanctum, from elders who trust you, and in the bark of the oldest amber trees.
+- **Ender amber**, the rarest thing here: in guarded treasures, from the first Colossus of each sanctum, from elders who trust you, and in the bark of the oldest amber trees. It is the glue that the dragon forge now asks for, in place of dragon's breath. In worlds you already have, some chests of end cities hold it.
 - **Building blocks**: duskwood and amberwood with everything that belongs to a wood, voidstone and its bricks, two kinds of crystal, star lamps, three kinds of ground and glowing plants.
 - Wayshrines and Great Runestones of the End stand in the shrines and village squares.
 - The new line **The End** on the world settings page keeps Minecraft's own End instead. Enderman farms by the main island work as before.
+
+## 1.33.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Dragon armor.** The Ender Dragon gives scales to everyone who fought it. At a dragon forge they go on the armor you already have, in three levels, and it keeps its runes. Every piece gets abilities of its own, from calm endermen to landings that throw monsters back, and a whole set roars when you are in danger.
+- **Dragon wings** of bone and skin. They fold on your back, open when you fly, beat when you jump, and tuck in for a dive. You can even take off from the ground. They grow only from a chestplate with scales.
+- **The wings guard you.** Folded they stop arrows from behind, and when you sneak they wrap around you. Split scales into shards and put them on the wings to stop more, and in the end to send the arrows back.
+- **Dragoncraft**, a new skill that you learn in the End from a Dragonsmith's Scroll. It opens all of this step by step.
+- Dragons in the air lose a scale now and then.
+- 7 new advancements. All numbers are in `config/livingseasons-dragonarmor.json`.
 
 ## 1.32.0
 

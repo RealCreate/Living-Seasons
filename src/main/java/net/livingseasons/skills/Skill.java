@@ -155,7 +155,15 @@ public enum Skill {
 			Trial.distinct("en2", "Carve a rune in every season", 4, Trial.Kind.CARVE, e -> e.season().name()),
 			Trial.count("en3", "Carve 3 runes that are worth step V or more", 3, Trial.Kind.CARVE, e -> e.amount() >= 5 ? 1 : 0),
 			Trial.count("en4", "Carve 5 times with greater runes", 5, Trial.Kind.CARVE, e -> e.distance() > 0 ? 1 : 0)),
-		Perk.FINE_GRINDER, Perk.THRIFTY_CARVER, Perk.DEEP_CARVER, Perk.RUNE_FINDER);
+		Perk.FINE_GRINDER, Perk.THRIFTY_CARVER, Perk.DEEP_CARVER, Perk.RUNE_FINDER),
+	/** Learned in the End, from a dragonsmith's scroll. Until then it gives nothing and counts nothing. */
+	DRAGONCRAFT("dragoncraft", "Dragoncraft", null, null, 1f, null,
+		List.of(
+			Trial.distinct("dc1", "Graft scales onto 4 different kinds of armor", 4, Trial.Kind.GRAFT, Trial.Event::key),
+			Trial.count("dc2", "Fly 10000 blocks on your own wings", 10000, Trial.Kind.WINGS, Trial.Event::amount),
+			Trial.count("dc3", "Stop 50 arrows with your wings", 50, Trial.Kind.WING_GUARD, Trial.Event::amount),
+			Trial.count("dc4", "Defeat the Ender Dragon 8 times", 8, Trial.Kind.DRAGON, Trial.Event::amount)),
+		Perk.SCALE_SAVER, Perk.DEEP_LUNGS, Perk.STRONG_PINIONS, Perk.UNBROKEN_GUARD);
 
 	/** The chapters of the skills book. */
 	public enum Chapter {
@@ -173,7 +181,7 @@ public enum Skill {
 				case CRAFTS -> List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY);
 				case COMBAT -> List.of(SWORDS, AXES, SPEARS, MACES, TRIDENTS, ARCHERY);
 				case ADVENTURE -> List.of(AGILITY, TOUGHNESS, SHIELDS, RIDING);
-				case LORE -> List.of(ENCHANTING, EXPLORATION, LUCK);
+				case LORE -> List.of(ENCHANTING, EXPLORATION, LUCK, DRAGONCRAFT);
 			};
 		}
 	}

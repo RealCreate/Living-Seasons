@@ -6,15 +6,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.livingseasons.compat.EndLandFunction;
+import net.livingseasons.end.EndItems;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.end.EndLand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 
 import java.util.Arrays;
 import java.util.List;
@@ -96,6 +99,18 @@ public class OurEndTest implements FabricClientGameTest {
 				System.out.println("[OurEnd] the game's own End has " + biomes + " " + blocks);
 				check(biomes.stream().allMatch(b -> b.startsWith("minecraft:")) && blocks.stream().allMatch(b -> b.startsWith("minecraft:")) && blocks.size() > 1, "our End is there although it was turned off");
 			});
+			TestServerContext server = sp.getServer();
+			server.runCommand("gamemode creative @a");
+			server.runCommand("setblock 0 199 0 stone");
+			server.runCommand("tp @a 0 200 0");
+			context.waitTicks(40);
+			for (int i = 0; i < 40; i++) {
+				server.runCommand("loot spawn 4 199 0 loot minecraft:chests/end_city_treasure");
+			}
+			int amber = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(-30, 100, -30, 30, 260, 30)).stream()
+				.filter(e -> e.getItem().is(EndItems.ENDER_AMBER)).mapToInt(e -> e.getItem().getCount()).sum());
+			System.out.println("[OurEnd] amber in 40 chests of the game's own end cities: " + amber);
+			check(amber > 3 && amber < 25, "ender amber in the game's own end cities");
 		} finally {
 			context.runOnClient(client -> WorldSettings.pick(null));
 		}

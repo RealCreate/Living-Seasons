@@ -74,6 +74,7 @@ public class EndPlacesTest implements FabricClientGameTest {
 					server.runCommand("execute in the_end run tp @a " + server.computeOnServer(s -> square(end(s), box)));
 					context.waitTicks(40);
 					shoot(context, name + "_3");
+					server.runOnServer(s -> check(BlockPos.betweenClosedStream(box).anyMatch(p -> end(s).getBlockState(p).is(net.livingseasons.dragonarmor.DragonArmor.FORGE)), "the dragonsmith has no forge"));
 					List<BlockPos> people = server.computeOnServer(s -> end(s).getEntitiesOfClass(Endling.class, AABB.of(box)).stream().map(Endling::blockPosition).toList());
 					for (int i = 0; i < Math.min(5, people.size()); i++) {
 						BlockPos p = people.get(i);

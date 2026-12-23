@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"R": "minecraft:end_rod",
+		"B": "minecraft:dragon_breath",
+		"E": "minecraft:end_stone_bricks",
+		"A": "minecraft:anvil",
+		"O": "minecraft:obsidian"
+	},
+	"pattern": [
+		"RBR",
+		"EAE",
+		"OOO"
+	],
+	"result": {
+		"id": "livingseasons:dragon_forge"
+	}
+}

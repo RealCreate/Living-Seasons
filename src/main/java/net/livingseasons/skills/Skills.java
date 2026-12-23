@@ -319,6 +319,7 @@ public final class Skills {
 			case EXPLORATION -> "Hunger";
 			case RIDING -> "Mount speed";
 			case ENCHANTING -> "Carving cost";
+			case DRAGONCRAFT -> "Grafting cost";
 		};
 	}
 
@@ -339,6 +340,7 @@ public final class Skills {
 			case EXPLORATION -> "-" + percent(power, cfg.hungerSavingAtMax);
 			case RIDING -> "+" + percent(power, cfg.mountSpeedAtMax);
 			case ENCHANTING -> "-" + percent(power, cfg.carvingSavingAtMax);
+			case DRAGONCRAFT -> "-" + percent(power, cfg.graftingSavingAtMax);
 		};
 	}
 
@@ -364,6 +366,7 @@ public final class Skills {
 			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP.";
 			case RIDING -> "How much faster the animals you ride are. The proudest mounts only let a skilled rider near them.";
 			case ENCHANTING -> "How many fewer experience levels it costs to carve a rune. Every step of a rune also needs its own Enchanting level.";
+			case DRAGONCRAFT -> "How many fewer experience levels it costs to work with dragon scales. Your level also opens the craft step by step: see the dragon forge.";
 		};
 	}
 
