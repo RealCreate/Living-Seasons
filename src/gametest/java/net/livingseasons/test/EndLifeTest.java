@@ -52,6 +52,10 @@ public class EndLifeTest implements FabricClientGameTest {
 				client.options.vignette().set(false);
 				client.gui.hud.toggle();
 			});
+			farm(context, server);
+			if ("farm".equals(System.getenv("LS_LIFE"))) {
+				return;
+			}
 			String[] row = {"skyray", "void_stalker", "shardling", "crystal_colossus"};
 			for (int i = 0; i < row.length; i++) {
 				in(server, "summon livingseasons:" + row[i] + " " + (1606 - 4 * i) + (i == 0 ? " 201.5" : " 200") + " 0 {NoAI:1b,Rotation:[180f,0f]}");
@@ -80,6 +84,30 @@ public class EndLifeTest implements FabricClientGameTest {
 			boss(context, server, false);
 		}
 		System.out.println("[EndLife] all passed");
+	}
+
+	/** The place where everyone builds an enderman farm: over the void beside the main island. Nothing but endermen may appear there. */
+	private static void farm(ClientGameTestContext context, TestServerContext server) {
+		in(server, "forceload add 224 0");
+		context.waitTicks(40);
+		in(server, "setblock 230 109 0 glass");
+		in(server, "tp @a 230 110 0");
+		context.waitTicks(80);
+		in(server, "fill 218 64 -12 242 64 12 end_stone");
+		server.runCommand("gamerule spawn_mobs true");
+		server.runCommand("gamerule spawn_monsters true");
+		context.waitTicks(1200);
+		var kinds = server.computeOnServer(s -> {
+			java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+			end(s).getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(210, 50, -20, 250, 90, 20)).forEach(mob -> found.merge(mob.getType().toShortString(), 1, Integer::sum));
+			return found;
+		});
+		System.out.println("[EndLife] enderman farm after a minute: " + kinds);
+		check(kinds.size() == 1 && kinds.getOrDefault("enderman", 0) >= 10, "the enderman farm does not work");
+		server.runCommand("gamerule spawn_mobs false");
+		in(server, "kill @e[type=!player]");
+		in(server, "tp @a 1600 200 -9 0 6");
+		context.waitTicks(60);
 	}
 
 	private static void people(MinecraftServer server) {
