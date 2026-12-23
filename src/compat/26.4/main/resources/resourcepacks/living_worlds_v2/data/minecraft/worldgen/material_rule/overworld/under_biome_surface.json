@@ -357,7 +357,11 @@
      "livingseasons:olive_grove",
      "livingseasons:palm_grove",
      "livingseasons:bamboo_highlands",
-     "livingseasons:volcanic_fields"
+     "livingseasons:volcanic_fields",
+     "livingseasons:cloudwood",
+     "livingseasons:blossom_heights",
+     "livingseasons:moonglow_grove",
+     "livingseasons:amethyst_vale"
     ]
    },
    "then_run": {

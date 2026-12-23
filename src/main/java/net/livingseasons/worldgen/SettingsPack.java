@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import net.livingseasons.LivingSeasons;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -37,6 +38,10 @@ final class SettingsPack implements PackResources {
 	private static final int MIN_Y = -64;
 	/** Mountains keep their shape and are squeezed or stretched above this height, see terrain_v2.py. */
 	static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
+
+	/** Beds of flowers in our own biomes, and what grows there instead in a world with the blocks of Biomes O' Plenty. */
+	private static final Map<String, String> PLENTY_FLOWERS = Map.of("lavender", "lavender", "heather", "violet", "violet_flowers", "violet",
+			"blue_flowers", "glowflower", "bluebells", "blue_hydrangea", "daisies", "white_petals", "poppies", "orange_cosmos");
 
 	private final PackResources base;
 	private final Map<Identifier, byte[]> files = new HashMap<>();
@@ -78,6 +83,21 @@ final class SettingsPack implements PackResources {
 		dimension.addProperty("height", top - MIN_Y);
 		dimension.addProperty("logical_height", top - MIN_Y);
 		put(dimensionId, dimension);
+		if (WorldgenBlocks.usePlenty()) {
+			plentyFlowers();
+		}
+	}
+
+	private void plentyFlowers() throws IOException {
+		for (Map.Entry<String, String> bed : PLENTY_FLOWERS.entrySet()) {
+			Identifier flower = Identifier.fromNamespaceAndPath("biomesoplenty", bed.getValue()), id = LivingSeasons.id("worldgen/feature/" + bed.getKey() + ".json");
+			if (read(id) instanceof JsonObject feature && BuiltInRegistries.BLOCK.containsKey(flower)) {
+				JsonObject block = new JsonObject();
+				block.addProperty("id", flower.toString());
+				feature.add("to_place", block);
+				put(id, feature);
+			}
+		}
 	}
 
 	/**
