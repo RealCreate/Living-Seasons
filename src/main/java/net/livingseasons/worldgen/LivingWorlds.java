@@ -135,6 +135,7 @@ public final class LivingWorlds {
 			}
 			settings.volcanoes = isNew ? settings.volcanoes : 0;
 			settings.villages = isNew ? settings.villages : WorldSettings.VILLAGES_GAME;
+			settings.rareBuildings = isNew ? settings.rareBuildings : 0;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
@@ -147,12 +148,18 @@ public final class LivingWorlds {
 				return addon;
 			});
 		}
-		if (settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty()) {
+		boolean plainTerrain = settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty();
+		if (plainTerrain && settings.rareBuildings == 0) {
 			return opened;
 		}
 		try {
 			List<PackResources> out = new ArrayList<>(opened);
-			out.add(at + 1, new SettingsPack(opened.get(at), settings));
+			if (!plainTerrain) {
+				out.add(at + 1, new SettingsPack(opened.get(at), settings));
+			}
+			if (settings.rareBuildings > 0) {
+				out.add(new RareBuildings(opened, settings.rareBuildings));
+			}
 			return out;
 		} catch (Exception e) {
 			// Going on without them would generate different terrain next to what is already there.

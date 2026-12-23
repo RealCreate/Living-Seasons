@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 
 /**
  * Opens from the Customize button next to the Default world type. The build limit is a slider with a box to type it in.
- * Every other choice is one button that steps through a few named values. Details are in the tooltips. It uses vanilla's look, like the world creation screen around it.
+ * Another slider sets how common rare buildings are. Every other choice is one button that steps through a few named values. Details are in the tooltips. It uses vanilla's look, like the world creation screen around it.
  */
 public class WorldSettingsScreen extends Screen {
 	private record Value(String name, double number) {
@@ -85,11 +85,12 @@ public class WorldSettingsScreen extends Screen {
 
 	private final Screen parent;
 	private final Consumer<WorldSettings> done;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, PLENTY ? 26 : 33, PLENTY ? 30 : 33);
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 26, 30);
 	private final List<Button> buttons = new ArrayList<>();
 	private WorldSettings settings;
 	private HeightSlider heightSlider;
 	private HeightBox heightBox;
+	private BuildingsSlider buildingsSlider;
 
 	public WorldSettingsScreen(Screen parent, WorldSettings settings, Consumer<WorldSettings> done) {
 		super(text("title"));
@@ -102,7 +103,7 @@ public class WorldSettingsScreen extends Screen {
 	protected void init() {
 		buttons.clear();
 		layout.addTitleHeader(title, font);
-		GridLayout grid = new GridLayout().columnSpacing(4).rowSpacing(PLENTY ? 2 : 4);
+		GridLayout grid = new GridLayout().columnSpacing(4).rowSpacing(2);
 		GridLayout.RowHelper rows = grid.createRowHelper(2);
 		heightSlider = new HeightSlider();
 		heightBox = new HeightBox();
@@ -110,6 +111,7 @@ public class WorldSettingsScreen extends Screen {
 		height.addChild(heightSlider);
 		height.addChild(heightBox);
 		rows.addChild(height);
+		buildingsSlider = new BuildingsSlider();
 		for (Choice choice : CHOICES) {
 			Button button = Button.builder(choice.label(settings), b -> {
 				choice.step(settings);
@@ -117,6 +119,9 @@ public class WorldSettingsScreen extends Screen {
 			}).width(154).tooltip(Tooltip.create(text(choice.key + ".tip"))).build();
 			buttons.add(button);
 			rows.addChild(button);
+			if (choice.key.equals("structures")) {
+				rows.addChild(buildingsSlider);
+			}
 		}
 		layout.addToContents(grid);
 		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -125,6 +130,7 @@ public class WorldSettingsScreen extends Screen {
 			settings = WorldSettings.defaults();
 			heightSlider.show();
 			heightBox.show();
+			buildingsSlider.show();
 			for (int i = 0; i < buttons.size(); i++) {
 				buttons.get(i).setMessage(CHOICES.get(i).label(settings));
 			}
@@ -168,6 +174,40 @@ public class WorldSettingsScreen extends Screen {
 		protected void applyValue() {
 			settings.worldTop = WorldSettings.VANILLA_TOP + (int) Math.round(value * STEPS) * WorldSettings.TOP_STEP;
 			heightBox.show();
+		}
+	}
+
+	/** From half as many rare buildings as the plain game has to four times as many, with a place for just as many. */
+	private class BuildingsSlider extends AbstractSliderButton {
+		private static final double[] STEPS = {WorldSettings.FEWEST_BUILDINGS, 1, 1.5, WorldSettings.RARE_BUILDINGS, 3, WorldSettings.MOST_BUILDINGS};
+
+		BuildingsSlider() {
+			super(0, 0, 154, 20, CommonComponents.EMPTY, 0);
+			setTooltip(Tooltip.create(text("buildings.tip")));
+			show();
+		}
+
+		void show() {
+			int best = 0;
+			for (int i = 1; i < STEPS.length; i++) {
+				if (Math.abs(STEPS[i] - settings.rareBuildings) < Math.abs(STEPS[best] - settings.rareBuildings)) {
+					best = i;
+				}
+			}
+			value = (double) best / (STEPS.length - 1);
+			updateMessage();
+		}
+
+		@Override
+		protected void updateMessage() {
+			double now = settings.rareBuildings;
+			setMessage(CommonComponents.optionNameValue(text("buildings"), now == 1 ? text("value.minecraft")
+					: Component.literal((now == Math.rint(now) ? Integer.toString((int) now) : Double.toString(now)) + "x")));
+		}
+
+		@Override
+		protected void applyValue() {
+			settings.rareBuildings = STEPS[(int) Math.round(value * (STEPS.length - 1))];
 		}
 	}
 

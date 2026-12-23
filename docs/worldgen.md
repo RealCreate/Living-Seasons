@@ -14,6 +14,27 @@ python3 tools/worldgen/build_worldgen.py <data/minecraft> <reports/biome_paramet
 Check it in game with `./gradlew runClientGameTest` (WorldgenVisualTest). It writes `worldgen_map.png` and screenshots
 to `build/run/clientGameTest/screenshots` and logs chunk generation time.
 
+## Our own villages
+
+Package `villages`. One structure, `livingseasons:village`, stands in for the game's in worlds with `WorldSettings.villages` 1.
+
+- `VillageStyles` has one line for each kind of land: which biomes, the form of the houses, woods, rock, walls, roofs, colours and the one special
+  thing. A style name with a `+` at the end uses the woods of Biomes O' Plenty first. `GUESTS` is how many houses do so in other biomes.
+- `Buildings.get(Design)` draws a building from its kind, trade, style and seed. `HouseArchitect` has walls and roofs, `Homes` houses and
+  their furniture, `Landmarks` halls, chapels, towers and barns, `Yards` fields, pens, docks, gates and the special places.
+- `VillageLayout` decides where everything goes, from the seed and the heights of the untouched land. `VillageStructure` picks the
+  spot and leaves out places without room, `VillagePieces` saves and places the parts.
+- The land is shaped to the floors and streets (`Site.ofOwnVillage`), roads start at the street ends (`Village.layOut`), and trees keep
+  out of the way (`OldStones.onSquare`).
+- The structure set has the same numbers as `minecraft:villages`, because outposts and giant trees keep their distance by asking for that one.
+  `VillageStructure.setsOf` leaves out the set that a world does not use.
+- A saved village only knows its designs, not its blocks. Once released, a change to how something is drawn also changes the part of a
+  village in chunks that were not made yet, so change looks with care.
+- `tools/worldgen/villages.py` writes the biome tag, the structure files and the chests. Chests are modest: `danger` makes them richer further out.
+
+Look at houses with `LS_ONLY=HouseShowroomTest` (`LS_HOUSE` is a pattern for styles), which also checks that every bed and workplace can be
+reached, and at whole villages with `LS_ONLY=VillageTest`.
+
 ## Village roads
 
 Unlike the terrain, roads are Java code (`net.livingseasons.worldgen.roads`), because a road has to know the land for a
@@ -68,6 +89,18 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 - A chunk can only see structures that start up to 8 chunks away, so slopes end before that.
 - Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
   `LS_SHAPES=0` shows the land without it.
+
+## How common structures are
+
+`LS_SMOKE=1 LS_ONLY=StructureCensusTest` counts every kind of structure around the middle of a world, then generates the nearest of each
+of the game's own kinds and checks that it was built. `LS_OLD=make` on an older version and `LS_OLD=check` on the new one do the same
+for an existing world. A new biome needs to be in the `has_structure` tags, which `tags()` in the pack scripts fills in from the vanilla
+biome it is based on.
+
+`WorldSettings.rareBuildings` brings outposts, temples, igloos, huts, sea monuments and mansions closer together: 1 is as many as the plain
+game has, 2 is the default. `RareBuildings` rewrites the spacing in their structure sets in memory, and keeps them clear of villages. A
+world without this line in its file (made before 1.22.0) means 0, which touches nothing. Its rules are frozen once released. Roads need
+nothing extra, because `RoadNetwork.sitesNear` reads the placements of the running world. `LS_BUILDINGS=1` picks a number for the census.
 
 ## Keeping existing worlds stable
 
