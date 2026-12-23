@@ -16,7 +16,7 @@ import java.util.TreeMap;
 
 /**
  * Draws where the biomes of a new world lie, without generating it, and measures how well neighbours go together: the share
- * of land borders where the climate jumps. LS_SEED picks the seed. Runs only when LS_ONLY names it.
+ * of land borders where the climate jumps. LS_SEED picks the seed, LS_Y the height. Runs only when LS_ONLY names it.
  */
 public class BiomeMapTest implements FabricClientGameTest {
 	private static final int SIZE = 512, STEP = 32;
@@ -44,6 +44,9 @@ public class BiomeMapTest implements FabricClientGameTest {
 	private static void draw(MinecraftServer server) throws Exception {
 		var biomes = TestCompat.biomes(server.overworld());
 		int half = SIZE * STEP / 2;
+		// High in the air it has the same biomes as the ground below, and no caves.
+		String height = System.getenv("LS_Y");
+		int y = height == null ? 500 : Integer.parseInt(height);
 		@SuppressWarnings("unchecked")
 		Holder<Biome>[][] map = new Holder[SIZE][SIZE];
 		BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB);
@@ -51,8 +54,7 @@ public class BiomeMapTest implements FabricClientGameTest {
 		for (int i = 0; i < SIZE; i++) {
 			for (int j = 0; j < SIZE; j++) {
 				int x = i * STEP - half, z = j * STEP - half;
-				// High in the air: it has the same biomes as the ground below, and no caves.
-				map[i][j] = biomes.at(x >> 2, 500 >> 2, z >> 2);
+				map[i][j] = biomes.at(x >> 2, y >> 2, z >> 2);
 				String name = name(map[i][j]);
 				counts.merge(name, 1, Integer::sum);
 				image.setRGB(i, j, color(name, map[i][j].value().getBaseTemperature()));

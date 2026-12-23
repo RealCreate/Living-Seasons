@@ -89,8 +89,8 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			} else {
 				Files.write(file, kept);
 			}
-			check(fresh.riverWidth == 2 && !fresh.yungsStructures.isEmpty(), "defaults from an older version switch new things off");
-			check(world.yungsStructures.isEmpty(), "a world from an older version got new things");
+			check(fresh.riverWidth == 2 && fresh.volcanoes == 1 && !fresh.yungsStructures.isEmpty(), "defaults from an older version switch new things off");
+			check(world.volcanoes == 0 && world.yungsStructures.isEmpty(), "a world from an older version got new things");
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
