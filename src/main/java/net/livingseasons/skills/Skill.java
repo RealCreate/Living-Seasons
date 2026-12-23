@@ -148,11 +148,18 @@ public enum Skill {
 			Trial.count("ri2", "Slay 10 monsters while riding", 10, Trial.Kind.KILL, e -> 1),
 			Trial.distinct("ri3", "Ride 5 different kinds of animals", 5, Trial.Kind.RIDE, Trial.Event::key),
 			Trial.count("ri4", "Ride 3000 blocks in the Nether or the End", 3000, Trial.Kind.RIDE, e -> e.distance() > 0 ? e.amount() : 0)),
-		Perk.HORSE_WHISPERER, Perk.WAR_MOUNT, Perk.WHISTLE, Perk.GOOD_CARE);
+		Perk.HORSE_WHISPERER, Perk.WAR_MOUNT, Perk.WHISTLE, Perk.GOOD_CARE),
+	ENCHANTING("enchanting", "Enchanting", null, Season.WINTER, 1.25f, "season of long nights",
+		List.of(
+			Trial.distinct("en1", "Carve 5 different runes", 5, Trial.Kind.CARVE, Trial.Event::key),
+			Trial.distinct("en2", "Carve a rune in every season", 4, Trial.Kind.CARVE, e -> e.season().name()),
+			Trial.count("en3", "Carve 3 runes that are worth step V or more", 3, Trial.Kind.CARVE, e -> e.amount() >= 5 ? 1 : 0),
+			Trial.count("en4", "Carve 5 times with greater runes", 5, Trial.Kind.CARVE, e -> e.distance() > 0 ? 1 : 0)),
+		Perk.FINE_GRINDER, Perk.THRIFTY_CARVER, Perk.DEEP_CARVER, Perk.RUNE_FINDER);
 
 	/** The chapters of the skills book. */
 	public enum Chapter {
-		CRAFTS("Crafts"), COMBAT("Combat"), ADVENTURE("Adventure");
+		CRAFTS("Crafts"), COMBAT("Combat"), ADVENTURE("Adventure"), LORE("Lore");
 
 		public final String displayName;
 
@@ -165,7 +172,8 @@ public enum Skill {
 			return switch (this) {
 				case CRAFTS -> List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY);
 				case COMBAT -> List.of(SWORDS, AXES, SPEARS, MACES, TRIDENTS, ARCHERY);
-				case ADVENTURE -> List.of(EXPLORATION, AGILITY, LUCK, TOUGHNESS, SHIELDS, RIDING);
+				case ADVENTURE -> List.of(AGILITY, TOUGHNESS, SHIELDS, RIDING);
+				case LORE -> List.of(ENCHANTING, EXPLORATION, LUCK);
 			};
 		}
 	}
