@@ -75,7 +75,7 @@ def convert(node, loot):
         elif key == 'conditions' and isinstance(value, list):
             if value:
                 out['condition'] = all_of(value)
-        elif key in ('requirements', 'player') and isinstance(value, list) and value and isinstance(value[0], dict):
+        elif key in ('requirements', 'player', 'entity', 'location', 'source', 'projectile') and isinstance(value, list) and value and isinstance(value[0], dict):
             out[key] = all_of(value)
         else:
             out[key] = value

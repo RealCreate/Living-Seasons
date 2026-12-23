@@ -2,6 +2,7 @@ package net.livingseasons.yungs;
 
 import com.yungnickyoung.minecraft.betterdeserttemples.BetterDesertTemplesCommon;
 import com.yungnickyoung.minecraft.betterdungeons.BetterDungeonsCommon;
+import com.yungnickyoung.minecraft.betterendisland.BetterEndIslandCommon;
 import com.yungnickyoung.minecraft.betterfortresses.BetterFortressesCommon;
 import com.yungnickyoung.minecraft.betterjungletemples.BetterJungleTemplesCommon;
 import com.yungnickyoung.minecraft.bettermineshafts.BetterMineshaftsCommon;
@@ -32,11 +33,12 @@ public final class Yungs implements ModInitializer {
 	public static final String WITCH_HUTS = "betterwitchhuts";
 	public static final String OCEAN_MONUMENTS = "betteroceanmonuments";
 	public static final String FORTRESSES = "betterfortresses";
+	public static final String END_ISLAND = "betterendisland";
 	/** Every ported mod that builds something, by the namespace of its structures. New worlds get all of these. */
 	public static final List<String> ALL = List.of(DUNGEONS, MINESHAFTS, STRONGHOLDS, JUNGLE_TEMPLES, DESERT_TEMPLES, WITCH_HUTS,
-			OCEAN_MONUMENTS, FORTRESSES);
+			OCEAN_MONUMENTS, FORTRESSES, END_ISLAND);
 
-	/** Vanilla structure sets that a ported mod builds its own version of. For fortresses see ChunkGeneratorMixin. */
+	/** Vanilla structure sets that a ported mod builds its own version of. For fortresses see StructureSetMixin. */
 	private static final Map<String, String> REPLACED = Map.of(
 			"minecraft:mineshafts", MINESHAFTS,
 			"minecraft:strongholds", STRONGHOLDS,
@@ -58,6 +60,7 @@ public final class Yungs implements ModInitializer {
 		BetterWitchHutsCommon.init();
 		BetterOceanMonumentsCommon.init();
 		BetterFortressesCommon.init();
+		BetterEndIslandCommon.init();
 	}
 
 	public static void setActive(Iterable<String> mods) {

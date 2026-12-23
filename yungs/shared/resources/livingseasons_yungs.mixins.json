@@ -5,7 +5,8 @@
 	"mixins": [
 		"ChunkGeneratorMixin",
 		"ChunkGeneratorStructureStateMixin",
-		"MonsterRoomFeatureMixin"
+		"MonsterRoomFeatureMixin",
+		"StructureSetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

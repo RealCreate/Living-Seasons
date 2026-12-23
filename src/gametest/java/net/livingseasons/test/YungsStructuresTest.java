@@ -75,9 +75,9 @@ public class YungsStructuresTest implements FabricClientGameTest {
 				}
 				Found found = server.computeOnServer(s -> find(s, id));
 				if (found == null) {
-					// The original leaves these out as well, unless its settings say otherwise.
-					check(id.equals("betterdungeons:small_nether_dungeon"), "no " + id + " found");
-					System.out.println("[Yungs] " + id + " is switched off");
+					// The original leaves the first out as well, and mushroom fields are rare.
+					check(id.equals("betterdungeons:small_nether_dungeon") || id.equals("bettermineshafts:mineshaft_mushroom"), "no " + id + " found");
+					System.out.println("[Yungs] " + id + " is not around");
 					continue;
 				}
 				BoundingBox box = found.box;
