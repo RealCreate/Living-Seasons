@@ -15,6 +15,12 @@ For Minecraft 26.4 and 26.4.1.
 - **The name of the land** appears for a moment when you enter another biome or dimension, from Traveler's Titles, in the letters of our books. `placeTitles` in the config turns it off.
 - All credit for these goes to YUNGNICKYOUNG and Acarii. Their mods are LGPL-3.0, and so are our copies: see `yungs/README.md`. If you use the original mods, remove them, because both cannot run together.
 
+## 1.8.2
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The runes on runestones look like worked gold**, with glints, a main color and deep shades instead of one flat color. The same goes for the crystal and the sparks, and for the green, orange and blue of the other seasons.
+
 ## 1.8.1
 
 For Minecraft 26.4 and 26.4.1.

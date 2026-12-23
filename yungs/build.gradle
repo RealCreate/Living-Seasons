@@ -3,7 +3,7 @@ plugins {
 }
 
 // One folder per mod that was ported, each with a java and a resources folder. Ours is what all of them share.
-def ported = file('.').listFiles().findAll { new File(it, 'java').isDirectory() || new File(it, 'resources').isDirectory() }*.name.sort()
+def ported = file('.').listFiles().findAll { it.name != 'build' && (new File(it, 'java').isDirectory() || new File(it, 'resources').isDirectory()) }*.name.sort()
 
 def mcProps = new Properties()
 rootProject.file("versions/${project.mc}.properties").withInputStream { mcProps.load(it) }
