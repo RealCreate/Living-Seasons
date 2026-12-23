@@ -34,7 +34,9 @@ public class FarmsTest implements FabricClientGameTest {
 			TestServerContext server = sp.getServer();
 			for (String c : new String[]{"gamerule send_command_feedback false", "gamerule advance_time false", "gamerule spawn_mobs false", "gamerule spawn_monsters true", "time set midnight",
 				"weather clear", "difficulty normal", "setworldspawn 0 " + Y + " 0", "gamemode survival @p", "effect give @p resistance infinite 9 true",
-				"effect give @p saturation infinite 9 true"}) {
+				"effect give @p saturation infinite 9 true",
+				// Skeletons in the grinder shoot at the player, who must not be pushed away from it.
+				"attribute @p knockback_resistance base set 1"}) {
 				server.runCommand(c);
 			}
 			int far = (int) Danger.start(20) + 200;
@@ -123,7 +125,7 @@ public class FarmsTest implements FabricClientGameTest {
 		server.runCommand("fill " + x + " " + (Y + 1) + " 10 " + x + " " + (Y + 1) + " 12 air");
 		server.runCommand("fill " + x + " " + Y + " 13 " + x + " " + (Y + 1) + " 13 air");
 		for (int i = -1; i <= 1; i++) {
-			server.runCommand("summon villager " + (x + i) + ".5 " + Y + " 9.5 {Silent:1b}");
+			server.runCommand("summon villager " + (x + i + 0.5) + " " + Y + " 9.5 {Silent:1b}");
 		}
 		server.runCommand("summon zombie " + x + ".5 " + Y + " 13.5 {Silent:1b,PersistenceRequired:1b}");
 		on(server, p -> {
