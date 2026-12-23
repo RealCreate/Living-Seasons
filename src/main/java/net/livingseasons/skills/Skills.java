@@ -115,8 +115,8 @@ public final class Skills {
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Skills::afterDamage);
 		ServerTickEvents.END_SERVER_TICK.register(Skills::tick);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> TreeFelling.finish());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			TreeFelling.clear();
 			Adventuring.clear();
 			Exploring.clear();
 		});
@@ -201,6 +201,10 @@ public final class Skills {
 			player.sendSystemMessage(Component.literal(skill.displayName + (prestige > 0 ? " " + Prestige.roman(prestige) : "") + " level " + newLevel).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal("  " + effectText(skill, after.power(skill))).withStyle(ChatFormatting.GRAY)));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+		}
+		if (newLevel > oldLevel && skill == Skill.WOODCUTTING && SkillsConfig.INSTANCE.treeFelling && TreeFelling.maxLogs(after) > TreeFelling.maxLogs(before)) {
+			player.sendSystemMessage(Component.literal(prestige == 0 && newLevel >= Skill.MAX_LEVEL ? "You can now fell every tree in one go."
+				: "You can now fell trees of up to " + TreeFelling.maxLogs(after) + " logs in one go.").withStyle(ChatFormatting.AQUA));
 		}
 		if (newLevel > oldLevel && Prestige.ready(after, skill)) {
 			player.sendSystemMessage(Component.literal(skill.displayName + " can go on to Prestige " + Prestige.roman(prestige + 1) + ". Press K to see what it gives.").withStyle(ChatFormatting.AQUA));
@@ -641,7 +645,7 @@ public final class Skills {
 	}
 
 	private static void tick(MinecraftServer server) {
-		TreeFelling.tickCrowns();
+		TreeFelling.tick();
 		Adventuring.tick(server);
 		Weapons.tick();
 		if (server.getTickCount() % 200 != 0) {

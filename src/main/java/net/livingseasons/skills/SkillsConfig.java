@@ -13,12 +13,16 @@ import java.nio.file.Path;
 /** config/livingseasons-skills.json: tree felling, skills, trials and perks. */
 public final class SkillsConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final int[] DEFAULT_FELLING_SIZES = {160, 350, 800, 1500, 3000};
 	public static SkillsConfig INSTANCE = new SkillsConfig();
 
 	/** Breaking a log of a natural tree with an axe fells the whole tree (sneak to break one log). */
 	public boolean treeFelling = true;
-	/** Most logs one felling can take. Bigger trees, the rare giants, lose one log at a time. */
-	public int maxTreeLogs = 2048;
+	/**
+	 * Most logs in a tree you can fell at once from Woodcutting level 1, 20, 40, 60 and 80. Bigger trees lose one log at a
+	 * time. From Prestige I, or with skills off, every tree comes down.
+	 */
+	public int[] fellingSizes = DEFAULT_FELLING_SIZES.clone();
 	/** Felling time as a multiple of chopping every log yourself, at Woodcutting level 1 and level 100. */
 	public float fellingTimeAtLevel1 = 1.5f;
 	public float fellingTimeAtLevel100 = 0.3f;
@@ -88,7 +92,12 @@ public final class SkillsConfig {
 	}
 
 	private void sanitize() {
-		maxTreeLogs = Math.clamp(maxTreeLogs, 1, 8192);
+		if (fellingSizes == null || fellingSizes.length != DEFAULT_FELLING_SIZES.length) {
+			fellingSizes = DEFAULT_FELLING_SIZES.clone();
+		}
+		for (int i = 0; i < fellingSizes.length; i++) {
+			fellingSizes[i] = Math.clamp(fellingSizes[i], 1, TreeShape.MAX_LOGS);
+		}
 		fellingTimeAtLevel1 = Math.clamp(fellingTimeAtLevel1, 0.01f, 20f);
 		fellingTimeAtLevel100 = Math.clamp(fellingTimeAtLevel100, 0.01f, 20f);
 		xpCurveMultiplier = Math.clamp(xpCurveMultiplier, 0.01f, 100f);
