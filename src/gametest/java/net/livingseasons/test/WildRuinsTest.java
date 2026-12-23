@@ -159,14 +159,15 @@ public class WildRuinsTest implements FabricClientGameTest {
 				BlockPos middle = new BlockPos(i % ROW * TABLE + TABLE / 2, HIGH, i / ROW * TABLE + TABLE / 2);
 				i++;
 				for (BlockPos p : BlockPos.betweenClosed(middle.offset(-11, -9, -11), middle.offset(11, 0, 11))) {
-					level.setBlock(p, Blocks.SAND.defaultBlockState(), 18);
+					// Glass under the sand, or it all falls as thousands of entities.
+					level.setBlock(p, (p.getY() == HIGH - 9 ? Blocks.GLASS : Blocks.SAND).defaultBlockState(), 18);
 				}
 				check(ruin.getValue().place(level, level.getChunkSource().getGenerator(), RandomSource.create(i), middle.above(5)), ruin.getKey() + " was not placed");
 				int built = 0;
 				for (BlockPos p : BlockPos.betweenClosed(middle.offset(-11, -9, -11), middle.offset(11, 30, 11))) {
 					Block block = level.getBlockState(p).getBlock();
 					check(!MARKERS.contains(block), ruin.getKey() + " still has " + block);
-					built += block != Blocks.SAND && block != Blocks.AIR ? 1 : 0;
+					built += block != Blocks.SAND && block != Blocks.GLASS && block != Blocks.AIR ? 1 : 0;
 					if (level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest && chest.getLootTable() != null) {
 						check(s.reloadableRegistries().getLootTable(chest.getLootTable()) != LootTable.EMPTY, "no loot table " + chest.getLootTable().identifier());
 					}

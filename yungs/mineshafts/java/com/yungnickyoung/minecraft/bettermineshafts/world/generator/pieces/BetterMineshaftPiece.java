@@ -175,7 +175,7 @@ public abstract class BetterMineshaftPiece extends StructurePiece {
 
                     // Snow layers
                     if (config.decorationChances.snowChance > 0) {
-                        if (randomSource.nextFloat() < config.decorationChances.snowChance && state.isAir() && ((BlockBehaviourAccessor) Blocks.SNOW).callCanSurvive(AIR, world, blockPos)) {
+                        if (randomSource.nextFloat() < config.decorationChances.snowChance && box.isInside(blockPos) && state.isAir() && ((BlockBehaviourAccessor) Blocks.SNOW).callCanSurvive(AIR, world, blockPos)) {
                             this.placeBlock(world, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, randomSource.nextInt(2) + 1), x, y, z, box);
                         }
                     }
@@ -214,7 +214,7 @@ public abstract class BetterMineshaftPiece extends StructurePiece {
 
                     // Cacti
                     if (config.decorationChances.cactusChance > 0 && randomSource.nextFloat() < config.decorationChances.cactusChance) {
-                        if (state.isAir() && ((BlockBehaviourAccessor) Blocks.CACTUS).callCanSurvive(AIR, world, blockPos)) {
+                        if (box.isInside(blockPos) && state.isAir() && ((BlockBehaviourAccessor) Blocks.CACTUS).callCanSurvive(AIR, world, blockPos)) {
                             this.placeBlock(world, Blocks.CACTUS.defaultBlockState().setValue(BlockStateProperties.AGE_15, 0), x, y, z, box);
                             if (randomSource.nextFloat() < .5f && this.getBlock(world, x, y + 1, z, box).is(Blocks.AIR)) {
                                 this.placeBlock(world, Blocks.CACTUS.defaultBlockState().setValue(BlockStateProperties.AGE_15, 0), x, y + 1, z, box);
@@ -231,7 +231,7 @@ public abstract class BetterMineshaftPiece extends StructurePiece {
 
                     // Mushrooms
                     if (config.decorationChances.mushroomChance > 0) {
-                        if (state.isAir() && ((BlockBehaviourAccessor) Blocks.RED_MUSHROOM).callCanSurvive(AIR, world, blockPos)) {
+                        if (box.isInside(blockPos) && state.isAir() && ((BlockBehaviourAccessor) Blocks.RED_MUSHROOM).callCanSurvive(AIR, world, blockPos)) {
                             float r = randomSource.nextFloat();
                             if (r < config.decorationChances.mushroomChance / 2) {
                                 this.placeBlock(world, Blocks.RED_MUSHROOM.defaultBlockState(), x, y, z, box);
