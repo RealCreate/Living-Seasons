@@ -3,6 +3,8 @@ package net.livingseasons.carving;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.livingseasons.compat.Compat;
+import net.livingseasons.danger.Danger;
+import net.livingseasons.danger.Fights;
 import net.livingseasons.mixin.LootContextAccessor;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
@@ -46,12 +48,12 @@ public final class RuneDrops {
 			String path = table.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
 			if (self instanceof ServerPlayer player) {
 				if (SkillLoot.isTreasure(path)) {
-					find(player, player.level(), Far.level(player.level(), player.blockPosition()), true, context.getRandom(), drops);
+					find(player, player.level(), far(player), true, context.getRandom(), drops);
 				}
 			} else if (self instanceof Enemy && path.startsWith("entities/") && Compat.lootEntity(context, LootContextParams.ATTACKING_ENTITY) instanceof ServerPlayer player) {
-				int level = Far.rewardLevel(self);
+				int level = Fights.rewardLevel(self);
 				if (level >= 0) {
-					find(player, player.level(), level, false, context.getRandom(), drops);
+					find(player, player.level(), Danger.on() ? level : far(player), false, context.getRandom(), drops);
 				}
 			}
 		});
@@ -72,6 +74,11 @@ public final class RuneDrops {
 			}
 			return InteractionResult.SUCCESS;
 		});
+	}
+
+	/** The danger level, or what it would be here if danger by distance is turned off: runes still get better further out. */
+	private static int far(ServerPlayer player) {
+		return Danger.on() ? Danger.level(player.level(), player.blockPosition()) : Danger.levelAt(Math.hypot(player.getX(), player.getZ()));
 	}
 
 	private static void find(ServerPlayer player, ServerLevel level, int far, boolean chest, RandomSource random, List<ItemStack> drops) {

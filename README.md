@@ -249,6 +249,27 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
+## Danger by distance
+
+The further you go from the world's spawn point, the stronger the mobs and the better the loot. Around spawn everything is as in the game itself. Works in worlds you already have.
+
+![Mobs at danger III, VII, XII and XX](docs/danger.png)
+
+| Danger | Blocks from spawn | A mob takes | It hits | Its armor |
+|---|---|---|---|---|
+| none | up to 600 | as many hits as always | as hard as always | as always |
+| I | 600 | 1.1 times | 1.1 times | some copper |
+| V | 2,700 | 1.6 times | 1.35 times | iron |
+| X | 6,450 | 2.3 times | 1.7 times | diamond |
+| XV | 11,450 | 2.9 times | 2.05 times | netherite |
+| XX | 17,700 and beyond | 3.5 times | 2.4 times | full diamond and netherite |
+
+- A line above the hotbar tells you when the danger changes, and `/danger` shows it at any time. In the Nether a block counts for eight, and danger starts at II. In the End it starts at V.
+- **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
+- **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
+- **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
+- The ender dragon, the wither and the warden keep their own strength.
+
 ## Advancements
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
@@ -295,6 +316,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
+| `/danger` | Shows how dangerous the place is where you stand. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
 
 ## Config
@@ -315,6 +337,8 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 `runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `placeTitles` (true) shows the name of a biome or dimension when you enter it.
 
+`dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), and `dangerMessages` (true) shows the line above the hotbar.
+
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 `config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
@@ -330,6 +354,8 @@ A file in `data/<namespace>/livingseasons/mount_demands/` says what an animal as
 ```
 
 `mount` is an entity type or a `#tag` of them. A level you leave out is not asked for. The best level a player ever had counts, so a prestige never takes a mount away. Creative players and passengers behind another rider are always welcome.
+
+The extra loot by distance is in the loot tables `livingseasons:danger/fight_1` to `4` and `danger/chest_1` to `4`, one for every five danger levels. The entity tag `livingseasons:keeps_own_strength` leaves a mob out, and `livingseasons:wears_armor_further_out` gives it armor. Code can ask `Danger.level(level, pos)`, and `Fights.rewardLevel(mob)` tells a mob that was really fought from one in a farm.
 
 ## Building
 

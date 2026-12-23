@@ -70,6 +70,7 @@ public class CarvingTest implements FabricClientGameTest {
 			noWayAround(server);
 			extras(context, server);
 			finds(server);
+			fights(context, server);
 			pictures(context, server);
 		} finally {
 			SeasonsConfig.INSTANCE.difficulty = difficulty;
@@ -283,6 +284,32 @@ public class CarvingTest implements FabricClientGameTest {
 		log("400 dungeon chests: " + near[0] + " runes and " + near[1] + " greater ones near the start, " + far[0] + " and " + far[1] + " far away");
 		check(near[0] > 140 && near[0] < 220 && near[1] == 0, "Near the start 45% of chests hold a rune, never a greater one");
 		check(far[0] + far[1] > 500 && far[1] > far[0], "Far away most runes are greater ones");
+	}
+
+	/** Every monster beaten in a fight drops a rune here, and one from a farm never does. */
+	private static void fights(ClientGameTestContext context, TestServerContext server) {
+		float chance = RuneConfig.INSTANCE.monsterRuneChance;
+		RuneConfig.INSTANCE.monsterRuneChance = 1;
+		try {
+			for (int danger : new int[]{0, -1}) {
+				server.runCommand("kill @e[type=item]");
+				server.runCommand("summon zombie 4.5 " + Y + " 4.5 {NoAI:1b,Silent:1b}");
+				context.waitTicks(5);
+				int runes = on(server, p -> {
+					var box = p.getBoundingBox().inflate(12);
+					var zombie = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, box).getFirst();
+					net.livingseasons.danger.Fights.setFought(zombie, danger);
+					zombie.setHealth(1);
+					zombie.setInvulnerableTime(0);
+					zombie.hurtServer(p.level(), p.damageSources().playerAttack(p), 50);
+					return p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, e -> RuneItem.rune(e.getItem()) != null).size();
+				});
+				check(runes == (danger < 0 ? 0 : 1), "A zombie with danger " + danger + " dropped " + runes + " runes");
+			}
+		} finally {
+			RuneConfig.INSTANCE.monsterRuneChance = chance;
+		}
+		server.runCommand("kill @e[type=item]");
 	}
 
 	private static int[] chests(ServerPlayer p, int times) {
