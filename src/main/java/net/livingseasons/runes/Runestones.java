@@ -227,8 +227,8 @@ public final class Runestones {
 		if (!own) {
 			// Building stones at home is no exploring.
 			Skills.addXp(player, Skill.EXPLORATION, stone.kind() == RuneKind.GREAT ? 80 : 50);
-			Deeds.add(player, "runestones_woken", 1);
 		}
+		Deeds.add(player, "runestones_woken", 1);
 	}
 
 	private static void open(ServerPlayer player, UUID from) {

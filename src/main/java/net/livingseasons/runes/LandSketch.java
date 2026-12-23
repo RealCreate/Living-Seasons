@@ -7,6 +7,7 @@ import net.livingseasons.compat.Compat;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.skills.Exploring;
 import net.livingseasons.worldgen.BiomeLookup;
+import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,8 @@ public final class LandSketch {
 	/** What a cell can be. The order must match TravelMapScreen. */
 	public static final byte UNKNOWN = 0, DEEP = 1, SEA = 2, RIVER = 3, BEACH = 4, PLAINS = 5, FOREST = 6, CONIFER = 7, JUNGLE = 8, MOUNTAIN = 9, DESERT = 10,
 		BADLANDS = 11, SAVANNA = 12, SWAMP = 13, SNOW = 14;
+	/** Set on top of the kind of land where a road runs. */
+	public static final byte ROAD = 64;
 	/** Zoom levels, in blocks per cell. */
 	public static final int[] ZOOMS = {4, 8, 16, 32, 64};
 	/** Around stones you know, and around yourself, you know the land this far. */
@@ -87,7 +90,7 @@ public final class LandSketch {
 			int from = row;
 			parts.add(CompletableFuture.runAsync(() -> lookUp(level, ask, seen, known, cells, from), Util.backgroundExecutor()));
 		}
-		CompletableFuture.allOf(parts.toArray(CompletableFuture[]::new)).whenComplete((done, error) -> level.getServer().execute(() -> {
+		CompletableFuture.allOf(parts.toArray(CompletableFuture[]::new)).thenRunAsync(() -> roads(level, ask, cells), Util.backgroundExecutor()).whenComplete((done, error) -> level.getServer().execute(() -> {
 			if (error != null) {
 				LivingSeasons.LOGGER.error("Could not draw the land on a travel map", error);
 			}
@@ -119,6 +122,22 @@ public final class LandSketch {
 		}
 	}
 
+	/** Roads through land that the player knows. */
+	private static void roads(ServerLevel level, RunePayloads.AskLand ask, byte[] cells) {
+		int scale = ask.blocksPerCell();
+		int left = ask.centerX() - WIDTH / 2 * scale;
+		int top = ask.centerZ() - HEIGHT / 2 * scale;
+		VillageRoads.eachRoad(level, left, top, left + WIDTH * scale, top + HEIGHT * scale, (x, z) -> {
+			for (int i = 0; i < x.length; i++) {
+				int column = Math.floorDiv((int) x[i] - left, scale);
+				int row = Math.floorDiv((int) z[i] - top, scale);
+				if (column >= 0 && row >= 0 && column < WIDTH && row < HEIGHT && cells[row * WIDTH + column] != UNKNOWN) {
+					cells[row * WIDTH + column] |= ROAD;
+				}
+			}
+		});
+	}
+
 	/** The edge of what you know is frayed, not straight. */
 	private static boolean isKnown(int x, int z, LongPredicate seen, List<int[]> known) {
 		float fray = SeasonClock.hash01(x, 7, z);
@@ -140,7 +159,7 @@ public final class LandSketch {
 		return false;
 	}
 
-	private static byte kind(Holder<Biome> biome) {
+	static byte kind(Holder<Biome> biome) {
 		String path = biome.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
 		float temperature = biome.value().getBaseTemperature();
 		if (biome.is(BiomeTags.IS_DEEP_OCEAN)) {

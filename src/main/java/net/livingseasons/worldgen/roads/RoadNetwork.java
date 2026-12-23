@@ -32,6 +32,7 @@ import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -124,6 +125,9 @@ final class RoadNetwork {
 		Arrays.fill(NOWHERE, NO_ROAD);
 	}
 	private final ConcurrentHashMap<Long, short[]> surfaces = new ConcurrentHashMap<>();
+
+	/** Saved roads that were read for a map. */
+	private final ConcurrentHashMap<String, Optional<Road>> drawn = new ConcurrentHashMap<>();
 
 	private volatile boolean closed;
 	private final Set<Long> ahead = ConcurrentHashMap.newKeySet();
@@ -746,6 +750,36 @@ final class RoadNetwork {
 		double dz = link.b.z - link.a.z;
 		double t = Math.clamp(((village.x - link.a.x) * dx + (village.z - link.a.z) * dz) / Math.max(1, dx * dx + dz * dz), 0, 1);
 		return village.distanceTo(link.a.x + dx * t, link.a.z + dz * t);
+	}
+
+	/** The roads that were planned by now and may run through an area. Plans nothing. */
+	List<Road> planned(int minX, int minZ, int maxX, int maxZ) {
+		List<Road> found = new ArrayList<>();
+		try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.road")) {
+			for (Path file : files) {
+				String name = file.getFileName().toString().replace(".road", "");
+				Optional<Road> road = drawn.get(name);
+				if (road == null) {
+					road = load(file);
+					if (road == null) {
+						continue;
+					}
+					drawn.put(name, road);
+				}
+				road.filter(r -> {
+					for (int i = 0; i < r.length; i += 8) {
+						if (r.x[i] >= minX && r.x[i] <= maxX && r.z[i] >= minZ && r.z[i] <= maxZ) {
+							return true;
+						}
+					}
+					return false;
+				}).ifPresent(found::add);
+			}
+		} catch (IOException e) {
+			// No road was planned yet.
+			LivingSeasons.LOGGER.debug("No roads to draw in {}", folder);
+		}
+		return found;
 	}
 
 	/** A saved road, empty if the link was found impossible, or null if it was never planned. */

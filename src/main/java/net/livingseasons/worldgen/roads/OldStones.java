@@ -1,0 +1,219 @@
+package net.livingseasons.worldgen.roads;
+
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.livingseasons.compat.Compat;
+import net.livingseasons.runes.RuneKind;
+import net.livingseasons.runes.RuneRock;
+import net.livingseasons.runes.RunestoneBlock;
+import net.livingseasons.runes.Runestones;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The runestones that stand in the world from the start: a great one at the square of every village, and a wayshrine
+ * where one road joins another. Where a stone goes is worked out from the plans of villages and roads alone, so every
+ * chunk comes to the same answer, and the chunk it lies in builds it once its own trees have grown.
+ */
+final class OldStones {
+	/** Free blocks between a village's stone and its houses and streets. */
+	private static final int ROOM = 2;
+	/** How far from the square a village's stone may stand. */
+	private static final int SQUARE = 12;
+	/** Free blocks between a wayshrine and the middle of any road. */
+	private static final double VERGE = 4.3;
+	private static final int ROADSIDE = 8;
+	/** Junctions so close to a village have its stone already. */
+	private static final int NEAR_VILLAGE = 90;
+	/** Of junctions this close together only one gets a wayshrine. */
+	private static final int APART = 64;
+
+	private OldStones() {
+	}
+
+	/** A column where a stone stands. */
+	record Place(int x, int z) {
+	}
+
+	static void place(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, @Nullable RoadNetwork roads) {
+		int cx = chunk.getPos().x();
+		int cz = chunk.getPos().z();
+		var kinds = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		List<BoundingBox> buildings = new ArrayList<>();
+		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
+			start.getPieces().forEach(piece -> buildings.add(piece.getBoundingBox()));
+			if (kinds.wrapAsHolder(start.getStructure()).is(StructureTags.VILLAGE)) {
+				Place place = square(start.getPieces());
+				if (place != null && place.x >> 4 == cx && place.z >> 4 == cz) {
+					build(level, place, RuneKind.GREAT, start.getPieces().getFirst().getBoundingBox().minY());
+				}
+			}
+		}
+		if (roads == null) {
+			return;
+		}
+		for (Road road : roads.near(cx, cz)) {
+			for (int end : new int[]{0, road.length - 1}) {
+				// The stone stands at most this far from the junction.
+				if (Math.abs(road.x[end] - (cx * 16 + 8)) > 9 + ROADSIDE || Math.abs(road.z[end] - (cz * 16 + 8)) > 9 + ROADSIDE) {
+					continue;
+				}
+				Place place = junction(roads, road, end);
+				if (place != null && place.x >> 4 == cx && place.z >> 4 == cz && buildings.stream().noneMatch(box -> covers(box, place.x, place.z, ROOM))) {
+					build(level, place, RuneKind.WAYSHRINE, road.y[end]);
+				}
+			}
+		}
+	}
+
+	/** The free spot closest to the middle of a village, next to its well, fountain or whatever it grew around. */
+	static @Nullable Place square(List<StructurePiece> pieces) {
+		if (pieces.isEmpty()) {
+			return null;
+		}
+		BoundingBox middle = pieces.getFirst().getBoundingBox();
+		double midX = (middle.minX() + middle.maxX()) / 2.0;
+		double midZ = (middle.minZ() + middle.maxZ()) / 2.0;
+		Place best = null;
+		double closest = Double.MAX_VALUE;
+		for (int x = middle.minX() - SQUARE; x <= middle.maxX() + SQUARE; x++) {
+			for (int z = middle.minZ() - SQUARE; z <= middle.maxZ() + SQUARE; z++) {
+				double away = Math.hypot(x - midX, z - midZ);
+				if (away >= closest) {
+					continue;
+				}
+				boolean free = true;
+				for (StructurePiece piece : pieces) {
+					free &= !covers(piece.getBoundingBox(), x, z, ROOM);
+				}
+				if (free) {
+					best = new Place(x, z);
+					closest = away;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Where the wayshrine for a junction stands, or null if this end of the road is none or has no good place for one. */
+	static @Nullable Place junction(RoadNetwork roads, Road road, int end) {
+		int beyond = end == 0 ? road.beyondStart : road.beyondEnd;
+		if (beyond < NEAR_VILLAGE || road.fromVillage(end) < NEAR_VILLAGE || road.kind[end] != Road.GROUND) {
+			return null;
+		}
+		float x = road.x[end];
+		float z = road.z[end];
+		List<Road> around = new ArrayList<>();
+		for (int cx = (int) Math.floor(x) - APART >> 4; cx <= (int) Math.floor(x) + APART >> 4; cx++) {
+			for (int cz = (int) Math.floor(z) - APART >> 4; cz <= (int) Math.floor(z) + APART >> 4; cz++) {
+				for (Road other : roads.near(cx, cz)) {
+					if (!around.contains(other)) {
+						around.add(other);
+					}
+				}
+			}
+		}
+		for (Road other : around) {
+			for (int e : new int[]{0, other.length - 1}) {
+				boolean junction = (e == 0 ? other.beyondStart : other.beyondEnd) >= NEAR_VILLAGE && other.kind[e] == Road.GROUND;
+				double away = Math.hypot(other.x[e] - x, other.z[e] - z);
+				if (junction && away < APART && (other.x[e] < x || other.x[e] == x && (other.z[e] < z || other.z[e] == z && other.id < road.id))) {
+					return null;
+				}
+			}
+		}
+		Place best = null;
+		double least = Double.MAX_VALUE;
+		for (int dx = -ROADSIDE; dx <= ROADSIDE; dx++) {
+			for (int dz = -ROADSIDE; dz <= ROADSIDE; dz++) {
+				int px = (int) Math.floor(x) + dx;
+				int pz = (int) Math.floor(z) + dz;
+				double away = Math.hypot(dx, dz);
+				if (away > ROADSIDE || away >= least || !verge(around, px, pz)) {
+					continue;
+				}
+				int ground = roads.ground(px, pz, road.y[end]);
+				if (ground >= roads.seaLevel() && Math.abs(ground - road.y[end]) <= 3) {
+					best = new Place(px, pz);
+					least = away;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Whether a place is off every road, and not under a bridge or on a mine. */
+	private static boolean verge(List<Road> roads, int x, int z) {
+		for (Road road : roads) {
+			IntArrayList points = road.pointsNear(x >> 4, z >> 4);
+			for (int k = 0; points != null && k < points.size(); k++) {
+				int i = points.getInt(k);
+				if (Math.hypot(road.x[i] - x - 0.5, road.z[i] - z - 0.5) < (road.kind[i] == Road.GROUND ? VERGE : VERGE + 3)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private static boolean covers(BoundingBox box, int x, int z, int margin) {
+		return x >= box.minX() - margin && x <= box.maxX() + margin && z >= box.minZ() - margin && z <= box.maxZ() + margin;
+	}
+
+	private static void build(WorldGenLevel level, Place place, RuneKind kind, int near) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, place.x, place.z) + 2;
+		while (y > level.getMinY() && !isGround(level.getBlockState(pos.set(place.x, y, place.z)))) {
+			y--;
+		}
+		// Not in water, down a hole or up on something.
+		if (Math.abs(y - near) > 8 || !level.getBlockState(pos.set(place.x, y + 1, place.z)).getFluidState().isEmpty()) {
+			return;
+		}
+		double roll = RoadBuilder.hash(level.getSeed(), place.x, place.z, 90);
+		RuneRock rock = RuneRock.of(level.getBiome(pos.set(place.x, y, place.z)), roll);
+		BlockState floor = rock.floor().defaultBlockState();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				int x = place.x + dx;
+				int z = place.z + dz;
+				for (int up = 1; up <= kind.height + 1; up++) {
+					BlockState above = level.getBlockState(pos.set(x, y + up, z));
+					if (!above.isAir() && above.getFluidState().isEmpty()) {
+						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+				// Corners are often lost to the grass.
+				if (dx == 0 || dz == 0 || RoadBuilder.hash(level.getSeed(), x, z, 91) < 0.55) {
+					level.setBlock(pos.set(x, y, z), floor, Block.UPDATE_CLIENTS);
+				}
+				for (int down = 1; down <= 4 && !isGround(level.getBlockState(pos.set(x, y - down, z))); down++) {
+					level.setBlock(pos, floor, Block.UPDATE_CLIENTS);
+				}
+			}
+		}
+		BlockState stone = Runestones.BLOCKS.get(kind).get(rock).defaultBlockState();
+		for (int part = 0; part < kind.height; part++) {
+			level.setBlock(pos.set(place.x, y + 1 + part, place.z), stone.setValue(RunestoneBlock.PART, part), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	private static boolean isGround(BlockState state) {
+		return state.isSolid() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS) && !state.is(BlockTags.ICE);
+	}
+}
