@@ -15,6 +15,24 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - `config/livingseasons-dragon.json` holds all numbers, and `portalAsksForSkills` and `hardDragon` turn the two parts off.
 - Fixed: on YUNG's End island, walking to the tower quickly could make the game think the dragon had been killed before, and the first win left no egg.
 
+## 1.30.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Dragons walk with long, calm steps instead of quick ones.
+- A dragon that slows down in the air no longer tips over onto its nose.
+
+## 1.30.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Hatch your own dragon.** Stand the dragon egg on a lit campfire or a magma block. Its cracks glow more and more, and after 20 minutes a touch lets the dragon out.
+- **What you feed it decides what it becomes**: a Void, Ember, Frost, Bloom, Sun, Soul or Tide Dragon, each with its own horns, colors, glow and breath. Five morsels of one kind turn even a grown one.
+- **It grows** in about two hours, faster with food, and after that slowly on to the size of the Ender Dragon.
+- **Fly it.** A grown dragon with a saddle carries you and a friend, if you have Riding 35, Strength 30, Toughness 30 and Luck 15. It flies where you look: jump is up, sneak is down, and `R` breathes.
+- **You never lose it.** If it falls, its egg comes back to you with its name, size, variety and saddle.
+- `dragonHatchMinutes` and `dragonGrowMinutes` in `config/livingseasons.json` set the times.
+
 ## 1.28.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
