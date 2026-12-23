@@ -39,7 +39,7 @@ import java.util.function.Function;
 /**
  * The dragon from the egg in a real world: waking and hatching, food and varieties, the skills it asks for, flying with
  * the real keys, breath, and above all that nobody loses it. LS_PART picks parts by name: looks, hatch, ride, fight, wild, load.
- * With LS_PART=photos it only takes pictures over real land (LS_SEED).
+ * With LS_PART=photos it only takes pictures over real land (LS_SEED), and with film the frames of a film.
  */
 public class DragonTest implements FabricClientGameTest {
 	private static final int Y = 150;
@@ -52,6 +52,10 @@ public class DragonTest implements FabricClientGameTest {
 		}
 		if (PART.equals("photos")) {
 			photos(context);
+			return;
+		}
+		if (PART.equals("film")) {
+			film(context);
 			return;
 		}
 		TestWorldSave save;
@@ -526,6 +530,145 @@ public class DragonTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			clear(context, "dragon_photo_night");
 			context.runOnClient(mc -> mc.options.renderDistance().set(5));
+		}
+	}
+
+	private static int frame;
+
+	/** The dragon in motion, a frame for every tick: walking, taking off and circling, breathing, and with a rider. */
+	private static void film(ClientGameTestContext context) {
+		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false",
+				"weather clear", "season set summer", "difficulty normal", "gamemode spectator @p", "time set 2500"}) {
+				server.runCommand(c);
+			}
+			context.getInput().resizeWindow(854, 480);
+			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			BlockPos open = on(server, p -> {
+				var found = p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.PLAINS) || b.is(net.minecraft.world.level.biome.Biomes.MEADOW), p.blockPosition(), 4000, 32, 64);
+				BlockPos at = found == null ? p.blockPosition() : found.getFirst();
+				p.teleportTo(at.getX() + 48, 160, at.getZ() + 48);
+				return at.offset(48, 0, 48);
+			});
+			context.waitTicks(200);
+			context.getInput().pressKey(o -> o.keyToggleGui);
+			// A smooth meadow, so that nothing stands in front of the camera.
+			on(server, p -> {
+				int y = ground(p, open.getX(), open.getZ()) + 1;
+				for (BlockPos b : BlockPos.betweenClosed(open.getX() - 24, y - 4, open.getZ() - 16, open.getX() + 24, y + 14, open.getZ() + 40)) {
+					p.level().setBlock(b, (b.getY() < y ? b.getY() < y - 1 ? Blocks.DIRT : Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+				}
+				return 0;
+			});
+			context.waitTicks(40);
+			// Walking.
+			on(server, p -> {
+				int y = ground(p, open.getX(), open.getZ());
+				Dragon d = (Dragon) Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
+				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
+				d.setKind(DragonKind.VOID);
+				d.setGrowth(1.4f);
+				d.setHealth(d.getMaxHealth());
+				p.level().addFreshEntity(d);
+				return 0;
+			});
+			for (int i = 0; i < 80; i++) {
+				follow(context, server, 65 - i * 0.3, 7.5, 2.6, i > 15, d -> {
+					d.getNavigation().moveTo(open.getX() + 0.5, d.getY(), open.getZ() + 36, 1);
+				});
+			}
+			// Up and round.
+			double[] turn = {0};
+			Vec3 middle = on(server, p -> dragon(p).position().add(-30, 0, 0));
+			for (int i = 0; i < 170; i++) {
+				follow(context, server, 45 + i * 0.75, 10, 3.5 - i * 0.02, true, d -> {
+					turn[0] += 0.026;
+					d.steer(middle.add(38 * Math.cos(turn[0] + 0.25), 4 + Math.min(18, turn[0] * 12), 38 * Math.sin(turn[0] + 0.25)), 1);
+				});
+			}
+			// Breath, at a husk on the ground.
+			on(server, p -> {
+				dragon(p).discard();
+				int y = ground(p, open.getX(), open.getZ());
+				Dragon d = own(p, DragonKind.EMBER, 1.4f, 0, 0);
+				d.setNoAi(true);
+				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
+				still(d, 0);
+				d.setNoGravity(false);
+				Mob husk = spawn(p, "husk", 0, 0);
+				husk.setNoAi(true);
+				husk.snapTo(open.getX() + 0.5, ground(p, open.getX(), open.getZ() + 11), open.getZ() + 11.5, 180, 0);
+				d.setTarget(husk);
+				return 0;
+			});
+			for (int i = 0; i < 70; i++) {
+				boolean now = i == 20;
+				follow(context, server, 70, 11, 2.5, i > 12, d -> {
+					if (now) {
+						d.breathe();
+					}
+				});
+			}
+			// With a rider.
+			on(server, p -> {
+				all(p).forEach(Entity::discard);
+				int y = ground(p, open.getX(), open.getZ());
+				Dragon d = own(p, DragonKind.FROST, 1.4f, 0, 0);
+				d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
+				p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(), "gamemode creative @a");
+				p.teleportTo(open.getX() + 0.5, y, open.getZ() + 0.5);
+				p.forceSetRotation(0, false, 14, false);
+				p.startRiding(d, true, true);
+				return 0;
+			});
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(30);
+			context.getInput().holdKey(o -> o.keyUp);
+			for (int i = 0; i < 230; i++) {
+				if (i == 25) {
+					context.getInput().holdKey(o -> o.keyJump);
+				} else if (i == 95) {
+					context.getInput().releaseKey(o -> o.keyJump);
+				}
+				float yaw = i > 100 && i < 150 ? -2.2f : 0;
+				float pitch = i > 160 && i < 180 ? 1.2f : i > 180 && i < 205 ? -2f : 0;
+				context.runOnClient(mc -> {
+					mc.player.setYRot(mc.player.getYRot() + yaw);
+					mc.player.setXRot(mc.player.getXRot() + pitch);
+				});
+				context.waitTicks(1);
+				context.takeScreenshot(String.format(Locale.ROOT, "film_%04d", frame++));
+			}
+			context.getInput().releaseKey(o -> o.keyUp);
+			context.runOnClient(mc -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				mc.options.renderDistance().set(5);
+			});
+			context.getInput().pressKey(o -> o.keyToggleGui);
+		}
+	}
+
+	private static int ground(ServerPlayer p, int x, int z) {
+		return p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+	}
+
+	/** One tick and one frame, seen from so many degrees beside the dragon's nose. */
+	private static void follow(ClientGameTestContext context, TestServerContext server, double degrees, double far, double high, boolean keep, java.util.function.Consumer<Dragon> act) {
+		String go = on(server, p -> {
+			Dragon d = dragon(p);
+			act.accept(d);
+			Vec3 to = d.position().add(0, 1.8, 0);
+			Vec3 from = to.add(Vec3.directionFromRotation(0, (float) (d.getYRot() - degrees)).scale(far)).add(0, high - 1.8, 0);
+			Vec3 look = to.subtract(from);
+			return String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f %.2f", from.x, from.y - 1.62, from.z, Math.toDegrees(Math.atan2(-look.x, look.z)), Math.toDegrees(Math.atan2(-look.y, look.horizontalDistance())));
+		});
+		server.runCommand(go);
+		context.waitTicks(1);
+		if (keep) {
+			context.takeScreenshot(String.format(Locale.ROOT, "film_%04d", frame++));
 		}
 	}
 

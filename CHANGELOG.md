@@ -15,6 +15,13 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads be
 - Two new advancements: Safe Travels and Friend of the Long Road.
 - New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
 
+## 1.30.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Dragons walk with long, calm steps instead of quick ones.
+- A dragon that slows down in the air no longer tips over onto its nose.
+
 ## 1.30.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
