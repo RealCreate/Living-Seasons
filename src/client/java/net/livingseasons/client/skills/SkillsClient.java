@@ -4,9 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.skills.MountDemand;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
@@ -20,10 +23,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.equipment.Equippable;
 
-/** The K key for the skills screen, the J key for the season dial, and your skill level in tool and armor tooltips. */
+/** The K key for the skills screen, the J key for the season dial, the H key for the whistle, and your skill level in tool and armor tooltips. */
 public final class SkillsClient {
 	private static KeyMapping openKey;
 	private static KeyMapping dialKey;
+	private static KeyMapping callKey;
 
 	private SkillsClient() {
 	}
@@ -37,6 +41,17 @@ public final class SkillsClient {
 		KeyMapping.Category category = KeyMapping.Category.register(LivingSeasons.id("skills"));
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.skills", InputConstants.KEY_K, category));
 		dialKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.season_dial", InputConstants.KEY_J, category));
+		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.whistle", InputConstants.KEY_H, category));
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			while (callKey.consumeClick()) {
+				if (client.player != null && SkillsConfig.INSTANCE.skills) {
+					client.player.connection.sendCommand("skills call");
+				}
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(MountDemand.Refused.TYPE, (payload, context) -> MountCard.show(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MountCard.reset());
+		ClientCompat.registerMountCard();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openKey.consumeClick()) {
 				if (client.player != null && ClientCompat.screen(client) == null && SkillsConfig.INSTANCE.skills) {

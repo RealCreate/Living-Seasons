@@ -14,6 +14,7 @@
 			"net.livingseasons.test.AdventuringTest",
 			"net.livingseasons.test.WeaponsTest",
 			"net.livingseasons.test.PrestigeTest",
+			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",
 			"net.livingseasons.test.RunestoneMapTest",

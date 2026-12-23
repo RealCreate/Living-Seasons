@@ -25,6 +25,11 @@ public final class ClientCompat {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("leaderboard"), Leaderboard::extract);
 	}
 
+	/** Holds up the parchment of a mount that turned you away. */
+	public static void registerMountCard() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("mount_card"), net.livingseasons.client.skills.MountCard::extract);
+	}
+
 	/** Hangs the season dial at the top of the screen and moves the boss bars below it. */
 	public static void registerSeasonDial() {
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bars -> new HudElement() {

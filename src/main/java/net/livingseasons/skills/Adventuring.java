@@ -233,6 +233,7 @@ public final class Adventuring {
 	public static void onTamed(ServerPlayer player, Animal animal) {
 		if (SkillsConfig.INSTANCE.skills) {
 			Skills.addXp(player, Skill.HUSBANDRY, 25);
+			Riding.onTamed(player, animal);
 			Skills.trialEvent(player, Skill.HUSBANDRY, Trial.Kind.TAME, BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()).getPath(), 1, 0);
 		}
 	}

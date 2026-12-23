@@ -27,7 +27,7 @@ public final class Seals {
 	static final int NOTE_W = 176;
 	static final int NOTE_H = 36;
 	private static final int NOTE_V = 180;
-	static final int BOARD_W = 132;
+	public static final int BOARD_W = 132;
 
 	private static final int OPEN_MS = 450;
 
@@ -72,7 +72,7 @@ public final class Seals {
 	}
 
 	/** A hanging parchment, as tall as asked. */
-	static void board(GuiGraphicsExtractor g, int x, int y, int height) {
+	public static void board(GuiGraphicsExtractor g, int x, int y, int height) {
 		for (int at = 6; at < height - 6; at += 30) {
 			part(g, x, y + at, 0, 54, BOARD_W, Math.min(30, height - 6 - at));
 		}

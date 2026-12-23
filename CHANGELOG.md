@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.13.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **A new skill: Riding.** It grows with every block you ride, on any animal you steer, and makes your mounts up to 30% faster.
+  - Perks: Horse Whisperer (wild horses trust you at once) or War Mount (your mount takes 40% less damage), then Whistle or Good Care (your mount heals while you ride).
+  - **Whistle:** press H and your last mount comes to you, from anywhere in the same dimension.
+  - Prestige upgrades: stronger jumps and armor for your mount. One new advancement, 412 in all.
+- **Proud mounts have to be earned.** Great beasts from other mods, such as dragons, can ask for Riding, Strength (your best weapon skill), Toughness and Luck before they let you tame or ride them. If you are not ready, a parchment next to the crosshair shows what you have and what is missing. Your food is not eaten.
+  - Horses and all other vanilla animals ask for nothing. `mountDemands` in the skills config turns it off.
+  - Mods and data packs can add their own animals with a small file, see the readme.
+- **Luck saves food.** The luckier you are, the more often a wild horse or proud mount does not use up what you feed it.
+
 ## 1.12.3
 
 For Minecraft 26.4 and 26.4.1.

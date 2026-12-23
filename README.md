@@ -134,12 +134,18 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![Skills screen](docs/skills-screen.png)
 
-- 17 skills in three chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Exploration, Agility, Luck, Toughness (armor) and Shields. They belong to you, not to an item, and stay when a tool breaks or you die.
+- 18 skills in three chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Exploration, Agility, Luck, Toughness (armor), Shields and Riding. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
-- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), and less hunger from everything you do (up to -40%).
+- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), and faster mounts (up to +30%).
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
 - **Exploration** pays for seeing new things: a biome you have not been in, a village, temple or other structure, and every new stretch of land. Each pays once, and the chat says what you discovered.
-- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry and Luck in spring, Toughness in winter.
+- **Riding** grows with every block you ride, on any animal you steer: horses, camels, pigs, striders, happy ghasts, and mounts of other mods.
+- **Proud mounts.** Dragons and other great beasts can ask for skills before they let you tame or ride them: Riding, Strength (your best weapon skill), Toughness and Luck. If you are not ready, a parchment shows what you have and what is missing. Vanilla animals ask for nothing. Mods and data packs decide, see [For mods and data packs](#for-mods-and-data-packs).
+- **Luck** also saves food: at level 100, half of what you feed a wild horse or proud mount is not used up.
+
+![A mount that asks for more](docs/mount-card.png)
+
+- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry, Luck and Riding in spring, Toughness in winter.
 - **Trials.** Every 20 levels a skill stops until you pass its trial, which gives you the next title: Apprentice, Journeyman, Expert, Master, and Grandmaster at level 100.
 
 | Skill | Trials (levels 20, 40, 60, 80) |
@@ -161,6 +167,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Tridents | Slay 10 drowned · 10 hits from 15+ blocks · Slay 10 guardians · Slay an elder guardian |
 | Shields | Block 20 attacks · Block 30 arrows · Block 5 creeper explosions · Block 5 hits from ravagers |
 | Exploration | Discover 8 biomes · Find 5 kinds of structures · Discover 5 biomes outside the Overworld · Discover 40 biomes |
+| Riding | Ride 3000 blocks · Slay 10 monsters while riding · Ride 5 kinds of animal · Ride 3000 blocks in the Nether or the End |
 
 - **Perks.** At Journeyman and at Master you choose one of two perks:
 
@@ -183,6 +190,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Tridents | Sea Hunter (+30% in water or rain) or Harpoon (pulls what it hits toward you) | Thunderhead (15% chance of lightning, in any weather) or Tidewalker (breathe underwater and swim fast) |
 | Shields | Bulwark (-10% damage while carrying a shield) or Shield Bash (throws the attacker back) | Rally (blocking heals half a heart) or Arrow Catcher (blocked arrows go into your inventory) |
 | Exploration | Pathfinder (20% faster on roads) or Fresh Eyes (+50% XP in every skill for 5 minutes after a discovery) | Trailblazer (a discovery heals you and gives Speed) or Cave Eyes (see in the dark underground) |
+| Riding | Horse Whisperer (wild horses, donkeys and mules trust you at once) or War Mount (your mount takes 40% less damage) | Whistle (press H to call your last mount from anywhere in the dimension, once a minute) or Good Care (your mount heals while you ride) |
 
 - **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. You keep the bonus, the perks and the trials you passed. Levels take 1.5 times the XP in Prestige I, up to 3.5 times in Prestige V.
 
@@ -209,6 +217,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Luck | **Gem Eye**: 3 / 6 / 9% chance of an emerald from a monster you slay. **Charmed**: 3 / 6 / 9% chance that an attack misses you. |
 | Toughness | **Stone Blood**: 2 / 4 / 6 absorption hearts that come back after 30 seconds without damage. **Fireproof**: Fire and lava hurt you 33 / 67 / 100% less. |
 | Shields | **Braced**: Hits push you 25 / 50 / 75% less far while you carry a shield. **Plated**: 1 / 2 / 3 more armor while you carry a shield. |
+| Riding | **High Leap**: Your mount jumps 8 / 16 / 24% stronger. **Barding**: 2 / 4 / 6 more armor for the animal you ride. |
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
@@ -216,7 +225,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-411 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+412 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -252,6 +261,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `/skills perk <skill> <perk>` | Chooses a perk at Journeyman or Master (the K screen does this too). |
 | `/skills prestige <skill>` | Starts a skill at level 100 again as its next prestige. |
 | `/skills upgrade <skill> <upgrade>` | Spends points on the next rank of an upgrade. |
+| `/skills call` | Calls your last mount with the Whistle perk, like the H key. |
 | `/skills set <player> <skill> <level> [prestige]` | Sets a skill level and passes the trials below it. |
 | `/skills trial <player> <skill>` | Passes the skill's current trial. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
@@ -279,7 +289,17 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+
+## For mods and data packs
+
+A file in `data/<namespace>/livingseasons/mount_demands/` says what an animal asks of whoever wants to tame or ride it:
+
+```json
+{ "mount": "some_mod:griffin", "riding": 20, "strength": 15, "toughness": 10, "luck": 5 }
+```
+
+`mount` is an entity type or a `#tag` of them. A level you leave out is not asked for. The best level a player ever had counts, so a prestige never takes a mount away. Creative players and passengers behind another rider are always welcome.
 
 ## Building
 

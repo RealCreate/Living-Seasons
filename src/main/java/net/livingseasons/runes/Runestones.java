@@ -506,6 +506,11 @@ public final class Runestones {
 		return null;
 	}
 
+	/** Room for an animal with nobody on it next to someone, or null. Big ones keep a few steps away: their wings reach further than their body. */
+	public static @Nullable Vec3 roomNear(ServerLevel level, BlockPos pos, Entity animal) {
+		return landing(level, pos, animal, body(animal), animal.getBbWidth() > 1.6f ? List.of(new AABB(pos).inflate(3)) : List.of());
+	}
+
 	private static boolean isFree(ServerLevel level, Entity traveller, AABB room, List<AABB> taken) {
 		if (!level.getWorldBorder().isWithinBounds(room) || room.maxY > level.getMaxY() || taken.stream().anyMatch(other -> other.inflate(0.3).intersects(room))) {
 			return false;

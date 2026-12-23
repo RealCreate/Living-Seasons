@@ -7320,6 +7320,30 @@
     ]
    },
    {
+    "id": "riding",
+    "parent": "husbandry",
+    "icon": "minecraft:saddle",
+    "frame": "goal",
+    "title": "Back in the Saddle",
+    "description": "Reach Riding level 40",
+    "reward": [
+     {
+      "item": "minecraft:diamond_horse_armor",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/riding"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "exploration_master",
     "parent": "exploration",
     "icon": "minecraft:filled_map",
@@ -7413,7 +7437,7 @@
     "icon": "minecraft:nether_star",
     "frame": "challenge",
     "title": "A Hand in Everything",
-    "description": "Reach level 10 in all 17 skills",
+    "description": "Reach level 10 in all 18 skills",
     "reward": [
      {
       "item": "minecraft:diamond_block",
@@ -7425,8 +7449,8 @@
       "stats": [
        "skills_at/10"
       ],
-      "need": 17,
-      "steps": 17,
+      "need": 18,
+      "steps": 18,
       "name": "0_"
      }
     ]
