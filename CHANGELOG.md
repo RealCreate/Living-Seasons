@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.31.0
+## 1.33.0
 
 For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already have keep the End they were made with.
 
@@ -17,6 +17,13 @@ For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already
 - **Building blocks**: duskwood and amberwood with everything that belongs to a wood, voidstone and its bricks, two kinds of crystal, star lamps, three kinds of ground and glowing plants.
 - Wayshrines and Great Runestones of the End stand in the shrines and village squares.
 - The new line **The End** on the world settings page keeps Minecraft's own End instead. Enderman farms by the main island work as before.
+
+## 1.30.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Dragons walk with long, calm steps instead of quick ones.
+- A dragon that slows down in the air no longer tips over onto its nose.
 
 ## 1.30.0
 
