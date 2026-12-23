@@ -139,11 +139,12 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 Runes take the place of random enchanting. The enchanting table is now a rune table: you pick the rune, so nothing is left to luck.
 
-- **Find runes** in treasure chests, from monsters you fight yourself, and in enchanted books (right-click one to take its runes out). Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2700 blocks out.
+- **Find runes** in treasure chests, from monsters you fight yourself, and in trial chambers. Wherever loot would hold an enchanted book, of Minecraft, a data pack or another mod, you find its runes instead. Books that villagers sell can be right-clicked to take the runes out. Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2700 blocks out.
 - **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
 - **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
 - **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back.
-- **Missing a rune?** Crush others in the crafting grid. 3 rune dust stand in for any rune, and 3 greater rune dust for any greater one.
+- **Trial chambers** are the only place with runes of Wind Burst, Density and Breach. Ominous vaults always hold a greater rune, also close to the start.
+- **Missing a rune?** Crush others in the crafting grid. 3 rune dust stand in for any rune, and 3 greater rune dust for any greater one. Only the first rune of Wind Burst, Density and Breach has to be a real one.
 - Your **Enchanting** level opens the steps:
 
 | Steps | Needs | Takes |
