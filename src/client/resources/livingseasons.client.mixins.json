@@ -14,7 +14,12 @@
 		"AdvancementToastAccessor",
 		"AdvancementsScreenAccessor",
 		"OpenChronicleMixin",
-		"ClientAdvancementsMixin"
+		"ClientAdvancementsMixin",
+		"RecipeEntryAccessor",
+		"RecipeToastMixin",
+		"ToastInstanceAccessor",
+		"ToastInstanceMixin",
+		"ToastManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

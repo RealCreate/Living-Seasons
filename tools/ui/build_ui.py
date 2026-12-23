@@ -34,86 +34,104 @@ BLUE_L = (98, 142, 204)
 BLUE_D = (24, 44, 92)
 GREEN = (92, 132, 52)
 GREEN_L = (142, 178, 84)
-PAGE = (228, 207, 165)
+PAGE = (230, 209, 167)
 STONE = (176, 156, 120)
 STONE_D = (128, 106, 74)
 STONE_L = (204, 186, 148)
 
-rng = np.random.default_rng(1348)
+# Parchment and leather in a few flat tones. No gradients: shade is made of whole pixels, like Minecraft's own textures.
+PAPER = ((240, 222, 184), (230, 209, 167), (216, 192, 147), (194, 166, 118), (158, 126, 82))
+LEATHER = ((132, 80, 46), (104, 58, 34), (80, 42, 26), (52, 26, 16))
+BAYER = np.array(((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))) / 16
 
 
-def noise(h, w, cell):
-    """Smooth noise from -1 to 1."""
-    small = rng.random((h // cell + 2, w // cell + 2)).astype(np.float32)
-    im = Image.fromarray((small * 255).astype(np.uint8)).resize(((w // cell + 2) * cell, (h // cell + 2) * cell), Image.BICUBIC)
-    return np.asarray(im, np.float32)[:h, :w] / 127.5 - 1
+def big(im):
+    """Everything is drawn at half size and doubled, so that one drawn pixel is a clear block of two by two."""
+    return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+
+
+def paper(h, w, seed, wear=5, gutter=None):
+    """Parchment, h by w: flat, with a few flecks, and worn darker toward its edges in dithered steps."""
+    own = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w]
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    depth = 1 + np.clip(wear - edge, 0, None) / wear * 1.9
+    if gutter is not None:
+        depth += 2.6 * np.exp(-(xx if gutter == "left" else w - 1 - xx) / 2.6)
+    if gutter is not None:  # Thumbed corners.
+        depth += 1.5 * np.exp(-np.hypot(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)) / 7)
+    tone = np.clip(np.floor(depth + BAYER[yy % 4, xx % 4] * 0.99), 1, 4).astype(int)
+    for _ in range(h * w // 90):
+        y, x, n = own.integers(0, h), own.integers(0, w), own.integers(1, 4)
+        spot = tone[y, x:x + n]
+        spot[spot == 1] = 0 if own.random() < 0.6 else 2
+    return Image.fromarray(np.array(PAPER, np.uint8)[tone])
+
+
+def stud(d, x, y, fill=BLUE):
+    """A small jewel in a gold setting."""
+    d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=GOLD, outline=GOLD_D)
+    d.point((x, y), fill=fill)
 
 
 def book():
-    img = np.zeros((256, 512, 4), np.uint8)
-
-    # Leather cover.
-    n = noise(H, W, 5) * 6 + noise(H, W, 2) * 5
-    cover = np.stack([np.clip(c + n, 0, 255) for c in (92, 50, 30)], -1)
-    img[:H, :W, :3] = cover
-    img[:H, :W, 3] = 255
-    im = Image.fromarray(img)
-    d = ImageDraw.Draw(im)
-    for i, c in enumerate(((36, 18, 12), (128, 76, 44))):
-        d.rectangle((i, i, W - 1 - i, H - 1 - i), outline=c)
-    d.rectangle((3, 3, W - 4, H - 4), outline=(62, 32, 20))
-    d.rectangle((W // 2 - 8, 0, W // 2 + 7, H - 1), fill=(70, 36, 22))
-    d.line((W // 2 - 8, 0, W // 2 - 8, H), fill=(44, 22, 14))
-    d.line((W // 2 + 7, 0, W // 2 + 7, H), fill=(44, 22, 14))
-    img = np.array(im)
-
-    # Page edges stacked under each page, then the parchment.
-    top, bottom = 7, H - 8
-    for left, right, inner_right in ((8, W // 2 - 1, True), (W // 2, W - 9, False)):
-        for k, c in ((0, (150, 122, 82)), (1, (206, 184, 140)), (2, (168, 140, 98))):
-            l, r = (left + k, right) if inner_right else (left, right - k)
-            img[top + k:bottom + 1 - k + (2 - k), l:r + 1, :3] = c
-        l, r = (left + 3, right) if inner_right else (left, right - 3)
-        t, b = top + 2, bottom - 1
-        h, w = b - t + 1, r - l + 1
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        shade = noise(h, w, 24) * 7 + noise(h, w, 7) * 4 + (rng.random((h, w)) - 0.5) * 5
-        edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
-        shade -= np.clip(9 - edge, 0, 9) ** 1.5 * 1.3
-        gutter = (w - 1 - xx) if inner_right else xx
-        shade -= 62 * np.exp(-gutter / 6.0)
-        for c in range(3):
-            img[t:b + 1, l:r + 1, c] = np.clip(PAGE[c] + shade * (1, 1.05, 1.2)[c], 0, 255)
-    img[top:bottom + 1, W // 2 - 1:W // 2 + 1, :3] = (92, 66, 40)
-
-    im = Image.fromarray(img)
+    w, h = W // 2, H // 2
+    im = Image.new("RGBA", (256, 128))
     d = ImageDraw.Draw(im)
 
-    # Gold corner fittings on the cover.
-    for cx, cy, sx, sy in ((0, 0, 1, 1), (W - 1, 0, -1, 1), (0, H - 1, 1, -1), (W - 1, H - 1, -1, -1)):
-        for a in range(17):
-            for b in range(17 - a):
-                edge = a == 0 or b == 0 or a + b == 16
-                col = GOLD_D if edge else (GOLD_L if a == 1 or b == 1 else GOLD)
-                if (a, b) in ((5, 5), (5, 4), (4, 5), (4, 4)):
-                    col = GOLD_D if (a, b) != (4, 4) else (255, 240, 180)
+    # Leather cover with a grain of short strokes.
+    d.rectangle((0, 0, w - 1, h - 1), fill=LEATHER[1])
+    own = np.random.default_rng(1348)
+    for _ in range(420):
+        x, y, n = int(own.integers(1, w - 4)), int(own.integers(1, h - 1)), int(own.integers(1, 4))
+        d.line((x, y, x + n, y), fill=LEATHER[int(own.choice((0, 2)))])
+    d.rectangle((0, 0, w - 1, h - 1), outline=LEATHER[3])
+    d.line((1, 1, w - 2, 1), fill=LEATHER[0])
+    d.line((1, 1, 1, h - 2), fill=LEATHER[0])
+    d.rectangle((w // 2 - 4, 0, w // 2 + 3, h - 1), fill=LEATHER[2], outline=LEATHER[3])
+
+    # A seam along the edge of the leather.
+    for x in range(12, w - 12, 4):
+        for y in (2, h - 3):
+            d.line((x, y, x + 1, y), fill=(168, 112, 66))
+    for y in range(12, h - 12, 4):
+        for x in (2, w - 3):
+            d.line((x, y, x, y + 1), fill=(168, 112, 66))
+
+    # The pages, on a stack of others that peek out below and at the side.
+    top, bottom = 4, h - 5
+    for left in (True, False):
+        l, r = (4, w // 2 - 1) if left else (w // 2, w - 5)
+        d.rectangle((l, top, r, bottom), fill=PAPER[4])
+        a, b = (l + 1, r) if left else (l, r - 1)
+        d.rectangle((a, top, b, bottom - 1), fill=PAPER[2])
+        a, b = (l + 2, r) if left else (l, r - 2)
+        d.line((a - left, bottom - 1, b + (not left), bottom - 1), fill=PAPER[3])
+        im.paste(paper(bottom - 1 - top, b - a + 1, 5 + left, 4, "right" if left else "left"), (a, top))
+
+    # Gold corner fittings with a rivet.
+    for cx, cy, sx, sy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
+        for a in range(9):
+            for b in range(9 - a):
+                edge = a == 0 or b == 0 or a + b == 8
+                col = GOLD_D if edge else GOLD_L if a == 1 or b == 1 else GOLD
+                if (a, b) == (3, 3):
+                    col = GOLD_D
                 d.point((cx + sx * a, cy + sy * b), fill=col)
 
-    # Illuminated frame on each page: a red rule, a thin gold rule, knots in the corners, vines on the outer margin.
-    for l, r in ((15, W // 2 - 12), (W // 2 + 11, W - 16)):
-        t, b = 13, H - 15
-        d.rectangle((l, t, r, b), outline=(178, 92, 66))
-        d.rectangle((l + 2, t + 2, r - 2, b - 2), outline=(202, 164, 96))
+    # A painted frame on each page, with a jewel in every corner and a diamond above and below.
+    for l, r in ((7, w // 2 - 6), (w // 2 + 5, w - 8)):
+        t, b = 6, h - 8
+        d.rectangle((l, t, r, b), outline=(186, 96, 66))
         for x, y in ((l, t), (r, t), (l, b), (r, b)):
-            d.rectangle((x - 3, y - 3, x + 3, y + 3), fill=GOLD_D)
-            d.rectangle((x - 2, y - 2, x + 2, y + 2), fill=BLUE)
-            d.point([(x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y)], fill=GOLD_L)
-            d.point((x, y), fill=RED)
+            stud(d, x, y)
         for y in (t, b):
             m = (l + r) // 2
-            d.polygon([(m - 4, y), (m, y - 3), (m + 4, y), (m, y + 3)], fill=RED, outline=GOLD_D)
-            d.point((m, y), fill=GOLD_L)
-    im.save(GUI / "book.png")
+            d.line((m - 2, y, m + 3, y), fill=GOLD_D)
+            d.rectangle((m - 1, y - 1, m + 2, y + 1), fill=GOLD_D)
+            d.rectangle((m, y - 1, m + 1, y + 1), fill=RED)
+            d.line((m, y, m + 1, y), fill=GOLD_L)
+    big(im).save(GUI / "book.png")
 
 
 def shield_mask(w, h):
@@ -164,29 +182,29 @@ def parts():
     d = ImageDraw.Draw(im)
 
     # y 0: road shields, 22x24: earned, current, locked.
-    s = shield_mask(22, 24)
-    im.paste(framed(s, GOLD_D, GOLD_L, GOLD, (190, 134, 34), (232, 188, 84)), (0, 0))
-    im.paste(framed(s, RED_D, GOLD_L, RED, (138, 34, 26), GOLD), (24, 0))
-    im.paste(framed(s, STONE_D, STONE_L, STONE, (166, 146, 110), STONE), (48, 0))
+    s = shield_mask(11, 12)
+    im.paste(big(framed(s, GOLD_D, GOLD_L, GOLD, (190, 134, 34), (232, 188, 84))), (0, 0))
+    im.paste(big(framed(s, RED_D, GOLD_L, RED, (138, 34, 26), GOLD)), (24, 0))
+    im.paste(big(framed(s, STONE_D, STONE_L, STONE, (166, 146, 110), STONE)), (48, 0))
 
     # y 26: perk medallions, 26x26: chosen, open to choose, locked, passed over.
-    m = rounded(26, 26)
-    im.paste(framed(m, GOLD_D, GOLD_L, (250, 232, 182), (246, 226, 172), GOLD), (0, 26))
-    im.paste(framed(m, BLUE_D, BLUE_L, (214, 222, 226), (208, 216, 222), BLUE), (28, 26))
-    im.paste(framed(m, STONE_D, STONE_L, (206, 186, 146), (202, 182, 142), STONE), (56, 26))
-    im.paste(framed(m, STONE, PAGE, (218, 198, 158), (218, 198, 158), STONE_L), (84, 26))
+    m = rounded(13, 13)
+    im.paste(big(framed(m, GOLD_D, GOLD_L, (250, 232, 182), (246, 226, 172), GOLD)), (0, 26))
+    im.paste(big(framed(m, BLUE_D, BLUE_L, (214, 222, 226), (208, 216, 222), BLUE)), (28, 26))
+    im.paste(big(framed(m, STONE_D, STONE_L, (206, 186, 146), (202, 182, 142), STONE)), (56, 26))
+    im.paste(big(framed(m, STONE, PAGE, (218, 198, 158), (218, 198, 158), STONE_L)), (84, 26))
 
     # y 54, x 100: illuminated initial box, 32x30, blue field with gold corners.
-    im.paste(framed(np.ones((30, 32), bool), GOLD_D, GOLD_L, (34, 62, 118), (34, 62, 118), GOLD), (100, 54))
-    for x, y in ((3, 3), (4, 3), (3, 4)):
-        for px, py in ((x, y), (31 - x, y), (x, 29 - y), (31 - x, 29 - y)):
-            im.putpixel((100 + px, 54 + py), (*GOLD, 255))
+    c = framed(np.ones((15, 16), bool), GOLD_D, GOLD_L, (34, 62, 118), (34, 62, 118), GOLD)
+    for x, y in ((2, 2), (13, 2), (2, 12), (13, 12)):
+        c.putpixel((x, y), (*GOLD, 255))
+    im.paste(big(c), (100, 54))
     # y 54, x 30: level medal, 26x26: a gold coin with a beaded edge.
-    c = framed(round_mask(26), GOLD_D, GOLD_L, (226, 178, 74), (218, 168, 62), GOLD)
+    c = framed(round_mask(13), GOLD_D, GOLD_L, (232, 186, 84), (220, 170, 66), GOLD)
+    for x, y in ((6, 1), (6, 11), (1, 6), (11, 6), (2, 3), (3, 2), (9, 2), (10, 3), (2, 9), (3, 10), (10, 9), (9, 10)):
+        c.putpixel((x, y), (*GOLD_D, 255))
+    c = big(c)
     im.paste(c, (30, 54), c)
-    for k in range(20):
-        a = k * np.pi / 10
-        im.putpixel((30 + int(round(12.5 + 9.8 * np.cos(a))), 54 + int(round(12.5 + 9.8 * np.sin(a)))), (*GOLD_D, 255))
 
     # y 54, x 62: wax seal, 11x11, for "something waits for you here".
     c = framed(round_mask(11), BLUE_D, BLUE_L, BLUE, (36, 66, 124), BLUE)
@@ -203,36 +221,43 @@ def parts():
     d.line((86, 58, 87, 59), fill=INK)
     d.line((87, 59, 90, 56), fill=INK)
 
-    # y 86: selected row, 164x23: a ribbon of darker parchment with a gold rule and a pointed end.
-    for y in range(23):
-        for x in range(164):
-            tip = 163 - abs(11 - y) // 2
-            if x > tip:
-                continue
-            edge = y in (0, 22) or x == 0 or x == tip
-            im.putpixel((x, 86 + y), (*GOLD_D, 255) if edge else ((*GOLD_L, 255) if y == 1 else (238, 212, 146, 255)))
+    # y 86: selected row, 164x22: a ribbon of golden parchment with a pointed end.
+    c = Image.new("RGBA", (82, 11))
+    for y in range(11):
+        tip = 81 - abs(5 - y) // 2
+        for x in range(tip + 1):
+            edge = y in (0, 10) or x == 0 or x == tip
+            c.putpixel((x, y), (*(GOLD_D if edge else GOLD_L if y == 1 else (226, 192, 118) if y == 9 else (240, 212, 144)), 255))
+    im.paste(big(c), (0, 86))
     # y 110: hovered row.
-    d.rectangle((0, 110, 163, 132), fill=(120, 80, 30, 34), outline=(150, 112, 60, 120))
+    d.rectangle((0, 110, 163, 131), fill=(120, 80, 30, 34))
+    for k in range(2):
+        d.rectangle((k, 110 + k, 163 - k, 131 - k), outline=(150, 112, 60, 110))
 
-    # y 134: ribbon bookmark with a cross for closing, 15x24, and its hovered look.
+    # y 134: ribbon bookmark with a cross for closing, 14x24, and its hovered look.
     for i, (a, b) in enumerate(((RED, RED_D), (RED_L, RED))):
-        x0 = i * 17
-        for x in range(15):
-            for y in range(24 - max(0, 5 - abs(x - 7))):
-                im.putpixel((x0 + x, 134 + y), (*(b if x in (0, 14) else a), 255))
-        for k in range(5):
-            for px in (x0 + 5 + k, x0 + 9 - k):
-                im.putpixel((px, 141 + k), (*GOLD_L, 255))
+        c = Image.new("RGBA", (7, 12))
+        for x in range(7):
+            for y in range(12 - max(0, 3 - abs(x - 3))):
+                c.putpixel((x, y), (*(b if x in (0, 6) else a), 255))
+        for k in range(3):
+            c.putpixel((2 + k, 4 + k), (*GOLD_L, 255))
+            c.putpixel((4 - k, 4 + k), (*GOLD_L, 255))
+        im.paste(big(c), (i * 17, 134))
     # x 36: round "?" button, 13x13, and hovered.
     for i, f in enumerate((STONE_L, GOLD_L)):
         c = framed(round_mask(13), GOLD_D, GOLD_L, f, f, STONE_L)
         im.paste(c, (36 + i * 15, 134), c)
 
-    # y 160: divider, 160x7: a tapering rule with a diamond.
-    for x in range(160):
-        t = 1 - abs(x - 79.5) / 80
-        im.putpixel((x, 163), (*RED, int(230 * min(1, t * 2.5))))
-    d.polygon([(76, 163), (79, 160), (80, 160), (83, 163), (80, 166), (79, 166)], fill=GOLD, outline=GOLD_D)
+    # y 160: divider, 160x6: a rule that breaks up toward its ends, with a diamond.
+    c = Image.new("RGBA", (80, 3))
+    for x in range(80):
+        out = max(0, abs(x - 39.5) - 26) / 14
+        if out <= BAYER[x % 4, 1] + 0.25:
+            c.putpixel((x, 1), (*RED, 255))
+    for x, y, col in ((38, 1, GOLD_D), (39, 0, GOLD_D), (40, 0, GOLD_D), (41, 1, GOLD_D), (39, 2, GOLD_D), (40, 2, GOLD_D), (39, 1, GOLD_L), (40, 1, GOLD)):
+        c.putpixel((x, y), (*col, 255))
+    im.paste(big(c), (0, 161))
     im.save(GUI / "parts.png")
 
 
@@ -242,14 +267,14 @@ def tooltip():
     out.mkdir(parents=True, exist_ok=True)
     back, frame = Image.new("RGBA", (100, 100)), Image.new("RGBA", (100, 100))
     d = ImageDraw.Draw(back)
-    d.rectangle((9, 8, 90, 91), fill=(38, 22, 14, 244))
-    d.rectangle((8, 9, 91, 90), fill=(38, 22, 14, 244))
+    d.rectangle((8, 6, 91, 93), fill=(38, 22, 14, 246))
+    d.rectangle((6, 8, 93, 91), fill=(38, 22, 14, 246))
     d = ImageDraw.Draw(frame)
-    d.rectangle((9, 9, 90, 90), outline=(*GOLD_D, 255))
-    for x in (9, 90):
-        for y in (9, 90):
-            d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=(*GOLD, 255))
-            d.point((x, y), fill=(*GOLD_L, 255))
+    for k in (8, 9):
+        d.rectangle((k, k, 99 - k, 99 - k), outline=(*GOLD_D, 255))
+    for x in (8, 90):
+        for y in (8, 90):
+            d.rectangle((x, y, x + 1, y + 1), fill=(*GOLD_L, 255))
     for name, im, border in (("background", back, 9), ("frame", frame, 11)):
         im.save(out / f"skills_{name}.png")
         (out / f"skills_{name}.png.mcmeta").write_text(json.dumps({"gui": {"scaling": {
@@ -281,49 +306,45 @@ def font(name, ttf, size, ascent):
     print(name, "cell", cell_w, cell_h, "up", up, "down", down, "A", f.getbbox("A", anchor="ls"))
 
 
-def star_mask(s, points=8, depth=0.2):
-    """A round seal with a scalloped edge."""
-    yy, xx = np.mgrid[0:s, 0:s] - (s - 1) / 2
-    r = np.hypot(xx, yy)
-    a = np.arctan2(yy, xx)
-    return r <= (s / 2) * (1 - depth / 2 + depth / 2 * np.cos(points * a))
+def star_mask():
+    """An eight-pointed star, 13x13: a square and a diamond on top of each other."""
+    yy, xx = np.abs(np.mgrid[0:13, 0:13] - 6)
+    return ((xx <= 4) & (yy <= 4)) | (xx + yy <= 6)
 
 
 BRONZE, BRONZE_L, BRONZE_D = (178, 112, 62), (226, 166, 112), (104, 58, 28)
 SILVER, SILVER_L, SILVER_D = (152, 168, 184), (222, 232, 240), (82, 96, 112)
 
 
-def parchment(d_im, box, seed, tint=PAGE):
-    """Fills a box with aged paper that is darker toward its edges."""
-    l, t, r, b = box
-    h, w = b - t, r - l
+def roller(d, l, t, length, upright):
+    """A turned wooden rod, 3 thick, with gold knobs, which the parchment is wound around."""
+    for i, c in enumerate(((150, 96, 54), (112, 66, 36), (62, 34, 20))):
+        d.line((l + i, t + 2, l + i, t + length - 3) if upright else (l + 2, t + i, l + length - 3, t + i), fill=c)
+    for at in (0, length - 2):
+        for a in range(3):
+            for b in range(2):
+                c = GOLD_L if a == 0 else GOLD if a == 1 else GOLD_D
+                d.point((l + a, t + at + b) if upright else (l + at + b, t + a), fill=c)
+
+
+def banner(w, h, seed, inset=4):
+    """Parchment stretched between two upright rods, w by h, with a painted frame and frayed edges."""
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    im.paste(paper(h - 4, w - 4, seed, 3), (2, 2))
     own = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    grain = (own.random((h, w)) - 0.5) * 9
-    small = Image.fromarray((own.random((h // 8 + 2, w // 8 + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-    grain += (np.asarray(small, np.float32) / 127.5 - 1) * 8
-    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
-    grain -= np.clip(6 - edge, 0, 6) ** 1.5 * 2
-    a = np.stack([np.clip(tint[c] + grain * (1, 1.05, 1.2)[c], 0, 255) for c in range(3)] + [np.full((h, w), 255)], -1)
-    d_im.paste(Image.fromarray(a.astype(np.uint8)), (l, t))
-
-
-def roller(d, box, upright):
-    """A turned wooden rod with gold knobs, which the parchment is wound around."""
-    l, t, r, b = box
-    shades = [(54, 30, 18), (110, 68, 38), (150, 98, 56), (128, 80, 46), (88, 52, 30), (44, 24, 14)]
-    if upright:
-        for i, c in enumerate(shades):
-            d.line((l + i, t + 4, l + i, b - 5), fill=c)
-        for y in (t, b - 5):
-            d.rectangle((l, y, l + 5, y + 4), fill=GOLD, outline=GOLD_D)
-            d.line((l + 1, y + 1, l + 1, y + 3), fill=GOLD_L)
-    else:
-        for i, c in enumerate(shades):
-            d.line((l + 4, t + i, r - 5, t + i), fill=c)
-        for x in (l, r - 5):
-            d.rectangle((x, t, x + 4, t + 5), fill=GOLD, outline=GOLD_D)
-            d.line((x + 1, t + 1, x + 3, t + 1), fill=GOLD_L)
+    for y in (2, h - 3):
+        x = 5
+        while x < w - 7:
+            n = int(own.integers(1, 4))
+            d.line((x, y, x + n - 1, y), fill=(0, 0, 0, 0))
+            x += n + int(own.integers(3, 9))
+    d.rectangle((4, inset, w - 5, h - 1 - inset), outline=(186, 96, 66))
+    for x, y in ((4, inset), (w - 5, inset), (4, h - 1 - inset), (w - 5, h - 1 - inset)):
+        d.point((x, y), fill=GOLD_D)
+    roller(d, 0, 0, h, True)
+    roller(d, w - 3, 0, h, True)
+    return im
 
 
 # o rim, h glint, L lit, M metal, D shade, d deep shade; q r R ribbon from dark to light, w its stripe.
@@ -368,37 +389,30 @@ def chronicle():
     im = Image.new("RGBA", (256, 256))
     d = ImageDraw.Draw(im)
 
-    # y 0: pop-up, 208x46: parchment stretched between two upright rods.
-    parchment(im, (4, 4, 204, 42), 7)
-    d.rectangle((9, 7, 198, 38), outline=(178, 92, 66))
-    for x, y in ((9, 7), (198, 7), (9, 38), (198, 38)):
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=GOLD, outline=GOLD_D)
-    # A torn lower edge.
-    own = np.random.default_rng(3)
-    for x in range(10, 198):
-        if own.random() < 0.35:
-            im.putpixel((x, 41), (0, 0, 0, 0))
-        if own.random() < 0.35:
-            im.putpixel((x, 4), (0, 0, 0, 0))
-    roller(d, (0, 0, 6, 46), True)
-    roller(d, (202, 0, 208, 46), True)
+    # y 0: pop-up for an advancement, 208x46. y 180: the smaller one for recipes, 176x36.
+    im.paste(big(banner(104, 23, 7)), (0, 0))
+    im.paste(big(banner(88, 18, 12, 3)), (0, 180))
 
-    # y 48: leaderboard, 132 wide: top with its rod (12), a strip of paper to repeat (16), bottom with its rod (14).
-    parchment(im, (5, 52, 127, 90), 11)
-    for x in (9, 122):
-        d.line((x, 54, x, 89), fill=(178, 92, 66))
-    roller(d, (0, 48, 132, 54), False)
-    roller(d, (0, 84, 132, 90), False)
+    # y 48: leaderboard, 132 wide: a rod (6), a strip of paper to repeat (30), and the rod below (6).
+    c = Image.new("RGBA", (66, 21))
+    cd = ImageDraw.Draw(c)
+    strip = np.array(paper(40, 60, 11, 3))
+    c.paste(Image.fromarray(strip[10:31]), (3, 0))
+    for x in (5, 60):
+        cd.line((x, 3, x, 17), fill=(186, 96, 66))
+    roller(cd, 0, 0, 66, False)
+    roller(cd, 0, 18, 66, False)
+    im.paste(big(c), (0, 48))
 
     # y 92: seals, 26x26. Rows: deed (coin), feat (shield), legend (star). Columns: earned, under way, not yet.
-    shapes = (round_mask(26), shield_mask(26, 26), star_mask(26))
+    shapes = (round_mask(13), shield_mask(13, 13), star_mask())
     metals = ((BRONZE_D, BRONZE_L, (222, 178, 138), (214, 168, 126), BRONZE),
               (SILVER_D, SILVER_L, (206, 216, 226), (194, 206, 218), SILVER),
               (GOLD_D, GOLD_L, (244, 206, 104), (236, 192, 84), GOLD))
     for row, (mask, metal) in enumerate(zip(shapes, metals)):
         dull = tuple(tuple(int(a * 0.35 + b * 0.65) for a, b in zip(m, s)) for m, s in zip(metal, (STONE_D, STONE_L, (212, 192, 152), (208, 188, 148), STONE)))
         for column, look in enumerate((metal, dull, (STONE, PAGE, (216, 196, 156), (214, 194, 154), STONE_L))):
-            seal = framed(mask, *look)
+            seal = big(framed(mask, *look))
             im.paste(seal, (column * 28, 92 + row * 28), seal)
 
     # x 84, y 92: medals with striped ribbons for the first three places, 13x14 each.
@@ -406,11 +420,16 @@ def chronicle():
                                          (((58, 70, 88), (250, 253, 255), (212, 224, 236), (164, 178, 196), (122, 138, 160), (96, 110, 132)), (BLUE_D, BLUE, BLUE_L)),
                                          (((84, 42, 22), (255, 218, 176), (230, 158, 104), (192, 114, 62), (150, 82, 42), (120, 62, 32)), ((44, 74, 28), GREEN, GREEN_L)))):
         medal(im, 84 + i * 14, 92, i + 1, metal, ribbon)
-    # x 84, y 110: page arrows, 14x11, left and right, plain and hovered.
+    # x 84, y 110: page arrows, 14x10, left and right, plain and hovered.
+    arrow = ("..#....", ".#o####", "#oooooo", ".#o####", "..#....")
     for i, f in enumerate((RED, RED_L)):
-        y = 110 + i * 13
-        d.polygon([(84, y + 5), (90, y), (90, y + 3), (97, y + 3), (97, y + 7), (90, y + 7), (90, y + 10)], fill=f, outline=RED_D)
-        d.polygon([(113, y + 5), (107, y), (107, y + 3), (100, y + 3), (100, y + 7), (107, y + 7), (107, y + 10)], fill=f, outline=RED_D)
+        c = Image.new("RGBA", (7, 5))
+        for y, row in enumerate(arrow):
+            for x, key in enumerate(row):
+                if key != ".":
+                    c.putpixel((x, y), (*(f if key == "o" else RED_D), 255))
+        im.paste(big(c), (84, 110 + i * 13))
+        im.paste(big(c.transpose(Image.FLIP_LEFT_RIGHT)), (100, 110 + i * 13))
     # x 84, y 138: pin, 11x11: out and in.
     for i, f in enumerate((STONE, RED)):
         x = 84 + i * 13
@@ -420,12 +439,13 @@ def chronicle():
     im.save(GUI / "scroll.png")
 
 
-book()
-parts()
-chronicle()
-font("heading", "jacquard-12.ttf", 21, 10)
-font("initial", "jacquard-24.ttf", 43, 20)
-tooltip()
-licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
-licence.parent.mkdir(parents=True, exist_ok=True)
-licence.write_text((HERE / "fonts/OFL.txt").read_text())
+if __name__ == "__main__":
+    book()
+    parts()
+    chronicle()
+    font("heading", "jacquard-12.ttf", 21, 10)
+    font("initial", "jacquard-24.ttf", 43, 20)
+    tooltip()
+    licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
+    licence.parent.mkdir(parents=True, exist_ok=True)
+    licence.write_text((HERE / "fonts/OFL.txt").read_text())

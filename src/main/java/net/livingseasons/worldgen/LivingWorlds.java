@@ -116,6 +116,7 @@ public final class LivingWorlds {
 			boolean isNew = !Files.exists(folder.resolve("level.dat"));
 			settings = (isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults()).copy();
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
+			settings.fallenPetals = isNew;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
