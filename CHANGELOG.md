@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.7.1
+## 1.8.1
 
 For Minecraft 26.4 and 26.4.1.
 
@@ -13,6 +13,14 @@ For Minecraft 26.4 and 26.4.1.
   - It is a quarter smaller. `seasonDialSize` in the config can be `small`, `medium` or `large`.
 - A day of the season now always begins at sunrise, also after `/time set` or `/season set`.
 - Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
+## 1.8.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Big buildings sit in the land.** Large structures from other mods used to cut a straight wall into the hill next to them, or stand on a tall bare base. In new worlds the land now slopes down to them and rises up to their floor, with the biome's own grass, sand and trees right up to the walls.
+  - It reads the shape of each building, so it works with any mod that builds its structures the way Minecraft does. Ships, floating and underground structures are left alone.
+  - Villages are not part of this yet. Worlds you already have keep their land as it is.
 
 ## 1.7.0
 

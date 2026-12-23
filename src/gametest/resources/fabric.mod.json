@@ -27,6 +27,7 @@
 			"net.livingseasons.test.OldWorldTest",
 			"net.livingseasons.test.FallenPetalsTest",
 			"net.livingseasons.test.SeaStackTest",
+			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
