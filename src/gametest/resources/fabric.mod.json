@@ -50,6 +50,7 @@
 			"net.livingseasons.test.EndPlacesTest",
 			"net.livingseasons.test.EndLifeTest",
 			"net.livingseasons.test.EndIslandTest",
+			"net.livingseasons.dragonfight.DragonFightTest",
 			"net.livingseasons.test.WildRuinsTest",
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.test.StructureGroundTest",

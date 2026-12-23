@@ -341,7 +341,16 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
-- The ender dragon, the wither and the warden keep their own strength.
+- The wither and the warden keep their own strength, and the ender dragon has [its own rules](#the-ender-dragon).
+
+## The ender dragon
+
+- **The way in.** The twelfth eye of an End portal settles only for a player with Strength 30 (the best weapon skill), Toughness 30, Exploration 25 and Enchanting 20. A lit portal is open to everyone, and creative players need nothing.
+- **Crystals.** While any crystal stands, the dragon takes a quarter of the damage. A crystal breaks at the third blow, one more for each further player up to six.
+- **Stages.** At two thirds and one third of its health it calls crystals back, roars for phantoms and adds attacks. It heals only up to where the stage began, and only that far if everybody leaves.
+- **Attacks.** Void strikes mark a ring on the ground before they burst and go through armor, but not through Protection. Gusts run along the ground from the perched dragon, so jump. Fireball volleys come from the second stage on, charges in the third.
+- **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
+- **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
 
 ## The End
 
@@ -494,6 +503,8 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 `config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
 
 `config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
+
+`config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
 
 `config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
