@@ -30,6 +30,11 @@ public final class ClientCompat {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("mount_card"), net.livingseasons.client.skills.MountCard::extract);
 	}
 
+	/** Slides in the parchment of a village. */
+	public static void registerVillageCard() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("village_card"), net.livingseasons.client.villagers.VillageCard::extract);
+	}
+
 	/** Hangs the season dial at the top of the screen and moves the boss bars below it. */
 	public static void registerSeasonDial() {
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bars -> new HudElement() {

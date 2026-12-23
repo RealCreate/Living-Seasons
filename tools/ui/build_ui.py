@@ -595,6 +595,89 @@ def cart_item():
                 shade = 1 - 0.05 * ((x * 3 + y * 5) % 3) - (0.12 if key in "wr" and (x < 4 or y == 7) else 0)
                 im.putpixel((x, y), (int(r * shade), int(g * shade), int(b * shade), 255))
     im.save(ASSETS / "textures/item/cart.png")
+# What a village thinks of you: a coat of arms for each level. # outline, l lit, m middle, d dark.
+ARMS = {
+    "outlaw": ("""
+.........
+.l.....l.
+.ml...lm.
+..ml.lm..
+...mlm...
+..dmldm..
+.dd...dd.
+.........""", (58, 40, 40), (44, 30, 30), RED_D, RED),
+    "distrusted": ("""
+.........
+..lllll..
+.l.###.l.
+l.##l##.l
+l.#####.l
+.l.###.l.
+..lllll..
+.........""", (150, 84, 48), (130, 70, 40), BRONZE_D, BRONZE),
+    "stranger": ("""
+....l....
+...lml...
+..lmmml..
+.lmmmmml.
+..m#mmm..
+..m#mdd..
+..m#mdd..
+.........""", (104, 116, 128), (90, 102, 114), SILVER_D, SILVER),
+    "friend": ("""
+.........
+.ll...ll.
+lmml.lmml
+lmmmlmmmd
+.lmmmmmd.
+..lmmmd..
+...lmd...
+....d....""", (72, 112, 44), (60, 96, 38), (34, 58, 22), GREEN_L),
+    "hero": ("""
+.........
+.l..l..l.
+.m.mlm.m.
+.mmmlmmd.
+.mmmmmmd.
+.mmmmmmd.
+.........
+.........""", (44, 78, 142), (36, 64, 120), GOLD_D, GOLD)}
+INKS = {"outlaw": ((236, 232, 220), (190, 186, 176), RED), "distrusted": ((250, 226, 184), (220, 180, 130), (160, 110, 70)),
+        "stranger": ((240, 226, 196), (206, 186, 148), (150, 124, 90)), "friend": ((255, 176, 150), (214, 72, 60), (140, 32, 32)),
+        "hero": (GOLD_L, GOLD, GOLD_D)}
+
+
+def village():
+    """village.png: coats of arms, 26x30, and the ribbon that leads to a master's quests. Positions must match VillageArt.java."""
+    im = Image.new("RGBA", (256, 64))
+    for i, (name, (art, fill, fill2, border, rim)) in enumerate(ARMS.items()):
+        c = framed(shield_mask(13, 15), border, tuple(min(255, a + 60) for a in rim), fill, fill2, rim)
+        light, middle, dark = INKS[name]
+        for y, row in enumerate(art.split()):
+            for x, key in enumerate(row):
+                if key != "." and c.getpixel((x + 2, y + 3))[3]:
+                    c.putpixel((x + 2, y + 3), (*{"l": light, "m": middle, "d": dark, "#": INK}[key], 255))
+        im.paste(big(c), (i * 28, 0))
+        # Under it the same without its colors, for levels that are not yours.
+        px = np.array(c).astype(float)
+        grey = px[..., :3].mean(axis=2, keepdims=True)
+        px[..., :3] = grey * 0.35 + np.array(STONE_L) * 0.65
+        im.paste(big(Image.fromarray(px.astype(np.uint8))), (i * 28, 32))
+    # x 144: a scroll on a tag that sticks out of the trading window, 28x24, plain and lit.
+    for i, (a, b) in enumerate(((RED, RED_D), (RED_L, RED))):
+        c = Image.new("RGBA", (14, 12))
+        d = ImageDraw.Draw(c)
+        d.rectangle((0, 0, 11, 11), fill=a, outline=b)
+        d.polygon(((11, 0), (13, 2), (13, 9), (11, 11)), fill=a, outline=b)
+        d.rectangle((3, 2, 9, 9), fill=PAPER[0], outline=PAPER[4])
+        d.line((2, 2, 10, 2), fill=PAPER[3])
+        d.line((2, 9, 10, 9), fill=PAPER[3])
+        for y in (4, 6):
+            d.line((5, y, 7, y), fill=INK)
+        im.paste(big(c), (144, i * 26))
+    folder = ASSETS / "textures/gui/villages"
+    folder.mkdir(parents=True, exist_ok=True)
+    im.save(folder / "village.png")
 
 
 book()
@@ -603,6 +686,7 @@ chronicle()
 travel_map()
 cart_book()
 cart_item()
+village()
 font("heading", "jacquard-12.ttf", 21, 10)
 font("initial", "jacquard-24.ttf", 43, 20)
 tooltip()

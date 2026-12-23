@@ -55,6 +55,7 @@ public class LivingSeasons implements ModInitializer {
 		VillageRoads.init();
 		LivingWorlds.init();
 		net.livingseasons.deeds.Deeds.init();
+		net.livingseasons.villagers.Villages.init();
 
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 		BodyTemperature.init();

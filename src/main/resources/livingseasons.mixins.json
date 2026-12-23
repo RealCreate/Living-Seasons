@@ -46,7 +46,8 @@
 		"SinglePoolElementAccessor",
 		"StructureTemplateAccessor",
 		"StructureManagerAccessor",
-		"BeardifierMixin"
+		"BeardifierMixin",
+		"VillagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
