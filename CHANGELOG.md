@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.31.0
+## 1.34.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads between villages.
 
@@ -14,6 +14,20 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads be
 - Minecraft's own wandering trader comes as he always did.
 - Two new advancements: Safe Travels and Friend of the Long Road.
 - New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
+
+## 1.32.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep the Nether they have.
+
+- **A new Nether.** Great halls with natural pillars and hanging spikes, terraces, massifs with tunnels through them, rock bridges, lava rivers in canyons and wide lava seas.
+- **Six new biomes**: the Molten Sea with its basalt islands and falls of lava, the Ash Waste with charred trees, the Dusk Forest where crimson and warped fungi grow together, the glowing Crystal Grove, the Obsidian Crags and the icy Frostfire Hollow. All five of Minecraft's are still there, and the Crimson and Warped Forests have giant fungi.
+- **Every fortress stands in a soul sand valley or in the middle of a lava lake**, so there is always a good place for a wither skeleton farm.
+- **The roof is as it was**: flat bedrock with free space above it. Zombified piglins live in all new biomes, so gold farms work above them as well.
+- **Ruins of an old blackstone road** with broken bridges, a chest and a Great Runestone of crimson, warped, basalt or blackstone.
+- **Biomes O' Plenty joins in**: with that mod installed, its Crystalline Chasm, Withered Abyss, Undergrowth and Erupting Inferno have their place on the same map.
+- You see further through the fog of the Nether, in every world with our terrain.
+- "Nether" on the world settings page, or `nether` in `livingseasons-world.json`, gives a new world Minecraft's own Nether instead.
+- The volcano has its name on the screen when you walk in.
 
 ## 1.30.1
 

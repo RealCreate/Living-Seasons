@@ -17,7 +17,8 @@ old_growth_birch_forest old_growth_pine_taiga old_growth_spruce_taiga taiga snow
 windswept_gravelly_hills windswept_forest windswept_savanna jungle sparse_jungle bamboo_jungle badlands wooded_badlands
 meadow cherry_grove grove mushroom_fields beach snowy_beach dappled_forest""".split()
 # Not on peaks, in caves or on the cone of a volcano.
-NOT_OURS = {"frost_caves", "fungal_caves", "underground_jungle", "volcano", "frozen_spires"}
+NOT_OURS = {"frost_caves", "fungal_caves", "underground_jungle", "volcano", "frozen_spires", "molten_sea", "ash_waste", "dusk_forest", "crystal_grove",
+            "obsidian_crags", "frostfire_hollow"}
 PLENTY = """auroral_garden bayou bog cold_desert coniferous_forest crag dead_forest dryland dune_beach field fir_clearing floodplain forested_field
 fungal_jungle gravel_beach highland hot_springs jade_cliffs lavender_field lush_desert lush_savanna maple_woods marsh mediterranean_forest moor
 muskeg mystic_grove old_growth_dead_forest old_growth_woodland ominous_woods orchard origin_valley overgrown_greens palm_beach pasture prairie

@@ -13,6 +13,7 @@ import sys
 
 import biomes_v2 as b2
 import build_worldgen as v1
+import nether
 import terrain_v2 as t2
 from build_worldgen import NS, ref, walk
 
@@ -159,6 +160,8 @@ def main():
     b2.placement(vanilla, report)
     b2.giants()
     b2.tags(vanilla)
+    if not v1.OLD:
+        nether.build(vanilla)
     v1.check_feature_order(vanilla)
 
 def drop_old_features():
