@@ -95,7 +95,13 @@ public final class SeasonDial {
 
 	/** How far other things at the top of the screen, like boss bars, have to move down. */
 	public static int height() {
-		return Math.round((1f - ease(raised)) * (HEIGHT - (1f - ease(down)) * TUCKED) * scale());
+		return Math.round(extent());
+	}
+
+	/** How much of the dial hangs into the screen, in GUI pixels. Goes in steps of one pixel of the screen, so it glides. */
+	private static float extent() {
+		int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		return Math.round((1f - ease(raised)) * (HEIGHT - (1f - ease(down)) * TUCKED) * scale() * gui) / (float) gui;
 	}
 
 	/** True when only the sign with the day shows. */
@@ -200,7 +206,7 @@ public final class SeasonDial {
 		var pose = g.pose();
 		pose.pushMatrix();
 		float scale = scale();
-		pose.translate(middle, height() - HEIGHT * scale);
+		pose.translate(middle, extent() - HEIGHT * scale);
 		pose.scale(scale, scale);
 
 		if (down > 0f) {
