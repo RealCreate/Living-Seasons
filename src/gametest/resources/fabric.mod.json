@@ -15,6 +15,7 @@
 			"net.livingseasons.test.WeaponsTest",
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.DeedsTest",
+			"net.livingseasons.test.RunestoneTest",
 			"net.livingseasons.test.FeaturesTest",
 			"net.livingseasons.test.FloodTest",
 			"net.livingseasons.test.TemperatureTest",

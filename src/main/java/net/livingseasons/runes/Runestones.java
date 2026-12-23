@@ -375,7 +375,7 @@ public final class Runestones {
 			fail(player, "livingseasons.runes.poor");
 			return;
 		}
-		Vec3 spot = landing(level, target.pos(), player);
+		Vec3 spot = landing(level, target.pos(), player, List.of());
 		if (spot == null) {
 			fail(player, "livingseasons.runes.blocked");
 			return;
@@ -396,8 +396,12 @@ public final class Runestones {
 		Vec3 stoneMiddle = Vec3.atBottomCenterOf(target.pos());
 		float yaw = (float) Math.toDegrees(Math.atan2(stoneMiddle.z - spot.z, stoneMiddle.x - spot.x)) - 90f;
 		(mount != null ? mount : player).teleport(new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0f, TeleportTransition.PLACE_PORTAL_TICKET));
+		List<Vec3> taken = new ArrayList<>(List.of(spot));
 		for (Entity animal : company) {
-			Entity there = animal.teleport(new TeleportTransition(level, spot, Vec3.ZERO, animal.getYRot(), animal.getXRot(), TeleportTransition.DO_NOTHING));
+			// Beside the player if there is room, or else in the same place.
+			Vec3 beside = landing(level, target.pos(), player, taken);
+			taken.add(beside == null ? spot : beside);
+			Entity there = animal.teleport(new TeleportTransition(level, taken.getLast(), Vec3.ZERO, animal.getYRot(), animal.getXRot(), TeleportTransition.DO_NOTHING));
 			if (there instanceof Leashable leashed) {
 				leashed.setLeashedTo(player, true);
 			}
@@ -428,8 +432,12 @@ public final class Runestones {
 		return out;
 	}
 
-	/** A safe place to stand next to a stone, the closest first, or null if it is walled in. */
-	private static @Nullable Vec3 landing(ServerLevel level, BlockPos stone, ServerPlayer player) {
+	/**
+	 * A safe place to stand next to a stone, the closest first, or null if it is walled in.
+	 *
+	 * @param taken places to stay away from, because someone stands there already
+	 */
+	private static @Nullable Vec3 landing(ServerLevel level, BlockPos stone, ServerPlayer player, List<Vec3> taken) {
 		List<BlockPos> spots = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(stone.offset(-3, -2, -3), stone.offset(3, 2, 3))) {
 			if (pos.getX() != stone.getX() || pos.getZ() != stone.getZ()) {
@@ -445,7 +453,7 @@ public final class Runestones {
 				continue;
 			}
 			Vec3 at = Vec3.upFromBottomCenterOf(pos, floor);
-			if (DismountHelper.canDismountTo(level, at, player, Pose.STANDING)) {
+			if (taken.stream().noneMatch(other -> other.closerThan(at, 1.6)) && DismountHelper.canDismountTo(level, at, player, Pose.STANDING)) {
 				return at;
 			}
 		}
