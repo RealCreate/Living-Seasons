@@ -33,6 +33,10 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **The year**
 - Spring, summer, fall and winter, 7 in-game days each by default.
+- A golden dial at the top of the screen shows the season, the day, the time of day and the season that comes next. Its wheel turns with the year and has as many days as you set in the config. It moves out of the way of the player list, the debug text and open screens, and boss bars move below it.
+
+  ![The season dial](docs/season-dial.png)
+
 - Higher ground is colder. Fall colors start on the mountain tops and roll down the slopes, and the first snow comes to the peaks.
 - Wind has a direction and strength that change with the weather.
 
@@ -248,7 +252,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen.
+`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
