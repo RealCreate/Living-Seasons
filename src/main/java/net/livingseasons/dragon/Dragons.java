@@ -201,6 +201,8 @@ public final class Dragons {
 		dragon.setGrowth(growth);
 		dragon.setHealth(dragon.getMaxHealth());
 		dragon.setHome(home, radius);
+		// In the air it circles at once. On the ground it rests a while first.
+		dragon.setFlying(level.noCollision(dragon, dragon.getBoundingBox().expandTowards(0, -2, 0)));
 		return level.addFreshEntity(dragon) ? dragon : null;
 	}
 }

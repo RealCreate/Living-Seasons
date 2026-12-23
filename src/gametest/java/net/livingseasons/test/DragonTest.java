@@ -39,6 +39,7 @@ import java.util.function.Function;
 /**
  * The dragon from the egg in a real world: waking and hatching, food and varieties, the skills it asks for, flying with
  * the real keys, breath, and above all that nobody loses it. LS_PART picks parts by name: looks, hatch, ride, fight, wild, load.
+ * With LS_PART=photos it only takes pictures over real land (LS_SEED).
  */
 public class DragonTest implements FabricClientGameTest {
 	private static final int Y = 150;
@@ -47,6 +48,10 @@ public class DragonTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (SmokeTest.skip(this)) {
+			return;
+		}
+		if (PART.equals("photos")) {
+			photos(context);
 			return;
 		}
 		TestWorldSave save;
@@ -442,6 +447,96 @@ public class DragonTest implements FabricClientGameTest {
 		server.runCommand("clear @p");
 	}
 
+	/** Pictures in a real landscape. */
+	private static void photos(ClientGameTestContext context) {
+		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false",
+				"weather clear", "season set summer", "difficulty peaceful", "gamemode creative @p", "time set 12200"}) {
+				server.runCommand(c);
+			}
+			context.getInput().resizeWindow(1600, 900);
+			context.runOnClient(mc -> {
+				mc.options.renderDistance().set(14);
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			context.waitTicks(200);
+			// From above, over the wings.
+			on(server, p -> {
+				int top = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ());
+				Dragon d = own(p, DragonKind.VOID, 1.6f, p.getX(), p.getZ());
+				d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+				d.snapTo(p.getX(), top + 45, p.getZ(), 90, 0);
+				d.setFlying(true);
+				p.forceSetRotation(90, false, 14, false);
+				p.startRiding(d, true, true);
+				return 0;
+			});
+			context.waitTicks(20);
+			context.getInput().holdKeyFor(o -> o.keyUp, 60);
+			context.runOnClient(mc -> mc.player.setXRot(38));
+			context.waitTicks(3);
+			clear(context, "dragon_photo_ride");
+			server.runCommand("time set 1500");
+			server.runCommand("gamemode spectator @p");
+			Vec3 c = on(server, p -> {
+				p.stopRiding();
+				all(p).forEach(Entity::discard);
+				double[][] places = {{0, 0, 0}, {-13, -3, 11}, {12, 3, 13}, {-3, 6, 24}, {22, -4, 27}, {-24, 2, 25}, {9, -9, 5}};
+				for (int i = 0; i < places.length; i++) {
+					Dragon d = own(p, DragonKind.values()[i], 1.4f, 0, 0);
+					still(d, 0);
+					d.setFlying(true);
+					d.snapTo(p.getX() + places[i][0], p.getY() + places[i][1], p.getZ() + places[i][2], 180 + (i % 3 - 1) * 32, 0);
+					still(d, d.getYRot());
+				}
+				return p.position();
+			});
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			context.waitTicks(20);
+			server.runCommand(String.format(Locale.ROOT, "tp @p %.1f %.1f %.1f 0 22", c.x + 1, c.y + 8, c.z - 13));
+			context.waitTicks(60);
+			for (int i = 0; i < 4; i++) {
+				context.waitTicks(4);
+				clear(context, "dragon_photo_flock_" + i);
+			}
+			// All seven at night, on the ground.
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			server.runCommand("time set 16000");
+			server.runCommand("gamemode spectator @p");
+			int[] at = on(server, p -> {
+				p.stopRiding();
+				all(p).forEach(Entity::discard);
+				int y = 200;
+				for (BlockPos b : BlockPos.betweenClosed(p.getBlockX() - 16, y, p.getBlockZ() - 16, p.getBlockX() + 16, y, p.getBlockZ() + 16)) {
+					p.level().setBlockAndUpdate(b, Blocks.BLACKSTONE.defaultBlockState());
+				}
+				for (int i = 0; i < DragonKind.values().length; i++) {
+					double turn = (i - 3) * 0.36;
+					Dragon d = own(p, DragonKind.values()[i], 1, 0, 0);
+					still(d, 180);
+					d.snapTo(p.getX() + 15 * Math.sin(turn), y + 1, p.getZ() + 15 * Math.cos(turn), (float) Math.toDegrees(-turn) + 180 + 40, 0);
+					still(d, d.getYRot());
+				}
+				return new int[]{p.getBlockX(), y, p.getBlockZ()};
+			});
+			context.waitTicks(80);
+			server.runCommand("tp @p " + at[0] + " " + (at[1] + 4) + " " + (at[2] - 1) + " 0 14");
+			context.waitTicks(20);
+			clear(context, "dragon_photo_night");
+			context.runOnClient(mc -> mc.options.renderDistance().set(5));
+		}
+	}
+
+	/** Without the things on the screen. */
+	private static void clear(ClientGameTestContext context, String name) {
+		context.getInput().pressKey(o -> o.keyToggleGui);
+		context.waitTicks(1);
+		context.takeScreenshot(name);
+		context.getInput().pressKey(o -> o.keyToggleGui);
+	}
+
 	private static void still(Dragon d, float yaw) {
 		d.setNoAi(true);
 		d.setNoGravity(true);
@@ -464,6 +559,18 @@ public class DragonTest implements FabricClientGameTest {
 		});
 		context.waitTicks(20);
 		context.getInput().holdKeyFor(o -> o.keyJump, 40);
+		// Another dragon of this player falls while they are away: its soul waits in the world.
+		server.runOnServer(s -> {
+			try {
+				var field = Dragons.class.getDeclaredField("WAITING");
+				field.setAccessible(true);
+				@SuppressWarnings("unchecked")
+				var waiting = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<DragonSoul>>) field.get(null);
+				s.overworld().setAttached(waiting, List.of(new DragonSoul(DragonKind.BLOOM, 2, List.of(), java.util.Optional.empty(), s.getPlayerList().getPlayers().getFirst().getUUID(), "", true)));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
 	}
 
 	private static void relog(ClientGameTestContext context, TestWorldSave save) {
@@ -474,6 +581,8 @@ public class DragonTest implements FabricClientGameTest {
 				check(p.getVehicle() instanceof Dragon, "The player must sit on the dragon again, not on " + p.getVehicle());
 				Dragon d = (Dragon) p.getVehicle();
 				check(d.kind() == DragonKind.SUN && d.growth() >= 1.7f && d.growth() < 1.8f && d.isSaddled() && d.isOwnedBy(p) && d.getY() > Y + 4, "In the air, and still the same: " + d.growth() + " at " + d.position());
+				DragonSoul waited = find(p, Dragons.EGG_ITEM).get(Dragons.SOUL);
+				check(waited.kind() == DragonKind.BLOOM && waited.growth() == 2, "The egg of a dragon that fell meanwhile must be there");
 				check(d.getMaxHealth() > 130 && d.getHealth() > 130, "With its health, not " + d.getHealth());
 				return 0;
 			});
