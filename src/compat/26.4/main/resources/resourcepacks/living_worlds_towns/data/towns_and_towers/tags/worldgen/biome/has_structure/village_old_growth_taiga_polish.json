@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:highland_taiga",
+  "livingseasons:larch_forest",
+  "livingseasons:redwood_forest"
+ ]
+}

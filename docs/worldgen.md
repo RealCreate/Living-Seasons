@@ -113,6 +113,8 @@ If another mod is added, append it to `Yungs.ALL`. Worlds made before that do no
   Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
   released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.
   OldWorldTest makes a world on the old version and compares it on the new one.
+- `towns_and_towers.py` writes `living_worlds_towns`, on when Towns and Towers is installed: only biome tags that say which of its
+  villages and outposts may stand in which of our biomes. None of its files are in here.
 - `biomes_bop.py` writes `living_worlds_bop`, on top of version 2 when Biomes O' Plenty is installed: the same map with its biomes
   on one side of each valley. It only names them, nothing of that mod is in ours. `TerraBlenderMixin` keeps TerraBlender from
   cutting such a world into patches. BiomeMapTest (`LS_ONLY=BiomeMapTest`) draws the biome map and counts borders; load the mods
