@@ -23,6 +23,7 @@
 		"ServerLevelMixin",
 		"LevelMixin",
 		"MapItemMixin",
+		"SpawnUtilMixin",
 		"SpreadingSnowyBlockMixin",
 		"StructureCheckMixin",
 		"TreeFeatureMixin",
