@@ -90,7 +90,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Four kinds of giant tree stand in elder groves, sakura valleys, willow marshes and kapok jungles, up to 120 blocks tall.
 - Boulders, stone arches, spires and hoodoos.
 - Worlds you already have keep the terrain they were made with.
-- On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
+- On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, rare buildings, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
 - On a server, write `config/livingseasons-world.json` before the world is made. Without it, the first start makes the world with the defaults and leaves you the file to edit for the next one:
 
 | Option | Default | |

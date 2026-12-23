@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.22.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their buildings where they are.
+
+- **About twice as many rare buildings**: pillager outposts, desert and jungle temples, igloos, witch huts, ocean monuments and woodland mansions. They keep some distance from villages, and roads go around them.
+- **"Rare Buildings" on the world settings page** is a slider from half to four times as many, with "Vanilla" for just as many as plain Minecraft.
+- **Ocean monuments are no longer rarer than in plain Minecraft**, so there are places for a guardian farm again. YUNG's version of them stood much further apart.
+
 ## 1.21.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
