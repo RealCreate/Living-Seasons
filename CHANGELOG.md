@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.18.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The further you go, the stronger the mobs.** Danger grows in 20 steps, from I at 600 blocks from spawn to XX at 17,700. Mobs take more hits, hit harder and wear better armor, from copper to full netherite. Around spawn nothing changes.
+- **And the better the loot.** Mobs you beat far out drop more, sometimes a treasure or a piece of their armor. Every treasure chest holds more too, so village chests are modest near spawn and rich far away.
+- **All your farms still work, at any distance.** Mobs only get strong in a real fight with you. In a farm they keep the game's own health, spawning, behavior and drops.
+- A line above the hotbar tells you when the danger changes, and `/danger` shows it. `dangerByDistance`, `dangerDistance` and `dangerStrength` in the config change it or turn it off.
+
 ## 1.16.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

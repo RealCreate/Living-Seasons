@@ -138,6 +138,21 @@ public class DangerTest implements FabricClientGameTest {
 			return 0;
 		});
 
+		// One that a skeleton hit by mistake is still a fight.
+		stage(context, server, 20);
+		Mob shot = summon(context, server, "husk", x + ".5 " + Y + " 4.5", "Silent:1b");
+		Mob archer = summon(context, server, "skeleton", x + ".5 " + Y + " 9.5", "Silent:1b");
+		on(server, p -> {
+			shot.hurtServer(p.level(), p.damageSources().mobAttack(archer), 8);
+			check(shot.getHealth() < 14, "The arrow must hurt");
+			shot.damageCooldownTime = 0;
+			shot.hurtServer(p.level(), p.damageSources().playerAttack(p), 1);
+			check(Fights.rewardLevel(shot) == 20, "A stray arrow makes no farm");
+			shot.discard();
+			archer.discard();
+			return 0;
+		});
+
 		// The usual killing chamber: two blocks high, a slit at the feet, the player outside.
 		stage(context, server, 20);
 		server.runCommand("fill " + (x - 2) + " " + Y + " 2 " + (x + 2) + " " + (Y + 3) + " 6 stone");
@@ -357,7 +372,10 @@ public class DangerTest implements FabricClientGameTest {
 			server.runCommand("gamemode spectator @p");
 			context.waitTicks(30);
 			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+			context.waitTicks(2);
 			context.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions.of("danger_" + danger).withSize(1708, 960));
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 			server.runCommand("gamemode survival @p");
 			server.runCommand("effect clear @p");
 		}

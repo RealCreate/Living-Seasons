@@ -242,7 +242,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - A line above the hotbar tells you when the danger changes, and `/danger` shows it at any time. In the Nether a block counts for eight, and danger starts at II. In the End it starts at V.
 - **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
-- **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that something else has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
+- **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
 - The ender dragon, the wither and the warden keep their own strength.
 
 ## Advancements

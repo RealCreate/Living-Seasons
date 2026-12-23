@@ -52,6 +52,8 @@ public final class Fights {
 	/** The danger level a mob fights with, or {@link #FARMED} if it was not a fair fight. Missing until the first blow. */
 	private static final AttachmentType<Integer> FIGHTS_AT = AttachmentRegistry.<Integer>create(LivingSeasons.id("fights_at"), b -> b.persistent(Codec.INT));
 
+	/** Damage from other monsters, such as a stray arrow, which does not make a farm. Only kept while the mob is loaded. */
+	private static final AttachmentType<Float> HURT_BY_MONSTERS = AttachmentRegistry.<Float>create(LivingSeasons.id("hurt_by_monsters"));
 	private static final int FARMED = -1;
 
 	/** This many mobs squeezed together only happens in a farm. */
@@ -115,6 +117,9 @@ public final class Fights {
 			}
 			ServerPlayer player = attacker instanceof ServerPlayer p ? p
 				: attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner ? owner : null;
+			if (attacker instanceof Enemy && !mob.hasAttached(FIGHTS_AT)) {
+				mob.setAttached(HURT_BY_MONSTERS, mob.getAttachedOrElse(HURT_BY_MONSTERS, 0f) + damage);
+			}
 			if (player != null && !player.isCreative()) {
 				// TNT alone never starts a fight.
 				damage /= Danger.toughness(strength(mob, source.is(DamageTypeTags.IS_EXPLOSION) ? mob.getAttachedOrElse(FIGHTS_AT, FARMED) : meet(mob, player)));
@@ -141,7 +146,7 @@ public final class Fights {
 			return false;
 		}
 		// Most farms let a fall, fire or water do the work and leave only the last blow to the player.
-		if (mob.getHealth() < mob.getAttributeBaseValue(Attributes.MAX_HEALTH) * 0.9) {
+		if (mob.getHealth() + mob.getAttachedOrElse(HURT_BY_MONSTERS, 0f) < mob.getAttributeBaseValue(Attributes.MAX_HEALTH) * 0.9) {
 			return false;
 		}
 		if (wins(level, mob.blockPosition()) >= MANY_WINS) {
