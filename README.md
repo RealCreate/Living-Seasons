@@ -143,7 +143,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
 - **Exploration** pays for seeing new things: a biome you have not been in, a village, temple or other structure, and every new stretch of land. Each pays once, and the chat says what you discovered.
 - **Riding** grows with every block you ride, on any animal you steer: horses, camels, pigs, striders, happy ghasts, and mounts of other mods.
-- **Proud mounts.** Dragons and other great beasts can ask for skills before they let you tame or ride them: Riding, Strength (your best weapon skill), Toughness and Luck. If you are not ready, a parchment shows what you have and what is missing. Vanilla animals ask for nothing. Mods and data packs decide, see [For mods and data packs](#for-mods-and-data-packs).
+- **Proud mounts.** Dragons and other great beasts can ask for skills before they let you tame or ride them: Riding, Strength (your best weapon skill), Toughness and Luck. If you are not ready, a parchment slides in from the right edge and shows what you have and what is missing. Vanilla animals ask for nothing. Mods and data packs decide, see [For mods and data packs](#for-mods-and-data-packs).
 - **Luck** also saves food: at level 100, half of what you feed a wild horse or proud mount is not used up.
 
 ![A mount that asks for more](docs/mount-card.png)
