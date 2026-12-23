@@ -37,6 +37,23 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
 - Where the land allows no sensible route, there is no road.
 
+**Carts and caravans**
+- Craft a cart from planks, a chest, sticks and iron. Lead tame horses, donkeys, mules or llamas to it and click the cart to harness them. Then sit on the bench and drive with the usual keys. A road is a quarter faster than open ground, and driving trains your Riding skill.
+- Five levels, built in the cart's own book while the load stays where it is:
+
+| | Slots | Animals | Seats |
+|---|---|---|---|
+| Handcart (also pulled by hand) | 27 | 1 | 1 |
+| Farm Cart | 54 | 1 | 2 |
+| Wagon | 81 | 2 | 2 |
+| Merchant's Wagon | 108 | 2 | 3 |
+| Grand Wagon | 162 | 2 | 4 |
+
+- **Make it yours**: any planks, a cloth roof in two colors and five patterns or a little wooden house, lanterns, fittings from iron to netherite, and a name. Painting is free.
+- **Caravans**: click a cart with a lead and it comes along behind you. Click another cart next and it is hitched on behind that one, as many as you like.
+- **The load is safe.** A cart breaks only by hand and only when it is empty. No monster, fire or explosion hurts it, and it waits for you with its animals when you leave the game.
+- Sneak and click opens the book, or your inventory key while you sit on it. Sneak and click an animal with an empty hand to let it go.
+
 **The year**
 - Spring, summer, fall and winter, 7 in-game days each by default.
 - A golden dial shows the season, the day, the time of day and the season that comes next. It is tucked in at the top of the screen with only the day showing, comes down at sunrise, turns its wheel to the new day and goes back up. Press J to keep it down. The wheel has as many days as you set in the config. Boss bars move below it.
