@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.16.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The parchment of a proud mount moved out of the middle of the screen.** It slides in from the right edge, is a quarter smaller, and slides away by itself. It no longer covers the name of the place or the skill XP line, and hangs below pop-ups when there are many.
+
 ## 1.16.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds.

@@ -18,6 +18,7 @@ public final class ToastStack {
 
 	private static final Map<Toast, Float> PLACES = new WeakHashMap<>();
 	private static long last;
+	private static int bottom;
 
 	private ToastStack() {
 	}
@@ -34,6 +35,12 @@ public final class ToastStack {
 			PLACES.compute(toast, (t, at) -> at == null ? target : Math.max(target, at - step));
 			y += toast.height();
 		}
+		bottom = (int) y;
+	}
+
+	/** Where the last pop-up ends, 0 without any. */
+	public static int bottom() {
+		return bottom;
 	}
 
 	public static float y(Toast toast, float original) {
