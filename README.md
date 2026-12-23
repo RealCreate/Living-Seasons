@@ -27,6 +27,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **Roads between villages** (new worlds only)
 - Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
+- Roads to the same village meet on the way and share one bridge. They keep clear of large buildings and houses, and wind up to villages high in the mountains.
 - Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping.
 - Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
 - Where the land allows no sensible route, there is no road.

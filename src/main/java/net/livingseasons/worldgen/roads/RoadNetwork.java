@@ -13,11 +13,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
@@ -32,6 +36,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -81,6 +86,11 @@ final class RoadNetwork {
 	private final List<StructureSet> villageSets = new ArrayList<>();
 
 	private final List<RandomSpreadStructurePlacement> giantTrees = new ArrayList<>();
+	/** Everything else that stands on the land. */
+	private final List<StructureSet> buildingSets = new ArrayList<>();
+	private static final int SITE_TILE = 128;
+	/** Furthest that a structure stretches from the chunk it starts in. */
+	private static final int SITE_REACH = 144;
 
 	private record Cell(int set, int x, int z) {
 	}
@@ -102,7 +112,18 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> drafts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Road>>> tiles = new ConcurrentHashMap<>();
 
+	private final ConcurrentHashMap<Long, CompletableFuture<List<Site>>> sites = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Site>>> built = new ConcurrentHashMap<>();
+
 	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
+
+	/** Marks a column that no road runs through. */
+	static final short NO_ROAD = Short.MIN_VALUE;
+	private static final short[] NOWHERE = new short[256];
+	static {
+		Arrays.fill(NOWHERE, NO_ROAD);
+	}
+	private final ConcurrentHashMap<Long, short[]> surfaces = new ConcurrentHashMap<>();
 
 	private volatile boolean closed;
 	private final Set<Long> ahead = ConcurrentHashMap.newKeySet();
@@ -127,6 +148,10 @@ final class RoadNetwork {
 			if (village && set.value().placement() instanceof RandomSpreadStructurePlacement) {
 				villageSets.add(set.value());
 			}
+			if (!village && set.value().placement() instanceof RandomSpreadStructurePlacement && set.value().structures().stream()
+					.anyMatch(entry -> entry.structure().value().step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(entry.structure().value() instanceof GiantTreeStructure))) {
+				buildingSets.add(set.value());
+			}
 			if (WorldSettings.active().giantTrees > 0 && set.value().placement() instanceof RandomSpreadStructurePlacement placement
 					&& set.value().structures().stream().anyMatch(entry -> entry.structure().value() instanceof GiantTreeStructure)) {
 				giantTrees.add(placement);
@@ -146,6 +171,11 @@ final class RoadNetwork {
 	/** Whether roads that meet ease to the same height there. In older worlds that would leave steps next to finished land. */
 	boolean joinsRoads() {
 		return layout >= 2;
+	}
+
+	/** Whether roads to the same village join on the way, and stay clear of buildings, bays and holes. */
+	boolean sharesRoads() {
+		return layout >= 3;
 	}
 
 	int maxY() {
@@ -280,6 +310,42 @@ final class RoadNetwork {
 		return List.of();
 	}
 
+	/**
+	 * Height of the road surface in each column of a chunk, counted x first, or {@link #NO_ROAD}. Null as long as the roads
+	 * here are not known. Never waits for them.
+	 */
+	short @Nullable [] surface(int chunkX, int chunkZ) {
+		long key = ChunkPos.pack(chunkX, chunkZ);
+		short[] found = surfaces.get(key);
+		if (found != null) {
+			return found;
+		}
+		CompletableFuture<List<Road>> tile = tiles.get(ChunkPos.pack(Math.floorDiv(chunkX, TILE), Math.floorDiv(chunkZ, TILE)));
+		List<Road> near = known(chunkX, chunkZ).stream().filter(road -> road.pointsNear(chunkX, chunkZ) != null).toList();
+		if (tile == null || !tile.isDone()) {
+			return null;
+		}
+		found = NOWHERE;
+		for (int i = 0; i < 256 && !near.isEmpty(); i++) {
+			int x = (chunkX << 4) + (i >> 4);
+			int z = (chunkZ << 4) + (i & 15);
+			RoadBuilder.Spot spot = RoadBuilder.nearest(near, chunkX, chunkZ, x, z);
+			if (spot == null || spot.road().kind[spot.index()] == Road.TUNNEL) {
+				continue;
+			}
+			boolean bridge = spot.road().kind[spot.index()] == Road.BRIDGE;
+			if (spot.distance() > (bridge ? Blueprint.DECK + 0.6 : 2.2)) {
+				continue;
+			}
+			if (found == NOWHERE) {
+				found = NOWHERE.clone();
+			}
+			found[i] = (short) (bridge ? spot.road().deck(spot.index(), this) : RoadBuilder.height(this, near, chunkX, chunkZ, spot, x, z));
+		}
+		surfaces.put(key, found);
+		return found;
+	}
+
 	/** Plans the surrounding tiles on a quiet background thread, so chunks rarely have to wait for a road. */
 	private void planAhead(int tileX, int tileZ) {
 		for (int dx = -1; dx <= 1; dx++) {
@@ -394,8 +460,17 @@ final class RoadNetwork {
 		return found;
 	}
 
-	/** The village a structure set puts in a chunk. This makes the same draw as ChunkGenerator.createStructures. */
+	/** The village a structure set puts in a chunk. */
 	private Optional<Village> villageIn(StructureSet set, ChunkPos chunk) {
+		Picked picked = pick(set, chunk);
+		return picked != null && picked.structure.is(StructureTags.VILLAGE) ? Optional.of(new Village(chunk, picked.point)) : Optional.empty();
+	}
+
+	private record Picked(Holder<Structure> structure, Structure.GenerationStub point) {
+	}
+
+	/** The structure a set puts in a chunk, or null. This makes the same draw as ChunkGenerator.createStructures. */
+	private @Nullable Picked pick(StructureSet set, ChunkPos chunk) {
 		List<StructureSet.StructureSelectionEntry> left = new ArrayList<>(set.structures());
 		WorldgenRandom draw = new WorldgenRandom(new LegacyRandomSource(0L));
 		draw.setLargeFeatureSeed(state.getLevelSeed(), chunk.x(), chunk.z());
@@ -417,10 +492,10 @@ final class RoadNetwork {
 			}
 			Optional<Structure.GenerationStub> point = structure.findValidGenerationPoint(Compat.structureContext(level, generator, state, structure, chunk));
 			if (point.isPresent()) {
-				return picked.structure().is(StructureTags.VILLAGE) ? Optional.of(new Village(chunk, point.get())) : Optional.empty();
+				return new Picked(picked.structure(), point.get());
 			}
 		}
-		return Optional.empty();
+		return null;
 	}
 
 	/** The villages connected to one village. */
@@ -500,7 +575,7 @@ final class RoadNetwork {
 			long start = System.nanoTime();
 			Optional<Road> planned;
 			try {
-				planned = joinsRoads() ? settled(link) : draft(link);
+				planned = sharesRoads() ? joined(link) : joinsRoads() ? settled(link) : draft(link);
 			} catch (RuntimeException e) {
 				// A missing road is better than a chunk that cannot generate.
 				LivingSeasons.LOGGER.error("Could not plan road {}, leaving it out", link.name(), e);
@@ -513,9 +588,108 @@ final class RoadNetwork {
 		});
 	}
 
+	/** A road and the villages it leads to. */
+	record Way(Link link, Road road) {
+		/** Blocks along this road, and the ones it joins, from one of its points to a village. Endless if it does not lead there. */
+		int left(int index, Village to) {
+			return same(link.a, to) ? index + road.beyondStart : same(link.b, to) ? road.length - 1 - index + road.beyondEnd : Integer.MAX_VALUE;
+		}
+	}
+
+	/**
+	 * The road for a link, planned with the roads around it that come first in mind, so that it can join them. The order is
+	 * drawn from the seed: that keeps the chain of roads that must be known first short, wherever someone starts.
+	 */
+	private Optional<Road> joined(Link link) {
+		List<Way> ways = new ArrayList<>();
+		for (Village village : villagesWithin((link.a.x + link.b.x) / 2, (link.a.z + link.b.z) / 2, link.a.distanceTo(link.b.x, link.b.z) / 2 + maxDistance / 2)) {
+			for (Link other : linksOf(village)) {
+				if (other.a == village && before(other, link) && close(link, other)) {
+					road(other).ifPresent(road -> ways.add(new Way(other, road)));
+				}
+			}
+		}
+		return Optional.ofNullable(new RoadPlanner(this, link.a, link.b, ways).plan());
+	}
+
+	private boolean before(Link one, Link other) {
+		int order = Double.compare(RoadBuilder.hash(seed(), one.a.chunkX * 31 + one.b.chunkX, one.a.chunkZ * 31 + one.b.chunkZ, 82),
+			RoadBuilder.hash(seed(), other.a.chunkX * 31 + other.b.chunkX, other.a.chunkZ * 31 + other.b.chunkZ, 82));
+		return (order != 0 ? order : one.name().compareTo(other.name())) < 0;
+	}
+
+	/** The buildings of one structure that stand on the land, of this game or any other mod. */
+	record Site(List<BoundingBox> pieces) {
+		boolean covers(double x, double z, double margin) {
+			for (BoundingBox b : pieces) {
+				if (x >= b.minX() - margin && x <= b.maxX() + 1 + margin && z >= b.minZ() - margin && z <= b.maxZ() + 1 + margin) {
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	/** The structures that stand near a place. Works out where they will be, so no chunk has to exist yet. */
+	List<Site> sitesNear(double x, double z) {
+		int tileX = Math.floorDiv((int) Math.floor(x), SITE_TILE);
+		int tileZ = Math.floorDiv((int) Math.floor(z), SITE_TILE);
+		return once(sites, ChunkPos.pack(tileX, tileZ), () -> {
+			List<Site> found = new ArrayList<>();
+			BoundingBox here = new BoundingBox(tileX * SITE_TILE - 16, level.getMinY(), tileZ * SITE_TILE - 16, (tileX + 1) * SITE_TILE + 16, maxY(), (tileZ + 1) * SITE_TILE + 16);
+			for (int set = 0; set < buildingSets.size(); set++) {
+				RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) buildingSets.get(set).placement();
+				int cell = placement.spacing();
+				int minX = Math.floorDiv(here.minX() - SITE_REACH >> 4, cell);
+				int maxX = Math.floorDiv(here.maxX() + SITE_REACH >> 4, cell);
+				int minZ = Math.floorDiv(here.minZ() - SITE_REACH >> 4, cell);
+				int maxZ = Math.floorDiv(here.maxZ() + SITE_REACH >> 4, cell);
+				for (int cellX = minX; cellX <= maxX; cellX++) {
+					for (int cellZ = minZ; cellZ <= maxZ; cellZ++) {
+						ChunkPos start = placement.getPotentialStructureChunk(state.getLevelSeed(), cellX * cell, cellZ * cell);
+						if ((start.x() << 4) < here.minX() - SITE_REACH || (start.x() << 4) > here.maxX() + SITE_REACH
+								|| (start.z() << 4) < here.minZ() - SITE_REACH || (start.z() << 4) > here.maxZ() + SITE_REACH) {
+							continue;
+						}
+						site(new Cell(set, cellX, cellZ), start, placement).filter(site -> site.pieces.stream().anyMatch(here::intersects)).ifPresent(found::add);
+					}
+				}
+			}
+			return List.copyOf(found);
+		});
+	}
+
+	private Optional<Site> site(Cell cell, ChunkPos start, RandomSpreadStructurePlacement placement) {
+		return once(built, cell, () -> {
+			if (!placement.isStructureChunk(state, start.x(), start.z())) {
+				return Optional.empty();
+			}
+			try {
+				Picked picked = pick(buildingSets.get(cell.set), start);
+				if (picked == null || picked.structure.value().step() != GenerationStep.Decoration.SURFACE_STRUCTURES) {
+					return Optional.empty();
+				}
+				List<BoundingBox> pieces = new ArrayList<>();
+				for (StructurePiece piece : picked.point.getPiecesBuilder().build().pieces()) {
+					BoundingBox b = piece.getBoundingBox();
+					int ground = ground((b.minX() + b.maxX()) / 2, (b.minZ() + b.maxZ()) / 2, maxY());
+					// Not wrecks under water, nor what is buried. The game's oldest structures only find their height when they are built.
+					if (ground >= seaLevel() - 1 && !(piece instanceof PoolElementStructurePiece && b.maxY() < ground - 3)) {
+						pieces.add(b);
+					}
+				}
+				return pieces.isEmpty() ? Optional.empty() : Optional.of(new Site(pieces));
+			} catch (RuntimeException e) {
+				// Structures of other mods run their own code here. Without an answer the road just does not know about it.
+				LivingSeasons.LOGGER.debug("Could not tell what stands in chunk {} {}", start.x(), start.z(), e);
+				return Optional.empty();
+			}
+		});
+	}
+
 	/** The road for a link as if it were the only one. */
 	private Optional<Road> draft(Link link) {
-		return once(drafts, link.name(), () -> Optional.ofNullable(new RoadPlanner(this, link.a, link.b, List.of()).plan()));
+		return once(drafts, link.name(), () -> Optional.ofNullable(new RoadPlanner(this, link.a, link.b).plan()));
 	}
 
 	/**
@@ -542,7 +716,7 @@ final class RoadNetwork {
 		List<double[]> avoid = new ArrayList<>();
 		for (int attempt = 0; attempt < 3 && !clashes.isEmpty(); attempt++) {
 			avoid.addAll(clashes);
-			Road next = new RoadPlanner(this, link.a, link.b, avoid).plan();
+			Road next = new RoadPlanner(this, link.a, link.b).avoiding(avoid).plan();
 			if (next == null) {
 				break;
 			}

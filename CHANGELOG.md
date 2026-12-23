@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+Not released yet. The next version bump takes these notes into its own section.
+
+- **Roads that join.** In new worlds, roads to the same village now meet on the way and share one bridge, with a clean fork, instead of running side by side over two bridges. Worlds that already have roads keep them where they are.
+  - Roads go round large buildings of any mod, round the houses of a village, round the mouths of big caves, and round small bays and ponds instead of over them.
+  - They wind up steep mountains, cut into the slope, to villages high above. A low tunnel is never dug any more: a road runs in the open or through a proper mine.
+  - No more tiny bridges on dry land.
+- **Bridges, fixed.** Fences, lamps and hedges no longer float above the edge of a sloping bridge, railings hold together, arches are free of stray blocks underneath, and small bridges no longer stand on long stilts over a cave.
+- **Barrels in mines hold what miners left behind:** coal, ore, food, tools and now and then something precious, more often with luck.
+- **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
+- Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
+
 ## 1.4.0
 
 This version is for Minecraft 26.4 and 26.4.1 only. For 26.1 to 26.3, 1.3.1 is the last version for now.

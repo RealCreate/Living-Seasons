@@ -29,6 +29,10 @@ kilometre around.
 - Each road is first planned on its own (`draft`). Where a bridge or mine would run into another road, the one with the
   later name is planned again (`settled`). It only looks at drafts, so the order in which land is explored changes nothing.
   Where two roads meet on the ground, `RoadBuilder.height` eases both to the same height.
+- Since layout 3 roads join (`RoadNetwork.sharesRoads`). Links are planned in an order drawn from the seed, and a road may
+  end on one that was planned before it (`RoadPlanner.Joint`) instead of running beside it to the village. A road that ends
+  up tangled, too close to houses or through a building is planned again a few times, and the best try is kept.
+  `RoadNetwork.sitesNear` predicts where structures of any mod will stand without loading chunks.
 - `RoadPlanner.mineFrom` lets the search go straight through a mountain. `MineDesign` picks the style, saved with the road
   like a bridge's, and `Mine` draws it: frames, rails and gates once as a `Blueprint`, the digging chunk by chunk because
   it depends on the rock, water and caves there.
