@@ -15,6 +15,8 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -66,18 +68,27 @@ public final class SeasonGoods {
 			return out;
 		}
 		for (String line : year[season.ordinal()].split("; ")) {
-			boolean buys = line.contains(" > ");
-			String[] sides = line.split(buys ? " > " : " @ ");
-			String[] what = sides[0].split(" x ");
-			int n = what.length > 1 ? Integer.parseInt(what[1]) : 1;
-			int emeralds = Integer.parseInt(sides[1]);
-			ItemStack goods = stack(what[0], n);
-			if (!goods.isEmpty()) {
-				out.add(buys ? new MerchantOffer(new ItemCost(goods.getItem(), n), new ItemStack(Items.EMERALD, emeralds), 8, 4, MARK)
-					: new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), goods, 6, 4, MARK));
+			MerchantOffer offer = offer(line, 6, MARK);
+			if (offer != null) {
+				out.add(offer);
 			}
 		}
 		return out;
+	}
+
+	/** A trade from a line of a list, see {@link #GOODS}, or null if the game has no such item. */
+	public static @Nullable MerchantOffer offer(String line, int uses, float mark) {
+		boolean buys = line.contains(" > ");
+		String[] sides = line.split(buys ? " > " : " @ ");
+		String[] what = sides[0].split(" x ");
+		int n = what.length > 1 ? Integer.parseInt(what[1]) : 1;
+		int emeralds = Integer.parseInt(sides[1]);
+		ItemStack goods = stack(what[0], n);
+		if (goods.isEmpty()) {
+			return null;
+		}
+		return buys ? new MerchantOffer(new ItemCost(goods.getItem(), n), new ItemStack(Items.EMERALD, emeralds), uses + 2, 4, mark)
+			: new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), goods, uses, 4, mark);
 	}
 
 	private static ItemStack stack(String name, int n) {

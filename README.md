@@ -312,6 +312,16 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 **Goods of the season.** Friends of a village find something extra in the trades, different for every job and season: berries in spring, honey and stew in winter.
 
+![A caravan at a village square](docs/caravan.png)
+
+**Trader caravans.** Where villages are joined by roads, traders travel them in a cart with two llamas and two guards, and a parchment tells you where one comes from and where it goes.
+
+- They sell goods from the lands they came through, most from the last one: blue ice and snow from the cold, cactus and terracotta from the desert, cherry wood from the blossom lands. They pay well for what the next village lacks.
+- A caravan drives into the village, rests at the square for some minutes, waits for the morning if it is late, and goes on to another village. Click the trader to trade, on the road too: the cart stops for you.
+- **Robbers** sometimes attack on the way. The guards get off and fight. Beat monsters near a caravan, and once it arrives you get a gift and the village thinks better of you. Hurting the trader, the guards or the llamas does the opposite.
+- They come on top of Minecraft's own wandering trader, who is as he always was. The game rule that turns him off turns caravans off too.
+- `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanRobbers`. Operators can call one with `/caravan`.
+
 ## Danger by distance
 
 The further you go from the world's spawn point, the stronger the mobs and the better the loot. Around spawn everything is as in the game itself. Works in worlds you already have.
