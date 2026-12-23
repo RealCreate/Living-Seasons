@@ -50,7 +50,11 @@
 		"StructureTemplateAccessor",
 		"StructureManagerAccessor",
 		"BeardifierMixin",
-		"VillagerMixin"
+		"VillagerMixin",
+		"EnderDragonFightAccessor",
+		"EnderDragonMixin",
+		"EndCrystalMixin",
+		"EnderEyeItemMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

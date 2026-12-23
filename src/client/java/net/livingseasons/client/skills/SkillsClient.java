@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.dragonfight.PortalGate;
 import net.livingseasons.skills.MountDemand;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -51,6 +52,7 @@ public final class SkillsClient {
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(MountDemand.Refused.TYPE, (payload, context) -> MountCard.show(payload));
+		ClientPlayNetworking.registerGlobalReceiver(PortalGate.Demand.TYPE, (payload, context) -> MountCard.show(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> MountCard.reset());
 		ClientCompat.registerMountCard();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

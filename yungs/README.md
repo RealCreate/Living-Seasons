@@ -44,7 +44,7 @@ And in single ones:
 - **Mineshafts:** pieces only look at blocks in the chunk that is being made. The original also read chunks further away, which filled the log with thousands of warnings.
 - **Desert temples:** the advancement for a cleared temple is written differently, for the new format.
 - **Fortresses:** the vanilla fortress is passed over while the game picks a structure, so bastions stay as common as they were.
-- **End island:** every change to the dragon fight steps aside in worlds without it. Its additional data is attached to the level without making the fight twice. Support for the Endergetic Expansion is left out. `/end_island reset forceNewPortalPos true` is `/end_island reset force_new_portal_position`.
+- **End island:** every change to the dragon fight steps aside in worlds without it. Its additional data is attached to the level without making the fight twice. The first dragon waits until the search for an old exit portal is over: whoever reached the tower before that was treated as if the dragon had been killed already. Support for the Endergetic Expansion is left out. `/end_island reset forceNewPortalPos true` is `/end_island reset force_new_portal_position`.
 - **Extras:** the features are not added to biomes any more, which would have changed the random numbers of other features. Living Seasons places them itself (`WildRuins`), and keeps them away from roads and villages.
 - **Titles:** drawn in the letters of the Living Seasons books with a golden rule, below the season dial. They also show in thick forests. Waystones support, commands and most settings are left out.
 

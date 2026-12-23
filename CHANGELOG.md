@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.31.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The End portal asks for skills.** The last eye settles only for someone with Strength 30 (your best weapon skill), Toughness 30, Exploration 25 and Enchanting 20. A parchment shows what you have and what is missing, and a refused eye stays in your hand. One skilled player can open the portal for everyone.
+- **The ender dragon is a real fight.** It takes four times the damage of before and no more than 12 from a single blow. The End crystals ward it, so most of a blow is lost while any of them stands, and a crystal breaks only at the third blow. Weapon skill below 45 makes your blows weaker.
+- **Three stages.** At two thirds and at one third of its health the dragon calls crystals back, roars for phantoms and learns new attacks: strikes from the void under your feet (leave the ring), gusts along the ground (jump), volleys of fireballs, and charges.
+- **Harder for groups.** Each further player makes the dragon much tougher, its hits stronger and its crystals firmer, and it aims at several of you at once.
+- **Every win counts.** The next dragon you call is stronger, up to Ender Dragon V. Everyone who fought gets greater runes and experience, and every dragon leaves an egg.
+- `config/livingseasons-dragon.json` holds all numbers, and `portalAsksForSkills` and `hardDragon` turn the two parts off.
+- Fixed: on YUNG's End island, walking to the tower quickly could make the game think the dragon had been killed before, and the first win left no egg.
+
 ## 1.28.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

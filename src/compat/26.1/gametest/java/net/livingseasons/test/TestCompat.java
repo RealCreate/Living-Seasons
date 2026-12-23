@@ -18,7 +18,7 @@ public final class TestCompat {
 	}
 
 	/** Takes the pop-ups in the corner off the screen, so that they do not cover a screenshot. */
-	static void clearToasts(ClientGameTestContext context) {
+	public static void clearToasts(ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.getToastManager().clear());
 	}
 

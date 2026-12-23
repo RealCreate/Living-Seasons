@@ -91,6 +91,17 @@ public record MountDemand(String mount, int riding, int strength, int toughness,
 		return true;
 	}
 
+	/** The weapon skill a player is best with, which is what counts as strength. */
+	public static Skill bestWeapon(SkillData data) {
+		Skill best = WEAPONS.getFirst();
+		for (Skill s : WEAPONS) {
+			if (data.bestLevel(s) > data.bestLevel(best)) {
+				best = s;
+			}
+		}
+		return best;
+	}
+
 	/** The four things a mount can ask for. */
 	public enum Part {
 		RIDING, STRENGTH, TOUGHNESS, LUCK;
@@ -114,15 +125,7 @@ public record MountDemand(String mount, int riding, int strength, int toughness,
 				case RIDING -> Skill.RIDING;
 				case TOUGHNESS -> Skill.TOUGHNESS;
 				case LUCK -> Skill.LUCK;
-				case STRENGTH -> {
-					Skill best = WEAPONS.getFirst();
-					for (Skill s : WEAPONS) {
-						if (data.bestLevel(s) > data.bestLevel(best)) {
-							best = s;
-						}
-					}
-					yield best;
-				}
+				case STRENGTH -> bestWeapon(data);
 			};
 		}
 	}
