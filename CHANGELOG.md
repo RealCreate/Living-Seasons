@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.12.2
+
+For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.
+
+- **Cleaner arches under stone bridges.** The extra layer of blocks that hung below the deck is gone, and an arch under a sloping bridge is one smooth curve instead of following each step of the road above.
+
 ## 1.12.1
 
 For Minecraft 26.4 and 26.4.1.
