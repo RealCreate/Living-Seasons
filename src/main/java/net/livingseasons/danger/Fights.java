@@ -196,6 +196,27 @@ public final class Fights {
 		return reached && seen.size() >= ROOM;
 	}
 
+	/** Whether a mob on foot can walk around, and is not shut in as in a farm. */
+	public static boolean hasRoom(ServerLevel level, Mob mob) {
+		int height = Math.max(1, (int) Math.ceil(mob.getBbHeight() - 0.01));
+		BlockPos from = floor(level, mob.blockPosition());
+		if (from == null) {
+			return true;
+		}
+		Set<BlockPos> seen = new HashSet<>(Set.of(from));
+		ArrayDeque<BlockPos> next = new ArrayDeque<>(Set.of(from));
+		while (!next.isEmpty() && seen.size() < ROOM) {
+			BlockPos at = next.poll();
+			for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				BlockPos to = step(level, at, at.relative(side), height);
+				if (to != null && seen.add(to)) {
+					next.add(to);
+				}
+			}
+		}
+		return seen.size() >= ROOM;
+	}
+
 	/** Whether a mob that stands here has got to the player: the same place, or the one beside it with nothing between their heads. */
 	private static boolean touches(ServerLevel level, Mob mob, BlockPos at, BlockPos goal, ServerPlayer player) {
 		if (at.equals(goal)) {

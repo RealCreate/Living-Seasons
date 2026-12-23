@@ -159,6 +159,9 @@ world_done | far_most | lodestone | challenge | Nothing Left Unseen | Finish eve
 village | - | bell | task | Smoke on the Horizon | Walk into a village | sites/village | bread x 8
 village_five | village | emerald | goal | Known in Every Tavern | Visit 5 different villages | sites/village x 5 | emerald x 12
 village_many | village_five | emerald_block | challenge | Friend of the Realm | Visit 15 different villages | sites/village x 15 | emerald_block x 8
+quest | village | writable_book | task | Odd Jobs | Finish a quest for a villager | quest | emerald x 4
+quest_many | quest | paper | goal | The Name on Every Door | Finish 25 quests for villagers | quest x 25 | golden_apple x 2
+quest_masters | quest | lectern | challenge | Student of All Trades | Finish quests for 13 different masters | kinds/quest x 13 | diamond x 6 + experience_bottle x 16
 village_all | village_five | emerald_ore | challenge | Five Ways to Build a House | Visit a plains, desert, savanna, taiga and snowy village | place/village_plains, place/village_desert, place/village_savanna, place/village_taiga, place/village_snowy | bell + emerald x 24
 road | village | coarse_dirt | task | It Must Lead Somewhere | Walk 100 blocks along a road between villages | road x 100 | cooked_beef x 4
 road_far | road | cobblestone_stairs | goal | All Roads Lead to Supper | Walk 3,000 blocks along roads between villages | road x 3000 | saddle + golden_carrot x 8

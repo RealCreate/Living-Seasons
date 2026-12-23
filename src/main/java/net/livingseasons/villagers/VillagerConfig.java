@@ -1,0 +1,110 @@
+package net.livingseasons.villagers;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+import net.livingseasons.LivingSeasons;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** config/livingseasons-villagers.json: what villages think of what you do. Reputation goes from 0 to 1000. */
+public final class VillagerConfig {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	public static VillagerConfig INSTANCE = new VillagerConfig();
+
+	/** Every player has a reputation in every village. Off = no bar, no quests, and Minecraft's own prices. */
+	public boolean reputation = true;
+	/** Villagers with a job give quests. */
+	public boolean quests = true;
+	/** Friends of a village are offered what the season brings. */
+	public boolean seasonalTrades = true;
+	/** Librarians sell enchanted books, as in Minecraft. Without runes they always do. */
+	public boolean librariansSellBooks = false;
+
+	/** Where a stranger starts, and where each level begins. */
+	public int start = 500;
+	public int distrustedFrom = 150;
+	public int strangerFrom = 350;
+	public int friendFrom = 650;
+	public int heroFrom = 900;
+
+	public int trade = 2;
+	public int mostFromTradesPerDay = 20;
+	public int monster = 4;
+	public int mostFromMonstersPerDay = 40;
+	public int raidWon = 200;
+	public int villagerCured = 100;
+	/** For easy, harder and master quests. */
+	public int[] quest = {30, 45, 60};
+	/** For a quest that makes up for what you did. */
+	public int amends = 80;
+	public int villagerHurt = -40;
+	public int villagerKilled = -160;
+	public int golemKilled = -120;
+	/** For every chest you take from. */
+	public int stolen = -30;
+	/** What every new day brings back, up to where strangers begin, so that nobody is an outlaw forever. */
+	public int forgivenPerDay = 10;
+
+	/** Villages this close hear of what you do, and how much of it counts there. */
+	public int newsTravels = 1200;
+	public float newsShare = 0.2f;
+
+	/** Part of the price that is added or taken off. */
+	public float distrustedPrice = 0.35f;
+	public float friendPrice = -0.1f;
+	public float heroPrice = -0.2f;
+
+	/** Quests you can have at the same time, and days until the villagers think of new ones. */
+	public int mostQuests = 6;
+	public int questDays = 2;
+	/** Multiplies the skill XP and the emeralds that quests give. */
+	public float questRewards = 1f;
+	/** Days between the gifts for a hero. */
+	public int giftDays = 3;
+
+	public static void load() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
+		try {
+			if (Files.exists(path)) {
+				try (Reader reader = Files.newBufferedReader(path)) {
+					VillagerConfig loaded = GSON.fromJson(reader, VillagerConfig.class);
+					if (loaded != null) {
+						INSTANCE = loaded;
+					}
+				}
+			}
+			INSTANCE.sanitize();
+			try (Writer writer = Files.newBufferedWriter(path)) {
+				GSON.toJson(INSTANCE, writer);
+			}
+		} catch (Exception e) {
+			LivingSeasons.LOGGER.error("Could not read {}, using defaults", path, e);
+			INSTANCE = new VillagerConfig();
+		}
+	}
+
+	private void sanitize() {
+		distrustedFrom = Math.clamp(distrustedFrom, 0, 1000);
+		strangerFrom = Math.clamp(strangerFrom, distrustedFrom, 1000);
+		friendFrom = Math.clamp(friendFrom, strangerFrom, 1000);
+		heroFrom = Math.clamp(heroFrom, friendFrom, 1000);
+		start = Math.clamp(start, 0, 1000);
+		if (quest == null || quest.length != 3) {
+			quest = new int[]{30, 45, 60};
+		}
+		newsTravels = Math.max(0, newsTravels);
+		newsShare = Math.clamp(newsShare, 0f, 1f);
+		distrustedPrice = Math.clamp(distrustedPrice, 0f, 5f);
+		friendPrice = Math.clamp(friendPrice, -0.9f, 5f);
+		heroPrice = Math.clamp(heroPrice, -0.9f, 5f);
+		mostQuests = Math.clamp(mostQuests, 1, 6);
+		questDays = Math.max(1, questDays);
+		questRewards = Math.clamp(questRewards, 0f, 100f);
+		giftDays = Math.max(1, giftDays);
+		forgivenPerDay = Math.max(0, forgivenPerDay);
+	}
+}

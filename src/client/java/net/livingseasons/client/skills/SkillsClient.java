@@ -25,6 +25,8 @@ import net.minecraft.world.item.equipment.Equippable;
 
 /** The K key for the skills screen, the J key for the season dial, the H key for the whistle, and your skill level in tool and armor tooltips. */
 public final class SkillsClient {
+	/** The keys of this mod, in one group. */
+	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(LivingSeasons.id("skills"));
 	private static KeyMapping openKey;
 	private static KeyMapping dialKey;
 	private static KeyMapping callKey;
@@ -38,10 +40,9 @@ public final class SkillsClient {
 	}
 
 	public static void init() {
-		KeyMapping.Category category = KeyMapping.Category.register(LivingSeasons.id("skills"));
-		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.skills", InputConstants.KEY_K, category));
-		dialKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.season_dial", InputConstants.KEY_J, category));
-		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.whistle", InputConstants.KEY_H, category));
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.skills", InputConstants.KEY_K, CATEGORY));
+		dialKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.season_dial", InputConstants.KEY_J, CATEGORY));
+		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.whistle", InputConstants.KEY_H, CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (callKey.consumeClick()) {
 				if (client.player != null && SkillsConfig.INSTANCE.skills) {
