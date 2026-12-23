@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** The item that stands for each skill, trial, perk and season in the skills book. */
-final class SkillIcons {
+public final class SkillIcons {
 	private static final Map<Item, ItemStack> STACKS = new HashMap<>();
 
 	private SkillIcons() {
@@ -24,7 +24,7 @@ final class SkillIcons {
 		return STACKS.computeIfAbsent(item, ItemStack::new);
 	}
 
-	static ItemStack of(Skill skill) {
+	public static ItemStack of(Skill skill) {
 		return stack(switch (skill) {
 			case WOODCUTTING -> Items.IRON_AXE;
 			case MINING -> Items.IRON_PICKAXE;

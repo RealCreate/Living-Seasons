@@ -146,7 +146,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 Runes take the place of random enchanting. The enchanting table is now a rune table: you pick the rune, so nothing is left to luck.
 
-- **Find runes** in treasure chests, from monsters you fight yourself, and in trial chambers. Wherever loot would hold an enchanted book, of Minecraft, a data pack or another mod, you find its runes instead. Books that villagers sell can be right-clicked to take the runes out. Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2700 blocks out.
+- **Find runes** in treasure chests, from monsters you fight yourself, and in trial chambers. Wherever loot would hold an enchanted book, of Minecraft, a data pack or another mod, you find its runes instead. Enchanted books you already have can be right-clicked to take the runes out. Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2700 blocks out.
 - **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
 - **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
 - **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back.
@@ -257,6 +257,34 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
+## Villages
+
+![Your reputation when you enter a village](docs/village-card.png)
+
+**Reputation.** Every village has its own opinion of you. When you enter one, a parchment with its name and your bar slides in at the left edge and away again, and it comes back when something changes. Everyone starts in the middle, as a Stranger.
+
+| Level | From | What it means |
+|---|---|---|
+| Outlaw | 0 | Nobody trades with you, and the village's golems attack. |
+| Distrusted | 150 | A third more to pay. The only quests are those that make up for what you did. |
+| Stranger | 350 | Minecraft's own prices, and simple quests. |
+| Friend | 650 | A tenth off, goods of the season, and bigger quests. |
+| Hero | 900 | A fifth off, the best quests, and a gift every few days. |
+
+- **Up**: quests, trades, beating monsters in the village, winning a raid, curing a zombie villager.
+- **Down**: hurting or killing villagers, killing the village's golem, taking from the village's chests. What you put into a chest yourself stays yours.
+- Villages nearby hear a fifth of it. Below Stranger, every day forgives a little, and a quest makes up for more.
+- Minecraft's own discounts, such as for curing, come on top.
+- **Your farms and trading halls are left alone.** Only villages that the world made have an opinion. Golems you built, and golems in a farm, don't count.
+
+**Quests.** Every villager with a job is a master of it. Click the scroll beside the trading window to see their quests, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and all villages you know.
+
+![The quests of a master](docs/village-quests.png)
+
+**Librarians are rune carvers.** They sell no enchanted books any more. Their quests give rune dust and runes instead.
+
+**Goods of the season.** Friends of a village find something extra in the trades, different for every job and season: berries in spring, honey and stew in winter.
+
 ## Danger by distance
 
 The further you go from the world's spawn point, the stronger the mobs and the better the loot. Around spawn everything is as in the game itself. Works in worlds you already have.
@@ -310,7 +338,7 @@ All of these budgets can be tuned in the config.
 
 ## Commands
 
-Everyone can use `/season` and `/skills`. The other commands are for operators.
+Everyone can use `/season`, `/skills` and `/village`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
@@ -324,6 +352,8 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
+| `/village` | Shows what the village you are in thinks of you. |
+| `/village reputation <player> <points>` | Sets it, from 0 to 1000. |
 | `/danger` | Shows how dangerous the place is where you stand. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
 
@@ -350,6 +380,8 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 `config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
+
+`config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
 
 `config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 

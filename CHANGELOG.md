@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.24.0
+## 1.26.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Minecraft's villages.
 
@@ -16,6 +16,17 @@ For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Mine
 - **Streets and gates are wide enough for carts**, with half steps up the hills, and roads between villages lead right into them.
 - **Chests hold everyday things** near where the world begins and more the further out. Villagers find their beds, workplaces and bell as always, and iron farms work as before.
 - **"Villages" on the world settings page** chooses between ours and Minecraft's.
+
+## 1.25.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Villages have an opinion of you.** Your name in each village goes from Outlaw over Distrusted, Stranger and Friend to Hero, and you start in the middle. When you enter a village, a parchment with your bar slides in at the edge. Quests, trades, beating monsters and raids, and curing villagers raise it. Hurting villagers, killing their golem and taking from their chests lower it. Prices follow it, outlaws are hunted by the golems, and heroes get gifts.
+- **Villagers have quests.** Every job has five, from simple ones to those for heroes. Click the scroll beside the trading window. They pay emeralds, skill XP, reputation, and sometimes runes, diamonds or golden apples. Press V to see your quests and all villages you know.
+- **Librarians are rune carvers now.** They no longer sell enchanted books, also those you already have: they sell other things of their trade in their place, and their quests give runes. `librariansSellBooks` in `config/livingseasons-villagers.json` keeps the books.
+- **Goods of the season** for friends of a village, different for every job and season.
+- **Farms and trading halls work as before.** Only villages that the world made have an opinion, and golems in a farm don't count.
+- Three new advancements for quests.
 
 ## 1.23.0
 

@@ -225,6 +225,7 @@ public final class Skills {
 	public static void trialEvent(ServerPlayer player, Skill skill, Trial.Kind kind, String key, int amount, double distance) {
 		if (!player.isSpectator()) {
 			Deeds.trial(player, kind, key, amount, distance);
+			net.livingseasons.villagers.Quests.happened(player, kind, key, amount);
 		}
 		if (!SkillsConfig.INSTANCE.skills || !SkillsConfig.INSTANCE.trials || player.isCreative() || player.isSpectator()) {
 			return;
