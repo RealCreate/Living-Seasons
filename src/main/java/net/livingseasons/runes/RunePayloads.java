@@ -136,8 +136,10 @@ public final class RunePayloads {
 		WAKE, DEPART, STOP, ARRIVE
 	}
 
-	/** Server to client. The entity only counts for DEPART and STOP, the height only for WAKE. */
+	/** Server to client. The entity counts for all but WAKE. The height is that of the stone for WAKE, and {@link #VANISHED} or 0 for ARRIVE. */
 	public record Effect(Show show, Vec3 at, int entity, int height) implements CustomPacketPayload {
+		/** For ARRIVE: the place that someone left, not the one where they appear. */
+		public static final int VANISHED = 1;
 		public static final Type<Effect> TYPE = id("effect");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Effect> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeByte(p.show.ordinal());
