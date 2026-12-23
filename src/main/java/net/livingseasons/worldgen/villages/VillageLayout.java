@@ -35,7 +35,7 @@ final class VillageLayout {
 	private static final byte STREET = 1, HOUSE = 2, THING = 3;
 
 	enum Size {
-		HAMLET(7, 2, 34, 1.6), VILLAGE(9, 3, 50, 1.9), TOWN(12, 4, 64, 2.4);
+		HAMLET(7, 2, 34, 2.5), VILLAGE(9, 3, 50, 2.6), TOWN(12, 4, 64, 3.5);
 
 		final int square, streets, length;
 		final double half;
@@ -181,6 +181,12 @@ final class VillageLayout {
 		return Math.max(sea, (int) Math.round(heights.get(heights.size() / 2)));
 	}
 
+	/** Whether there is a higher place to step up to, so that half a step goes here. */
+	boolean climbs(int x, int z, int y) {
+		return use(x, z) == STREET && Direction.Plane.HORIZONTAL.stream()
+			.anyMatch(to -> paved.getOrDefault(BlockPos.asLong(x + to.getStepX(), 0, z + to.getStepZ()), y) == y + 1);
+	}
+
 	// ---------------------------------------------------------------- streets
 
 	private void streets() {
@@ -218,7 +224,7 @@ final class VillageLayout {
 				if (main.points.size() > 40) {
 					Point from = main.points.get(30 + random.nextInt(6));
 					Direction to = random.nextBoolean() ? main.out.getClockWise() : main.out.getCounterClockWise();
-					Street side = walk(from.x, from.z, from.y, to, 34, 1.6);
+					Street side = walk(from.x, from.z, from.y, to, 34, 2.5);
 					if (side != null) {
 						streets.add(side);
 					}
@@ -372,7 +378,7 @@ final class VillageLayout {
 		}
 		double middle = Math.max(sea, piles ? high : sum / n);
 		int floor = (int) Math.round(Math.clamp(middle, wish - near, wish + near));
-		return Math.abs(floor - middle) > 4 ? Integer.MIN_VALUE : Math.max(sea, floor);
+		return Math.abs(floor - middle) > Math.max(4, rough / 2.0) ? Integer.MIN_VALUE : Math.max(sea, floor);
 	}
 
 	/** Plans of houses begin one step above the ground, everything else in it. */
@@ -386,6 +392,13 @@ final class VillageLayout {
 	private void houses() {
 		List<Trade> trades = new ArrayList<>(EnumSet.complementOf(EnumSet.of(Trade.NONE, Trade.CLERIC, Trade.FARMER)));
 		Collections.shuffle(trades, random);
+		if (size != Size.HAMLET) {
+			// Every larger place has someone who reads and someone who forges.
+			Trade forge = trades.stream().filter(t -> t == Trade.SMITH || t == Trade.TOOLS || t == Trade.WEAPONS).findFirst().orElseThrow();
+			trades.remove(forge);
+			trades.remove(Trade.LIBRARIAN);
+			trades.addAll(0, List.of(Trade.LIBRARIAN, forge));
+		}
 		trades.addFirst(Trade.FARMER);
 		int count = switch (size) {
 			case HAMLET -> 5 + random.nextInt(2);
@@ -407,9 +420,11 @@ final class VillageLayout {
 			Kind kind = dice < small ? Kind.SMALL : dice < 84 ? Kind.HOME : Kind.LARGE;
 			Design design = design(kind, work);
 			boolean mirrored = random.nextBoolean();
-			for (int tries = 0; tries < streets.size() * 2; tries++) {
-				int at = lane++ % (streets.size() * 2);
-				if (alongStreet(design, mirrored, streets.get(at / 2), at % 2)) {
+			int lanes = streets.size() * 2;
+			for (int tries = 0; tries < lanes * 2; tries++) {
+				int at = lane++ % lanes;
+				// On steep land the second round digs in deeper.
+				if (alongStreet(design, mirrored, streets.get(at / 2), at % 2, tries < lanes ? 8 : 15)) {
 					break;
 				}
 			}
@@ -421,7 +436,7 @@ final class VillageLayout {
 		return new Design(kind, trade, VillageStyles.guest(style, new Random(seed).nextDouble()), seed);
 	}
 
-	private boolean alongStreet(Design design, boolean mirrored, Street street, int side) {
+	private boolean alongStreet(Design design, boolean mirrored, Street street, int side, int rough) {
 		Direction d = street.out, n = side == 0 ? d.getClockWise() : d.getCounterClockWise();
 		Rotation rotation = rotation(n.getOpposite());
 		Rect r = rect(design, BlockPos.ZERO, rotation, mirrored);
@@ -445,7 +460,7 @@ final class VillageLayout {
 			if (!free(box, 1, (byte) 0)) {
 				continue;
 			}
-			int floor = floor(box, piles, p.y, 2, 8);
+			int floor = floor(box, piles, p.y, 2, rough);
 			if (floor == Integer.MIN_VALUE) {
 				continue;
 			}
@@ -484,7 +499,7 @@ final class VillageLayout {
 				BlockPos origin = new BlockPos(d.getStepX() * oa + n.getStepX() * on, 0, d.getStepZ() * oa + n.getStepZ() * on);
 				Rect box = rect(design, origin, rotation, mirrored);
 				if (free(box, 1, (byte) 0)) {
-					int floor = floor(box, piles, centre.getY(), 2, 9);
+					int floor = floor(box, piles, centre.getY(), 2, 11);
 					if (floor != Integer.MIN_VALUE) {
 						add(design, origin.atY(floor + raised(kind)), rotation, mirrored, box, HOUSE);
 						path(design, origin.atY(floor), rotation, mirrored, n.getOpposite());
@@ -650,11 +665,11 @@ final class VillageLayout {
 				for (int tries = 0; tries < 2; tries++) {
 					side = -side;
 					Direction n = side > 0 ? street.out.getClockWise() : street.out.getCounterClockWise();
-					int x = (int) Math.floor(p.x + n.getStepX() * (street.half + 1.2)), z = (int) Math.floor(p.z + n.getStepZ() * (street.half + 1.2));
+					int x = (int) Math.floor(p.x + n.getStepX() * (street.half + 1.7)), z = (int) Math.floor(p.z + n.getStepZ() * (street.half + 1.7));
 					if (use(x, z) == 0) {
 						Design design = new Design(Kind.LAMP, Trade.NONE, style, seed);
 						BlockPos origin = new BlockPos(x, p.y, z);
-						add(design, origin, Rotation.NONE, false, new Rect(x, z, x, z), THING);
+						add(design, origin, rotation(street.out.getCounterClockWise()), false, new Rect(x, z, x, z), THING);
 						break;
 					}
 				}

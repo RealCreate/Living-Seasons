@@ -360,28 +360,33 @@ class Landmarks extends Homes {
 
 	/** A red gate of two posts and two beams. */
 	void torii(int x, int z) {
+		torii(x, z, 2, 0);
+	}
+
+	/** @param half from the middle to a post, and how much taller than a small one it is */
+	void torii(int x, int z, int half, int more) {
 		Block red = Blocks.CONCRETE.pick(DyeColor.RED), post = red;
-		for (int side : new int[] {-2, 2}) {
+		for (int side : new int[] {-half, half}) {
 			plan.set(x + side, 0, z, style.foot().at(0.2));
 			plan.foot(x + side, z);
 			plan.set(x + side, 1, z, Blocks.POLISHED_BLACKSTONE);
-			for (int y = 2; y <= 5; y++) {
+			for (int y = 2; y <= 5 + more; y++) {
 				plan.set(x + side, y, z, post);
 			}
 		}
-		for (int dx = -2; dx <= 2; dx++) {
-			plan.set(x + dx, 4, z, dx == -2 || dx == 2 ? post : red);
+		for (int dx = -half; dx <= half; dx++) {
+			plan.set(x + dx, 4 + more, z, Math.abs(dx) == half ? post : red);
 		}
-		plan.set(x - 3, 4, z, HousePlan.slab(Blocks.CONCRETE_SLAB.pick(DyeColor.RED), true));
-		plan.set(x + 3, 4, z, HousePlan.slab(Blocks.CONCRETE_SLAB.pick(DyeColor.RED), true));
-		plan.set(x, 5, z, red);
-		for (int dx = -3; dx <= 3; dx++) {
-			plan.set(x + dx, 6, z, log(post, Direction.Axis.X));
-			plan.set(x + dx, 7, z, HousePlan.slab(Blocks.POLISHED_BLACKSTONE_SLAB, false));
+		plan.set(x - half - 1, 4 + more, z, HousePlan.slab(Blocks.CONCRETE_SLAB.pick(DyeColor.RED), true));
+		plan.set(x + half + 1, 4 + more, z, HousePlan.slab(Blocks.CONCRETE_SLAB.pick(DyeColor.RED), true));
+		plan.set(x, 5 + more, z, red);
+		for (int dx = -half - 1; dx <= half + 1; dx++) {
+			plan.set(x + dx, 6 + more, z, log(post, Direction.Axis.X));
+			plan.set(x + dx, 7 + more, z, HousePlan.slab(Blocks.POLISHED_BLACKSTONE_SLAB, false));
 		}
-		for (int side : new int[] {-4, 4}) {
-			plan.set(x + side, 6, z, HousePlan.stair(Blocks.CONCRETE_STAIRS.pick(DyeColor.RED), side < 0 ? Direction.EAST : Direction.WEST, true));
-			plan.set(x + side, 7, z, HousePlan.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, false));
+		for (int side : new int[] {-half - 2, half + 2}) {
+			plan.set(x + side, 6 + more, z, HousePlan.stair(Blocks.CONCRETE_STAIRS.pick(DyeColor.RED), side < 0 ? Direction.EAST : Direction.WEST, true));
+			plan.set(x + side, 7 + more, z, HousePlan.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, false));
 		}
 	}
 

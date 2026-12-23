@@ -1215,7 +1215,7 @@ class Homes extends HouseArchitect {
 
 	/** Those who live here stand in the room when the village appears. */
 	void settle(Room room, int beds) {
-		int people = beds <= 1 ? beds : beds - (chance(70, 0.5) ? 1 : 0);
+		int people = beds <= 1 ? beds : (beds + (chance(70, 0.5) ? 1 : 0)) / 2;
 		for (int x = room.x0; x <= room.x1 && people > 0; x++) {
 			for (int z = room.z0; z <= room.z1 && people > 0; z++) {
 				if (kept.contains(new BlockPos(x, room.y, z)) && free(x, room.y, z)) {

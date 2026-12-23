@@ -48,7 +48,7 @@ final class OldStones {
 	/** No tree grows this close to a village's stone. */
 	private static final int OPEN = 7;
 	/** Nor this close to the houses of our own villages. */
-	private static final int BESIDE = 3;
+	private static final int BESIDE = 4, GARDEN = 9;
 	/** Free blocks between a wayshrine and the middle of any road. */
 	private static final double VERGE = 4.3;
 	private static final int ROADSIDE = 8;
@@ -123,8 +123,9 @@ final class OldStones {
 				Place place = square(start);
 				found[0] |= place != null && Math.hypot(place.x - x, place.z - z) < OPEN;
 				if (!found[0] && start.getPieces().getFirst() instanceof VillagePieces.Heart) {
-					// Nor right beside a house of ours, or in the street.
-					found[0] = start.getPieces().stream().anyMatch(piece -> covers(piece.getBoundingBox(), x, z, piece instanceof VillagePieces.Ground ? 0 : BESIDE));
+					// Nor right beside a house of ours or a street, and only a few in the gardens between them.
+					int free = RoadBuilder.hash(level.getSeed(), x, z, 93) < 0.12 ? BESIDE : GARDEN;
+					found[0] = start.getPieces().stream().anyMatch(piece -> covers(piece.getBoundingBox(), x, z, free));
 				}
 			});
 		}

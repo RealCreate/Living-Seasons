@@ -5,6 +5,7 @@
 	"mixins": [
 		"FishingHookMixin",
 		"LootContextAccessor",
+		"BambooFeatureMixin",
 		"BiomeAccessor",
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",

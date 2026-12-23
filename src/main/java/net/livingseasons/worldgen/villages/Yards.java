@@ -215,7 +215,7 @@ final class Yards extends Landmarks {
 	/** Stands across the street where it leaves a town. The street runs along z. */
 	void gate() {
 		if (style.form() == Form.JAPAN) {
-			torii(0, 0);
+			torii(0, 0, 3, 1);
 			return;
 		}
 		if (style.form() == Form.CHINA) {
@@ -228,39 +228,39 @@ final class Yards extends Landmarks {
 				int x = side < 0 ? side - dx : side + dx;
 				for (int z = 0; z <= 1; z++) {
 					plan.foot(x, z);
-					for (int y = 0; y <= 5; y++) {
+					for (int y = 0; y <= 6; y++) {
 						if (stone || y < 2 || dx == 0) {
 							plan.set(x, y, z, y == 0 || y < 2 && !stone ? style.foot().at(plan.patch(x, y, z, 1)) : stone ? style.lower().at(plan.patch(x, y, z, 3)) : style.trim().log().defaultBlockState());
 						}
 					}
 				}
 			}
-			plan.set(side, 3, -1, HousePlan.stair(style.vergeStairs(), Direction.SOUTH, true));
-			plan.set(side, 2, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+			plan.set(side, 4, -1, HousePlan.stair(style.vergeStairs(), Direction.SOUTH, true));
+			plan.set(side, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		}
 		for (int z = 0; z <= 1; z++) {
-			plan.set(-2, 4, z, HousePlan.stair(stone ? style.lintel() : style.vergeStairs(), Direction.WEST, true));
-			plan.set(2, 4, z, HousePlan.stair(stone ? style.lintel() : style.vergeStairs(), Direction.EAST, true));
+			plan.set(-2, 5, z, HousePlan.stair(stone ? style.lintel() : style.vergeStairs(), Direction.WEST, true));
+			plan.set(2, 5, z, HousePlan.stair(stone ? style.lintel() : style.vergeStairs(), Direction.EAST, true));
 			for (int x = -2; x <= 2; x++) {
-				plan.set(x, 5, z, stone ? style.lower().at(plan.patch(x, 5, z, 3)) : log(style.beam(), Direction.Axis.X));
+				plan.set(x, 6, z, stone ? style.lower().at(plan.patch(x, 6, z, 3)) : log(style.beam(), Direction.Axis.X));
 			}
 		}
 		if (style.form().flat() || style.form().round()) {
 			for (int x = -4; x <= 4; x++) {
 				for (int z = 0; z <= 1; z++) {
-					plan.set(x, 6, z, x % 2 == 0 ? style.lower().at(0.3) : HousePlan.slab(style.lintelSlab(), false));
+					plan.set(x, 7, z, x % 2 == 0 ? style.lower().at(0.3) : HousePlan.slab(style.lintelSlab(), false));
 				}
 			}
 		} else {
 			Box box = new Box(-4, 0, 4, 1);
 			for (int x = box.x0() - 1; x <= box.x1() + 1; x++) {
 				Block stairs = style.tiles().turf() || Math.abs(x) == 5 ? style.vergeStairs() : style.roofStairs()[0];
-				plan.set(x, 6, -1, HousePlan.stair(stairs, Direction.SOUTH, false));
-				plan.set(x, 6, 2, HousePlan.stair(stairs, Direction.NORTH, false));
-				plan.set(x, 6, 0, style.verge());
-				plan.set(x, 6, 1, style.verge());
-				plan.set(x, 7, 0, HousePlan.stair(stairs, Direction.SOUTH, false));
-				plan.set(x, 7, 1, HousePlan.stair(stairs, Direction.NORTH, false));
+				plan.set(x, 7, -1, HousePlan.stair(stairs, Direction.SOUTH, false));
+				plan.set(x, 7, 2, HousePlan.stair(stairs, Direction.NORTH, false));
+				plan.set(x, 7, 0, style.verge());
+				plan.set(x, 7, 1, style.verge());
+				plan.set(x, 8, 0, HousePlan.stair(stairs, Direction.SOUTH, false));
+				plan.set(x, 8, 1, HousePlan.stair(stairs, Direction.NORTH, false));
 			}
 		}
 	}
@@ -268,7 +268,7 @@ final class Yards extends Landmarks {
 	/** Four red posts under three little roofs. */
 	private void moonlessArch() {
 		for (int x : new int[] {-5, -3, 3, 5}) {
-			int high = Math.abs(x) == 5 ? 4 : 6;
+			int high = Math.abs(x) == 5 ? 5 : 7;
 			plan.foot(x, 0);
 			plan.set(x, 0, 0, style.foot().at(0.5));
 			plan.set(x, 1, 0, style.foot().at(0.8));
@@ -278,15 +278,15 @@ final class Yards extends Landmarks {
 		}
 		for (int x = -5; x <= 5; x++) {
 			boolean middle = Math.abs(x) <= 3;
-			int y = middle ? 6 : 4;
+			int y = middle ? 7 : 5;
 			plan.set(x, y, 0, log(style.trim().stripped(), Direction.Axis.X));
 			if (middle && Math.abs(x) < 3) {
-				plan.set(x, 5, 0, x == 0 ? Blocks.GILDED_BLACKSTONE : Blocks.DYED_TERRACOTTA.pick(style.color2()));
+				plan.set(x, 6, 0, x == 0 ? Blocks.GILDED_BLACKSTONE : Blocks.DYED_TERRACOTTA.pick(style.color2()));
 			}
 		}
 		for (int x = -7; x <= 7; x++) {
 			boolean middle = Math.abs(x) <= 4;
-			int y = middle ? 7 : 5;
+			int y = middle ? 8 : 6;
 			if (!middle && plan.get(x, y, 0) != null) {
 				continue;
 			}
@@ -298,8 +298,8 @@ final class Yards extends Landmarks {
 			}
 		}
 		for (int x : new int[] {-2, 2}) {
-			plan.set(x, 4, 0, Blocks.IRON_CHAIN);
-			plan.set(x, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+			plan.set(x, 5, 0, Blocks.IRON_CHAIN);
+			plan.set(x, 4, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		}
 	}
 

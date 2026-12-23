@@ -2,6 +2,8 @@ package net.livingseasons.worldgen.villages;
 
 import com.mojang.serialization.MapCodec;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.compat.Compat;
+import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.villages.HouseStyle.Form;
 import net.livingseasons.worldgen.villages.VillageLayout.Part;
@@ -62,7 +64,7 @@ public final class VillageStructure extends Structure {
 			return Optional.empty();
 		}
 		int sea = context.chunkGenerator().getSeaLevel();
-		IntBinaryOperator height = (x, z) -> context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+		IntBinaryOperator height = land(context, sea);
 		long seed = context.random().nextLong();
 		// The gentlest place near the middle of the chunk.
 		int mx = context.chunkPos().getMiddleBlockX(), mz = context.chunkPos().getMiddleBlockZ();
@@ -99,6 +101,17 @@ public final class VillageStructure extends Structure {
 			return Optional.empty();
 		}
 		return Optional.of(new GenerationStub(centre, builder -> build(builder, new VillageLayout(style, seed, x, z, sea, height, onlySize), style, seed)));
+	}
+
+	/** The height of the untouched land. Each search starts from the one before it, which is close by. */
+	private static IntBinaryOperator land(GenerationContext context, int sea) {
+		TerrainDensity density = Compat.terrainDensity(context.chunkGenerator(), context.randomState());
+		if (density == null) {
+			return (x, z) -> context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+		}
+		int bottom = context.heightAccessor().getMinY(), top = context.heightAccessor().getMaxY();
+		int[] near = {sea + 2 * TerrainDensity.SEARCH};
+		return (x, z) -> near[0] = density.ground(x, z, near[0], bottom, top);
 	}
 
 	private static void build(StructurePiecesBuilder builder, VillageLayout layout, String style, long seed) {
