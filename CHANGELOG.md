@@ -3,6 +3,20 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.26.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Minecraft's villages.
+
+- **Our own villages.** They grow from a square with a well, a bell, market stalls and a Great Runestone. Streets bend with the land, houses line up along them, and fields, pens, barns and docks fill in around. Some are a hamlet of six houses, others a town of twenty or more with a hall, a chapel, a tower and gates.
+- **Houses that suit the climate**, in 33 styles, after how people really built: turf houses in the tundra, snow houses on the ice, chalets on alpine meadows, log houses in the taiga, stone cottages on the moors, timber frames in mild forests, white walls by warm coasts, courtyards in the desert, terraced clay houses in the canyons, round huts on the savanna and houses on stilts in marshes and jungles. No two houses are the same.
+- **Japanese villages** under the cherry trees, with verandas, dark swept roofs, shrines and red gates, and **Chinese villages** among bamboo and karst, with white walls, horse-head gables, moon gates and pagodas.
+- **The magical biomes have their own**: turquoise roofs in Moonglow Grove, violet ones in Amethyst Vale and pale ones in Cloudwood.
+- **Every kind of village has something special**, such as a windmill, a hot spring, beehives, a sawmill, a vineyard or a bazaar.
+- **Biomes O' Plenty joins in.** With that mod installed, villages stand in its biomes too and are built from its woods, and about two in five houses elsewhere use them as well.
+- **Streets and gates are wide enough for carts**, with half steps up the hills, and roads between villages lead right into them.
+- **Chests hold everyday things** near where the world begins and more the further out. Villagers find their beds, workplaces and bell as always, and iron farms work as before.
+- **"Villages" on the world settings page** chooses between ours and Minecraft's.
+
 ## 1.25.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

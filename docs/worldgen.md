@@ -14,6 +14,27 @@ python3 tools/worldgen/build_worldgen.py <data/minecraft> <reports/biome_paramet
 Check it in game with `./gradlew runClientGameTest` (WorldgenVisualTest). It writes `worldgen_map.png` and screenshots
 to `build/run/clientGameTest/screenshots` and logs chunk generation time.
 
+## Our own villages
+
+Package `villages`. One structure, `livingseasons:village`, stands in for the game's in worlds with `WorldSettings.villages` 1.
+
+- `VillageStyles` has one line for each kind of land: which biomes, the form of the houses, woods, rock, walls, roofs, colours and the one special
+  thing. A style name with a `+` at the end uses the woods of Biomes O' Plenty first. `GUESTS` is how many houses do so in other biomes.
+- `Buildings.get(Design)` draws a building from its kind, trade, style and seed. `HouseArchitect` has walls and roofs, `Homes` houses and
+  their furniture, `Landmarks` halls, chapels, towers and barns, `Yards` fields, pens, docks, gates and the special places.
+- `VillageLayout` decides where everything goes, from the seed and the heights of the untouched land. `VillageStructure` picks the
+  spot and leaves out places without room, `VillagePieces` saves and places the parts.
+- The land is shaped to the floors and streets (`Site.ofOwnVillage`), roads start at the street ends (`Village.layOut`), and trees keep
+  out of the way (`OldStones.onSquare`).
+- The structure set has the same numbers as `minecraft:villages`, because outposts and giant trees keep their distance by asking for that one.
+  `VillageStructure.setsOf` leaves out the set that a world does not use.
+- A saved village only knows its designs, not its blocks. Once released, a change to how something is drawn also changes the part of a
+  village in chunks that were not made yet, so change looks with care.
+- `tools/worldgen/villages.py` writes the biome tag, the structure files and the chests. Chests are modest: `danger` makes them richer further out.
+
+Look at houses with `LS_ONLY=HouseShowroomTest` (`LS_HOUSE` is a pattern for styles), which also checks that every bed and workplace can be
+reached, and at whole villages with `LS_ONLY=VillageTest`.
+
 ## Village roads
 
 Unlike the terrain, roads are Java code (`net.livingseasons.worldgen.roads`), because a road has to know the land for a

@@ -1,0 +1,309 @@
+{
+ "values": [
+  "minecraft:plains",
+  "minecraft:sunflower_plains",
+  "minecraft:snowy_plains",
+  "minecraft:ice_spikes",
+  "minecraft:desert",
+  "minecraft:swamp",
+  "minecraft:mangrove_swamp",
+  "minecraft:forest",
+  "minecraft:flower_forest",
+  "minecraft:birch_forest",
+  "minecraft:dark_forest",
+  "minecraft:pale_garden",
+  "minecraft:old_growth_birch_forest",
+  "minecraft:old_growth_pine_taiga",
+  "minecraft:old_growth_spruce_taiga",
+  "minecraft:taiga",
+  "minecraft:snowy_taiga",
+  "minecraft:savanna",
+  "minecraft:savanna_plateau",
+  "minecraft:windswept_hills",
+  "minecraft:windswept_gravelly_hills",
+  "minecraft:windswept_forest",
+  "minecraft:windswept_savanna",
+  "minecraft:jungle",
+  "minecraft:sparse_jungle",
+  "minecraft:bamboo_jungle",
+  "minecraft:badlands",
+  "minecraft:wooded_badlands",
+  "minecraft:meadow",
+  "minecraft:cherry_grove",
+  "minecraft:grove",
+  "minecraft:mushroom_fields",
+  "minecraft:beach",
+  "minecraft:snowy_beach",
+  "minecraft:dappled_forest",
+  "livingseasons:alpine_meadow",
+  "livingseasons:amethyst_vale",
+  "livingseasons:aspen_glade",
+  "livingseasons:bamboo_highlands",
+  "livingseasons:baobab_savanna",
+  "livingseasons:beech_forest",
+  "livingseasons:birch_taiga",
+  "livingseasons:blossom_heights",
+  "livingseasons:bluebell_wood",
+  "livingseasons:chalk_downs",
+  "livingseasons:cloud_forest",
+  "livingseasons:cloudwood",
+  "livingseasons:cypress_hills",
+  "livingseasons:cypress_swamp",
+  "livingseasons:elder_grove",
+  "livingseasons:frost_fir_forest",
+  "livingseasons:glacier",
+  "livingseasons:golden_steppe",
+  "livingseasons:granite_shield",
+  "livingseasons:heather_moor",
+  "livingseasons:highland_taiga",
+  "livingseasons:kapok_jungle",
+  "livingseasons:karst_jungle",
+  "livingseasons:larch_forest",
+  "livingseasons:lavender_fields",
+  "livingseasons:maple_woods",
+  "livingseasons:moonglow_grove",
+  "livingseasons:mushroom_woods",
+  "livingseasons:olive_grove",
+  "livingseasons:painted_dunes",
+  "livingseasons:palm_beach",
+  "livingseasons:palm_grove",
+  "livingseasons:peat_bog",
+  "livingseasons:poppy_meadows",
+  "livingseasons:red_canyons",
+  "livingseasons:red_tundra",
+  "livingseasons:redwood_forest",
+  "livingseasons:sakura_valley",
+  "livingseasons:salt_flats",
+  "livingseasons:stone_pine_hills",
+  "livingseasons:volcanic_fields",
+  "livingseasons:willow_marsh",
+  {
+   "id": "biomesoplenty:auroral_garden",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:bayou",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:bog",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:cold_desert",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:coniferous_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:crag",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:dead_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:dryland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:dune_beach",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:field",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:fir_clearing",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:floodplain",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:forested_field",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:fungal_jungle",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:gravel_beach",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:highland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:hot_springs",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:jade_cliffs",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:lavender_field",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:lush_desert",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:lush_savanna",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:maple_woods",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:marsh",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:mediterranean_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:moor",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:muskeg",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:mystic_grove",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:old_growth_dead_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:old_growth_woodland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:ominous_woods",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:orchard",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:origin_valley",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:overgrown_greens",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:palm_beach",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:pasture",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:prairie",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:pumpkin_patch",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:rainforest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:redwood_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:rocky_rainforest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:rocky_shrubland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:scrubland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:seasonal_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:shrubland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:snowblossom_grove",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:snowy_coniferous_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:snowy_fir_clearing",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:snowy_maple_woods",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:subtropics",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:tropics",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:tundra",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:volcanic_plains",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:wasteland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:wasteland_steppe",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:wetland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:wintry_origin_valley",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:woodland",
+   "required": false
+  }
+ ]
+}

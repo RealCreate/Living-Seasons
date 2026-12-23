@@ -25,6 +25,11 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ## Features
 
+**Our own villages** (new worlds only)
+- Hamlets, villages and towns in 33 styles that suit the climate and biome they stand in, from turf houses in the tundra to Japanese villages under cherry trees. No two houses are the same.
+- They follow the land: streets bend with the hills, houses stand at the height of the street, and docks reach out where a street meets water.
+- Minecraft's own villages can be chosen instead on the world settings page.
+
 **Roads between villages** (new worlds only)
 - Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
 - Roads to the same village meet on the way and share one bridge. They keep clear of large buildings and houses, and wind up to villages high in the mountains.
@@ -101,6 +106,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
+| `villages` | 1 | 1 is our own villages, 0 is Minecraft's. |
 | `villageRoads` | true | Roads that connect villages. |
 | `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
