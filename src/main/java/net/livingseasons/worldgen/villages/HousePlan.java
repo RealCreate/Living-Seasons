@@ -27,6 +27,14 @@ final class HousePlan {
 	private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
 	/** Columns that stand on the ground, and so go down to it. */
 	final Set<BlockPos> feet = new HashSet<>();
+	/** Columns that a post goes down in, to the ground or to the bed of the water. The land under them stays as it is. */
+	final Map<BlockPos, BlockState> piles = new LinkedHashMap<>();
+	/** What the chests hold. */
+	final Map<BlockPos, String> loot = new LinkedHashMap<>();
+	/** Who lives here: a creature for each place. */
+	final Map<BlockPos, net.minecraft.world.entity.EntityType<?>> dwellers = new LinkedHashMap<>();
+	/** How many more of them stand in the same place. */
+	final Map<BlockPos, Integer> more = new LinkedHashMap<>();
 	final long seed;
 
 	HousePlan(long seed) {
@@ -56,6 +64,45 @@ final class HousePlan {
 
 	void set(int x, int y, int z, BlockState state) {
 		blocks.put(new BlockPos(x, y, z), state);
+	}
+
+	void remove(int x, int y, int z) {
+		blocks.remove(new BlockPos(x, y, z));
+	}
+
+	/** Lifts everything there is so far. */
+	void raise(int by) {
+		lift(blocks, by);
+		lift(loot, by);
+		lift(dwellers, by);
+		lift(more, by);
+	}
+
+	private static <T> void lift(Map<BlockPos, T> things, int by) {
+		Map<BlockPos, T> lifted = new LinkedHashMap<>();
+		things.forEach((pos, thing) -> lifted.put(pos.above(by), thing));
+		things.clear();
+		things.putAll(lifted);
+	}
+
+	/** The lowest and highest corner of everything built, without what only hangs over at roof height. */
+	int[] bounds() {
+		int[] b = {99, 99, 99, -99, -99, -99};
+		blocks.forEach((pos, state) -> {
+			if (!state.isAir()) {
+				b[0] = Math.min(b[0], pos.getX());
+				b[1] = Math.min(b[1], pos.getY());
+				b[2] = Math.min(b[2], pos.getZ());
+				b[3] = Math.max(b[3], pos.getX());
+				b[4] = Math.max(b[4], pos.getY());
+				b[5] = Math.max(b[5], pos.getZ());
+			}
+		});
+		return b;
+	}
+
+	Map<BlockPos, BlockState> blocks() {
+		return blocks;
 	}
 
 	void set(int x, int y, int z, Block block) {
