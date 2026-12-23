@@ -71,6 +71,16 @@ public final class SeasonsConfig {
 	/** What travel between runestones costs: 1 is normal, 2 twice as many levels, 0 free. */
 	public float runestoneCost = 1f;
 
+	// --- Danger by distance ---
+	/** Mobs fight harder, wear more armor and drop better loot the further from spawn, and chests hold more. Farms are not affected. */
+	public boolean dangerByDistance = true;
+	/** How far apart the danger levels lie: 2 means that everything starts twice as far from spawn. */
+	public float dangerDistance = 1f;
+	/** How much stronger mobs get with every level: 0.5 is half as much, 0 leaves only the armor and the loot. */
+	public float dangerStrength = 1f;
+	/** A line above the hotbar when you come to a more or less dangerous place. */
+	public boolean dangerMessages = true;
+
 	// --- Visuals (client) ---
 	public boolean seasonalColors = true;
 	public boolean bareTreesInWinter = true;
@@ -137,6 +147,8 @@ public final class SeasonsConfig {
 		maxDriftLayers = Math.clamp(maxDriftLayers, maxSnowLayers, 24);
 		catchUpChunksPerTick = Math.clamp(catchUpChunksPerTick, 0, 32);
 		avalancheStepsPerTick = Math.clamp(avalancheStepsPerTick, 0, 1024);
+		dangerDistance = Math.clamp(dangerDistance, 0.05f, 100f);
+		dangerStrength = Math.clamp(dangerStrength, 0f, 10f);
 		runestoneCost = Math.clamp(runestoneCost, 0f, 10f);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
 		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
