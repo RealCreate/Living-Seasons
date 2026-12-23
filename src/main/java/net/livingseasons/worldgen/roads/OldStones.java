@@ -1,6 +1,7 @@
 package net.livingseasons.worldgen.roads;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.RuneRock;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -91,18 +93,33 @@ final class OldStones {
 		}
 	}
 
+	/** How many chunks from its first chunk a village's square can be, and a tree beside it. */
+	private static final int SQUARE_CHUNKS = 6;
+
 	/** Whether something that grows here would stand on a village's square and hide its stone. */
 	static boolean onSquare(WorldGenLevel level, StructureManager structures, int x, int z) {
+		int cx = x >> 4;
+		int cz = z >> 4;
 		var kinds = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (StructureStart start : Compat.structuresAt(structures, new ChunkPos(x >> 4, z >> 4))) {
-			if (kinds.wrapAsHolder(start.getStructure()).is(StructureTags.VILLAGE)) {
-				Place place = square(start);
-				if (place != null && Math.hypot(place.x - x, place.z - z) < OPEN) {
-					return true;
-				}
+		boolean[] found = new boolean[1];
+		for (var entry : level.getChunk(cx, cz, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences().entrySet()) {
+			if (!kinds.wrapAsHolder(entry.getKey()).is(StructureTags.VILLAGE)) {
+				continue;
 			}
+			// A tree may stand in the next chunk. A village can reach that one from so far away that its start is out of sight
+			// from the chunk being made, and asking for it anyway would stop the game. Its square is not here then.
+			LongOpenHashSet near = new LongOpenHashSet();
+			entry.getValue().forEach((long at) -> {
+				if (Math.max(Math.abs(ChunkPos.getX(at) - cx), Math.abs(ChunkPos.getZ(at) - cz)) <= SQUARE_CHUNKS) {
+					near.add(at);
+				}
+			});
+			structures.fillStartsForStructure(entry.getKey(), near, start -> {
+				Place place = square(start);
+				found[0] |= place != null && Math.hypot(place.x - x, place.z - z) < OPEN;
+			});
 		}
-		return false;
+		return found[0];
 	}
 
 	private static @Nullable Place square(StructureStart village) {
