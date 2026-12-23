@@ -2,6 +2,7 @@ package net.livingseasons.skills;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongArrays;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.livingseasons.block.ModBlocks;
@@ -66,6 +67,8 @@ public final class TreeFelling {
 	/** From this many leaves on, what they drop is gathered in stacks at the stump. */
 	private static final int BIG_CROWN = 2000;
 	private static final int LEAVES_PER_TICK = 48;
+	/** How many blocks the falling crown stays above the falling wood. */
+	private static final int LEAF_LAG = 5;
 
 	/** Result of a scan, for the log at a position. */
 	private record Scan(BlockPos pos, long gameTime, int max, TreeShape.Result tree) {
@@ -117,6 +120,11 @@ public final class TreeFelling {
 		final BlockPos stump;
 		final Haul haul = new Haul();
 		int left;
+		/** The crown from the top down, found in the tick after the chop. */
+		long @Nullable [] leaves;
+		int nextLeaf;
+		/** Leaves that still had wood close by when their turn came. */
+		final LongArrayList held = new LongArrayList();
 
 		Fall(ServerLevel level, long[] logs, ItemStack axe, @Nullable ServerPlayer carrier, BlockPos stump) {
 			this.level = level;
@@ -129,6 +137,10 @@ public final class TreeFelling {
 
 		/** True when all of it is down. */
 		boolean drop(int count) {
+			if (leaves == null) {
+				leaves = crownOf(level, logs, SIDES);
+				LongArrays.quickSort(leaves, (a, b) -> Integer.compare(BlockPos.getY(b), BlockPos.getY(a)));
+			}
 			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 			int splinters = Math.max(1, count / SPLINTERS_PER_TICK);
 			for (; count > 0 && left > 0; count--, left--) {
@@ -148,12 +160,34 @@ public final class TreeFelling {
 				}
 			}
 			if (left > 0) {
+				dropLeavesAbove(BlockPos.getY(logs[left]) + LEAF_LAG);
 				return false;
 			}
 			haul.deliver(level, stump, carrier != null && !carrier.isRemoved() ? carrier : null);
-			collectCrown(level, logs, false);
+			held.addElements(held.size(), leaves, nextLeaf, leaves.length - nextLeaf);
+			addCrown(level, held.toLongArray(), stump);
 			thud(level, stump);
 			return true;
+		}
+
+		/** The crown comes down with the wood. It stays a little behind, because leaves need a few ticks to notice that their log is gone. */
+		private void dropLeavesAbove(int y) {
+			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+			int most = Math.max(LEAVES_PER_TICK, leaves.length / 60);
+			for (int broken = 0; broken < most && nextLeaf < leaves.length && BlockPos.getY(leaves[nextLeaf]) > y; nextLeaf++) {
+				p.set(leaves[nextLeaf]);
+				BlockState state = level.isLoaded(p) ? level.getBlockState(p) : Blocks.AIR.defaultBlockState();
+				if (isLoose(state)) {
+					haul.add(Block.getDrops(state, level, p, null, null, ItemStack.EMPTY));
+					if (broken++ < SPLINTERS_PER_TICK) {
+						level.destroyBlock(p, false, null, 512);
+					} else {
+						level.removeBlock(p, false);
+					}
+				} else if (!state.isAir()) {
+					held.add(leaves[nextLeaf]);
+				}
+			}
 		}
 	}
 
@@ -382,7 +416,7 @@ public final class TreeFelling {
 				}
 				level.destroyBlock(p, false, player, 512);
 			}
-			collectCrown(level, logs, isStem(firstLog));
+			addCrown(level, crownOf(level, logs, isStem(firstLog) ? CORNERS : SIDES), base);
 			thud(level, base);
 		}
 		// The axe wears by the work done, not by every twig that comes down. The first log already took its share.
@@ -489,15 +523,17 @@ public final class TreeFelling {
 
 	// --- Falling ---
 
-	private static void collectCrown(ServerLevel level, long[] logs, boolean fungus) {
-		// Leaves hold on by their sides. The caps of giant fungi also hang together at their corners.
-		List<BlockPos> reach = fungus ? CORNERS : SIDES;
+	/**
+	 * Leaves within 6 steps of these logs, the same reach that keeps leaves alive in vanilla.
+	 *
+	 * @param reach leaves hold on by their SIDES, but the caps of giant fungi also hang together at their CORNERS
+	 */
+	private static long[] crownOf(ServerLevel level, long[] logs, List<BlockPos> reach) {
 		LongOpenHashSet seen = new LongOpenHashSet();
 		LongArrayList leaves = new LongArrayList();
 		BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		LongArrayList frontier = new LongArrayList(logs);
-		// Leaves within 6 steps of a felled log, the same reach that keeps leaves alive in vanilla.
 		for (int step = 0; step < 6 && !frontier.isEmpty() && leaves.size() < MAX_CROWN_LEAVES; step++) {
 			LongArrayList next = new LongArrayList();
 			for (int i = 0; i < frontier.size(); i++) {
@@ -516,8 +552,12 @@ public final class TreeFelling {
 			}
 			frontier = next;
 		}
-		if (!leaves.isEmpty()) {
-			CROWNS.add(new Crown(level, leaves.toLongArray(), level.getGameTime(), BlockPos.of(logs[0]), new Haul()));
+		return leaves.toLongArray();
+	}
+
+	private static void addCrown(ServerLevel level, long[] leaves, BlockPos stump) {
+		if (leaves.length > 0) {
+			CROWNS.add(new Crown(level, leaves, level.getGameTime(), stump, new Haul()));
 		}
 	}
 
