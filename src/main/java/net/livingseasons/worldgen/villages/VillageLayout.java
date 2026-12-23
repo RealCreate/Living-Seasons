@@ -426,12 +426,14 @@ final class VillageLayout {
 			Design design = design(kind, work);
 			boolean mirrored = random.nextBoolean();
 			int lanes = streets.size() * 2;
-			for (int tries = 0; tries < lanes * 2; tries++) {
+			boolean built = false;
+			for (int tries = 0; tries < lanes * 2 && !built; tries++) {
 				int at = lane++ % lanes;
 				// On steep land the second round digs in deeper.
-				if (alongStreet(design, mirrored, streets.get(at / 2), at % 2, tries < lanes ? 8 : 15)) {
-					break;
-				}
+				built = alongStreet(design, mirrored, streets.get(at / 2), at % 2, tries < lanes ? 8 : 15);
+			}
+			if (!built) {
+				onSquare(design, mirrored);
 			}
 		}
 	}
@@ -487,8 +489,10 @@ final class VillageLayout {
 
 	/** The large buildings look onto the square. */
 	private void onSquare(Kind kind, Trade trade) {
-		Design design = design(kind, trade);
-		boolean mirrored = random.nextBoolean();
+		onSquare(design(kind, trade), random.nextBoolean());
+	}
+
+	private void onSquare(Design design, boolean mirrored) {
 		List<Direction> sides = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
 		Collections.shuffle(sides, random);
 		// Best where no street leaves.
@@ -506,7 +510,7 @@ final class VillageLayout {
 				if (free(box, 1, (byte) 0)) {
 					int floor = floor(box, piles, centre.getY(), 2, 11);
 					if (floor != Integer.MIN_VALUE) {
-						add(design, origin.atY(floor + raised(kind)), rotation, mirrored, box, HOUSE);
+						add(design, origin.atY(floor + raised(design.kind())), rotation, mirrored, box, HOUSE);
 						path(design, origin.atY(floor), rotation, mirrored, n.getOpposite());
 						return;
 					}

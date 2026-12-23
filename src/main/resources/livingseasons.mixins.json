@@ -35,6 +35,7 @@
 		"MinecraftServerPacksMixin",
 		"TerraBlenderMixin",
 		"CristelLibMixin",
+		"PlentyTreeMixin",
 		"PackConfigMixin",
 		"ServerPacksSourceMixin",
 		"PlayerAdvancementsMixin",
