@@ -76,6 +76,8 @@ final class VillageLayout {
 		}
 	}
 
+	private static final Set<Kind> LIVED_IN = EnumSet.of(Kind.SMALL, Kind.HOME, Kind.LARGE, Kind.HALL);
+
 	final List<Part> parts = new ArrayList<>();
 	final List<End> ends = new ArrayList<>();
 	/** The paved columns with the height of their paving. */
@@ -436,6 +438,10 @@ final class VillageLayout {
 				onSquare(design, mirrored);
 			}
 		}
+		// On a steep coast or a peak nothing may have found room: then dig in deep, right at the square.
+		for (int i = 0; i < 8 && parts.stream().filter(p -> LIVED_IN.contains(p.design().kind())).count() < 5; i++) {
+			onSquare(design(Kind.SMALL, i % 3 == 2 ? Trade.NONE : trades.get(i % trades.size())), random.nextBoolean(), 26);
+		}
 	}
 
 	private Design design(Kind kind, Trade trade) {
@@ -493,6 +499,11 @@ final class VillageLayout {
 	}
 
 	private void onSquare(Design design, boolean mirrored) {
+		onSquare(design, mirrored, 11);
+	}
+
+	/** @param rough how much the land under the building may go up and down */
+	private void onSquare(Design design, boolean mirrored, int rough) {
 		List<Direction> sides = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
 		Collections.shuffle(sides, random);
 		// Best where no street leaves.
@@ -508,7 +519,7 @@ final class VillageLayout {
 				BlockPos origin = new BlockPos(d.getStepX() * oa + n.getStepX() * on, 0, d.getStepZ() * oa + n.getStepZ() * on);
 				Rect box = rect(design, origin, rotation, mirrored);
 				if (free(box, 1, (byte) 0)) {
-					int floor = floor(box, piles, centre.getY(), 2, 11);
+					int floor = floor(box, piles, centre.getY(), 2, rough);
 					if (floor != Integer.MIN_VALUE) {
 						add(design, origin.atY(floor + raised(design.kind())), rotation, mirrored, box, HOUSE);
 						path(design, origin.atY(floor), rotation, mirrored, n.getOpposite());

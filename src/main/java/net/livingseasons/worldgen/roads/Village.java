@@ -80,7 +80,7 @@ final class Village {
 				addExit(cx, b.minZ(), 0, -1);
 			}
 		}
-		if (built.getFirst() instanceof VillagePieces.Heart heart) {
+		if (!built.isEmpty() && built.getFirst() instanceof VillagePieces.Heart heart) {
 			heart.eachEnd((ex, ez, out) -> exits.add(new Exit(ex + 0.5 + out.getStepX() * 0.5, ez + 0.5 + out.getStepZ() * 0.5, out.getStepX(), out.getStepZ())));
 		}
 		site = shaping.apply(built);

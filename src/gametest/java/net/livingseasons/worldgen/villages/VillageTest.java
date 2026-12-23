@@ -108,6 +108,9 @@ public class VillageTest implements FabricClientGameTest {
 						planned++;
 						long houses = pieces.stream().filter(p -> p instanceof VillagePieces.House h && List.of("SMALL", "HOME", "LARGE", "HALL").contains(h.kind())).count();
 						rooms.merge(houses, 1, Integer::sum);
+						if (houses < 5) {
+							System.out.printf("[Village] only %d houses: %s at %s%n", houses, style, stub.get().position().toShortString());
+						}
 						sizes.merge(pieces.size() / 10 * 10 + " parts", 1, Integer::sum);
 						if (visit) {
 							found.add(new Found(style, stub.get().position(), pieces));

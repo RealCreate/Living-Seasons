@@ -127,15 +127,21 @@ public final class VillageStructure extends Structure {
 		return fine;
 	}
 
-	/** The height of the untouched land. Each search starts from the one before it, which is close by. */
+	/** The height of the untouched land. The first search comes from the sky, the others from above the highest one so far: from further down, one could end up in a cave. */
 	private static IntBinaryOperator land(GenerationContext context, int sea) {
 		TerrainDensity density = Compat.terrainDensity(context.chunkGenerator(), context.randomState());
 		if (density == null) {
 			return (x, z) -> context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 		}
 		int bottom = context.heightAccessor().getMinY(), top = context.heightAccessor().getMaxY();
-		int[] near = {sea + 2 * TerrainDensity.SEARCH};
-		return (x, z) -> near[0] = density.ground(x, z, near[0], bottom, top);
+		int[] highest = {top};
+		boolean[] first = {true};
+		return (x, z) -> {
+			int ground = density.ground(x, z, highest[0], bottom, top);
+			highest[0] = first[0] ? Math.max(sea + TerrainDensity.SEARCH, ground) : Math.max(highest[0], ground);
+			first[0] = false;
+			return ground;
+		};
 	}
 
 	private static void build(StructurePiecesBuilder builder, VillageLayout layout, String style, long seed) {
