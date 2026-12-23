@@ -65,8 +65,8 @@ public class EndPlacesTest implements FabricClientGameTest {
 				server.runCommand("execute in the_end run tp @a " + middle.getX() + " " + (box.maxY() + far / 2) + " " + (middle.getZ() - far) + " 0 38");
 				context.waitTicks(200);
 				shoot(context, name + "_1");
-				int near = far * 2 / 3, up = name.equals("end_village") ? at.getY() + 8 : middle.getY() + 9;
-				server.runCommand("execute in the_end run tp @a " + (middle.getX() + near) + " " + up + " " + (middle.getZ() + near) + " 135 8");
+				int near = name.equals("end_village") ? 22 : far * 2 / 3, up = name.equals("end_village") ? at.getY() + 20 : middle.getY() + 9;
+				server.runCommand("execute in the_end run tp @a " + (middle.getX() + near) + " " + up + " " + (middle.getZ() + near) + " 135 " + (name.equals("end_village") ? 24 : 8));
 				context.waitTicks(60);
 				shoot(context, name + "_2");
 				server.runOnServer(s -> count(s, name, box));
