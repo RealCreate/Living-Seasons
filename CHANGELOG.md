@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.11.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; roads in worlds you already have keep their wood.
+
+- **More kinds of wood in bridges, mines and paths.** Cherry, mangrove, pale oak, bamboo and poplar join the first six, and most bridges are now built from the trees that grow around them: cherry in a cherry grove, bamboo in a bamboo jungle, mangrove in a swamp. Board paths, lamp posts and fences along the road follow.
+- **With Biomes O' Plenty installed**, twelve of its woods join in too: fir, pine, maple, redwood, mahogany, jacaranda, palm, willow, dead wood, magic, umbran and origin oak.
+
 ## 1.10.0
 
 For Minecraft 26.4 and 26.4.1. New routes are for new worlds; the fixed bridges, paths and barrels appear wherever new land is made.

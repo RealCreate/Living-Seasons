@@ -180,7 +180,7 @@ final class RoadNetwork {
 
 	/** Whether roads, bridges and mines may use every kind of wood, not just the first six. */
 	boolean everyWood() {
-		return layout >= 3;
+		return layout >= 4;
 	}
 
 	int maxY() {

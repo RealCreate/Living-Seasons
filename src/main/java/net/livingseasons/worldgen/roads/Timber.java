@@ -27,7 +27,7 @@ enum Timber {
 	JUNGLE(Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_LOG, Blocks.STRIPPED_JUNGLE_LOG, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_FENCE_GATE, Blocks.JUNGLE_SLAB, Blocks.JUNGLE_STAIRS, Blocks.JUNGLE_TRAPDOOR),
 	SPRUCE(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_FENCE_GATE, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_TRAPDOOR),
 	ACACIA(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_FENCE, Blocks.ACACIA_FENCE_GATE, Blocks.ACACIA_SLAB, Blocks.ACACIA_STAIRS, Blocks.ACACIA_TRAPDOOR),
-	// The kinds from here on are only used in worlds with the third layout of roads, or later.
+	// The kinds from here on are only used in worlds with the fourth layout of roads, or later.
 	CHERRY(Blocks.CHERRY_PLANKS, Blocks.CHERRY_LOG, Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_FENCE, Blocks.CHERRY_FENCE_GATE, Blocks.CHERRY_SLAB, Blocks.CHERRY_STAIRS, Blocks.CHERRY_TRAPDOOR),
 	MANGROVE(Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_LOG, Blocks.MANGROVE_FENCE, Blocks.MANGROVE_FENCE_GATE, Blocks.MANGROVE_SLAB, Blocks.MANGROVE_STAIRS, Blocks.MANGROVE_TRAPDOOR),
 	PALE_OAK(Blocks.PALE_OAK_PLANKS, Blocks.PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.PALE_OAK_FENCE, Blocks.PALE_OAK_FENCE_GATE, Blocks.PALE_OAK_SLAB, Blocks.PALE_OAK_STAIRS, Blocks.PALE_OAK_TRAPDOOR),
@@ -85,7 +85,7 @@ enum Timber {
 		return BuiltInRegistries.BLOCK.getOptional(id(name)).orElse(otherwise);
 	}
 
-	/** Wood that suits the biome, from every kind there is. The first two layouts of roads keep the choice they were made with. */
+	/** Wood that suits the biome, from every kind there is. The first three layouts of roads keep the choice they were made with. */
 	static Timber in(Holder<Biome> biome, double roll, boolean everyKind) {
 		if (!everyKind) {
 			return in(biome, roll);
@@ -167,16 +167,16 @@ enum Timber {
 			case OAK, JUNGLE -> SPRUCE;
 			case BIRCH, ACACIA -> DARK_OAK;
 			case DARK_OAK, SPRUCE -> OAK;
-			case CHERRY, PALE_OAK, MAPLE, JACARANDA, MAGIC, DEAD, ORIGIN_OAK, WILLOW -> DARK_OAK;
+			case CHERRY, PALE_OAK, MAPLE, JACARANDA, MAGIC, DEAD, ORIGIN_OAK, WILLOW, MANGROVE, REDWOOD, MAHOGANY -> DARK_OAK;
 			case BAMBOO, POPLAR, FIR, PINE, PALM -> SPRUCE;
-			case MANGROVE, REDWOOD, MAHOGANY, UMBRAN -> BIRCH;
+			case UMBRAN -> BIRCH;
 		};
 	}
 
-	/** Dark enough to stand out against oak and birch. */
+	/** Dark enough for ropes and roof tiles that stand out against oak and birch. */
 	boolean dark() {
 		return switch (this) {
-			case SPRUCE, DARK_OAK, MANGROVE, REDWOOD, MAHOGANY, UMBRAN -> true;
+			case SPRUCE, DARK_OAK, UMBRAN -> true;
 			default -> false;
 		};
 	}
