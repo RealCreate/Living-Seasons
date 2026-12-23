@@ -49,7 +49,7 @@ public class TravelMapScreen extends DrawnScreen {
 	private static final int LIST_X = 276;
 	private static final int LIST_W = 104;
 	private static final int LIST_Y = 30;
-	private static final int ROW_H = 16;
+	private static final int ROW_H = 17;
 	private static final int ROWS = 7;
 
 	/** Kept for the next time the map opens. */
@@ -462,7 +462,7 @@ public class TravelMapScreen extends DrawnScreen {
 			Seals.centered(g, font, Component.translatable(map.stones().size() < 2 ? "livingseasons.runes.only" : "livingseasons.runes.pick"), middle, 170, Seals.FADED);
 			return;
 		}
-		Seals.centered(g, font, Seals.heading(font, Component.literal(stone.name()), LIST_W), middle, 162, Seals.INK);
+		Seals.centered(g, font, Seals.heading(font, Component.literal(stone.name()), LIST_W), middle, 163, Seals.INK);
 		double distance = distance(stone);
 		Component where = isHere(stone) ? Component.translatable("livingseasons.runes.here") : stone.cost() < 0 ? Component.translatable("livingseasons.runes.far")
 			: distance < 0 ? dimensionName(stone.dimension()) : Component.translatable("livingseasons.runes.blocks", String.format(Locale.ROOT, "%,d", Math.round(distance)));
@@ -545,11 +545,11 @@ public class TravelMapScreen extends DrawnScreen {
 			if (chosen || lit()) {
 				g.fill(sheetX, sheetY, sheetX + w, sheetY + h, chosen ? 0x60CE982C : 0x24785020);
 			}
-			part(g, sheetX + 1, sheetY, isHere(stone) || chosen ? 418 : 402, stone.kind().ordinal() * 18, 14, 16);
+			part(g, sheetX + 1, sheetY + 1, isHere(stone) || chosen ? 418 : 402, stone.kind().ordinal() * 18, 14, 16);
 			String cost = isHere(stone) || stone.cost() < 0 ? "" : String.valueOf(stone.cost());
 			int right = sheetX + w - 3 - font.width(cost);
-			g.text(font, cost, right, sheetY + 4, canTravel(stone) ? Seals.GREEN : Seals.RED, false);
-			g.text(font, Seals.cut(font, stone.name(), right - sheetX - 21), sheetX + 18, sheetY + 4, isHere(stone) ? Seals.RED : stone.cost() < 0 ? 0xFFA08A64 : Seals.INK, false);
+			g.text(font, cost, right, sheetY + 5, canTravel(stone) ? Seals.GREEN : Seals.RED, false);
+			g.text(font, Seals.cut(font, stone.name(), right - sheetX - 21), sheetX + 18, sheetY + 5, isHere(stone) ? Seals.RED : stone.cost() < 0 ? 0xFFA08A64 : Seals.INK, false);
 		}
 	}
 
@@ -581,7 +581,7 @@ public class TravelMapScreen extends DrawnScreen {
 		private final Runnable turn;
 
 		Arrow(int x, boolean back, Runnable turn) {
-			super(x, 145, 14, 11, Component.translatable(back ? "livingseasons.runes.back" : "livingseasons.runes.next"));
+			super(x, 149, 14, 11, Component.translatable(back ? "livingseasons.runes.back" : "livingseasons.runes.next"));
 			this.back = back;
 			this.turn = turn;
 		}

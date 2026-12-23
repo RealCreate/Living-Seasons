@@ -112,7 +112,7 @@ final class RunestoneRenderer implements BlockEntityRenderer<RunestoneBlockEntit
 	/** The crystal over the crown, or inside the shrine, and the runes that circle a great runestone. */
 	private static void crystal(State state, PoseStack pose, SubmitNodeCollector out, int light, int halo, CameraRenderState camera) {
 		float bob = Mth.sin(state.time * 0.06f);
-		float size = (state.kind == RuneKind.GREAT ? 2.5f : state.kind == RuneKind.WAYSHRINE ? 1.2f : 1.7f) * Mth.sqrt(state.glow);
+		float size = (state.kind == RuneKind.GREAT ? 2.5f : state.kind == RuneKind.WAYSHRINE ? 1.7f : 1.7f) * Mth.sqrt(state.glow);
 		float y = switch (state.kind) {
 			case RUNESTONE -> 33.5f + bob * 0.8f;
 			case GREAT -> 50f + bob;
@@ -122,7 +122,9 @@ final class RunestoneRenderer implements BlockEntityRenderer<RunestoneBlockEntit
 		pose.translate(0f, y, 0f);
 		pose.pushPose();
 		pose.rotate(camera.orientation);
-		out.submitCustomGeometry(pose, LIGHT, (p, buffer) -> flat(p, buffer, -size * 2.4f, -size * 2.4f, 0, size * 4.8f, size * 4.8f, 48, 48, 16, 16, halo));
+		// In the lamp of a shrine the light is what you see between the columns.
+		float wide = size * (state.kind == RuneKind.WAYSHRINE ? 3.2f : 2.4f);
+		out.submitCustomGeometry(pose, LIGHT, (p, buffer) -> flat(p, buffer, -wide, -wide, 0, wide * 2, wide * 2, 48, 48, 16, 16, halo));
 		pose.popPose();
 		pose.pushPose();
 		pose.rotateDegrees(Axis.YP, state.time * 2.2f);

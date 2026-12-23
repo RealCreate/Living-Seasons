@@ -1,5 +1,6 @@
 package net.livingseasons.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -27,9 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,7 +42,8 @@ import java.util.function.Function;
 
 /** Runestones: building and breaking them, waking, names, travel and its price, the map, and how all of it looks. */
 public class RunestoneTest implements FabricClientGameTest {
-	private static final int Y = 150;
+	/** Low above the flat world, because higher up it is colder. */
+	private static final int Y = -45;
 	private static final BlockPos HOME = new BlockPos(0, Y, 0);
 	private static final BlockPos AWAY = new BlockPos(1500, Y, 0);
 	private static final BlockPos SHRINE = new BlockPos(6, Y, 0);
@@ -241,42 +241,39 @@ public class RunestoneTest implements FabricClientGameTest {
 	private static void gallery(ClientGameTestContext context, TestSingleplayerContext sp) {
 		TestServerContext server = sp.getServer();
 		server.runCommand("gamemode spectator @p");
+		server.runCommand("clear @p");
 		on(server, p -> {
 			ServerLevel level = p.level();
-			Set<UUID> all = new HashSet<>(Runestones.woken(p));
 			int x = -22;
 			for (RuneRock rock : RuneRock.values()) {
-				place(p, new BlockPos(x, Y, 20), RuneKind.GREAT, rock);
-				place(p, new BlockPos(x + 1, Y, 23), RuneKind.RUNESTONE, rock);
-				place(p, new BlockPos(x - 1, Y, 25), RuneKind.WAYSHRINE, rock);
+				// As if the world had them from the start, so that a creeper has had time to grow.
+				raise(level, new BlockPos(x, Y, 20), RuneKind.GREAT, rock);
+				raise(level, new BlockPos(x + 1, Y, 23), RuneKind.RUNESTONE, rock);
+				raise(level, new BlockPos(x - 1, Y, 24), RuneKind.WAYSHRINE, rock);
 				x += 4;
 			}
-			Runestones.book(level.getServer()).all().forEach(s -> all.add(s.id()));
+			return 0;
+		});
+		context.waitTicks(30);
+		check(on(server, p -> stoneAt(p.level(), new BlockPos(-22, Y, 20))) != null, "A stone that nobody placed must name itself");
+		on(server, p -> {
+			Set<UUID> all = new HashSet<>();
+			Runestones.book(p.level().getServer()).all().forEach(s -> all.add(s.id()));
 			p.setAttached(Runestones.WOKEN, all);
 			return 0;
 		});
 		context.waitTicks(30);
-		look(context, sp, "runes_rocks_1", -15, Y + 2.2, 33, -14, Y + 1.2, 22);
-		look(context, sp, "runes_rocks_2", 1, Y + 2.2, 33, 0, Y + 1.2, 22);
-		look(context, sp, "runes_rocks_3", 15, Y + 2.2, 33, 14, Y + 1.2, 22);
-		look(context, sp, "runes_close", -20.3, Y + 1.4, 25.8, -21.3, Y + 1.2, 21);
-		String[] seasons = {"spring", "summer", "fall", "winter"};
-		Dress[][] dresses = {{Dress.BLOOM}, {Dress.GREEN}, {Dress.LEAVES}, {Dress.SNOW}};
 		for (int i = 0; i < 4; i++) {
-			server.runCommand("season set " + seasons[i] + " 3");
-			Dress dress = dresses[i][0];
-			on(server, p -> {
-				for (BlockPos pos : BlockPos.betweenClosed(-26, Y, 18, 26, Y + 3, 26)) {
-					BlockState state = p.level().getBlockState(pos);
-					if (state.getBlock() instanceof RunestoneBlock) {
-						p.level().setBlock(pos, state.setValue(RunestoneBlock.DRESS, dress), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-					}
-				}
-				return 0;
-			});
+			look(context, sp, "runes_rocks_" + (i + 1), -18 + i * 12, Y + 1.6, 29.5, -18 + i * 12, Y + 1.3, 22);
+		}
+		String[] seasons = {"spring", "summer", "fall", "winter"};
+		Dress[] dresses = {Dress.BLOOM, Dress.GREEN, Dress.LEAVES, Dress.SNOW};
+		for (int i = 0; i < 4; i++) {
+			server.runCommand("season set " + seasons[i] + " 5");
 			server.runCommand("time set " + (i % 2 == 0 ? "3000" : "18000"));
-			context.waitTicks(40);
-			look(context, sp, "runes_" + seasons[i], -19.4, Y + 1.3, 27.6, -20.6, Y + 1.0, 22);
+			Dress dress = dresses[i];
+			TestCompat.waitFor(context, server, s -> s.overworld().getBlockState(new BlockPos(-22, Y + 1, 20)).getValue(RunestoneBlock.DRESS) == dress, 1200);
+			look(context, sp, "runes_" + seasons[i], -20.2, Y + 1.0, 27.2, -20.4, Y + 1.2, 22);
 		}
 		// In the hand and in the inventory.
 		server.runCommand("time set 3000");
@@ -347,7 +344,7 @@ public class RunestoneTest implements FabricClientGameTest {
 			context.waitTicks(1);
 			context.takeScreenshot("runes_map");
 			for (int i = 0; i < 2; i++) {
-				click(context, 276 + 40, 30 + 16 * 3 + 8);
+				click(context, 276 + 40, 30 + 17 * 3 + 8);
 				context.waitTicks(5);
 				if (i == 0) {
 					context.takeScreenshot("runes_map_picked");
@@ -381,7 +378,7 @@ public class RunestoneTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTick();
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 	}
 
 	private static void waitForMap(ClientGameTestContext context) {
@@ -403,6 +400,12 @@ public class RunestoneTest implements FabricClientGameTest {
 		RunestoneBlock block = Runestones.BLOCKS.get(kind).get(rock);
 		p.level().setBlockAndUpdate(pos, block.defaultBlockState());
 		block.setPlacedBy(p.level(), pos, block.defaultBlockState(), p, new ItemStack(block));
+	}
+
+	private static void raise(ServerLevel level, BlockPos pos, RuneKind kind, RuneRock rock) {
+		RunestoneBlock block = Runestones.BLOCKS.get(kind).get(rock);
+		level.setBlockAndUpdate(pos, block.defaultBlockState());
+		block.setPlacedBy(level, pos, block.defaultBlockState(), null, new ItemStack(block));
 	}
 
 	private static UUID stoneAt(ServerLevel level, BlockPos pos) {
