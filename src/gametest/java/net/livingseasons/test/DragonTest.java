@@ -1,10 +1,12 @@
 package net.livingseasons.test;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
@@ -533,9 +535,7 @@ public class DragonTest implements FabricClientGameTest {
 		}
 	}
 
-	private static int frame;
-
-	/** The dragon in motion, a frame for every tick: walking, taking off and circling, breathing, and with a rider. */
+	/** The dragon in motion, a frame for every tick. LS_SCENES picks from fly, breath and ride. */
 	private static void film(ClientGameTestContext context) {
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
@@ -563,86 +563,110 @@ public class DragonTest implements FabricClientGameTest {
 				return 0;
 			});
 			context.waitTicks(40);
-			// Walking.
-			on(server, p -> {
-				int y = ground(p, open.getX(), open.getZ());
-				Dragon d = (Dragon) Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
-				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
-				d.setKind(DragonKind.VOID);
-				d.setGrowth(1.4f);
-				d.setHealth(d.getMaxHealth());
-				p.level().addFreshEntity(d);
-				return 0;
+			ServerTickEvents.END_SERVER_TICK.register(running -> {
+				if (act != null) {
+					act.accept(dragon(running.getPlayerList().getPlayers().getFirst()));
+				}
 			});
-			for (int i = 0; i < 80; i++) {
-				follow(context, server, 65 - i * 0.3, 7.5, 2.6, i > 15, d -> {
-					d.getNavigation().moveTo(open.getX() + 0.5, d.getY(), open.getZ() + 36, 1);
+			ClientTickEvents.END_CLIENT_TICK.register(DragonTest::shoot);
+			context.getInput().resizeWindow(1280, 720);
+			String scenes = System.getenv().getOrDefault("LS_SCENES", "fly|breath|ride");
+			if (scenes.contains("fly")) {
+				on(server, p -> {
+					Dragon d = (Dragon) Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
+					d.snapTo(open.getX() + 0.5, ground(p, open.getX(), open.getZ()), open.getZ() + 0.5, 0, 0);
+					d.setKind(DragonKind.VOID);
+					d.setGrowth(1.4f);
+					d.setHealth(d.getMaxHealth());
+					p.level().addFreshEntity(d);
+					return 0;
 				});
-			}
-			// Up and round.
-			double[] turn = {0};
-			Vec3 middle = on(server, p -> dragon(p).position().add(-30, 0, 0));
-			for (int i = 0; i < 170; i++) {
-				follow(context, server, 45 + i * 0.75, 10, 3.5 - i * 0.02, true, d -> {
-					turn[0] += 0.026;
-					d.steer(middle.add(38 * Math.cos(turn[0] + 0.25), 4 + Math.min(18, turn[0] * 12), 38 * Math.sin(turn[0] + 0.25)), 1);
-				});
-			}
-			// Breath, at a husk on the ground.
-			on(server, p -> {
-				dragon(p).discard();
-				int y = ground(p, open.getX(), open.getZ());
-				Dragon d = own(p, DragonKind.EMBER, 1.4f, 0, 0);
-				d.setNoAi(true);
-				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
-				still(d, 0);
-				d.setNoGravity(false);
-				Mob husk = spawn(p, "husk", 0, 0);
-				husk.setNoAi(true);
-				husk.snapTo(open.getX() + 0.5, ground(p, open.getX(), open.getZ() + 11), open.getZ() + 11.5, 180, 0);
-				d.setTarget(husk);
-				return 0;
-			});
-			for (int i = 0; i < 70; i++) {
-				boolean now = i == 20;
-				follow(context, server, 70, 11, 2.5, i > 12, d -> {
-					if (now) {
+				look = new double[]{65, 8, 2.6, -0.3, 0};
+				context.waitTicks(15);
+				act = d -> d.getNavigation().moveTo(open.getX() + 0.5, d.getY(), open.getZ() + 36, 1);
+				context.waitTicks(10);
+				roll(context, 70);
+				double[] turn = {-0.4};
+				Vec3 middle = on(server, p -> dragon(p).position().add(-34, 0, 0));
+				look = new double[]{44, 10, 3, 0.45, 0};
+				act = d -> {
+					turn[0] += 0.022;
+					if (turn[0] > 2.7 && turn[0] < 2.72) {
 						d.breathe();
 					}
+					if (turn[0] > -0.2) {
+						d.steer(middle.add(38 * Math.cos(turn[0] + 0.25), 4 + Math.min(18, (turn[0] + 0.4) * 10), 38 * Math.sin(turn[0] + 0.25)), 1);
+					}
+				};
+				roll(context, 215);
+				on(server, p -> {
+					all(p).forEach(Entity::discard);
+					return 0;
 				});
 			}
-			// With a rider.
-			on(server, p -> {
-				all(p).forEach(Entity::discard);
-				int y = ground(p, open.getX(), open.getZ());
-				Dragon d = own(p, DragonKind.FROST, 1.4f, 0, 0);
-				d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
-				d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
-				p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(), "gamemode creative @a");
-				p.teleportTo(open.getX() + 0.5, y, open.getZ() + 0.5);
-				p.forceSetRotation(0, false, 14, false);
-				p.startRiding(d, true, true);
-				return 0;
-			});
-			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
-			context.waitTicks(30);
-			context.getInput().holdKey(o -> o.keyUp);
-			for (int i = 0; i < 230; i++) {
-				if (i == 25) {
-					context.getInput().holdKey(o -> o.keyJump);
-				} else if (i == 95) {
-					context.getInput().releaseKey(o -> o.keyJump);
+			if (scenes.contains("breath")) {
+				look = null;
+				on(server, p -> {
+					p.teleportTo(open.getX() + 8.5, open.getY() + 4, open.getZ() + 0.5);
+					return 0;
+				});
+				context.waitTicks(20);
+				look = new double[]{66, 12, 2.6, 0, 7};
+				for (DragonKind kind : DragonKind.values()) {
+					on(server, p -> {
+						all(p).forEach(Entity::discard);
+						p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(60)).forEach(Entity::discard);
+						int y = ground(p, open.getX(), open.getZ());
+						Dragon d = own(p, kind, 1.4f, 0, 0);
+						d.setNoAi(true);
+						d.snapTo(open.getX() + 0.5, y, open.getZ() + 0.5, 0, 0);
+						d.setYBodyRot(0);
+						d.setYHeadRot(0);
+						Mob husk = spawn(p, "husk", 0, 0);
+						husk.setNoAi(true);
+						husk.snapTo(open.getX() + 0.5, y, open.getZ() + 14.5, 180, 0);
+						d.setTarget(husk);
+						return 0;
+					});
+					context.waitTicks(15);
+					on(server, p -> dragon(p).breathe());
+					roll(context, 55);
 				}
-				float yaw = i > 100 && i < 150 ? -2.2f : 0;
-				float pitch = i > 160 && i < 180 ? 1.2f : i > 180 && i < 205 ? -2f : 0;
-				context.runOnClient(mc -> {
-					mc.player.setYRot(mc.player.getYRot() + yaw);
-					mc.player.setXRot(mc.player.getXRot() + pitch);
+				on(server, p -> {
+					all(p).forEach(Entity::discard);
+					return 0;
 				});
-				context.waitTicks(1);
-				context.takeScreenshot(String.format(Locale.ROOT, "film_%04d", frame++));
 			}
-			context.getInput().releaseKey(o -> o.keyUp);
+			look = null;
+			if (scenes.contains("ride")) {
+				on(server, p -> {
+					int y = ground(p, open.getX(), open.getZ());
+					Dragon d = own(p, DragonKind.EMBER, 1.4f, 0, 0);
+					d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+					d.snapTo(open.getX() + 0.5, y, open.getZ() - 9.5, 0, 0);
+					p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(), "gamemode creative @a");
+					p.teleportTo(open.getX() + 0.5, y, open.getZ() - 9.5);
+					p.forceSetRotation(0, false, 10, false);
+					p.startRiding(d, true, true);
+					return 0;
+				});
+				context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+				context.waitTicks(30);
+				rolling = true;
+				context.getInput().holdKey(o -> o.keyUp);
+				context.waitTicks(10);
+				context.getInput().holdKey(o -> o.keyJump);
+				context.waitTicks(70);
+				context.getInput().releaseKey(o -> o.keyJump);
+				steer = new float[]{0.9f, 0.05f};
+				context.waitTicks(60);
+				steer = new float[]{0, 0};
+				context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_R);
+				context.waitTicks(60);
+				rolling = false;
+				context.getInput().releaseKey(o -> o.keyUp);
+			}
+			context.waitTicks(5);
 			context.runOnClient(mc -> {
 				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
 				mc.options.renderDistance().set(5);
@@ -651,25 +675,65 @@ public class DragonTest implements FabricClientGameTest {
 		}
 	}
 
-	private static int ground(ServerPlayer p, int x, int z) {
-		return p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+	private static int frame;
+	private static volatile boolean rolling;
+	private static volatile java.util.function.Consumer<Dragon> act;
+	/** The camera: degrees beside the dragon's nose, how far, how high, degrees more every tick, and how far ahead of the dragon it looks. */
+	private static volatile double[] look;
+	private static volatile float[] steer = {0, 0};
+
+	private static void roll(ClientGameTestContext context, int ticks) {
+		rolling = true;
+		context.waitTicks(ticks);
+		rolling = false;
+		act = null;
+		context.waitTicks(1);
 	}
 
-	/** One tick and one frame, seen from so many degrees beside the dragon's nose. */
-	private static void follow(ClientGameTestContext context, TestServerContext server, double degrees, double far, double high, boolean keep, java.util.function.Consumer<Dragon> act) {
-		String go = on(server, p -> {
-			Dragon d = dragon(p);
-			act.accept(d);
-			Vec3 to = d.position().add(0, 1.8, 0);
-			Vec3 from = to.add(Vec3.directionFromRotation(0, (float) (d.getYRot() - degrees)).scale(far)).add(0, high - 1.8, 0);
-			Vec3 look = to.subtract(from);
-			return String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f %.2f", from.x, from.y - 1.62, from.z, Math.toDegrees(Math.atan2(-look.x, look.z)), Math.toDegrees(Math.atan2(-look.y, look.horizontalDistance())));
-		});
-		server.runCommand(go);
-		context.waitTicks(1);
-		if (keep) {
-			context.takeScreenshot(String.format(Locale.ROOT, "film_%04d", frame++));
+	/** Runs at the end of every tick of the client: moves the camera, and keeps the picture. One for each tick, so 20 a second are true speed. */
+	private static void shoot(net.minecraft.client.Minecraft mc) {
+		if (mc.level == null || mc.player == null) {
+			return;
 		}
+		double[] l = look;
+		if (l != null) {
+			mc.level.getEntitiesOfClass(Dragon.class, mc.player.getBoundingBox().inflate(120), Entity::isAlive).stream().findFirst().ifPresent(d -> {
+				if (rolling) {
+					l[0] += l[3];
+				}
+				Vec3 nose = Vec3.directionFromRotation(0, d.getYRot());
+				Vec3 to = d.position().add(nose.scale(l[4])).add(0, 2, 0);
+				Vec3 from = to.add(Vec3.directionFromRotation(0, (float) (d.getYRot() - l[0])).scale(l[1])).add(0, l[2] - 2, 0);
+				Vec3 way = to.subtract(from);
+				Vec3 was = mc.player.position();
+				mc.player.setPos(from.x, from.y - mc.player.getEyeHeight(), from.z);
+				boolean near = was.distanceTo(mc.player.position()) < 5;
+				mc.player.xo = mc.player.xOld = near ? was.x : mc.player.getX();
+				mc.player.yo = mc.player.yOld = near ? was.y : mc.player.getY();
+				mc.player.zo = mc.player.zOld = near ? was.z : mc.player.getZ();
+				mc.player.setDeltaMovement(Vec3.ZERO);
+				mc.player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+				mc.player.setXRot((float) Math.toDegrees(Math.atan2(-way.y, way.horizontalDistance())));
+			});
+		} else if (rolling) {
+			mc.player.setYRot(mc.player.getYRot() + steer[0]);
+			mc.player.setXRot(mc.player.getXRot() + steer[1]);
+		}
+		if (rolling) {
+			java.nio.file.Path file = mc.gameDirectory.toPath().resolve("screenshots").resolve(String.format(Locale.ROOT, "film_%04d.png", frame++));
+			net.minecraft.client.Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+				try (image) {
+					java.nio.file.Files.createDirectories(file.getParent());
+					image.writeToFile(file);
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+			});
+		}
+	}
+
+	private static int ground(ServerPlayer p, int x, int z) {
+		return p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	}
 
 	/** Without the things on the screen. */

@@ -11,6 +11,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffect;
@@ -22,13 +24,13 @@ import net.minecraft.world.item.Item;
 
 /** The varieties of a hatched dragon. What it eats while it grows decides which one it becomes. The order is saved, so new ones go last. */
 public enum DragonKind implements StringRepresentable {
-	VOID("void", 0xb23cf5, ParticleTypes.REVERSE_PORTAL),
-	EMBER("ember", 0xff6a12, ParticleTypes.FLAME),
-	FROST("frost", 0x66ccff, ParticleTypes.SNOWFLAKE),
-	BLOOM("bloom", 0xff6cb4, ParticleTypes.CHERRY_LEAVES),
-	SUN("sun", 0xffc83a, ParticleTypes.END_ROD),
-	SOUL("soul", 0x24dccb, ParticleTypes.SOUL_FIRE_FLAME),
-	TIDE("tide", 0x1cc4ff, ParticleTypes.SPLASH);
+	VOID("void", 0xb23cf5, 0xf3c4ff, 0x5a14a8, 0x24103a, ParticleTypes.REVERSE_PORTAL, SoundEvents.ENDER_DRAGON_SHOOT),
+	EMBER("ember", 0xff6a12, 0xffe36a, 0xb8240a, 0x2a2220, ParticleTypes.FLAME, SoundEvents.FIRECHARGE_USE),
+	FROST("frost", 0x66ccff, 0xf2fcff, 0x2f7fd6, 0xdcf2ff, ParticleTypes.SNOWFLAKE, SoundEvents.BREEZE_WHIRL),
+	BLOOM("bloom", 0xff6cb4, 0xffe0f0, 0xc22c7e, 0xc3d98c, ParticleTypes.CHERRY_LEAVES, SoundEvents.BREEZE_IDLE_AIR),
+	SUN("sun", 0xffc83a, 0xfffbd0, 0xe8791a, 0xfff1c4, ParticleTypes.END_ROD, SoundEvents.FIRECHARGE_USE),
+	SOUL("soul", 0x24dccb, 0xd2fff4, 0x0a7f8c, 0x14302f, ParticleTypes.SOUL_FIRE_FLAME, SoundEvents.FIRECHARGE_USE),
+	TIDE("tide", 0x1cc4ff, 0xdcfaff, 0x1257c8, 0xd2f2ff, ParticleTypes.SPLASH, SoundEvents.PLAYER_SPLASH_HIGH_SPEED);
 
 	public static final Codec<DragonKind> CODEC = StringRepresentable.fromEnum(DragonKind::values);
 	public static final StreamCodec<ByteBuf, DragonKind> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(DragonKind::of, DragonKind::ordinal);
@@ -36,14 +38,25 @@ public enum DragonKind implements StringRepresentable {
 	private final String id;
 	/** The color of its glow. */
 	public final int color;
+	/** The middle of its breath, where it is hottest, and the ragged edge. */
+	final int hot;
+	final int deep;
+	/** The smoke, mist or dust that its breath leaves in the air. */
+	final int smoke;
+	/** Something of its own that flies along in its breath. */
 	final ParticleOptions breath;
+	final SoundEvent roar;
 	/** Ordinary food that draws a growing dragon to this kind. */
 	public final TagKey<Item> food;
 
-	DragonKind(String id, int color, ParticleOptions breath) {
+	DragonKind(String id, int color, int hot, int deep, int smoke, ParticleOptions breath, SoundEvent roar) {
 		this.id = id;
 		this.color = color;
+		this.hot = hot;
+		this.deep = deep;
+		this.smoke = smoke;
 		this.breath = breath;
+		this.roar = roar;
 		this.food = TagKey.create(Registries.ITEM, LivingSeasons.id("dragon_food/" + id));
 	}
 

@@ -11,11 +11,14 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.livingseasons.LivingSeasons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -83,6 +86,11 @@ public final class Dragons {
 		}
 	}
 
+	/** The three layers of a dragon's breath. Drawn by the client, in the colors of the dragon. */
+	public static final ParticleType<ColorParticleOption> FIRE = particle("dragon_fire");
+	public static final ParticleType<ColorParticleOption> SPARK = particle("dragon_spark");
+	public static final ParticleType<ColorParticleOption> SMOKE = particle("dragon_smoke");
+
 	private static final int SHED_TICKS = 72000;
 
 	/** Eggs on their way to players who were not in the game when their dragon fell. */
@@ -101,6 +109,10 @@ public final class Dragons {
 	}
 
 	private Dragons() {
+	}
+
+	private static ParticleType<ColorParticleOption> particle(String id) {
+		return Registry.register(BuiltInRegistries.PARTICLE_TYPE, LivingSeasons.id(id), FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
 	}
 
 	public static void init() {

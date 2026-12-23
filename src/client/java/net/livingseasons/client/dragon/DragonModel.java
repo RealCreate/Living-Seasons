@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -166,11 +167,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float sit = s.sit * ground;
 		float time = s.ageInTicks;
 		float breath = Mth.sin(time * 0.07f);
-		float beat = s.wing * Mth.TWO_PI;
+		float beat = Dragon.swing(s.wing);
 		float power = s.beat;
 
 		// The body rises against the beat of the wings, and lies down when it sits.
-		body.y += air * Mth.sin(beat + 0.6f) * 3.2f * power + sit * 9.5f - ground * breath * 0.25f;
+		body.y += air * Dragon.dip(beat) * power + sit * 9.5f - ground * breath * 0.25f;
 
 		// Neck: an S on the ground, stretched out in the air.
 		float[] stand = {-0.55f, -0.45f, -0.05f, 0.35f, 0.45f};
@@ -233,14 +234,15 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float later = Mth.sin(beat - 1.7f);
 		// Gliding they are held up a little and tremble in the wind.
 		float tremble = Mth.sin(time * 0.35f) * 0.012f * (1 - power);
-		float flyZ = -0.16f - down * 0.75f * power + tremble;
-		float flyMidZ = 0.1f - late * 0.45f * power + tremble;
-		float flyTipZ = 0.12f - later * 0.5f * power + tremble * 2;
-		float fold = Math.max(0, Mth.cos(beat)) * power;
+		// Down with the whole sail stretched, the outer parts bent up by the air. Up with the hand hanging and drawn in.
+		float flyZ = -0.14f - down * 0.8f * power + tremble;
+		float flyMidZ = 0.1f - late * 0.55f * power + tremble;
+		float flyTipZ = 0.12f - later * 0.62f * power + tremble * 2;
+		float fold = Math.max(0, Mth.cos(beat - 0.2f)) * power;
 		// Folded at rest: the arm back and up, the middle down again and ahead, the fingers along the back.
-		add(side.wing, mix(air, 0.25f, down * 0.1f * power), k * mix(air, -1.02f, 0.12f - fold * 0.08f), k * mix(air, -0.72f - breath * 0.015f + sit * 0.1f, flyZ));
-		add(side.mid, mix(air, 0, 0), k * mix(air, 2.35f, -0.22f - fold * 0.2f), k * mix(air, 0.12f, flyMidZ));
-		add(side.tip, 0, k * mix(air, -2.5f, -0.16f - fold * 0.35f), k * mix(air, -0.06f, flyTipZ));
+		add(side.wing, mix(air, 0.25f, down * 0.1f * power), k * mix(air, -1.02f, 0.12f - fold * 0.14f), k * mix(air, -0.72f - breath * 0.015f + sit * 0.1f, flyZ));
+		add(side.mid, mix(air, 0, 0), k * mix(air, 2.35f, -0.22f + fold * 0.45f), k * mix(air, 0.12f, flyMidZ));
+		add(side.tip, 0, k * mix(air, -2.5f, -0.16f - fold * 0.75f), k * mix(air, -0.06f, flyTipZ));
 		float[] narrow = {0.5f, 0.3f, 0.42f};
 		for (int i = 0; i < 3; i++) {
 			side.sails[i].zScale = mix(air, narrow[i], 1);
