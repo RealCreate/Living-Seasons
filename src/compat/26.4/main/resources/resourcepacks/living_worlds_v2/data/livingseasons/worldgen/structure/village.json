@@ -1,0 +1,6 @@
+{
+ "type": "livingseasons:village",
+ "biomes": "#livingseasons:has_village",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

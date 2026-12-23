@@ -22,7 +22,7 @@ public final class TestCompat {
 		context.runOnClient(mc -> mc.getToastManager().clear());
 	}
 
-	static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
+	public static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
 		// This Fabric API has no server-side wait yet: check once a second.
 		for (int waited = 0; waited < maxTicks; waited += 20) {
 			if (server.computeOnServer(condition::test)) {

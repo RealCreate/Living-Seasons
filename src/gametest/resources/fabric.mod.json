@@ -45,6 +45,8 @@
 			"net.livingseasons.test.StructureCensusTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.CartRoadsTest",
+			"net.livingseasons.worldgen.villages.HouseShowroomTest",
+			"net.livingseasons.worldgen.villages.VillageTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
 			"net.livingseasons.worldgen.roads.OldStonesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
