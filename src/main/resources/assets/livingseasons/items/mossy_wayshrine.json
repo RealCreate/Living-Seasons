@@ -1,0 +1,20 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:item/mossy_wayshrine",
+    "tints": [
+      {
+        "type": "livingseasons:season",
+        "tone": 0
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 1
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 2
+      }
+    ]
+  }
+}

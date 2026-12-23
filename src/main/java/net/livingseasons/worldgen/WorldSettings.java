@@ -2,15 +2,18 @@ package net.livingseasons.worldgen;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.yungs.Yungs;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -32,6 +35,8 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
+	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them. */
+	public static final int GROUND_SHAPES = 1;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -56,8 +61,15 @@ public final class WorldSettings {
 	 * Files from 1.3.1 and older do not have this and mean 1.
 	 */
 	public int rockShapes = ROCK_SHAPES;
+	/** How the land lies around large structures. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
+	public int groundShapes = GROUND_SHAPES;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
+	/**
+	 * Which of YUNG's structure mods build in this world, see {@link Yungs#ALL}. New worlds get all of them, or none if
+	 * they are switched off. Files from before a mod was added do not name it, so old worlds never get new structures.
+	 */
+	public List<String> yungsStructures = List.copyOf(Yungs.ALL);
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */
 	public int daysPerSeason = 0;
 
@@ -72,6 +84,7 @@ public final class WorldSettings {
 
 	static void activate(WorldSettings settings) {
 		active = settings;
+		Yungs.setActive(settings.yungsStructures);
 	}
 
 	public static WorldSettings picked() {
@@ -95,8 +108,14 @@ public final class WorldSettings {
 			}
 		}
 		settings.rockShapes = ROCK_SHAPES;
+		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
+		settings.setYungsStructures(!settings.yungsStructures.isEmpty());
 		return settings;
+	}
+
+	public void setYungsStructures(boolean on) {
+		yungsStructures = on ? List.copyOf(Yungs.ALL) : List.of();
 	}
 
 	/** The settings kept in a world's folder, or null if it has none yet. */
@@ -112,8 +131,14 @@ public final class WorldSettings {
 			if (!json.has("rockShapes")) {
 				json.addProperty("rockShapes", 1);
 			}
+			if (!json.has("groundShapes")) {
+				json.addProperty("groundShapes", 0);
+			}
 			if (!json.has("fallenPetals")) {
 				json.addProperty("fallenPetals", false);
+			}
+			if (!json.has("yungsStructures")) {
+				json.add("yungsStructures", new JsonArray());
 			}
 			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {
@@ -148,6 +173,10 @@ public final class WorldSettings {
 		giantTrees = limit(giantTrees, 0, 2);
 		boulders = limit(boulders, 0, 3);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
+		if (yungsStructures == null) {
+			yungsStructures = List.of();
+		}
+		groundShapes = Math.max(0, Math.min(GROUND_SHAPES, groundShapes));
 		daysPerSeason = Math.max(0, Math.min(365, daysPerSeason));
 		return this;
 	}

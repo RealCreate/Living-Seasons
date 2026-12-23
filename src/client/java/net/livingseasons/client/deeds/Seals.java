@@ -11,15 +11,15 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 /** The art in scroll.png, which tools/ui/build_ui.py draws at the same positions. */
-final class Seals {
+public final class Seals {
 	private static final Identifier TEXTURE = LivingSeasons.id("textures/gui/skills/scroll.png");
 	private static final Style HEADING = Style.EMPTY.withFont(new FontDescription.Resource(LivingSeasons.id("heading")));
 
-	static final int INK = 0xFF3B2716;
-	static final int FADED = 0xFF7A6040;
-	static final int RED = 0xFF9E2A1E;
-	static final int GREEN = 0xFF5C8434;
-	static final int GOLD_INK = 0xFF7A4E10;
+	public static final int INK = 0xFF3B2716;
+	public static final int FADED = 0xFF7A6040;
+	public static final int RED = 0xFF9E2A1E;
+	public static final int GREEN = 0xFF5C8434;
+	public static final int GOLD_INK = 0xFF7A4E10;
 
 	static final int SCROLL_W = 208;
 	static final int SCROLL_H = 46;
@@ -38,7 +38,7 @@ final class Seals {
 	private Seals() {
 	}
 
-	static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
+	public static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
 		ClientCompat.blit(g, TEXTURE, x, y, u, v, w, h, 256, 256);
 	}
 
@@ -86,17 +86,17 @@ final class Seals {
 	}
 
 	/** Blackletter when it fits and the font has every letter, the normal font otherwise. */
-	static Component heading(Font font, Component text, int width) {
+	public static Component heading(Font font, Component text, int width) {
 		Component fancy = Component.literal(text.getString()).withStyle(HEADING);
 		return font.width(fancy) <= width && text.getString().chars().allMatch(c -> c < 127) ? fancy : font.width(text) <= width ? text : Component.literal(cut(font, text.getString(), width));
 	}
 
-	static void centered(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color) {
+	public static void centered(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color) {
 		g.text(font, text, x - font.width(text) / 2, y, color, false);
 	}
 
 	/** Cuts a text that is too long and ends it with dots. */
-	static String cut(Font font, String text, int width) {
+	public static String cut(Font font, String text, int width) {
 		return font.width(text) <= width ? text : font.plainSubstrByWidth(text, width - font.width("...")) + "...";
 	}
 }

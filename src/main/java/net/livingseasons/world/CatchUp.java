@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
+import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +36,7 @@ public final class CatchUp {
 	private static final Map<ServerLevel, LongLinkedOpenHashSet> PENDING = new IdentityHashMap<>();
 
 	/** Raised when the rules change, so chunks saved by an older version are brought up to date once. */
-	private static final int STAMP_BASE = 16;
+	private static final int STAMP_BASE = 32;
 
 	/**
 	 * Sends a change to players but does not tell the blocks around it. The next chunk may not have loaded yet, and asking
@@ -110,6 +111,11 @@ public final class CatchUp {
 						level.setBlock(top, Blocks.AIR.defaultBlockState(), QUIET);
 					}
 					level.setBlock(below, Blocks.WATER.defaultBlockState(), QUIET);
+					continue;
+				}
+				SnowColumn lying = SnowColumn.at(level, top);
+				if (lying.layers > 0 && lying.layers > VillageRoads.snowLimit(level, top)) {
+					setSnow(level, top, lying.layers);
 					continue;
 				}
 				if (temp < Climate.FREEZING) {

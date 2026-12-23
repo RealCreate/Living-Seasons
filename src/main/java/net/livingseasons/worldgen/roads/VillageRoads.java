@@ -33,8 +33,11 @@ public final class VillageRoads {
 	/**
 	 * The road layout rules a world was created with. Raise this, and keep the old rules, if a change would move roads.
 	 * 1: version 1.2.1, few links. 2: every village is linked to its neighbours all around, and roads are mined through mountains.
+	 * 3: roads to the same village join on the way, and go round buildings, bays and holes.
 	 */
-	private static final int LAYOUT = 2;
+	private static final int LAYOUT = 3;
+	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
+	static int newLayout = LAYOUT;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private static volatile boolean enabled;
@@ -47,7 +50,7 @@ public final class VillageRoads {
 
 	private static final class WorldFile {
 		boolean enabled;
-		int layout = LAYOUT;
+		int layout = newLayout;
 	}
 
 	public static void init() {
@@ -85,7 +88,7 @@ public final class VillageRoads {
 				Files.createDirectories(dir);
 				Files.writeString(file, GSON.toJson(fresh));
 				enabled = fresh.enabled;
-				layout = LAYOUT;
+				layout = fresh.layout;
 			}
 		} catch (IOException | RuntimeException e) {
 			LivingSeasons.LOGGER.error("Could not read or write {}, this world gets no new roads for now", file, e);
@@ -142,6 +145,21 @@ public final class VillageRoads {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * How many layers of snow may lie on top of a block: people keep the roads clear, so only a thin patch stays here and there.
+	 * Never waits for a road that is still being planned.
+	 */
+	public static int snowLimit(ServerLevel level, BlockPos base) {
+		RoadNetwork roads = network(level);
+		short[] surface = roads == null ? null : roads.surface(base.getX() >> 4, base.getZ() >> 4);
+		int road = surface == null ? RoadNetwork.NO_ROAD : surface[(base.getX() & 15) << 4 | base.getZ() & 15];
+		// Not on a branch above the road. Near villages it lies a few blocks higher or lower than planned.
+		if (road == RoadNetwork.NO_ROAD || base.getY() - road < -4 || base.getY() - road > 5) {
+			return Integer.MAX_VALUE;
+		}
+		return RoadBuilder.hash(level.getSeed(), base.getX(), base.getZ(), 81) < 0.13 ? 1 : 0;
 	}
 
 	/** Lays this chunk's stretch of road. Runs after villages are placed and before anything grows. */

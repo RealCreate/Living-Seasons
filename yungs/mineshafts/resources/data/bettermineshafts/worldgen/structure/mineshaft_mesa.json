@@ -1,0 +1,109 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_mesa",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.9,
+    "legVariant": "edge",
+    "decorationChances": {
+      "vineChance": 0.1,
+      "snowChance": 0,
+      "cactusChance": 0,
+      "deadBushChance": 0.1,
+      "mushroomChance": 0,
+      "gravelPileChance": 0.1,
+      "lushDecorations": false,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:dark_oak_planks",
+      "supportBlockState": "minecraft:dark_oak_fence",
+      "slabBlockState": "minecraft:dark_oak_slab",
+      "gravelBlockState": "minecraft:gravel",
+      "stoneWallBlockState": "minecraft:cobblestone_wall",
+      "stoneSlabBlockState": "minecraft:cobblestone_slab",
+      "trapdoorBlockState": "minecraft:dark_oak_trapdoor",
+      "smallLegBlockState": {
+        "id": "minecraft:stripped_dark_oak_log",
+        "properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:dark_oak_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:brown_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:orange_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:yellow_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:white_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:cave_air",
+            "probability": 0.2
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:dark_oak_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:brown_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:orange_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:yellow_terracotta",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:white_terracotta",
+            "probability": 0.1
+          }
+        ]
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:stone_bricks",
+        "entries": [
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:mossy_stone_bricks",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.333
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": {
+          "id": "minecraft:stripped_dark_oak_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "entries": []
+      }
+    }
+  }
+}

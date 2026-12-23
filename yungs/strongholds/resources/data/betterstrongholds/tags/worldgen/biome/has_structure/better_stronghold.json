@@ -1,0 +1,127 @@
+{
+  "values": [
+    "#minecraft:is_mountain",
+    "#minecraft:is_badlands",
+    {
+      "id": "#c:is_badlands",
+      "required": false
+    },
+    "#minecraft:is_hill",
+    "#minecraft:is_taiga",
+    {
+      "id": "livingseasons:red_tundra",
+      "required": false
+    },
+    "#minecraft:is_jungle",
+    {
+      "id": "livingseasons:palm_grove",
+      "required": false
+    },
+    {
+      "id": "#c:is_jungle",
+      "required": false
+    },
+    "#minecraft:is_forest",
+    {
+      "id": "#c:is_forest",
+      "required": false
+    },
+    "minecraft:stony_shore",
+    "minecraft:mushroom_fields",
+    {
+      "id": "#c:is_mushroom",
+      "required": false
+    },
+    "minecraft:ice_spikes",
+    {
+      "id": "livingseasons:frozen_spires",
+      "required": false
+    },
+    {
+      "id": "livingseasons:frost_caves",
+      "required": false
+    },
+    {
+      "id": "#c:is_icy",
+      "required": false
+    },
+    "minecraft:desert",
+    {
+      "id": "livingseasons:painted_dunes",
+      "required": false
+    },
+    {
+      "id": "livingseasons:salt_flats",
+      "required": false
+    },
+    {
+      "id": "#c:is_desert",
+      "required": false
+    },
+    "minecraft:savanna",
+    {
+      "id": "livingseasons:baobab_savanna",
+      "required": false
+    },
+    {
+      "id": "livingseasons:stone_pine_hills",
+      "required": false
+    },
+    {
+      "id": "livingseasons:olive_grove",
+      "required": false
+    },
+    "minecraft:snowy_plains",
+    "minecraft:plains",
+    {
+      "id": "livingseasons:golden_steppe",
+      "required": false
+    },
+    {
+      "id": "livingseasons:lavender_fields",
+      "required": false
+    },
+    {
+      "id": "livingseasons:chalk_downs",
+      "required": false
+    },
+    {
+      "id": "livingseasons:poppy_meadows",
+      "required": false
+    },
+    {
+      "id": "#c:is_plains",
+      "required": false
+    },
+    "minecraft:sunflower_plains",
+    "minecraft:swamp",
+    {
+      "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    {
+      "id": "livingseasons:peat_bog",
+      "required": false
+    },
+    {
+      "id": "livingseasons:cypress_swamp",
+      "required": false
+    },
+    "minecraft:savanna_plateau",
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    "minecraft:windswept_savanna",
+    "minecraft:dripstone_caves",
+    "minecraft:lush_caves",
+    {
+      "id": "livingseasons:fungal_caves",
+      "required": false
+    },
+    {
+      "id": "livingseasons:underground_jungle",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/basalt_great_runestone_0"
+      }
+    },
+    {
+      "when": {
+        "part": "1"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/basalt_great_runestone_1"
+      }
+    },
+    {
+      "when": {
+        "part": "2"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/basalt_great_runestone_2"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "bloom"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_0_bloom"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "green"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_0_green"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "leaves"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_0_leaves"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "snow"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_0_snow"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "bloom"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_1_bloom"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "green"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_1_green"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "leaves"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_1_leaves"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "snow"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_1_snow"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "dress": "bloom"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_2_bloom"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "dress": "green"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_2_green"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "dress": "leaves"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_2_leaves"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "dress": "snow"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/great_runestone_2_snow"
+      }
+    }
+  ]
+}

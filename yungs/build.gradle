@@ -1,0 +1,60 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+// One folder per mod that was ported, each with a java and a resources folder. Ours is what all of them share.
+def ported = file('.').listFiles().findAll { it.name != 'build' && (new File(it, 'java').isDirectory() || new File(it, 'resources').isDirectory()) }*.name.sort()
+
+def mcProps = new Properties()
+rootProject.file("versions/${project.mc}.properties").withInputStream { mcProps.load(it) }
+
+version = "${rootProject.property('yungs_version')}+${mcProps.jar_label}"
+
+base {
+	archivesName = 'living-seasons-yungs'
+}
+
+sourceSets {
+	main {
+		java.srcDirs = ported.collect { "${it}/java" }
+		resources.srcDirs = ported.collect { "${it}/resources" }
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcProps.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${mcProps.fabric_api_version}"
+}
+
+processResources {
+	def values = [version: project.version, minecraft_range: mcProps.minecraft_range]
+	inputs.properties values
+	// Two mods with the same file would silently lose one of them.
+	duplicatesStrategy = DuplicatesStrategy.FAIL
+	filesMatching('fabric.mod.json') {
+		expand values
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(Jar).configureEach {
+	from('LICENSE', 'COPYING', 'README.md')
+}
+
+// Used by tools/data.py when a mod is copied in: ./gradlew :yungs:upgradeStructures -Pfolder=<folder with .nbt files>
+tasks.register('upgradeStructures', JavaExec) {
+	classpath = sourceSets.main.compileClasspath
+	mainClass = 'tools/UpgradeStructures.java'
+	args providers.gradleProperty('folder').getOrElse('')
+	workingDir = projectDir
+}

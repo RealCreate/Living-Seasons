@@ -155,12 +155,13 @@ final class Mine {
 						at.set(x, y, z, AIR);
 					}
 				}
-				// Dripstone also turns the floor and its slabs into more of the same.
+				// Dripstone and sculk also turn the floor and its slabs into more of the same.
 				boolean step = road.step[at(a)] && !(c == TRACK && rails(a));
-				if (at.get(x, base(a), z).is(Blocks.DRIPSTONE_BLOCK)) {
+				if (at.get(x, base(a), z).is(Blocks.DRIPSTONE_BLOCK) || step && at.get(x, base(a), z).is(Blocks.SCULK)) {
 					at.set(x, base(a), z, step ? stone.trim : FLOOR[(int) (b.patches(a, c, 4) * 99)]);
 				}
-				if (step && at.get(x, base(a) + 1, z).isAir()) {
+				BlockState above = at.get(x, base(a) + 1, z);
+				if (step && (above.isAir() || above.is(Blocks.SCULK_VEIN) || above.is(Blocks.WATER))) {
 					at.set(x, base(a) + 1, z, stone.slab.defaultBlockState());
 				}
 			}

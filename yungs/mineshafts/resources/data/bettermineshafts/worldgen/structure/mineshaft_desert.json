@@ -1,0 +1,124 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_desert",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.6,
+    "legVariant": "edge",
+    "decorationChances": {
+      "vineChance": 0,
+      "snowChance": 0,
+      "cactusChance": 0.1,
+      "deadBushChance": 0.1,
+      "mushroomChance": 0,
+      "gravelPileChance": 0.2,
+      "lushDecorations": false,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:sandstone",
+      "supportBlockState": "minecraft:sandstone_wall",
+      "slabBlockState": "minecraft:sandstone_slab",
+      "gravelBlockState": "minecraft:sand",
+      "stoneWallBlockState": "minecraft:sandstone_wall",
+      "stoneSlabBlockState": "minecraft:sandstone_slab",
+      "trapdoorBlockState": "minecraft:oak_trapdoor",
+      "smallLegBlockState": "minecraft:smooth_sandstone"
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:sandstone",
+        "entries": [
+          {
+            "blockState": "minecraft:chiseled_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:cut_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:smooth_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:cave_air",
+            "probability": 0.2
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:sandstone",
+        "entries": [
+          {
+            "blockState": "minecraft:sand",
+            "probability": 0.3
+          },
+          {
+            "blockState": "minecraft:chiseled_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:cut_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:smooth_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.05
+          }
+        ]
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:sandstone",
+        "entries": [
+          {
+            "blockState": "minecraft:chiseled_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:cut_sandstone",
+            "probability": 0.2
+          },
+          {
+            "blockState": "minecraft:smooth_sandstone",
+            "probability": 0.2
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": "minecraft:sandstone",
+        "entries": [
+          {
+            "blockState": "minecraft:chiseled_sandstone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:cut_sandstone",
+            "probability": 0.2
+          },
+          {
+            "blockState": "minecraft:smooth_sandstone",
+            "probability": 0.2
+          }
+        ]
+      }
+    }
+  }
+}

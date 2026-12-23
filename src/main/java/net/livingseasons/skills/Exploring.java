@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongPredicate;
 
 /**
  * Exploration: XP for seeing new things. Every 5 seconds it looks at the biome, the structure and the stretch of land a
@@ -94,6 +95,21 @@ public final class Exploring {
 		FRESH_UNTIL.clear();
 	}
 
+	private static long dimension(ResourceKey<Level> dimension) {
+		return dimension.identifier().hashCode() & 0xFFFFL;
+	}
+
+	/** The stretch of land that a place lies in, as {@link Seen#land} remembers it. */
+	public static long stretch(ResourceKey<Level> dimension, int x, int z) {
+		return dimension(dimension) << 48 | (x >> 7 & 0xFFFFFFL) << 24 | z >> 7 & 0xFFFFFFL;
+	}
+
+	/** Which stretches of land a player has been to by now. Safe to ask on other threads. */
+	public static LongPredicate seenLand(ServerPlayer player) {
+		Set<Long> land = Set.copyOf(player.getAttachedOrCreate(SEEN).land);
+		return land::contains;
+	}
+
 	/** One look around. Public for the tests. */
 	public static void look(ServerPlayer player) {
 		if (player.isCreative() || player.isSpectator()) {
@@ -106,9 +122,8 @@ public final class Exploring {
 		int xp = 0;
 		Component found = null;
 
-		long dimension = level.dimension().identifier().hashCode() & 0xFFFFL;
-		long stretch = dimension << 48 | (pos.getX() >> 7 & 0xFFFFFFL) << 24 | pos.getZ() >> 7 & 0xFFFFFFL;
-		if (seen.land.add(stretch)) {
+		long dimension = dimension(level.dimension());
+		if (seen.land.add(stretch(level.dimension(), pos.getX(), pos.getZ()))) {
 			xp += LAND_XP;
 		}
 		ResourceKey<Biome> biome = level.getBiome(pos).unwrapKey().orElse(null);

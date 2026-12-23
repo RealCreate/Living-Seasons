@@ -3,6 +3,68 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+Not released yet. The next version bump takes these notes into its own section.
+
+- **Roads that join.** In new worlds, roads to the same village now meet on the way and share one bridge, with a clean fork, instead of running side by side over two bridges. Worlds that already have roads keep them where they are.
+  - Roads go round large buildings of any mod, round the houses of a village, round the mouths of big caves, and round small bays and ponds instead of over them.
+  - They wind up steep mountains, cut into the slope, to villages high above. A low tunnel is never dug any more: a road runs in the open or through a proper mine.
+  - No more tiny bridges on dry land.
+- **Bridges, fixed.** Fences, lamps and hedges no longer float above the edge of a sloping bridge, railings hold together, arches are free of stray blocks underneath, and small bridges no longer stand on long stilts over a cave.
+- **Barrels in mines hold what miners left behind:** coal, ore, food, tools and now and then something precious, more often with luck.
+- **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
+- Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
+
+## 1.9.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **YUNG's structures are built in.** New worlds get changed copies of YUNG's Better Dungeons, Mineshafts, Strongholds, Desert Temples, Jungle Temples, Witch Huts, Ocean Monuments, Nether Fortresses and End Island, and YUNG's Extras. Nothing else to install.
+  - They know our biomes: mineshafts are built from the wood and stone of the land above, and deserts, swamps and jungles of ours have temples, huts and ruins too.
+  - The Luck skill works on their chests.
+  - Wells, obelisks and swamp ruins keep off roads and out of villages.
+  - Worlds you already have stay as they are. For a new world, "YUNG's structures" on the world settings page turns them off.
+- **The name of the land** appears for a moment when you enter another biome or dimension, from Traveler's Titles, in the letters of our books. `placeTitles` in the config turns it off.
+- All credit for these goes to YUNGNICKYOUNG and Acarii. Their mods are LGPL-3.0, and so are our copies: see `yungs/README.md`. If you use the original mods, remove them, because both cannot run together.
+
+## 1.8.2
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The runes on runestones look like worked gold**, with glints, a main color and deep shades instead of one flat color. The same goes for the crystal and the sparks, and for the green, orange and blue of the other seasons.
+
+## 1.8.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The season dial tucks itself in at the top of the screen.** Only a small sign with the season and the day stays, right above any boss bars.
+  - At sunrise the dial comes down, turns the wheel to the new day and goes back up. It also shows itself once when you enter a world.
+  - The J key keeps it down all the time, and tucks it in again. You can change the key in the controls.
+  - It is a quarter smaller. `seasonDialSize` in the config can be `small`, `medium` or `large`.
+- A day of the season now always begins at sunrise, also after `/time set` or `/season set`.
+- Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
+## 1.8.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Big buildings sit in the land.** Large structures from other mods used to cut a straight wall into the hill next to them, or stand on a tall bare base. In new worlds the land now slopes down to them and rises up to their floor, with the biome's own grass, sand and trees right up to the walls.
+  - It reads the shape of each building, so it works with any mod that builds its structures the way Minecraft does. Ships, floating and underground structures are left alone.
+  - Villages are not part of this yet. Worlds you already have keep their land as it is.
+
+## 1.7.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Runestones: carved standing stones that take you from one to another.** Craft them, touch one to wake it, and touch it again to open the travel map.
+  - Three kinds: the runestone, the great runestone (half the price) and the small wayshrine (cheap to make, half the price, reaches 1,500 blocks). Each comes in 12 kinds of stone, from mossy stone and sandstone to blackstone, basalt, crimson and warped for the Nether, and end stone and purpur for the End.
+  - The runes glow in the color of the season and carry its sign. A creeper climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing. Runes and sparks rise from stones you have woken, with petals, fireflies, leaves or snowflakes.
+  - The travel map shows the land you have explored, with your stones on it. Drag it, zoom it, pick a stone. You can give your own stones a name.
+  - A trip costs experience levels: one for about 600 blocks, 15 at most, 8 to another dimension. The Exploration skill makes it up to half as expensive or less. Standing still for two seconds starts it, moving away or getting hurt stops it. Your mount and animals on a lead come along.
+  - The rune tablet opens the map anywhere. A trip with it costs half as much again, and then it rests for 5 minutes.
+  - `runestoneCost` in the config makes trips cheaper or dearer, 0 makes them free. Three new advancements in Ruins and Roads.
+
 ## 1.6.0
 
 For Minecraft 26.4 and 26.4.1. All of this is for new worlds; worlds you already have keep their biomes and land.

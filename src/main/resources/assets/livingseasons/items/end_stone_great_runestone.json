@@ -1,0 +1,20 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:item/end_stone_great_runestone",
+    "tints": [
+      {
+        "type": "livingseasons:season",
+        "tone": 0
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 1
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 2
+      }
+    ]
+  }
+}
