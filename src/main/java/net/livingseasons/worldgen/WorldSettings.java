@@ -56,6 +56,8 @@ public final class WorldSettings {
 	 * Files from 1.3.1 and older do not have this and mean 1.
 	 */
 	public int rockShapes = ROCK_SHAPES;
+	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
+	public boolean fallenPetals = true;
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */
 	public int daysPerSeason = 0;
 
@@ -93,6 +95,7 @@ public final class WorldSettings {
 			}
 		}
 		settings.rockShapes = ROCK_SHAPES;
+		settings.fallenPetals = true;
 		return settings;
 	}
 
@@ -108,6 +111,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("rockShapes")) {
 				json.addProperty("rockShapes", 1);
+			}
+			if (!json.has("fallenPetals")) {
+				json.addProperty("fallenPetals", false);
 			}
 			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {

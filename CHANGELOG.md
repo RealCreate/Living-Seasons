@@ -11,6 +11,7 @@ For Minecraft 26.4 and 26.4.1.
   - Today is always in the middle, the next season comes in from the right, and every day has its number. The season length from the config sets how many there are.
   - Two medallions on the ring show this season and the next one. Behind the wheel, the sun crosses a small sky by day and the moon by night.
   - Boss bars move below it, and it pulls itself up while you look at a screen, the player list or the debug text. `seasonDial` in the config turns it off.
+- **Pink petals under cherry trees.** In new worlds every cherry tree stands in a ring of fallen petals, thick around the trunk and thinner towards the edge of the crown. Worlds you already have stay as they are. To get petals there too, in land that is not generated yet, set `fallenPetals` to `true` in the `livingseasons-world.json` of the world.
 
 ## 1.4.1
 
