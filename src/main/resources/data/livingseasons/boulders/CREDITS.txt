@@ -1,0 +1,9 @@
+shapes.bin.gz holds the outlines of boulders from
+"Huge Rock/Boulder Pack v2" (Huge Boulder Pack Redux) by Dannypan,
+https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/
+made from 3D models by ashkan.fancy (Sketchfab), with their permission.
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Changes: only the shapes of sizes 20, 30 and 40 are kept. Living Seasons turns them, sinks them into the sea floor,
+groups them and gives them other blocks and plants.

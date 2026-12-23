@@ -250,4 +250,4 @@ To make a release:
 
 ## License
 
-MIT
+MIT, except the boulder shapes in `src/main/resources/data/livingseasons/boulders`. Those are from [Huge Rock/Boulder Pack v2](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) by Dannypan, made from 3D models by ashkan.fancy, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed, see `CREDITS.txt` there.
