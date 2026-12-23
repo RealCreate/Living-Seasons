@@ -76,6 +76,15 @@ public final class VillagerConfig {
 	/** How likely it is that robbers attack a caravan on its way to the next village while you are near. */
 	public float caravanRobbers = 0.35f;
 
+	/** Friends of a village can hire a guide at its cartographer, and heroes guards at its smiths. Prices are in emeralds. */
+	public boolean guides = true;
+	public int guidePrice = 6;
+	public boolean guards = true;
+	public int guardPrice = 24;
+	/** How long a guard stays, in Minecraft days, and how many can go with you at the same time. */
+	public int guardDays = 5;
+	public int mostGuards = 2;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -117,6 +126,10 @@ public final class VillagerConfig {
 		giftDays = Math.max(1, giftDays);
 		caravanMinutes = Math.max(1, caravanMinutes);
 		mostFromCaravan = Math.max(0, mostFromCaravan);
+		guidePrice = Math.clamp(guidePrice, 1, 64);
+		guardPrice = Math.clamp(guardPrice, 1, 64);
+		guardDays = Math.max(1, guardDays);
+		mostGuards = Math.clamp(mostGuards, 0, 20);
 		caravanRobbers = Math.clamp(caravanRobbers, 0f, 1f);
 		forgivenPerDay = Math.max(0, forgivenPerDay);
 	}

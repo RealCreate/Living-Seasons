@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.38.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Hire a guide.** Friends of a village can buy a guide contract from its cartographer. The guide walks ahead with a lantern, along the road to the closest village you haven't been to, and waits when you fall behind.
+- **Hire guards.** Heroes of a village can buy guard contracts from its weaponsmiths and armorers. A guard follows you for 5 days and fights monsters. Two can come along at once, and a click tells one to wait.
+- Two new advancements: Follow the Lantern and Hired Steel.
+- New settings in `config/livingseasons-villagers.json`: `guides`, `guidePrice`, `guards`, `guardPrice`, `guardDays`, `mostGuards`.
+
 ## 1.37.0
 
 For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already have keep the End they were made with.

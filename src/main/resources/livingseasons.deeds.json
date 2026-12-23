@@ -3707,6 +3707,54 @@
     ]
    },
    {
+    "id": "guide",
+    "parent": "quest",
+    "icon": "minecraft:filled_map",
+    "frame": "task",
+    "title": "Follow the Lantern",
+    "description": "Let a hired guide lead you to a village you don't know",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "guide"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guard",
+    "parent": "quest_many",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "Hired Steel",
+    "description": "Hire a guard as a hero of a village",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "guard"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "road_far",
     "parent": "road",
     "icon": "minecraft:cobblestone_stairs",

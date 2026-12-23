@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/quest_many","display":{"icon":{"id":"minecraft:iron_sword"},"title":"Hired Steel","description":"Hire a guard as a hero of a village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
 
 /** A guard: the shape of a player with the nose of a villager. tools/guards/build_guards.py draws them. */
 public final class GuardRenderer extends HumanoidMobRenderer<Guard, GuardRenderer.State, HumanoidModel<GuardRenderer.State>> {
-	private static final Identifier[] TEXTURES = new Identifier[Guard.LOOKS];
+	private static final Identifier[] TEXTURES = new Identifier[Guard.LOOKS + 1];
 
 	static {
 		for (int i = 0; i < TEXTURES.length; i++) {

@@ -322,6 +322,14 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 - They come on top of Minecraft's own wandering trader, who is as he always was. The game rule that turns him off turns caravans off too.
 - `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanRobbers`. Operators can call one with `/caravan`.
 
+**Guides and guards for hire.** People you can take along, once a village thinks well of you.
+
+![A guide on the road and two hired guards](docs/hiring.png)
+
+- **Guides.** A friend of a village can buy a guide contract from its cartographer for 6 emeralds. Use it near a road, and a guide with a lantern walks ahead to the closest village you haven't been to. They wait when you fall behind, and go home once you are there.
+- **Guards.** Heroes can buy guard contracts from weaponsmiths and armorers for 24 emeralds. A guard follows you for 5 days and fights the monsters around you. Two can come along at once. Click one to have them wait, and again to go on.
+- `config/livingseasons-villagers.json`: `guides`, `guidePrice`, `guards`, `guardPrice`, `guardDays`, `mostGuards`.
+
 ## Danger by distance
 
 The further you go from the world's spawn point, the stronger the mobs and the better the loot. Around spawn everything is as in the game itself. Works in worlds you already have.

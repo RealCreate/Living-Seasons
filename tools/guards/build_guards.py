@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the guards, on the usual 64x64 sheet of a player, with the nose of a villager at 24,0. Run it from anywhere."""
+"""Draws the guards and the guide, on the usual 64x64 sheet of a player, with the nose of a villager at 24,0. Run it from anywhere. The contracts too."""
 from pathlib import Path
 
 from PIL import Image
@@ -87,6 +87,64 @@ def guard(main, other, hair):
     return im
 
 
+def guide():
+    """A traveller in a green hood and a brown cloak."""
+    im = guard((92, 66, 42), (112, 84, 54), (70, 50, 34))
+    hood = ((62, 92, 52), (52, 78, 44), (42, 64, 36))
+    for side, (x0, y0, w, h) in faces(0, 0, 8, 8, 8).items():
+        for y in range(h):
+            for x in range(w):
+                if side not in ("front", "bottom") or side == "front" and (y < 2 or x in (0, 7)):
+                    im.putpixel((x0 + x, y0 + y), (*tone(hood, x, y), 255))
+    for u, v, w, h, d, low in ((16, 16, 8, 12, 4, 3), (40, 16, 4, 12, 4, 2)):
+        for side, (x0, y0, fw, fh) in faces(u, v, w, h, d).items():
+            for y in range(fh):
+                for x in range(fw):
+                    if side in ("top",) or side != "bottom" and y < low:
+                        im.putpixel((x0 + x, y0 + y), (*tone(hood, x, y), 255))
+                    elif side != "bottom" and u == 40 and y < 9:
+                        im.putpixel((x0 + x, y0 + y), (*shade((112, 84, 54), x, y), 255))
+                    elif side in ("left", "right") and u == 16 and y != 8:
+                        im.putpixel((x0 + x, y0 + y), (*shade((92, 66, 42), x, y), 255))
+    # A strap for the map case.
+    for y in range(3, 12):
+        im.putpixel((20 + min(7, y * 2 // 3), 20 + y), (*LEATHER[2], 255))
+    return im
+
+
+CONTRACT = """
+................
+..eeeeeeeeeee...
+.epppppppppppe..
+.eppppppppppre..
+..eppiiiiipppe..
+..epppppppppe...
+..eppiiiippppe..
+...epppppppppe..
+...eppiiiiippe..
+...epppppppppe..
+...eppiiippsse..
+..epppppppsSSse.
+.epppppppppsSs..
+.erppppppppssse.
+..eeeeeeeees.s..
+................""".split()
+
+
+def contract(seal):
+    colors = {"e": (120, 90, 50), "p": (232, 214, 170), "r": (196, 172, 124), "i": (84, 62, 44), "s": tuple(int(c * 0.7) for c in seal), "S": seal}
+    im = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(CONTRACT):
+        for x, key in enumerate(row):
+            if key != ".":
+                im.putpixel((x, y), (*colors[key], 255))
+    return im
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 for i, look in enumerate(LOOKS):
     guard(*look).save(OUT / f"guard_{i}.png")
+guide().save(OUT / f"guard_{len(LOOKS)}.png")
+ITEMS = OUT.parents[1] / "item"
+contract((186, 48, 40)).save(ITEMS / "guard_contract.png")
+contract((74, 128, 62)).save(ITEMS / "guide_contract.png")
