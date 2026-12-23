@@ -15,6 +15,7 @@ Not released yet. The next version bump takes these notes into its own section.
 - **Barrels in mines hold what miners left behind:** coal, ore, food, tools and now and then something precious, more often with luck.
 - **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
 - Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
+- **Runes swirl up around you when you leave a runestone, and wind down from the sky where you arrive.** They have the colors of the crystal on the stone, and the swirl is wider if you ride something big.
 
 ## 1.9.0
 

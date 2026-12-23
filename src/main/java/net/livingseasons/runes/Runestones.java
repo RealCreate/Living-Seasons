@@ -389,7 +389,7 @@ public final class Runestones {
 		ServerLevel old = player.level();
 		double distance = old == level ? player.position().distanceTo(spot) : 0;
 		Vec3 left = player.position();
-		show(old, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, left, 0, 0));
+		show(old, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, left, player.getId(), RunePayloads.Effect.VANISHED));
 		old.playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.8f);
 		List<Entity> company = company(player);
 		Entity mount = player.getVehicle();
@@ -407,7 +407,7 @@ public final class Runestones {
 			}
 		}
 		player.resetFallDistance();
-		show(level, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, spot, 0, 0));
+		show(level, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, spot, player.getId(), 0));
 		level.playSound(null, target.pos(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 1.1f);
 		level.playSound(null, target.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 0.9f);
 		player.sendSystemMessage(Component.literal(target.name()).withStyle(ChatFormatting.GOLD), true);
