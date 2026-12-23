@@ -159,7 +159,7 @@ public class SmokeTest implements FabricClientGameTest {
 		return only != null && !only.equals(test.getClass().getSimpleName());
 	}
 
-	static boolean skip(FabricClientGameTest test) {
+	public static boolean skip(FabricClientGameTest test) {
 		String only = System.getenv("LS_ONLY");
 		return only != null ? !only.equals(test.getClass().getSimpleName()) : System.getenv("LS_SMOKE") != null && !(test instanceof SmokeTest);
 	}

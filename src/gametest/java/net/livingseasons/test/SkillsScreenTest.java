@@ -54,6 +54,9 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			hover(context, 217 + 90, 104);
 			TestCompat.clearToasts(context);
 			context.takeScreenshot("skills_tooltip_road");
+			hover(context, 217 + 30, 77);
+			TestCompat.clearToasts(context);
+			context.takeScreenshot("skills_tooltip_felling");
 			hover(context, 28, 27);
 			TestCompat.clearToasts(context);
 			context.takeScreenshot("skills_tooltip_help");
