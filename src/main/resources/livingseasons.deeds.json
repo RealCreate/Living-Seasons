@@ -3687,6 +3687,82 @@
     ]
    },
    {
+    "id": "runestone",
+    "parent": "road",
+    "icon": "livingseasons:runestone",
+    "frame": "goal",
+    "title": "One Step, Many Miles",
+    "description": "Travel from one runestone to another",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestone_trips"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "runestone_far",
+    "parent": "runestone",
+    "icon": "livingseasons:wayshrine",
+    "frame": "goal",
+    "title": "The Stones Know the Way",
+    "description": "Travel 10,000 blocks by runestone",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestone_blocks"
+      ],
+      "need": 10000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "runestone_most",
+    "parent": "runestone_far",
+    "icon": "livingseasons:great_runestone",
+    "frame": "challenge",
+    "title": "Everywhere at Once",
+    "description": "Travel 100,000 blocks by runestone",
+    "reward": [
+     {
+      "item": "livingseasons:great_runestone",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestone_blocks"
+      ],
+      "need": 100000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "outpost",
     "parent": "village",
     "icon": "minecraft:crossbow",

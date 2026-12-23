@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "livingseasons:red_sandstone_runestone",
+            "state": {
+              "part": "0"
+            }
+          },
+          "name": "livingseasons:red_sandstone_runestone"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "livingseasons:blocks/red_sandstone_runestone"
+}

@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:volcanic_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

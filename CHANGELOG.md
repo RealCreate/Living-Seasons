@@ -16,6 +16,26 @@ Not released yet. The next version bump takes these notes into its own section.
 - **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
 - Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
 
+## 1.7.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Runestones: carved standing stones that take you from one to another.** Craft them, touch one to wake it, and touch it again to open the travel map.
+  - Three kinds: the runestone, the great runestone (half the price) and the small wayshrine (cheap to make, half the price, reaches 1,500 blocks). Each comes in 12 kinds of stone, from mossy stone and sandstone to blackstone, basalt, crimson and warped for the Nether, and end stone and purpur for the End.
+  - The runes glow in the color of the season and carry its sign. A creeper climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing. Runes and sparks rise from stones you have woken, with petals, fireflies, leaves or snowflakes.
+  - The travel map shows the land you have explored, with your stones on it. Drag it, zoom it, pick a stone. You can give your own stones a name.
+  - A trip costs experience levels: one for about 600 blocks, 15 at most, 8 to another dimension. The Exploration skill makes it up to half as expensive or less. Standing still for two seconds starts it, moving away or getting hurt stops it. Your mount and animals on a lead come along.
+  - The rune tablet opens the map anywhere. A trip with it costs half as much again, and then it rests for 5 minutes.
+  - `runestoneCost` in the config makes trips cheaper or dearer, 0 makes them free. Three new advancements in Ruins and Roads.
+
+## 1.6.0
+
+For Minecraft 26.4 and 26.4.1. All of this is for new worlds; worlds you already have keep their biomes and land.
+
+- **17 new biomes**, most of them deep inland: red tundra, birch taiga, granite shield, peat bog, cloud forest, bluebell wood, aspen glade, poppy meadows, mushroom woods, chalk downs, cypress hills, olive grove, palm grove, bamboo highlands, salt flats, volcanic fields and cypress swamp. They bring aspens, cypresses, olive trees and swamp cypresses, chalk boulders and basalt spires.
+- **Works with Biomes O' Plenty.** Install it next to this mod (with TerraBlender and GlitchCore, which it needs) and make a new world: all of its overworld biomes take their place on our climate map, so they meet ours along rivers, coasts and changes in climate, and rivers keep their width. Its trees turn in fall and go bare in winter, and its conifers and tropical trees change with the year. Nothing changes without it.
+- Cherry groves, eroded badlands and frozen peaks can be found again. Our terrain had left no place for them, although `/locate` offered them.
+
 ## 1.5.0
 
 For Minecraft 26.4 and 26.4.1.

@@ -1,0 +1,14 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "aspen",
+   "weight": 7
+  },
+  {
+   "tree": "birch_clump",
+   "weight": 1
+  }
+ ],
+ "spacing": 2
+}

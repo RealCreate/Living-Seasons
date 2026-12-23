@@ -1,0 +1,92 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/end_stone_wayshrine_0"
+      }
+    },
+    {
+      "when": {
+        "part": "1"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/end_stone_wayshrine_1"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "bloom"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_0_bloom"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "green"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_0_green"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "leaves"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_0_leaves"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "dress": "snow"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_0_snow"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "bloom"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_1_bloom"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "green"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_1_green"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "leaves"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_1_leaves"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "dress": "snow"
+      },
+      "apply": {
+        "model": "livingseasons:block/runestone/shape/wayshrine_1_snow"
+      }
+    }
+  ]
+}

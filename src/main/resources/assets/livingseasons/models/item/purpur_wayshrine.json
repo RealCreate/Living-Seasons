@@ -1,0 +1,7 @@
+{
+  "parent": "livingseasons:block/runestone/shape/wayshrine_item",
+  "textures": {
+    "stone": "livingseasons:block/runestone/purpur_wayshrine",
+    "particle": "minecraft:block/purpur_block"
+  }
+}
