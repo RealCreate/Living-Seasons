@@ -94,6 +94,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
 | `villageRoads` | true | Roads that connect villages. |
+| `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
 
 **Tree felling**
@@ -247,7 +248,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`advancementStyle` (true) shows advancements as scrolls, with our chat message and in the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen.
+`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
