@@ -11,3 +11,6 @@ pluginManagement {
 
 // Should match your modid
 rootProject.name = 'living-seasons'
+
+// Changed copies of YUNG's structure mods. LGPL-3.0, unlike the rest of this repository: see yungs/README.md.
+include 'yungs'
