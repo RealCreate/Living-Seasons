@@ -4,7 +4,16 @@
     "model": "livingseasons:item/blackstone_great_runestone",
     "tints": [
       {
-        "type": "livingseasons:season"
+        "type": "livingseasons:season",
+        "tone": 0
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 1
+      },
+      {
+        "type": "livingseasons:season",
+        "tone": 2
       }
     ]
   }

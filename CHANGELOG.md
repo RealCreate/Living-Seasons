@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.8.2
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The runes on runestones look like worked gold**, with glints, a main color and deep shades instead of one flat color. The same goes for the crystal and the sparks, and for the green, orange and blue of the other seasons.
+
 ## 1.8.1
 
 For Minecraft 26.4 and 26.4.1.

@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** The light, the sparks and the map of runestones. */
 public final class RunesClient {
@@ -74,7 +75,7 @@ public final class RunesClient {
 	// --- Sparks ---
 
 	private static ParticleOptions glowing(ParticleType<ColorParticleOption> type) {
-		return ColorParticleOption.create(type, SeasonLight.color());
+		return ColorParticleOption.create(type, SeasonLight.color(ThreadLocalRandom.current().nextInt(3)));
 	}
 
 	/** What drifts around a stone in this season. */
