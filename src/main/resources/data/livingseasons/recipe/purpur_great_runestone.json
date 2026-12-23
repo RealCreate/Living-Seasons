@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:great_runestone",
+  "key": {
+    "S": "minecraft:purpur_block",
+    "A": "minecraft:amethyst_block",
+    "D": "minecraft:diamond",
+    "E": "minecraft:ender_eye",
+    "R": "livingseasons:purpur_runestone"
+  },
+  "pattern": [
+    "DED",
+    "ARA",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:purpur_great_runestone"
+  }
+}

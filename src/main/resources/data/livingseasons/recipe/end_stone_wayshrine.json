@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:wayshrine",
+  "key": {
+    "S": "minecraft:end_stone_bricks",
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:lantern"
+  },
+  "pattern": [
+    " S ",
+    "ALA",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:end_stone_wayshrine"
+  }
+}

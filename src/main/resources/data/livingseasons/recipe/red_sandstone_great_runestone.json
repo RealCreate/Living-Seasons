@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:great_runestone",
+  "key": {
+    "S": "minecraft:cut_red_sandstone",
+    "A": "minecraft:amethyst_block",
+    "D": "minecraft:diamond",
+    "E": "minecraft:ender_eye",
+    "R": "livingseasons:red_sandstone_runestone"
+  },
+  "pattern": [
+    "DED",
+    "ARA",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:red_sandstone_great_runestone"
+  }
+}

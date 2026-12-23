@@ -42,6 +42,7 @@ public class LivingSeasons implements ModInitializer {
 	public void onInitialize() {
 		SeasonsConfig.load();
 		ModBlocks.init();
+		net.livingseasons.runes.Runestones.init();
 		SeasonServer.init();
 		MapSketches.init();
 		net.livingseasons.skills.Skills.init();

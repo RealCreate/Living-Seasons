@@ -46,5 +46,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientCompat.registerSeasonDial();
 		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
 		net.livingseasons.client.skills.SkillsClient.init();
+		net.livingseasons.client.runes.RunesClient.init();
 	}
 }

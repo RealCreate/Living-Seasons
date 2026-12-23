@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/road","display":{"icon":{"id":"livingseasons:runestone"},"title":"One Step, Many Miles","description":"Travel from one runestone to another","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

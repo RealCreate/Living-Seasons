@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:ender_eye",
+    "S": "minecraft:smooth_stone",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "GAG",
+    "SES",
+    "GAG"
+  ],
+  "result": {
+    "id": "livingseasons:rune_tablet"
+  }
+}

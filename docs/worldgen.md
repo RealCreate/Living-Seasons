@@ -47,6 +47,21 @@ roads and never gets any. If a change would move roads, raise `VillageRoads.LAYO
 `WorldSettings.villageRoads` is the choice for a new world. Check roads in game with
 RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks the seed.
 
+## Ground around large structures
+
+`net.livingseasons.worldgen.ground` blends the land into structures of any mod (new worlds only, `WorldSettings.groundShapes`;
+raise `GROUND_SHAPES` for a change and keep the older shape working).
+
+- Large structures bring a box of air down to their floor, which cuts a sheer wall into a hill. `Site` reads the structure's
+  templates and finds each building's outline and the height of the floor along it. Structures that float, lie underground or
+  in water, or bring no air are left alone. Villages are left alone too, because roads end inside them.
+- `GroundShape` moves the ground of each column towards that floor height, less and less over up to 48 blocks. `ChunkTerrainBuilderMixin`
+  does this on the bare column before the game picks surface blocks, so the slopes get the biome's own surface, plants and trees.
+  Where land is taken away, the surface biome moves down with it, or cave biomes would come to light.
+- A chunk can only see structures that start up to 8 chunks away, so slopes end before that.
+- Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
+  `LS_SHAPES=0` shows the land without it.
+
 ## Keeping existing worlds stable
 
 - Ids are permanent: biomes `livingseasons:alpine_meadow, maple_woods, highland_taiga, golden_steppe, red_canyons,

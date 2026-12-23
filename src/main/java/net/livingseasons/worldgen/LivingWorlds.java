@@ -105,7 +105,10 @@ public final class LivingWorlds {
 			}
 		}
 		if (at < 0) {
-			WorldSettings.activateNone();
+			WorldSettings other = new WorldSettings();
+			other.groundShapes = 0;
+			other.setYungsStructures(false);
+			WorldSettings.activate(other);
 			return opened;
 		}
 		Path folder = FOLDERS.get(repository);
@@ -116,6 +119,7 @@ public final class LivingWorlds {
 			boolean isNew = !Files.exists(folder.resolve("level.dat"));
 			settings = (isNew && lastLoaded != null ? lastLoaded : WorldSettings.defaults()).copy();
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
+			settings.groundShapes = isNew ? WorldSettings.GROUND_SHAPES : 0;
 			settings.fallenPetals = isNew;
 			if (!isNew) {
 				settings.setYungsStructures(false);
