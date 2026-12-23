@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/quest","display":{"icon":{"id":"minecraft:filled_map"},"title":"Follow the Lantern","description":"Let a hired guide lead you to a village you don't know","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

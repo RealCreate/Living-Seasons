@@ -1083,7 +1083,7 @@ public class Dragon extends TamableAnimal {
 			return;
 		}
 		Vec3 side = Vec3.directionFromRotation(0, getYRot() + 90).scale(4.6 * s);
-		double lift = Math.sin(swing(wing) - 0.5) * 2 * beat * s + roll * 0;
+		double lift = Math.sin(swing(wing) - 0.5) * 2 * beat * s;
 		level().addParticle(dust, getX() + side.x, getY() + 2.1 * s + lift, getZ() + side.z, 0, 0, 0);
 		level().addParticle(dust, getX() - side.x, getY() + 2.1 * s + lift, getZ() - side.z, 0, 0, 0);
 	}

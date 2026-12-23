@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#livingseasons:amberwood_logs"
+  ],
+  "result": {
+    "id": "livingseasons:amberwood_planks",
+    "count": 4
+  }
+}

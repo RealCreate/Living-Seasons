@@ -28,6 +28,8 @@ for pair in ${LS_GROUPS:-26.4:26.4.1}; do
 		python3 tools/worldgen/villages.py "$dir/data/minecraft"
 		python3 tools/worldgen/biomes_bop.py "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
 			"src/compat/$group/main/resources/resourcepacks/living_worlds_bop" "$format"
+		python3 tools/worldgen/end.py "$dir/data/minecraft" "src/compat/$group/main/resources/resourcepacks/living_worlds_v2" \
+			"src/compat/$group/main/resources/resourcepacks/living_worlds_bop"
 		python3 tools/worldgen/towns_and_towers.py "src/compat/$group/main/resources/resourcepacks/living_worlds_v2" \
 			"src/compat/$group/main/resources/resourcepacks/living_worlds_towns"
 	fi

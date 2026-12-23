@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "livingseasons:lumen_fruit",
+    "S": "livingseasons:star_shard",
+    "P": "minecraft:ender_pearl",
+    "A": "livingseasons:ender_amber"
+  },
+  "pattern": [
+    "LSL",
+    "SPS",
+    "LAL"
+  ],
+  "result": {
+    "id": "livingseasons:void_charm"
+  }
+}

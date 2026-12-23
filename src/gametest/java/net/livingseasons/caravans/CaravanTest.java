@@ -96,7 +96,7 @@ public class CaravanTest implements FabricClientGameTest {
 	}
 
 	/** The shortest trip out of the village that is nearest to the start, turned round to lead there. */
-	private static Trip trip(ClientGameTestContext context, TestServerContext server) {
+	public static Trip trip(ClientGameTestContext context, TestServerContext server) {
 		BlockPos village = on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, BlockPos.ZERO, 50, false));
 		server.runCommand("tp @p " + village.getX() + " 150 " + village.getZ());
 		context.waitTicks(100);

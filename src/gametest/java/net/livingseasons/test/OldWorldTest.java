@@ -29,6 +29,7 @@ public class OldWorldTest implements FabricClientGameTest {
 	private static final Path KEPT = Path.of("/tmp/old-world"), NOTES = Path.of("/tmp/old-world.txt");
 	private static final int CHUNKS = 6;
 	private static final int[][] PLACES = {{3000, 3000}, {-2500, 1800}, {800, -3600}}, NETHER_PLACES = {{400, 400}, {-700, 200}};
+	private static final int[][] END_PLACES = {{1200, 0}, {-1500, 900}};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -82,6 +83,7 @@ public class OldWorldTest implements FabricClientGameTest {
 		List<String> out = new ArrayList<>();
 		describe(server.overworld(), new int[] {500, -20}, PLACES, 40, 200, out);
 		describe(server.getLevel(Level.NETHER), new int[] {60}, NETHER_PLACES, 1, 127, out);
+		describe(server.getLevel(Level.END), new int[] {64}, END_PLACES, 30, 120, out);
 		return out;
 	}
 

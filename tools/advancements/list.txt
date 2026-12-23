@@ -166,6 +166,8 @@ village_all | village_five | emerald_ore | challenge | Five Ways to Build a Hous
 road | village | coarse_dirt | task | It Must Lead Somewhere | Walk 100 blocks along a road between villages | road x 100 | cooked_beef x 4
 caravan | road | white_banner | task | Safe Travels | Fight for a trader caravan, and see it arrive at the next village | caravan | emerald x 6
 caravan_many | caravan | golden_horse_armor | goal | Friend of the Long Road | Help 8 trader caravans to the next village | caravan x 8 | emerald_block x 3 + golden_carrot x 8
+guide | quest | filled_map | task | Follow the Lantern | Let a hired guide lead you to a village you don't know | guide | emerald x 6
+guard | quest_many | iron_sword | goal | Hired Steel | Hire a guard as a hero of a village | guard | iron_ingot x 12
 road_far | road | cobblestone_stairs | goal | All Roads Lead to Supper | Walk 3,000 blocks along roads between villages | road x 3000 | saddle + golden_carrot x 8
 road_most | road_far | diamond_horse_armor | challenge | King of the Road | Walk 15,000 blocks along roads between villages | road x 15000 | diamond_horse_armor + diamond x 6
 bridge | road | oak_fence | task | Mind the Troll | Cross a road bridge | kinds/bridge | lantern x 4

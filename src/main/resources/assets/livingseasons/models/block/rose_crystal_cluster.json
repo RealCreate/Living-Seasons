@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "livingseasons:block/rose_crystal_cluster",
+    "cross_emissive": "livingseasons:block/rose_crystal_cluster"
+  }
+}

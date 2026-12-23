@@ -22,14 +22,15 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A data pack kept in memory that gives a new world the game's own Nether where that was picked. Our terrain packs make new
+ * A data pack kept in memory that gives a new world the game's own Nether or End where that was picked. Our terrain packs make new
  * worlds with our own land there. An existing world has its generators saved, so it never looks at this file.
  */
 final class PlainDimensions implements PackResources {
 	private static final Identifier PRESET = Identifier.withDefaultNamespace("worldgen/world_preset/normal.json");
 	/** Generators as the game's own preset has them. */
-	static final Map<String, String> GAME = Map.of("minecraft:the_nether",
-			"{\"type\":\"minecraft:noise\",\"biome_source\":{\"type\":\"minecraft:multi_noise\",\"preset\":\"minecraft:nether\"},\"settings\":\"minecraft:nether\"}");
+	static final Map<String, String> GAME = Map.of(
+		"minecraft:the_end", "{\"type\":\"minecraft:noise\",\"biome_source\":{\"type\":\"minecraft:the_end\"},\"settings\":\"minecraft:end\"}",
+		"minecraft:the_nether", "{\"type\":\"minecraft:noise\",\"biome_source\":{\"type\":\"minecraft:multi_noise\",\"preset\":\"minecraft:nether\"},\"settings\":\"minecraft:nether\"}");
 
 	private final byte[] preset;
 	private final PackLocationInfo location = new PackLocationInfo("livingseasons/plain_dimensions",

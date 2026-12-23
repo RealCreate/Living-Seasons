@@ -322,6 +322,14 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 - They come on top of Minecraft's own wandering trader, who is as he always was. The game rule that turns him off turns caravans off too.
 - `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanRobbers`. Operators can call one with `/caravan`.
 
+**Guides and guards for hire.** People you can take along, once a village thinks well of you.
+
+![A guide on the road and two hired guards](docs/hiring.png)
+
+- **Guides.** A friend of a village can buy a guide contract from its cartographer for 6 emeralds. Use it near a road, and a guide with a lantern walks ahead to the closest village you haven't been to. They wait when you fall behind, and go home once you are there.
+- **Guards.** Heroes can buy guard contracts from weaponsmiths and armorers for 24 emeralds. A guard follows you for 5 days and fights the monsters around you. Two can come along at once. Click one to have them wait, and again to go on.
+- `config/livingseasons-villagers.json`: `guides`, `guidePrice`, `guards`, `guardPrice`, `guardDays`, `mostGuards`.
+
 ## Danger by distance
 
 The further you go from the world's spawn point, the stronger the mobs and the better the loot. Around spawn everything is as in the game itself. Works in worlds you already have.
@@ -351,6 +359,28 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Attacks.** Void strikes mark a ring on the ground before they burst and go through armor, but not through Protection. Gusts run along the ground from the perched dragon, so jump. Fireball volleys come from the second stage on, charges in the third.
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
 - **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
+
+## The End
+
+New worlds have a new End. The main island is Minecraft's own, with its dragon and its enderman farms. The rest begins about 850 blocks out.
+
+| Land | What it is like |
+|---|---|
+| Chorus Wilds | Pink glowing trees over violet moss, with chorus plants between them |
+| Starlit Meadows | Blue terraces full of starblooms, and calm |
+| Crystal Crags | Banded cliffs with hollows and giant crystals. The sanctums stand here |
+| Dragon Spires | Dark needles of rock, with dragon nests on the tallest |
+| Amber Grove | A golden forest. Amber runs from its oldest trees |
+| Drifting Isles | Hundreds of small islands with hanging lumen vines |
+| End Highlands | As you know them, with chorus plants |
+
+- **Star shards** are the money here. Void stalkers and shardlings drop them, and villagers of the End pay with them.
+- **Skyrays** are peaceful. Each lumen fruit buys a ride of a minute and a half: they fly where you look, jump goes up.
+- **The Star Compass** points to the next place you have not been shown. Elders sell it, and it lies in many chests.
+- **The Crystal Colossus** wakes when you lay four star shards on the altar of a crystal sanctum. Move when it raises its arms, stay out of the blue rings, and break the shardlings when it hides behind its shield. Only the first one of each sanctum carries ender amber and a Gale Heart for certain.
+- **Ender amber** is rare on purpose. An elder sells you one piece for every fifteen trades you make with the people of the End.
+
+"The End" on the world settings page brings Minecraft's own End back.
 
 ## Your own dragon
 
@@ -401,7 +431,7 @@ Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now an
 4. **Wings onto armor** (level 20). They go on a chestplate with scales, and on nothing else. They are folded on your back and open when you fly. Jump in flight to beat them, three times before they need a rest. Look up, sneak and jump to take off from the ground, and keep jump held to go straight into a glide. Folded they stop arrows from behind, and while you sneak they wrap around you and stop them from every side. In flight they guard nothing.
 5. **Shards onto wings**, in three levels (30, 45 and 60): they stop 5, 8 and 12 arrows in a row instead of 3, and soften blows. At III the arrows fly back.
 
-What holds it all together is **Ender Amber** from the End. As long as there is none in the game, dragon's breath takes its place. All numbers are in `config/livingseasons-dragonarmor.json`.
+What holds it all together is **Ender Amber** from the End. In worlds with Minecraft's own End it lies in some chests of end cities. All numbers are in `config/livingseasons-dragonarmor.json`.
 
 ## Advancements
 
