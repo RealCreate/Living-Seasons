@@ -16,7 +16,7 @@ Not released yet. The next version bump takes these notes into its own section.
 - With `trials` switched off you can now choose perks, at levels 40 and 80.
 - The skills book has three chapters: Crafts, Combat and Adventure.
 - Eleven more advancements for the new skills and prestige.
-- **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
+- **New rocks in the sea.** They were cones with a grass block on every ledge, even under water. In new worlds they are small reefs: broad, low boulders, smaller ones around them that barely break the surface, and rubble sloping down to the sea floor. Their shapes come from [Dannypan's boulder pack](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) (CC BY 4.0), made from models by ashkan.fancy. Rocky shores get steep, layered pillars with grass only on top. Worlds you already have keep their rocks.
 - **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
 - **178 more advancements, 406 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
   - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
