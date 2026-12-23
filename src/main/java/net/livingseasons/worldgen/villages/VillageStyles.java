@@ -134,7 +134,7 @@ final class VillageStyles {
 	/** At the end of a style's name: its houses use the woods of Biomes O' Plenty before those that are always there. */
 	private static final String GUEST = "+";
 	/** How many houses are built from those woods in biomes of other origin: a touch, or many where nothing but its blocks was asked for. */
-	private static final double GUESTS = 0.2, GUESTS_INSTEAD = 0.5;
+	private static final double GUESTS = 0.4, GUESTS_INSTEAD = 0.5;
 
 	/** The style for one house of a village. */
 	static String guest(String style, double dice) {
