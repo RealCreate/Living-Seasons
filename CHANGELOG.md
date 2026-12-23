@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.11.0
+
+For Minecraft 26.4 and 26.4.1. Runestones stand in new worlds only; the roads on the map show up in worlds you already have too.
+
+- **Old runestones stand in the world.** In new worlds every village has a Great Runestone on its square, with no trees crowding it, and a wayshrine waits where one road joins another. They are carved from the rock of the land around them, on a worn patch of paving. Touch one to wake it.
+- **Roads on the travel map.** The map of your runestones now draws the roads between villages through the land you have seen.
+- Two new advancements for waking stones, 411 in all.
+
 ## 1.10.0
 
 For Minecraft 26.4 and 26.4.1. New routes are for new worlds; the fixed bridges, paths and barrels appear wherever new land is made.

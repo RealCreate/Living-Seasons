@@ -114,7 +114,7 @@ public final class TreePlacer {
 		}
 		BlockPos foot = new BlockPos(x, y, z);
 		if (y + tree.maxY >= level.getMaxY() || generating && !hasRoom(level, foot, config.spacing) || !fits(level, foot, tree, generating)
-				|| generating && !clearOfRoads(level, foot, tree)) {
+				|| generating && (VillageRoads.onSquare(level, x, z) || !clearOfRoads(level, foot, tree))) {
 			return false;
 		}
 		write(level, random, foot, tree, species, config);

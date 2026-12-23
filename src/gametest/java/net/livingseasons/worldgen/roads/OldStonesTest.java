@@ -6,16 +6,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.livingseasons.client.runes.TravelMapScreen;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.RunestoneBlock;
 import net.livingseasons.runes.Runestones;
-import net.livingseasons.test.TestCompat;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -49,6 +50,8 @@ public class OldStonesTest implements FabricClientGameTest {
 					"gamerule advance_weather false", "time set 3000", "weather clear", "season set summer 3"}) {
 				server.runCommand(command);
 			}
+			boolean dial = SeasonsConfig.INSTANCE.seasonDial;
+			SeasonsConfig.INSTANCE.seasonDial = false;
 			Found found = server.computeOnServer(OldStonesTest::look);
 			System.out.printf("[OldStones] %d of %d villages have a stone, %d of %d junctions%n", found.great.size(), found.villages, found.shrines.size(), found.junctions);
 			for (BlockPos pos : found.great) {
@@ -59,13 +62,11 @@ public class OldStonesTest implements FabricClientGameTest {
 			}
 			List<BlockPos> all = new ArrayList<>(found.great.subList(0, Math.min(4, found.great.size())));
 			all.addAll(found.shrines.subList(0, Math.min(4, found.shrines.size())));
-			context.runOnClient(client -> client.options.renderDistance().set(6));
+			context.runOnClient(client -> client.options.renderDistance().set(5));
 			for (int i = 0; i < all.size(); i++) {
 				BlockPos at = all.get(i);
-				// From the south, a little above.
-				server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %d %.1f 160 22", at.getX() - 2.5, at.getY() + 4, at.getZ() + 9.5));
-				context.waitTicks(80);
-				TestCompat.waitForChunksRender(sp);
+				server.runCommand(server.computeOnServer(one -> view(one.overworld(), at)));
+				context.waitTicks(i == 0 ? 160 : 100);
 				context.takeScreenshot(TestScreenshotOptions.of("old_stones_" + i).withSize(1280, 720));
 			}
 			int named = server.computeOnServer(s -> {
@@ -79,6 +80,7 @@ public class OldStonesTest implements FabricClientGameTest {
 			if (named < all.size()) {
 				throw new AssertionError("Only " + named + " stones wrote themselves into the book");
 			}
+			SeasonsConfig.INSTANCE.seasonDial = dial;
 			server.runCommand("gamemode creative @a");
 			context.waitTicks(5);
 			server.runOnServer(s -> {
@@ -95,6 +97,27 @@ public class OldStonesTest implements FabricClientGameTest {
 		} finally {
 			context.runOnClient(client -> WorldSettings.pick(null));
 		}
+	}
+
+	/** Stands the camera where nothing hides the stone. */
+	private static String view(ServerLevel level, BlockPos at) {
+		Vec3 stone = Vec3.atCenterOf(at.above());
+		Vec3 best = null;
+		double clear = -1;
+		for (int turn = 0; turn < 16; turn++) {
+			double angle = turn * Math.PI / 8;
+			Vec3 eye = stone.add(Math.sin(angle) * 6.5, 2.2, Math.cos(angle) * 6.5);
+			double free = 0;
+			while (free < 1 && level.getBlockState(BlockPos.containing(stone.lerp(eye, free))).getBlock() instanceof RunestoneBlock
+					|| free < 1.1 && level.getBlockState(BlockPos.containing(stone.lerp(eye, free))).isAir()) {
+				free += 0.02;
+			}
+			if (free > clear) {
+				clear = free;
+				best = eye;
+			}
+		}
+		return String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", best.x, best.y - 1.6, best.z, stone.x, stone.y, stone.z);
 	}
 
 	private static Found look(MinecraftServer server) {

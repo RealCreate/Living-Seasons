@@ -69,6 +69,19 @@ public enum RuneRock {
 		};
 	}
 
+	/** The paving where many feet and winters have been at it. */
+	public Block wornFloor() {
+		return switch (this) {
+			case STONE, FROSTED -> Blocks.CRACKED_STONE_BRICKS;
+			case MOSSY -> Blocks.MOSSY_COBBLESTONE;
+			case SANDSTONE -> Blocks.SMOOTH_SANDSTONE;
+			case RED_SANDSTONE -> Blocks.SMOOTH_RED_SANDSTONE;
+			case DEEPSLATE -> Blocks.CRACKED_DEEPSLATE_TILES;
+			case BLACKSTONE -> Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS;
+			default -> floor();
+		};
+	}
+
 	/** The block and item id of a stone of this rock. */
 	public String name(RuneKind kind) {
 		return this == STONE ? kind.id : id + "_" + kind.id;

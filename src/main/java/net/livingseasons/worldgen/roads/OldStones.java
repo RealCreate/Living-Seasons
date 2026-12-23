@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.StructureTags;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +24,11 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.WeakHashMap;
 
 /**
  * The runestones that stand in the world from the start: a great one at the square of every village, and a wayshrine
@@ -35,6 +40,8 @@ final class OldStones {
 	private static final int ROOM = 2;
 	/** How far from the square a village's stone may stand. */
 	private static final int SQUARE = 12;
+	/** No tree grows this close to a village's stone. */
+	private static final int OPEN = 7;
 	/** Free blocks between a wayshrine and the middle of any road. */
 	private static final double VERGE = 4.3;
 	private static final int ROADSIDE = 8;
@@ -45,6 +52,9 @@ final class OldStones {
 
 	private OldStones() {
 	}
+
+	/** Villages whose square has been looked for, because every tree in one asks. */
+	private static final Map<StructureStart, Optional<Place>> SQUARES = Collections.synchronizedMap(new WeakHashMap<>());
 
 	/** A column where a stone stands. */
 	record Place(int x, int z) {
@@ -58,7 +68,7 @@ final class OldStones {
 		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
 			start.getPieces().forEach(piece -> buildings.add(piece.getBoundingBox()));
 			if (kinds.wrapAsHolder(start.getStructure()).is(StructureTags.VILLAGE)) {
-				Place place = square(start.getPieces());
+				Place place = square(start);
 				if (place != null && place.x >> 4 == cx && place.z >> 4 == cz) {
 					build(level, place, RuneKind.GREAT, start.getPieces().getFirst().getBoundingBox().minY());
 				}
@@ -79,6 +89,24 @@ final class OldStones {
 				}
 			}
 		}
+	}
+
+	/** Whether something that grows here would stand on a village's square and hide its stone. */
+	static boolean onSquare(WorldGenLevel level, StructureManager structures, int x, int z) {
+		var kinds = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (StructureStart start : Compat.structuresAt(structures, new ChunkPos(x >> 4, z >> 4))) {
+			if (kinds.wrapAsHolder(start.getStructure()).is(StructureTags.VILLAGE)) {
+				Place place = square(start);
+				if (place != null && Math.hypot(place.x - x, place.z - z) < OPEN) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static @Nullable Place square(StructureStart village) {
+		return SQUARES.computeIfAbsent(village, start -> Optional.ofNullable(square(start.getPieces()))).orElse(null);
 	}
 
 	/** The free spot closest to the middle of a village, next to its well, fountain or whatever it grew around. */
@@ -188,21 +216,33 @@ final class OldStones {
 		double roll = RoadBuilder.hash(level.getSeed(), place.x, place.z, 90);
 		RuneRock rock = RuneRock.of(level.getBiome(pos.set(place.x, y, place.z)), roll);
 		BlockState floor = rock.floor().defaultBlockState();
+		BlockState worn = rock.wornFloor().defaultBlockState();
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				int x = place.x + dx;
 				int z = place.z + dz;
-				for (int up = 1; up <= kind.height + 1; up++) {
-					BlockState above = level.getBlockState(pos.set(x, y + up, z));
+				// The paving follows the slope by a step, so that it lies in the land and not on it like a crate.
+				int top = y;
+				if (dx != 0 || dz != 0) {
+					if (isGround(level.getBlockState(pos.set(x, y + 1, z))) && !isGround(level.getBlockState(pos.set(x, y + 2, z)))) {
+						top++;
+					} else if (!isGround(level.getBlockState(pos.set(x, y, z))) && isGround(level.getBlockState(pos.set(x, y - 1, z)))) {
+						top--;
+					}
+				}
+				for (int up = top + 1; up <= y + kind.height + 1; up++) {
+					BlockState above = level.getBlockState(pos.set(x, up, z));
 					if (!above.isAir() && above.getFluidState().isEmpty()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 					}
 				}
 				// Corners are often lost to the grass.
-				if (dx == 0 || dz == 0 || RoadBuilder.hash(level.getSeed(), x, z, 91) < 0.55) {
-					level.setBlock(pos.set(x, y, z), floor, Block.UPDATE_CLIENTS);
+				boolean corner = dx != 0 && dz != 0;
+				if (!corner || !isGround(level.getBlockState(pos.set(x, top, z))) || RoadBuilder.hash(level.getSeed(), x, z, 91) < 0.4) {
+					BlockState slab = RoadBuilder.hash(level.getSeed(), x, z, 92) < 0.35 ? worn : floor;
+					level.setBlock(pos.set(x, top, z), slab, Block.UPDATE_CLIENTS);
 				}
-				for (int down = 1; down <= 4 && !isGround(level.getBlockState(pos.set(x, y - down, z))); down++) {
+				for (int down = 1; down <= 4 && !isGround(level.getBlockState(pos.set(x, top - down, z))); down++) {
 					level.setBlock(pos, floor, Block.UPDATE_CLIENTS);
 				}
 			}
@@ -210,6 +250,10 @@ final class OldStones {
 		BlockState stone = Runestones.BLOCKS.get(kind).get(rock).defaultBlockState();
 		for (int part = 0; part < kind.height; part++) {
 			level.setBlock(pos.set(place.x, y + 1 + part, place.z), stone.setValue(RunestoneBlock.PART, part), Block.UPDATE_CLIENTS);
+			if (part > 0) {
+				// Only the lowest block keeps data, but the generator reserves some for every block of the kind.
+				level.getChunk(pos).removeBlockEntity(pos);
+			}
 		}
 	}
 

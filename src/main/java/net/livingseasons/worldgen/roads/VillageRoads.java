@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -183,6 +184,12 @@ public final class VillageRoads {
 	public static @Nullable RoadClearance clearance(WorldGenLevel level, int x, int z, int reach) {
 		RoadNetwork roads = network(level.getLevel());
 		return roads == null ? null : RoadClearance.around(roads, x, z, reach);
+	}
+
+	/** Whether a tree here would crowd the runestone on a village's square. */
+	public static boolean onSquare(WorldGenLevel level, int x, int z) {
+		return stones && level instanceof WorldGenRegion region && level.getLevel().dimension() == Level.OVERWORLD
+				&& OldStones.onSquare(level, level.getLevel().structureManager().forWorldGenRegion(region), x, z);
 	}
 
 	/** Trims leaves and branches that this chunk's trees hung over a road at head height. Runs once its trees have grown. */
