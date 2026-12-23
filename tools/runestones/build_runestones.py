@@ -399,14 +399,15 @@ def glow_planes(kind, scale):
     planes = []
 
     def add(half, y, w, h, u, v):
-        uv = [u / 4, v / 4, (u + w) / 4, (v + h) / 4]
+        uv = [u / 8, v / 8, (u + w) / 8, (v + h) / 8]
         d = half + .06
         a, b = 8 - w / 2, 8 + w / 2
         for face, lo, hi in (("north", (a, y, 8 - d), (b, y + h, 8 - d)), ("south", (a, y, 8 + d), (b, y + h, 8 + d)),
                              ("west", (8 - d, y, a), (8 - d, y + h, b)), ("east", (8 + d, y, a), (8 + d, y + h, b))):
             lo, hi = ([num(8 + (c[0] - 8) * scale), num(c[1] * scale), num(8 + (c[2] - 8) * scale)] for c in (lo, hi))
-            planes.append({"from": lo, "to": hi, "light_emission": 15, "shade_direction_override": "up",
-                           "faces": {face: {"uv": uv, "texture": "#glow", "tintindex": 0}}})
+            for tone, (tx, ty) in enumerate(TONES):
+                planes.append({"from": lo, "to": hi, "light_emission": 15, "shade_direction_override": "up",
+                               "faces": {face: {"uv": [uv[0] + tx / 8, uv[1] + ty / 8, uv[2] + tx / 8, uv[3] + ty / 8], "texture": "#glow", "tintindex": tone}}})
 
     for b, (width, y, _, _) in enumerate(BANDS[kind]):
         add(width / 2, y, width, 3, *BAND_AT[kind][b])
@@ -421,15 +422,29 @@ BAND_AT = {"runestone": ((0, 8), (0, 12)), "great_runestone": ((16, 8), (16, 12)
 SINGLE_AT = {"runestone": (), "great_runestone": ((0, 16), (4, 16)), "wayshrine": ((0, 16),)}
 
 
+# Where the deep, the main and the light pixels of the glow lie on the sheet. The game tints each part in its own color.
+TONES = ((0, 0), (64, 0), (0, 64))
+
+
+def tone(x, y, row, rows):
+    """0 deep, 1 main or 2 light: like worked gold, lit from above, with glints and dents."""
+    k = 1 - row / max(1, rows - 1) + (rand(x, y, 0, 77) - .5) * 1.1
+    return 2 if k > .85 else 0 if k < .25 else 1
+
+
 def glow_sheet():
-    """glow.png, 64x64: signs of the seasons, bands of runes, a soft light, and the crystal. In white, tinted by the game."""
-    im = np.zeros((64, 64, 4), np.uint8)
+    """glow.png, 128x128: signs of the seasons, bands of runes, a soft light, and the crystal, in white, split by TONES."""
+    im = np.zeros((128, 128, 4), np.uint8)
+
+    def dot(x, y, t):
+        tx, ty = TONES[t]
+        im[y + ty, x + tx] = 255
 
     def stamp(mask, x, y):
         for r, row in enumerate(mask):
             for c, on in enumerate(row):
                 if on:
-                    im[y + r, x + c] = (255, 255, 255, 255)
+                    dot(x + c, y + r, tone(x + c, y + r, r, len(mask)))
 
     for i, s in enumerate(SIGILS):
         stamp([[c == "#" for c in row] for row in s], i * 8, 0)
@@ -448,11 +463,10 @@ def glow_sheet():
     a = np.clip(1 - np.hypot(xx, yy) / 8, 0, 1) ** 1.6
     im[48:64, 48:64, :3] = 255
     im[48:64, 48:64, 3] = np.round(a * 10) / 10 * 255
-    # The crystal, 4x4 at 44, 0, lit from above.
-    for y in range(4):
-        for x in range(4):
-            g = 255 - y * 22 - (x == 3) * 18 + (x == 0) * 10
-            im[y, 44 + x] = (*(min(255, g),) * 3, 255)
+    # The crystal, 4x4 at 44, 0, with a light edge and a deep one.
+    for y, row in enumerate(("2212", "2110", "1121", "2100")):
+        for x, t in enumerate(row):
+            dot(44 + x, y, int(t))
     return Image.fromarray(im)
 
 
@@ -584,7 +598,7 @@ def main():
                 write(ASSETS / f"models/block/runestone/{n}_{part}.json",
                       {"parent": f"livingseasons:block/runestone/shape/{kind}_{part}", "textures": textures})
             write(ASSETS / f"models/item/{n}.json", {"parent": f"livingseasons:block/runestone/shape/{kind}_item", "textures": textures})
-            write(ASSETS / f"items/{n}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{n}", "tints": [{"type": "livingseasons:season"}]}})
+            write(ASSETS / f"items/{n}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{n}", "tints": [{"type": "livingseasons:season", "tone": t} for t in range(3)]}})
             multipart = [{"when": {"part": str(p)}, "apply": {"model": f"livingseasons:block/runestone/{n}_{p}"}} for p in parts]
             multipart += [{"when": {"part": str(p), "dress": d}, "apply": {"model": f"livingseasons:block/runestone/shape/{kind}_{p}_{d}"}} for p in parts for d in ("bloom", "green", "leaves", "snow")]
             write(ASSETS / f"blockstates/{n}.json", {"multipart": multipart})
