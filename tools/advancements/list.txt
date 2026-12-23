@@ -165,7 +165,9 @@ road_far | road | cobblestone_stairs | goal | All Roads Lead to Supper | Walk 3,
 road_most | road_far | diamond_horse_armor | challenge | King of the Road | Walk 15,000 blocks along roads between villages | road x 15000 | diamond_horse_armor + diamond x 6
 bridge | road | oak_fence | task | Mind the Troll | Cross a road bridge | kinds/bridge | lantern x 4
 bridge_many | bridge | stone_brick_wall | goal | Water Under the Bridge | Cross 8 different road bridges | kinds/bridge x 8 | fishing_rod + oak_boat
-runestone | road | livingseasons:runestone | goal | One Step, Many Miles | Travel from one runestone to another | runestone_trips | ender_pearl x 4
+runestone_wake | road | livingseasons:wayshrine | task | Good Morning, Old Stone | Wake a runestone | runestones_woken | amethyst_shard x 6
+runestone_wake_many | runestone_wake | livingseasons:mossy_great_runestone | goal | Rise and Shine | Wake 12 runestones | runestones_woken x 12 | ender_pearl x 8
+runestone | runestone_wake | livingseasons:runestone | goal | One Step, Many Miles | Travel from one runestone to another | runestone_trips | ender_pearl x 4
 runestone_far | runestone | livingseasons:wayshrine | goal | The Stones Know the Way | Travel 10,000 blocks by runestone | runestone_blocks x 10000 | amethyst_shard x 24
 runestone_most | runestone_far | livingseasons:great_runestone | challenge | Everywhere at Once | Travel 100,000 blocks by runestone | runestone_blocks x 100000 | livingseasons:great_runestone + diamond x 6
 outpost | village | crossbow | goal | Bad Neighbors | Find a pillager outpost | sites/pillager_outpost | shield

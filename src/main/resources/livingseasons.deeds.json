@@ -3687,8 +3687,56 @@
     ]
    },
    {
-    "id": "runestone",
+    "id": "runestone_wake",
     "parent": "road",
+    "icon": "livingseasons:wayshrine",
+    "frame": "task",
+    "title": "Good Morning, Old Stone",
+    "description": "Wake a runestone",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestones_woken"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "runestone_wake_many",
+    "parent": "runestone_wake",
+    "icon": "livingseasons:mossy_great_runestone",
+    "frame": "goal",
+    "title": "Rise and Shine",
+    "description": "Wake 12 runestones",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestones_woken"
+      ],
+      "need": 12,
+      "steps": 12,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "runestone",
+    "parent": "runestone_wake",
     "icon": "livingseasons:runestone",
     "frame": "goal",
     "title": "One Step, Many Miles",

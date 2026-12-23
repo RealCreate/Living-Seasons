@@ -215,7 +215,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-409 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+411 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
