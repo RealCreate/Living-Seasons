@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.20.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Loot gives runes instead of enchanted books**: chests, vaults, mobs, fishing and gifts, of Minecraft, data packs and other mods. Books you already have, and those that villagers sell, still open with a right-click.
+- **Trial chambers are the place for mace runes.** Wind Burst, Density and Breach are found only there. Dust can stand in for them once the first one is carved.
+- **Ominous vaults always hold a greater rune**, also close to spawn.
+
 ## 1.20.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.

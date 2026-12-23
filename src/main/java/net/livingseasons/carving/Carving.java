@@ -147,7 +147,7 @@ public final class Carving {
 			// Only plain material: a renamed or otherwise special item is not taken.
 			Predicate<ItemStack> material = s -> s.is(step.item()) && s.getComponentsPatch().isEmpty();
 			Runes.Price price = Runes.price(step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
-			if (Runes.count(inventory, dust) < price.dust() || Runes.count(inventory, material) < price.amount() || player.experienceLevel < price.xp()) {
+			if (ask.level() == 0 && price.runes() == 0 && Runes.fromChambers(rune) || Runes.count(inventory, dust) < price.dust() || Runes.count(inventory, material) < price.amount() || player.experienceLevel < price.xp()) {
 				return;
 			}
 			boolean keeps = player.getRandom().nextFloat() < data.value(Upgrade.STEADY_HAND);

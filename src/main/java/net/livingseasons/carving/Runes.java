@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /** The rules of carving, the same on the server and in the rune table's book. */
@@ -38,7 +39,15 @@ public final class Runes {
 		Map.entry("fortune", 5), Map.entry("looting", 5), Map.entry("luck_of_the_sea", 5), Map.entry("thorns", 5), Map.entry("fire_aspect", 5),
 		Map.entry("piercing", 5), Map.entry("loyalty", 5));
 
+	/** Runes of the mace, which are found only in trial chambers. */
+	private static final Set<String> CHAMBER = Set.of("wind_burst", "density", "breach");
+
 	private Runes() {
+	}
+
+	/** Whether this rune is found only in trial chambers. Dust can stand in for it, but not for the first one on a piece of gear. */
+	public static boolean fromChambers(Holder<Enchantment> enchantment) {
+		return enchantment.unwrapKey().filter(k -> k.identifier().getNamespace().equals("minecraft") && CHAMBER.contains(k.identifier().getPath())).isPresent();
 	}
 
 	public static int top(Holder<Enchantment> enchantment) {
