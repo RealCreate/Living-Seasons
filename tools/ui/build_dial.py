@@ -10,18 +10,17 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from build_ui import GOLD, GOLD_D, GOLD_L, LEATHER, RED, big, paper, stud
+
 ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets/livingseasons"
 GUI = ASSETS / "textures/gui/dial"
 GUI.mkdir(parents=True, exist_ok=True)
 
 # Radii in GUI pixels, from the middle of the wheel, which is CENTER_Y pixels above the top of the screen.
-SKY, BAND, TRACK, RING, OUTER = 92, 95, 110, 119, 127
+SKY, BAND, TRACK, RING, OUTER = 91, 95, 110, 119, 129
 CENTER_Y = 73
-RING_W, RING_H = 212, 60
-
-GOLD, GOLD_L, GOLD_D = (206, 152, 44), (246, 214, 118), (128, 84, 22)
-GOLD_S, OUTLINE = (170, 116, 30), (58, 34, 12)
-RED, RED_L, RED_D = (158, 42, 30), (224, 104, 80), (96, 22, 18)
+RING_W, RING_H = 216, 56
+OUTLINE = LEATHER[3]
 
 rng = np.random.default_rng(1410)
 
@@ -56,21 +55,16 @@ def wheel():
             near = max(0, 0.5 - min(at % 1, 1 - at % 1)) * 0.7
             a = np.array(SEASONS[season][rng.integers(6)], float)
             b = np.array(SEASONS[other][rng.integers(6)], float)
-            colors[row, cell] = a * (1 - near) + b * near + rng.normal(0, 5)
+            colors[row, cell] = a * (1 - near) + b * near
     row = np.clip(((r - BAND) / (TRACK - BAND) * rows).astype(int), 0, rows - 1)
     cell = (angle / 360 * across).astype(int) % across
     out = np.zeros((size, size, 4))
     band = (r >= BAND - 1.5) & (r < TRACK)
     out[band, :3] = colors[row, cell][band]
-    # Joints between the tiles, and a soft shade from both rings.
-    joint = np.minimum((r - BAND) / (TRACK - BAND) * rows % 1 * 3, angle / 360 * across % 1 * 3)
-    shade = 1 - 0.13 * (joint < 0.5) - 0.3 * np.clip(1 - (r - BAND) / 3, 0, 1)
-    out[..., :3] *= np.where(band, shade, 1)[..., None]
     # The dark track for the day numbers.
     track = (r >= TRACK) & (r <= RING + 1.5)
-    out[track, :3] = (50, 30, 20)
-    out[track & (r > RING - 2), :3] = (36, 20, 14)
-    out[(r >= TRACK - 0.5) & (r < TRACK + 0.5), :3] = GOLD_S
+    out[track, :3] = OUTLINE
+    out[(r >= TRACK - 0.5) & (r < TRACK + 0.5), :3] = GOLD_D
     # A gold spoke where one season ends and the next begins.
     spoke = np.abs((angle + 15) % 30 - 15) * np.pi / 180 * r
     out[(spoke < 1) & (band | track), :3] = OUTLINE
@@ -79,84 +73,38 @@ def wheel():
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(GUI / "wheel.png", optimize=True)
 
 
-def ring_color(r, x, y, angle):
-    """The solid outer ring: a rounded golden rim with a groove, lit from the upper left."""
-    light = -(x * 0.6 + y * 0.8) / max(r, 1)
-    d = r - RING
-    if d < 1 or d >= OUTER - RING - 1:
-        return OUTLINE
-    if d < 2:
-        return GOLD_D
-    if d < 3:
-        return GOLD_L if light < -0.75 else GOLD
-    if d < 4.5:
-        # Engraved marks in the groove.
-        return GOLD_D if angle * 1.25 % 1 < 0.5 else GOLD_S
-    if d < 5.5:
-        return GOLD_L if light > -0.95 else GOLD
-    return GOLD if light > -0.7 else GOLD_S
-
-
-def framed_disc(d, x, y, s, fill, light, dark):
-    d.ellipse((x - s, y - s, x + s, y + s), fill=GOLD, outline=OUTLINE)
-    d.ellipse((x - s + 2, y - s + 2, x + s - 2, y + s - 2), fill=fill, outline=dark)
-    d.point((x - 1, y - 1), fill=light)
-
-
 def ring():
-    im = Image.new("RGBA", (256, 128))
-    px = im.load()
-    mid = RING_W / 2
-    for y in range(RING_H):
-        for x in range(RING_W):
-            dx, dy = x + 0.5 - mid, y + 0.5 + CENTER_Y
-            r = float(np.hypot(dx, dy))
-            angle = float(np.degrees(np.arctan2(dx, dy))) + 90
+    # The big parts are drawn at half size and doubled, like the books and banners.
+    half = Image.new("RGBA", (128, 64))
+    px = half.load()
+    d = ImageDraw.Draw(half)
+    mid = RING_W // 4
+    for y in range(RING_H // 2):
+        for x in range(RING_W // 2):
+            dx, dy = x + 0.5 - mid, y + 0.5 + CENTER_Y / 2
+            r = float(np.hypot(dx, dy)) * 2
+            mark = int(np.degrees(np.arctan2(dx, dy)) // 4) % 2
             if RING <= r < OUTER:
-                px[x, y] = (*ring_color(r, dx, dy, angle), 255)
-            elif OUTER <= r < OUTER + 3:
-                px[x, y] = (0, 0, 0, int(80 * (1 - (r - OUTER) / 3)))
+                # Lit from above: dark, light, engraved gold, dark.
+                px[x, y] = (*(OUTLINE, GOLD_L, GOLD_D if mark else GOLD, GOLD, OUTLINE)[int((r - RING) / 2)], 255)
             elif SKY <= r < BAND:
-                px[x, y] = (*((OUTLINE, GOLD_L, GOLD_D)[int(r - SKY)]), 255)
-            elif RING - 3 <= r < RING:
-                px[x, y] = (0, 0, 0, int(90 * (r - RING + 3) / 3))
-    d = ImageDraw.Draw(im)
-    for degrees in (-18, 18):
-        a = np.radians(degrees)
-        x, y = int(mid + 123 * np.sin(a)), int(123 * np.cos(a) - CENTER_Y)
-        framed_disc(d, x, y, 4, RED, RED_L, RED_D)
-
+                px[x, y] = (*(GOLD_L, GOLD_D)[int((r - SKY) / 2)], 255)
+    for side in (-1, 1):
+        stud(d, mid + side * 19 - (side > 0), 22, RED)
     # The fixed hands: one below the sky, one above the plaque. They show today.
-    m = int(mid)
-    for y, half in ((22, 3), (23, 2), (24, 1)):
-        d.line((m - half - 1, y, m + half, y), fill=OUTLINE)
-        if half > 1:
-            d.line((m - half, y, m + half - 1, y), fill=GOLD_L)
-    for y, half in ((43, 0), (44, 1), (45, 2), (46, 3)):
-        d.line((m - half - 1, y, m + half, y), fill=OUTLINE)
-        if half:
-            d.line((m - half, y, m + half - 1, y), fill=GOLD_L)
+    d.line((mid - 2, 11, mid + 1, 11), fill=GOLD_L)
+    d.line((mid - 1, 12, mid, 12), fill=GOLD_L)
+    d.line((mid - 1, 22, mid, 22), fill=GOLD_L)
+    d.line((mid - 2, 23, mid + 1, 23), fill=GOLD_L)
 
-    # y 64: the plaque, 160x15. The game takes as much of both ends as it needs.
-    own = np.random.default_rng(5)
-    for y in range(15):
-        for x in range(160):
-            edge = min(x, 159 - x, y, 14 - y)
-            corner = min(x, 159 - x) + min(y, 14 - y)
-            if corner < 2:
-                continue
-            if edge == 0 or corner == 2:
-                c = OUTLINE
-            elif edge == 1:
-                c = GOLD_L if y == 1 or x == 1 else GOLD
-            elif edge == 2:
-                c = GOLD_D
-            else:
-                c = tuple(int(v + own.integers(-5, 6) - (6 if y > 9 else 0)) for v in (228, 207, 165))
-            px[x, 64 + y] = (*c, 255)
-    for x in (5, 154):
-        d.rectangle((x - 1, 70, x, 72), fill=GOLD_D)
-        d.point((x - 1, 70), fill=GOLD_L)
+    # y 64: the plaque, 160x16. The game takes as much of both ends as it needs.
+    d.rectangle((0, 32, 79, 39), fill=GOLD_D)
+    half.paste(paper(6, 78, 5, 2), (1, 33))
+    for x in (0, 79):
+        for y in (32, 39):
+            d.point((x, y), fill=GOLD_L)
+    im = big(half)
+    px = im.load()
 
     # y 82: sun and moon, 13x13.
     for y in range(13):
@@ -177,7 +125,7 @@ def ring():
             for x in range(17):
                 r = np.hypot(x - 8, y - 8)
                 if r <= 8.4:
-                    c = OUTLINE if r > 7.5 else (GOLD_L if x + y < 15 else GOLD_S) if r > 6.4 else field
+                    c = OUTLINE if r > 7.5 else (GOLD_L if x + y < 15 else GOLD_D) if r > 6.4 else field
                     px[left + x, 82 + y] = (*c, 255)
         for y, line in enumerate(rows.split()):
             for x, key in enumerate(line):

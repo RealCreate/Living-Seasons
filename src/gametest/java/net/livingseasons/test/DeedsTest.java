@@ -318,6 +318,24 @@ public class DeedsTest implements FabricClientGameTest {
 		context.takeScreenshot("deeds_toast_legend");
 		context.waitTicks(200);
 
+		// Two banners and a note about recipes, right below each other. When the first one leaves, the rest moves up.
+		server.runCommand("advancement grant @p only minecraft:story/enter_the_nether");
+		context.waitTicks(20);
+		server.runCommand("recipe give @p minecraft:bread");
+		server.runCommand("recipe give @p minecraft:blue_ice");
+		server.runCommand("recipe give @p minecraft:cartography_table");
+		context.waitTicks(4);
+		server.runCommand("advancement grant @p only livingseasons:beyond/warped");
+		context.waitTicks(30);
+		check(noteAt(context) == 46, "The recipes must hang right below the banner, not at " + noteAt(context));
+		context.takeScreenshot("deeds_toast_stack");
+		for (int i = 0; i < 100 && noteAt(context) > 0; i++) {
+			context.waitTick();
+		}
+		check(noteAt(context) == 0, "The recipes must move up when the banner is gone, not stay at " + noteAt(context));
+		context.takeScreenshot("deeds_toast_stack_moved_up");
+		context.waitTicks(200);
+
 		context.runOnClient(mc -> net.livingseasons.client.deeds.Leaderboard.onSync(new net.livingseasons.deeds.StandingsPayload(java.util.List.of(
 			entry("Aldric", 88, 214), entry("Rowena", 71, 180), entry(mc.player.getScoreboardName(), 40, 97), entry("Osbert", 22, 41), entry("AVeryLongPlayerName", 9, 12)))));
 		context.getInput().holdKey(o -> o.keyPlayerList);
@@ -367,6 +385,13 @@ public class DeedsTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 		context.waitTicks(3);
 		context.takeScreenshot("deeds_leaderboard_pinned");
+	}
+
+	private static float noteAt(ClientGameTestContext context) {
+		return context.computeOnClient(mc -> {
+			var note = mc.gui.toastManager().getToast(net.minecraft.client.gui.components.toasts.RecipeToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN);
+			return note == null ? -1f : net.livingseasons.client.deeds.ToastStack.y(note, -1f);
+		});
 	}
 
 	private static net.livingseasons.deeds.Standings.Entry entry(String name, int done, int renown) {

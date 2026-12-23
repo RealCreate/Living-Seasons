@@ -23,7 +23,13 @@ final class Seals {
 
 	static final int SCROLL_W = 208;
 	static final int SCROLL_H = 46;
+	/** The smaller scroll, for recipes. */
+	static final int NOTE_W = 176;
+	static final int NOTE_H = 36;
+	private static final int NOTE_V = 180;
 	static final int BOARD_W = 132;
+
+	private static final int OPEN_MS = 450;
 
 	enum State {
 		EARNED, STARTED, NOT_YET
@@ -46,13 +52,23 @@ final class Seals {
 		part(g, x, y, state.ordinal() * 28, 92 + row * 28, 26, 26);
 	}
 
-	/** The pop-up scroll, rolled out this wide around its middle. */
-	static void scroll(GuiGraphicsExtractor g, int width) {
-		int half = Math.clamp(width / 2, 7, SCROLL_W / 2);
-		int middle = SCROLL_W / 2;
-		part(g, middle - half + 3, 0, middle - half + 3, 0, half * 2 - 6, SCROLL_H);
-		part(g, middle - half, 0, 0, 0, 7, SCROLL_H);
-		part(g, middle + half - 7, 0, SCROLL_W - 7, 0, 7, SCROLL_H);
+	/**
+	 * A pop-up scroll that has been open for this long, and rolls out from its middle. What is written on it is cut off
+	 * until {@code disableScissor}.
+	 */
+	static void unroll(GuiGraphicsExtractor g, boolean note, long openFor) {
+		float t = 1f - Math.clamp(openFor / (float) OPEN_MS, 0f, 1f);
+		int w = note ? NOTE_W : SCROLL_W;
+		int h = note ? NOTE_H : SCROLL_H;
+		int v = note ? NOTE_V : 0;
+		// In steps of two, the size of a pixel in this art.
+		int half = Math.round((20 + (w / 2f - 20) * (1f - t * t * t)) / 2f) * 2;
+		int left = w / 2 - half;
+		int right = w / 2 + half;
+		part(g, left + 4, 0, left + 4, v, half * 2 - 8, h);
+		part(g, left, 0, 0, v, 6, h);
+		part(g, right - 6, 0, w - 6, v, 6, h);
+		g.enableScissor(left + 6, 0, right - 6, h);
 	}
 
 	/** A hanging parchment, as tall as asked. */

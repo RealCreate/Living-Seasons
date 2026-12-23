@@ -32,16 +32,15 @@ public final class SeasonDial {
 
 	/** The middle of the wheel is this far above the top of the screen. */
 	private static final int CENTER_Y = 73;
-	private static final int RING_W = 212;
-	private static final int RING_H = 60;
-	private static final int PLAQUE_Y = 50;
+	private static final int RING_W = 216;
+	private static final int RING_H = 56;
+	private static final int PLAQUE_Y = 52;
 	/** Middle of the medallions, 36 degrees along the ring. */
 	private static final int EMBLEM_X = 72;
 	private static final int EMBLEM_Y = 27;
-	private static final int HEIGHT = PLAQUE_Y + 15;
-	private static final float SKY_RADIUS = 93.5f;
+	private static final int HEIGHT = PLAQUE_Y + 16;
+	private static final float SKY_RADIUS = 92.5f;
 	private static final float NAME_RADIUS = 102.5f;
-	/** Small enough for the longest name to fit on its season. */
 	private static final float NAME_SCALE = 0.75f;
 	private static final float TRACK_INNER = 111f;
 	private static final float DIGIT_RADIUS = 113.5f;
@@ -199,7 +198,7 @@ public final class SeasonDial {
 			int half = font.width(digits(today)) + 1;
 			// Stays under the hand as far as its own day reaches.
 			float margin = Math.min(dayAngle / 2f, (half / 2f + 1f) / DIGIT_RADIUS * Mth.RAD_TO_DEG);
-			float angle = Math.clamp(0f, start + (today - 1) * dayAngle + margin, start + today * dayAngle - margin);
+			float angle = Math.max(start + (today - 1) * dayAngle + margin, Math.min(0f, start + today * dayAngle - margin));
 			turnTo(g, angle, TRACK_INNER);
 			g.pose().scale(0.5f, 0.5f);
 			g.fill(-half, -1, half, 12, 0xFF9E2A1E);
@@ -231,8 +230,11 @@ public final class SeasonDial {
 		for (int i = 0; i < name.length(); i++) {
 			width += font.width(letter(name, i));
 		}
-		float perPixel = Mth.RAD_TO_DEG / NAME_RADIUS * NAME_SCALE;
-		float half = (width / 2f + 3f) * perPixel;
+		// The longest name is drawn a little smaller, to fit on its season.
+		float room = SEASON_ANGLE * Mth.DEG_TO_RAD * NAME_RADIUS - 6f;
+		float scale = Math.min(NAME_SCALE, room / width);
+		float perPixel = Mth.RAD_TO_DEG / NAME_RADIUS * scale;
+		float half = (width / 2f * scale + 2f) * Mth.RAD_TO_DEG / NAME_RADIUS;
 		float start = (season - shown) * SEASON_ANGLE;
 		float left = Math.max(start, -VISIBLE_ANGLE);
 		float right = Math.min(start + SEASON_ANGLE, VISIBLE_ANGLE);
@@ -256,7 +258,7 @@ public final class SeasonDial {
 				Component letter = letter(name, i);
 				float w = font.width(letter);
 				turnTo(g, middle + (at + w / 2f) * perPixel, NAME_RADIUS);
-				g.pose().scale(NAME_SCALE, NAME_SCALE);
+				g.pose().scale(scale, scale);
 				g.pose().translate(-w / 2f, 0f);
 				if (pass == 0) {
 					g.text(font, letter, -1, -4, outline, false);
@@ -321,9 +323,10 @@ public final class SeasonDial {
 	private static void plaque(GuiGraphicsExtractor g, Font font) {
 		Component text = Component.translatable("hud.livingseasons.day", SeasonClock.dayOfSeason(), Math.max(1, SeasonsConfig.INSTANCE.daysPerSeason));
 		int width = font.width(text);
-		int half = Math.clamp(width / 2 + 10, 34, 80);
-		ClientCompat.blit(g, RING, -half, PLAQUE_Y, 0, 64, half, 15, 256, 128);
-		ClientCompat.blit(g, RING, 0, PLAQUE_Y, 160 - half, 64, half, 15, 256, 128);
+		// Even, so that the big pixels stay whole.
+		int half = Math.clamp((width / 2 + 9) / 2 * 2, 34, 80);
+		ClientCompat.blit(g, RING, -half, PLAQUE_Y, 0, 64, half, 16, 256, 128);
+		ClientCompat.blit(g, RING, 0, PLAQUE_Y, 160 - half, 64, half, 16, 256, 128);
 		g.text(font, text, -width / 2, PLAQUE_Y + 4, INK, false);
 	}
 }
