@@ -39,6 +39,8 @@ public final class WorldSettings {
 	public static final int GROUND_SHAPES = 2;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
+	/** Fewest, most and usual number of rare buildings, next to the plain game's. */
+	public static final double FEWEST_BUILDINGS = 0.5, MOST_BUILDINGS = 4, RARE_BUILDINGS = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -60,6 +62,11 @@ public final class WorldSettings {
 	public double volcanoes = 1;
 	/** What Biomes O' Plenty, if it is installed, gives this world: see the three constants. Files that do not have this mean its biomes. */
 	public int biomesOPlenty = PLENTY_BIOMES;
+	/**
+	 * How many outposts, temples, igloos, huts, sea monuments and mansions there are, next to the plain game's 1. Files from
+	 * before this existed mean 0: leave the buildings of that world where they are. See {@link RareBuildings}.
+	 */
+	public double rareBuildings = RARE_BUILDINGS;
 	/** Roads between villages. */
 	public boolean villageRoads = true;
 	/**
@@ -160,6 +167,9 @@ public final class WorldSettings {
 			if (!json.has("volcanoes")) {
 				json.addProperty("volcanoes", 0);
 			}
+			if (!json.has("rareBuildings")) {
+				json.addProperty("rareBuildings", 0);
+			}
 			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {
 			LivingSeasons.LOGGER.error("Could not read world settings from {}", path, e);
@@ -193,6 +203,7 @@ public final class WorldSettings {
 		giantTrees = limit(giantTrees, 0, 2);
 		boulders = limit(boulders, 0, 3);
 		volcanoes = limit(volcanoes, 0, 2);
+		rareBuildings = rareBuildings == 0 ? 0 : limit(rareBuildings, FEWEST_BUILDINGS, MOST_BUILDINGS);
 		biomesOPlenty = Math.clamp(biomesOPlenty, PLENTY_OFF, PLENTY_BLOCKS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		if (yungsStructures == null) {

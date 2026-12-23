@@ -69,6 +69,18 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 - Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
   `LS_SHAPES=0` shows the land without it.
 
+## How common structures are
+
+`LS_SMOKE=1 LS_ONLY=StructureCensusTest` counts every kind of structure around the middle of a world, then generates the nearest of each
+of the game's own kinds and checks that it was built. `LS_OLD=make` on an older version and `LS_OLD=check` on the new one do the same
+for an existing world. A new biome needs to be in the `has_structure` tags, which `tags()` in the pack scripts fills in from the vanilla
+biome it is based on.
+
+`WorldSettings.rareBuildings` brings outposts, temples, igloos, huts, sea monuments and mansions closer together: 1 is as many as the plain
+game has, 2 is the default. `RareBuildings` rewrites the spacing in their structure sets in memory, and keeps them clear of villages. A
+world without this line in its file (made before 1.22.0) means 0, which touches nothing. Its rules are frozen once released. Roads need
+nothing extra, because `RoadNetwork.sitesNear` reads the placements of the running world. `LS_BUILDINGS=1` picks a number for the census.
+
 ## Keeping existing worlds stable
 
 - Ids are permanent: biomes `livingseasons:alpine_meadow, maple_woods, highland_taiga, golden_steppe, red_canyons,
