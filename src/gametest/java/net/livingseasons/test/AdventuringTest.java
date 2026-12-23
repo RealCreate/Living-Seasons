@@ -139,10 +139,11 @@ public class AdventuringTest implements FabricClientGameTest {
 		return be;
 	}
 
+	/** Everything but runes, which are found without luck too. */
 	private static int count(RandomizableContainerBlockEntity be) {
 		int n = 0;
 		for (int i = 0; i < be.getContainerSize(); i++) {
-			n += be.getItem(i).getCount();
+			n += be.getItem(i).getItem() instanceof net.livingseasons.carving.RuneItem ? 0 : be.getItem(i).getCount();
 		}
 		be.clearContent();
 		return n;

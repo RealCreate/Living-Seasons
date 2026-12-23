@@ -1,0 +1,41 @@
+package net.livingseasons.client.carving;
+
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.livingseasons.carving.CarvingPayloads;
+import net.livingseasons.carving.RuneConfig;
+import net.livingseasons.carving.RuneItem;
+import net.livingseasons.client.compat.ClientCompat;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Items;
+
+/** The looks of runes and the book of the rune table. */
+public final class CarvingClient {
+	private CarvingClient() {
+	}
+
+	public static void init() {
+		RuneLook.init();
+		ClientPlayNetworking.registerGlobalReceiver(CarvingPayloads.Open.TYPE, (payload, context) -> {
+			if (ClientCompat.screen(context.client()) == null) {
+				ClientCompat.setScreen(context.client(), new CarvingScreen(payload));
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(CarvingPayloads.Done.TYPE, (payload, context) -> {
+			if (ClientCompat.screen(context.client()) instanceof CarvingScreen screen) {
+				screen.flash();
+			}
+		});
+		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+			if (stack.is(Items.ENCHANTED_BOOK) && RuneConfig.INSTANCE.runes) {
+				lines.add(Component.translatable("livingseasons.rune.book").withStyle(ChatFormatting.GRAY));
+			} else if (RuneItem.rune(stack) != null) {
+				Component about = CarvingScreen.about(RuneItem.rune(stack));
+				if (about != null) {
+					lines.add(about.copy().withStyle(ChatFormatting.GRAY));
+				}
+			}
+		});
+	}
+}
