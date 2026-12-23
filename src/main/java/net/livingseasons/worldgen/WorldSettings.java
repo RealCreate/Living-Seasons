@@ -100,7 +100,7 @@ public final class WorldSettings {
 	/** config/livingseasons-world.json, which is written with the defaults if it is missing. */
 	public static WorldSettings defaults() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(FILE);
-		WorldSettings settings = read(path);
+		WorldSettings settings = read(path, false);
 		if (settings == null) {
 			settings = new WorldSettings();
 			if (!Files.exists(path)) {
@@ -120,6 +120,14 @@ public final class WorldSettings {
 
 	/** The settings kept in a world's folder, or null if it has none yet. */
 	public static @Nullable WorldSettings read(Path path) {
+		return read(path, true);
+	}
+
+	/**
+	 * @param world whether this is the file of a world. What such a file does not name did not exist when the world was made,
+	 *              so it stays off. The file with the defaults for new worlds gets our default instead.
+	 */
+	private static @Nullable WorldSettings read(Path path, boolean world) {
 		if (!Files.isRegularFile(path)) {
 			return null;
 		}
@@ -127,6 +135,9 @@ public final class WorldSettings {
 			JsonObject json = GSON.fromJson(Files.readString(path), JsonObject.class);
 			if (json == null) {
 				return null;
+			}
+			if (!world) {
+				return GSON.fromJson(json, WorldSettings.class).limited();
 			}
 			if (!json.has("rockShapes")) {
 				json.addProperty("rockShapes", 1);

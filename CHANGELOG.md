@@ -9,6 +9,12 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
 - **The parchment of a proud mount moved out of the middle of the screen.** It slides in from the right edge, is a quarter smaller, and slides away by itself. It no longer covers the name of the place or the skill XP line, and hangs below pop-ups when there are many.
 
+## 1.15.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Fixed: YUNG's structures were off in new worlds** if you had used Living Seasons before they were added in 1.9.0. New worlds have them again, you do not need to change a setting. Worlds you already made stay as they are.
+
 ## 1.15.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds, unless it says otherwise.
