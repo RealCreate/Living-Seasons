@@ -116,6 +116,7 @@ public final class LivingWorlds {
 			WorldSettings other = new WorldSettings();
 			other.groundShapes = 0;
 			other.villages = WorldSettings.VILLAGES_GAME;
+			other.end = WorldSettings.END_GAME;
 			other.setYungsStructures(false);
 			WorldSettings.activate(other);
 			return opened;
@@ -136,6 +137,7 @@ public final class LivingWorlds {
 			settings.volcanoes = isNew ? settings.volcanoes : 0;
 			settings.villages = isNew ? settings.villages : WorldSettings.VILLAGES_GAME;
 			settings.rareBuildings = isNew ? settings.rareBuildings : 0;
+			settings.end = isNew ? settings.end : WorldSettings.END_GAME;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
@@ -149,7 +151,7 @@ public final class LivingWorlds {
 			});
 		}
 		boolean plainTerrain = settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty();
-		if (plainTerrain && settings.rareBuildings == 0) {
+		if (plainTerrain && settings.rareBuildings == 0 && settings.end == WorldSettings.END_OURS) {
 			return opened;
 		}
 		try {
@@ -159,6 +161,9 @@ public final class LivingWorlds {
 			}
 			if (settings.rareBuildings > 0) {
 				out.add(new RareBuildings(opened, settings.rareBuildings));
+			}
+			if (settings.end == WorldSettings.END_GAME) {
+				out.add(new GameDimensions(opened, List.of("minecraft:the_end")));
 			}
 			return out;
 		} catch (Exception e) {

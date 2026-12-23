@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "livingseasons:block/duskwood_wood_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "livingseasons:block/duskwood_wood"
+    },
+    "axis=z": {
+      "model": "livingseasons:block/duskwood_wood_horizontal",
+      "x": 90
+    }
+  }
+}

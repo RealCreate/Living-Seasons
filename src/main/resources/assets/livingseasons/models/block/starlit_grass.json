@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "livingseasons:block/starlit_grass"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "livingseasons:block/voidstone"
+      },
+      {
+        "model": "livingseasons:block/voidstone",
+        "y": 90
+      },
+      {
+        "model": "livingseasons:block/voidstone",
+        "y": 180
+      },
+      {
+        "model": "livingseasons:block/voidstone",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "livingseasons:block/amber_turf"
+      },
+      {
+        "model": "livingseasons:block/amber_turf",
+        "y": 90
+      },
+      {
+        "model": "livingseasons:block/amber_turf",
+        "y": 180
+      },
+      {
+        "model": "livingseasons:block/amber_turf",
+        "y": 270
+      }
+    ]
+  }
+}

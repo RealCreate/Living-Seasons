@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "livingseasons:duskwood_planks",
+    "S": "livingseasons:star_shard"
+  },
+  "pattern": [
+    " W ",
+    "WSW",
+    " W "
+  ],
+  "result": {
+    "id": "livingseasons:star_lamp",
+    "count": 4
+  }
+}

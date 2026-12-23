@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "livingseasons:block/lumen_vines"
+    },
+    "berries=true": {
+      "model": "livingseasons:block/lumen_vines_fruit"
+    }
+  }
+}

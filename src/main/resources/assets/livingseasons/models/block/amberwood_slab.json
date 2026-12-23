@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "livingseasons:block/amberwood_planks",
+    "top": "livingseasons:block/amberwood_planks",
+    "side": "livingseasons:block/amberwood_planks"
+  }
+}

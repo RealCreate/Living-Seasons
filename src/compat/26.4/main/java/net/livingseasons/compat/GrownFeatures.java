@@ -2,6 +2,7 @@ package net.livingseasons.compat;
 
 import com.mojang.serialization.MapCodec;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.worldgen.end.EndGarden;
 import net.livingseasons.worldgen.rocks.RockPlacer;
 import net.livingseasons.worldgen.trees.TreePlacer;
 import net.livingseasons.worldgen.volcano.VolcanoPlacer;
@@ -25,6 +26,9 @@ public final class GrownFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("rock"), Rock.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("volcano"), VolcanoGround.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("volcano"), VolcanoFunction.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_ground"), EndGround.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_garden"), EndPlants.CODEC);
+		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("end_land"), EndLandFunction.CODEC);
 	}
 
 	public record Tree(TreePlacer.Config config) implements Feature {
@@ -55,6 +59,36 @@ public final class GrownFeatures {
 			return shape.value() instanceof VolcanoFunction f
 					&& level.getLevel().getChunkSource().randomState().getSampler(f.forLookup()) instanceof VolcanoFunction.Sampler s
 					&& VolcanoPlacer.place(level, s.volcanoes(), origin);
+		}
+	}
+
+	/** The ground of our End, see {@link EndGarden}. */
+	public record EndGround() implements Feature {
+		static final MapCodec<EndGround> CODEC = MapCodec.unit(new EndGround());
+
+		@Override
+		public MapCodec<? extends Feature> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			return EndGarden.ground(level, EndLandFunction.land(level.getLevel().getChunkSource().randomState()), random, origin);
+		}
+	}
+
+	/** What grows in our End. */
+	public record EndPlants() implements Feature {
+		static final MapCodec<EndPlants> CODEC = MapCodec.unit(new EndPlants());
+
+		@Override
+		public MapCodec<? extends Feature> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			return EndGarden.plants(level, EndLandFunction.land(level.getLevel().getChunkSource().randomState()), random, origin);
 		}
 	}
 

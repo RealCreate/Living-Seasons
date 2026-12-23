@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "livingseasons:amberwood_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "livingseasons:amberwood_slab",
+    "count": 6
+  }
+}

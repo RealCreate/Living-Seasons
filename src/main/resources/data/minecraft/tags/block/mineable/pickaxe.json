@@ -1,6 +1,21 @@
 {
+  "replace": false,
   "values": [
     "livingseasons:thin_ice",
-    "#livingseasons:runestones"
+    "#livingseasons:runestones",
+    "livingseasons:voidstone",
+    "livingseasons:voidstone_bricks",
+    "livingseasons:voidstone_brick_stairs",
+    "livingseasons:voidstone_brick_slab",
+    "livingseasons:chiseled_voidstone",
+    "livingseasons:chorus_moss",
+    "livingseasons:starlit_turf",
+    "livingseasons:amber_turf",
+    "livingseasons:azure_crystal",
+    "livingseasons:azure_crystal_cluster",
+    "livingseasons:rose_crystal",
+    "livingseasons:rose_crystal_cluster",
+    "livingseasons:gale_vent",
+    "livingseasons:star_lamp"
   ]
 }
