@@ -439,12 +439,13 @@ def chronicle():
     im.save(GUI / "scroll.png")
 
 
-book()
-parts()
-chronicle()
-font("heading", "jacquard-12.ttf", 21, 10)
-font("initial", "jacquard-24.ttf", 43, 20)
-tooltip()
-licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
-licence.parent.mkdir(parents=True, exist_ok=True)
-licence.write_text((HERE / "fonts/OFL.txt").read_text())
+if __name__ == "__main__":
+    book()
+    parts()
+    chronicle()
+    font("heading", "jacquard-12.ttf", 21, 10)
+    font("initial", "jacquard-24.ttf", 43, 20)
+    tooltip()
+    licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
+    licence.parent.mkdir(parents=True, exist_ok=True)
+    licence.write_text((HERE / "fonts/OFL.txt").read_text())
