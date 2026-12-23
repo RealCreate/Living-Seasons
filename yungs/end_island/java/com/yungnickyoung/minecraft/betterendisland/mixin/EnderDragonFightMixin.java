@@ -402,6 +402,9 @@ public abstract class EnderDragonFightMixin extends SavedData implements IBetter
     @Unique
     @Override
     public void doInitialDragonSpawn() {
+        // Whoever gets to the tower before the island was looked at would open the portal first, and the scan would take
+        // that for a dragon that is dead already: no egg. This is called again soon.
+        if (this.needsStateScanning) return;
         BetterEndIslandCommon.LOGGER.info("Starting initial dragon fight!");
         this.spawnDragon(true);
     }
