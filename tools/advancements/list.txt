@@ -314,6 +314,8 @@ exploration | agility | compass | goal | Itchy Feet | Reach Exploration level 40
 exploration_master | exploration | filled_map | challenge | No Blank Spaces | Reach Exploration level 80 | skill/exploration x 80 | diamond x 6
 all_weapons | all_apprentice | iron_sword | challenge | The Whole Armory | Reach level 20 in all six weapon skills | skill/swords x 20, skill/axes x 20, skill/spears x 20, skill/maces x 20, skill/tridents x 20, skill/archery x 20 | netherite_scrap x 4
 all_seventeen | all_rounder | nether_star | challenge | A Hand in Everything | Reach level 10 in all 17 skills | skills_at/10 x 17 | diamond_block x 2
+prestige | grandmaster | gold_block | challenge | From the Top | Reach Prestige I in any skill | max/prestige | netherite_ingot x 2
+prestige_three | prestige | netherite_block | challenge | Third Time's a Charm | Reach Prestige III in any skill | max/prestige x 3 | netherite_block
 skills_done | grandmaster | beacon | challenge | Hands of a Legend | Finish every other page of this chapter | chapter | netherite_block
 
 @ deeds | Tales of Daring | Songs for the tavern. | iron_sword | cobblestone

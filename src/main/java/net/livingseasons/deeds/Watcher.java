@@ -311,9 +311,11 @@ final class Watcher {
 		int best = 0;
 		int passed = 0;
 		int title = 0;
+		int prestige = 0;
 		int[] levels = new int[Skill.values().length];
 		for (Skill skill : Skill.values()) {
-			int level = data.level(skill);
+			int level = data.bestLevel(skill);
+			prestige = Math.max(prestige, data.prestige(skill));
 			levels[skill.ordinal()] = level;
 			Deeds.max(player, "skill/" + skill.id, level);
 			best = Math.max(best, level);
@@ -322,6 +324,7 @@ final class Watcher {
 		}
 		Deeds.max(player, "max/skill", best);
 		Deeds.max(player, "max/title", title);
+		Deeds.max(player, "max/prestige", prestige);
 		Deeds.max(player, "trials", passed);
 		Deeds.max(player, "perks", data.perks().size());
 		for (int at : new int[]{10, 40}) {

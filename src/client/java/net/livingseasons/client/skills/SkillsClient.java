@@ -28,7 +28,7 @@ public final class SkillsClient {
 
 	private static Component line(SkillData data, Skill skill) {
 		return Component.literal(skill.displayName + " Lv " + data.level(skill) + " " + data.title(skill))
-			.withStyle(data.level(skill) >= Skill.MAX_LEVEL ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD);
+			.withStyle(data.bestLevel(skill) >= Skill.MAX_LEVEL ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD);
 	}
 
 	public static void init() {

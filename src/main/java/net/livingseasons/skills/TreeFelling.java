@@ -142,7 +142,7 @@ public final class TreeFelling {
 	/** Multiplier on the per-tick break progress of this log: felling takes as long as chopping the tree's effort in logs. */
 	public static float progressMultiplier(Player player, int logCount) {
 		SkillData data = Skills.data(player);
-		float time = Leveling.fellingTime(SkillsConfig.INSTANCE.skills ? data.level(Skill.WOODCUTTING) : 1);
+		float time = Leveling.fellingTime(SkillsConfig.INSTANCE.skills ? data.power(Skill.WOODCUTTING) : 0);
 		if (logCount >= 30 && data.has(Perk.GIANT_SLAYER)) {
 			time *= 0.6f;
 		}

@@ -12,6 +12,11 @@ public final class TestCompat {
 	private TestCompat() {
 	}
 
+	/** How visible a player is to a mob, 1 being fully. */
+	static double visibility(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity looker) {
+		return player.getVisibilityPercent(looker);
+	}
+
 	/** Takes the pop-ups in the corner off the screen, so that they do not cover a screenshot. */
 	static void clearToasts(ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
