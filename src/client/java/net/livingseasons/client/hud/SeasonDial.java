@@ -231,7 +231,7 @@ public final class SeasonDial {
 			width += font.width(letter(name, i));
 		}
 		// The longest name is drawn a little smaller, to fit on its season.
-		float room = SEASON_ANGLE * Mth.DEG_TO_RAD * NAME_RADIUS - 6f;
+		float room = SEASON_ANGLE * Mth.DEG_TO_RAD * NAME_RADIUS - 8f;
 		float scale = Math.min(NAME_SCALE, room / width);
 		float perPixel = Mth.RAD_TO_DEG / NAME_RADIUS * scale;
 		float half = (width / 2f * scale + 2f) * Mth.RAD_TO_DEG / NAME_RADIUS;

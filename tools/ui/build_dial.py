@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from build_ui import GOLD, GOLD_D, GOLD_L, LEATHER, RED, big, paper, stud
+from build_ui import GOLD, GOLD_D, GOLD_L, LEATHER, RED, big, paper
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets/livingseasons"
 GUI = ASSETS / "textures/gui/dial"
@@ -90,15 +90,16 @@ def ring():
             elif SKY <= r < BAND:
                 px[x, y] = (*(GOLD_L, GOLD_D)[int((r - SKY) / 2)], 255)
     for side in (-1, 1):
-        stud(d, mid + side * 19 - (side > 0), 22, RED)
-    # The fixed hands: one below the sky, one above the plaque. They show today.
-    d.line((mid - 2, 11, mid + 1, 11), fill=GOLD_L)
-    d.line((mid - 1, 12, mid, 12), fill=GOLD_L)
+        x = mid + side * 20 - (side > 0)
+        d.rectangle((x - 1, 21, x + 1, 24), fill=GOLD_L)
+        d.rectangle((x - 1, 22, x + 1, 23), fill=RED)
+    # The fixed hand, which shows today.
     d.line((mid - 1, 22, mid, 22), fill=GOLD_L)
     d.line((mid - 2, 23, mid + 1, 23), fill=GOLD_L)
 
     # y 64: the plaque, 160x16. The game takes as much of both ends as it needs.
-    d.rectangle((0, 32, 79, 39), fill=GOLD_D)
+    d.rectangle((0, 32, 79, 39), fill=GOLD)
+    d.line((0, 39, 79, 39), fill=GOLD_D)
     half.paste(paper(6, 78, 5, 2), (1, 33))
     for x in (0, 79):
         for y in (32, 39):

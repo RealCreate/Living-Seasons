@@ -3,7 +3,9 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
+## 1.5.0
+
+For Minecraft 26.4 and 26.4.1.
 
 - **A season dial at the top of the screen.** A big golden ring with a mosaic wheel inside that turns slowly through the year.
   - Today is always in the middle, the next season comes in from the right, and every day has its number. The season length from the config sets how many there are.
