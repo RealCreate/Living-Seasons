@@ -351,7 +351,8 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		int i = animals.indexOf(passenger);
 		Vec3 spot = spot(i, animals.size(), getYRot(), steer);
 		double ground = walk(position(), getYRot(), steer, spot);
-		double y = Double.isNaN(ground) ? getY() : ground;
+		// No footing: a wall, a cliff, or land that has not loaded yet.
+		double y = Double.isFinite(ground) ? ground : getY();
 		// Up and down steps in a few ticks, not at once.
 		double now = passenger.getY();
 		if (Math.abs(now - y) < 2.5 && passenger.position().distanceToSqr(getX() + spot.x, now, getZ() + spot.z) < 9) {
@@ -495,6 +496,16 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	 * @param turn     1 is as sharp to the right as it can, -1 to the left
 	 */
 	private void drive(double throttle, double turn, double top) {
+		if (!loaded(position())) {
+			speed = 0;
+			setDeltaMovement(Vec3.ZERO);
+			return;
+		}
+		if (throttle > 0 && !loaded(position().add(new Vec3(0, 0, tier().reach() + 2).yRot(-getYRot() * Mth.DEG_TO_RAD)))) {
+			// It waits at the edge until the land ahead is there.
+			throttle = 0;
+			speed = Math.min(speed, 0);
+		}
 		boolean able = top > 0;
 		double wanted = !able ? 0 : throttle >= 0 ? top * throttle : throttle * Math.min(top, 0.1);
 		speed += Math.clamp(wanted - speed, -0.03, 0.014);
@@ -532,6 +543,10 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		}
 	}
 
+	private boolean loaded(Vec3 at) {
+		return level().getChunkSource().getChunkNow(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4) != null;
+	}
+
 	@Override
 	protected double getDefaultGravity() {
 		return 0.06;
@@ -539,7 +554,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 
 	@Override
 	public float maxUpStep() {
-		return 1.05f;
+		return (float) STEP;
 	}
 
 	/** Turns towards a place and goes there. */

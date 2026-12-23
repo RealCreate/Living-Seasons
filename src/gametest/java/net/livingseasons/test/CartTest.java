@@ -35,7 +35,7 @@ import java.util.function.Function;
 
 /**
  * Carts in a real world: harnessing, driving with the real keys, steps, walls and cliffs, carts in tow, the book, and
- * above all that nothing in a cart gets lost. LS_PART picks parts by name: drive, guided, tow, load, looks.
+ * above all that nothing in a cart gets lost. LS_PART picks parts by name: drive, edge, guided, tow, load, looks.
  */
 public class CartTest implements FabricClientGameTest {
 	private static final int Y = 150;
@@ -63,6 +63,9 @@ public class CartTest implements FabricClientGameTest {
 			if ("drive".matches(PART)) {
 				drive(context, server);
 				land(context, server);
+			}
+			if ("edge".matches(PART)) {
+				edge(context, server);
 			}
 			if ("guided".matches(PART)) {
 				guided(context, server);
@@ -376,6 +379,48 @@ public class CartTest implements FabricClientGameTest {
 		log("At the " + what + " the horses stopped at " + z);
 		check(z > 25, "They must get close to the " + what);
 		return z;
+	}
+
+	/** Fast horses reach land that the client doesn't have yet. The cart waits there, and goes on when it has come. */
+	private static void edge(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			p.teleportTo(3, Y, 3);
+			Cart cart = Carts.spawn(p.level(), new Vec3(0.5, Y, 4), 0, LOOKS[4]);
+			for (int i = 0; i < 2; i++) {
+				Mob horse = animal(p, "horse", 0, 4);
+				horse.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.6);
+				cart.harness(horse);
+			}
+			check(click(p, cart), "On the bench");
+			return 0;
+		});
+		context.waitTicks(20);
+		var gone = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+		for (int x = -2; x <= 2; x++) {
+			for (int z = 4; z <= 6; z++) {
+				gone.add(new net.minecraft.world.level.ChunkPos(x, z));
+			}
+		}
+		context.runOnClient(mc -> gone.forEach(mc.level.getChunkSource()::drop));
+		context.getInput().holdKeyFor(o -> o.keyUp, 140);
+		double z = on(server, p -> p.getVehicle().getZ());
+		log("Land missing from z 64 on, the cart waits at " + z);
+		check(z > 45 && z < 64, "It must wait at the edge of the land");
+		// And if the land under the horses goes missing.
+		var under = new net.minecraft.world.level.ChunkPos(0, 3);
+		context.runOnClient(mc -> mc.level.getChunkSource().drop(under));
+		context.getInput().holdKeyFor(o -> o.keyUp, 40);
+		check(context.computeOnClient(mc -> mc.player.getVehicle().getPassengers().stream().allMatch(e -> Math.abs(e.getY() - Y) < 3)), "Nobody may fall out of the world");
+		on(server, p -> {
+			gone.add(under);
+			gone.forEach(c -> p.connection.chunkSender.markChunkPendingToSend(p.level().getChunk(c.x(), c.z())));
+			return 0;
+		});
+		context.waitTicks(20);
+		context.getInput().holdKeyFor(o -> o.keyUp, 60);
+		double on = on(server, p -> p.getVehicle().getZ());
+		check(on > z + 15, "It must go on when the land is there, but is at " + on);
+		clean(context, server);
 	}
 
 	/** A cart of someone else, sent from place to place. */
