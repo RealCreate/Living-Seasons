@@ -102,7 +102,7 @@ public final class SkillLoot {
 
 		SkillData data = Skills.data(player);
 		List<ItemStack> found = new ArrayList<>();
-		if (context.getRandom().nextFloat() < Leveling.bonus(data.level(Skill.LUCK), SkillsConfig.INSTANCE.luckyFindChanceAtMax)) {
+		if (context.getRandom().nextFloat() < Leveling.bonus(data, Skill.LUCK, SkillsConfig.INSTANCE.luckyFindChanceAtMax)) {
 			found.add(bestOf(table, context, 2));
 		}
 		if (data.has(Perk.JACKPOT) && context.getRandom().nextFloat() < 0.1f) {
@@ -148,7 +148,7 @@ public final class SkillLoot {
 		if (kind.equals("treasure")) {
 			Skills.addXp(player, Skill.LUCK, 15);
 		}
-		if (data.has(Perk.DOUBLE_CATCH) && random.nextFloat() < 0.2f) {
+		if (random.nextFloat() < (data.has(Perk.DOUBLE_CATCH) ? 0.2f : 0f) + data.value(Upgrade.FULL_CREEL)) {
 			drops.add(drops.getFirst().copy());
 		}
 		if (data.has(Perk.SALVAGER) && random.nextFloat() < 0.05f) {
@@ -170,6 +170,14 @@ public final class SkillLoot {
 
 	private static void onKill(ServerPlayer player, Entity killed, RandomSource random, List<ItemStack> drops) {
 		SkillData data = Skills.data(player);
+		if (killed instanceof Animal && random.nextFloat() < data.value(Upgrade.PLENTY)) {
+			for (ItemStack s : List.copyOf(drops)) {
+				drops.add(s.copy());
+			}
+		}
+		if (killed instanceof Enemy && random.nextFloat() < data.value(Upgrade.GEM_EYE)) {
+			drops.add(new ItemStack(Items.EMERALD));
+		}
 		if (killed instanceof Enemy && data.has(Perk.LUCKY_STRIKE) && random.nextFloat() < 0.1f) {
 			for (ItemStack s : List.copyOf(drops)) {
 				drops.add(s.copy());

@@ -4,6 +4,7 @@ import net.livingseasons.season.Season;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.Trial;
+import net.livingseasons.skills.Upgrade;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,6 +42,47 @@ final class SkillIcons {
 			case TRIDENTS -> Items.TRIDENT;
 			case SHIELDS -> Items.SHIELD;
 			case EXPLORATION -> Items.COMPASS;
+		});
+	}
+
+	static ItemStack of(Upgrade upgrade) {
+		return stack(switch (upgrade.id()) {
+			case "mastery" -> Items.NETHER_STAR;
+			case "long_arms" -> Items.STICK;
+			case "golden_bough" -> Items.GOLDEN_APPLE;
+			case "long_haft" -> Items.STICK;
+			case "rich_seam" -> Items.RAW_GOLD;
+			case "sure_step" -> Items.SOUL_SAND;
+			case "buried_riches" -> Items.EMERALD;
+			case "hearty" -> Items.BREAD;
+			case "golden_harvest" -> Items.GOLDEN_CARROT;
+			case "deep_breath" -> Items.TURTLE_HELMET;
+			case "full_creel" -> Items.COD;
+			case "companion" -> Items.BONE;
+			case "plenty" -> Items.BEEF;
+			case "quick_blade" -> Items.GOLDEN_SWORD;
+			case "wide_sweep" -> Items.FEATHER;
+			case "heavy_swing" -> Items.GOLDEN_AXE;
+			case "bloodlust" -> Items.REDSTONE;
+			case "charge" -> Items.SUGAR;
+			case "firm_grip" -> Items.LEATHER;
+			case "skyfall" -> Items.WIND_CHARGE;
+			case "stunner" -> Items.BELL;
+			case "sea_legs" -> Items.NAUTILUS_SHELL;
+			case "salt_wounds" -> Items.PRISMARINE_CRYSTALS;
+			case "stalker" -> Items.LEATHER_BOOTS;
+			case "hunters_mark" -> Items.SPECTRAL_ARROW;
+			case "quiet_traveler" -> Items.LEATHER_HELMET;
+			case "tales" -> Items.EXPERIENCE_BOTTLE;
+			case "spring_heels" -> Items.SLIME_BALL;
+			case "cats_paws" -> Items.STRING;
+			case "gem_eye" -> Items.EMERALD;
+			case "charmed" -> Items.RABBIT_FOOT;
+			case "stone_blood" -> Items.STONE;
+			case "fireproof" -> Items.MAGMA_CREAM;
+			case "braced" -> Items.ANVIL;
+			case "plated" -> Items.IRON_INGOT;
+			default -> Items.PAPER;
 		});
 	}
 

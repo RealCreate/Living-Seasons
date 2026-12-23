@@ -24,7 +24,7 @@ public abstract class PlayerMixin {
 			}
 			if (SkillsConfig.INSTANCE.skills) {
 				SkillData data = Skills.data(player);
-				amount *= 1f - Leveling.bonus(data.level(Skill.EXPLORATION), SkillsConfig.INSTANCE.hungerSavingAtMax);
+				amount *= 1f - Leveling.reduction(data, Skill.EXPLORATION, SkillsConfig.INSTANCE.hungerSavingAtMax);
 				if (player.isSprinting() && data.has(Perk.MARATHON)) {
 					amount *= 0.5f;
 				}

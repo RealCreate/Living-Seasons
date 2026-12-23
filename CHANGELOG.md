@@ -18,11 +18,14 @@ Not released yet. The next version bump takes these notes into its own section.
   - Axes, Spears, Maces and Tridents: now every weapon has its own skill and deals up to 40% more damage. Archery covers bows and crossbows. Thrown tridents train Tridents and no longer Archery. Chopping trees still trains Woodcutting, fighting with the axe trains Axes.
   - Shields: blocked damage strikes the attacker, up to 40%. Perks include Shield Bash and Arrow Catcher.
   - Exploration: XP for every new biome, village, temple or other structure, and stretch of land. Levels make you less hungry, and perks include Pathfinder, faster on roads, and Cave Eyes. The chat says what you discovered.
+- **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. Nothing is lost: your bonus, perks and trials stay. Each prestige asks for more XP than the one before and gives 2 points to spend.
+- **Upgrades** to spend them on, three for every skill with three ranks each. Toughness can grow absorption hearts that come back and make you fireproof, Farming gives more hearts, Agility higher jumps, Woodcutting a longer reach.
+- With `trials` switched off you can now choose perks, at levels 40 and 80.
 - The skills book has three chapters: Crafts, Combat and Adventure.
-- Nine more advancements for the new skills.
-- **New sea stacks.** The rocks in the sea were cones with a grass block on every ledge, even under water. In new worlds they are steep, layered pillars, worn at the waterline, with soil and grass only on top, often in groups. Worlds you already have keep their rocks.
+- Eleven more advancements for the new skills and prestige.
+- **New rocks in the sea.** They were cones with a grass block on every ledge, even under water. In new worlds they are small reefs: broad, low boulders, smaller ones around them that barely break the surface, and rubble sloping down to the sea floor. Their shapes come from [Dannypan's boulder pack](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) (CC BY 4.0), made from models by ashkan.fancy. Rocky shores get steep, layered pillars with grass only on top. Worlds you already have keep their rocks.
 - **No more floating trees along roads.** Keeping a road clear also cut through the trunks of trees at its edge and left the rest hanging. Trees now leave room for the road. Existing worlds get this too, in land that is not generated yet.
-- **176 more advancements, 404 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
+- **178 more advancements, 406 in all, in 5 new chapters.** Most of them are about exploring, in our terrain and in Minecraft itself.
   - The Wide World: find Minecraft's lands and seas, travel far in every direction, walk the land region by region.
   - Ruins and Roads: visit villages, temples, ruins, dungeons and giant trees, and follow the roads and bridges between villages.
   - Fur and Feather: watch animals through a spyglass, some of them in every season, and ride what lets you.

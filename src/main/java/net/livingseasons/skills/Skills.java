@@ -179,8 +179,9 @@ public final class Skills {
 		}
 		SkillData before = data(player);
 		int passed = before.passed(skill);
+		int prestige = before.prestige(skill);
 		int oldLevel = before.level(skill);
-		int cap = SkillsConfig.INSTANCE.trials ? Leveling.totalXpFor(Leveling.levelCap(passed)) : Leveling.totalXpFor(Skill.MAX_LEVEL);
+		int cap = Leveling.totalXpFor(SkillsConfig.INSTANCE.trials ? Leveling.levelCap(passed) : Skill.MAX_LEVEL, prestige);
 		int oldXp = before.xp(skill);
 		int newXp = Math.min(cap, oldXp + amount);
 		SkillData after = before.withXp(skill, newXp);
@@ -188,8 +189,8 @@ public final class Skills {
 		int newLevel = after.level(skill);
 
 		if (popup && SkillsConfig.INSTANCE.xpPopups) {
-			int next = Leveling.totalXpFor(newLevel + 1);
-			int prev = Leveling.totalXpFor(newLevel);
+			int next = Leveling.totalXpFor(newLevel + 1, prestige);
+			int prev = Leveling.totalXpFor(newLevel, prestige);
 			String progress = newXp >= cap && newLevel < Skill.MAX_LEVEL ? "trial needed"
 				: newLevel >= Skill.MAX_LEVEL ? "max" : Math.round(100f * (newXp - prev) / Math.max(1, next - prev)) + "%";
 			player.sendSystemMessage(Component.literal("+" + (newXp - oldXp) + " " + skill.displayName + " XP")
@@ -197,9 +198,12 @@ public final class Skills {
 				.append(Component.literal("  Lv " + newLevel + " (" + progress + ")" + (seasonal ? "  " + skill.bonusReason : "")).withStyle(ChatFormatting.GRAY)), true);
 		}
 		if (newLevel > oldLevel) {
-			player.sendSystemMessage(Component.literal(skill.displayName + " level " + newLevel).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-				.append(Component.literal("  " + effectText(skill, newLevel)).withStyle(ChatFormatting.GRAY)));
+			player.sendSystemMessage(Component.literal(skill.displayName + (prestige > 0 ? " " + Prestige.roman(prestige) : "") + " level " + newLevel).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+				.append(Component.literal("  " + effectText(skill, after.power(skill))).withStyle(ChatFormatting.GRAY)));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+		}
+		if (newLevel > oldLevel && Prestige.ready(after, skill)) {
+			player.sendSystemMessage(Component.literal(skill.displayName + " can go on to Prestige " + Prestige.roman(prestige + 1) + ". Press K to see what it gives.").withStyle(ChatFormatting.AQUA));
 		}
 		if (oldXp < cap && newXp >= cap && passed < skill.trials.size() && SkillsConfig.INSTANCE.trials) {
 			Trial trial = skill.trials.get(passed);
@@ -277,7 +281,8 @@ public final class Skills {
 
 	/** Which perk tiers the player can choose in now: 0 = Journeyman, 1 = Master. -1 if none waiting. */
 	public static int openPerkTier(SkillData data, Skill skill) {
-		int passed = data.passed(skill);
+		// Without trials, the level alone opens the choice.
+		int passed = SkillsConfig.INSTANCE.trials ? data.passed(skill) : Math.max(data.passed(skill), data.bestLevel(skill) / Skill.TIER_LEVELS);
 		if (passed >= 2 && data.perk(skill, 0) == null) {
 			return 0;
 		}
@@ -307,21 +312,21 @@ public final class Skills {
 		};
 	}
 
-	/** How much better the skill's level makes you. */
-	public static String effectValue(Skill skill, int level) {
+	/** How much better the skill makes you. Power is {@link SkillData#power}. */
+	public static String effectValue(Skill skill, float power) {
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
 		return switch (skill) {
-			case WOODCUTTING -> String.format(Locale.ROOT, "%.2fx", 1f / Leveling.fellingTime(level));
-			case MINING, DIGGING -> "+" + percent(level, cfg.miningSpeedAtMax);
-			case FARMING -> percent(level, cfg.extraCropChanceAtMax);
-			case SWORDS, ARCHERY, AXES, SPEARS, MACES, TRIDENTS -> "+" + percent(level, cfg.combatDamageAtMax);
-			case TOUGHNESS -> "-" + percent(level, cfg.armorProtectionAtMax);
-			case FISHING -> "+" + percent(level, cfg.biteSpeedAtMax);
-			case HUSBANDRY -> percent(level, cfg.twinChanceAtMax);
-			case AGILITY -> "+" + percent(level, cfg.moveSpeedAtMax);
-			case LUCK -> percent(level, cfg.luckyFindChanceAtMax);
-			case SHIELDS -> percent(level, cfg.shieldReturnAtMax);
-			case EXPLORATION -> "-" + percent(level, cfg.hungerSavingAtMax);
+			case WOODCUTTING -> String.format(Locale.ROOT, "%.2fx", 1f / Leveling.fellingTime(power));
+			case MINING, DIGGING -> "+" + percent(power, cfg.miningSpeedAtMax);
+			case FARMING -> percent(power, cfg.extraCropChanceAtMax);
+			case SWORDS, ARCHERY, AXES, SPEARS, MACES, TRIDENTS -> "+" + percent(power, cfg.combatDamageAtMax);
+			case TOUGHNESS -> "-" + percent(power, cfg.armorProtectionAtMax);
+			case FISHING -> "+" + percent(power, cfg.biteSpeedAtMax);
+			case HUSBANDRY -> percent(power, cfg.twinChanceAtMax);
+			case AGILITY -> "+" + percent(power, cfg.moveSpeedAtMax);
+			case LUCK -> percent(power, cfg.luckyFindChanceAtMax);
+			case SHIELDS -> percent(power, cfg.shieldReturnAtMax);
+			case EXPLORATION -> "-" + percent(power, cfg.hungerSavingAtMax);
 		};
 	}
 
@@ -349,12 +354,12 @@ public final class Skills {
 	}
 
 	/** The effect for chat, such as "Mining speed +24%". */
-	public static String effectText(Skill skill, int level) {
-		return effectName(skill) + " " + effectValue(skill, level);
+	public static String effectText(Skill skill, float power) {
+		return effectName(skill) + " " + effectValue(skill, power);
 	}
 
-	private static String percent(int level, float atMax) {
-		return Math.round(Leveling.bonus(level, atMax) * 100) + "%";
+	private static String percent(float power, float atMax) {
+		return Math.round(atMax * power * 100) + "%";
 	}
 
 	public static int armorPieces(LivingEntity entity) {
@@ -372,6 +377,9 @@ public final class Skills {
 	static void onTreeFelled(ServerPlayer player, String kind, int logs) {
 		addXp(player, Skill.WOODCUTTING, Math.round(5 * TreeFelling.effort(logs)) + 5);
 		trialEvent(player, Skill.WOODCUTTING, Trial.Kind.TREE_FELLED, kind, logs, 0);
+		if (player.getRandom().nextFloat() < data(player).value(Upgrade.GOLDEN_BOUGH)) {
+			Block.popResource(player.level(), player.blockPosition(), new ItemStack(Items.GOLDEN_APPLE));
+		}
 	}
 
 	private static @Nullable String oreKind(BlockState state) {
@@ -415,7 +423,7 @@ public final class Skills {
 			trialEvent(player, Skill.MINING, Trial.Kind.BLOCK_MINED, blockId, 1, pos.getY());
 			if (ore != null) {
 				trialEvent(player, Skill.MINING, Trial.Kind.ORE_MINED, ore, 1, pos.getY());
-				if (data.has(Perk.PROSPECTOR) && level.getRandom().nextFloat() < 0.1f) {
+				if (level.getRandom().nextFloat() < (data.has(Perk.PROSPECTOR) ? 0.1f : 0f) + data.value(Upgrade.RICH_SEAM)) {
 					Block.dropResources(state, level, pos, null, player, tool);
 				}
 				if (data.has(Perk.GOLD_RUSH)) {
@@ -459,7 +467,7 @@ public final class Skills {
 	private static void onHarvest(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, String crop, ItemStack tool, SkillData data) {
 		addXp(player, Skill.FARMING, 4);
 		trialEvent(player, Skill.FARMING, Trial.Kind.HARVEST, crop, 1, 0);
-		float extra = Leveling.bonus(data.level(Skill.FARMING), SkillsConfig.INSTANCE.extraCropChanceAtMax);
+		float extra = Leveling.bonus(data, Skill.FARMING, SkillsConfig.INSTANCE.extraCropChanceAtMax);
 		if (data.has(Perk.BUMPER_CROP)) {
 			extra += 0.2f;
 		}
@@ -472,6 +480,9 @@ public final class Skills {
 			if (!drops.isEmpty()) {
 				Block.popResource(level, pos, drops.getFirst().copyWithCount(extras));
 			}
+		}
+		if (level.getRandom().nextFloat() < data.value(Upgrade.GOLDEN_HARVEST)) {
+			Block.popResource(level, pos, new ItemStack(Items.GOLDEN_CARROT));
 		}
 		if (data.has(Perk.REPLANT) && state.getBlock() instanceof CropBlock cropBlock && level.getBlockState(pos).isAir()) {
 			Item seed = state.getBlock().asItem();
@@ -549,14 +560,15 @@ public final class Skills {
 	private static void digTreasure(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, SkillData data) {
 		boolean hunter = data.has(Perk.TREASURE_HUNTER);
 		boolean archaeologist = data.has(Perk.ARCHAEOLOGIST);
-		if (!hunter && !archaeologist) {
+		float chance = (archaeologist ? 0.03f : hunter ? 0.015f : 0f) + data.value(Upgrade.BURIED_RICHES);
+		if (chance <= 0f) {
 			return;
 		}
 		if (!state.is(BlockTags.DIRT) && !state.is(BlockTags.SAND) && !state.is(Blocks.GRAVEL) && !state.is(Blocks.CLAY)) {
 			return;
 		}
 		var random = level.getRandom();
-		if (random.nextFloat() >= (archaeologist ? 0.03f : 0.015f)) {
+		if (random.nextFloat() >= chance) {
 			return;
 		}
 		float roll = random.nextFloat();
@@ -661,7 +673,7 @@ public final class Skills {
 		Skill skill = Skill.forTool(tool);
 		if ((skill == Skill.MINING || skill == Skill.DIGGING || skill == Skill.WOODCUTTING || skill == Skill.FARMING) && tool.getDestroySpeed(state) > 1f) {
 			SkillData data = data(player);
-			float mult = 1f + Leveling.bonus(data.level(skill), SkillsConfig.INSTANCE.miningSpeedAtMax);
+			float mult = 1f + Leveling.bonus(data, skill, SkillsConfig.INSTANCE.miningSpeedAtMax);
 			if (skill == Skill.MINING && pos.getY() < 0 && data.has(Perk.DEEP_DELVER)) {
 				mult *= 1.3f;
 			}
@@ -683,28 +695,28 @@ public final class Skills {
 		if (source.getEntity() instanceof ServerPlayer attacker && attacker != target) {
 			damage = Weapons.modifyDamage(attacker, target, source, damage);
 		}
-		if (source.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && data(owner).has(Perk.LOYAL_PACK)) {
-			damage *= 1.5f;
+		if (source.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner) {
+			damage *= (data(owner).has(Perk.LOYAL_PACK) ? 1.5f : 1f) * (1f + data(owner).value(Upgrade.COMPANION));
 		}
-		if (target instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && data(owner).has(Perk.LOYAL_PACK)) {
-			damage *= 0.5f;
+		if (target instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner) {
+			damage *= (data(owner).has(Perk.LOYAL_PACK) ? 0.5f : 1f) * (1f - data(owner).value(Upgrade.COMPANION));
 		}
 		if (target instanceof ServerPlayer player) {
 			SkillData data = data(player);
+			damage = Prestige.modifyTaken(player, data, source, damage);
 			if (source.is(DamageTypeTags.IS_FALL)) {
-				damage *= 1f - Leveling.bonus(data.level(Skill.AGILITY), cfg.fallProtectionAtMax);
+				damage *= 1f - Leveling.reduction(data, Skill.AGILITY, cfg.fallProtectionAtMax);
 				if (data.has(Perk.FEATHERWEIGHT) && player.getMainHandItem().is(Items.MACE)) {
 					damage *= 0.5f;
 				}
 			}
-			int level = data.level(Skill.TOUGHNESS);
 			if (source.is(DamageTypeTags.IS_FREEZING) || source.is(BodyTemperature.HYPOTHERMIA)) {
-				damage *= 1f - Leveling.bonus(level, cfg.coldResistanceAtMax);
+				damage *= 1f - Leveling.reduction(data, Skill.TOUGHNESS, cfg.coldResistanceAtMax);
 				if (data.has(Perk.WINTER_COAT)) {
 					damage *= 0.7f;
 				}
 			} else if (armorPieces(player) >= 2 && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-				damage *= 1f - Leveling.bonus(level, cfg.armorProtectionAtMax);
+				damage *= 1f - Leveling.reduction(data, Skill.TOUGHNESS, cfg.armorProtectionAtMax);
 				if (data.has(Perk.THICK_SKIN)) {
 					damage *= 0.92f;
 				}

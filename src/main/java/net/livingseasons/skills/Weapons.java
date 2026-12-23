@@ -66,7 +66,7 @@ final class Weapons {
 			return damage;
 		}
 		SkillData data = Skills.data(attacker);
-		damage *= 1f + Leveling.bonus(data.level(skill), SkillsConfig.INSTANCE.combatDamageAtMax);
+		damage *= 1f + Leveling.bonus(data, skill, SkillsConfig.INSTANCE.combatDamageAtMax);
 		switch (skill) {
 			case SWORDS -> {
 				if (data.has(Perk.CRITICAL_STRIKE) && attacker.getRandom().nextFloat() < 0.15f) {
@@ -107,6 +107,9 @@ final class Weapons {
 			case TRIDENTS -> {
 				if (data.has(Perk.SEA_HUNTER) && attacker.isInWaterOrRain()) {
 					damage *= 1.3f;
+				}
+				if (target.isInWaterOrRain()) {
+					damage *= 1f + data.value(Upgrade.SALT_WOUNDS);
 				}
 				if (data.has(Perk.THUNDERHEAD) && source.getDirectEntity() instanceof ThrownTrident && attacker.getRandom().nextFloat() < 0.15f) {
 					damage += 5f;
@@ -164,6 +167,9 @@ final class Weapons {
 					Skills.addXp(attacker, skill, Math.round(dealt) + (int) (distance / 6));
 					Skills.trialEvent(attacker, skill, Trial.Kind.ARROW_HIT, type, 1, distance);
 				}
+				if (skill == Skill.ARCHERY && data.rank(Upgrade.HUNTERS_MARK) > 0) {
+					target.addEffect(new MobEffectInstance(MobEffects.GLOWING, Math.round(data.value(Upgrade.HUNTERS_MARK) * 20), 0));
+				}
 				if (skill == Skill.TRIDENTS && source.getDirectEntity() != attacker && data.has(Perk.HARPOON)) {
 					Vec3 pull = attacker.position().subtract(target.position());
 					push(target, pull.normalize().scale(Math.min(2.2, 0.35 + pull.length() * 0.09)).add(0, 0.25, 0));
@@ -175,7 +181,10 @@ final class Weapons {
 				}
 			}
 			case MACES -> {
-				if (data.has(Perk.HEAVY_HANDED)) {
+				if (attacker.getRandom().nextFloat() < data.value(Upgrade.STUNNER)) {
+					target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 6));
+					target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 3));
+				} else if (data.has(Perk.HEAVY_HANDED)) {
 					target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3));
 				}
 			}
@@ -230,6 +239,9 @@ final class Weapons {
 			}
 			Skills.trialEvent(killer, skill, Trial.Kind.ARROW_KILL, type, 1, killer.distanceTo(killed));
 		}
+		if (skill == Skill.AXES && data.rank(Upgrade.BLOODLUST) > 0) {
+			killer.heal(data.value(Upgrade.BLOODLUST));
+		}
 		if (skill == Skill.AXES && data.has(Perk.FRENZY)) {
 			killer.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 160, 0, true, false, true));
 		}
@@ -251,7 +263,7 @@ final class Weapons {
 		Skills.trialEvent(player, Skill.SHIELDS, Trial.Kind.BLOCK, key, 1, damage);
 
 		if (source.getDirectEntity() instanceof LivingEntity attacker) {
-			float back = damage * Leveling.bonus(data.level(Skill.SHIELDS), SkillsConfig.INSTANCE.shieldReturnAtMax);
+			float back = damage * Leveling.bonus(data, Skill.SHIELDS, SkillsConfig.INSTANCE.shieldReturnAtMax);
 			if (back >= 0.5f) {
 				echo = true;
 				try {

@@ -30,7 +30,7 @@ public final class WorldSettings {
 	public static final int MAX_TOP = 2031;
 	/** The game only allows build limits in steps of this many blocks. */
 	public static final int TOP_STEP = 16;
-	/** The newest look of our rocks: 1 is that of 1.2.1 and 1.3.0, 2 has bare sea stacks and no grass under water. */
+	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -53,7 +53,7 @@ public final class WorldSettings {
 	public boolean villageRoads = true;
 	/**
 	 * Which look the world's rocks have. Not a choice: new worlds get the newest, and a world keeps what it was made with.
-	 * Files from 1.3.0 and older do not have this and mean 1.
+	 * Files from 1.3.1 and older do not have this and mean 1.
 	 */
 	public int rockShapes = ROCK_SHAPES;
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */

@@ -7308,6 +7308,54 @@
     ]
    },
    {
+    "id": "prestige",
+    "parent": "grandmaster",
+    "icon": "minecraft:gold_block",
+    "frame": "challenge",
+    "title": "From the Top",
+    "description": "Reach Prestige I in any skill",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/prestige"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "prestige_three",
+    "parent": "prestige",
+    "icon": "minecraft:netherite_block",
+    "frame": "challenge",
+    "title": "Third Time's a Charm",
+    "description": "Reach Prestige III in any skill",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/prestige"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "skills_done",
     "parent": "grandmaster",
     "icon": "minecraft:beacon",

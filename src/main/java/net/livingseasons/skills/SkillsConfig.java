@@ -34,6 +34,13 @@ public final class SkillsConfig {
 	/** Show "+XP" above the hotbar while you work. */
 	public boolean xpPopups = true;
 
+	/** How often a skill at level 100 can start again. 0 turns prestige off. */
+	public int maxPrestige = 5;
+	/** How much more XP each prestige asks for: 0.5 = 1.5 times as much in Prestige I, twice as much in Prestige II. */
+	public float prestigeXpStep = 0.5f;
+	/** Points for upgrades that each prestige gives. Everything a skill offers costs 12. */
+	public int pointsPerPrestige = 2;
+
 	/** At level 100: extra mining and digging speed (0.6 = +60%). */
 	public float miningSpeedAtMax = 0.6f;
 	/** At level 100: extra damage with every weapon. */
@@ -85,6 +92,9 @@ public final class SkillsConfig {
 		fellingTimeAtLevel1 = Math.clamp(fellingTimeAtLevel1, 0.01f, 20f);
 		fellingTimeAtLevel100 = Math.clamp(fellingTimeAtLevel100, 0.01f, 20f);
 		xpCurveMultiplier = Math.clamp(xpCurveMultiplier, 0.01f, 100f);
+		maxPrestige = Math.clamp(maxPrestige, 0, 10);
+		prestigeXpStep = Math.clamp(prestigeXpStep, 0f, 10f);
+		pointsPerPrestige = Math.clamp(pointsPerPrestige, 0, 12);
 		miningSpeedAtMax = Math.clamp(miningSpeedAtMax, 0f, 5f);
 		combatDamageAtMax = Math.clamp(combatDamageAtMax, 0f, 5f);
 		extraCropChanceAtMax = Math.clamp(extraCropChanceAtMax, 0f, 1f);
