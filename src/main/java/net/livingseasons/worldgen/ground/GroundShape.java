@@ -1,0 +1,197 @@
+package net.livingseasons.worldgen.ground;
+
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import net.livingseasons.mixin.NoiseColumnAccessor;
+import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+
+/**
+ * Blends the land into large structures of any mod: hills slope down to them and hollows are filled up to their floor, instead
+ * of ending at a straight wall. It works on the bare land of a chunk, so the slopes get the biome's own grass, sand and trees.
+ *
+ * <p>Everything here follows from the structures' own pieces and the generator's heights, so a chunk looks the same whenever it
+ * is made. It would leave steps next to land that is already finished, so only worlds made with it have it
+ * ({@link WorldSettings#groundShapes}).
+ */
+public final class GroundShape {
+	/** On the game's ChunkTerrainBuilder. */
+	public interface Target {
+		void livingseasons$shape(@Nullable GroundShape shape);
+	}
+
+	/** What is known about the structures that are loaded. */
+	private static final Cache<StructureStart, Optional<Site>> SITES = CacheBuilder.newBuilder().weakKeys().build();
+	/** This much ground below a new surface is made solid, so that no cave opens up under it. */
+	private static final int CRUST = 5;
+
+	/** How far below a new surface its biome reaches. */
+	private static final int BIOME_DEPTH = 12;
+
+	private record Near(Site site, int[] edge) {
+	}
+
+	private final List<Near> sites;
+	private final long seed;
+
+	private GroundShape(List<Near> sites, long seed) {
+		this.sites = sites;
+		this.seed = seed;
+	}
+
+	/** The shape of a chunk's ground, or null if there is nothing near it that changes it. */
+	public static @Nullable GroundShape of(WorldGenRegion region, ChunkGenerator generator, RandomState random, ChunkPos chunk) {
+		ServerLevel level = region.getLevel();
+		if (WorldSettings.active().groundShapes < 1 || level.dimension() != Level.OVERWORLD || !level.structureManager().shouldGenerateStructures()) {
+			return null;
+		}
+		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		List<Near> near = new ArrayList<>();
+		for (int x = -Site.SIGHT; x <= Site.SIGHT; x++) {
+			for (int z = -Site.SIGHT; z <= Site.SIGHT; z++) {
+				Map<Structure, StructureStart> starts = region.getChunk(chunk.x() + x, chunk.z() + z, ChunkStatus.STRUCTURE_STARTS).getAllStarts();
+				for (Map.Entry<Structure, StructureStart> entry : starts.entrySet()) {
+					Structure structure = entry.getKey();
+					StructureStart start = entry.getValue();
+					if (start.getPieces().isEmpty() || structure.step() == GenerationStep.Decoration.UNDERGROUND_STRUCTURES
+						|| structure.step() == GenerationStep.Decoration.STRONGHOLDS
+						|| structure.terrainAdaptation() == TerrainAdjustment.BURY || structure.terrainAdaptation() == TerrainAdjustment.ENCAPSULATE
+						|| structures.wrapAsHolder(structure).is(StructureTags.VILLAGE)) {
+						continue;
+					}
+					Site site = site(level, generator, random, start);
+					if (site != null && site.touches(chunk)) {
+						near.add(new Near(site, site.edgeNear(chunk)));
+					}
+				}
+			}
+		}
+		return near.isEmpty() ? null : new GroundShape(near, level.getSeed());
+	}
+
+	/** What a structure means for the land, or null if the land stays as it is. Worked out once per structure. */
+	public static @Nullable Site site(ServerLevel level, ChunkGenerator generator, RandomState random, StructureStart start) {
+		try {
+			return SITES.get(start, () -> Optional.ofNullable(Site.of(start, level.getStructureTemplateManager(), generator.getSeaLevel(),
+				(x, z) -> generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random)))).orElse(null);
+		} catch (ExecutionException e) {
+			throw new IllegalStateException("Could not read a structure", e);
+		}
+	}
+
+	/**
+	 * Moves the ground of one column.
+	 *
+	 * @return the height below which nothing of the column is surface, or Integer.MAX_VALUE if it was left alone
+	 */
+	public int apply(ChunkAccess chunk, NoiseColumn column, int x, int z) {
+		int top = column.findTopSolidBlockY();
+		if (top < column.minBlockY()) {
+			return Integer.MAX_VALUE;
+		}
+		double height = height(x, z, top);
+		int target = Math.min(Mth.floor(height + 0.5), column.maxBlockY());
+		if (target == top) {
+			return Integer.MAX_VALUE;
+		}
+
+		BlockState[] blocks = ((NoiseColumnAccessor) column).livingseasons$blocks();
+		if (target < top) {
+			for (int i = Math.max(0, target + 1 - column.minBlockY()); i <= column.topIndexY(); i++) {
+				blocks[i] = NoiseColumn.AIR;
+			}
+			lowerBiome(chunk, x, z, target - BIOME_DEPTH, top);
+		}
+		for (int y = Math.max(column.minBlockY(), Math.min(top, target - CRUST)); y <= target; y++) {
+			column.setSolid(y);
+		}
+		// How steep the new ground is decides between grass and bare rock.
+		((NoiseColumnAccessor) column).livingseasons$surfaceGradientX(gradient(column.surfaceGradientX(), height(x + 1, z, top) - height(x - 1, z, top)));
+		((NoiseColumnAccessor) column).livingseasons$surfaceGradientZ(gradient(column.surfaceGradientZ(), height(x, z + 1, top) - height(x, z - 1, top)));
+		return target - 8;
+	}
+
+	/** Brings the biome of the old surface down to the new one. Otherwise cave biomes would come to light where much land goes. */
+	private static void lowerBiome(ChunkAccess chunk, int x, int z, int from, int top) {
+		Holder<Biome> biome = chunk.getBiome(x, top + 1, z);
+		for (int y = Math.max(chunk.getMinY(), from); y <= Math.min(chunk.getMaxY(), top); y++) {
+			if (chunk.getBiome(x, y, z) != biome
+				&& chunk.getSection(chunk.getSectionIndex(y)).getBiomes() instanceof PalettedContainer<Holder<Biome>> biomes) {
+				biomes.set(x & 15, y & 15, z & 15, biome);
+			}
+		}
+	}
+
+	private static int gradient(int old, double now) {
+		int slope = (int) Math.round(now);
+		return Math.abs(old) <= Math.abs(slope) + 1 ? old : slope;
+	}
+
+	/** Where ground that would lie at a height ends up. */
+	public double height(int x, int z, double height) {
+		double uneven = Double.NaN;
+		List<double[]> limits = new ArrayList<>(sites.size());
+		for (Near near : sites) {
+			if (Double.isNaN(uneven)) {
+				uneven = uneven(x, z);
+			}
+			double[] limit = near.site.at(x, z, near.edge, uneven);
+			if (limit != null) {
+				limits.add(limit);
+			}
+		}
+		// The nearest structure has the last word.
+		limits.sort((a, b) -> Double.compare(b[2], a[2]));
+		for (double[] limit : limits) {
+			double off = height - limit[0], free = limit[1];
+			double much = free <= 0 ? 0 : off / free;
+			height = free <= 0 ? limit[0] : limit[0] + off / Math.cbrt(1 + Math.abs(much * much * much));
+		}
+		return height;
+	}
+
+	/** Slow waves over the land, -1 to 1. */
+	private double uneven(int x, int z) {
+		return Math.clamp(wave(x, z, 27, 1) * 0.75 + wave(x, z, 9, 2) * 0.35, -1, 1);
+	}
+
+	private double wave(int x, int z, int size, int salt) {
+		int cx = Math.floorDiv(x, size), cz = Math.floorDiv(z, size);
+		double tx = Mth.smoothstep((float) Math.floorMod(x, size) / size), tz = Mth.smoothstep((float) Math.floorMod(z, size) / size);
+		return Mth.lerp2(tx, tz, corner(cx, cz, salt), corner(cx + 1, cz, salt), corner(cx, cz + 1, salt), corner(cx + 1, cz + 1, salt));
+	}
+
+	private double corner(int x, int z, int salt) {
+		long h = seed + salt * 0x9E3779B97F4A7C15L + x * 0xC2B2AE3D27D4EB4FL + z * 0x165667B19E3779F9L;
+		h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
+		h = (h ^ h >>> 27) * 0x94D049BB133111EBL;
+		return ((h ^ h >>> 31) >>> 11) * 0x1.0p-52 - 1;
+	}
+}

@@ -32,7 +32,13 @@
 		"PackConfigMixin",
 		"ServerPacksSourceMixin",
 		"PlayerAdvancementsMixin",
-		"BeehiveBlockMixin"
+		"BeehiveBlockMixin",
+		"ChunkTerrainBuilderMixin",
+		"MaterialRuleContextMixin",
+		"NoiseBasedChunkGeneratorMixin",
+		"NoiseColumnAccessor",
+		"SinglePoolElementAccessor",
+		"StructureTemplateAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

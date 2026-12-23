@@ -16,6 +16,25 @@ Not released yet. The next version bump takes these notes into its own section.
 - **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
 - Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
 
+## 1.8.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The season dial tucks itself in at the top of the screen.** Only a small sign with the season and the day stays, right above any boss bars.
+  - At sunrise the dial comes down, turns the wheel to the new day and goes back up. It also shows itself once when you enter a world.
+  - The J key keeps it down all the time, and tucks it in again. You can change the key in the controls.
+  - It is a quarter smaller. `seasonDialSize` in the config can be `small`, `medium` or `large`.
+- A day of the season now always begins at sunrise, also after `/time set` or `/season set`.
+- Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
+## 1.8.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Big buildings sit in the land.** Large structures from other mods used to cut a straight wall into the hill next to them, or stand on a tall bare base. In new worlds the land now slopes down to them and rises up to their floor, with the biome's own grass, sand and trees right up to the walls.
+  - It reads the shape of each building, so it works with any mod that builds its structures the way Minecraft does. Ships, floating and underground structures are left alone.
+  - Villages are not part of this yet. Worlds you already have keep their land as it is.
+
 ## 1.7.0
 
 For Minecraft 26.4 and 26.4.1.

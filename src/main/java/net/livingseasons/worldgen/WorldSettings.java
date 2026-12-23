@@ -32,6 +32,8 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
+	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them. */
+	public static final int GROUND_SHAPES = 1;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -56,6 +58,8 @@ public final class WorldSettings {
 	 * Files from 1.3.1 and older do not have this and mean 1.
 	 */
 	public int rockShapes = ROCK_SHAPES;
+	/** How the land lies around large structures. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
+	public int groundShapes = GROUND_SHAPES;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */
@@ -95,6 +99,7 @@ public final class WorldSettings {
 			}
 		}
 		settings.rockShapes = ROCK_SHAPES;
+		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
 		return settings;
 	}
@@ -111,6 +116,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("rockShapes")) {
 				json.addProperty("rockShapes", 1);
+			}
+			if (!json.has("groundShapes")) {
+				json.addProperty("groundShapes", 0);
 			}
 			if (!json.has("fallenPetals")) {
 				json.addProperty("fallenPetals", false);
@@ -148,6 +156,7 @@ public final class WorldSettings {
 		giantTrees = limit(giantTrees, 0, 2);
 		boulders = limit(boulders, 0, 3);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
+		groundShapes = Math.max(0, Math.min(GROUND_SHAPES, groundShapes));
 		daysPerSeason = Math.max(0, Math.min(365, daysPerSeason));
 		return this;
 	}
