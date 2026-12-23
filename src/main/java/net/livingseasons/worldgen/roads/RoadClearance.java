@@ -40,7 +40,7 @@ public final class RoadClearance {
 		RoadBuilder.Spot spot = RoadBuilder.nearest(near, x >> 4, z >> 4, x, z);
 		if (spot != null && RoadBuilder.trimmed(spot) && spot.road().kind[spot.index()] == Road.GROUND) {
 			int up = y - RoadBuilder.height(network, near, x >> 4, z >> 4, spot, x, z);
-			if (up >= 1 && up <= RoadBuilder.HEADROOM) {
+			if (up >= 1 && up <= spot.road().headroom()) {
 				return true;
 			}
 		}

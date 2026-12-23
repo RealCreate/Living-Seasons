@@ -145,6 +145,25 @@ public class CartRoadsTest implements FabricClientGameTest {
 				film(context, server, road, cart, first);
 				return;
 			}
+			// The land has to be there before the cart is, or it waits at the edge of it.
+			for (int i = start; i < end; i += 48) {
+				int part = i;
+				server.computeOnServer(s -> {
+					for (int j = part; j < Math.min(end, part + 48); j += 4) {
+						for (int dx = -1; dx <= 1; dx++) {
+							for (int dz = -1; dz <= 1; dz++) {
+								int cx = ((int) Math.floor(road.x[j]) >> 4) + dx;
+								int cz = ((int) Math.floor(road.z[j]) >> 4) + dz;
+								s.overworld().setChunkForced(cx, cz, true);
+								s.overworld().getChunk(cx, cz);
+							}
+						}
+					}
+					return null;
+				});
+				context.waitTicks(2);
+			}
+			System.out.println("[CartRoadsTest] the land is ready");
 			int k = start;
 			int waited = 0;
 			boolean bridge = false;

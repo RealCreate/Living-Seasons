@@ -18,10 +18,12 @@ import java.util.Locale;
 
 /**
  * Builds every bridge design over a river or ravine in an empty world, checks that each can be walked without jumping,
- * and photographs it. LS_BRIDGE picks designs by name, LS_WOOD=cherry,mangrove the wood of each, LS_ROLL changes the random details.
+ * and photographs it. LS_BRIDGE picks designs by name, LS_WOOD=cherry,mangrove the wood of each, LS_ROLL changes the random details,
+ * LS_HALF=2 draws them as narrow as in worlds from before there were carts.
  */
 public class BridgeShowroomTest implements FabricClientGameTest {
 	static final int BANK = 90;
+	private static final int HALF = Integer.parseInt(System.getenv().getOrDefault("LS_HALF", "" + Road.WIDE));
 
 	record Show(BridgeDesign design, Masonry stone, Timber wood, int length, int deep, int rise) {
 	}
@@ -126,7 +128,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 				}
 			}
 		}
-		Blueprint bridge = BridgeArchitect.draw(show.design, show.stone, show.wood, 0, z0, true, BANK, BANK + show.rise, floor, water, roll);
+		Blueprint bridge = BridgeArchitect.draw(HALF, show.design, show.stone, show.wood, 0, z0, true, BANK, BANK + show.rise, floor, water, roll);
 		for (int cx = -2; cx <= (length + 16) >> 4; cx++) {
 			for (int cz = (z0 >> 4) - 1; cz <= (z0 >> 4) + 1; cz++) {
 				bridge.build(new RoadBuilder(null, level, level.getChunk(cx, cz), level.structureManager()), cx, cz);
@@ -145,11 +147,11 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 		walk(level, show, bridge, z0, failures);
 	}
 
-	/** Walks three lanes from bank to bank. */
+	/** Goes along every lane from bank to bank, with room for a loaded cart above it on the wide ones. */
 	private static void walk(ServerLevel level, Show show, Blueprint bridge, int z0, List<String> failures) {
 		int bad = 0;
 		String example = "";
-		for (int lane = -1; lane <= 1; lane++) {
+		for (int lane = -HALF; lane <= HALF; lane++) {
 			double previous = BANK + 1;
 			for (int a = -1; a <= show.length; a++) {
 				int deck = bridge.base(a);
@@ -163,7 +165,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 					}
 				}
 				boolean room = true;
-				for (double up : new double[] {0.55, 1.1, 1.78}) {
+				for (double up = 0.55; up < (HALF == Road.WIDE && Math.abs(lane) < HALF ? 3.5 : 2); up += 0.5) {
 					BlockPos p = BlockPos.containing(a + 0.5, feet + up, z0 + lane + 0.5);
 					room &= level.getBlockState(p).getCollisionShape(level, p).isEmpty();
 				}
