@@ -338,6 +338,33 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
 - The ender dragon, the wither and the warden keep their own strength.
 
+## Your own dragon
+
+![All seven varieties of dragon in the air](docs/dragons.png)
+
+The egg that the Ender Dragon leaves behind is a real egg now.
+
+1. **Wake it.** Stand the dragon egg on a lit campfire or a magma block. Its cracks begin to glow, and after 20 minutes it is ready. Touch it, and your dragon hatches.
+2. **Feed it.** A dragon grows by itself in about two hours of play, and faster with food. What it eats most while it grows decides what it becomes, and with it its colors, its glow and its breath:
+
+| Variety | Food | Breath |
+|---|---|---|
+| Void | ender pearls, eyes of ender, chorus fruit | lifts enemies off the ground |
+| Ember | magma cream, blaze rods and powder, fire charges | burns |
+| Frost | snowballs and ice | freezes and slows |
+| Bloom | flowers, berries, honey | poisons, and heals the rider |
+| Sun | golden apples and carrots, glistering melon, gold nuggets | makes enemies glow and weakens them |
+| Soul | bones, soul sand and soil, wither roses, ghast tears | withers |
+| Tide | fish, kelp, prismarine | throws enemies back |
+
+   Meat feeds it without changing it. A **morsel** counts as much as eight ordinary meals, and five morsels of one kind turn even a grown dragon.
+
+3. **Earn it.** A grown dragon takes a saddle, and asks for Riding 35, Strength 30, Toughness 30 and Luck 15 before it carries you.
+4. **Fly.** It flies where you look. Jump takes it up, sneak takes it down, and `R` breathes. A dive wins speed. A friend can sit behind you. After growing up it keeps growing, slowly, up to the size of the Ender Dragon.
+
+- On its own it follows you, also through the air, and fights what you fight. Its breath spares animals, villagers, pets and friends. Click it with sneak to let it sit.
+- **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
+
 ## Advancements
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
@@ -407,6 +434,8 @@ Everyone can use `/season`, `/skills` and `/village`. The other commands are for
 
 `runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `tradingStyle` (true) shows trading as a page of a book, off brings back Minecraft's own window or that of your resource pack. `placeTitles` (true) shows the name of a biome or dimension when you enter it.
 
+`dragonHatchMinutes` (20) is how long a dragon egg has to lie warm, and `dragonGrowMinutes` (120) how long a dragon takes to grow up without food.
+
 `dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), and `dangerMessages` (true) shows the line above the hotbar.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
@@ -426,6 +455,8 @@ A file in `data/<namespace>/livingseasons/mount_demands/` says what an animal as
 ```
 
 `mount` is an entity type or a `#tag` of them. A level you leave out is not asked for. The best level a player ever had counts, so a prestige never takes a mount away. Creative players and passengers behind another rider are always welcome.
+
+Dragon food is in the item tags `livingseasons:dragon_food/<variety>`, and the block tag `livingseasons:warms_dragon_eggs` says what wakes an egg. `Dragons.spawnWild` makes a wild dragon that guards a place.
 
 The extra loot by distance is in the loot tables `livingseasons:danger/fight_1` to `4` and `danger/chest_1` to `4`, one for every five danger levels. The entity tag `livingseasons:keeps_own_strength` leaves a mob out, and `livingseasons:wears_armor_further_out` gives it armor. Code can ask `Danger.level(level, pos)`, and `Fights.rewardLevel(mob)` tells a mob that was really fought from one in a farm.
 

@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.runes.Runestones;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -124,6 +125,10 @@ public final class Riding {
 	}
 
 	private static boolean isWild(Mob mob) {
+		// A wild dragon belongs to nobody and never will, so it asks for nothing.
+		if (mob instanceof Dragon dragon && dragon.isWild()) {
+			return false;
+		}
 		return mob instanceof TamableAnimal pet ? !pet.isTame() : mob instanceof AbstractHorse horse && !horse.isTamed();
 	}
 

@@ -11,6 +11,7 @@
     {
       "id": "minecraft:warden",
       "required": false
-    }
+    },
+    "livingseasons:dragon"
   ]
 }

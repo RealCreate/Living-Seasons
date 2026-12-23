@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.29.0
+## 1.31.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads between villages.
 
@@ -14,6 +14,17 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads be
 - Minecraft's own wandering trader comes as he always did.
 - Two new advancements: Safe Travels and Friend of the Long Road.
 - New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
+
+## 1.30.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Hatch your own dragon.** Stand the dragon egg on a lit campfire or a magma block. Its cracks glow more and more, and after 20 minutes a touch lets the dragon out.
+- **What you feed it decides what it becomes**: a Void, Ember, Frost, Bloom, Sun, Soul or Tide Dragon, each with its own horns, colors, glow and breath. Five morsels of one kind turn even a grown one.
+- **It grows** in about two hours, faster with food, and after that slowly on to the size of the Ender Dragon.
+- **Fly it.** A grown dragon with a saddle carries you and a friend, if you have Riding 35, Strength 30, Toughness 30 and Luck 15. It flies where you look: jump is up, sneak is down, and `R` breathes.
+- **You never lose it.** If it falls, its egg comes back to you with its name, size, variety and saddle.
+- `dragonHatchMinutes` and `dragonGrowMinutes` in `config/livingseasons.json` set the times.
 
 ## 1.28.0
 
