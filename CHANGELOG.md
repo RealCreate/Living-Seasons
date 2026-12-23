@@ -15,6 +15,12 @@ For Minecraft 26.4 and 26.4.1.
 - A finished chop always brings the whole tree down, even if your axe breaks from it.
 - In `livingseasons-skills.json`, `fellingSizes` replaces `maxTreeLogs`. If you had changed that, set it again there.
 
+## 1.12.3
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Fixed a crash while exploring new worlds.** When a tree grew right at the edge of a large village's area, the game could stop with "Requested chunk unavailable during world generation". Worlds this happened in are fine, just open them with this version.
+
 ## 1.12.2
 
 For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.
