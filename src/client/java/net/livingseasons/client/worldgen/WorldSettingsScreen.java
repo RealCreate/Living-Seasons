@@ -60,6 +60,7 @@ public class WorldSettingsScreen extends Screen {
 			new Choice("giants", values("off", 0, "rare", 0.4, "normal", 1, "common", 1.5), s -> s.giantTrees, (s, v) -> s.giantTrees = v),
 			new Choice("boulders", values("off", 0, "rare", 0.4, "normal", 1, "common", 2), s -> s.boulders, (s, v) -> s.boulders = v),
 			new Choice("roads", values("off", 0, "on", 1), s -> s.villageRoads ? 1.0 : 0.0, (s, v) -> s.villageRoads = v > 0.5),
+			new Choice("structures", values("off", 0, "on", 1), s -> s.yungsStructures.isEmpty() ? 0.0 : 1.0, (s, v) -> s.setYungsStructures(v > 0.5)),
 			new Choice("season", List.of(new Value("season_default", 0), new Value("season_3", 3), new Value("season_7", 7),
 					new Value("season_14", 14), new Value("season_28", 28)), s -> (double) s.daysPerSeason, (s, v) -> s.daysPerSeason = v.intValue()));
 

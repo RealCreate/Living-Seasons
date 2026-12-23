@@ -66,11 +66,15 @@ public final class SkillLoot {
 
 	/** Chests, barrels, chest minecarts and vaults that hold generated treasure. Dispensers in traps use these tables too. */
 	static boolean isTreasure(String table) {
-		return table.startsWith("chests/") && !table.contains("dispenser");
+		return (table.startsWith("chests/") || table.contains("/chests/")) && !table.contains("dispenser");
 	}
 
 	/** The kind of place a chest stands in: "village", "stronghold", "bastion" and so on. */
 	static String place(String table) {
+		int folder = table.indexOf("/chests/");
+		if (folder > 0) {
+			return table.substring(0, folder); // zombie_dungeon/chests/common, in YUNG's dungeons
+		}
 		String name = table.substring("chests/".length());
 		int slash = name.indexOf('/');
 		if (slash > 0) {

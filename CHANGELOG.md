@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.9.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **YUNG's structures are built in.** New worlds get changed copies of YUNG's Better Dungeons, Mineshafts, Strongholds, Desert Temples, Jungle Temples, Witch Huts, Ocean Monuments, Nether Fortresses and End Island, and YUNG's Extras. Nothing else to install.
+  - They know our biomes: mineshafts are built from the wood and stone of the land above, and deserts, swamps and jungles of ours have temples, huts and ruins too.
+  - The Luck skill works on their chests.
+  - Wells, obelisks and swamp ruins keep off roads and out of villages.
+  - Worlds you already have stay as they are. For a new world, "YUNG's structures" on the world settings page turns them off.
+- **The name of the land** appears for a moment when you enter another biome or dimension, from Traveler's Titles, in the letters of our books. `placeTitles` in the config turns it off.
+- All credit for these goes to YUNGNICKYOUNG and Acarii. Their mods are LGPL-3.0, and so are our copies: see `yungs/README.md`. If you use the original mods, remove them, because both cannot run together.
+
 ## 1.8.2
 
 For Minecraft 26.4 and 26.4.1.

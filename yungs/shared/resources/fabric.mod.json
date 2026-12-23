@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "livingseasons_yungs",
+	"version": "${version}",
+	"name": "YUNG's Structures for Living Seasons",
+	"description": "Changed copies of YUNG's Better structure mods, made to fit Living Seasons worlds. Not made or supported by YUNG.",
+	"authors": ["YUNGNICKYOUNG", "Acarii"],
+	"contributors": ["Living Seasons (port and changes)"],
+	"contact": {
+		"homepage": "https://github.com/YUNG-GANG/YUNGs-Mods",
+		"sources": "https://github.com/realcreate/living-seasons/tree/main/yungs"
+	},
+	"license": "LGPL-3.0-only",
+	"environment": "*",
+	"provides": ["yungsapi", "betterdungeons", "bettermineshafts", "betterdeserttemples", "betterendisland", "betterfortresses", "betterjungletemples", "betteroceanmonuments", "betterstrongholds", "betterwitchhuts", "yungsextras", "travelerstitles"],
+	"entrypoints": {
+		"main": ["net.livingseasons.yungs.Yungs"],
+		"client": ["com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesClient"]
+	},
+	"mixins": [
+		"livingseasons_yungs.mixins.json",
+		"yungsapi.mixins.json",
+		"yungsapi_fabric.mixins.json",
+		"betterdungeons.mixins.json",
+		"bettermineshafts.mixins.json",
+		"betterdeserttemples.mixins.json",
+		"betterendisland.mixins.json",
+		"betterfortresses.mixins.json",
+		"betterjungletemples.mixins.json",
+		"betteroceanmonuments.mixins.json",
+		"betterstrongholds.mixins.json",
+		"betterwitchhuts.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${minecraft_range}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

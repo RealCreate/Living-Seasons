@@ -107,6 +107,7 @@ public final class LivingWorlds {
 		if (at < 0) {
 			WorldSettings other = new WorldSettings();
 			other.groundShapes = 0;
+			other.setYungsStructures(false);
 			WorldSettings.activate(other);
 			return opened;
 		}
@@ -120,6 +121,9 @@ public final class LivingWorlds {
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
 			settings.groundShapes = isNew ? WorldSettings.GROUND_SHAPES : 0;
 			settings.fallenPetals = isNew;
+			if (!isNew) {
+				settings.setYungsStructures(false);
+			}
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
