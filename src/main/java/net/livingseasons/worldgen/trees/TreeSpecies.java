@@ -1,5 +1,9 @@
 package net.livingseasons.worldgen.trees;
 
+import net.livingseasons.worldgen.WorldgenBlocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -19,6 +23,8 @@ public final class TreeSpecies {
 		UMBRELLA,
 		/** A thin curved trunk with a crown of arching fronds. */
 		PALM,
+		/** Bare limbs that sweep out and up, each with one big round puff of leaves at its end, like a cloud. */
+		CLOUD,
 		/** Small and round, on almost no trunk. */
 		BUSH
 	}
@@ -32,6 +38,9 @@ public final class TreeSpecies {
 	/** A second leaf block mixed in, and how much of the crown it takes. */
 	public String leaves2 = null;
 	public double leaves2Share = 0;
+
+	/** The wood and leaves of Biomes O' Plenty that take their place in worlds that build with that mod's blocks; null keeps ours. */
+	private @Nullable String plentyWood, plentyLeaves;
 
 	public double minHeight = 8, maxHeight = 12;
 	/** Trunk radius at chest height, and how much wider the foot is (1 = no flare). */
@@ -82,6 +91,21 @@ public final class TreeSpecies {
 
 	public static Map<String, TreeSpecies> all() {
 		return ALL;
+	}
+
+	/** This tree's log, wood or leaves in the world that is loading, by the end of the block's name. */
+	BlockState block(String end) {
+		boolean leaf = end.equals("_leaves");
+		String plenty = leaf ? plentyLeaves : plentyWood;
+		return WorldgenBlocks.block(plenty == null ? null : plenty + end, (leaf ? leaves : wood) + end);
+	}
+
+	private static void plenty(@Nullable String wood, @Nullable String leaves, String... trees) {
+		for (String tree : trees) {
+			TreeSpecies s = get(tree);
+			s.plentyWood = wood;
+			s.plentyLeaves = leaves;
+		}
 	}
 
 	private static TreeSpecies add(String name, Form form, String wood, String leaves, double min, double max) {
@@ -207,9 +231,34 @@ public final class TreeSpecies {
 		add("cypress", Form.CONIFER, "spruce", "spruce", 13, 22).trunk(0.5, 1.2, 0, 0).crown(0.06, 1.9).needles(0.35, 1.5, -0.3);
 		add("olive", Form.SPREADING, "oak", "acacia", 6, 9).trunk(1.0, 1.5, 5, 2.2).crown(0.26, 4.6).limbs(5, 1, 0.66, 0.03, 0.34).clump(2.4, 1.5, 0.42).bend(0.16);
 		add("swamp_cypress", Form.SPREADING, "mangrove", "oak", 20, 30).trunk(1.1, 2.6, 8, 3).crown(0.55, 6).limbs(8, 1, 0.8, -0.005, 0.12).clump(2.6, 1.3, 0.45).bend(0.02).strands = 5;
+		// Clouds: clump is the size of the puff at the end of a limb, half width and half height.
+		add("cloud_tree", Form.CLOUD, "dark_oak", "oak", 40, 50).trunk(2.6, 1.9, 10, 3.2).crown(0.29, 17.5).limbs(8, 1, 0.7, 0, 0.1).clump(6, 5.6, 0.1).bend(0.2).mix("azalea", 0.15);
+		add("small_cloud_tree", Form.CLOUD, "dark_oak", "oak", 15, 23).trunk(1.1, 1.8, 6, 3).crown(0.32, 7.5).limbs(5, 0, 0.7, 0, 0.1).clump(3.6, 3.3, 0.12).bend(0.24).mix("azalea", 0.15);
+		add("blossom_cloud_tree", Form.CLOUD, "pale_oak", "cherry", 38, 48).trunk(2.5, 1.9, 10, 3.2).crown(0.29, 17.5).limbs(8, 1, 0.7, 0, 0.1).clump(6, 5.4, 0.1).bend(0.22);
+		add("small_blossom_cloud_tree", Form.CLOUD, "pale_oak", "cherry", 14, 22).trunk(1.1, 1.8, 6, 3).crown(0.32, 7.5).limbs(5, 0, 0.7, 0, 0.1).clump(3.6, 3.2, 0.12).bend(0.26);
+		// Weeping puffs on pale wood; the biome colors the leaves.
+		add("moon_tree", Form.CLOUD, "pale_oak", "oak", 34, 44).trunk(2.3, 2, 10, 3.4).crown(0.34, 16).limbs(7, 1, 0.7, 0, 0.1).clump(5.8, 4.6, 0.1).bend(0.24).strands = 7;
+		add("small_moon_tree", Form.CLOUD, "pale_oak", "oak", 13, 20).trunk(1, 1.9, 6, 3).crown(0.36, 7).limbs(5, 0, 0.7, 0, 0.1).clump(3.5, 2.8, 0.12).bend(0.26).strands = 4;
+		// Flat, wide pads in storeys around a leaning trunk, like a giant bonsai.
+		add("storey_tree", Form.CLOUD, "dark_oak", "oak", 34, 46).trunk(2.4, 2, 10, 3.4).crown(0.26, 15.5).limbs(9, 0, 0.7, 0, 0.1).clump(6.4, 2.9, 0.1).bend(0.34);
+		add("small_storey_tree", Form.CLOUD, "dark_oak", "oak", 12, 19).trunk(1, 1.9, 6, 3).crown(0.28, 7).limbs(6, 0, 0.7, 0, 0.1).clump(3.8, 2, 0.12).bend(0.36);
 		add("bush", Form.BUSH, "oak", "oak", 2, 3.4).crown(0, 2.3).clump(2.2, 1.5, 0.5);
 		add("spruce_bush", Form.BUSH, "spruce", "spruce", 2, 3).crown(0, 2).clump(1.9, 1.4, 0.5);
 		add("jungle_bush", Form.BUSH, "jungle", "jungle", 2, 4).crown(0, 2.6).clump(2.5, 1.5, 0.5);
 		add("dry_bush", Form.BUSH, "acacia", "acacia", 2, 3).crown(0, 2).clump(1.9, 1.1, 0.6);
+
+		plenty("maple", null, "maple");
+		plenty("redwood", "redwood", "redwood", "giant_redwood");
+		plenty("fir", "fir", "fir", "great_fir", "alpine_fir");
+		plenty("pine", "pine", "pine", "stone_pine");
+		plenty("palm", "palm", "palm", "tall_palm");
+		plenty("willow", "willow", "willow", "elder_willow", "world_willow");
+		plenty("mahogany", "mahogany", "kapok", "world_kapok", "banyan");
+		plenty("dead", null, "snag", "dead_oak");
+		plenty(null, "cypress", "cypress");
+		plenty("origin_oak", "flowering_oak", "cloud_tree", "small_cloud_tree");
+		plenty("maple", null, "blossom_cloud_tree", "small_blossom_cloud_tree");
+		plenty("magic", "magic", "moon_tree", "small_moon_tree");
+		plenty("jacaranda", "jacaranda", "storey_tree", "small_storey_tree");
 	}
 }

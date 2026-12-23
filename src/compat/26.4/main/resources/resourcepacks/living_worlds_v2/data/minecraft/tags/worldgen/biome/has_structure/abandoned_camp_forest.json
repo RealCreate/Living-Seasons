@@ -1,9 +1,12 @@
 {
  "replace": false,
  "values": [
+  "livingseasons:amethyst_vale",
   "livingseasons:beech_forest",
   "livingseasons:cloud_forest",
+  "livingseasons:cloudwood",
   "livingseasons:elder_grove",
-  "livingseasons:maple_woods"
+  "livingseasons:maple_woods",
+  "livingseasons:moonglow_grove"
  ]
 }

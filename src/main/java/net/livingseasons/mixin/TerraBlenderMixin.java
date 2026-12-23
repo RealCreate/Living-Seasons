@@ -1,5 +1,6 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.world.level.biome.BiomeSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -9,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * TerraBlender, when it is installed, cuts the overworld into patches with a biome map for each mod. A world made with our
- * Biomes O' Plenty pack already has that mod's biomes on its one map, so it is left whole. Other worlds are not touched.
+ * Biomes O' Plenty pack already has that mod's biomes on its one map, so it is left whole, and so is one that was made to do
+ * without those biomes. Other worlds are not touched.
  */
 @Pseudo
 @Mixin(targets = "terrablender.util.LevelUtils", remap = false)
@@ -22,7 +24,7 @@ public class TerraBlenderMixin {
 			ours |= namespace.equals("livingseasons");
 			theirs |= namespace.equals("biomesoplenty");
 		}
-		if (ours && theirs) {
+		if (ours && (theirs || WorldSettings.active().biomesOPlenty != WorldSettings.PLENTY_BIOMES)) {
 			info.setReturnValue(false);
 		}
 	}

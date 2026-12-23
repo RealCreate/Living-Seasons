@@ -120,7 +120,7 @@ public final class SeasonalColors {
 				return green > 0f ? ARGB.srgbLerp(green, look.matching(base), FRESH_GREEN) : base;
 			}
 			// Fresh spring leaves.
-			return stage < 0f && base != -1 ? ARGB.srgbLerp(0.35f * SeasonClock.springFreshness(), base, FRESH_GREEN) : base;
+			return stage < 0f && base != -1 ? ARGB.srgbLerp(0.35f * SeasonClock.springFreshness() * (1f - unearthly(base)), base, FRESH_GREEN) : base;
 		}
 		int[] fall = look.fall;
 		float along = Math.clamp(patches(pos, 2) + jitter(pos) * 2f, 0f, 1f) * (fall.length - 1);
@@ -204,10 +204,20 @@ public final class SeasonalColors {
 		return ARGB.srgbLerp((0.5f - dry) * 0.5f, base, FRESH_GREEN);
 	}
 
+	/** 1 for the turquoise and violet of the fairy tale biomes, 0 for any natural green. Green mixed into those turns to mud. */
+	private static float unearthly(int color) {
+		return Math.clamp((ARGB.blue(color) / Math.max(1f, ARGB.green(color)) - 0.77f) * 10f, 0f, 1f);
+	}
+
 	public static int grass(BlockAndTintGetter level, BlockPos pos, int base) {
 		if (!enabled()) {
 			return base;
 		}
+		float unearthly = unearthly(base);
+		return unearthly >= 1f ? base : ARGB.srgbLerp(unearthly, naturalGrass(level, pos, base), base);
+	}
+
+	private static int naturalGrass(BlockAndTintGetter level, BlockPos pos, int base) {
 		float temp = baseTemperature(level, pos);
 		if (temp >= 1.5f) {
 			return savannaGrass(base);

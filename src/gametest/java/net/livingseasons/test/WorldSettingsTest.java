@@ -74,6 +74,9 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			System.out.println("[WorldSettings] highest ground at limit 319: " + low + ", at limit 1023: " + highest);
 			check(low < 300 && highest > low, "mountains do not follow the build limit");
 		}
+		if (FabricLoader.getInstance().isModLoaded("biomesoplenty")) {
+			onlyTheirBlocks(context);
+		}
 		System.out.println("[WorldSettings] all passed");
 	}
 
@@ -94,6 +97,32 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+	}
+
+	/** A world with the blocks of Biomes O' Plenty has none of its biomes, also after opening it again with other choices picked. */
+	private static void onlyTheirBlocks(ClientGameTestContext context) {
+		WorldSettings blocks = new WorldSettings();
+		blocks.biomesOPlenty = WorldSettings.PLENTY_BLOCKS;
+		context.runOnClient(client -> WorldSettings.pick(blocks));
+		TestWorldSave save;
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			save = sp.getWorldSave();
+			check(sp.getServer().computeOnServer(WorldSettingsTest::theirBiomes) == 0, "biomes of Biomes O' Plenty in a world that only wants its blocks");
+		}
+		context.runOnClient(client -> WorldSettings.pick(new WorldSettings()));
+		try (TestSingleplayerContext sp = save.open()) {
+			check(sp.getServer().computeOnServer(WorldSettingsTest::theirBiomes) == 0 && WorldSettings.active().equals(blocks), "the choice was lost after opening the world again");
+			System.out.println("[WorldSettings] only the blocks of Biomes O' Plenty: kept");
+		}
+		context.runOnClient(client -> WorldSettings.pick(null));
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			check(sp.getServer().computeOnServer(WorldSettingsTest::theirBiomes) > 20, "no biomes of Biomes O' Plenty in a world that wants them");
+		}
+	}
+
+	private static long theirBiomes(MinecraftServer server) {
+		return server.overworld().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().stream()
+				.filter(b -> b.unwrapKey().orElseThrow().identifier().getNamespace().equals("biomesoplenty")).count();
 	}
 
 	/** World height, then the ground height on a grid 16 km wide. */

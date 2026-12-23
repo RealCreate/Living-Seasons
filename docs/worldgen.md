@@ -104,6 +104,10 @@ If another mod is added, append it to `Yungs.ALL`. Worlds made before that do no
 - `volcanoes` in the world's settings is how common they are. It is 0 for every world made before 1.20.0, and then the density function passes its input through unchanged.
 - `VolcanoTest` finds, draws and photographs them. `BiomeMapTest` with `LS_Y=500` and `LS_Y=-50` shows whether the biomes stay where they belong.
 
+## Biomes O' Plenty
+
+`biomesOPlenty` in the world's settings says what an installed Biomes O' Plenty gives the world. 1, which is also what files without it mean: its biomes, through the pack `living_worlds_bop`. 2: only its blocks. Then `LivingWorlds` leaves that pack out, `TreeSpecies.block` swaps the wood and leaves of the species named in `plenty(...)`, and `SettingsPack` swaps the flower fields. 0: nothing. For 0 and 2 `TerraBlenderMixin` also keeps TerraBlender from adding the biomes in its own way. `WorldgenVisualTest` with `LS_PLENTY=2` shows such a world, and `WorldSettingsTest` checks the choice when the mod is installed.
+
 ## Version 2
 
 `living_worlds_v2` is the terrain of new worlds. `LivingWorlds.java` enables it for new worlds only, never for an existing one.
