@@ -46,7 +46,7 @@ public final class SkillsClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (dialKey.consumeClick()) {
-				SeasonsConfig.INSTANCE.seasonDial = !SeasonsConfig.INSTANCE.seasonDial;
+				SeasonsConfig.INSTANCE.seasonDialPinned = !SeasonsConfig.INSTANCE.seasonDialPinned;
 				SeasonsConfig.INSTANCE.save();
 			}
 		});

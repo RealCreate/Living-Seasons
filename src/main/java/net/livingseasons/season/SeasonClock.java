@@ -68,6 +68,11 @@ public final class SeasonClock {
 		return p - (float) Math.floor(p);
 	}
 
+	/** Counts from 0 on the first day of spring. */
+	public static int dayOfYear() {
+		return (int) (yearTicks / TICKS_PER_DAY);
+	}
+
 	public static int dayOfSeason() {
 		long seasonLen = yearLength() / 4L;
 		return (int) ((yearTicks % seasonLen) / TICKS_PER_DAY) + 1;

@@ -77,8 +77,10 @@ public final class SeasonsConfig {
 
 	/** The dial at the top of the screen that shows the season, the day and the time of day. */
 	public boolean seasonDial = true;
+	/** Keep all of the dial on screen. If not, only its day sign shows, and the dial comes down at every sunrise. */
+	public boolean seasonDialPinned = false;
 	/** "small", "medium" or "large". */
-	public String seasonDialSize = "small";
+	public String seasonDialSize = "medium";
 
 	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
 	public boolean advancementStyle = true;
@@ -134,7 +136,7 @@ public final class SeasonsConfig {
 			difficulty = "normal";
 		}
 		if (seasonDialSize == null || !(seasonDialSize.equals("small") || seasonDialSize.equals("medium") || seasonDialSize.equals("large"))) {
-			seasonDialSize = "small";
+			seasonDialSize = "medium";
 		}
 	}
 
