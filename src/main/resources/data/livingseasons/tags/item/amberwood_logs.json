@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "livingseasons:amberwood_log",
+    "livingseasons:amberwood_wood",
+    "livingseasons:stripped_amberwood_log",
+    "livingseasons:stripped_amberwood_wood"
+  ]
+}

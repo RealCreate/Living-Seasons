@@ -1,0 +1,7 @@
+{
+ "type": "livingseasons:end_place",
+ "place": "dragon_nest",
+ "biomes": "#livingseasons:has_structure/dragon_nest",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

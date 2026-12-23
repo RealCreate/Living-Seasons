@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "livingseasons:duskwood_log",
+    "livingseasons:duskwood_wood",
+    "livingseasons:stripped_duskwood_log",
+    "livingseasons:stripped_duskwood_wood"
+  ]
+}

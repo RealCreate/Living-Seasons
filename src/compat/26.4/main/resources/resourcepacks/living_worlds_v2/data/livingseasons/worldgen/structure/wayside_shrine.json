@@ -1,0 +1,7 @@
+{
+ "type": "livingseasons:end_place",
+ "place": "wayside_shrine",
+ "biomes": "#livingseasons:has_structure/wayside_shrine",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

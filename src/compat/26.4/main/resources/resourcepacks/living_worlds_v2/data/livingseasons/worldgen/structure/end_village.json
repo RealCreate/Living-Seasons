@@ -1,0 +1,7 @@
+{
+ "type": "livingseasons:end_place",
+ "place": "end_village",
+ "biomes": "#livingseasons:has_structure/end_village",
+ "spawn_overrides": {},
+ "step": "surface_structures"
+}

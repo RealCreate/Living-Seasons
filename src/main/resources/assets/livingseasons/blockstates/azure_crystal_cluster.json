@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "livingseasons:block/azure_crystal_cluster",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "livingseasons:block/azure_crystal_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "livingseasons:block/azure_crystal_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "livingseasons:block/azure_crystal_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "livingseasons:block/azure_crystal_cluster"
+    },
+    "facing=west": {
+      "model": "livingseasons:block/azure_crystal_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

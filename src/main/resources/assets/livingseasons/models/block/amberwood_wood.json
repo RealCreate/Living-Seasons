@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "livingseasons:block/amberwood_log",
+    "side": "livingseasons:block/amberwood_log"
+  }
+}
