@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.deeds.Leaderboard;
+import net.livingseasons.client.hud.SeasonDial;
 import net.livingseasons.client.hud.TemperatureHud;
 import net.livingseasons.deeds.StandingsPayload;
 import net.livingseasons.net.BodyTemperaturePayload;
@@ -39,6 +40,8 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(StandingsPayload.TYPE, (payload, context) -> Leaderboard.onSync(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Leaderboard.reset());
 		ClientCompat.registerLeaderboard();
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SeasonDial.reset());
+		ClientCompat.registerSeasonDial();
 		net.livingseasons.client.skills.SkillsClient.init();
 	}
 }

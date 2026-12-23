@@ -39,7 +39,7 @@ public final class WorldgenBlocks {
 	/** Air, plants, snow, water and leaves: wood and rock can take their place. */
 	public static boolean isOpen(BlockState state) {
 		return state.isAir() || state.is(BlockTags.REPLACEABLE_BY_TREES) || state.is(BlockTags.LEAVES) || state.is(Blocks.SNOW)
-				|| state.is(Blocks.VINE);
+				|| state.is(Blocks.VINE) || state.is(Blocks.PINK_PETALS) && WorldSettings.active().fallenPetals;
 	}
 
 	public static boolean isNatural(BlockState state) {

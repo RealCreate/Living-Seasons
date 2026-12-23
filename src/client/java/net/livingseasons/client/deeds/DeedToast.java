@@ -17,8 +17,6 @@ import java.util.List;
 
 /** The pop-up for an advancement: a scroll that rolls open, with its seal, its name and what you got for it. */
 public final class DeedToast implements Toast {
-	private static final int OPEN_MS = 450;
-
 	private final AdvancementType type;
 	private final Component title;
 	private final ItemStack icon;
@@ -51,12 +49,7 @@ public final class DeedToast implements Toast {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, Font font, long visibleFor) {
-		float t = Math.clamp(visibleFor / (float) OPEN_MS, 0f, 1f);
-		t = 1f - (1f - t) * (1f - t) * (1f - t);
-		int width = Math.round(40 + (Seals.SCROLL_W - 40) * t);
-		Seals.scroll(g, width);
-		int middle = Seals.SCROLL_W / 2;
-		g.enableScissor(middle - width / 2 + 7, 0, middle + width / 2 - 7, Seals.SCROLL_H);
+		Seals.unroll(g, false, visibleFor);
 		contents(g, font);
 		g.disableScissor();
 	}
