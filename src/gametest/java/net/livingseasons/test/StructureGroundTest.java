@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 /**
  * Looks at the land around large structures, and checks that no cliff is left at their edge. Vanilla has hardly any, so give it a
  * mod that does: JAVA_TOOL_OPTIONS=-Dfabric.addMods=folder. Runs only with LS_ONLY=StructureGroundTest. LS_GROUND is a pattern for
- * the structures to visit, LS_VISITS how many of each (0 only lists them), LS_SHAPES=0 leaves the land alone for comparison, and
+ * the structures to visit, LS_VISITS how many of each (0 only lists them), LS_SHAPES=0 (or 1, for villages) shows the older land for comparison, and
  * LS_CELLS how far to look.
  */
 public class StructureGroundTest implements FabricClientGameTest {
@@ -46,9 +46,9 @@ public class StructureGroundTest implements FabricClientGameTest {
 			return;
 		}
 		checkOlderWorlds();
-		boolean shaped = !"0".equals(System.getenv("LS_SHAPES"));
+		boolean shaped = System.getenv("LS_SHAPES") == null;
 		WorldSettings settings = new WorldSettings();
-		settings.villageRoads = false;
+		settings.villageRoads = "1".equals(System.getenv("LS_ROADS"));
 		context.runOnClient(client -> WorldSettings.pick(settings));
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
 		int visits = Integer.parseInt(System.getenv().getOrDefault("LS_VISITS", "1"));
@@ -57,7 +57,7 @@ public class StructureGroundTest implements FabricClientGameTest {
 			var server = sp.getServer();
 			if (!shaped) {
 				// A new world always starts with the newest, so only what is made from here on looks like before.
-				server.runOnServer(s -> WorldSettings.active().groundShapes = 0);
+				server.runOnServer(s -> WorldSettings.active().groundShapes = Integer.parseInt(System.getenv("LS_SHAPES")));
 			}
 			for (String command : new String[] {"gamerule send_command_feedback false", "gamemode spectator @a", "gamerule advance_time false",
 				"gamerule advance_weather false", "time set noon", "weather clear", "season set summer 3", "kill @e[type=!player]", "effect give @a night_vision infinite 0 true"}) {
@@ -67,9 +67,9 @@ public class StructureGroundTest implements FabricClientGameTest {
 			Map<String, List<Place>> places = server.computeOnServer(StructureGroundTest::find);
 			for (Map.Entry<String, List<Place>> entry : places.entrySet()) {
 				List<Place> list = entry.getValue();
-				list.sort(Comparator.comparingInt(p -> p.site == null ? 9999 : p.site.ground - p.highest));
+				list.sort(Comparator.comparingInt(p -> p.site == null ? 9999 : p.name.contains("village") ? p.lowest - p.highest : p.site.ground - p.highest));
 				for (int i = 0; i < Math.min(visits, list.size()); i++) {
-					if (list.get(i).site != null) {
+					if (list.get(i).site != null && i >= Integer.parseInt(System.getenv().getOrDefault("LS_FROM", "0"))) {
 						visit(context, sp, list.get(i), entry.getKey() + (i == 0 ? "" : "_" + i) + (shaped ? "" : "_before"), shaped ? failures : null);
 					}
 				}
@@ -169,6 +169,10 @@ public class StructureGroundTest implements FabricClientGameTest {
 				server.runCommand("forceload add " + (x << 4) + " " + (z << 4) + " " + (Math.min(x + 7, x1) << 4) + " " + (Math.min(z + 7, z1) << 4));
 			}
 		}
+		if (place.name.contains("village")) {
+			village(context, sp, x0, x1, z0, z1, place, name, failures);
+			return;
+		}
 		int cx = (place.minX + place.maxX) / 2, cz = (place.minZ + place.maxZ) / 2, ground = place.site.ground;
 		double away = Math.max(place.maxX - place.minX, place.maxZ - place.minZ) / 2.0 + 45;
 		double dx = place.highX - cx, dz = place.highZ - cz, length = Math.max(1, Math.hypot(dx, dz));
@@ -189,23 +193,82 @@ public class StructureGroundTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Looks at the houses with the steepest land around them. The trees go first, or there is nothing to see. */
+	private static void village(ClientGameTestContext context, TestSingleplayerContext sp, int x0, int x1, int z0, int z1, Place place, String name,
+			List<String> failures) {
+		var server = sp.getServer();
+		load(context, sp, x0, x1, z0, z1);
+		int[] steps = server.computeOnServer(s -> cliffs(s.overworld(), place));
+		System.out.printf("[Ground] %s: of %d places along the edge, %d are next to a wall of land more than 8 high, highest %d; steps of 3 or more by the houses: %d%n",
+			name, steps[0], steps[1], steps[2], steps[3]);
+		// Some villages grow right beside a ravine, which is dug after the land is shaped.
+		if (failures != null && steps[1] > steps[0] / 25) {
+			failures.add(name + " still has walls along " + steps[1] + " of " + steps[0] + " places, up to " + steps[2] + " high");
+		}
+		List<int[]> steep = server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ChunkGenerator generator = level.getChunkSource().getGenerator();
+			List<int[]> all = new ArrayList<>();
+			for (int[] edge : place.site.edge()) {
+				for (int[] out : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+					int x = edge[0] + out[0] * 7, z = edge[1] + out[1] * 7;
+					if ((edge[0] + edge[1]) % 3 == 0 && !place.site.fills(edge[0] + out[0], edge[1] + out[1]) && !place.site.fills(x, z)) {
+						int off = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()) - edge[2];
+						all.add(new int[] {edge[0], edge[1], edge[2], out[0], out[1], off});
+					}
+				}
+			}
+			all.sort(Comparator.comparingInt(e -> -Math.abs(e[5])));
+			var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+			var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+			for (int x = x0 << 4; x <= (x1 << 4) + 15; x++) {
+				for (int z = z0 << 4; z <= (z1 << 4) + 15; z++) {
+					for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > level.getSeaLevel(); y--) {
+						var state = level.getBlockState(pos.set(x, y, z));
+						if (state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.LOGS) && !place.site.fills(x, z)) {
+							level.setBlock(pos, air, 2 | 16);
+						} else if (state.isSolidRender()) {
+							break;
+						}
+					}
+				}
+			}
+			List<int[]> picked = new ArrayList<>();
+			for (int[] e : all) {
+				if (picked.size() < 3 && picked.stream().allMatch(o -> Math.hypot(o[0] - e[0], o[1] - e[1]) > 24)) {
+					picked.add(e);
+				}
+			}
+			return picked;
+		});
+		for (int i = 0; i < steep.size(); i++) {
+			int[] e = steep.get(i);
+			System.out.printf("[Ground] %s view %d at %d %d %d, land 7 blocks out %d off%n", name, i, e[0], e[2], e[1], e[5]);
+			// Along the wall, a little outside, so that both the house and the land beside it show.
+			int up = Math.max(e[5], 0) + 12;
+			shot(context, sp, x0, x1, z0, z1, e[0] + e[3] * 10 + e[4] * 24, e[2] + up, e[1] + e[4] * 10 + e[3] * 24, e[0] + e[3] * 3, e[2] + 2, e[1] + e[4] * 3, name + "_house" + i);
+		}
+	}
+
 	/** Compares the height of the land three blocks outside the structure with that of its floor. */
 	private static int[] cliffs(ServerLevel level, Place place) {
-		int all = 0, high = 0, highest = 0;
+		int all = 0, high = 0, highest = 0, steps = 0;
 		var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
 		for (int[] edge : place.site.edge()) {
 			for (int[] out : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+				int before = edge[2];
+				for (int far = 1; far <= 8 && !place.site.fills(edge[0] + out[0] * far, edge[1] + out[1] * far); far++) {
+					int y = land(level, pos, edge[0] + out[0] * far, edge[1] + out[1] * far);
+					if (Math.abs(y - before) >= 3) {
+						steps++;
+					}
+					before = y;
+				}
 				int x = edge[0] + out[0] * 3, z = edge[1] + out[1] * 3;
 				if (place.site.fills(edge[0] + out[0], edge[1] + out[1]) || place.site.fills(x, z)) {
 					continue;
 				}
-				int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
-				pos.set(x, y, z);
-				// Trees do not count as land.
-				while (y > level.getMinY() && (level.getBlockState(pos.setY(y)).is(net.minecraft.tags.BlockTags.LOGS)
-					|| level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) || !level.getBlockState(pos).isSolidRender())) {
-					y--;
-				}
+				int y = land(level, pos, x, z);
 				all++;
 				int wall = Math.abs(y - edge[2]);
 				highest = Math.max(highest, wall);
@@ -214,7 +277,18 @@ public class StructureGroundTest implements FabricClientGameTest {
 				}
 			}
 		}
-		return new int[] {all, high, highest};
+		return new int[] {all, high, highest, steps};
+	}
+
+	private static int land(ServerLevel level, net.minecraft.core.BlockPos.MutableBlockPos pos, int x, int z) {
+		int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+		pos.set(x, y, z);
+		// Trees do not count as land.
+		while (y > level.getMinY() && (level.getBlockState(pos.setY(y)).is(net.minecraft.tags.BlockTags.LOGS)
+			|| level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) || !level.getBlockState(pos).isSolidRender())) {
+			y--;
+		}
+		return y;
 	}
 
 	private static void shot(ClientGameTestContext context, TestSingleplayerContext sp, int x0, int x1, int z0, int z1, double x, double y, double z,
@@ -223,6 +297,14 @@ public class StructureGroundTest implements FabricClientGameTest {
 		double yaw = Math.toDegrees(Math.atan2(-(tx - x), tz - z)), pitch = Math.toDegrees(Math.atan2(y - ty, flat));
 		see(context, 2);
 		sp.getServer().runCommand(String.format(java.util.Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %.1f", x, y, z, yaw, pitch));
+		load(context, sp, x0, x1, z0, z1);
+		see(context, Math.max(x1 - x0, z1 - z0) + 1);
+		context.waitTicks(40);
+		context.takeScreenshot(TestScreenshotOptions.of("ground_" + name).withSize(1708, 960));
+		see(context, 2);
+	}
+
+	private static void load(ClientGameTestContext context, TestSingleplayerContext sp, int x0, int x1, int z0, int z1) {
 		TestCompat.waitFor(context, sp.getServer(), s -> {
 			for (int cx = x0; cx <= x1; cx++) {
 				for (int cz = z0; cz <= z1; cz++) {
@@ -233,10 +315,6 @@ public class StructureGroundTest implements FabricClientGameTest {
 			}
 			return true;
 		}, 20 * 300);
-		see(context, Math.max(x1 - x0, z1 - z0) + 1);
-		context.waitTicks(40);
-		context.takeScreenshot(TestScreenshotOptions.of("ground_" + name).withSize(1708, 960));
-		see(context, 2);
 	}
 
 	private static void see(ClientGameTestContext context, int chunks) {

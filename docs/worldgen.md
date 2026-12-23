@@ -58,7 +58,10 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 
 - Large structures bring a box of air down to their floor, which cuts a sheer wall into a hill. `Site` reads the structure's
   templates and finds each building's outline and the height of the floor along it. Structures that float, lie underground or
-  in water, or bring no air are left alone. Villages are left alone too, because roads end inside them.
+  in water, or bring no air are left alone.
+- Villages (`GROUND_SHAPES` 2) go by the height of each house instead, since houses follow the land one by one. The game's own small mounds
+  at houses are switched off for them (`BeardifierMixin`). Streets follow the land wherever it ends up. Ships at sea are left alone.
+- Roads are planned before the land is made, so `RoadNetwork.land` works out the same shape from the village's layout (road layout 7).
 - `GroundShape` moves the ground of each column towards that floor height, less and less over up to 48 blocks. `ChunkTerrainBuilderMixin`
   does this on the bare column before the game picks surface blocks, so the slopes get the biome's own surface, plants and trees.
   Where land is taken away, the surface biome moves down with it, or cave biomes would come to light.
@@ -98,7 +101,7 @@ If another mod is added, append it to `Yungs.ALL`. Worlds made before that do no
 `Volcanoes` decides where they stand: at most one in each square of 2600 blocks, on fairly level land without a river or in the open sea, never within 700 blocks of the start. `Volcano` is the shape of one, as plain arithmetic: cone, crater, notch, gullies and lava streams. The density function `livingseasons:volcano` (`VolcanoFunction`) puts that shape into the terrain's height, and `VolcanoPlacer` paints the ground and pours the lava, chunk by chunk.
 
 - On a volcano the biome temperature is raised past what any other place has, 2.0 on the cone and 1.7 on the fields around it. That is how the biomes `volcano` and `volcanic_fields` find it. Their entries in the biome list need the same two depths as every other surface biome; with a depth range they win everywhere in the sky and deep underground.
-- `volcanoes` in the world's settings is how common they are. It is 0 for every world made before 1.16.0, and then the density function passes its input through unchanged.
+- `volcanoes` in the world's settings is how common they are. It is 0 for every world made before 1.17.0, and then the density function passes its input through unchanged.
 - `VolcanoTest` finds, draws and photographs them. `BiomeMapTest` with `LS_Y=500` and `LS_Y=-50` shows whether the biomes stay where they belong.
 
 ## Version 2

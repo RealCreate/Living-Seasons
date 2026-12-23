@@ -490,7 +490,7 @@ final class RoadPlanner {
 			return false;
 		}
 		for (int i = from; i <= to; i += 2) {
-			if (water(network.exactGround((int) Math.floor(course.line.get(i)[0]), (int) Math.floor(course.line.get(i)[1])))) {
+			if (water(network.exactLand((int) Math.floor(course.line.get(i)[0]), (int) Math.floor(course.line.get(i)[1])))) {
 				return false;
 			}
 		}
@@ -764,7 +764,7 @@ final class RoadPlanner {
 		long key = (long) x << 32 | z & 0xffffffffL;
 		int known = heights.get(key);
 		if (known == Integer.MIN_VALUE) {
-			known = network.ground(x, z, near);
+			known = network.land(x, z, near);
 			heights.put(key, known);
 		}
 		return known;
@@ -1417,7 +1417,7 @@ final class RoadPlanner {
 				Arrays.fill(bridge, gap.from, gap.to + 1, false);
 				Arrays.fill(deep, gap.from, gap.to + 1, false);
 				for (int i = gap.from; i <= gap.to; i++) {
-					floor[i] = (short) network.exactGround((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
+					floor[i] = (short) network.exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
 				}
 			}
 		}
@@ -1541,7 +1541,7 @@ final class RoadPlanner {
 			return false;
 		}
 		for (int i = gap.from; i <= gap.to; i += 2) {
-			int ground = network.exactGround((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
+			int ground = network.exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
 			if (water(ground) || y[i] - ground > 6) {
 				return false;
 			}

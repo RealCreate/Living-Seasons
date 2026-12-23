@@ -35,8 +35,8 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
-	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them. */
-	public static final int GROUND_SHAPES = 1;
+	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages. */
+	public static final int GROUND_SHAPES = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -54,7 +54,7 @@ public final class WorldSettings {
 	public double giantTrees = 1;
 	/** How common boulders, arches and spires are. 0 turns them off. */
 	public double boulders = 1;
-	/** How common volcanoes are. 0 turns them off, which is also what files from 1.15.1 and older mean. */
+	/** How common volcanoes are. 0 turns them off, which is also what files from 1.16.0 and older mean. */
 	public double volcanoes = 1;
 	/** Roads between villages. */
 	public boolean villageRoads = true;
