@@ -58,7 +58,10 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 
 - Large structures bring a box of air down to their floor, which cuts a sheer wall into a hill. `Site` reads the structure's
   templates and finds each building's outline and the height of the floor along it. Structures that float, lie underground or
-  in water, or bring no air are left alone. Villages are left alone too, because roads end inside them.
+  in water, or bring no air are left alone.
+- Villages (`GROUND_SHAPES` 2) go by the height of each house instead, since houses follow the land one by one. The game's own small mounds
+  at houses are switched off for them (`BeardifierMixin`). Streets follow the land wherever it ends up. Ships at sea are left alone.
+- Roads are planned before the land is made, so `RoadNetwork.land` works out the same shape from the village's layout (road layout 7).
 - `GroundShape` moves the ground of each column towards that floor height, less and less over up to 48 blocks. `ChunkTerrainBuilderMixin`
   does this on the bare column before the game picks surface blocks, so the slopes get the biome's own surface, plants and trees.
   Where land is taken away, the surface biome moves down with it, or cave biomes would come to light.

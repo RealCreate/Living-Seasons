@@ -7,6 +7,8 @@ import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.RuneRock;
 import net.livingseasons.runes.RunestoneBlock;
 import net.livingseasons.runes.Runestones;
+import net.livingseasons.worldgen.WorldSettings;
+import net.livingseasons.worldgen.ground.GroundShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
@@ -192,7 +194,7 @@ final class OldStones {
 				if (away > ROADSIDE || away >= least || !verge(around, px, pz)) {
 					continue;
 				}
-				int ground = roads.ground(px, pz, road.y[end]);
+				int ground = roads.land(px, pz, road.y[end]);
 				if (ground >= roads.seaLevel() && Math.abs(ground - road.y[end]) <= 3) {
 					best = new Place(px, pz);
 					least = away;
@@ -227,7 +229,9 @@ final class OldStones {
 			y--;
 		}
 		// Not in water, down a hole or up on something.
-		if (Math.abs(y - near) > 8 || !level.getBlockState(pos.set(place.x, y + 1, place.z)).getFluidState().isEmpty()) {
+		// The square of a mountain village can lie well below its first house. Its land has no holes since it is shaped to the houses.
+		int off = kind == RuneKind.GREAT && WorldSettings.active().groundShapes >= GroundShape.FIRST_WITH_VILLAGES ? 16 : 8;
+		if (Math.abs(y - near) > off || !level.getBlockState(pos.set(place.x, y + 1, place.z)).getFluidState().isEmpty()) {
 			return;
 		}
 		double roll = RoadBuilder.hash(level.getSeed(), place.x, place.z, 90);

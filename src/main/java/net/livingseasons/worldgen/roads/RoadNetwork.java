@@ -5,6 +5,7 @@ import net.livingseasons.compat.Compat;
 import net.livingseasons.worldgen.BiomeLookup;
 import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.WorldSettings;
+import net.livingseasons.worldgen.ground.GroundShape;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -41,6 +42,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
@@ -115,6 +117,10 @@ final class RoadNetwork {
 
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Site>>> sites = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Site>>> built = new ConcurrentHashMap<>();
+
+	/** Furthest from the middle of a village that the land is shaped to its houses. */
+	private static final int VILLAGE_LAND = 230;
+	private final ConcurrentHashMap<Long, CompletableFuture<Optional<GroundShape>>> shapes = new ConcurrentHashMap<>();
 
 	private final ConcurrentHashMap<Long, Boolean> treeStarts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
@@ -302,6 +308,26 @@ final class RoadNetwork {
 	/** The same height, exactly as the generator works it out. */
 	int exactGround(int x, int z) {
 		return generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
+	}
+
+	/** The height from {@link #ground}, as the land lies once it is shaped to the houses of the villages around. */
+	int land(int x, int z, int near) {
+		return shaped(x, z, ground(x, z, near));
+	}
+
+	/** The same, from the exact height. */
+	int exactLand(int x, int z) {
+		return shaped(x, z, exactGround(x, z));
+	}
+
+	private int shaped(int x, int z, int ground) {
+		if (layout < 7) {
+			return ground;
+		}
+		ChunkPos chunk = new ChunkPos(x >> 4, z >> 4);
+		GroundShape shape = once(shapes, chunk.pack(), () -> Optional.ofNullable(GroundShape.of(villagesWithin(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), VILLAGE_LAND)
+			.stream().map(Village::site).filter(Objects::nonNull).toList(), seed(), chunk))).orElse(null);
+		return shape == null ? ground : shape.moved(x, z, ground);
 	}
 
 	/** The roads that can touch a chunk. */
@@ -505,7 +531,8 @@ final class RoadNetwork {
 		if (seesEveryBuilding() && ground(centre.getX(), centre.getZ(), seaLevel()) < seaLevel() - 6) {
 			return Optional.empty();
 		}
-		return Optional.of(new Village(chunk, picked.point));
+		boolean shaped = layout >= 7 && WorldSettings.active().groundShapes >= GroundShape.FIRST_WITH_VILLAGES && GroundShape.standsOnLand(picked.structure.value());
+		return Optional.of(new Village(chunk, picked.point, pieces -> shaped ? GroundShape.village(level, generator, random, chunk, pieces) : null));
 	}
 
 	private record Picked(Holder<Structure> structure, Structure.GenerationStub point) {

@@ -47,7 +47,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (System.getenv("LS_SMOKE") != null) {
+		if (System.getenv("LS_SMOKE") != null && !getClass().getSimpleName().equals(System.getenv("LS_ONLY"))) {
 			return;
 		}
 		List<String> failures = new ArrayList<>();
@@ -69,6 +69,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			server.runCommand("weather clear");
 			server.runCommand("season set " + System.getenv().getOrDefault("LS_SEASON", "summer 3"));
 
+			if (System.getenv("LS_SHAPES") != null) {
+				server.runOnServer(s -> net.livingseasons.worldgen.WorldSettings.active().groundShapes = number("LS_SHAPES", 0));
+			}
 			List<View> views = server.computeOnServer(s -> survey(s, failures));
 			// Places given as "name x y z yaw pitch; ...", for a look at a spot someone wrote about.
 			for (String spot : System.getenv().getOrDefault("LS_SPOTS", "").split(";")) {
@@ -88,6 +91,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 					TestCompat.waitForChunksRender(sp);
 					context.takeScreenshot("village_" + spot[0]);
 				}
+			}
+			if (System.getenv("LS_ENDS") != null) {
+				ends(context, sp);
 			}
 			for (View view : views) {
 				if (System.getenv("LS_VIEW") != null && !view.name.matches(System.getenv("LS_VIEW"))) {
@@ -769,6 +775,100 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		if (bad + steps > 2) {
 			failures.add(view.name + ": " + bad + " blocked, " + steps + " jumps, e.g. " + example);
 		}
+	}
+
+	private record End(Road road, boolean start, int steep) {
+		int at(int i) {
+			return start ? i : road.length - 1 - i;
+		}
+	}
+
+	/** Looks at the steepest places where roads enter villages, LS_ENDS of them. LS_LAYOUT=6 with LS_SHAPES=1 shows them as up to 1.15.0. */
+	private static void ends(ClientGameTestContext context, TestSingleplayerContext sp) {
+		TestServerContext server = sp.getServer();
+		List<End> ends = server.computeOnServer(s -> {
+			RoadNetwork network = VillageRoads.network(s.overworld());
+			List<End> all = new ArrayList<>();
+			List<Road> seen = new ArrayList<>();
+			for (Village village : network.villagesWithin(CENTRE_X, CENTRE_Z, RADIUS)) {
+				for (RoadNetwork.Link link : network.linksOf(village)) {
+					Road road = network.road(link).orElse(null);
+					if (road == null || road.length < 80 || seen.contains(road)) {
+						continue;
+					}
+					seen.add(road);
+					for (boolean start : new boolean[] {true, false}) {
+						int beyond = start ? road.beyondStart : road.beyondEnd;
+						int low = 1000, high = -1000;
+						Village own = start ? link.a() : link.b();
+						int cx = (int) road.x[start ? 0 : road.length - 1], cz = (int) road.z[start ? 0 : road.length - 1];
+						if (beyond > 0 || !own.covers(cx, cz, 12)) {
+							continue;
+						}
+						for (int dx = -16; dx <= 16; dx += 8) {
+							for (int dz = -16; dz <= 16; dz += 8) {
+								int y = network.exactGround(cx + dx, cz + dz);
+								low = Math.min(low, y);
+								high = Math.max(high, y);
+							}
+						}
+						all.add(new End(road, start, high - low));
+					}
+				}
+			}
+			all.sort(java.util.Comparator.comparingInt((End e) -> -e.steep).thenComparing(e -> e.road.x[e.at(0)]));
+			return all.subList(0, Math.min(all.size(), number("LS_ENDS", 6)));
+		});
+		int[] sum = new int[4];
+		for (int n = 0; n < ends.size(); n++) {
+			End end = ends.get(n);
+			Road road = end.road;
+			int from = end.at(0), out = end.at(26);
+			double yaw = Math.toDegrees(Math.atan2(-(road.x[from] - road.x[out]), road.z[from] - road.z[out]));
+			server.runCommand("tp @a " + road.x[out] + " " + (Math.max(road.y[from], road.y[out]) + 8) + " " + road.z[out] + " " + yaw + " 20");
+			context.waitTicks(60);
+			TestCompat.waitForChunksRender(sp);
+			context.takeScreenshot("end_" + n);
+			int[] found = server.computeOnServer(s -> {
+				ServerLevel level = s.overworld();
+				int jumps = 0, walls = 0, worst = 0, before = Integer.MIN_VALUE;
+				for (int i = 0; i < 30; i++) {
+					int k = end.at(i);
+					if (road.kind[k] != Road.GROUND) {
+						continue;
+					}
+					int x = (int) Math.floor(road.x[k]), z = (int) Math.floor(road.z[k]);
+					int y = surface(level, x, z);
+					if (before != Integer.MIN_VALUE && Math.abs(y - before) > 1) {
+						jumps++;
+					}
+					before = y;
+					int j = end.at(i + 1);
+					double dx = road.x[j] - road.x[k], dz = road.z[j] - road.z[k], length = Math.max(0.1, Math.hypot(dx, dz));
+					for (int side : new int[] {-6, 6}) {
+						int off = Math.abs(surface(level, (int) Math.floor(road.x[k] - dz / length * side), (int) Math.floor(road.z[k] + dx / length * side)) - road.y[k]);
+						worst = Math.max(worst, off);
+						walls += off > 5 ? 1 : 0;
+					}
+				}
+				return new int[] {jumps, walls, worst};
+			});
+			log("end %d at %.0f %d %.0f, land differs by %d: %d jumps on the road, %d of 60 places beside it more than 5 off, worst %d", n, road.x[from], road.y[from],
+				road.z[from], end.steep, found[0], found[1], found[2]);
+			sum[0] += found[0];
+			sum[1] += found[1];
+			sum[2]++;
+		}
+		log("%d ends: %d jumps, %d places beside roads more than 5 off", sum[2], sum[0], sum[1]);
+	}
+
+	private static int surface(ServerLevel level, int x, int z) {
+		int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
+		while (y > level.getMinY() && (level.getBlockState(pos.setY(y)).is(net.minecraft.tags.BlockTags.LOGS) || !level.getBlockState(pos).isSolid())) {
+			y--;
+		}
+		return y;
 	}
 
 	private static void map(RoadNetwork network, List<Road> roads, List<Village> villages) {
