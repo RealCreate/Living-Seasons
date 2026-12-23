@@ -3,9 +3,9 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
+## 1.10.0
 
-Not released yet. The next version bump takes these notes into its own section.
+For Minecraft 26.4 and 26.4.1. New routes are for new worlds; the fixed bridges, paths and barrels appear wherever new land is made.
 
 - **Roads that join.** In new worlds, roads to the same village now meet on the way and share one bridge, with a clean fork, instead of running side by side over two bridges. Worlds that already have roads keep them where they are.
   - Roads go round large buildings of any mod, round the houses of a village, round the mouths of big caves, and round small bays and ponds instead of over them.
