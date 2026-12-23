@@ -2,12 +2,22 @@
  "replace": false,
  "values": [
   "livingseasons:baobab_savanna",
+  "livingseasons:birch_taiga",
+  "livingseasons:chalk_downs",
+  "livingseasons:cypress_hills",
   "livingseasons:frozen_spires",
   "livingseasons:golden_steppe",
+  "livingseasons:granite_shield",
   "livingseasons:highland_taiga",
   "livingseasons:larch_forest",
   "livingseasons:lavender_fields",
+  "livingseasons:olive_grove",
   "livingseasons:painted_dunes",
-  "livingseasons:stone_pine_hills"
+  "livingseasons:palm_grove",
+  "livingseasons:poppy_meadows",
+  "livingseasons:red_tundra",
+  "livingseasons:salt_flats",
+  "livingseasons:stone_pine_hills",
+  "livingseasons:volcanic_fields"
  ]
 }

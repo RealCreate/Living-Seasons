@@ -31,6 +31,9 @@ import java.util.List;
 public class WorldSettingsTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.otherWanted(this)) {
+			return;
+		}
 		existingWorldsKeepTheirPacks();
 		settingsScreen(context);
 

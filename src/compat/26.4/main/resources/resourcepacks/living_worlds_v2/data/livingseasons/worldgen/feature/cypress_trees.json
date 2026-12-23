@@ -1,0 +1,19 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "cypress",
+   "weight": 7
+  },
+  {
+   "tree": "juniper",
+   "weight": 2
+  },
+  {
+   "tree": "stone_pine",
+   "weight": 1
+  }
+ ],
+ "spacing": 3,
+ "dry": true
+}

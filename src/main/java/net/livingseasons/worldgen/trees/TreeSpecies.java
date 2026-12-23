@@ -203,6 +203,10 @@ public final class TreeSpecies {
 		for (String color : new String[] {"red", "orange", "yellow"}) {
 			add(color + "_poplar", Form.SPREADING, "poplar", color + "_poplar", 15, 24).trunk(0.6, 1.3, 0, 0).crown(0.14, 3.0).limbs(12, 1, 0.24, 0.08, 0.05).clump(1.8, 2.1, 0.4).bend(0.02);
 		}
+		add("aspen", Form.SPREADING, "birch", "birch", 16, 25).trunk(0.5, 1, 0, 0).crown(0.42, 2.6).limbs(9, 1, 0.3, 0.06, 0.06).clump(1.7, 1.9, 0.45).bend(0.02);
+		add("cypress", Form.CONIFER, "spruce", "spruce", 13, 22).trunk(0.5, 1.2, 0, 0).crown(0.06, 1.9).needles(0.35, 1.5, -0.3);
+		add("olive", Form.SPREADING, "oak", "acacia", 6, 9).trunk(1.0, 1.5, 5, 2.2).crown(0.26, 4.6).limbs(5, 1, 0.66, 0.03, 0.34).clump(2.4, 1.5, 0.42).bend(0.16);
+		add("swamp_cypress", Form.SPREADING, "mangrove", "oak", 20, 30).trunk(1.1, 2.6, 8, 3).crown(0.55, 6).limbs(8, 1, 0.8, -0.005, 0.12).clump(2.6, 1.3, 0.45).bend(0.02).strands = 5;
 		add("bush", Form.BUSH, "oak", "oak", 2, 3.4).crown(0, 2.3).clump(2.2, 1.5, 0.5);
 		add("spruce_bush", Form.BUSH, "spruce", "spruce", 2, 3).crown(0, 2).clump(1.9, 1.4, 0.5);
 		add("jungle_bush", Form.BUSH, "jungle", "jungle", 2, 4).crown(0, 2.6).clump(2.5, 1.5, 0.5);

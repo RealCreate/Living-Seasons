@@ -1,6 +1,7 @@
 {
  "replace": false,
  "values": [
+  "livingseasons:bamboo_highlands",
   "livingseasons:kapok_jungle",
   "livingseasons:karst_jungle"
  ]

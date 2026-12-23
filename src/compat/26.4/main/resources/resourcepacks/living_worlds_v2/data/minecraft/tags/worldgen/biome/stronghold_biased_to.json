@@ -2,8 +2,15 @@
  "replace": false,
  "values": [
   "livingseasons:alpine_meadow",
+  "livingseasons:aspen_glade",
+  "livingseasons:bamboo_highlands",
   "livingseasons:baobab_savanna",
   "livingseasons:beech_forest",
+  "livingseasons:birch_taiga",
+  "livingseasons:bluebell_wood",
+  "livingseasons:chalk_downs",
+  "livingseasons:cloud_forest",
+  "livingseasons:cypress_hills",
   "livingseasons:elder_grove",
   "livingseasons:frost_caves",
   "livingseasons:frost_fir_forest",
@@ -11,6 +18,7 @@
   "livingseasons:fungal_caves",
   "livingseasons:glacier",
   "livingseasons:golden_steppe",
+  "livingseasons:granite_shield",
   "livingseasons:heather_moor",
   "livingseasons:highland_taiga",
   "livingseasons:kapok_jungle",
@@ -18,11 +26,18 @@
   "livingseasons:larch_forest",
   "livingseasons:lavender_fields",
   "livingseasons:maple_woods",
+  "livingseasons:mushroom_woods",
+  "livingseasons:olive_grove",
   "livingseasons:painted_dunes",
+  "livingseasons:palm_grove",
+  "livingseasons:poppy_meadows",
   "livingseasons:red_canyons",
+  "livingseasons:red_tundra",
   "livingseasons:redwood_forest",
   "livingseasons:sakura_valley",
+  "livingseasons:salt_flats",
   "livingseasons:stone_pine_hills",
-  "livingseasons:underground_jungle"
+  "livingseasons:underground_jungle",
+  "livingseasons:volcanic_fields"
  ]
 }
