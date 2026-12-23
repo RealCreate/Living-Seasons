@@ -192,7 +192,7 @@ final class OldStones {
 				if (away > ROADSIDE || away >= least || !verge(around, px, pz)) {
 					continue;
 				}
-				int ground = roads.ground(px, pz, road.y[end]);
+				int ground = roads.land(px, pz, road.y[end]);
 				if (ground >= roads.seaLevel() && Math.abs(ground - road.y[end]) <= 3) {
 					best = new Place(px, pz);
 					least = away;
