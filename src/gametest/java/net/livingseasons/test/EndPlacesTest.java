@@ -71,7 +71,7 @@ public class EndPlacesTest implements FabricClientGameTest {
 				shoot(context, name + "_2");
 				server.runOnServer(s -> count(s, name, box));
 				if (name.equals("end_village")) {
-					server.runCommand("execute in the_end run tp @a " + at.getX() + " " + (at.getY() + 2) + " " + (at.getZ() + 7) + " 160 4");
+					server.runCommand("execute in the_end run tp @a " + server.computeOnServer(s -> square(end(s), box)));
 					context.waitTicks(40);
 					shoot(context, name + "_3");
 					List<BlockPos> people = server.computeOnServer(s -> end(s).getEntitiesOfClass(Endling.class, AABB.of(box)).stream().map(Endling::blockPosition).toList());
@@ -115,6 +115,16 @@ public class EndPlacesTest implements FabricClientGameTest {
 		return null;
 	}
 
+	/** A place to stand in the square, from where one sees its stone. */
+	private static String square(ServerLevel level, BoundingBox box) {
+		for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			if (level.getBlockState(p).getBlock() instanceof RunestoneBlock) {
+				return (p.getX() + 1) + " " + (p.getY() + 3) + " " + (p.getZ() - 13) + " 6 2";
+			}
+		}
+		throw new AssertionError("[EndPlaces] no stone in the square");
+	}
+
 	private static void count(MinecraftServer server, String name, BoundingBox box) {
 		ServerLevel level = end(server);
 		int chests = 0, stones = 0, altars = 0, amber = 0;
@@ -143,6 +153,7 @@ public class EndPlacesTest implements FabricClientGameTest {
 		System.out.println("[EndPlaces] " + name + " " + box + " chests " + chests + " amber " + amber + " runestones " + stones + " altars " + altars + " people " + people + " kinds of blocks " + kinds.size());
 		switch (name) {
 			case "end_village" -> check(people >= 4 && stones == 1 && chests >= 4, "the village misses something");
+			case "dragon_nest" -> check(chests == 1 && amber > 0 && !level.getEntitiesOfClass(net.livingseasons.dragon.Dragon.class, AABB.of(box).inflate(80)).isEmpty(), "the nest misses its dragon or its treasure");
 			case "wayside_shrine" -> check(stones == 1, "the shrine has no stone");
 			case "crystal_sanctum" -> check(altars == 1 && chests == 2, "the sanctum misses something");
 			default -> check(chests >= 1, name + " has no chest");

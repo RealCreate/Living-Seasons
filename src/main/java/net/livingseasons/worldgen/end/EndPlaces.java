@@ -400,7 +400,7 @@ public final class EndPlaces extends Structure {
 				case "void_stalker" -> spawn(level, p, EndCreatures.VOID_STALKER);
 				case "shardling" -> spawn(level, p, EndCreatures.SHARDLING);
 				case "dragon" -> dragon(level, p, RandomSource.create(seed));
-				default -> Endling.settle(level, p, Endling.Trade.valueOf(who.toUpperCase(Locale.ROOT)), Math.floorMod((int) (seed >> 8), 3));
+				default -> Endling.settle(level, p, Endling.Trade.valueOf(who.toUpperCase(Locale.ROOT)), (int) (seed & 1023));
 			}
 		}
 
