@@ -41,6 +41,8 @@ public final class WorldSettings {
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
 	/** The game's own villages, or ours in their place. */
 	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1;
+	/** The game's own Nether, or ours in its place. */
+	public static final int NETHER_GAME = 0, NETHER_OURS = 1;
 	/** Fewest, most and usual number of rare buildings, next to the plain game's. */
 	public static final double FEWEST_BUILDINGS = 0.5, MOST_BUILDINGS = 4, RARE_BUILDINGS = 2;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -66,6 +68,8 @@ public final class WorldSettings {
 	public int biomesOPlenty = PLENTY_BIOMES;
 	/** Whose villages there are, see the two constants. Files of worlds that do not have this mean the game's. */
 	public int villages = VILLAGES_OURS;
+	/** Whose Nether a new world gets, see the two constants. Files of worlds that do not have this mean the game's. */
+	public int nether = NETHER_OURS;
 	/**
 	 * How many outposts, temples, igloos, huts, sea monuments and mansions there are, next to the plain game's 1. Files from
 	 * before this existed mean 0: leave the buildings of that world where they are. See {@link RareBuildings}.
@@ -174,6 +178,9 @@ public final class WorldSettings {
 			if (!json.has("villages")) {
 				json.addProperty("villages", VILLAGES_GAME);
 			}
+			if (!json.has("nether")) {
+				json.addProperty("nether", NETHER_GAME);
+			}
 			if (!json.has("rareBuildings")) {
 				json.addProperty("rareBuildings", 0);
 			}
@@ -213,6 +220,7 @@ public final class WorldSettings {
 		rareBuildings = rareBuildings == 0 ? 0 : limit(rareBuildings, FEWEST_BUILDINGS, MOST_BUILDINGS);
 		biomesOPlenty = Math.clamp(biomesOPlenty, PLENTY_OFF, PLENTY_BLOCKS);
 		villages = Math.clamp(villages, VILLAGES_GAME, VILLAGES_OURS);
+		nether = Math.clamp(nether, NETHER_GAME, NETHER_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();
