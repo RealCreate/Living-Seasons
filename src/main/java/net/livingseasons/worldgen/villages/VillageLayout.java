@@ -181,6 +181,11 @@ final class VillageLayout {
 		return Math.max(sea, (int) Math.round(heights.get(heights.size() / 2)));
 	}
 
+	/** Whether the frame of the bell stands on a column. */
+	boolean carriesBell(int x, int z) {
+		return z == bell.getZ() && Math.abs(x - bell.getX()) <= 1;
+	}
+
 	/** Whether there is a higher place to step up to, so that half a step goes here. */
 	boolean climbs(int x, int z, int y) {
 		return use(x, z) == STREET && Direction.Plane.HORIZONTAL.stream()

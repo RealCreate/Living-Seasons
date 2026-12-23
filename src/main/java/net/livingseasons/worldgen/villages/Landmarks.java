@@ -125,6 +125,9 @@ class Landmarks extends Homes {
 		stairs(13, 7, -1, 1, 5);
 		shelf(4, 1);
 		treasure(5, 1, 7, Direction.NORTH, "hall");
+		if (trade.block != null) {
+			plan.set(7, 1, 7, facing(trade.block, Direction.NORTH));
+		}
 		for (int x : new int[] {4, 6, 15}) {
 			bedUp(x, 6, 6);
 		}

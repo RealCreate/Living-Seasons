@@ -158,7 +158,7 @@ public final class VillagePieces {
 	/** Streets, paths and the square, inside one chunk. */
 	public static final class Ground extends StructurePiece implements OnLand {
 		private final String style;
-		/** For each column its x and z in the chunk, whether it has half a step up on it, and its height. */
+		/** For each column its x and z in the chunk, whether it has half a step up on it, whether the bell stands there, and its height. */
 		private final int[] cells;
 		private final int chunkX, chunkZ;
 
@@ -182,14 +182,14 @@ public final class VillagePieces {
 			Long2ObjectLinkedOpenHashMap<IntArrayList> chunks = new Long2ObjectLinkedOpenHashMap<>();
 			layout.paved.keySet().longStream().sorted().forEach(key -> {
 				int x = BlockPos.getX(key), z = BlockPos.getZ(key), y = layout.paved.get(key);
-				chunks.computeIfAbsent(ChunkPos.pack(x >> 4, z >> 4), k -> new IntArrayList()).add(y << 9 | (layout.climbs(x, z, y) ? 256 : 0) | (x & 15) << 4 | z & 15);
+				chunks.computeIfAbsent(ChunkPos.pack(x >> 4, z >> 4), k -> new IntArrayList()).add(y << 10 | (layout.carriesBell(x, z) ? 512 : 0) | (layout.climbs(x, z, y) ? 256 : 0) | (x & 15) << 4 | z & 15);
 			});
 			List<Ground> found = new ArrayList<>();
 			chunks.forEach((key, list) -> {
 				int cx = ChunkPos.getX(key), cz = ChunkPos.getZ(key);
 				BoundingBox box = null;
 				for (int cell : list) {
-					BoundingBox one = new BoundingBox(new BlockPos(cx * 16 + (cell >> 4 & 15), cell >> 9, cz * 16 + (cell & 15)));
+					BoundingBox one = new BoundingBox(new BlockPos(cx * 16 + (cell >> 4 & 15), cell >> 10, cz * 16 + (cell & 15)));
 					box = box == null ? one : BoundingBox.encapsulating(box, one);
 				}
 				found.add(new Ground(box, style, cx, cz, list.toIntArray()));
@@ -208,7 +208,7 @@ public final class VillagePieces {
 		@Override
 		public void columns(Columns to) {
 			for (int cell : cells) {
-				to.at(chunkX * 16 + (cell >> 4 & 15), chunkZ * 16 + (cell & 15), cell >> 9, false);
+				to.at(chunkX * 16 + (cell >> 4 & 15), chunkZ * 16 + (cell & 15), cell >> 10, false);
 			}
 		}
 
@@ -218,11 +218,11 @@ public final class VillagePieces {
 			HousePlan dice = new HousePlan(level.getSeed());
 			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 			for (int cell : cells) {
-				int x = chunkX * 16 + (cell >> 4 & 15), z = chunkZ * 16 + (cell & 15), y = cell >> 9;
+				int x = chunkX * 16 + (cell >> 4 & 15), z = chunkZ * 16 + (cell & 15), y = cell >> 10;
 				if (!box.isInside(pos.set(x, y, z))) {
 					continue;
 				}
-				for (int up = 1; up <= 4; up++) {
+				for (int up = 1; up <= 4 && (cell & 512) == 0; up++) {
 					if (!level.getBlockState(pos.set(x, y + up, z)).isAir()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 					}

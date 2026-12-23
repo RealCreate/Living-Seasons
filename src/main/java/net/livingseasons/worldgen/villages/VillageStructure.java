@@ -32,7 +32,7 @@ public final class VillageStructure extends Structure {
 	private static final StructureType<VillageStructure> TYPE = () -> CODEC;
 	private static final String OURS = LivingSeasons.id("villages").toString(), GAMES = "minecraft:villages";
 	/** So many of the 16 places around the square must be good to build on. Otherwise only a well and two huts would stand there. */
-	private static final int ROOM = 7;
+	private static final int ROOM = 8;
 	/** For tests: every village gets this size, a number of VillageLayout.Size. */
 	static volatile VillageLayout.@Nullable Size onlySize;
 
