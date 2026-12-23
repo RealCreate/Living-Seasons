@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.livingseasons.compat.Compat;
+import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +40,7 @@ import java.util.TreeMap;
  * Counts the structures of a world around its middle, without generating it, and lists the biomes where each kind is
  * turned away. Then generates the nearest of each of the game's own kinds in the overworld and checks that it was built.
  *
- * <p>LS_SEED picks the seed, LS_RADIUS how many chunks to look each way. LS_OLD=make, run on an older version, keeps its
+ * <p>LS_SEED picks the seed, LS_RADIUS how many chunks to look each way, LS_BUILDINGS how common rare buildings are. LS_OLD=make, run on an older version, keeps its
  * world, and LS_OLD=check on the new version looks at that one instead of a new world. Runs only when LS_ONLY names it.
  */
 public class StructureCensusTest implements FabricClientGameTest {
@@ -65,7 +66,15 @@ public class StructureCensusTest implements FabricClientGameTest {
 		}
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
 		String old = System.getenv().getOrDefault("LS_OLD", "");
-		context.runOnClient(client -> client.options.renderDistance().set(2));
+		String buildings = System.getenv("LS_BUILDINGS");
+		context.runOnClient(client -> {
+			client.options.renderDistance().set(2);
+			WorldSettings settings = new WorldSettings();
+			if (buildings != null) {
+				settings.rareBuildings = Double.parseDouble(buildings);
+			}
+			WorldSettings.pick(settings);
+		});
 		try {
 			TestWorldSave save;
 			try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {

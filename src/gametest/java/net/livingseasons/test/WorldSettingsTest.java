@@ -92,8 +92,8 @@ public class WorldSettingsTest implements FabricClientGameTest {
 			} else {
 				Files.write(file, kept);
 			}
-			check(fresh.riverWidth == 2 && fresh.volcanoes == 1 && !fresh.yungsStructures.isEmpty(), "defaults from an older version switch new things off");
-			check(world.volcanoes == 0 && world.yungsStructures.isEmpty(), "a world from an older version got new things");
+			check(fresh.riverWidth == 2 && fresh.volcanoes == 1 && fresh.rareBuildings == WorldSettings.RARE_BUILDINGS && !fresh.yungsStructures.isEmpty(), "defaults from an older version switch new things off");
+			check(world.volcanoes == 0 && world.rareBuildings == 0 && world.yungsStructures.isEmpty(), "a world from an older version got new things");
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -171,12 +171,13 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		context.runOnClient(client -> check(net.livingseasons.client.compat.ClientCompat.screen(client)
 				instanceof net.livingseasons.client.worldgen.WorldSettingsScreen, "the settings page did not open"));
 		context.runOnClient(WorldSettingsTest::moveBuildLimit);
+		context.runOnClient(WorldSettingsTest::moveBuildings);
 		context.takeScreenshot("world_settings_typed");
 		// Then the terrain loads again with it.
 		context.clickScreenButton("gui.done");
 		context.waitForScreen(CreateWorldScreen.class);
-		context.runOnClient(client -> check(WorldSettings.picked().worldTop == 799 && WorldSettings.active().worldTop == 799,
-				"the typed build limit was not used"));
+		context.runOnClient(client -> check(WorldSettings.picked().worldTop == 799 && WorldSettings.active().worldTop == 799 && WorldSettings.active().rareBuildings == 1,
+				"the build limit or the number of buildings was not used"));
 		context.runOnClient(client -> {
 			WorldSettings.pick(null);
 			net.livingseasons.client.compat.ClientCompat.screen(client).onClose();
@@ -203,6 +204,20 @@ public class WorldSettingsTest implements FabricClientGameTest {
 		box.setFocused(true);
 		box.setFocused(false);
 		check(box.getValue().equals("799"), "the box still shows " + box.getValue() + " after leaving it");
+	}
+
+	/** The slider for rare buildings starts at twice as many, and can go to just as many as the plain game has. */
+	private static void moveBuildings(Minecraft client) {
+		AbstractSliderButton slider = net.livingseasons.client.compat.ClientCompat.screen(client).children().stream()
+				.filter(AbstractSliderButton.class::isInstance).map(AbstractSliderButton.class::cast).skip(1).findFirst().orElseThrow();
+		check(shown(slider).equals("2x"), "rare buildings start at " + shown(slider));
+		String[] steps = {"0.5x", "Vanilla", "1.5x", "2x", "3x", "4x"};
+		for (int i : new int[] {0, 5, 2, 1}) {
+			// The handle is 8 wide, and its middle follows the mouse.
+			double x = slider.getX() + 4 + (slider.getWidth() - 8) * i / 5.0;
+			slider.onClick(new MouseButtonEvent(x, slider.getY() + 10, new MouseButtonInfo(0, 0)), false);
+			check(shown(slider).equals(steps[i]), "step " + i + " of rare buildings is " + shown(slider));
+		}
 	}
 
 	/** The number in "Build Limit: 511". */
