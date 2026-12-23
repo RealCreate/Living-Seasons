@@ -1,0 +1,11 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "blossom_cloud_tree",
+   "weight": 1
+  }
+ ],
+ "spacing": 9,
+ "bees": 0.1
+}

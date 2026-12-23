@@ -71,6 +71,7 @@ public class CarvingTest implements FabricClientGameTest {
 			extras(context, server);
 			finds(server);
 			fights(context, server);
+			books(server);
 			pictures(context, server);
 		} finally {
 			SeasonsConfig.INSTANCE.difficulty = difficulty;
@@ -167,6 +168,20 @@ public class CarvingTest implements FabricClientGameTest {
 		}
 		check(level(server, 0, "sharpness") == 20, "Sharpness must go up to XX and no further, not " + level(server, 0, "sharpness"));
 		server.runCommand("gamemode survival @p");
+
+		// Dust is not enough for the first rune of a mace.
+		on(server, p -> {
+			p.getInventory().setItem(1, new ItemStack(Items.MACE));
+			p.getInventory().add(new ItemStack(Carving.DUST, 30));
+			p.setExperienceLevels(60);
+			return p.getInventory().add(new ItemStack(Items.IRON_INGOT, 64));
+		});
+		carve(context, 1, "density", 0, false);
+		check(level(server, 1, "density") == 0, "The first Density rune must be a real one");
+		on(server, p -> p.getInventory().add(Carving.stack(rune(p, "density"), false, 1)));
+		carve(context, 1, "density", 0, false);
+		carve(context, 1, "density", 1, false);
+		check(level(server, 1, "density") == 2, "After the first rune, dust must do for Density");
 
 		// The high steps ask for prestige.
 		on(server, p -> {
@@ -282,7 +297,7 @@ public class CarvingTest implements FabricClientGameTest {
 			return 0;
 		});
 		log("400 dungeon chests: " + near[0] + " runes and " + near[1] + " greater ones near the start, " + far[0] + " and " + far[1] + " far away");
-		check(near[0] > 140 && near[0] < 220 && near[1] == 0, "Near the start 45% of chests hold a rune, never a greater one");
+		check(near[0] > 200 && near[0] < 340 && near[1] == 0, "Near the start 45% of chests hold a loose rune and one in six a book's, never a greater one");
 		check(far[0] + far[1] > 500 && far[1] > far[0], "Far away most runes are greater ones");
 	}
 
@@ -310,6 +325,35 @@ public class CarvingTest implements FabricClientGameTest {
 			RuneConfig.INSTANCE.monsterRuneChance = chance;
 		}
 		server.runCommand("kill @e[type=item]");
+	}
+
+	/** No table of treasure gives enchanted books, ominous vaults always hold a greater rune, and the mace's runes are only in trial chambers. */
+	private static void books(TestServerContext server) {
+		String wrong = on(server, p -> {
+			StringBuilder out = new StringBuilder();
+			for (String id : new String[]{"chests/stronghold_library", "chests/ancient_city", "chests/simple_dungeon", "livingseasons-test:odd/place", "chests/trial_chambers/reward", "chests/trial_chambers/reward_ominous"}) {
+				LootTable table = p.level().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(id)));
+				boolean chamber = id.contains("trial");
+				int[] n = new int[4]; // books, runes, runes of the mace, rolls without a greater rune
+				for (int i = 0; i < 300; i++) {
+					boolean greater = false;
+					for (ItemStack s : table.getRandomItems(new LootParams.Builder(p.level()).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(p.blockPosition()))
+						.withParameter(LootContextParams.THIS_ENTITY, p).create(LootContextParamSets.CHEST))) {
+						n[0] += s.is(Items.ENCHANTED_BOOK) ? 1 : 0;
+						n[1] += RuneItem.rune(s) != null ? 1 : 0;
+						n[2] += RuneItem.rune(s) != null && Runes.fromChambers(RuneItem.rune(s)) ? 1 : 0;
+						greater |= s.is(Carving.GREATER);
+					}
+					n[3] += greater ? 0 : 1;
+				}
+				log("300 of " + id + ": " + n[0] + " books, " + n[1] + " runes, " + n[2] + " of the mace, " + n[3] + " without a greater one");
+				if (n[0] > 0 || n[1] == 0 || chamber != n[2] > 0 || id.endsWith("ominous") && n[3] > 0) {
+					out.append(id).append(' ');
+				}
+			}
+			return out.toString();
+		});
+		check(wrong.isEmpty(), "Wrong runes in " + wrong);
 	}
 
 	private static int[] chests(ServerPlayer p, int times) {

@@ -340,7 +340,7 @@ public final class TreeFelling {
 		if (isGrownLeaf(state)) {
 			return TreeShape.LEAF;
 		}
-		if (isFungusCrown(state)) {
+		if (isCrown(state)) {
 			return TreeShape.CROWN;
 		}
 		if (WorldgenBlocks.isOpen(state) || state.canBeReplaced() || state.getBlock() instanceof VegetationBlock || state.getBlock() instanceof CocoaBlock
@@ -354,8 +354,9 @@ public final class TreeFelling {
 		return TreeShape.BUILT;
 	}
 
-	private static boolean isFungusCrown(BlockState state) {
-		return state.is(BlockTags.WART_BLOCKS) || state.is(Blocks.SHROOMLIGHT);
+	/** What giant fungi wear for leaves, and the lights in moon trees. */
+	private static boolean isCrown(BlockState state) {
+		return state.is(BlockTags.WART_BLOCKS) || state.is(Blocks.SHROOMLIGHT) || state.is(Blocks.VERDANT_FROGLIGHT);
 	}
 
 	/** The wood of giant fungi. */
@@ -549,7 +550,7 @@ public final class TreeFelling {
 					long key = n.asLong();
 					if (seen.add(key) && level.isLoaded(n)) {
 						BlockState s = level.getBlockState(n);
-						if ((isGrownLeaf(s) || isFungusCrown(s)) && leaves.size() < MAX_CROWN_LEAVES) {
+						if ((isGrownLeaf(s) || isCrown(s)) && leaves.size() < MAX_CROWN_LEAVES) {
 							leaves.add(key);
 							next.add(key);
 						}
@@ -580,7 +581,7 @@ public final class TreeFelling {
 
 	/** Whether this leaf lost its tree. Leaves still held up by a neighbouring tree keep a lower distance and stay. */
 	private static boolean isLoose(BlockState state) {
-		if (isFungusCrown(state)) {
+		if (isCrown(state)) {
 			return true;
 		}
 		return isGrownLeaf(state) && state.getValueOrElse(LeavesBlock.DISTANCE, 0) >= LeavesBlock.DECAY_DISTANCE;

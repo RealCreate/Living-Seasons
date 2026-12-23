@@ -93,13 +93,13 @@ public class CarvingScreen extends DrawnScreen {
 	}
 
 	/** Everything about the next step of the chosen rune on the chosen piece. */
-	private record Next(int level, RuneConfig.Step step, Runes.Price price, int runes, int dust, int material, boolean unlocked, boolean slot, boolean compatible) {
+	private record Next(int level, RuneConfig.Step step, Runes.Price price, int runes, int dust, int material, boolean unlocked, boolean slot, boolean compatible, boolean known) {
 		boolean affordable(int xp) {
 			return dust >= price.dust() && material >= price.amount() && xp >= price.xp();
 		}
 
 		boolean allowed() {
-			return unlocked && slot && compatible;
+			return unlocked && slot && compatible && known;
 		}
 	}
 
@@ -155,7 +155,8 @@ public class CarvingScreen extends DrawnScreen {
 		int dust = Runes.count(inventory(), s -> s.is(Carving.dust(step.greater())));
 		int material = Runes.count(inventory(), s -> s.is(step.item()) && s.getComponentsPatch().isEmpty());
 		return new Next(now + 1, step, Runes.price(step, table.dustPerRune(), data, runes), runes, dust, material, creative() || Runes.unlocked(data, step),
-			now > 0 || Runes.used(gear) < Runes.slots(gear, data), Runes.compatible(rune, EnchantmentHelper.getEnchantmentsForCrafting(gear)));
+			now > 0 || Runes.used(gear) < Runes.slots(gear, data), Runes.compatible(rune, EnchantmentHelper.getEnchantmentsForCrafting(gear)),
+			creative() || now > 0 || runes > 0 || !Runes.fromChambers(rune));
 	}
 
 	private int owned(Holder<Enchantment> rune) {
@@ -232,7 +233,7 @@ public class CarvingScreen extends DrawnScreen {
 			}
 		}
 		hints.add(new Hint(LEFT + 2, 21, 13, 13, List.of(gold("How runes work"),
-			text("Find runes in treasure chests, from monsters you fight, and in enchanted books."),
+			text("Find runes in treasure chests, from monsters you fight, and in trial chambers."),
 			text("Every step takes runes, experience, and iron, gold or better."),
 			text("Better gear holds more kinds of runes. Higher steps need a higher Enchanting level."),
 			text("Missing a rune? Crush others in the crafting grid. " + table.dustPerRune() + " dust stand in for any rune."),
@@ -351,7 +352,7 @@ public class CarvingScreen extends DrawnScreen {
 			return;
 		}
 		if (!next.allowed()) {
-			String why = !next.compatible ? "Doesn't go with another rune" : !next.slot ? "No room for another rune" : "Needs " + needs(next.step);
+			String why = !next.compatible ? "Doesn't go with another rune" : !next.slot ? "No room for another rune" : !next.unlocked ? "Needs " + needs(next.step) : "First rune: trial chambers";
 			centered(g, Component.literal(why), RIGHT + PAGE_W / 2, PRICE_Y + 6, RED);
 			return;
 		}
@@ -549,6 +550,9 @@ public class CarvingScreen extends DrawnScreen {
 			}
 			if (owned(which) > 0) {
 				lines.add(Component.literal("You have " + owned(which) + (owned(which) == 1 ? " rune" : " runes") + " of it").withStyle(ChatFormatting.GREEN));
+			}
+			if (Runes.fromChambers(which)) {
+				lines.add(plain("Found in trial chambers"));
 			}
 			lines.add(plain(Runes.top(which) == 1 ? "Has one step" : "Goes up to " + roman(Runes.top(which))));
 			for (Holder<Enchantment> other : EnchantmentHelper.getEnchantmentsForCrafting(gear()).keySet()) {

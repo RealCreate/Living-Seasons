@@ -50,7 +50,15 @@ TREES = {
     "savanna_giants": (0.25, {"baobab": 3, "great_acacia": 2}, dict(spacing=6, dry=True)),
     "lone_oaks": (0.06, {"great_oak": 3, "oak": 3, "elder_oak": 1}, dict(bees=0.1)),
     "lone_cherries": (0.12, {"cherry": 3, "great_cherry": 1}, dict(bees=0.1)),
+    "cloud_giants": (0.25, {"cloud_tree": 1}, dict(spacing=9)),
+    "blossom_giants": (0.2, {"blossom_cloud_tree": 1}, dict(spacing=9, bees=0.1)),
+    "moon_giants": (0.2, {"moon_tree": 1}, dict(spacing=9, extras=["lights", "glow_berries"])),
+    "storey_giants": (0.25, {"storey_tree": 1}, dict(spacing=9)),
     # Forests.
+    "cloudwood_trees": (0.5, {"small_cloud_tree": 1}, dict(spacing=5)),
+    "blossom_cloud_trees": (0.5, {"small_blossom_cloud_tree": 1}, dict(spacing=5, bees=0.05)),
+    "moon_trees": (0.5, {"small_moon_tree": 1}, dict(spacing=5, extras=["lights", "glow_berries"])),
+    "storey_trees": (0.5, {"small_storey_tree": 1}, dict(spacing=5)),
     "forest_trees": (6, {"oak": 6, "birch": 3, "maple": 2, "beech": 2, "young_oak": 3, "great_oak": 1}, dict(spacing=3, bees=0.004)),
     "flower_forest_trees": (4, {"oak": 4, "birch": 3, "cherry": 2, "young_oak": 2}, dict(spacing=3, bees=0.05)),
     "birch_trees": (7, {"birch": 6, "birch_clump": 2, "poplar": 1}, dict(spacing=2, bees=0.004)),
@@ -136,6 +144,7 @@ ROCK_SETS = {
     "shield_rocks": (1.1, {"granite_boulder": 8, "mossy_boulder": 3, "mountain_slab": 1}, None),
     "chalk_rocks": (0.2, {"chalk_boulder": 5, "chalk_arch": 1}, None),
     "volcanic_rocks": (0.8, {"basalt_spire": 4, "basalt_boulder": 5}, None),
+    "amethyst_rocks": (1.4, {"amethyst_spire": 5, "amethyst_boulder": 4}, None),
     "sea_rocks": (0.012, {"sea_stack": 1}, (3, 24)),
 }
 ROCK_ORDER = []
@@ -167,6 +176,9 @@ def features(vanilla):
     flowers("daisies", "minecraft:oxeye_daisy", 14)
     flowers("bluebells", "minecraft:cornflower", 70, under_trees=True)
     flowers("poppies", "minecraft:poppy", 45)
+    flowers("firefly_bushes", "minecraft:firefly_bush", 5, under_trees=True)
+    flowers("violet_flowers", "minecraft:allium", 25, under_trees=True)
+    flowers("blue_flowers", "minecraft:blue_orchid", 18, under_trees=True)
     for name in ("huge_brown_mushrooms", "huge_red_mushrooms"):
         kind = name[:-1]
         write(f"{NS}/worldgen/placed_feature/many_{name}.json", {"feature": f"minecraft:{kind}", "placement": spread(2)})
@@ -467,6 +479,33 @@ def _(b):
     b["attributes"]["minecraft:visual/ambient_particles"] = {"argument": [{"particle": {"type": "minecraft:white_ash"}, "probability": 0.02}], "modifier": "append"}
     v1.tint(b, grass="#6f7440", foliage="#6b6f3a", sky="#8a93a3", fog="#a39a96")
 
+# Biomes out of a fairy tale: grand cloud trees, and colors that no real place has.
+def ferns(b):
+    plants = b["features"][VEGETATION]
+    plants.insert(plants.index("minecraft:glow_lichen") + 1, "minecraft:patch_large_fern")
+
+@biome("cloudwood", "forest", ["cloud_giants", "cloudwood_trees", "firefly_bushes", "daisies", "bushes"], ["elder_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.65, 0.9
+    ferns(b)
+    v1.tint(b, grass="#6cc65c", foliage="#7bd65f", water="#4aa3c9", fog="#dfeaec", sky="#a5cfe8")
+
+@biome("blossom_heights", "cherry_grove", ["blossom_giants", "blossom_cloud_trees", "firefly_bushes"], ["chalk_rocks"])
+def _(b):
+    b["temperature"] = 0.65
+    v1.tint(b, grass="#a3cf86", water="#7fb4e8", fog="#f4dfe9", sky="#b4c8f4")
+
+@biome("moonglow_grove", "forest", ["moon_giants", "moon_trees", "firefly_bushes", "blue_flowers"], ["elder_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.45, 0.9
+    ferns(b)
+    v1.tint(b, grass="#56cbb8", foliage="#55efe2", water="#2fc4cf", fog="#a8d8dc", sky="#6f9fdc")
+
+@biome("amethyst_vale", "forest", ["storey_giants", "storey_trees", "violet_flowers"], ["amethyst_rocks"])
+def _(b):
+    b["temperature"] = 0.6
+    v1.tint(b, grass="#a58be6", foliage="#cf86ff", water="#7a63d6", fog="#d3c5ea", sky="#a59ce8")
+
 def is_removed(name):
     return any(name.startswith("minecraft:" + r) for r in REMOVED)
 
@@ -553,22 +592,22 @@ salt_flats     desert          volcanic_fields  baobab_savanna    jungle
 """
 FAR_FLAT_B = """
 ice_spikes     snowy_plains     snowy_taiga    snowy_taiga     taiga
-red_tundra     red_tundra       larch_forest   granite_shield  cloud_forest
-poppy_meadows  lavender_fields  aspen_glade    bluebell_wood   elder_grove
+red_tundra     red_tundra       moonglow_grove  granite_shield  cloud_forest
+poppy_meadows  blossom_heights  amethyst_vale   bluebell_wood   cloudwood
 golden_steppe  olive_grove      cypress_hills  palm_grove      kapok_jungle
 salt_flats     volcanic_fields  painted_dunes  savanna         sparse_jungle
 """
 FAR_HILLY_A = """
 snowy_plains     frozen_spires  snowy_taiga       frost_fir_forest  highland_taiga
 heather_moor     red_tundra     granite_shield    granite_shield    cloud_forest
-chalk_downs      poppy_meadows  aspen_glade       bluebell_wood     cloud_forest
+amethyst_vale    poppy_meadows  aspen_glade       bluebell_wood     cloudwood
 cypress_hills    cypress_hills  stone_pine_hills  bamboo_highlands  karst_jungle
 volcanic_fields  painted_dunes  volcanic_fields   baobab_savanna    karst_jungle
 """
 FAR_HILLY_B = """
 ice_spikes       frozen_spires  highland_taiga  highland_taiga  frost_fir_forest
-red_tundra       heather_moor   birch_taiga     highland_taiga  old_growth_spruce_taiga
-aspen_glade      sakura_valley  chalk_downs     beech_forest    mushroom_woods
+red_tundra       moonglow_grove  birch_taiga     highland_taiga  old_growth_spruce_taiga
+aspen_glade      blossom_heights  chalk_downs     beech_forest    mushroom_woods
 golden_steppe    cypress_hills  olive_grove     karst_jungle    bamboo_highlands
 volcanic_fields  desert         red_canyons     savanna         jungle
 """

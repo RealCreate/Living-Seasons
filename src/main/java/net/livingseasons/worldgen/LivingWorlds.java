@@ -134,7 +134,16 @@ public final class LivingWorlds {
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);
-		if (settings.hasDefaultTerrain()) {
+		if (settings.biomesOPlenty != WorldSettings.PLENTY_BIOMES) {
+			opened.removeIf(pack -> {
+				boolean addon = pack.packId().equals(BOP_PACK);
+				if (addon) {
+					pack.close();
+				}
+				return addon;
+			});
+		}
+		if (settings.hasDefaultTerrain() && !WorldgenBlocks.usePlenty()) {
 			return opened;
 		}
 		try {
@@ -167,7 +176,7 @@ public final class LivingWorlds {
 			}
 		}
 		if (addon == null) {
-			return selected;
+			return new ArrayList<>(selected);
 		}
 		List<PackResources> out = new ArrayList<>(selected);
 		out.remove(addon);
