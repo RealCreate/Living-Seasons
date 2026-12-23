@@ -141,6 +141,16 @@ If another mod is added, append it to `Yungs.ALL`. Worlds made before that do no
 - `volcanoes` in the world's settings is how common they are. It is 0 for every world made before 1.20.0, and then the density function passes its input through unchanged.
 - `VolcanoTest` finds, draws and photographs them. `BiomeMapTest` with `LS_Y=500` and `LS_Y=-50` shows whether the biomes stay where they belong.
 
+## The End
+
+`EndLand` is the shape of the islands as plain arithmetic: which land a place belongs to, the height of its ground and the depth of its rock. The density function `livingseasons:end_land` (`EndLandFunction`) puts it into the noise settings `livingseasons:end`. Within 600 blocks of the middle it passes the game's own density through, so the dragon's island and the void around it are unchanged. The same class gives the temperature that the biome list of the world preset picks the lands by.
+
+- `EndGarden` paints the ground (feature `end_ground`, before the buildings) and plants it (`end_garden`, after them). It leaves bare end stone in every land, which gateways need to land on.
+- `EndPlaces` is the one structure type `livingseasons:end_place`. A `Blueprint` is drawn in Java by `EndHouses` or `EndRuins` from a name and a seed, and every chunk places its own part. A village is a square, ways and houses, each a piece at the height of its own ground.
+- `tools/worldgen/end.py` writes the data and the End's part of the world presets, `tools/end/build_end.py` the blocks, items, loot and texts, `tools/end/build_creatures.py` the shapes and skins of the creatures.
+- `end` in the world's settings is 1 for our End. A file without it means 0, and for 0 `GameDimensions` puts the game's own entry back into the preset. Existing worlds saved their own End when they were made.
+- Tests: `OurEndTest` (speed, biomes, pictures, `LS_LANDS`), `EndPlacesTest` (`LS_PLACES`), `EndLifeTest` (creatures, trades, boss, items, an enderman farm), and `OldWorldTest`, which compares the End too.
+
 ## Biomes O' Plenty
 
 `biomesOPlenty` in the world's settings says what an installed Biomes O' Plenty gives the world. 1, which is also what files without it mean: its biomes, through the pack `living_worlds_bop`. 2: only its blocks. Then `LivingWorlds` leaves that pack out, `TreeSpecies.block` swaps the wood and leaves of the species named in `plenty(...)`, and `SettingsPack` swaps the flower fields. 0: nothing. For 0 and 2 `TerraBlenderMixin` also keeps TerraBlender from adding the biomes in its own way. `WorldgenVisualTest` with `LS_PLENTY=2` shows such a world, and `WorldSettingsTest` checks the choice when the mod is installed.

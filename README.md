@@ -328,6 +328,28 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
 - The ender dragon, the wither and the warden keep their own strength.
 
+## The End
+
+New worlds have a new End. The main island is Minecraft's own, with its dragon and its enderman farms. The rest begins about 850 blocks out.
+
+| Land | What it is like |
+|---|---|
+| Chorus Wilds | Pink glowing trees over violet moss, with chorus plants between them |
+| Starlit Meadows | Blue terraces full of starblooms, and calm |
+| Crystal Crags | Banded cliffs with hollows and giant crystals. The sanctums stand here |
+| Dragon Spires | Dark needles of rock, with dragon nests on the tallest |
+| Amber Grove | A golden forest. Amber runs from its oldest trees |
+| Drifting Isles | Hundreds of small islands with hanging lumen vines |
+| End Highlands | As you know them, with chorus plants |
+
+- **Star shards** are the money here. Void stalkers and shardlings drop them, and villagers of the End pay with them.
+- **Skyrays** are peaceful. Each lumen fruit buys a ride of a minute and a half: they fly where you look, jump goes up.
+- **The Star Compass** points to the next place you have not been shown. Elders sell it, and it lies in many chests.
+- **The Crystal Colossus** wakes when you lay four star shards on the altar of a crystal sanctum. Move when it raises its arms, stay out of the blue rings, and break the shardlings when it hides behind its shield. Only the first one of each sanctum carries ender amber and a Gale Heart for certain.
+- **Ender amber** is rare on purpose. An elder sells you one piece for every fifteen trades you make with the people of the End.
+
+"The End" on the world settings page brings Minecraft's own End back.
+
 ## Your own dragon
 
 ![All seven varieties of dragon in the air](docs/dragons.png)

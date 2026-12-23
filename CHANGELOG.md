@@ -3,6 +3,21 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.31.0
+
+For Minecraft 26.4 and 26.4.1. The new End is for new worlds; worlds you already have keep the End they were made with.
+
+- **A new End beyond the void.** The main island and its dragon stay. From about 850 blocks out you find large islands with cliffs, roots and small isles above them, in six new lands: the Chorus Wilds under pink glowing trees, the blue Starlit Meadows, the Crystal Crags, the dark Dragon Spires, the golden Amber Grove and the Drifting Isles. The highlands with their chorus plants are still there too.
+- **Villages of the End**, with a forager, a dragon keeper, a crystal carver, a dragonsmith and an elder. They trade in star shards. The keeper sells food for dragons, the elder sells rare things, and more of them to those who trade often.
+- **Places to find**: star observatories, the bones of an ancient dragon, ruined roads through the sky, wayside shrines and nests high on the spires, each with a wild dragon above it. A Star Compass leads to the next one.
+- **The Crystal Colossus** sleeps in the crystal sanctums. Four star shards on the altar wake it. Every blow announces itself, but it is not easy.
+- **New creatures**: the skyray, which carries you from island to island for some lumen fruit, the void stalker, which steps behind you, and the shardlings of the crags.
+- **Ways to get around**: gale vents that throw you up, the Gale Heart that does so anywhere, and the Void Charm, which brings you back when you fall.
+- **Ender amber**, the rarest thing here: in guarded treasures, from the first Colossus of each sanctum, from elders who trust you, and in the bark of the oldest amber trees.
+- **Building blocks**: duskwood and amberwood with everything that belongs to a wood, voidstone and its bricks, two kinds of crystal, star lamps, three kinds of ground and glowing plants.
+- Wayshrines and Great Runestones of the End stand in the shrines and village squares.
+- The new line **The End** on the world settings page keeps Minecraft's own End instead. Enderman farms by the main island work as before.
+
 ## 1.30.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
