@@ -37,6 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -103,6 +104,7 @@ final class RoadNetwork {
 
 	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
 
+	private volatile boolean closed;
 	private final Set<Long> ahead = ConcurrentHashMap.newKeySet();
 	private final ExecutorService planner = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "Living Seasons road planner");
@@ -270,7 +272,7 @@ final class RoadNetwork {
 		}
 		if (ahead.add(key)) {
 			try {
-				planner.execute(() -> once(tiles, key, () -> roadsInTile(tileX, tileZ, false)));
+				planner.execute(() -> planLater(tileX, tileZ));
 			} catch (RejectedExecutionException e) {
 				return List.of();
 			}
@@ -287,7 +289,7 @@ final class RoadNetwork {
 				long key = ChunkPos.pack(x, z);
 				if ((dx != 0 || dz != 0) && !tiles.containsKey(key) && ahead.add(key)) {
 					try {
-						planner.execute(() -> once(tiles, key, () -> roadsInTile(x, z, false)));
+						planner.execute(() -> planLater(x, z));
 					} catch (RejectedExecutionException e) {
 						return;
 					}
@@ -296,9 +298,25 @@ final class RoadNetwork {
 		}
 	}
 
-	/** Stops planning ahead when the world closes. */
+	/**
+	 * Stops planning ahead when the world closes. Never interrupts the thread: if it is reading a village from Minecraft's
+	 * own file just then, Java would close that file, and no other world would load until the game is started again.
+	 */
 	void close() {
-		planner.shutdownNow();
+		closed = true;
+		planner.shutdown();
+	}
+
+	/** Works out a tile on the background thread, unless the world closes first. */
+	private void planLater(int tileX, int tileZ) {
+		if (closed) {
+			return;
+		}
+		try {
+			once(tiles, ChunkPos.pack(tileX, tileZ), () -> roadsInTile(tileX, tileZ, false));
+		} catch (CancellationException e) {
+			LivingSeasons.LOGGER.debug("Stopped planning roads, the world is closing");
+		}
 	}
 
 	/** The roads that touch a tile. In a hurry, when a chunk waits for them, they are planned on several threads at once. */
@@ -316,7 +334,12 @@ final class RoadNetwork {
 				}
 			}
 		}
-		return (hurry ? links.parallelStream() : links.stream()).map(this::road).flatMap(Optional::stream).filter(road -> {
+		return (hurry ? links.parallelStream() : links.stream()).map(link -> {
+			if (!hurry && closed) {
+				throw new CancellationException();
+			}
+			return road(link);
+		}).flatMap(Optional::stream).filter(road -> {
 			for (long chunk : road.chunks()) {
 				if (Math.floorDiv(ChunkPos.getX(chunk), TILE) == tileX && Math.floorDiv(ChunkPos.getZ(chunk), TILE) == tileZ) {
 					return true;
