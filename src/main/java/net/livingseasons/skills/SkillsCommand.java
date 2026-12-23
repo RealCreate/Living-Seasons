@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
  * /skills perk (skill) (perk)               choose a perk once you are Journeyman or Master
  * /skills prestige (skill)                 start again from level 100, for points
  * /skills upgrade (skill) (upgrade)         spend points on the next rank of an upgrade
+ * /skills call                              whistle for your last mount
  * /skills (player)                          someone else's (operators)
  * /skills set (player) (skill) (level)      set a level, passing the trials below it (operators)
  * /skills trial (player) (skill)            pass the current trial (operators)
@@ -38,6 +39,7 @@ public final class SkillsCommand {
 			perk.then(skillNode);
 		}
 		root.then(perk);
+		root.then(Commands.literal("call").executes(c -> Riding.call(c.getSource().getPlayerOrException()) ? 1 : 0));
 
 		LiteralArgumentBuilder<CommandSourceStack> prestige = Commands.literal("prestige");
 		LiteralArgumentBuilder<CommandSourceStack> upgrade = Commands.literal("upgrade");

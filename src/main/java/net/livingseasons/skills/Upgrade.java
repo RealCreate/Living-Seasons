@@ -62,6 +62,9 @@ public record Upgrade(Skill skill, String id, String displayName, String text, f
 	public static final Upgrade BRACED = add(Skill.SHIELDS, "braced", "Braced", "Hits push you {}% less far while you carry a shield.", 0.25f, 100);
 	public static final Upgrade PLATED = add(Skill.SHIELDS, "plated", "Plated", "{} more armor while you carry a shield.", 1f, 1);
 
+	public static final Upgrade HIGH_LEAP = add(Skill.RIDING, "high_leap", "High Leap", "Your mount jumps {}% stronger.", 0.08f, 100);
+	public static final Upgrade BARDING = add(Skill.RIDING, "barding", "Barding", "{} more armor for the animal you ride.", 2f, 1);
+
 	private static Upgrade add(Skill skill, String id, String displayName, String text, float perRank, float scale) {
 		Upgrade upgrade = new Upgrade(skill, id, displayName, text, perRank, scale);
 		ALL.computeIfAbsent(skill, s -> new ArrayList<>()).add(upgrade);

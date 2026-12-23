@@ -85,7 +85,12 @@ public enum Perk {
 	PATHFINDER("pathfinder", "Pathfinder", "Move 20% faster on paths, gravel, cobblestone and planks."),
 	FRESH_EYES("fresh_eyes", "Fresh Eyes", "A discovery gives 50% more XP in every skill for 5 minutes."),
 	TRAILBLAZER("trailblazer", "Trailblazer", "A discovery heals you and gives you Speed for a minute."),
-	CAVE_EYES("cave_eyes", "Cave Eyes", "See in the dark underground.");
+	CAVE_EYES("cave_eyes", "Cave Eyes", "See in the dark underground."),
+
+	HORSE_WHISPERER("horse_whisperer", "Horse Whisperer", "A wild horse, donkey or mule trusts you the moment you sit on it."),
+	WAR_MOUNT("war_mount", "War Mount", "Your mount takes 40% less damage while you ride it."),
+	WHISTLE("whistle", "Whistle", "Press H to call your last mount, from anywhere in the same dimension. Once a minute."),
+	GOOD_CARE("good_care", "Good Care", "Your mount heals half a heart every 2 seconds while you ride it.");
 
 	public final String id;
 	public final String displayName;

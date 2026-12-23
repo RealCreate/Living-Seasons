@@ -111,6 +111,7 @@ public final class Skills {
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, killed, source) -> {
 			if (killer instanceof ServerPlayer sp && killed instanceof Enemy) {
 				Weapons.onKill(sp, killed, source);
+				Riding.onKill(sp, killed);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Skills::afterDamage);
@@ -119,9 +120,11 @@ public final class Skills {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Adventuring.clear();
 			Exploring.clear();
+			Riding.clear();
 		});
 		SkillLoot.init();
 		Adventuring.init();
+		Riding.init();
 	}
 
 	public static SkillData data(Player player) {
@@ -313,6 +316,7 @@ public final class Skills {
 			case AXES, SPEARS, MACES, TRIDENTS -> "Damage";
 			case SHIELDS -> "Strikes back";
 			case EXPLORATION -> "Hunger";
+			case RIDING -> "Mount speed";
 		};
 	}
 
@@ -331,6 +335,7 @@ public final class Skills {
 			case LUCK -> percent(power, cfg.luckyFindChanceAtMax);
 			case SHIELDS -> percent(power, cfg.shieldReturnAtMax);
 			case EXPLORATION -> "-" + percent(power, cfg.hungerSavingAtMax);
+			case RIDING -> "+" + percent(power, cfg.mountSpeedAtMax);
 		};
 	}
 
@@ -354,6 +359,7 @@ public final class Skills {
 			case TRIDENTS -> "How much harder a trident hits, in your hand or thrown.";
 			case SHIELDS -> "How much of a blow you block goes back to the attacker.";
 			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP.";
+			case RIDING -> "How much faster the animals you ride are. The proudest mounts only let a skilled rider near them.";
 		};
 	}
 
@@ -648,6 +654,7 @@ public final class Skills {
 		TreeFelling.tick();
 		Adventuring.tick(server);
 		Weapons.tick();
+		Riding.tick(server);
 		if (server.getTickCount() % 200 != 0) {
 			return;
 		}
@@ -705,6 +712,7 @@ public final class Skills {
 		if (target instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner) {
 			damage *= (data(owner).has(Perk.LOYAL_PACK) ? 0.5f : 1f) * (1f - data(owner).value(Upgrade.COMPANION));
 		}
+		damage = Riding.modifyMountDamage(target, damage);
 		if (target instanceof ServerPlayer player) {
 			SkillData data = data(player);
 			damage = Prestige.modifyTaken(player, data, source, damage);

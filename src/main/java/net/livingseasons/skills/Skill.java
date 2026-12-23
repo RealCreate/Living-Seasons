@@ -141,7 +141,14 @@ public enum Skill {
 			Trial.distinct("ex2", "Find 5 kinds of structures", 5, Trial.Kind.STRUCTURE, e -> e.key()),
 			Trial.distinct("ex3", "Discover 5 biomes outside the Overworld", 5, Trial.Kind.BIOME, e -> e.distance() > 0 ? e.key() : null),
 			Trial.distinct("ex4", "Discover 40 biomes", 40, Trial.Kind.BIOME, e -> e.key())),
-		Perk.PATHFINDER, Perk.FRESH_EYES, Perk.TRAILBLAZER, Perk.CAVE_EYES);
+		Perk.PATHFINDER, Perk.FRESH_EYES, Perk.TRAILBLAZER, Perk.CAVE_EYES),
+	RIDING("riding", "Riding", null, Season.SPRING, 1.25f, "foaling season",
+		List.of(
+			Trial.count("ri1", "Ride 3000 blocks", 3000, Trial.Kind.RIDE, Trial.Event::amount),
+			Trial.count("ri2", "Slay 10 monsters while riding", 10, Trial.Kind.KILL, e -> 1),
+			Trial.distinct("ri3", "Ride 5 different kinds of animals", 5, Trial.Kind.RIDE, Trial.Event::key),
+			Trial.count("ri4", "Ride 3000 blocks in the Nether or the End", 3000, Trial.Kind.RIDE, e -> e.distance() > 0 ? e.amount() : 0)),
+		Perk.HORSE_WHISPERER, Perk.WAR_MOUNT, Perk.WHISTLE, Perk.GOOD_CARE);
 
 	/** The chapters of the skills book. */
 	public enum Chapter {
@@ -158,7 +165,7 @@ public enum Skill {
 			return switch (this) {
 				case CRAFTS -> List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY);
 				case COMBAT -> List.of(SWORDS, AXES, SPEARS, MACES, TRIDENTS, ARCHERY);
-				case ADVENTURE -> List.of(EXPLORATION, AGILITY, LUCK, TOUGHNESS, SHIELDS);
+				case ADVENTURE -> List.of(EXPLORATION, AGILITY, LUCK, TOUGHNESS, SHIELDS, RIDING);
 			};
 		}
 	}

@@ -13,6 +13,8 @@
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
+		"MobInteractMixin",
+		"EntityRidingMixin",
 		"LivingEntityVisibilityMixin",
 		"PlayerMixin",
 		"ProjectileMixin",

@@ -42,6 +42,7 @@ final class SkillIcons {
 			case TRIDENTS -> Items.TRIDENT;
 			case SHIELDS -> Items.SHIELD;
 			case EXPLORATION -> Items.COMPASS;
+			case RIDING -> Items.SADDLE;
 		});
 	}
 
@@ -82,6 +83,8 @@ final class SkillIcons {
 			case "fireproof" -> Items.MAGMA_CREAM;
 			case "braced" -> Items.ANVIL;
 			case "plated" -> Items.IRON_INGOT;
+			case "high_leap" -> Items.RABBIT_HIDE;
+			case "barding" -> Items.IRON_HORSE_ARMOR;
 			default -> Items.PAPER;
 		});
 	}
@@ -165,6 +168,10 @@ final class SkillIcons {
 			case "ex2" -> Items.BELL;
 			case "ex3" -> Items.END_STONE;
 			case "ex4" -> Items.FILLED_MAP;
+			case "ri1" -> Items.SADDLE;
+			case "ri2" -> Items.IRON_SPEAR;
+			case "ri3" -> Items.CARROT_ON_A_STICK;
+			case "ri4" -> Items.WARPED_FUNGUS_ON_A_STICK;
 			default -> Items.PAPER;
 		});
 	}
@@ -239,6 +246,10 @@ final class SkillIcons {
 			case FRESH_EYES -> Items.SPYGLASS;
 			case TRAILBLAZER -> Items.CAMPFIRE;
 			case CAVE_EYES -> Items.GLOW_BERRIES;
+			case HORSE_WHISPERER -> Items.GOLDEN_CARROT;
+			case WAR_MOUNT -> Items.DIAMOND_HORSE_ARMOR;
+			case WHISTLE -> Items.GOAT_HORN;
+			case GOOD_CARE -> Items.GLISTERING_MELON_SLICE;
 		});
 	}
 }
