@@ -74,7 +74,7 @@ RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks t
   in the sea, built from the shapes that `tools/worldgen/build_boulders.py` packs, the pillars of `SeaStack.java` on rocky shores, and
   no grass blocks under water. Check it with SeaStackTest; `LS_ROCKS=1` shows look 1.
 - `FallenPetals.java` lays pink petals under every cherry tree in worlds with `fallenPetals` (no such line in the file means off,
-  as in 1.4.0 and older). It takes no random numbers from the world generator, so trees and plants elsewhere stay the same.
+  as in 1.4.1 and older). It takes no random numbers from the world generator, so trees and plants elsewhere stay the same.
   Check it with FallenPetalsTest.
 - World settings (`WorldSettings.java`) are applied to the pack in memory by `SettingsPack.java`. Each world keeps its own in
   `livingseasons-world.json` in its folder.

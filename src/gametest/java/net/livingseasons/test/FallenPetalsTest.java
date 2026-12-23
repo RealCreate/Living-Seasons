@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * Cherry trees in new worlds stand in a ring of pink petals that thins out with the distance from the trunk. Worlds made
- * before 1.4.1 do not get them. LS_SEED picks the seed, LS_BIOMES the biomes to look at.
+ * with 1.4.1 or older do not get them. LS_SEED picks the seed, LS_BIOMES the biomes to look at.
  */
 public class FallenPetalsTest implements FabricClientGameTest {
 	/** Chunks looked at on each side of the middle. */

@@ -56,7 +56,7 @@ public final class WorldSettings {
 	 * Files from 1.3.1 and older do not have this and mean 1.
 	 */
 	public int rockShapes = ROCK_SHAPES;
-	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.0 and older do not have this and mean off. */
+	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/** Days per season in this world, or 0 to use config/livingseasons.json. */
 	public int daysPerSeason = 0;
