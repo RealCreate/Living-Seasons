@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+Not released yet. The next version bump takes these notes into its own section.
+
+- **Pink petals under cherry trees.** In new worlds every cherry tree stands in a ring of fallen petals, thick around the trunk and thinner towards the edge of the crown. Worlds you already have stay as they are. To get petals there too, in land that is not generated yet, set `fallenPetals` to `true` in the `livingseasons-world.json` of the world.
+
 ## 1.4.1
 
 For Minecraft 26.4 and 26.4.1.

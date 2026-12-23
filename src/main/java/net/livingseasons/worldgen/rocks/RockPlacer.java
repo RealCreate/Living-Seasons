@@ -124,6 +124,10 @@ public final class RockPlacer {
 				name = kind.stones()[0];
 			}
 			level.setBlock(p.setY(y + cy), WorldgenBlocks.block(name), 2);
+			if (WorldSettings.active().fallenPetals && level.getBlockState(p.setY(y + cy + 1)).is(Blocks.PINK_PETALS)) {
+				// A cherry tree in the next chunk was there first, and petals only lie on soil.
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+			}
 			if (cy == 0) {
 				// Nothing hangs over a drop: carry the foot down to the ground.
 				BlockState foot = WorldgenBlocks.block(kind.stones()[0]);
