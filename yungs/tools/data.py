@@ -16,16 +16,19 @@ HERE = Path(__file__).resolve().parent.parent
 # Biome tags that other loaders or old versions of Fabric API had, and what they are called now.
 OLD_TAGS = {'is_mesa': 'is_badlands', 'in_mesa': 'is_badlands', 'in_jungle': 'is_jungle', 'in_nether': 'is_nether'}
 
-# Our biomes that are in none of the game's own lists, next to something they are like. The others are in those lists
-# already. All of them are optional: they only exist in worlds with our terrain.
+# Our biomes, next to something they are like. Lists that name a whole group of vanilla's (#minecraft:is_forest) have ours
+# in them already. All of them are optional: they only exist in worlds with our terrain.
 LIKE = {
     'minecraft:plains': ['golden_steppe', 'lavender_fields'],
     '#c:is_plains': ['golden_steppe', 'lavender_fields'],
+    'minecraft:meadow': ['alpine_meadow', 'heather_moor', 'sakura_valley'],
+    'minecraft:savanna': ['baobab_savanna', 'stone_pine_hills'],
     'minecraft:desert': ['painted_dunes'],
     '#c:is_desert': ['painted_dunes'],
-    'minecraft:ice_spikes': ['frozen_spires'],
-    '#c:is_icy': ['frozen_spires'],
-    'minecraft:lush_caves': ['frost_caves', 'fungal_caves', 'underground_jungle'],
+    'minecraft:swamp': ['willow_marsh'],
+    'minecraft:snowy_slopes': ['glacier'],
+    'minecraft:ice_spikes': ['frozen_spires', 'frost_caves'],
+    'minecraft:lush_caves': ['fungal_caves', 'underground_jungle'],
 }
 
 

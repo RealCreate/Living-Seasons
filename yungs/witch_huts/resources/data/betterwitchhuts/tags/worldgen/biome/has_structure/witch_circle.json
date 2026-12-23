@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:swamp",
+    {
+      "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    {
+      "id": "#c:is_swamp",
+      "required": false
+    }
+  ]
+}

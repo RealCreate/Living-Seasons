@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:lush_caves",
+    {
+      "id": "livingseasons:fungal_caves",
+      "required": false
+    },
+    {
+      "id": "livingseasons:underground_jungle",
+      "required": false
+    },
+    {
+      "id": "livingseasons:frost_caves",
+      "required": false
+    }
+  ]
+}

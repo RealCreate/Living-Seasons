@@ -1,6 +1,13 @@
 package net.livingseasons.yungs;
 
+import com.yungnickyoung.minecraft.betterdeserttemples.BetterDesertTemplesCommon;
 import com.yungnickyoung.minecraft.betterdungeons.BetterDungeonsCommon;
+import com.yungnickyoung.minecraft.betterfortresses.BetterFortressesCommon;
+import com.yungnickyoung.minecraft.betterjungletemples.BetterJungleTemplesCommon;
+import com.yungnickyoung.minecraft.bettermineshafts.BetterMineshaftsCommon;
+import com.yungnickyoung.minecraft.betteroceanmonuments.BetterOceanMonumentsCommon;
+import com.yungnickyoung.minecraft.betterstrongholds.BetterStrongholdsCommon;
+import com.yungnickyoung.minecraft.betterwitchhuts.BetterWitchHutsCommon;
 import com.yungnickyoung.minecraft.yungsapi.YungsApiCommon;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Holder;
@@ -9,6 +16,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -17,8 +25,25 @@ import java.util.Set;
  */
 public final class Yungs implements ModInitializer {
 	public static final String DUNGEONS = "betterdungeons";
+	public static final String MINESHAFTS = "bettermineshafts";
+	public static final String STRONGHOLDS = "betterstrongholds";
+	public static final String JUNGLE_TEMPLES = "betterjungletemples";
+	public static final String DESERT_TEMPLES = "betterdeserttemples";
+	public static final String WITCH_HUTS = "betterwitchhuts";
+	public static final String OCEAN_MONUMENTS = "betteroceanmonuments";
+	public static final String FORTRESSES = "betterfortresses";
 	/** Every ported mod that builds something, by the namespace of its structures. New worlds get all of these. */
-	public static final List<String> ALL = List.of(DUNGEONS);
+	public static final List<String> ALL = List.of(DUNGEONS, MINESHAFTS, STRONGHOLDS, JUNGLE_TEMPLES, DESERT_TEMPLES, WITCH_HUTS,
+			OCEAN_MONUMENTS, FORTRESSES);
+
+	/** Vanilla structure sets that a ported mod builds its own version of. For fortresses see ChunkGeneratorMixin. */
+	private static final Map<String, String> REPLACED = Map.of(
+			"minecraft:mineshafts", MINESHAFTS,
+			"minecraft:strongholds", STRONGHOLDS,
+			"minecraft:jungle_temples", JUNGLE_TEMPLES,
+			"minecraft:desert_pyramids", DESERT_TEMPLES,
+			"minecraft:swamp_huts", WITCH_HUTS,
+			"minecraft:ocean_monuments", OCEAN_MONUMENTS);
 
 	private static volatile Set<String> active = Set.of();
 
@@ -26,6 +51,13 @@ public final class Yungs implements ModInitializer {
 	public void onInitialize() {
 		YungsApiCommon.init();
 		BetterDungeonsCommon.init();
+		BetterMineshaftsCommon.init();
+		BetterStrongholdsCommon.init();
+		BetterJungleTemplesCommon.init();
+		BetterDesertTemplesCommon.init();
+		BetterWitchHutsCommon.init();
+		BetterOceanMonumentsCommon.init();
+		BetterFortressesCommon.init();
 	}
 
 	public static void setActive(Iterable<String> mods) {
@@ -44,7 +76,11 @@ public final class Yungs implements ModInitializer {
 		return !ALL.contains(id.getNamespace()) || has(id.getNamespace());
 	}
 
+	/** The same for a set, and also false for vanilla's set if the running world has a ported mod in its place. */
 	public static boolean allows(Holder<StructureSet> set) {
-		return set.unwrapKey().map(key -> allows(key.identifier())).orElse(true);
+		return set.unwrapKey().map(key -> {
+			String replacement = REPLACED.get(key.identifier().toString());
+			return allows(key.identifier()) && (replacement == null || !has(replacement));
+		}).orElse(true);
 	}
 }

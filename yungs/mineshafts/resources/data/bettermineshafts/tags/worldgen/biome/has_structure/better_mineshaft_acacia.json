@@ -1,0 +1,38 @@
+{
+  "values": [
+    "minecraft:savanna",
+    {
+      "id": "livingseasons:baobab_savanna",
+      "required": false
+    },
+    {
+      "id": "livingseasons:stone_pine_hills",
+      "required": false
+    },
+    "minecraft:savanna_plateau",
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    {
+      "id": "terralith:arid_highlands",
+      "required": false
+    },
+    {
+      "id": "terralith:hot_shrubland",
+      "required": false
+    },
+    {
+      "id": "terralith:sakura_grove",
+      "required": false
+    },
+    {
+      "id": "terralith:sakura_valley",
+      "required": false
+    },
+    {
+      "id": "projectvibrantjourneys:baobab_fields",
+      "required": false
+    }
+  ]
+}

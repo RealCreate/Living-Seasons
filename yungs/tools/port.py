@@ -30,6 +30,8 @@ def colour(match):
 def names(text):
     """Things that only have another name or place now."""
     text = re.sub(r'\bBlocks\.(' + COLOURS + ')_(' + '|'.join(sorted(COLOURED, key=len, reverse=True)) + r')\b', colour, text)
+    text = re.sub(r'\bBlocks\.(WAXED_)?(EXPOSED|WEATHERED|OXIDIZED)_(COPPER|CUT_COPPER(?:_STAIRS|_SLAB)?)\b', lambda m: 'Blocks.'
+                  + {'COPPER': 'COPPER_BLOCK'}.get(m.group(3), m.group(3)) + ('.waxed().' if m.group(1) else '.weathering().') + m.group(2).lower() + '()', text)
     text = re.sub(r'\bMth\.clamp\(', 'Math.clamp(', text)
     text = re.sub(r'new BlockPos\((\w+|blockInfoGlobal\.pos\(\)(?:\.relative\([\w.]+\(\)\))?)\)', r'\1.immutable()', text)
     # Processors are told where a block was in the template, not which one it was.
@@ -45,6 +47,38 @@ def names(text):
     text = re.sub(r'([sS]tructureManager|[tT]emplateManager)(\.|::)getOrCreate\b', r'\1\2getOrEmpty', text)
     if text.count('import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;\n') > 1:
         text = text.replace('import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;\n', '', 1)
+    text = re.sub(r'import [\w.]+\.\w+ModuleFabric;\n|\n +\w+ModuleFabric\.init\(\);', '', text)
+    text = re.sub(r'StructureProcessorType<[^=;]*> (\w+)\s*=\s*\(\) -> ([\w.]+\(\));', r'StructureProcessorCodec \1 = new StructureProcessorCodec(\2);', text)
+    text = re.sub(r'StructureProcessorType<[^=;]*> (\w+)\s*=\s*([\w.]+)::(\w+);', r'StructureProcessorCodec \1 = new StructureProcessorCodec(\2.\3());', text)
+    # What was an invalid start is null now.
+    text = re.sub(r'(getStructureWithPieceAt|getStructureAt)\(((?:[^()]|\([^()]*\))*)\)\.isValid\(\)', r'\1(\2) != null', text)
+    text = text.replace('structureStart.isValid()', 'structureStart != null')
+    # The search for a biome finds its own sampler.
+    text = re.sub(r'randomState\.oreRandom\(\)\.at\((\w+)\), true,\s*randomState\.sampler\(\)',
+                  r'randomState.getOrCreateRandomFactory(Identifier.withDefaultNamespace("ore")).at(\1), true,\n                    randomState', text)
+    if 'Identifier.' in text and 'import net.minecraft.resources.Identifier;' not in text:
+        text = text.replace('import net.minecraft.', 'import net.minecraft.resources.Identifier;\nimport net.minecraft.', 1)
+    # Placements hand out their codec as well.
+    text = re.sub(r'StructurePlacementType<\w+> (\w+)\s*=\s*\(\) -> ([\w.]+);', r'StructurePlacementCodec \1 = new StructurePlacementCodec(\2);', text)
+    if 'StructurePlacementCodec' in text:
+        text = text.replace('import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;',
+                            'import com.yungnickyoung.minecraft.yungsapi.api.autoregister.StructurePlacementCodec;')
+    text, count = re.subn(r'@Override\s+public StructurePlacementType<\?> type\(\) \{\s*return [\w.]+;\s*\}',
+                          '@Override\n    @SuppressWarnings("unchecked")\n    public MapCodec<RandomSpreadStructurePlacement> codec() {\n'
+                          '        return (MapCodec<RandomSpreadStructurePlacement>) (MapCodec<?>) CODEC;\n    }', text)
+    if count:
+        text = re.sub(r'import [\w.]+\.(StructurePlacementType|StructurePlacementTypeModule);\n', '', text)
+    text = re.sub(r'\bStructurePlacement\.(FrequencyReductionMethod|ExclusionZone)\b', r'AbstractSpreadingStructurePlacement.\1', text)
+    if 'AbstractSpreadingStructurePlacement.' in text and 'StructurePlacement.StructurePlacement' not in text:
+        text = text.replace('import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;',
+                            'import net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement;')
+    # Whether a ported mod takes the place of a vanilla structure is up to the world. See Yungs.REPLACED.
+    text, count = re.subn(r'(LocateReplacer\.register\((?:[^;]*?),\s*)\(\) -> [\w.]+\);', r'\1() -> Yungs.has(MOD_ID));', text)
+    if count and 'yungs.Yungs;' not in text:
+        text = text.replace('import net.minecraft.', 'import net.livingseasons.yungs.Yungs;\nimport net.minecraft.', 1)
+    # Features are one thing now, not a type with settings.
+    text = re.sub(r'\bConfiguredFeature<\?, \?>', 'Feature', text)
+    text = text.replace('levelgen.feature.ConfiguredFeature;', 'levelgen.feature.Feature;').replace('Registries.CONFIGURED_FEATURE', 'Registries.FEATURE')
     if len(re.findall(r'\bMth\b', text)) == 1:
         text = re.sub(r'import net\.minecraft\.util\.Mth;\n', '', text)
     return text
@@ -93,18 +127,23 @@ def main():
         (resources / file).unlink(missing_ok=True)
     # Other loaders' files, and tags that are kept together in shared/.
     for path in [*resources.glob('data/*/neoforge'), *resources.glob('data/*/forge'), resources / 'data/yungsapi',
-                 resources / 'data/forge', resources / 'data/neoforge']:
+                 resources / 'data/morevillagers', resources / 'data/forge', resources / 'data/neoforge']:
         if path.exists():
             print('left out', path.relative_to(to))
             shutil.rmtree(path)
     # Settings screens need Cloth Config and Mod Menu. ConfigModule has the same settings with their defaults.
     for file in list((to / 'java').rglob('*.java')):
         text = file.read_text()
-        if 'me.shedaniel' in text or 'com.terraformersmc' in text or re.search(r'implements ModInitializer', text):
+        if file.name.startswith('DisableVanilla'):
+            print('left out', file.relative_to(to))
+            file.unlink()
+        elif 'me.shedaniel' in text or 'com.terraformersmc' in text or re.search(r'implements ModInitializer', text):
             print('left out', file.relative_to(to))
             file.unlink()
         else:
             file.write_text(java(text))
+    for file in resources.glob('*.mixins.json'):
+        file.write_text(re.sub(r'\s*"DisableVanilla\w+",?', '', file.read_text()))
 
 
 if __name__ == '__main__':

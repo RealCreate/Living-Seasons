@@ -1,0 +1,80 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_ice",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.95,
+    "legVariant": "inner",
+    "decorationChances": {
+      "vineChance": 0,
+      "snowChance": 0,
+      "cactusChance": 0,
+      "deadBushChance": 0,
+      "mushroomChance": 0,
+      "gravelPileChance": 0.1,
+      "lushDecorations": false,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:packed_ice",
+      "supportBlockState": "minecraft:packed_ice",
+      "slabBlockState": "minecraft:packed_ice",
+      "gravelBlockState": "minecraft:snow_block",
+      "stoneWallBlockState": "minecraft:packed_ice",
+      "stoneSlabBlockState": "minecraft:packed_ice",
+      "trapdoorBlockState": "minecraft:spruce_trapdoor",
+      "smallLegBlockState": "minecraft:packed_ice"
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:packed_ice",
+        "entries": [
+          {
+            "blockState": "minecraft:snow_block",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:blue_ice",
+            "probability": 0.4
+          },
+          {
+            "blockState": "minecraft:cave_air",
+            "probability": 0.1
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:packed_ice",
+        "entries": [
+          {
+            "blockState": "minecraft:snow_block",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:blue_ice",
+            "probability": 0.2
+          }
+        ]
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:packed_ice",
+        "entries": [
+          {
+            "blockState": "minecraft:blue_ice",
+            "probability": 0.5
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": "minecraft:packed_ice",
+        "entries": [
+          {
+            "blockState": "minecraft:blue_ice",
+            "probability": 0.5
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_lush",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.95,
+    "legVariant": "edge",
+    "decorationChances": {
+      "vineChance": 0,
+      "snowChance": 0,
+      "cactusChance": 0,
+      "deadBushChance": 0,
+      "mushroomChance": 0,
+      "gravelPileChance": 0.1,
+      "lushDecorations": true,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:oak_planks",
+      "supportBlockState": "minecraft:oak_fence",
+      "slabBlockState": "minecraft:oak_slab",
+      "gravelBlockState": "minecraft:gravel",
+      "stoneWallBlockState": "minecraft:mossy_cobblestone_wall",
+      "stoneSlabBlockState": "minecraft:mossy_cobblestone_slab",
+      "trapdoorBlockState": "minecraft:oak_trapdoor",
+      "smallLegBlockState": "minecraft:stripped_oak_log"
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:oak_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:moss_block",
+            "probability": 0.7
+          },
+          {
+            "blockState": "minecraft:cave_air",
+            "probability": 0.15
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:oak_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:moss_block",
+            "probability": 0.75
+          }
+        ]
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:oak_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:moss_block",
+            "probability": 0.75
+          },
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:mossy_stone_bricks",
+            "probability": 0.15
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.05
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": "minecraft:stripped_oak_log",
+        "entries": []
+      }
+    }
+  }
+}

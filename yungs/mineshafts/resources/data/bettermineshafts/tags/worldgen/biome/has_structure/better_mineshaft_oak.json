@@ -1,0 +1,44 @@
+{
+  "values": [
+    "minecraft:plains",
+    {
+      "id": "livingseasons:golden_steppe",
+      "required": false
+    },
+    {
+      "id": "livingseasons:lavender_fields",
+      "required": false
+    },
+    "minecraft:sunflower_plains",
+    "minecraft:swamp",
+    {
+      "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    "minecraft:meadow",
+    {
+      "id": "livingseasons:alpine_meadow",
+      "required": false
+    },
+    {
+      "id": "livingseasons:heather_moor",
+      "required": false
+    },
+    {
+      "id": "livingseasons:sakura_valley",
+      "required": false
+    },
+    {
+      "id": "terralith:brushland",
+      "required": false
+    },
+    {
+      "id": "projectvibrantjourneys:prairie",
+      "required": false
+    },
+    {
+      "id": "#c:is_plains",
+      "required": false
+    }
+  ]
+}

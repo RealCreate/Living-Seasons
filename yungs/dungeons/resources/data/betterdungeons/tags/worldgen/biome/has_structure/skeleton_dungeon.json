@@ -25,6 +25,10 @@
       "id": "livingseasons:frozen_spires",
       "required": false
     },
+    {
+      "id": "livingseasons:frost_caves",
+      "required": false
+    },
     "minecraft:frozen_peaks",
     {
       "id": "#c:is_icy",
@@ -40,6 +44,14 @@
       "required": false
     },
     "minecraft:savanna",
+    {
+      "id": "livingseasons:baobab_savanna",
+      "required": false
+    },
+    {
+      "id": "livingseasons:stone_pine_hills",
+      "required": false
+    },
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
     {
@@ -67,14 +79,18 @@
     "minecraft:sunflower_plains",
     "minecraft:snowy_taiga",
     "minecraft:snowy_slopes",
-    "minecraft:jagged_peaks",
-    "minecraft:swamp",
-    "minecraft:dripstone_caves",
-    "minecraft:lush_caves",
     {
-      "id": "livingseasons:frost_caves",
+      "id": "livingseasons:glacier",
       "required": false
     },
+    "minecraft:jagged_peaks",
+    "minecraft:swamp",
+    {
+      "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    "minecraft:dripstone_caves",
+    "minecraft:lush_caves",
     {
       "id": "livingseasons:fungal_caves",
       "required": false

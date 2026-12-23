@@ -1,6 +1,7 @@
 package net.livingseasons.test;
 
 import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -120,11 +122,14 @@ public class YungsStructuresTest implements FabricClientGameTest {
 		ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, Identifier.parse(id));
 		Holder<Structure> structure = server.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
 		for (ServerLevel level : server.getAllLevels()) {
-			if (level.getChunkSource().getGeneratorState().getPlacementsForStructure(structure).isEmpty()) {
+			var placements = level.getChunkSource().getGeneratorState().getPlacementsForStructure(structure);
+			if (placements.isEmpty()) {
 				continue;
 			}
+			// About 9600 blocks each way, counted in the steps that this kind is spread by.
+			int steps = placements.getFirst() instanceof RandomSpreadStructurePlacement spread ? Math.max(1, 600 / spread.spacing()) : 100;
 			long start = System.nanoTime();
-			Pair<BlockPos, Holder<Structure>> at = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, 30, false);
+			Pair<BlockPos, Holder<Structure>> at = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, steps, false);
 			System.out.printf("[Yungs] looking for %s took %d ms%n", id, (System.nanoTime() - start) / 1_000_000);
 			if (at == null) {
 				continue;
@@ -142,9 +147,10 @@ public class YungsStructuresTest implements FabricClientGameTest {
 		Map<String, Integer> blocks = new TreeMap<>();
 		int markers = 0, chests = 0, empty = 0, spawners = 0;
 		List<BlockPos> sights = new ArrayList<>();
-		for (BlockPos p : BlockPos.betweenClosed(found.box.minX(), found.box.minY(), found.box.minZ(), found.box.maxX(), found.box.maxY(), found.box.maxZ())) {
-			if (found.pieces.stream().noneMatch(piece -> piece.isInside(p))) {
-				continue;
+		LongOpenHashSet seen = new LongOpenHashSet();
+		for (BoundingBox piece : found.pieces) for (BlockPos p : BlockPos.betweenClosed(piece.minX(), piece.minY(), piece.minZ(), piece.maxX(), piece.maxY(), piece.maxZ())) {
+			if (!seen.add(p.asLong())) {
+				continue; // pieces overlap
 			}
 			var state = level.getBlockState(p);
 			if (!state.isAir()) {

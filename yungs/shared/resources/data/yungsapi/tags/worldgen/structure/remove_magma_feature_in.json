@@ -1,4 +1,6 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "betteroceanmonuments:ocean_monument"
+  ]
 }
