@@ -168,6 +168,7 @@ public final class GiantTreeStructure extends Structure {
 					TreePlacer.block(level, p, species, tree.kinds[i], dy);
 				}
 			}
+			FallenPetals.scatter(level, foot, tree, species, seed, box);
 		}
 	}
 }

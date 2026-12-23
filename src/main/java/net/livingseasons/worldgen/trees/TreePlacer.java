@@ -118,6 +118,9 @@ public final class TreePlacer {
 			return false;
 		}
 		write(level, random, foot, tree, species, config);
+		if (generating) {
+			FallenPetals.scatter(level, foot, tree, species, seed, null);
+		}
 		return true;
 	}
 
