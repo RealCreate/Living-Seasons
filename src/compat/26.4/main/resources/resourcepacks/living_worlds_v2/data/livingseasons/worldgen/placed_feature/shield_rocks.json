@@ -1,0 +1,8 @@
+{
+ "feature": "livingseasons:shield_rocks",
+ "placement": [
+  {
+   "type": "minecraft:biome"
+  }
+ ]
+}

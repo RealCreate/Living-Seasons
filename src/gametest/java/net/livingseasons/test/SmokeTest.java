@@ -153,6 +153,12 @@ public class SmokeTest implements FabricClientGameTest {
 	}
 
 	/** LS_SMOKE=1 runs only the smoke test, LS_ONLY=ClimateTest only that one. */
+	/** True when LS_ONLY asks for another test. */
+	static boolean otherWanted(FabricClientGameTest test) {
+		String only = System.getenv("LS_ONLY");
+		return only != null && !only.equals(test.getClass().getSimpleName());
+	}
+
 	static boolean skip(FabricClientGameTest test) {
 		String only = System.getenv("LS_ONLY");
 		return only != null ? !only.equals(test.getClass().getSimpleName()) : System.getenv("LS_SMOKE") != null && !(test instanceof SmokeTest);

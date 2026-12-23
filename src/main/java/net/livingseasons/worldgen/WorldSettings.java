@@ -32,7 +32,7 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
-	/** How the land is shaped around large structures: 0 is not at all, as up to 1.5.0, 1 slopes to them. */
+	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them. */
 	public static final int GROUND_SHAPES = 1;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

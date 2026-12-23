@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:runestone",
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "A": "minecraft:amethyst_shard",
+    "P": "minecraft:ender_pearl",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    "SAS",
+    "SPS",
+    "OSO"
+  ],
+  "result": {
+    "id": "livingseasons:runestone"
+  }
+}

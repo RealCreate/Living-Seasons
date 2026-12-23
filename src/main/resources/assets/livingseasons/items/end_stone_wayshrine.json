@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:item/end_stone_wayshrine",
+    "tints": [
+      {
+        "type": "livingseasons:season"
+      }
+    ]
+  }
+}

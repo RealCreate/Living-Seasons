@@ -1,0 +1,7 @@
+{
+  "parent": "livingseasons:block/runestone/shape/runestone_item",
+  "textures": {
+    "stone": "livingseasons:block/runestone/mossy_runestone",
+    "particle": "minecraft:block/mossy_cobblestone"
+  }
+}

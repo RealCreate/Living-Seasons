@@ -8,6 +8,8 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,6 +36,15 @@ public abstract class BlockColorsMixin {
 		livingseasons$wrap(colors, Blocks.JUNGLE_LEAVES, (state, level, pos, base) -> SeasonalColors.jungle(pos, base));
 		livingseasons$wrap(colors, Blocks.ACACIA_LEAVES, (state, level, pos, base) -> SeasonalColors.acacia(pos, base));
 		livingseasons$wrap(colors, Blocks.MANGROVE_LEAVES, (state, level, pos, base) -> SeasonalColors.mangrove(pos, base));
+		// Biomes O' Plenty's evergreens, when it is installed.
+		for (String conifer : List.of("fir", "pine", "redwood")) {
+			BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("biomesoplenty", conifer + "_leaves"))
+					.ifPresent(block -> livingseasons$wrap(colors, block, (state, level, pos, base) -> SeasonalColors.spruce(level, pos, base)));
+		}
+		for (String tropical : List.of("mahogany", "palm")) {
+			BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("biomesoplenty", tropical + "_leaves"))
+					.ifPresent(block -> livingseasons$wrap(colors, block, (state, level, pos, base) -> SeasonalColors.jungle(pos, base)));
+		}
 		colors.register(List.of(new BlockTintSource() {
 			@Override
 			public int color(BlockState state) {

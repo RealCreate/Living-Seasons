@@ -116,7 +116,10 @@ def main():
         theirs = {plain(t) for t in Path(args.titles).read_text().splitlines()}
         assert not [t for t in titles if plain(t) in theirs], [t for t in titles if plain(t) in theirs]
 
-    shutil.rmtree(OUT, ignore_errors=True)
+    for old in OUT.glob("*"):
+        # recipes/ comes from tools/runestones.
+        if old.name != "recipes":
+            shutil.rmtree(old)
     for c in chapters:
         (OUT / c["id"]).mkdir(parents=True)
         root = {

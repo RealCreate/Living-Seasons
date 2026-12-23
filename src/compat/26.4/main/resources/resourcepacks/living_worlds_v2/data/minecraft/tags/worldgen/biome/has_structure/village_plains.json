@@ -2,7 +2,12 @@
  "replace": false,
  "values": [
   "livingseasons:alpine_meadow",
+  "livingseasons:chalk_downs",
   "livingseasons:golden_steppe",
-  "livingseasons:lavender_fields"
+  "livingseasons:lavender_fields",
+  "livingseasons:olive_grove",
+  "livingseasons:palm_grove",
+  "livingseasons:poppy_meadows",
+  "livingseasons:red_tundra"
  ]
 }

@@ -1,0 +1,18 @@
+{
+ "type": "livingseasons:rock",
+ "chance": 1.1,
+ "rocks": [
+  {
+   "rock": "granite_boulder",
+   "weight": 8
+  },
+  {
+   "rock": "mossy_boulder",
+   "weight": 3
+  },
+  {
+   "rock": "mountain_slab",
+   "weight": 1
+  }
+ ]
+}

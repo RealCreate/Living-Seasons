@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:great_runestone",
+  "key": {
+    "S": "minecraft:warped_planks",
+    "A": "minecraft:amethyst_block",
+    "D": "minecraft:diamond",
+    "E": "minecraft:ender_eye",
+    "R": "livingseasons:warped_runestone"
+  },
+  "pattern": [
+    "DED",
+    "ARA",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:warped_great_runestone"
+  }
+}
