@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.livingseasons.compat.EndLandFunction;
+import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.end.EndLand;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -17,6 +19,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Our End: how fast it generates, that every land has its biome, and pictures of each land from above and from the ground.
@@ -62,7 +66,39 @@ public class OurEndTest implements FabricClientGameTest {
 				look(context, server, at[0], y + 3, at[1] - 14, 0, 4, name + "_ground", 40);
 			}
 		}
+		if (System.getenv("LS_LANDS") == null || System.getenv("LS_LANDS").equals("none")) {
+			gamesOwn(context);
+		}
 		System.out.println("[OurEnd] all passed");
+	}
+
+	/** The setting that keeps the game's own End. */
+	private static void gamesOwn(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			WorldSettings settings = new WorldSettings();
+			settings.end = WorldSettings.END_GAME;
+			WorldSettings.pick(settings);
+		});
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			sp.getServer().runOnServer(s -> {
+				Set<String> biomes = new TreeSet<>(), blocks = new TreeSet<>();
+				for (int cx = 90; cx < 98; cx++) {
+					for (int cz = 90; cz < 98; cz++) {
+						end(s).getChunk(cx, cz);
+						for (int x = cx * 16; x < cx * 16 + 16; x += 3) {
+							for (int y = 10; y < 120; y += 2) {
+								blocks.add(BuiltInRegistries.BLOCK.getKey(end(s).getBlockState(new BlockPos(x, y, cz * 16 + 5)).getBlock()).toString());
+							}
+						}
+						biomes.add(end(s).getBiome(new BlockPos(cx * 16, 60, cz * 16)).unwrapKey().orElseThrow().identifier().toString());
+					}
+				}
+				System.out.println("[OurEnd] the game's own End has " + biomes + " " + blocks);
+				check(biomes.stream().allMatch(b -> b.startsWith("minecraft:")) && blocks.stream().allMatch(b -> b.startsWith("minecraft:")) && blocks.size() > 1, "our End is there although it was turned off");
+			});
+		} finally {
+			context.runOnClient(client -> WorldSettings.pick(null));
+		}
 	}
 
 	/** The middle of a wide piece of ground of a land, close to where the End begins. */

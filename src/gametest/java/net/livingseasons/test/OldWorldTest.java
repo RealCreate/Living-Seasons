@@ -101,6 +101,19 @@ public class OldWorldTest implements FabricClientGameTest {
 				}
 			}
 		}
+		// The End as well: its map of biomes, and a piece of its islands.
+		var end = server.getLevel(net.minecraft.world.level.Level.END);
+		var lands = TestCompat.biomes(end);
+		for (int i = 0; i < 100 * 100; i++) {
+			out.add("biome " + lands.at((i % 100 - 50) * 100 >> 2, 16, (i / 100 - 50) * 100 >> 2).unwrapKey().orElseThrow().identifier());
+		}
+		for (int x = 1200; x < 1296; x++) {
+			for (int z = 0; z < 96; z++) {
+				for (int y = 30; y < 100; y++) {
+					out.add(BuiltInRegistries.BLOCK.getKey(end.getBlockState(new BlockPos(x, y, z)).getBlock()).getPath());
+				}
+			}
+		}
 		return out;
 	}
 
