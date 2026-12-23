@@ -68,6 +68,9 @@ public final class SeasonsConfig {
 	/** Deep snow slows you down, rough winter seas push boats around, thin mountain air makes you hungry. */
 	public boolean terrainEffects = true;
 
+	/** What travel between runestones costs: 1 is normal, 2 twice as many levels, 0 free. */
+	public float runestoneCost = 1f;
+
 	// --- Visuals (client) ---
 	public boolean seasonalColors = true;
 	public boolean bareTreesInWinter = true;
@@ -116,6 +119,7 @@ public final class SeasonsConfig {
 		maxDriftLayers = Math.clamp(maxDriftLayers, maxSnowLayers, 24);
 		catchUpChunksPerTick = Math.clamp(catchUpChunksPerTick, 0, 32);
 		avalancheStepsPerTick = Math.clamp(avalancheStepsPerTick, 0, 1024);
+		runestoneCost = Math.clamp(runestoneCost, 0f, 10f);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
 		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
 			difficulty = "normal";

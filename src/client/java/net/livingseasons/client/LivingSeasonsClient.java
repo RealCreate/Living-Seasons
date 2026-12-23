@@ -40,5 +40,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> Leaderboard.reset());
 		ClientCompat.registerLeaderboard();
 		net.livingseasons.client.skills.SkillsClient.init();
+		net.livingseasons.client.runes.RunesClient.init();
 	}
 }

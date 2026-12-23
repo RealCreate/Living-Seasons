@@ -411,7 +411,7 @@ def glow_planes(kind, scale):
     for b, (width, y, _, _) in enumerate(BANDS[kind]):
         add(width / 2, y, width, 3, *BAND_AT[kind][b])
     for n, (width, y) in enumerate(SINGLES[kind]):
-        add(width / 2, y, 4 if width % 2 else 3, 3, *SINGLE_AT[kind][n]) if False else add(width / 2, y, 3, 3, *SINGLE_AT[kind][n])
+        add(width / 2, y, 3, 3, *SINGLE_AT[kind][n])
     if SIGIL[kind]:
         add(SIGIL[kind][0] / 2, SIGIL[kind][1], 7, 7, 32, 0)
     return planes
@@ -500,6 +500,18 @@ def tablet():
                 k = rand(x, y, 0, 5) * 14 - 7 if c in "lmd" else 0
                 im.putpixel((x, y), (*(int(v + k) for v in colors[c]), 255))
     return im
+
+
+TEXT = {
+    "item.livingseasons.rune_tablet": "Rune Tablet",
+    "item.livingseasons.rune_tablet.tip": "Travel to your runestones from anywhere",
+    **{f"livingseasons.runes.{k}": v for k, v in {
+        "woken": "The runestone wakes", "none": "You have not woken any runestones yet", "gone": "That runestone is gone", "resting": "The tablet has to rest",
+        "far": "Too far for this stone", "poor": "You need more levels", "moved": "You moved, the runes fade", "hurt": "You were hurt, the runes fade",
+        "blocked": "There is no room to stand there", "map": "Runestones", "pick": "Pick a stone", "only": "Wake more stones", "here": "You are here", "blocks": "%s blocks",
+        "free": "Free", "level": "%s level", "levels": "%s levels", "travel": "Travel", "travel_level": "Travel, %s level", "travel_levels": "Travel, %s levels",
+        "closer": "Closer", "further": "Further away", "name": "Name this stone", "back": "Previous page", "next": "Next page",
+        "overworld": "Overworld", "the_nether": "Nether", "the_end": "End"}.items()}}
 
 
 # --- Files ---
@@ -613,7 +625,7 @@ def main():
     lang = ASSETS / "lang/en_us.json"
     text = json.loads(lang.read_text())
     text.update(names)
-    text["item.livingseasons.rune_tablet"] = "Rune Tablet"
+    text.update(TEXT)
     lang.write_text(json.dumps(text, indent=2, ensure_ascii=False) + "\n")
 
 

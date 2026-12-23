@@ -439,9 +439,106 @@ def chronicle():
     im.save(GUI / "scroll.png")
 
 
+# What stands for each kind of runestone on the travel map: # outline, l lit, o stone, d shade, r rune.
+PINS = {
+    "runestone": """
+.#.#.#.
+.#o#o#.
+.#llo#.
+..#r#..
+..#r#..
+.#ldd#.
+#llood#
+#######""".split(),
+    "great": """
+#.#.#.#
+#l#o#d#
+#lllod#
+.#lod#.
+.#rrr#.
+.#lrd#.
+#llood#
+#######""".split(),
+    "shrine": """
+...#...
+..#l#..
+.#lod#.
+#######
+..#r#..
+..#o#..
+.#lod#.
+.#####.""".split()}
+
+
+def travel_map():
+    """map.png: the travel map of the runestones. Positions must match TravelMapScreen.java."""
+    im = Image.new("RGBA", (512, 256))
+    d = ImageDraw.Draw(im)
+    sheet = banner(200, 114, 21)
+    sd = ImageDraw.Draw(sheet)
+    # The map lies in a painted frame, 244x168 at 22, 30, with a jewel in every corner.
+    sd.rectangle((10, 14, 133, 99), outline=(120, 66, 44))
+    for x, y in ((10, 14), (133, 14), (10, 99), (133, 99)):
+        stud(sd, x, y)
+    im.paste(big(sheet), (0, 0))
+
+    # x 402: pins, 14x16: plain and lit, one row for each kind.
+    for row, art in enumerate(PINS.values()):
+        for column, colors in enumerate(({"#": INK, "l": (196, 192, 180), "o": (160, 156, 146), "d": (118, 112, 104), "r": (60, 116, 120)},
+                                         {"#": RED_D, "l": (255, 244, 206), "o": GOLD_L, "d": GOLD, "r": RED})):
+            c = Image.new("RGBA", (7, 8))
+            for y, line in enumerate(art):
+                for x, key in enumerate(line):
+                    if key != ".":
+                        c.putpixel((x, y), (*colors[key], 255))
+            im.paste(big(c), (402 + column * 16, row * 18))
+    # x 436: where you are, 10x10: a red cross. x 448: a compass rose, 22x22.
+    c = Image.new("RGBA", (5, 5))
+    for k in range(5):
+        for x in (k, 4 - k):
+            c.putpixel((x, k), (*(RED_L if k == 2 else RED), 255))
+    im.paste(big(c), (436, 0))
+    c = Image.new("RGBA", (11, 11))
+    for k in range(1, 5):
+        for x, y in ((5 - k, 5), (5 + k, 5), (5, 5 + k)):
+            c.putpixel((x, y), (*INK, 255))
+        c.putpixel((5, 5 - k), (*RED, 255))
+        if k < 3:
+            for x, y in ((5 - k, 5 - k), (5 + k, 5 - k), (5 - k, 5 + k), (5 + k, 5 + k)):
+                c.putpixel((x, y), (*FADED, 255))
+    for x, y in ((4, 2), (6, 2), (5, 0)):
+        c.putpixel((x, y), (*RED, 255))
+    c.putpixel((5, 5), (*GOLD, 255))
+    im.paste(big(c), (448, 0))
+    # y 56: round buttons, 13x13, plain and lit: plus, minus, quill.
+    for row, sign in enumerate((((6, 4), (6, 5), (6, 6), (6, 7), (6, 8), (4, 6), (5, 6), (7, 6), (8, 6)), ((4, 6), (5, 6), (6, 6), (7, 6), (8, 6)),
+                                ((4, 8), (5, 7), (6, 6), (7, 5), (8, 4), (8, 5), (7, 4), (3, 9)))):
+        for column, f in enumerate((STONE_L, GOLD_L)):
+            c = framed(round_mask(13), GOLD_D, GOLD_L, f, f, STONE_L)
+            for x, y in sign:
+                c.putpixel((x, y), (*INK, 255))
+            im.paste(c, (402 + column * 15, 56 + row * 15), c)
+    # y 104: the travel button, 104x18: ready, lit, not possible.
+    for row, (a, b, l) in enumerate(((RED, RED_D, RED_L), (RED_L, RED, (236, 130, 96)), (STONE, STONE_D, STONE_L))):
+        c = Image.new("RGBA", (52, 9))
+        cd = ImageDraw.Draw(c)
+        cd.rectangle((0, 0, 51, 8), fill=a, outline=b)
+        cd.line((1, 1, 50, 1), fill=l)
+        for x in (0, 51):
+            for y in (0, 8):
+                c.putpixel((x, y), (0, 0, 0, 0))
+        for x in (3, 48):
+            stud(cd, x, 4, a)
+        im.paste(big(c), (402, 104 + row * 20))
+    folder = ASSETS / "textures/gui/runes"
+    folder.mkdir(parents=True, exist_ok=True)
+    im.save(folder / "map.png")
+
+
 book()
 parts()
 chronicle()
+travel_map()
 font("heading", "jacquard-12.ttf", 21, 10)
 font("initial", "jacquard-24.ttf", 43, 20)
 tooltip()
