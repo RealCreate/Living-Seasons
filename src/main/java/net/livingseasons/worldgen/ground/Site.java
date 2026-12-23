@@ -35,10 +35,14 @@ import java.util.function.IntBinaryOperator;
 public final class Site {
 	/** How far slopes reach at most, and at least for the smallest structures. */
 	static final int WIDEST = 48, NARROWEST = 14;
+	/** The same for villages, whose houses already stand at the height of the land. */
+	private static final int VILLAGE = 28;
 	/** Chunks can only see structures that start this many chunks away or nearer, so slopes have to end before that. */
 	static final int SIGHT = 8;
 	/** Floors that are this much higher or lower than the usual one are balconies, cellars and towers. */
 	private static final int LEVEL_GROUND = 5;
+	/** A house of a village that stands higher than this above the land was not meant to stand on it. */
+	private static final int HIGHEST_FILL = 12;
 	private static final int NOTHING = Integer.MIN_VALUE;
 
 	public final int minX, minZ, sizeX, sizeZ;
@@ -51,14 +55,14 @@ public final class Site {
 	private final int[] edgeX, edgeZ, edgeGround;
 	private final int seenMinX, seenMinZ, seenMaxX, seenMaxZ;
 
-	private Site(ChunkPos start, int minX, int minZ, int sizeX, int sizeZ, int ground, int[] filled, List<int[]> edge) {
+	private Site(ChunkPos start, int minX, int minZ, int sizeX, int sizeZ, int ground, int reach, int[] filled, List<int[]> edge) {
 		this.minX = minX;
 		this.minZ = minZ;
 		this.sizeX = sizeX;
 		this.sizeZ = sizeZ;
 		this.ground = ground;
 		this.filled = filled;
-		this.reach = Math.clamp(Math.max(sizeX, sizeZ) * 2 / 3, NARROWEST, WIDEST);
+		this.reach = reach;
 		this.edgeX = edge.stream().mapToInt(e -> e[0]).toArray();
 		this.edgeZ = edge.stream().mapToInt(e -> e[1]).toArray();
 		this.edgeGround = edge.stream().mapToInt(e -> e[2]).toArray();
@@ -148,7 +152,64 @@ public final class Site {
 				}
 			}
 		}
-		return main == NOTHING ? null : new Site(start.getChunkPos(), minX, minZ, sizeX, sizeZ, main, ground, edge);
+		return main == NOTHING ? null : new Site(start.getChunkPos(), minX, minZ, sizeX, sizeZ, main,
+			Math.clamp(Math.max(sizeX, sizeZ) * 2 / 3, NARROWEST, WIDEST), ground, edge);
+	}
+
+	/**
+	 * Reads a village: every house has a floor of its own, and streets follow the land wherever it ends up. Null if the land should
+	 * stay as it is, because the village lies at sea or has no houses on the land.
+	 */
+	static @Nullable Site ofVillage(ChunkPos start, List<StructurePiece> pieces, StructureTemplateManager templates, int seaLevel, IntBinaryOperator land) {
+		BoundingBox middle = pieces.isEmpty() ? null : pieces.getFirst().getBoundingBox();
+		if (middle == null || land.applyAsInt(middle.getCenter().getX(), middle.getCenter().getZ()) < seaLevel - 6) {
+			return null;
+		}
+		record House(Part part, int floor, int off) {
+		}
+		BoundingBox box = null;
+		List<House> houses = new ArrayList<>();
+		for (StructurePiece piece : pieces) {
+			if (piece instanceof PoolElementStructurePiece pool && pool.getElement().getProjection() == StructureTemplatePool.Projection.RIGID) {
+				Part part = Part.of(pool, templates);
+				BoundingBox b = piece.getBoundingBox();
+				int floor = b.minY() + pool.getGroundLevelDelta() - 1;
+				int height = part == null ? 0 : land.applyAsInt(b.getCenter().getX(), b.getCenter().getZ());
+				// Not cellars, nor what is built on top of other houses or hangs in the air.
+				if (part != null && b.maxY() > height && floor <= Math.max(height, seaLevel - 1) + HIGHEST_FILL) {
+					houses.add(new House(part, floor, Math.abs(floor - height)));
+					box = box == null ? b : BoundingBox.encapsulating(box, b);
+				}
+			}
+		}
+		if (box == null) {
+			return null;
+		}
+		int minX = box.minX(), minZ = box.minZ(), sizeX = box.getXSpan(), sizeZ = box.getZSpan();
+		int[] ground = new int[sizeX * sizeZ];
+		Arrays.fill(ground, NOTHING);
+		// Where one part of a house stands on another, the one closest to the land has the door.
+		houses.sort((a, b) -> Integer.compare(b.off, a.off));
+		for (House house : houses) {
+			for (int x = 0; x < house.part.columns.sizeX; x++) {
+				for (int z = 0; z < house.part.columns.sizeZ; z++) {
+					if (house.part.columns.isWritten(x, z)) {
+						ground[(house.part.x(x, z) - minX) * sizeZ + house.part.z(x, z) - minZ] = house.floor;
+					}
+				}
+			}
+		}
+		boolean[] filled = new boolean[ground.length];
+		for (int i = 0; i < ground.length; i++) {
+			filled[i] = ground[i] != NOTHING;
+		}
+		List<int[]> edge = new ArrayList<>();
+		for (int i = 0; i < ground.length; i++) {
+			if (filled[i] && isEdge(filled, sizeX, sizeZ, i / sizeZ, i % sizeZ)) {
+				edge.add(new int[] {minX + i / sizeZ, minZ + i % sizeZ, ground[i]});
+			}
+		}
+		return edge.isEmpty() ? null : new Site(start, minX, minZ, sizeX, sizeZ, houses.getLast().floor, VILLAGE, ground, edge);
 	}
 
 	/** All columns that hang together with one. */

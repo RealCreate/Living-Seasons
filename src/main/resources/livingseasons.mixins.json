@@ -41,7 +41,9 @@
 		"NoiseBasedChunkGeneratorMixin",
 		"NoiseColumnAccessor",
 		"SinglePoolElementAccessor",
-		"StructureTemplateAccessor"
+		"StructureTemplateAccessor",
+		"StructureManagerAccessor",
+		"BeardifierMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,5 +1,6 @@
 package net.livingseasons.worldgen.roads;
 
+import net.livingseasons.worldgen.ground.Site;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -9,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
 /** A village as the world generator will build it: where it is, its buildings, and where its streets end. */
@@ -26,11 +28,15 @@ final class Village {
 	final double x;
 	final double z;
 	private Structure.@Nullable GenerationStub plan;
+	/** How the land is shaped to its houses, if it is. */
+	private final Function<List<StructurePiece>, @Nullable Site> shaping;
+	private @Nullable Site site;
 	private final List<BoundingBox> pieces = new ArrayList<>();
 	private final List<Exit> exits = new ArrayList<>();
 	private BoundingBox box;
 
-	Village(ChunkPos chunk, Structure.GenerationStub plan) {
+	Village(ChunkPos chunk, Structure.GenerationStub plan, Function<List<StructurePiece>, @Nullable Site> shaping) {
+		this.shaping = shaping;
 		chunkX = chunk.x();
 		chunkZ = chunk.z();
 		x = plan.position().getX() + 0.5;
@@ -45,7 +51,8 @@ final class Village {
 		}
 		List<BoundingBox> streets = new ArrayList<>();
 		BoundingBox all = new BoundingBox(plan.position());
-		for (StructurePiece piece : plan.getPiecesBuilder().build().pieces()) {
+		List<StructurePiece> built = plan.getPiecesBuilder().build().pieces();
+		for (StructurePiece piece : built) {
 			BoundingBox b = piece.getBoundingBox();
 			pieces.add(b);
 			all = BoundingBox.encapsulating(all, b);
@@ -72,7 +79,14 @@ final class Village {
 				addExit(cx, b.minZ(), 0, -1);
 			}
 		}
+		site = shaping.apply(built);
 		plan = null;
+	}
+
+	/** What the houses mean for the land, or null if it stays as it is. */
+	@Nullable Site site() {
+		layOut();
+		return site;
 	}
 
 	private void addExit(double ex, double ez, int dx, int dz) {
