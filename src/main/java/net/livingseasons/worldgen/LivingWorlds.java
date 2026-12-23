@@ -8,6 +8,7 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.GrownFeatures;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
+import net.livingseasons.worldgen.villages.VillageStructure;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -51,6 +52,7 @@ public final class LivingWorlds {
 	public static void init() {
 		GrownFeatures.register();
 		GiantTreeStructure.register();
+		VillageStructure.register();
 		FabricLoader.getInstance().getModContainer(LivingSeasons.MOD_ID).ifPresent(mod -> {
 			ResourceLoader.registerBuiltinPack(LivingSeasons.id("living_worlds"), mod,
 					Component.literal("Living Worlds terrain (1.2.0, older worlds)"), PackActivationType.NORMAL);
@@ -113,6 +115,7 @@ public final class LivingWorlds {
 		if (at < 0) {
 			WorldSettings other = new WorldSettings();
 			other.groundShapes = 0;
+			other.villages = WorldSettings.VILLAGES_GAME;
 			other.setYungsStructures(false);
 			WorldSettings.activate(other);
 			return opened;
@@ -131,6 +134,7 @@ public final class LivingWorlds {
 				settings.setYungsStructures(false);
 			}
 			settings.volcanoes = isNew ? settings.volcanoes : 0;
+			settings.villages = isNew ? settings.villages : WorldSettings.VILLAGES_GAME;
 		}
 		lastLoaded = settings;
 		WorldSettings.activate(settings);

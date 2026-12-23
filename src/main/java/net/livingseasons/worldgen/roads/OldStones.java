@@ -9,6 +9,7 @@ import net.livingseasons.runes.RunestoneBlock;
 import net.livingseasons.runes.Runestones;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.ground.GroundShape;
+import net.livingseasons.worldgen.villages.VillagePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
@@ -46,6 +47,8 @@ final class OldStones {
 	private static final int SQUARE = 12;
 	/** No tree grows this close to a village's stone. */
 	private static final int OPEN = 7;
+	/** Nor this close to the houses of our own villages. */
+	private static final int BESIDE = 3;
 	/** Free blocks between a wayshrine and the middle of any road. */
 	private static final double VERGE = 4.3;
 	private static final int ROADSIDE = 8;
@@ -119,6 +122,10 @@ final class OldStones {
 			structures.fillStartsForStructure(entry.getKey(), near, start -> {
 				Place place = square(start);
 				found[0] |= place != null && Math.hypot(place.x - x, place.z - z) < OPEN;
+				if (!found[0] && start.getPieces().getFirst() instanceof VillagePieces.Heart) {
+					// Nor right beside a house of ours, or in the street.
+					found[0] = start.getPieces().stream().anyMatch(piece -> covers(piece.getBoundingBox(), x, z, piece instanceof VillagePieces.Ground ? 0 : BESIDE));
+				}
 			});
 		}
 		return found[0];
@@ -132,6 +139,9 @@ final class OldStones {
 	static @Nullable Place square(List<StructurePiece> pieces) {
 		if (pieces.isEmpty()) {
 			return null;
+		}
+		if (pieces.getFirst() instanceof VillagePieces.Heart heart) {
+			return new Place(heart.stone.getX(), heart.stone.getZ());
 		}
 		BoundingBox middle = pieces.getFirst().getBoundingBox();
 		double midX = (middle.minX() + middle.maxX()) / 2.0;

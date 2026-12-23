@@ -1,6 +1,7 @@
 package net.livingseasons.worldgen.roads;
 
 import net.livingseasons.worldgen.ground.Site;
+import net.livingseasons.worldgen.villages.VillagePieces;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -78,6 +79,9 @@ final class Village {
 				addExit(cx, b.maxZ() + 1, 0, 1);
 				addExit(cx, b.minZ(), 0, -1);
 			}
+		}
+		if (built.getFirst() instanceof VillagePieces.Heart heart) {
+			heart.eachEnd((ex, ez, out) -> exits.add(new Exit(ex + 0.5 + out.getStepX() * 0.5, ez + 0.5 + out.getStepZ() * 0.5, out.getStepX(), out.getStepZ())));
 		}
 		site = shaping.apply(built);
 		plan = null;

@@ -9,6 +9,7 @@
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",
 		"ChunkGeneratorMixin",
+		"ChunkGeneratorStructureStateMixin",
 		"FireBlockMixin",
 		"FlowingFluidMixin",
 		"GrowthMixin",

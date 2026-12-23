@@ -39,6 +39,8 @@ public final class WorldSettings {
 	public static final int GROUND_SHAPES = 2;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
+	/** The game's own villages, or ours in their place. */
+	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Highest block that can be placed: 319 to 2031 in steps of 16. Mountains are scaled to fit. */
@@ -60,6 +62,8 @@ public final class WorldSettings {
 	public double volcanoes = 1;
 	/** What Biomes O' Plenty, if it is installed, gives this world: see the three constants. Files that do not have this mean its biomes. */
 	public int biomesOPlenty = PLENTY_BIOMES;
+	/** Whose villages there are, see the two constants. Files of worlds that do not have this mean the game's. */
+	public int villages = VILLAGES_OURS;
 	/** Roads between villages. */
 	public boolean villageRoads = true;
 	/**
@@ -160,6 +164,9 @@ public final class WorldSettings {
 			if (!json.has("volcanoes")) {
 				json.addProperty("volcanoes", 0);
 			}
+			if (!json.has("villages")) {
+				json.addProperty("villages", VILLAGES_GAME);
+			}
 			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {
 			LivingSeasons.LOGGER.error("Could not read world settings from {}", path, e);
@@ -194,6 +201,7 @@ public final class WorldSettings {
 		boulders = limit(boulders, 0, 3);
 		volcanoes = limit(volcanoes, 0, 2);
 		biomesOPlenty = Math.clamp(biomesOPlenty, PLENTY_OFF, PLENTY_BLOCKS);
+		villages = Math.clamp(villages, VILLAGES_GAME, VILLAGES_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();

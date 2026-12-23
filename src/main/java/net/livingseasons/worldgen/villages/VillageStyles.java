@@ -1,5 +1,6 @@
 package net.livingseasons.worldgen.villages;
 
+import net.livingseasons.worldgen.WorldSettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.worldgen.villages.HouseStyle.Form;
 import net.livingseasons.worldgen.villages.HouseStyle.Mix;
@@ -127,7 +128,17 @@ final class VillageStyles {
 
 	/** Whether houses may use the blocks of Biomes O' Plenty. */
 	static boolean plenty() {
-		return INSTALLED;
+		return INSTALLED && WorldSettings.active().biomesOPlenty != WorldSettings.PLENTY_OFF;
+	}
+
+	/** At the end of a style's name: its houses use the woods of Biomes O' Plenty before those that are always there. */
+	private static final String GUEST = "+";
+	/** How many houses are built from those woods in biomes of other origin: a touch, or many where nothing but its blocks was asked for. */
+	private static final double GUESTS = 0.2, GUESTS_INSTEAD = 0.5;
+
+	/** The style for one house of a village. */
+	static String guest(String style, double dice) {
+		return !plenty() || style.endsWith(GUEST) || dice >= (WorldSettings.active().biomesOPlenty == WorldSettings.PLENTY_BLOCKS ? GUESTS_INSTEAD : GUESTS) ? style : style + GUEST;
 	}
 
 	/** Names of all styles, for the pictures in tests. */
@@ -137,6 +148,11 @@ final class VillageStyles {
 
 	/** The name of the style that a biome builds in, which is what a village remembers. */
 	static String nameFor(Holder<Biome> biome) {
+		boolean theirs = plenty() && biome.unwrapKey().filter(key -> key.identifier().getNamespace().equals("biomesoplenty")).isPresent();
+		return styleOf(biome) + (theirs ? GUEST : "");
+	}
+
+	private static String styleOf(Holder<Biome> biome) {
 		String path = biome.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
 		Row row = ROWS.stream().filter(r -> r.biomes.matcher(path).matches()).findFirst().orElseThrow();
 		if (!row.name.equals("plains") || path.equals("plains") || path.contains("forest")) {
@@ -148,14 +164,21 @@ final class VillageStyles {
 	}
 
 	static HouseStyle get(String name) {
-		return MADE.computeIfAbsent(name + plenty(), key -> make(ROWS.stream().filter(r -> r.name.equals(name)).findFirst().orElse(ROWS.getLast())));
+		boolean guest = plenty() && name.endsWith(GUEST);
+		String plain = name.replace(GUEST, "");
+		return MADE.computeIfAbsent(plain + guest, key -> make(ROWS.stream().filter(r -> r.name.equals(plain)).findFirst().orElse(ROWS.getLast()), guest));
 	}
 
-	private static HouseStyle make(Row row) {
-		Wood wood = Wood.of(row.wood), trim = Wood.of(row.trim);
+	/** Without guests, the last of the woods between slashes, which the game always has. */
+	private static String wood(String names, boolean guest) {
+		return guest ? names : names.substring(names.lastIndexOf('/') + 1);
+	}
+
+	private static HouseStyle make(Row row, boolean guest) {
+		Wood wood = Wood.of(wood(row.wood, guest)), trim = Wood.of(wood(row.trim, guest));
 		Rock rock = HouseStyle.ROCKS.get(row.rock);
 		List<Mix> lowers = walls(row.lowers, wood, trim), uppers = walls(row.uppers, wood, trim);
-		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r.replace("straw", "bamboo oak birch")), trim, row.form.flat())).toList();
+		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r.replace("straw", "bamboo oak birch"), guest), trim, row.form.flat())).toList();
 		Pitch pitch = switch (row.form) {
 			case TURF -> Pitch.TURF;
 			case STONE, TIMBER, LOG -> Pitch.STEEP;
@@ -186,10 +209,10 @@ final class VillageStyles {
 	}
 
 	/** Every kind in a list of roof tiles may name a wood of another mod before one that is always there. */
-	private static String firstThatExists(String kinds) {
+	private static String firstThatExists(String kinds, boolean guest) {
 		StringBuilder found = new StringBuilder();
 		for (String kind : kinds.split(" ")) {
-			found.append(Arrays.stream(kind.split("/")).filter(k -> k.equals("turf") || HouseStyle.exists(k + "_stairs")).findFirst().orElseThrow()).append(' ');
+			found.append(Arrays.stream(wood(kind, guest).split("/")).filter(k -> k.equals("turf") || HouseStyle.exists(k + "_stairs")).findFirst().orElseThrow()).append(' ');
 		}
 		return found.toString();
 	}
