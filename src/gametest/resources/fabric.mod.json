@@ -18,6 +18,7 @@
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
+			"net.livingseasons.test.WitchFarmTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",
 			"net.livingseasons.test.RunestoneMapTest",
