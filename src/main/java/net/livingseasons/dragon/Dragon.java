@@ -876,8 +876,9 @@ public class Dragon extends TamableAnimal {
 		if (flying && Mth.floor(wing) != Mth.floor(wingO) && beat > 0.2f && !isSilent()) {
 			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), 0.4f + 1.6f * beat * size(), 1.5f - 0.6f * Math.min(size(), 1), false);
 		}
-		float lean = flying && along + Math.abs(dy) > 0.05 ? (float) (Mth.atan2(dy, Math.max(along, 0.25)) * Mth.RAD_TO_DEG) : 0;
-		pitch += (Math.clamp(lean, -50, 35) - pitch) * 0.15f;
+		// At low speed it sinks and rises with its body level, and does not stand on its head.
+		float lean = flying && along + Math.abs(dy) > 0.05 ? (float) (Mth.atan2(dy, Math.max(along, 0.5)) * Mth.RAD_TO_DEG) : 0;
+		pitch += (Math.clamp(lean, -45, 35) - pitch) * 0.15f;
 		float bank = flying ? Math.clamp(Mth.wrapDegrees(getYRot() - lastYaw) * 5, -32, 32) : 0;
 		lastYaw = getYRot();
 		roll += (bank - roll) * 0.12f;
