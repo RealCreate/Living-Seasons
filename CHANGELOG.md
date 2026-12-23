@@ -13,6 +13,12 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - **Caravans.** Click a cart with a lead and it follows you. Hitch cart after cart behind it.
 - **Nothing gets lost.** A cart breaks only by hand and only when empty, and it is saved together with its animals and its load.
 
+## 1.26.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **More runes go together.** Protection, Fire, Blast and Projectile Protection can share a piece of armor, and Sharpness, Smite and Bane of Arthropods a sword or axe. Each takes its own rune place. Protection of all kinds together still keeps off 80% of a hit at most, as in Minecraft.
+
 ## 1.26.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Minecraft's villages.

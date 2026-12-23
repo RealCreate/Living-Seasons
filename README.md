@@ -167,6 +167,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 - **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
 - **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
 - **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back.
+- **More runes together.** Protection, Fire, Blast and Projectile Protection can share a piece of armor, and Sharpness, Smite and Bane of Arthropods a sword or axe. Each takes its own place. Protection of all kinds together still keeps off 80% of a hit at most, as in Minecraft.
 - **Trial chambers** are the only place with runes of Wind Burst, Density and Breach. Ominous vaults always hold a greater rune, also close to the start.
 - **Missing a rune?** Crush others in the crafting grid. 3 rune dust stand in for any rune, and 3 greater rune dust for any greater one. Only the first rune of Wind Burst, Density and Breach has to be a real one.
 - Your **Enchanting** level opens the steps:
