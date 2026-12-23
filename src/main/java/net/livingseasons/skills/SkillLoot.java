@@ -90,6 +90,7 @@ public final class SkillLoot {
 
 	private static int chestXp(String place) {
 		return switch (place) {
+			case "miners_barrel" -> 20;
 			case "village", "igloo_chest", "spawn_bonus_chest" -> 50;
 			case "end_city_treasure", "ancient_city", "bastion", "stronghold", "trial_chambers", "woodland_mansion" -> 160;
 			default -> 80;

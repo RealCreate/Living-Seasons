@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,6 +46,9 @@ final class Road {
 	final byte[] look;
 	/** True where a slab makes the step up to the next height walkable without jumping. */
 	final boolean[] step;
+	/** How far it still is to the village along another road, where an end of this one joins that road. 0 where it reaches the village itself. */
+	int beyondStart;
+	int beyondEnd;
 	/** For bridge points: where the bridge starts and how long it is. */
 	final int[] bridgeStart;
 	final int[] bridgeLength;
@@ -120,6 +124,11 @@ final class Road {
 		}
 	}
 
+	/** Blocks along the road from a point to the nearer village. */
+	int fromVillage(int index) {
+		return Math.min(index + beyondStart, length - 1 - index + beyondEnd);
+	}
+
 	/** Whether a point is in a mine, which {@link Mine} draws. */
 	boolean mine(int index) {
 		return kind[index] == TUNNEL && look[index] > 0;
@@ -192,6 +201,8 @@ final class Road {
 			out.writeByte(kind[i]);
 			out.writeByte(look[i]);
 		}
+		out.writeInt(beyondStart);
+		out.writeInt(beyondEnd);
 	}
 
 	static Road read(DataInputStream in) throws IOException {
@@ -216,6 +227,15 @@ final class Road {
 				throw new IOException("Unknown bridge design " + look[i]);
 			}
 		}
-		return new Road(x, z, y, floor, kind, look);
+		Road road = new Road(x, z, y, floor, kind, look);
+		try {
+			road.beyondStart = in.readInt();
+			road.beyondEnd = in.readInt();
+		} catch (EOFException e) {
+			// Saved by a version whose roads never joined.
+			road.beyondStart = 0;
+			road.beyondEnd = 0;
+		}
+		return road;
 	}
 }

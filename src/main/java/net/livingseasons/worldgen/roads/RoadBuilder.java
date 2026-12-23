@@ -1,15 +1,20 @@
 package net.livingseasons.worldgen.roads;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -33,6 +38,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +51,9 @@ final class RoadBuilder {
 	private static final Block[] ROCKS = {Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.TUFF, Blocks.ANDESITE_STAIRS, Blocks.ANDESITE_SLAB};
 	private static final Block[] SAND_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.TERRACOTTA, Blocks.PACKED_MUD, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
 	private static final Block[] RED_ROCKS = {Blocks.TERRACOTTA, Blocks.GRANITE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB};
+	/** What miners left in the barrels of a mine. The table name starts with chests/, so the Luck skill adds to it. */
+	private static final ResourceKey<LootTable> MINERS_BARREL = ResourceKey.create(Registries.LOOT_TABLE,
+		Identifier.fromNamespaceAndPath(LivingSeasons.MOD_ID, "chests/miners_barrel"));
 	private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState();
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	/** Near a village the road follows the ground exactly, like the village's own streets, then eases into its planned height. */
@@ -73,6 +82,7 @@ final class RoadBuilder {
 	private final long seed;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private List<BoundingBox> buildings = List.of();
+	private List<Road> roads = List.of();
 
 	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		this.network = network;
@@ -96,6 +106,7 @@ final class RoadBuilder {
 		if (roads.isEmpty()) {
 			return;
 		}
+		this.roads = roads;
 		buildings = new ArrayList<>();
 		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
 			// Roads run under the crown of a giant tree. The planner keeps them away from its trunk.
@@ -201,14 +212,14 @@ final class RoadBuilder {
 						for (int up = 1; up <= HEADROOM; up++) {
 							BlockState grown = get(x, y + up, z);
 							// The logs in a tunnel are its frame.
-							if (grown.is(BlockTags.LEAVES) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
+							if (grown.is(BlockTags.LEAVES) || grown.is(Blocks.POINTED_DRIPSTONE) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
 								set(x, y + up, z, AIR);
 							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.getFluidState().isEmpty()
 									&& !grown.isAir() && !grown.is(Blocks.LANTERN) && !grown.is(Blocks.STONE_BUTTON) && grown.getCollisionShape(level, pos).isEmpty()) {
 								// Grass and flowers do not grow where people walk.
 								set(x, y + up, z, AIR);
 							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.isSolidRender()
-									&& Math.min(spot.index, spot.road.length - 1 - spot.index) > STREET + EASE) {
+									&& spot.road.fromVillage(spot.index) > STREET + EASE) {
 								// A boulder of a chunk next door.
 								set(x, y + up, z, AIR);
 							}
@@ -227,12 +238,12 @@ final class RoadBuilder {
 
 	/** Whether branches are kept off the road here. Near a village the road is a street, where trees may stand. */
 	static boolean trimmed(Spot spot) {
-		return spot.distance <= DECK + 0.5 && Math.min(spot.index, spot.road.length - 1 - spot.index) >= STREET;
+		return spot.distance <= DECK + 0.5 && spot.road.fromVillage(spot.index) >= STREET;
 	}
 
 	/** Whether the road is at its planned height here, not easing down to the ground of a village. */
 	static boolean planned(Spot spot) {
-		return Math.min(spot.index, spot.road.length - 1 - spot.index) >= STREET + EASE;
+		return spot.road.fromVillage(spot.index) >= STREET + EASE;
 	}
 
 	/** Blocks past the edge of the road, negative on it. The edges wander in and out a little, differently on each side. */
@@ -386,7 +397,7 @@ final class RoadBuilder {
 		int planned = height(network, roads, chunk.getPos().x(), chunk.getPos().z(), spot, x, z);
 		boolean joined = planned != road.y[i];
 		// Between villages a road may pass over what lies buried or sunk. Near them it can still move down a little.
-		int under = Math.min(i, road.length - 1 - i) < STREET + EASE ? planned - 6 : planned;
+		int under = road.fromVillage(i) < STREET + EASE ? planned - 6 : planned;
 		for (BoundingBox b : buildings) {
 			if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ() && b.maxY() >= under && b.minY() <= planned + 8) {
 				return;
@@ -404,7 +415,7 @@ final class RoadBuilder {
 			case Road.TUNNEL -> tunnel(spot, x, z, planned);
 			default -> {
 				int target = planned;
-				int fromEnd = Math.min(i, road.length - 1 - i);
+				int fromEnd = road.fromVillage(i);
 				if (fromEnd < STREET + EASE) {
 					int local = Math.clamp(ground, planned - 4, planned + 4);
 					double t = Math.clamp((fromEnd - STREET) / (double) EASE, 0, 1);
@@ -504,9 +515,9 @@ final class RoadBuilder {
 
 	/** Hedges, rocks, bits of fence and flowers along the road, in clusters with open stretches between them. */
 	private void roadside(Spot spot, int x, int z, int surface, double beyond, Holder<Biome> biome, RoadStyle style) {
-		int fromEnd = Math.min(spot.index, spot.road.length - 1 - spot.index);
+		int fromEnd = spot.road.fromVillage(spot.index);
 		// Branches are kept off the road up to this distance, see trim.
-		if (fromEnd < STREET + 4 || spot.distance <= DECK + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir()) {
+		if (fromEnd < STREET + 4 || spot.distance <= DECK + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir() || besideOther(spot, x, z)) {
 			return;
 		}
 		int side = spot.side > 0 ? 1 : 0;
@@ -632,7 +643,7 @@ final class RoadBuilder {
 		}
 		for (int k = 0; k < points.size(); k++) {
 			int i = points.getInt(k);
-			int fromEnd = Math.min(i, road.length - 1 - i);
+			int fromEnd = road.fromVillage(i);
 			// Close together near a village, far apart between them.
 			boolean near = fromEnd <= 110;
 			if ((near ? fromEnd % 22 != 12 : fromEnd % 70 != 30) || i == 0 || i == road.length - 1 || road.kind[i] != Road.GROUND) {
@@ -654,6 +665,19 @@ final class RoadBuilder {
 			lamp(x, ground, z, (int) Math.signum(road.x[i] - x), (int) Math.signum(road.z[i] - z), Math.abs(tx) > Math.abs(tz),
 				Timber.in(level.getBiome(pos.set(x, ground, z)), hash(seed, road.id, 0, 45)), hash(seed, road.id, fromEnd < i ? 1 : 0, 47));
 		}
+	}
+
+	/** Whether another road runs so close by that a hedge would stand in the way where the two meet. */
+	private boolean besideOther(Spot spot, int x, int z) {
+		for (Road other : roads) {
+			IntArrayList points = other == spot.road ? null : other.pointsNear(chunk.getPos().x(), chunk.getPos().z());
+			for (int k = 0; points != null && k < points.size(); k++) {
+				if (Math.hypot(x + 0.5 - other.x[points.getInt(k)], z + 0.5 - other.z[points.getInt(k)]) < 7) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Whether a place is on another road. */
@@ -768,6 +792,9 @@ final class RoadBuilder {
 
 	void set(int x, int y, int z, BlockState state) {
 		level.setBlock(pos.set(x, y, z), state, Block.UPDATE_CLIENTS);
+		if (state.is(Blocks.BARREL)) {
+			RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create((long) (hash(seed + y, x, z, 80) * Long.MAX_VALUE)), pos, MINERS_BARREL);
+		}
 	}
 
 	/** Lays road surface. Gravel over a cave would fall and leave a hole, so something firm goes there instead. */
