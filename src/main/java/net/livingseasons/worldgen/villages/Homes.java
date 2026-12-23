@@ -87,7 +87,7 @@ class Homes extends HouseArchitect {
 
 	// ---------------------------------------------------------------- houses with sloped roofs
 
-	private void sloped(int size) {
+	void sloped(int size) {
 		Form form = style.form();
 		int w = size == 0 ? 7 + 2 * pick(0, 2) : 9 + 2 * pick(0, 2) + (size == 2 ? 2 * pick(20, 2) : 0), d = size == 0 ? 7 : 7 + 2 * pick(1, 2);
 		boolean alongX = chance(2, form.eastern() || form == Form.TURF ? 1 : form == Form.STILT || form == Form.CHALET ? 0.25 : 0.55);
@@ -134,7 +134,7 @@ class Homes extends HouseArchitect {
 		}
 		int eave = two ? 8 : 4;
 		Shape shape = switch (form) {
-			case JAPAN -> style.roofStairs()[0] == Blocks.BAMBOO_MOSAIC_STAIRS && chance(14, 0.6) ? Shape.GABLE : Shape.HIP;
+			case JAPAN -> style.roofStairs()[0] == Blocks.BAMBOO_STAIRS && chance(14, 0.6) ? Shape.GABLE : Shape.HIP;
 			case CHINA -> chance(14, 0.5) ? Shape.STEPPED : Shape.HIP;
 			case PLASTER -> chance(14, 0.45) ? Shape.HIP : Shape.GABLE;
 			case STILT -> chance(14, 0.3) ? Shape.HIP : Shape.GABLE;
@@ -309,7 +309,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Red columns along the front, with lanterns between them. */
-	private void columns(int w) {
+	void columns(int w) {
 		for (int x = -1; x <= w; x++) {
 			plan.set(x, 0, -1, style.foot().at(plan.patch(x, 0, -1, 1)));
 			plan.set(x, 0, -2, HousePlan.slab(style.lintelSlab(), false));
@@ -325,39 +325,46 @@ class Homes extends HouseArchitect {
 
 	/** Stairs along the back wall up to the next floor. */
 	private void stairs(int w, int d, boolean fromLeft) {
-		int z = d - 2, step = fromLeft ? 1 : -1, x = fromLeft ? 1 : w - 2;
-		for (int i = 0; i < 4; i++) {
+		stairs(fromLeft ? 1 : w - 2, d - 2, fromLeft ? 1 : -1, 1, 4);
+	}
+
+	/** @param rise how much higher the next floor is */
+	void stairs(int x, int z, int step, int y0, int rise) {
+		Direction up = step > 0 ? Direction.EAST : Direction.WEST;
+		int next = y0 + rise;
+		for (int i = 0; i < rise; i++) {
 			int at = x + i * step;
-			plan.set(at, 1 + i, z, HousePlan.stair(style.plankStairs(), fromLeft ? Direction.EAST : Direction.WEST, false));
-			for (int y = 1; y < 1 + i; y++) {
-				plan.set(at, y, z, y == i ? HousePlan.stair(style.plankStairs(), fromLeft ? Direction.WEST : Direction.EAST, true) : style.planks().defaultBlockState());
+			plan.set(at, y0 + i, z, HousePlan.stair(style.plankStairs(), up, false));
+			for (int y = y0; y < y0 + i; y++) {
+				plan.set(at, y, z, y == y0 + i - 1 ? HousePlan.stair(style.plankStairs(), up.getOpposite(), true) : style.planks().defaultBlockState());
 			}
-			for (int y = i == 3 ? 5 : 2 + i; y <= 6; y++) {
+			for (int y = y0 + i + 1; y <= next + 1; y++) {
 				plan.set(at, y, z, Blocks.AIR);
 			}
-			keep(at, 5, z);
-			if (i < 3) {
+			keep(at, next, z);
+			if (i < rise - 1) {
 				// A rail round the hole.
-				plan.set(at, 5, z - 1, style.fence());
+				plan.set(at, next, z - 1, style.fence());
 			}
 		}
-		keep(x, 1, z - 1);
-		keep(x + 4 * step, 5, z);
-		keep(x + 4 * step, 5, z - 1);
+		keep(x, y0, z - 1);
+		keep(x + rise * step, next, z);
+		keep(x + rise * step, next, z - 1);
 	}
 
 	/** Windows in every wall that has room, evenly spread. */
-	private void windows(Box box, int y, @Nullable Box other) {
+	void windows(Box box, int y, @Nullable Box other) {
 		Form form = style.form();
 		int high = form == Form.TURF ? 1 : 2;
 		boolean dressed = !form.eastern() && form != Form.TURF && form != Form.STILT;
 		for (Direction out : Direction.Plane.HORIZONTAL) {
 			boolean front = out.getAxis() == Direction.Axis.Z;
 			int from = front ? box.x0() : box.z0(), to = front ? box.x1() : box.z1();
-			int length = to - from - 1, n = Math.max(1, length / (form == Form.TURF || form == Form.STONE ? 4 : 3));
+			int length = to - from - 1, n = length < 1 ? 0 : Math.max(1, length / (form == Form.TURF || form == Form.STONE ? 4 : 3));
 			for (int i = 0; i < n; i++) {
 				double middle = from + 1 + (i + 0.5) * length / n;
 				int wide = form.eastern() ? 2 : form == Form.TURF ? 1 : 1 + pick(40 + i + out.ordinal() * 7 + y, 2);
+				wide = Math.min(wide, length);
 				int at = (int) Math.floor(middle - wide / 2.0 + 0.5);
 				at = Math.clamp(at, from + 1, to - wide);
 				int x = front ? at : out == Direction.WEST ? box.x0() : box.x1(), z = front ? out == Direction.NORTH ? box.z0() : box.z1() : at;
@@ -460,7 +467,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** A low wooden floor all round, one step above the garden, to sit on. */
-	private void veranda(Box main, @Nullable Box extra, int door) {
+	void veranda(Box main, @Nullable Box extra, int door) {
 		plan.raise(1);
 		Box all = main.grow(1);
 		for (int x = all.x0(); x <= all.x1(); x++) {
@@ -596,7 +603,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Narrow slits, because light is heat. */
-	private void small(Box box, int y) {
+	void small(Box box, int y) {
 		around(box, (x, z, i, length, out) -> {
 			if (i > 1 && i < length - 2 && i % 3 == 2 && plan.open(x + out.getStepX(), y, z + out.getStepZ()) && plan.open(x - out.getStepX(), y, z - out.getStepZ())) {
 				BlockState wall = plan.get(x, y, z), next = plan.get(x + 1, 1, z), before = plan.get(x - 1, 1, z);
@@ -664,7 +671,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Rooms on two or three sides of a yard with water or a tree, behind one plain wall. A tower lets the wind down into the rooms. */
-	private void courtyard(int size) {
+	void courtyard(int size) {
 		int w = 13 + 2 * pick(0, 2), d = 13 + 2 * pick(1, 2);
 		boolean third = size == 2, tower = size == 2 || chance(2, 0.5), left = chance(3, 0.5);
 		Box all = new Box(0, 0, w - 1, d - 1), back = new Box(0, d - 6, w - 1, d - 1);
@@ -764,7 +771,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Catches the wind above the roofs. */
-	private void windTower(int x0, int z0, int high) {
+	void windTower(int x0, int z0, int high) {
 		Box box = new Box(x0, z0, x0 + 4, z0 + 4);
 		for (int y = 6; y < 6 + high + 3; y++) {
 			int at = y;
@@ -788,7 +795,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Rooms stacked in steps, the roof of one being the yard of the next. */
-	private void pueblo(int size) {
+	void pueblo(int size) {
 		int w = 9 + 2 * pick(0, 2) + (size == 2 ? 4 : 0), d = size == 0 ? 7 : 9;
 		boolean left = chance(1, 0.5);
 		Box first = new Box(0, 0, w - 1, d - 1);
@@ -929,11 +936,11 @@ class Homes extends HouseArchitect {
 
 	// ---------------------------------------------------------------- round houses
 
-	private record Hut(int x, int z, int r) {
+	record Hut(int x, int z, int r) {
 	}
 
 	/** One to three round huts that open towards each other. */
-	private void huts(int size) {
+	void huts(int size) {
 		int r = size == 0 ? 3 : 4;
 		Hut first = new Hut(4, 4, r);
 		List<Hut> huts = new ArrayList<>(List.of(first));
@@ -951,7 +958,8 @@ class Homes extends HouseArchitect {
 			Hut a = huts.get(i);
 			int from = Math.min(a.x, first.x), to = Math.max(a.x, first.x), z = 5;
 			for (int x = from; x <= to; x++) {
-				boolean inside = huts.stream().anyMatch(h -> Math.hypot(x - h.x, z - h.z) <= h.r + 0.6);
+				int at = x;
+				boolean inside = huts.stream().anyMatch(h -> Math.hypot(at - h.x, z - h.z) <= h.r + 0.6);
 				if (!inside) {
 					plan.set(x, 0, z, style.foot().at(0.5));
 					plan.set(x, 1, z, style.form() == Form.ICE ? Blocks.SNOW_BRICKS.defaultBlockState() : style.fence().defaultBlockState());
@@ -980,11 +988,11 @@ class Homes extends HouseArchitect {
 		}
 	}
 
-	private static Room inside(Hut hut) {
+	static Room inside(Hut hut) {
 		return new Room(hut.x - hut.r + 1, hut.z - hut.r + 1, hut.x + hut.r - 1, hut.z + hut.r - 1, 1);
 	}
 
-	private void hut(Hut hut, int high) {
+	void hut(Hut hut, int high) {
 		boolean ice = style.form() == Form.ICE, tent = style.name().equals("steppe");
 		int r = hut.r;
 		for (int dx = -r - 1; dx <= r + 1; dx++) {
@@ -1150,12 +1158,12 @@ class Homes extends HouseArchitect {
 		return spots;
 	}
 
-	private interface Thing {
+	interface Thing {
 		BlockState facing(Direction in);
 	}
 
 	/** Puts something against a wall, and something else on top of it if there is anything. */
-	private @Nullable BlockPos put(@Nullable Room room, Thing thing, @Nullable BlockState on) {
+	@Nullable BlockPos put(@Nullable Room room, Thing thing, @Nullable BlockState on) {
 		if (room == null) {
 			return null;
 		}
@@ -1172,7 +1180,7 @@ class Homes extends HouseArchitect {
 		return null;
 	}
 
-	private @Nullable BlockPos put(@Nullable Room room, Block block) {
+	@Nullable BlockPos put(@Nullable Room room, Block block) {
 		return put(room, in -> facing(block, in), null);
 	}
 
@@ -1201,7 +1209,7 @@ class Homes extends HouseArchitect {
 	}
 
 	/** Those who live here stand in the room when the village appears. */
-	private void settle(Room room, int beds) {
+	void settle(Room room, int beds) {
 		int people = beds <= 1 ? beds : beds - (chance(70, 0.5) ? 1 : 0);
 		for (int x = room.x0; x <= room.x1 && people > 0; x++) {
 			for (int z = room.z0; z <= room.z1 && people > 0; z++) {
@@ -1361,7 +1369,7 @@ class Homes extends HouseArchitect {
 		lamp(room);
 	}
 
-	private void carpet(Room room) {
+	void carpet(Room room) {
 		int cx = (room.x0 + room.x1) / 2, cz = (room.z0 + room.z1) / 2;
 		Block other = Blocks.CARPET.pick(style.color2());
 		for (int x = cx - 1; x <= cx + 1; x++) {
@@ -1373,7 +1381,7 @@ class Homes extends HouseArchitect {
 		}
 	}
 
-	private void lamp(Room room) {
+	void lamp(Room room) {
 		int cx = (room.x0 + room.x1) / 2, cz = (room.z0 + room.z1) / 2;
 		for (int y = room.y + 2; y <= room.y + 3; y++) {
 			BlockState over = plan.get(cx, y + 1, cz);

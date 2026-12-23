@@ -457,8 +457,8 @@ class HouseArchitect {
 						}
 						Direction in = z == now.z0 ? Direction.SOUTH : z == now.z1 ? Direction.NORTH : x == now.x0 ? Direction.EAST : Direction.WEST;
 						double roll = plan.patch(x, at + up, z, 8);
-						Block stairs = outermost ? style.vergeStairs() : style.roofStairs()[(int) (roll * style.roofStairs().length)];
-						plan.set(x, at + up, z, last ? HousePlan.stair(stairs, in, false) : style.roof().at(roll));
+						Block stairs = outermost || style.tiles().turf() ? style.vergeStairs() : style.roofStairs()[(int) (roll * style.roofStairs().length)];
+						plan.set(x, at + up, z, last ? HousePlan.stair(stairs, in, false) : style.tiles().turf() ? style.verge().defaultBlockState() : style.roof().at(roll));
 					}
 				}
 			}
@@ -481,7 +481,7 @@ class HouseArchitect {
 			Box now = ring;
 			boolean outermost = ring.x0 == box.x0 - 1;
 			int at = y++;
-			around(now, (x, z, i, length, out) -> plan.set(x, at, z, HousePlan.stair(outermost ? style.vergeStairs() : style.roofStairs()[0], out.getOpposite(), false)));
+			around(now, (x, z, i, length, out) -> plan.set(x, at, z, HousePlan.stair(outermost || style.tiles().turf() ? style.vergeStairs() : style.roofStairs()[0], out.getOpposite(), false)));
 			ring = ring.grow(-1);
 		}
 		plan.set(ring.x0, y, ring.z0, HousePlan.slab(style.vergeSlab(), false));

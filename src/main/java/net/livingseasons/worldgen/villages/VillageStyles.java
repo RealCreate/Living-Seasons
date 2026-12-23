@@ -53,9 +53,9 @@ final class VillageStyles {
 		// ---- the east
 		row("sakura", "cherry_grove|sakura_valley|blossom_heights|snowblossom_grove", Form.JAPAN, "dark_oak", "dark_oak", "cut", "white|trim", "white", "deepslate_tile|deepslate_tile deepslate_brick",
 			DyeColor.RED, DyeColor.WHITE, EAST, Touch.TORII),
-		row("hinoki", "cloud_forest|jade_cliffs", Form.JAPAN, "fir/spruce", "spruce", "mossy", "wood|white", "white|wood", "bamboo_mosaic|spruce dark_oak",
+		row("hinoki", "cloud_forest|jade_cliffs", Form.JAPAN, "fir/spruce", "spruce", "mossy", "wood|white", "white|wood", "straw|spruce dark_oak",
 			DyeColor.GREEN, DyeColor.WHITE, EAST, Touch.HOT_SPRING),
-		row("bamboo", "bamboo_.*|karst_jungle|overgrown_greens", Form.CHINA, "mangrove", "crimson", "cut", "white|white|lightstone", "white|wood", "deepslate_tile|dark_prismarine|deepslate_tile tuff_brick",
+		row("bamboo", "bamboo_.*|karst_jungle|overgrown_greens", Form.CHINA, "mangrove", "mangrove", "cut", "white|white|lightstone", "white|wood", "deepslate_tile|dark_prismarine|deepslate_tile tuff_brick",
 			DyeColor.RED, DyeColor.YELLOW, EAST, Touch.MOON_GATE),
 
 		// ---- frozen
@@ -89,9 +89,9 @@ final class VillageStyles {
 			DyeColor.GREEN, DyeColor.BROWN, ODD, Touch.STANDING_STONES),
 		row("birch", "birch_forest|old_growth_birch_forest|bluebell_wood|aspen_glade", Form.TIMBER, "birch", "poplar", "chalk", "chalk|brick", "plaster|ochre|wood", "deepslate_tile|poplar spruce",
 			DyeColor.BLUE, DyeColor.YELLOW, "potted_cornflower potted_dandelion potted_azure_bluet", Touch.BEEHIVES),
-		row("chalk", "chalk_downs|poppy_meadows|pasture|field|forested_field|pumpkin_patch|orchard", Form.TIMBER, "oak", "oak", "pale", "chalk|cobble|brick", "plaster|rose|chalk", "bamboo_mosaic|bamboo_mosaic|brick granite",
+		row("chalk", "chalk_downs|poppy_meadows|pasture|field|forested_field|pumpkin_patch|orchard", Form.TIMBER, "oak", "oak", "pale", "chalk|cobble|brick", "plaster|rose|chalk", "straw|straw|brick granite",
 			DyeColor.RED, DyeColor.WHITE, MILD, Touch.WINDMILL),
-		row("flowers", "flower_forest|sunflower_plains", Form.TIMBER, "oak", "dark_oak", "grey", "brick|plaster", "ochre|rose|plaster", "brick granite|bamboo_mosaic",
+		row("flowers", "flower_forest|sunflower_plains", Form.TIMBER, "oak", "dark_oak", "grey", "brick|plaster", "ochre|rose|plaster", "brick granite|straw",
 			DyeColor.YELLOW, DyeColor.PINK, MILD, Touch.BEEHIVES),
 
 		// ---- warm and dry
@@ -101,7 +101,7 @@ final class VillageStyles {
 			DyeColor.CYAN, DyeColor.WHITE, WARM, Touch.VINEYARD),
 		row("steppe", "golden_steppe|prairie|dryland", Form.ROUND, "acacia", "acacia", "mud", "felt", "felt", "white_wool light_gray_wool|white_concrete white_wool",
 			DyeColor.ORANGE, DyeColor.BLUE, DRY, Touch.BONFIRE),
-		row("savanna", ".*savanna.*", Form.ROUND, "acacia", "dark_oak", "mud", "clay|mud|rust", "clay", "bamboo_mosaic|bamboo_mosaic bamboo",
+		row("savanna", ".*savanna.*", Form.ROUND, "acacia", "dark_oak", "mud", "clay|mud|rust", "clay", "straw|straw",
 			DyeColor.ORANGE, DyeColor.YELLOW, DRY, Touch.BONFIRE),
 		row("canyon", ".*badlands|red_canyons", Form.PUEBLO, "acacia", "spruce", "mud", "rust|clay|mudbrick", "clay|rust", "mud_brick",
 			DyeColor.ORANGE, DyeColor.WHITE, DRY, Touch.KILN),
@@ -109,14 +109,14 @@ final class VillageStyles {
 			DyeColor.ORANGE, DyeColor.CYAN, DRY, Touch.BAZAAR),
 
 		// ---- wet and hot
-		row("marsh", ".*swamp|.*marsh|.*bog|bayou|wetland|floodplain|river", Form.STILT, "willow/mangrove", "mangrove/dark_oak", "mossy", "wood|trim", "wood|trim", "spruce dark_oak|bamboo_mosaic",
+		row("marsh", ".*swamp|.*marsh|.*bog|bayou|wetland|floodplain|river", Form.STILT, "willow/mangrove", "mangrove/dark_oak", "mossy", "wood|trim", "wood|trim", "spruce dark_oak|straw",
 			DyeColor.GREEN, DyeColor.BROWN, WET, Touch.FISH_RACKS),
-		row("beach", "palm_beach|palm_grove|tropics|subtropics|hot_springs", Form.STILT, "palm/birch", "palm/oak", "chalk", "wood|mat", "wood|mat", "bamboo_mosaic|bamboo_mosaic bamboo",
+		row("beach", "palm_beach|palm_grove|tropics|subtropics|hot_springs", Form.STILT, "palm/birch", "palm/oak", "chalk", "wood|mat", "wood|mat", "straw|straw",
 			DyeColor.CYAN, DyeColor.WHITE, WARM, Touch.FISH_RACKS),
-		row("jungle", ".*jungle|.*rainforest", Form.STILT, "mahogany/jungle", "mahogany/jungle", "mossy", "mat|wood", "mat|wood", "bamboo_mosaic|jungle",
+		row("jungle", ".*jungle|.*rainforest", Form.STILT, "mahogany/jungle", "mahogany/jungle", "mossy", "mat|wood", "mat|wood", "straw|jungle",
 			DyeColor.LIME, DyeColor.ORANGE, WET, Touch.LOOKOUT),
 
-		row("plains", ".*", Form.TIMBER, "oak", "dark_oak", "grey", "brick|greystone|cobble", "plaster|plaster|ochre", "brick granite|deepslate_tile deepslate_brick|bamboo_mosaic",
+		row("plains", ".*", Form.TIMBER, "oak", "dark_oak", "grey", "brick|greystone|cobble", "plaster|plaster|ochre", "brick granite|deepslate_tile deepslate_brick|straw",
 			DyeColor.RED, DyeColor.YELLOW, MILD, Touch.WINDMILL));
 
 	private static final Map<String, HouseStyle> MADE = new ConcurrentHashMap<>();
@@ -155,7 +155,7 @@ final class VillageStyles {
 		Wood wood = Wood.of(row.wood), trim = Wood.of(row.trim);
 		Rock rock = HouseStyle.ROCKS.get(row.rock);
 		List<Mix> lowers = walls(row.lowers, wood, trim), uppers = walls(row.uppers, wood, trim);
-		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r), trim)).toList();
+		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r.replace("straw", "bamboo oak birch")), trim, row.form.flat())).toList();
 		Pitch pitch = switch (row.form) {
 			case TURF -> Pitch.TURF;
 			case STONE, TIMBER, LOG -> Pitch.STEEP;
@@ -174,7 +174,7 @@ final class VillageStyles {
 			default -> "gravel 25 stone_bricks 15 dirt_path 60";
 		});
 		Block post = row.form == Form.PLASTER ? HouseStyle.block("polished_diorite") : row.form.flat() ? HouseStyle.block("mud_bricks")
-			: row.form == Form.CHINA || row.form == Form.TIMBER ? trim.log() : trim.stripped();
+			: row.form == Form.TIMBER ? trim.log() : trim.stripped();
 		return new HouseStyle(row.name, row.form, pitch, row.form == Form.CHALET || row.form.eastern() || row.form == Form.STILT ? 2 : 1, rock.foot(), lowers.getFirst(), uppers.getFirst(),
 			post, row.form == Form.TIMBER || row.form == Form.PLASTER ? trim.stripped() : trim.log(), roofs.getFirst(), wood, trim, rock.chimney(), HouseStyle.block(rock.cut() + "_wall"),
 			HouseStyle.block(rock.cut() + "_stairs"), HouseStyle.block(rock.cut() + "_slab"), HouseStyle.block("glass_pane"), row.color, row.color2,

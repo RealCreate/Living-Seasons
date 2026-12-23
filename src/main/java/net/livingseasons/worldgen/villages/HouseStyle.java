@@ -103,6 +103,10 @@ record HouseStyle(String name, Form form, Pitch pitch, int over, Mix foot, Mix l
 			return new Mix(blocks, shares);
 		}
 
+		static Mix wood(Block planks) {
+			return new Mix(List.of(planks), List.of(1));
+		}
+
 		BlockState at(double roll) {
 			for (int i = 0; i < blocks.length; i++) {
 				if (roll < upTo[i]) {
@@ -131,7 +135,7 @@ record HouseStyle(String name, Form form, Pitch pitch, int over, Mix foot, Mix l
 	/** What a roof is covered with. Without stairs it is made of whole blocks, like turf. */
 	record Tiles(Mix full, Block[] stairs, Block[] slabs, Block verge, Block vergeStairs, Block vergeSlab) {
 		/** For example "deepslate_tile deepslate_brick": kinds that have stairs and slabs. */
-		static Tiles of(String text, Wood trim) {
+		static Tiles of(String text, Wood trim, boolean edged) {
 			String[] kinds = text.trim().split("\\s+");
 			if (kinds[0].equals("turf")) {
 				return new Tiles(Mix.of("grass_block 80 podzol 8 coarse_dirt 5 moss_block 7"), new Block[0], new Block[0], trim.log, trim.stairs, trim.slab);
@@ -143,7 +147,7 @@ record HouseStyle(String name, Form form, Pitch pitch, int over, Mix foot, Mix l
 				slabs[i] = block(kinds[i] + "_slab");
 				full.append(full(kinds[i])).append(" 1 ");
 			}
-			return new Tiles(Mix.of(full.toString()), stairs, slabs, trim.planks, trim.stairs, trim.slab);
+			return edged ? new Tiles(Mix.of(full.toString()), stairs, slabs, block(full(kinds[0])), stairs[0], slabs[0]) : new Tiles(Mix.of(full.toString()), stairs, slabs, trim.planks, trim.stairs, trim.slab);
 		}
 
 		boolean turf() {
@@ -151,7 +155,7 @@ record HouseStyle(String name, Form form, Pitch pitch, int over, Mix foot, Mix l
 		}
 
 		private static String full(String kind) {
-			return exists(kind) ? kind : exists(kind + "s") ? kind + "s" : kind + "_planks";
+			return exists(kind) ? kind : exists(kind + "s") ? kind + "s" : exists(kind + "_block") && !exists(kind + "_planks") ? kind + "_block" : kind + "_planks";
 		}
 	}
 
