@@ -54,6 +54,10 @@
 		"StructureManagerAccessor",
 		"BeardifierMixin",
 		"VillagerMixin",
+		"EnderDragonFightAccessor",
+		"EnderDragonMixin",
+		"EndCrystalMixin",
+		"EnderEyeItemMixin",
 		"DragonArmorEndermanMixin",
 		"DragonArmorRepairMixin",
 		"DragonWingsWearMixin"
