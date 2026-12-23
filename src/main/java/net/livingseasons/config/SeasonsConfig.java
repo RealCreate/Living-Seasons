@@ -71,6 +71,12 @@ public final class SeasonsConfig {
 	/** What travel between runestones costs: 1 is normal, 2 twice as many levels, 0 free. */
 	public float runestoneCost = 1f;
 
+	// --- Your own dragon ---
+	/** How many minutes a dragon egg has to lie warm until it hatches. A fallen dragon comes back in a quarter of that. */
+	public int dragonHatchMinutes = 20;
+	/** How many minutes a hatched dragon takes to grow up without any food. Feeding makes it faster. */
+	public int dragonGrowMinutes = 120;
+
 	// --- Danger by distance ---
 	/** Mobs fight harder, wear more armor and drop better loot the further from spawn, and chests hold more. Farms are not affected. */
 	public boolean dangerByDistance = true;
