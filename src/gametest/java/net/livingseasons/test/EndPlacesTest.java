@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.end.EndBlocks;
 import net.livingseasons.end.EndItems;
 import net.livingseasons.end.Endling;
@@ -74,7 +75,14 @@ public class EndPlacesTest implements FabricClientGameTest {
 					server.runCommand("execute in the_end run tp @a " + server.computeOnServer(s -> square(end(s), box)));
 					context.waitTicks(40);
 					shoot(context, name + "_3");
-					server.runOnServer(s -> check(BlockPos.betweenClosedStream(box).anyMatch(p -> end(s).getBlockState(p).is(net.livingseasons.dragonarmor.DragonArmor.FORGE)), "the dragonsmith has no forge"));
+					BlockPos forge = server.computeOnServer(s -> BlockPos.betweenClosedStream(box).filter(p -> end(s).getBlockState(p).is(DragonArmor.FORGE)).findFirst().map(BlockPos::immutable).orElse(null));
+					check(forge != null, "the dragonsmith has no forge");
+					server.runCommand("execute in the_end run tp @a " + (forge.getX() + 2) + " " + (forge.getY() + 1) + " " + (forge.getZ() + 2) + " facing " + forge.getX() + " " + forge.getY() + " " + forge.getZ());
+					context.waitTicks(20);
+					shoot(context, name + "_forge");
+					server.runCommand("execute in the_end run tp @a " + (forge.getX() - 2) + " " + (forge.getY() + 1) + " " + (forge.getZ() - 2) + " facing " + forge.getX() + " " + forge.getY() + " " + forge.getZ());
+					context.waitTicks(20);
+					shoot(context, name + "_forge_2");
 					List<BlockPos> people = server.computeOnServer(s -> end(s).getEntitiesOfClass(Endling.class, AABB.of(box)).stream().map(Endling::blockPosition).toList());
 					for (int i = 0; i < Math.min(5, people.size()); i++) {
 						BlockPos p = people.get(i);

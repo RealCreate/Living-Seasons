@@ -131,6 +131,9 @@ public class EndLifeTest implements FabricClientGameTest {
 			// Opening the shop adds what is only for this player.
 			one.interact(player, InteractionHand.MAIN_HAND, new Vec3(0, 1, 0));
 			check(one.getTradingPlayer() == player, trade + " does not trade");
+			if (trade == Endling.Trade.DRAGONSMITH) {
+				check(one.getOffers().stream().anyMatch(o -> name(o.getResult()).equals("dragon_scroll")), "the dragonsmith has no scroll for sale");
+			}
 			player.closeContainer();
 		}
 	}
