@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
@@ -15,6 +16,9 @@ import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+import java.util.List;
 
 /** Dresses the islands of {@link EndLand}: first the ground, before any building stands on it, and later what grows there. */
 public final class EndGarden {
@@ -24,6 +28,8 @@ public final class EndGarden {
 	private final EndLand land;
 	private final RandomSource random;
 	private final int x0, z0;
+	/** Where buildings stand. */
+	private List<BoundingBox> built = List.of();
 
 	private EndGarden(WorldGenLevel level, EndLand land, RandomSource random, BlockPos origin) {
 		this.level = level;
@@ -110,6 +116,7 @@ public final class EndGarden {
 	}
 
 	private void plants() {
+		built = EndPlaces.near(level, new ChunkPos(SectionPos.blockToSectionCoord(x0), SectionPos.blockToSectionCoord(z0)));
 		Region region = land.region(x0 + 8, z0 + 8);
 		switch (region) {
 			case CHORUS_WILDS -> {
@@ -194,6 +201,11 @@ public final class EndGarden {
 	/** The air above a random spot of open ground in this chunk, or null. */
 	private BlockPos spot() {
 		int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
+		for (BoundingBox box : built) {
+			if (x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ()) {
+				return null;
+			}
+		}
 		BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
 		return at.getY() > level.getMinY() + 8 && isGround(at.below()) ? at : null;
 	}

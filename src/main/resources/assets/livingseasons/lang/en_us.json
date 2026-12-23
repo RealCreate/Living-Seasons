@@ -431,5 +431,20 @@
   "biome.livingseasons.crystal_crags": "Crystal Crags",
   "biome.livingseasons.dragon_spires": "Dragon Spires",
   "biome.livingseasons.amber_grove": "Amber Grove",
-  "biome.livingseasons.drifting_isles": "Drifting Isles"
+  "biome.livingseasons.drifting_isles": "Drifting Isles",
+  "entity.livingseasons.skyray.tired": "The Skyray is getting tired",
+  "entity.livingseasons.endling.forager": "Endling Forager",
+  "entity.livingseasons.endling.dragon_keeper": "Endling Dragon Keeper",
+  "entity.livingseasons.endling.crystal_carver": "Endling Crystal Carver",
+  "entity.livingseasons.endling.dragonsmith": "Endling Dragonsmith",
+  "entity.livingseasons.endling.elder": "Endling Elder",
+  "entity.livingseasons.endling.trust": "%s more trades with this people until the elders trust you with ender amber",
+  "structure.livingseasons.end_village": "Village of the End",
+  "structure.livingseasons.star_observatory": "Star Observatory",
+  "structure.livingseasons.dragon_bones": "Bones of an Ancient Dragon",
+  "structure.livingseasons.crystal_sanctum": "Crystal Sanctum",
+  "structure.livingseasons.dragon_nest": "Dragon Nest",
+  "structure.livingseasons.sky_ruins": "Ruined Sky Road",
+  "structure.livingseasons.wayside_shrine": "Wayside Shrine",
+  "structure.minecraft.end_city": "End City"
 }

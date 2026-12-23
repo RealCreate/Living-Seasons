@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.GrownFeatures;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.worldgen.end.EndPlaces;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.livingseasons.worldgen.villages.VillageStructure;
 import net.minecraft.network.chat.Component;
@@ -52,6 +53,7 @@ public final class LivingWorlds {
 	public static void init() {
 		GrownFeatures.register();
 		GiantTreeStructure.register();
+		EndPlaces.register();
 		VillageStructure.register();
 		FabricLoader.getInstance().getModContainer(LivingSeasons.MOD_ID).ifPresent(mod -> {
 			ResourceLoader.registerBuiltinPack(LivingSeasons.id("living_worlds"), mod,

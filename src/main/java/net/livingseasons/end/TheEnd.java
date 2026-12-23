@@ -8,6 +8,8 @@ public final class TheEnd {
 	public static void init() {
 		EndBlocks.init();
 		EndItems.init();
+		EndCreatures.init();
+		Endling.init();
 		VoidCharmItem.init();
 	}
 }

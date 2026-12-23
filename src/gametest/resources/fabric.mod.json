@@ -39,6 +39,7 @@
 			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.test.YungsStructuresTest",
 			"net.livingseasons.test.OurEndTest",
+			"net.livingseasons.test.EndPlacesTest",
 			"net.livingseasons.test.EndIslandTest",
 			"net.livingseasons.test.WildRuinsTest",
 			"net.livingseasons.test.PlaceTitlesTest",

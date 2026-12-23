@@ -50,5 +50,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.carving.CarvingClient.init();
 		net.livingseasons.client.carts.CartsClient.init();
 		net.livingseasons.client.villagers.VillagesClient.init();
+		net.livingseasons.client.end.EndClient.init();
 	}
 }

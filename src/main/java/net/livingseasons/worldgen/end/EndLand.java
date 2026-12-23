@@ -36,7 +36,7 @@ public final class EndLand {
 	private static final double CELL = 820, SEAM = 90;
 	private static final Region[] REGIONS = Region.values();
 	/** Needles stand in squares of this size. */
-	private static final int NEEDLE = 46;
+	static final int NEEDLE = 46;
 
 	private final long seed;
 	private final int[] order;

@@ -14,6 +14,17 @@
        },
        "weight": 10
       }
+     ],
+     "ambient": [
+      {
+       "type": "livingseasons:skyray",
+       "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+       },
+       "weight": 4
+      }
      ]
     }
    },

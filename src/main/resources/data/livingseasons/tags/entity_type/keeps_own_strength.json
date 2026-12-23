@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     {
       "id": "minecraft:ender_dragon",
@@ -11,6 +12,7 @@
     {
       "id": "minecraft:warden",
       "required": false
-    }
+    },
+    "livingseasons:crystal_colossus"
   ]
 }

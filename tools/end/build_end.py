@@ -819,6 +819,13 @@ def write_items():
         f"item.{NS}.star_compass.found": "%s, %s blocks away",
         f"item.{NS}.star_compass.nothing": "The needle finds nothing new nearby",
         f"item.{NS}.star_compass.wrong": "The needle only turns in the End",
+        f"entity.{NS}.skyray.tired": "The Skyray is getting tired",
+        f"entity.{NS}.endling.forager": "Endling Forager",
+        f"entity.{NS}.endling.dragon_keeper": "Endling Dragon Keeper",
+        f"entity.{NS}.endling.crystal_carver": "Endling Crystal Carver",
+        f"entity.{NS}.endling.dragonsmith": "Endling Dragonsmith",
+        f"entity.{NS}.endling.elder": "Endling Elder",
+        f"entity.{NS}.endling.trust": "%s more trades with this people until the elders trust you with ender amber",
         f"{NS}.world.end": "The End",
         f"{NS}.world.end.tip": "Ours: six new lands beyond the dragon's island, with villages, ruins, new creatures and rare treasure. Minecraft's: the game's own End.",
         f"{NS}.world.value.end_game": "Minecraft's",
@@ -838,6 +845,51 @@ def write_items():
         names[f"item.{NS}.{name}_spawn_egg"] = title + " Spawn Egg"
     shaped("void_charm", ["LSL", "SPS", "LAL"], 1, "equipment", L="lumen_fruit", S="star_shard", P="minecraft:ender_pearl", A="ender_amber")
     shaped("star_compass", [" S ", "SCS", " S "], 1, "equipment", S="star_shard", C="minecraft:compass")
+
+
+def drops(name, *items):
+    """What a creature drops: item, least, most, and how many more with Looting."""
+    put(DATA / NS / f"loot_table/entities/{name}.json", {"type": f"{MC}:entity", "random_sequence": f"{NS}:entities/{name}", "pools": [
+        {"rolls": 1, "entries": [{"type": f"{MC}:item", "name": i, "modifier": [count(lo, hi), {"type": f"{MC}:enchanted_count_increase", "enchantment": f"{MC}:looting",
+                                                                                               "count": {"type": f"{MC}:uniform", "min": 0.0, "max": more}}]}]} for i, lo, hi, more in items]})
+
+
+def write_creatures():
+    drops("skyray", ("minecraft:phantom_membrane", 0, 2, 1.0))
+    drops("void_stalker", ("minecraft:ender_pearl", 0, 2, 1.0), (f"{NS}:star_shard", 0, 2, 1.0))
+    drops("shardling", (f"{NS}:star_shard", 0, 1, 1.0))
+    drops("crystal_colossus")
+    drops("endling")
+    tag("entity_type", f"{NS}:keeps_own_strength", "crystal_colossus")
+
+
+def chest(name, *pools):
+    """Each pool: rolls from, rolls to, then its items as (id, weight, from, to). An item without an id is nothing."""
+    def entry(i, weight, lo, hi):
+        e = {"type": f"{MC}:empty"} if i is None else {"type": f"{MC}:item", "name": i if ":" in i else f"{MC}:{i}"}
+        return {**e, "weight": weight, **({"modifier": count(lo, hi)} if hi > 1 else {})}
+    put(DATA / NS / f"loot_table/chests/{name}.json", {"type": f"{MC}:chest", "random_sequence": f"{NS}:chests/{name}", "pools": [
+        {"rolls": lo if lo == hi else {"type": f"{MC}:uniform", "min": lo, "max": hi}, "entries": [entry(*i) for i in items]} for lo, hi, *items in pools]})
+
+
+def write_chests():
+    shard, fruit, amber, charm, compass = (f"{NS}:{i}" for i in ("star_shard", "lumen_fruit", "ender_amber", "void_charm", "star_compass"))
+    small = [("ender_pearl", 12, 1, 4), ("chorus_fruit", 10, 2, 8), (fruit, 12, 2, 5), (shard, 10, 1, 4), ("iron_ingot", 8, 3, 8), ("gold_ingot", 8, 2, 7), ("diamond", 4, 1, 3), ("obsidian", 5, 2, 6)]
+    good = [("diamond", 12, 2, 6), (shard, 14, 3, 8), ("golden_apple", 6, 1, 2), ("shulker_shell", 5, 1, 2), ("ancient_debris", 4, 1, 2), ("experience_bottle", 8, 4, 12), ("diamond_chestplate", 2, 1, 1), ("diamond_sword", 3, 1, 1), ("ender_pearl", 8, 3, 8)]
+    chest("end_home", (3, 5, *small))
+    chest("end_shrine", (2, 4, *small), (1, 1, (None, 5, 1, 1), (compass, 1, 1, 1)))
+    chest("end_smith", (3, 5, ("iron_ingot", 12, 4, 10), ("gold_ingot", 8, 3, 8), ("diamond", 7, 1, 4), (shard, 10, 2, 6), ("blaze_powder", 6, 2, 6), ("ancient_debris", 2, 1, 1)))
+    chest("end_elder", (4, 6, *small), (1, 2, *good), (1, 1, (None, 3, 1, 1), (compass, 2, 1, 1)))
+    # The amber lies only where something watches over it, or where the way is long.
+    chest("end_observatory", (3, 5, *good), (2, 4, *small), (1, 1, (compass, 1, 1, 1)), (1, 1, (None, 1, 1, 1), (amber, 1, 1, 1)))
+    chest("end_bones", (3, 5, *good), (2, 4, ("bone", 10, 4, 12), ("bone_block", 5, 1, 4), (fruit, 8, 2, 6)), (1, 1, (amber, 1, 1, 2)))
+    chest("end_nest", (3, 5, *good), (1, 1, (amber, 1, 1, 3)), (1, 1, (None, 5, 1, 1), (charm, 1, 1, 1)))
+    chest("end_ruins", (4, 6, *good), (1, 1, (amber, 1, 1, 2)), (1, 1, (None, 3, 1, 1), (charm, 1, 1, 1), ("elytra", 1, 1, 1)))
+    chest("end_sanctum", (3, 5, *good), (1, 2, (shard, 1, 2, 4)))
+    names.update({f"structure.{NS}.{k}": v for k, v in {
+        "end_village": "Village of the End", "star_observatory": "Star Observatory", "dragon_bones": "Bones of an Ancient Dragon", "crystal_sanctum": "Crystal Sanctum",
+        "dragon_nest": "Dragon Nest", "sky_ruins": "Ruined Sky Road", "wayside_shrine": "Wayside Shrine"}.items()})
+    names[f"structure.{MC}.end_city"] = "End City"
 
 
 def write():
@@ -860,4 +912,6 @@ if __name__ == "__main__":
     draw()
     write_blocks()
     write_items()
+    write_creatures()
+    write_chests()
     write()
