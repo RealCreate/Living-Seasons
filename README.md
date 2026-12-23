@@ -102,6 +102,26 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
 
+**Runestones**
+
+![Runestones in fall](docs/runestones.png)
+
+- Carved standing stones that take you from one to another. Touch one to wake it, touch it again for the travel map, pick a stone and stand still for two seconds. Your mount and animals on a lead come along.
+- The runes glow in the color of the season. Ivy climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing.
+
+| | Made of | Trips | Reach |
+|---|---|---|---|
+| Runestone | 5 stone bricks, 2 obsidian, amethyst shard, ender pearl | full price | everywhere |
+| Great Runestone | a runestone, 3 stone bricks, 2 amethyst blocks, 2 diamonds, eye of ender | half price | everywhere |
+| Wayshrine | 4 stone bricks, 2 amethyst shards, lantern | half price | 1,500 blocks |
+| Rune Tablet | 2 smooth stone, 4 gold ingots, 2 amethyst shards, eye of ender | 1.5 times the price, from anywhere | everywhere, then rests 5 minutes |
+
+- Use other stone instead of stone bricks for 11 more looks: mossy, frosted, sandstone, red sandstone, deepslate, blackstone, basalt, crimson, warped, end stone and purpur.
+- A trip costs one experience level for about 600 blocks, 15 at most, and 8 to another dimension. The Exploration skill lowers that by up to 60%.
+- The travel map shows only land you have been near. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
+
+![Travel map](docs/travel-map.png)
+
 **Tree felling**
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. A big tree is real work, but its many branches come down with the trunk: 100 logs take as long as chopping 40.
 - The few giants of the world stand too firm for that. They lose one log at a time.
@@ -194,7 +214,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-406 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+409 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -253,7 +273,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`.
+`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 

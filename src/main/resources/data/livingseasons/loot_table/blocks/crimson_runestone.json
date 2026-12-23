@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "livingseasons:crimson_runestone",
+            "state": {
+              "part": "0"
+            }
+          },
+          "name": "livingseasons:crimson_runestone"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "livingseasons:blocks/crimson_runestone"
+}

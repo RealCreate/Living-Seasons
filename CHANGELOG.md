@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.6.1
+## 1.7.1
 
 For Minecraft 26.4 and 26.4.1.
 
@@ -13,6 +13,18 @@ For Minecraft 26.4 and 26.4.1.
   - It is a quarter smaller. `seasonDialSize` in the config can be `small`, `medium` or `large`.
 - A day of the season now always begins at sunrise, also after `/time set` or `/season set`.
 - Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
+## 1.7.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Runestones: carved standing stones that take you from one to another.** Craft them, touch one to wake it, and touch it again to open the travel map.
+  - Three kinds: the runestone, the great runestone (half the price) and the small wayshrine (cheap to make, half the price, reaches 1,500 blocks). Each comes in 12 kinds of stone, from mossy stone and sandstone to blackstone, basalt, crimson and warped for the Nether, and end stone and purpur for the End.
+  - The runes glow in the color of the season and carry its sign. A creeper climbs the stones, blooms in spring and turns red in fall, and snow lies on them where it is freezing. Runes and sparks rise from stones you have woken, with petals, fireflies, leaves or snowflakes.
+  - The travel map shows the land you have explored, with your stones on it. Drag it, zoom it, pick a stone. You can give your own stones a name.
+  - A trip costs experience levels: one for about 600 blocks, 15 at most, 8 to another dimension. The Exploration skill makes it up to half as expensive or less. Standing still for two seconds starts it, moving away or getting hurt stops it. Your mount and animals on a lead come along.
+  - The rune tablet opens the map anywhere. A trip with it costs half as much again, and then it rests for 5 minutes.
+  - `runestoneCost` in the config makes trips cheaper or dearer, 0 makes them free. Three new advancements in Ruins and Roads.
 
 ## 1.6.0
 
