@@ -161,6 +161,7 @@ def features(vanilla):
             {"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:in_square"},
             {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]})
         PLACED.append(ref(name))
+    feature("volcano", {"type": ref("volcano"), "shape": ref("overworld/v2/volcano")}, [], None)
     flowers("lavender", "minecraft:allium", 70)
     flowers("heather", "minecraft:allium", 12)
     flowers("daisies", "minecraft:oxeye_daisy", 14)
@@ -454,6 +455,18 @@ def _(b):
 def _(b):
     v1.tint(b, grass="#66893f", foliage="#5e8a3c", water="#53663a")
 
+@biome("volcano", "windswept_gravelly_hills", [], [])
+def _(b):
+    b["temperature"], b["downfall"] = 1.8, 0.1
+    b["features"][8].remove("minecraft:spring_water")
+    b["features"][1].remove("minecraft:lake_lava_surface")
+    v1.add_feature(b, ref("volcano"), step=2)
+    spawns = b["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"]["spawns_by_category"]
+    spawns.pop("creature")
+    spawns["monster"].append({"type": "minecraft:magma_cube", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "weight": 40})
+    b["attributes"]["minecraft:visual/ambient_particles"] = {"argument": [{"particle": {"type": "minecraft:white_ash"}, "probability": 0.02}], "modifier": "append"}
+    v1.tint(b, grass="#6f7440", foliage="#6b6f3a", sky="#8a93a3", fog="#a39a96")
+
 def is_removed(name):
     return any(name.startswith("minecraft:" + r) for r in REMOVED)
 
@@ -492,6 +505,9 @@ def biomes(vanilla):
         write(f"{NS}/worldgen/biome/{name}.json", b)
 
 # ---------------------------------------------------------------- where biomes lie
+
+# Hotter than any ordinary land: the climate that VolcanoShape.java gives the cone and the land around its foot.
+VOLCANO_HEAT = {"cone": [1.85, 2.0], "fields": [1.55, 1.85]}
 
 TEMPERATURES = [(-1.0, -0.45), (-0.45, -0.15), (-0.15, 0.2), (0.2, 0.55), (0.55, 1.0)]
 HUMIDITIES = [(-1.0, -0.35), (-0.35, -0.1), (-0.1, 0.1), (0.1, 0.3), (0.3, 1.0)]
@@ -612,7 +628,7 @@ def overlapping(bands, v):
     a, b = span(v)
     return [(max(a, x), min(b, y)) for x, y in bands if min(b, y) - max(a, x) > 1e-6] or [(a, b)]
 
-def placement(vanilla, report, choose=pick, other={}, caves=()):
+def placement(vanilla, report, choose=pick, other={}, caves=(), volcanic="volcanic_fields"):
     """Writes the biome map of new worlds. An add-on passes its own choice for ordinary land, for other vanilla biomes, and its caves."""
     out, seen = [], set()
     def put(name, p):
@@ -656,6 +672,11 @@ def placement(vanilla, report, choose=pick, other={}, caves=()):
     cave("fungal_caves", humidity=[0.3, 0.7], temperature=[-0.45, 0.55], weirdness=[-0.85, -0.2])
     cave("frost_caves", humidity=[-1.0, 0.3], temperature=[-1.0, -0.45], weirdness=[-0.5, 0.5])
     cave("underground_jungle", humidity=[0.3, 0.7], temperature=[0.2, 1.0], weirdness=[0.2, 0.85])
+
+    for name, part in (("volcano", "cone"), (volcanic, "fields")):
+        everywhere = [-2.0, 2.0]
+        put(name if ":" in name else ref(name), {"continentalness": everywhere, "depth": everywhere, "erosion": everywhere, "humidity": everywhere,
+                        "offset": 0.0, "temperature": VOLCANO_HEAT[part], "weirdness": everywhere})
 
     for name, ranges in caves:
         cave(name, **ranges)
@@ -717,6 +738,7 @@ def cliffs():
     own = [
         on(["volcanic_fields"], patch("minecraft:gravel", 0.08, 9.0, "gravel"), patch("minecraft:surface", 0.1, 9.0, "blackstone"),
            patch("minecraft:surface", -0.12, 0.1, "smooth_basalt"), when(steep, state("smooth_basalt"))),
+        on(["volcano"], patch("minecraft:surface", 0.15, 9.0, "smooth_basalt"), state("blackstone")),
         on(["salt_flats"], patch("minecraft:gravel", 0.12, 9.0, "diorite"), patch("minecraft:surface", 0.3, 9.0, "white_terracotta"), state("calcite")),
         on(["chalk_downs"], when(steep, {"type": "minecraft:sequence", "sequence": [patch("minecraft:surface", 0.2, 9.0, "diorite"), state("calcite")]})),
         on(["granite_shield"], when(steep, state("granite")), patch("minecraft:gravel", 0.14, 0.2, "stone"), patch("minecraft:surface", 0.28, 9.0, "granite")),

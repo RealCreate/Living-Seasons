@@ -4,12 +4,15 @@ import com.mojang.serialization.MapCodec;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.worldgen.rocks.RockPlacer;
 import net.livingseasons.worldgen.trees.TreePlacer;
+import net.livingseasons.worldgen.volcano.VolcanoPlacer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /** Our tree and rock features. Since Minecraft 26.3 a feature is a record that carries its own settings. */
@@ -20,6 +23,8 @@ public final class GrownFeatures {
 	public static void register() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("tree"), Tree.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("rock"), Rock.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("volcano"), VolcanoGround.CODEC);
+		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("volcano"), VolcanoFunction.CODEC);
 	}
 
 	public record Tree(TreePlacer.Config config) implements Feature {
@@ -33,6 +38,22 @@ public final class GrownFeatures {
 		@Override
 		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
 			return TreePlacer.place(level, random, origin, config);
+		}
+	}
+
+	/** @param shape the function that raises the volcanoes; it knows where they are */
+	public record VolcanoGround(Holder<DensityFunction> shape) implements Feature {
+		static final MapCodec<VolcanoGround> CODEC = DensityFunction.REFERENCE_CODEC.fieldOf("shape").xmap(VolcanoGround::new, VolcanoGround::shape);
+
+		@Override
+		public MapCodec<? extends Feature> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			return level.getLevel().getChunkSource().randomState().getSampler(shape.value()) instanceof VolcanoFunction.Sampler s
+					&& VolcanoPlacer.place(level, s.volcanoes(), origin);
 		}
 	}
 
