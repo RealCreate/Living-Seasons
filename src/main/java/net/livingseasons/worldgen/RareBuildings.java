@@ -39,7 +39,7 @@ final class RareBuildings implements PackResources {
 	private static final List<Identifier> SETS = List.of("minecraft:pillager_outposts", "minecraft:desert_pyramids", "minecraft:jungle_temples",
 			"minecraft:igloos", "minecraft:swamp_huts", "minecraft:ocean_monuments", "minecraft:woodland_mansions", "betterdeserttemples:desert_temples",
 			"betterjungletemples:jungle_temples", "betterwitchhuts:witch_hut", "betterwitchhuts:witch_circle", MONUMENTS).stream().map(Identifier::parse).toList();
-	/** Chunks between a village and a building that does not keep its distance by itself. */
+	/** Chunks between a village and a building that does not keep its distance by itself, where there are more than usual. */
 	private static final int FROM_VILLAGES = 5;
 
 	private final Map<Identifier, byte[]> files = new HashMap<>();
@@ -62,7 +62,8 @@ final class RareBuildings implements PackResources {
 			int spacing = Math.max(2, (int) Math.round(placement.get("spacing").getAsInt() * closer));
 			placement.addProperty("spacing", spacing);
 			placement.addProperty("separation", Math.min(spacing - 1, (int) Math.round(placement.get("separation").getAsInt() * closer)));
-			if (!placement.has("exclusion_zone") && !placement.has("enhanced_exclusion_zone")) {
+			// The game keeps clear of every place where a village could be, also where there is none. At sea that is no use.
+			if (howMany > 1 && !set.toString().equals(MONUMENTS) && !set.getPath().equals("ocean_monuments") && !placement.has("exclusion_zone") && !placement.has("enhanced_exclusion_zone")) {
 				JsonObject zone = new JsonObject();
 				zone.addProperty("other_set", "minecraft:villages");
 				zone.addProperty("chunk_count", FROM_VILLAGES);

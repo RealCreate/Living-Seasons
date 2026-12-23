@@ -123,7 +123,7 @@ public class StructureCensusTest implements FabricClientGameTest {
 			for (StructurePiece piece : start.getPieces()) {
 				BoundingBox box = piece.getBoundingBox();
 				// These find their ground only while they are built, and this box does not follow.
-				boolean moves = List.of("buried_treasure", "jungle_pyramid", "desert_pyramid", "swamp_hut").contains(kind) || kind.startsWith("shipwreck") || kind.startsWith("ocean_ruin");
+				boolean moves = List.of("buried_treasure", "igloo", "jungle_pyramid", "desert_pyramid", "swamp_hut").contains(kind) || kind.startsWith("shipwreck") || kind.startsWith("ocean_ruin");
 				for (BlockPos p : BlockPos.betweenClosed(box.minX(), moves ? 0 : box.minY(), box.minZ(), box.maxX(), moves ? 250 : box.maxY(), box.maxZ())) {
 					BlockState state = level.getBlockState(p);
 					if (!state.isAir()) {
