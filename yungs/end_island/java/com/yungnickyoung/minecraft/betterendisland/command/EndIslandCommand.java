@@ -2,7 +2,6 @@ package com.yungnickyoung.minecraft.betterendisland.command;
 
 import net.livingseasons.yungs.Yungs;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.yungnickyoung.minecraft.betterendisland.BetterEndIslandCommon;
 import com.yungnickyoung.minecraft.betterendisland.world.IBetterDragonFight;
 import net.minecraft.commands.CommandBuildContext;
@@ -19,8 +18,8 @@ public class EndIslandCommand {
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("reset")
                         .executes(context -> executeReset(context.getSource(), false))
-                        .then(Commands.argument("forceNewPortalPos", BoolArgumentType.bool())
-                                .executes(context -> executeReset(context.getSource(), BoolArgumentType.getBool(context, "forceNewPortalPos")))))
+                        .then(Commands.literal("force_new_portal_position")
+                                .executes(context -> executeReset(context.getSource(), true))))
         );
     }
 

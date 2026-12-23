@@ -26,6 +26,7 @@
 			"net.livingseasons.test.YungsStructuresTest",
 			"net.livingseasons.test.EndIslandTest",
 			"net.livingseasons.test.WildRuinsTest",
+			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"

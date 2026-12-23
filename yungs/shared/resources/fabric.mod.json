@@ -12,9 +12,10 @@
 	},
 	"license": "LGPL-3.0-only",
 	"environment": "*",
-	"provides": ["yungsapi", "betterdungeons", "bettermineshafts", "betterdeserttemples", "betterendisland", "betterfortresses", "betterjungletemples", "betteroceanmonuments", "betterstrongholds", "betterwitchhuts", "yungsextras"],
+	"provides": ["yungsapi", "betterdungeons", "bettermineshafts", "betterdeserttemples", "betterendisland", "betterfortresses", "betterjungletemples", "betteroceanmonuments", "betterstrongholds", "betterwitchhuts", "yungsextras", "travelerstitles"],
 	"entrypoints": {
-		"main": ["net.livingseasons.yungs.Yungs"]
+		"main": ["net.livingseasons.yungs.Yungs"],
+		"client": ["com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesClient"]
 	},
 	"mixins": [
 		"livingseasons_yungs.mixins.json",

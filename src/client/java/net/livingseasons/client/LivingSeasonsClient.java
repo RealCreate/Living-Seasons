@@ -1,11 +1,13 @@
 package net.livingseasons.client;
 
+import com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesClient;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorResolverRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.SeasonSyncPayload;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.registries.Registries;
@@ -42,6 +44,7 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientCompat.registerLeaderboard();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SeasonDial.reset());
 		ClientCompat.registerSeasonDial();
+		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
 		net.livingseasons.client.skills.SkillsClient.init();
 	}
 }

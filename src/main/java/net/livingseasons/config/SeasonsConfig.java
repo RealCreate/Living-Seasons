@@ -78,6 +78,9 @@ public final class SeasonsConfig {
 	/** The dial at the top of the screen that shows the season, the day and the time of day. */
 	public boolean seasonDial = true;
 
+	/** The name of a biome or dimension, for a moment after you enter it. */
+	public boolean placeTitles = true;
+
 	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
 	public boolean advancementStyle = true;
 	/** Keep the leaderboard on screen. It always shows while you hold the player list key (Tab). */

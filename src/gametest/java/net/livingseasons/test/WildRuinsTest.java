@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -52,7 +53,8 @@ public class WildRuinsTest implements FabricClientGameTest {
 					"gamerule spawn_mobs false", "time set 5000"}) {
 				server.runCommand(command);
 			}
-			for (String[] where : new String[][] {{"minecraft:desert", "chiseled_sandstone"}, {"minecraft:swamp", "mossy_stone_bricks"}}) {
+			for (String[] where : new String[][] {{"minecraft:desert", "sandstone_stairs|sandstone_slab|sandstone_wall|cut_sandstone|chiseled_sandstone|smooth_sandstone"},
+					{"minecraft:swamp", "mossy_stone_bricks|cracked_stone_bricks"}}) {
 				wild(context, server, where[0], where[1]);
 			}
 			tables(context, server);
@@ -95,7 +97,7 @@ public class WildRuinsTest implements FabricClientGameTest {
 					for (int y = top; y > top - 12; y--) {
 						Block block = level.getBlockState(p.set(x, y, z)).getBlock();
 						check(!MARKERS.contains(block), "a block that should have been replaced at " + p.toShortString());
-						if (block.getDescriptionId().endsWith("." + sign) && out.stream().noneMatch(o -> o.distManhattan(p) < 40)) {
+						if (block.getDescriptionId().matches("block.minecraft.(" + sign + ")") && out.stream().noneMatch(o -> o.distManhattan(p) < 40)) {
 							out.add(p.immutable());
 						}
 					}
@@ -103,7 +105,9 @@ public class WildRuinsTest implements FabricClientGameTest {
 			}
 			return out;
 		});
-		System.out.println("[Ruins] around " + biome + " at " + at.toShortString() + ": " + ruins.stream().map(BlockPos::toShortString).toList());
+		int right = server.computeOnServer(s -> (int) ChunkPos.rangeClosed(new ChunkPos(cx, cz), AROUND)
+				.filter(c -> s.overworld().getBiome(new BlockPos(c.getMiddleBlockX(), at.getY(), c.getMiddleBlockZ())).is(Identifier.parse(biome))).count());
+		System.out.println("[Ruins] " + right + " chunks around " + biome + " at " + at.toShortString() + ": " + ruins.stream().map(BlockPos::toShortString).toList());
 		check(!ruins.isEmpty(), "no ruins in " + biome);
 		context.runOnClient(client -> client.options.renderDistance().set(5));
 		for (int i = 0; i < Math.min(6, ruins.size()); i++) {

@@ -9,6 +9,7 @@ import com.yungnickyoung.minecraft.bettermineshafts.BetterMineshaftsCommon;
 import com.yungnickyoung.minecraft.betteroceanmonuments.BetterOceanMonumentsCommon;
 import com.yungnickyoung.minecraft.betterstrongholds.BetterStrongholdsCommon;
 import com.yungnickyoung.minecraft.betterwitchhuts.BetterWitchHutsCommon;
+import com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesCommon;
 import com.yungnickyoung.minecraft.yungsapi.YungsApiCommon;
 import com.yungnickyoung.minecraft.yungsextras.YungsExtrasCommon;
 import net.fabricmc.api.ModInitializer;
@@ -64,6 +65,7 @@ public final class Yungs implements ModInitializer {
 		BetterFortressesCommon.init();
 		BetterEndIslandCommon.init();
 		YungsExtrasCommon.init();
+		TravelersTitlesCommon.init();
 	}
 
 	public static void setActive(Iterable<String> mods) {
