@@ -65,7 +65,7 @@ public final class SkillLoot {
 	}
 
 	/** Chests, barrels, chest minecarts and vaults that hold generated treasure. Dispensers in traps use these tables too. */
-	static boolean isTreasure(String table) {
+	public static boolean isTreasure(String table) {
 		return (table.startsWith("chests/") || table.contains("/chests/")) && !table.contains("dispenser");
 	}
 
