@@ -3,6 +3,17 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.8.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The season dial tucks itself in at the top of the screen.** Only a small sign with the season and the day stays, right above any boss bars.
+  - At sunrise the dial comes down, turns the wheel to the new day and goes back up. It also shows itself once when you enter a world.
+  - The J key keeps it down all the time, and tucks it in again. You can change the key in the controls.
+  - It is a quarter smaller. `seasonDialSize` in the config can be `small`, `medium` or `large`.
+- A day of the season now always begins at sunrise, also after `/time set` or `/season set`.
+- Fixed: changing a setting in the game could save the season length of the current world or server as your own.
+
 ## 1.8.0
 
 For Minecraft 26.4 and 26.4.1.

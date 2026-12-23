@@ -33,7 +33,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **The year**
 - Spring, summer, fall and winter, 7 in-game days each by default.
-- A golden dial at the top of the screen shows the season, the day, the time of day and the season that comes next. Its wheel turns with the year and has as many days as you set in the config. It moves out of the way of the player list, the debug text and open screens, and boss bars move below it.
+- A golden dial shows the season, the day, the time of day and the season that comes next. It is tucked in at the top of the screen with only the day showing, comes down at sunrise, turns its wheel to the new day and goes back up. Press J to keep it down. The wheel has as many days as you set in the config. Boss bars move below it.
 
   ![The season dial](docs/season-dial.png)
 
@@ -273,7 +273,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen.
+`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the Chronicle, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
