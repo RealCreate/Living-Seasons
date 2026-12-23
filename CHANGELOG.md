@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.15.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Fixed: YUNG's structures were off in new worlds** if you had used Living Seasons before they were added in 1.9.0. New worlds have them again, you do not need to change a setting. Worlds you already made stay as they are.
+
 ## 1.15.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds, unless it says otherwise.
