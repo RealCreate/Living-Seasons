@@ -3,6 +3,10 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+- **Runes swirl up around you when you leave a runestone, and wind down from the sky where you arrive.** They have the colors of the crystal on the stone, and the swirl is wider if you ride something big.
+
 ## 1.9.0
 
 For Minecraft 26.4 and 26.4.1.

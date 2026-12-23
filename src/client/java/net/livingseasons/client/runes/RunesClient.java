@@ -14,6 +14,7 @@ import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -28,9 +29,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -39,6 +43,25 @@ public final class RunesClient {
 	private static final int CAST_TICKS = 45;
 	/** Players who are about to leave: entity id to ticks so far. */
 	private static final Map<Integer, Integer> LEAVING = new HashMap<>();
+	private static final int SWIRL_TICKS = 32;
+	/** So long a swirl waits at most until the land around it can be seen. */
+	private static final int PATIENCE = 100;
+	private static final List<Swirl> SWIRLS = new ArrayList<>();
+
+	/** Runes that shoot up where someone vanished, or wind down where someone appears. */
+	private static final class Swirl {
+		final Vec3 at;
+		final double wide;
+		final boolean up;
+		int waited;
+		int tick;
+
+		Swirl(Vec3 at, double wide, boolean up) {
+			this.at = at;
+			this.wide = wide;
+			this.up = up;
+		}
+	}
 
 	private RunesClient() {
 	}
@@ -64,7 +87,10 @@ public final class RunesClient {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(RunePayloads.Effect.TYPE, (payload, context) -> show(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(RunesClient::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> LEAVING.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			LEAVING.clear();
+			SWIRLS.clear();
+		});
 	}
 
 	static boolean isAwake(RunestoneBlockEntity stone) {
@@ -153,44 +179,95 @@ public final class RunesClient {
 			case DEPART -> LEAVING.put(effect.entity(), 0);
 			case STOP -> LEAVING.remove(effect.entity());
 			case ARRIVE -> {
-				for (int i = 0; i < 70; i++) {
-					double a = random.nextDouble() * Math.PI * 2;
-					double speed = 0.03 + random.nextDouble() * 0.1;
-					level.addParticle(glowing(i % 3 == 0 ? Runestones.RUNE : Runestones.MOTE), at.x + Math.cos(a) * 0.35, at.y + random.nextDouble() * 2, at.z + Math.sin(a) * 0.35,
-						Math.cos(a) * speed, 0.01 + random.nextDouble() * 0.06, Math.sin(a) * speed);
-				}
-				for (int i = 0; i < 16; i++) {
-					level.addParticle(seasonal(), at.x + random.nextGaussian() * 0.7, at.y + 1 + random.nextDouble() * 1.4, at.z + random.nextGaussian() * 0.7, 0, 0.02, 0);
-				}
+				boolean up = effect.height() == RunePayloads.Effect.VANISHED;
+				LEAVING.remove(effect.entity());
+				SWIRLS.add(new Swirl(at, wide(level.getEntity(effect.entity())), up));
 			}
 		}
 	}
 
-	/** Two strands of runes wind around whoever is about to leave, tighter and faster until they are gone. */
+	/** How much wider than around a player the swirl has to be, for someone who rides. */
+	private static double wide(@Nullable Entity who) {
+		return who == null ? 1 : Math.clamp(who.getRootVehicle().getBbWidth() * 0.9, 1.0, 6.0);
+	}
+
 	private static void tick(Minecraft mc) {
-		if (LEAVING.isEmpty() || mc.level == null || mc.isPaused()) {
+		if (mc.level == null || mc.isPaused()) {
 			return;
 		}
+		leaving(mc.level);
+		// Not behind the screen that covers a long trip.
+		if (!(ClientCompat.screen(mc) instanceof LevelLoadingScreen)) {
+			SWIRLS.removeIf(swirl -> isInSight(mc, swirl) && swirl(mc.level, swirl));
+		}
+	}
+
+	/** Two dense strands of runes climb around whoever is about to leave, tighter and faster until they are gone. */
+	private static void leaving(ClientLevel level) {
 		for (Iterator<Map.Entry<Integer, Integer>> it = LEAVING.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<Integer, Integer> entry = it.next();
 			int tick = entry.getValue();
-			Entity who = mc.level.getEntity(entry.getKey());
+			Entity who = level.getEntity(entry.getKey());
 			if (who == null || tick > CAST_TICKS) {
 				it.remove();
 				continue;
 			}
 			entry.setValue(tick + 1);
 			float t = tick / (float) CAST_TICKS;
-			for (int strand = 0; strand < 4; strand++) {
-				double a = strand * Math.PI / 2 + tick * (0.14 + t * 0.22);
-				double r = 1.25 - t * 0.65;
-				double y = who.getY() + (strand % 2 == 0 ? t : 1 - t) * 2.1;
-				mc.level.addParticle(glowing(tick % 3 == 0 ? Runestones.RUNE : Runestones.MOTE), who.getX() + Math.cos(a) * r, y, who.getZ() + Math.sin(a) * r,
-					-Math.sin(a) * 0.03, 0.015, Math.cos(a) * 0.03);
+			double wide = wide(who);
+			double ground = who.getRootVehicle().getY();
+			for (int i = 0; i < 10; i++) {
+				// Spread over the whole height of a strand, so that the player stands in the middle of them from the start.
+				double climb = (i * 0.2 + tick * (0.02 + t * 0.03)) % 1;
+				double a = i % 2 * Math.PI + climb * Math.PI * 2 + tick * (0.14 + t * 0.2);
+				double r = (1.3 - t * 0.5) * wide;
+				level.addParticle(glowing((i + tick) % 4 == 0 ? Runestones.RUNE : Runestones.MOTE), who.getX() + Math.cos(a) * r, ground + climb * 2.3 * Math.sqrt(wide),
+					who.getZ() + Math.sin(a) * r, -Math.sin(a) * 0.05, 0.02 + t * 0.08, Math.cos(a) * 0.05);
 			}
 			// A ring on the ground.
-			double a = tick * 2.4;
-			mc.level.addParticle(glowing(Runestones.MOTE), who.getX() + Math.cos(a) * 1.3, who.getY() + 0.08, who.getZ() + Math.sin(a) * 1.3, 0, 0.004, 0);
+			for (int i = 0; i < 3; i++) {
+				double a = (tick * 3 + i) * 2.4;
+				level.addParticle(glowing(Runestones.MOTE), who.getX() + Math.cos(a) * 1.3 * wide, ground + 0.08, who.getZ() + Math.sin(a) * 1.3 * wide, 0, 0.004, 0);
+			}
 		}
+	}
+
+	/** After a long trip the land appears a moment later than the player. */
+	private static boolean isInSight(Minecraft mc, Swirl swirl) {
+		return swirl.up || swirl.tick > 0 || ++swirl.waited > PATIENCE || mc.levelRenderer.isSectionCompiledAndVisible(BlockPos.containing(swirl.at).below(), 0L);
+	}
+
+	/** One tick of a swirl. Returns true when it is over. */
+	private static boolean swirl(ClientLevel level, Swirl swirl) {
+		RandomSource random = level.getRandom();
+		double tall = 4.2 * Math.sqrt(swirl.wide);
+		// Several steps in each tick, so that a strand is a line and not a row of dots.
+		for (int step = 0; step < 5; step++) {
+			double t = (swirl.tick + step / 5.0) / SWIRL_TICKS;
+			// Up: from the ground, faster and closer together. Down: from the sky, wider and slower to the ground.
+			double y = swirl.up ? t * t * tall : (1 - t) * (1 - t) * tall;
+			double r = (swirl.up ? 1.0 - t * 0.7 : 0.3 + t * 0.9) * swirl.wide;
+			for (int strand = 0; strand < 4; strand++) {
+				double a = strand * Math.PI / 2 + (swirl.up ? t : -t) * Math.PI * 4;
+				double turn = swirl.up ? 0.04 : -0.04;
+				level.addParticle(glowing(step == 0 && (swirl.tick + strand) % 2 == 0 ? Runestones.RUNE : Runestones.MOTE), swirl.at.x + Math.cos(a) * r, swirl.at.y + 0.1 + y,
+					swirl.at.z + Math.sin(a) * r, -Math.sin(a) * turn, swirl.up ? 0.05 + t * 0.1 : -0.045 * (1 - t), Math.cos(a) * turn);
+			}
+		}
+		if (++swirl.tick < SWIRL_TICKS) {
+			return false;
+		}
+		if (!swirl.up) {
+			// It lands: a ring runs out over the ground, with something of the season.
+			for (int i = 0; i < 72; i++) {
+				double a = i * Math.PI * 2 / 72;
+				level.addParticle(glowing(i % 6 == 0 ? Runestones.RUNE : Runestones.MOTE), swirl.at.x + Math.cos(a) * 1.1 * swirl.wide, swirl.at.y + 0.12, swirl.at.z + Math.sin(a) * 1.1 * swirl.wide,
+					Math.cos(a) * 0.12, 0.006, Math.sin(a) * 0.12);
+			}
+			for (int i = 0; i < 14; i++) {
+				level.addParticle(seasonal(), swirl.at.x + random.nextGaussian() * 0.8 * swirl.wide, swirl.at.y + 1 + random.nextDouble() * 1.4, swirl.at.z + random.nextGaussian() * 0.8 * swirl.wide, 0, 0.02, 0);
+			}
+		}
+		return true;
 	}
 }

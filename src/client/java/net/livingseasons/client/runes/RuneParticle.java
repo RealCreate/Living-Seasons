@@ -29,7 +29,7 @@ final class RuneParticle extends SingleQuadParticle {
 		quadSize = full;
 		lifetime = mote ? 25 + random.nextInt(25) : 35 + random.nextInt(25);
 		// Some are nearly white, as if they were hotter.
-		float white = random.nextFloat() * 0.45f;
+		float white = random.nextFloat() * 0.2f;
 		setColor(Mth.lerp(white, color.getRed(), 1f), Mth.lerp(white, color.getGreen(), 1f), Mth.lerp(white, color.getBlue(), 1f));
 		setAlpha(0f);
 	}
