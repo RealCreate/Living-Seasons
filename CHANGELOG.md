@@ -16,6 +16,12 @@ Not released yet. The next version bump takes these notes into its own section.
 - **Roads stay clear of snow** apart from a thin patch here and there, in existing worlds too.
 - Paths through sand are made of earth, packed mud and birch, so they stand out. Hedges no longer grow where two roads meet.
 
+## 1.8.2
+
+For Minecraft 26.4 and 26.4.1.
+
+- **The runes on runestones look like worked gold**, with glints, a main color and deep shades instead of one flat color. The same goes for the crystal and the sparks, and for the green, orange and blue of the other seasons.
+
 ## 1.8.1
 
 For Minecraft 26.4 and 26.4.1.
