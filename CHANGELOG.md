@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.23.0
+
+For Minecraft 26.4 and 26.4.1. The wider roads are for new worlds; roads in worlds you already have stay as they are.
+
+- **Roads between villages are wide enough for a cart, all the way.** Bridges and mines are now 7 blocks wide and have more room overhead, and open roads are 6 blocks or wider. The bridges and mines keep their looks.
+- **Gentler roads**: bends are rounder, slopes go up by half blocks all the way across, and lamp posts stand clear of the road.
+- **No more gaps in roads near the entrance of a mineshaft**, and bamboo and cactus no longer grow on them. This also helps worlds you already have, in land you have not visited yet.
+
 ## 1.22.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
