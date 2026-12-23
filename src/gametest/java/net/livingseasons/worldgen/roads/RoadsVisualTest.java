@@ -204,6 +204,12 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		WorldSettings.pick(settings);
 	}
 
+	private static List<Path> files(Path folder) throws IOException {
+		try (var files = Files.list(folder)) {
+			return files.toList();
+		}
+	}
+
 	/** A world keeps the choice it was made with, a world from before roads gets none, and saved roads are used again. */
 	private static void choices(ClientGameTestContext context, String seed, List<String> failures) {
 		pickRoads(false);
@@ -237,7 +243,12 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			if (!Files.exists(folder.resolve("roads").resolve(link.name() + ".road"))) {
 				failures.add("the road was not saved");
 			}
-			// A world from 1.2.1 or 1.3.0.
+			// A world from 1.2.1 or 1.3.0. The other roads around spawn were planned and saved with today's layout, mines included.
+			for (Path road : files(folder.resolve("roads"))) {
+				if (!road.getFileName().toString().equals(link.name() + ".road")) {
+					Files.delete(road);
+				}
+			}
 			Files.writeString(folder.resolve("roads.json"), "{\"enabled\": true, \"layout\": 1}");
 			try (TestSingleplayerContext sp = save.open()) {
 				String wrong = sp.getServer().computeOnServer(s -> firstLayout(VillageRoads.network(s.overworld()), link, route));
