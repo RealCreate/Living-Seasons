@@ -10,6 +10,7 @@ import com.yungnickyoung.minecraft.betteroceanmonuments.BetterOceanMonumentsComm
 import com.yungnickyoung.minecraft.betterstrongholds.BetterStrongholdsCommon;
 import com.yungnickyoung.minecraft.betterwitchhuts.BetterWitchHutsCommon;
 import com.yungnickyoung.minecraft.yungsapi.YungsApiCommon;
+import com.yungnickyoung.minecraft.yungsextras.YungsExtrasCommon;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -34,9 +35,10 @@ public final class Yungs implements ModInitializer {
 	public static final String OCEAN_MONUMENTS = "betteroceanmonuments";
 	public static final String FORTRESSES = "betterfortresses";
 	public static final String END_ISLAND = "betterendisland";
+	public static final String EXTRAS = "yungsextras";
 	/** Every ported mod that builds something, by the namespace of its structures. New worlds get all of these. */
 	public static final List<String> ALL = List.of(DUNGEONS, MINESHAFTS, STRONGHOLDS, JUNGLE_TEMPLES, DESERT_TEMPLES, WITCH_HUTS,
-			OCEAN_MONUMENTS, FORTRESSES, END_ISLAND);
+			OCEAN_MONUMENTS, FORTRESSES, END_ISLAND, EXTRAS);
 
 	/** Vanilla structure sets that a ported mod builds its own version of. For fortresses see StructureSetMixin. */
 	private static final Map<String, String> REPLACED = Map.of(
@@ -61,6 +63,7 @@ public final class Yungs implements ModInitializer {
 		BetterOceanMonumentsCommon.init();
 		BetterFortressesCommon.init();
 		BetterEndIslandCommon.init();
+		YungsExtrasCommon.init();
 	}
 
 	public static void setActive(Iterable<String> mods) {
