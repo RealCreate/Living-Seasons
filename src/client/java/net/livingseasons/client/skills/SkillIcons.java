@@ -1,6 +1,7 @@
 package net.livingseasons.client.skills;
 
 import net.livingseasons.carving.Carving;
+import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.season.Season;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
@@ -45,12 +46,15 @@ public final class SkillIcons {
 			case EXPLORATION -> Items.COMPASS;
 			case RIDING -> Items.SADDLE;
 			case ENCHANTING -> Items.ENCHANTING_TABLE;
+			case DRAGONCRAFT -> DragonArmor.SCALE;
 		});
 	}
 
 	static ItemStack of(Upgrade upgrade) {
 		return stack(switch (upgrade.id()) {
 			case "mastery" -> Items.NETHER_STAR;
+			case "tailwind" -> Items.FEATHER;
+			case "wrath" -> Items.DRAGON_HEAD;
 			case "long_arms" -> Items.STICK;
 			case "golden_bough" -> Items.GOLDEN_APPLE;
 			case "long_haft" -> Items.STICK;
@@ -180,6 +184,10 @@ public final class SkillIcons {
 			case "en2" -> Items.CLOCK;
 			case "en3" -> Items.GOLD_BLOCK;
 			case "en4" -> Carving.GREATER_DUST;
+			case "dc1" -> DragonArmor.SCALE;
+			case "dc2" -> DragonArmor.WINGS;
+			case "dc3" -> Items.ARROW;
+			case "dc4" -> Items.DRAGON_HEAD;
 			default -> Items.PAPER;
 		});
 	}
@@ -262,6 +270,10 @@ public final class SkillIcons {
 			case THRIFTY_CARVER -> Items.IRON_INGOT;
 			case DEEP_CARVER -> Items.NETHERITE_CHESTPLATE;
 			case RUNE_FINDER -> Items.CHEST;
+			case SCALE_SAVER -> DragonArmor.SCALE;
+			case DEEP_LUNGS -> Items.DRAGON_BREATH;
+			case STRONG_PINIONS -> DragonArmor.WINGS;
+			case UNBROKEN_GUARD -> DragonArmor.SHARD;
 		});
 	}
 }

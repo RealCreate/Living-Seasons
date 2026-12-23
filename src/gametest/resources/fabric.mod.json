@@ -4,6 +4,9 @@
 	"version": "1.0.0",
 	"name": "Living Seasons tests",
 	"environment": "*",
+	"mixins": [
+		"livingseasons-test.mixins.json"
+	],
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"net.livingseasons.test.SmokeTest",
@@ -19,6 +22,7 @@
 			"net.livingseasons.test.CartTest",
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.test.CarvingTest",
+			"net.livingseasons.test.DragonArmorTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
 			"net.livingseasons.test.VillagersTest",

@@ -35,6 +35,11 @@ public final class ClientCompat {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("village_card"), net.livingseasons.client.villagers.VillageCard::extract);
 	}
 
+	/** Shows the wingbeats left under the crosshair. */
+	public static void registerWingbeats() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LivingSeasons.id("wingbeats"), net.livingseasons.client.dragonarmor.WingHud::extract);
+	}
+
 	/** Hangs the season dial at the top of the screen and moves the boss bars below it. */
 	public static void registerSeasonDial() {
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bars -> new HudElement() {

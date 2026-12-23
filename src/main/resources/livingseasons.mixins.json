@@ -57,7 +57,10 @@
 		"EnderDragonFightAccessor",
 		"EnderDragonMixin",
 		"EndCrystalMixin",
-		"EnderEyeItemMixin"
+		"EnderEyeItemMixin",
+		"DragonArmorEndermanMixin",
+		"DragonArmorRepairMixin",
+		"DragonWingsWearMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

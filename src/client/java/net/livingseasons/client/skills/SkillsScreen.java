@@ -234,6 +234,11 @@ public class SkillsScreen extends DrawnScreen {
 		return Skills.openPerkTier(data, skill) >= 0 || Prestige.hasChoice(data, skill);
 	}
 
+	/** Dragoncraft has to be learned in the End before anything counts for it. */
+	private static boolean unlearned(SkillData data, Skill skill) {
+		return skill == Skill.DRAGONCRAFT && !net.livingseasons.dragonarmor.Dragoncraft.knows(data);
+	}
+
 	private static boolean atCap(SkillData data, Skill skill) {
 		int level = data.level(skill);
 		return trialsOn() && level < Skill.MAX_LEVEL && level >= Leveling.levelCap(data.passed(skill));
@@ -300,7 +305,7 @@ public class SkillsScreen extends DrawnScreen {
 		boolean capped = atCap(data, selected);
 		float frac = max || capped ? 1f : Math.clamp((xp - from) / (float) span, 0f, 1f);
 		bar(g, RIGHT, 50, PAGE_W, 8, frac, max ? GOLD : capped ? RED : GREEN, max ? GOLD_LIGHT : capped ? 0xFFCC523A : GREEN_LIGHT);
-		String below = max ? "Highest level" : capped ? "Pass the trial to level on" : (xp - from) + " / " + span + " XP to level " + (level + 1);
+		String below = unlearned(data, selected) ? "Learn it from a scroll in the End" : max ? "Highest level" : capped ? "Pass the trial to level on" : (xp - from) + " / " + span + " XP to level " + (level + 1);
 		centered(g, Component.literal(below), RIGHT + PAGE_W / 2, 60, capped ? RED : FADED);
 	}
 
@@ -566,7 +571,11 @@ public class SkillsScreen extends DrawnScreen {
 			}
 			int level = data.level(skill);
 			String number = String.valueOf(level);
-			g.text(font, number, x + 145 - font.width(number), y + 4, GOLD_INK, false);
+			if (unlearned(data, skill)) {
+				part(g, x + 137, y + 3, 74, 54, 9, 10);
+			} else {
+				g.text(font, number, x + 145 - font.width(number), y + 4, GOLD_INK, false);
+			}
 
 			// Five parts, one per title: gold when earned, green while you work on it, red while its trial blocks you.
 			for (int i = 0; i < 5; i++) {

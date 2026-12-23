@@ -85,6 +85,9 @@ public final class SkillsCommand {
 		SkillData data = prestige < 0 ? before : before.withPrestige(skill, Math.min(prestige, SkillsConfig.INSTANCE.maxPrestige));
 		int times = data.prestige(skill);
 		int passed = times > 0 ? skill.trials.size() : Math.min(skill.trials.size(), (level - 1) / Skill.TIER_LEVELS);
+		if (skill == Skill.DRAGONCRAFT) {
+			data = net.livingseasons.dragonarmor.Dragoncraft.learned(data);
+		}
 		data = data.withPassed(skill, passed).withXp(skill, Leveling.totalXpFor(level, times));
 		for (int tier = 0; tier < 2; tier++) {
 			if (passed < (tier + 1) * 2) {

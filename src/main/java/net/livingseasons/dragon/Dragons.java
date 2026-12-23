@@ -83,8 +83,6 @@ public final class Dragons {
 		}
 	}
 
-	private static final int SHED_TICKS = 72000;
-
 	/** Eggs on their way to players who were not in the game when their dragon fell. */
 	private static final AttachmentType<List<DragonSoul>> WAITING = AttachmentRegistry.create(LivingSeasons.id("waiting_dragons"),
 		b -> b.persistent(DragonSoul.CODEC.listOf()).initializer(List::of));
@@ -138,9 +136,7 @@ public final class Dragons {
 
 	/** Once in about an hour of flying a grown dragon loses a scale. */
 	static void shed(ServerLevel level, Dragon dragon) {
-		if (dragon.getRandom().nextInt(SHED_TICKS) == 0) {
-			BuiltInRegistries.ITEM.getOptional(LivingSeasons.id("dragon_scale")).ifPresent(scale -> dragon.spawnAtLocation(level, new ItemStack(scale)));
-		}
+		net.livingseasons.dragonarmor.DragonSpoils.shed(dragon);
 	}
 
 	static ItemStack egg(DragonSoul soul) {

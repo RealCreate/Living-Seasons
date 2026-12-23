@@ -405,6 +405,9 @@ public class DragonFightTest implements FabricClientGameTest {
 			check(DragonFights.wins(end) == before + 1, DragonFights.wins(end) + " wins counted");
 			int runes = player(s).getInventory().countItem(Carving.GREATER);
 			check(runes >= 2, runes + " greater runes for the winner");
+			int scales = player(s).getInventory().countItem(net.livingseasons.dragonarmor.DragonArmor.SCALE);
+			check(scales >= 6 && scales <= 10, scales + " dragon scales for the winner, who must be paid once");
+			log("win " + (before + 1) + ": " + scales + " scales");
 			check(middle(end, Blocks.DRAGON_EGG) == 1, middle(end, Blocks.DRAGON_EGG) + " eggs for win " + (before + 1));
 			end.getServer().getCommands().performPrefixedCommand(s.createCommandSourceStack(), "execute in the_end run fill -1 40 -1 1 130 1 air replace dragon_egg");
 			check(end.getEntitiesOfClass(Phantom.class, ISLAND).isEmpty(), "Its phantoms are left");

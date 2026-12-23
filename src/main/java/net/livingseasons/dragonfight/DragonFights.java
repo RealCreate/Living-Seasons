@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragonarmor.DragonSpoils;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneDrops;
@@ -105,6 +106,11 @@ public final class DragonFights {
 			dragon.setAttached(STATE, state);
 		}
 		return state;
+	}
+
+	/** If this is the dragon of our fight, which rewards its fighters itself. */
+	public static boolean owns(EnderDragon dragon) {
+		return state(dragon) != null;
 	}
 
 	/** The dragon of the fight in this world if it is alive now. */
@@ -369,6 +375,7 @@ public final class DragonFights {
 	}
 
 	private static void reward(ServerPlayer player, int rank) {
+		DragonSpoils.reward(player, 1f + 0.12f * rank);
 		RandomSource random = player.getRandom();
 		if (RuneConfig.INSTANCE.runes) {
 			for (int i = 0; i < 2 + rank / 2; i++) {

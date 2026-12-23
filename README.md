@@ -187,7 +187,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 ![Skills screen](docs/skills-screen.png)
 
-- 19 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Exploration and Luck. They belong to you, not to an item, and stay when a tool breaks or you die.
+- 20 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Exploration, Luck and Dragoncraft. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
 - Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), and faster mounts (up to +30%).
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
@@ -222,6 +222,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Exploration | Discover 8 biomes · Find 5 kinds of structures · Discover 5 biomes outside the Overworld · Discover 40 biomes |
 | Riding | Ride 3000 blocks · Slay 10 monsters while riding · Ride 5 kinds of animal · Ride 3000 blocks in the Nether or the End |
 | Enchanting | Carve 5 different runes · Carve a rune in every season · Carve 3 runes that are worth step V or more · Carve 5 times with greater runes |
+| Dragoncraft | Graft scales onto 4 kinds of armor · Fly 10000 blocks on your own wings · Stop 50 arrows with your wings · Defeat the Ender Dragon 8 times |
 
 - **Perks.** At Journeyman and at Master you choose one of two perks:
 
@@ -246,6 +247,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Exploration | Pathfinder (20% faster on roads) or Fresh Eyes (+50% XP in every skill for 5 minutes after a discovery) | Trailblazer (a discovery heals you and gives Speed) or Cave Eyes (see in the dark underground) |
 | Riding | Horse Whisperer (wild horses, donkeys and mules trust you at once) or War Mount (your mount takes 40% less damage) | Whistle (press H to call your last mount from anywhere in the dimension, once a minute) or Good Care (your mount heals while you ride) |
 | Enchanting | Fine Grinder (a missing rune takes 1 rune dust less) or Thrifty Carver (a third less iron, gold and other material) | Deep Carver (everything holds one more rune) or Rune Finder (find runes half again as often) |
+| Dragoncraft | Scale Saver (a quarter fewer scales and shards) or Deep Lungs (the roar rests half as long) | Strong Pinions (one more wingbeat) or Unbroken Guard (your wings stop 4 more arrows) |
 
 - **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. You keep the bonus, the perks and the trials you passed. Levels take 1.5 times the XP in Prestige I, up to 3.5 times in Prestige V.
 
@@ -274,6 +276,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Shields | **Braced**: Hits push you 25 / 50 / 75% less far while you carry a shield. **Plated**: 1 / 2 / 3 more armor while you carry a shield. |
 | Riding | **High Leap**: Your mount jumps 8 / 16 / 24% stronger. **Barding**: 2 / 4 / 6 more armor for the animal you ride. |
 | Enchanting | **Steady Hand**: 8 / 16 / 24% chance that carving does not use up the runes. **Keen Eye**: 5 / 10 / 15% more chance that a rune you find is a greater one. |
+| Dragoncraft | **Tailwind**: Every wingbeat is 10 / 20 / 30% stronger. **Wrath**: The roar deals 2 / 4 / 6 hearts of damage. |
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
@@ -337,7 +340,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Stages.** At two thirds and one third of its health it calls crystals back, roars for phantoms and adds attacks. It heals only up to where the stage began, and only that far if everybody leaves.
 - **Attacks.** Void strikes mark a ring on the ground before they burst and go through armor, but not through Protection. Gusts run along the ground from the perched dragon, so jump. Fireball volleys come from the second stage on, charges in the third.
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
-- **Rewards.** Everyone who fought and is still online gets two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
+- **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
 
 ## Your own dragon
 
@@ -366,11 +369,35 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - On its own it follows you, also through the air, and fights what you fight. Its breath spares animals, villagers, pets and friends. Click it with sneak to let it sit.
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
+## Dragon armor
+
+![Dragon armor at level III, with its wings](docs/dragon-armor.png)
+
+Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now and then its **wings** (at the latest from every fourth dragon). Living dragons lose a scale about once in an hour of flying. A **dragon forge** puts them on the armor you already have. It keeps its runes and its name, and diamond can still become netherite.
+
+1. **Learn it.** Dragoncraft is a skill of its own, and it starts with a **Dragonsmith's Scroll**, which can be read only in the End. End city chests hold one now and then.
+2. **Scales onto armor**, in three levels (Dragoncraft 1, 15 and 40). Every level makes the armor stronger, and each piece can do something:
+
+| Piece | I | II | III |
+|---|---|---|---|
+| Helmet | Endermen stay calm | See in the dark | Sneak to see monsters through walls |
+| Chestplate | +1 heart | +2 hearts | +3 hearts |
+| Leggings | -30% harm from fire and lava | -60% | -90% |
+| Boots | -30% harm from falls | -60% | None, and landing throws monsters back |
+
+   All four pieces together shrug off dragon's breath, and roar when you are in danger: monsters are thrown back and weakened, and you get strength and speed.
+
+3. **Shards.** From level 10 a scale splits into three shards.
+4. **Wings onto armor** (level 20). They go on a chestplate with scales, and on nothing else. They are folded on your back and open when you fly. Jump in flight to beat them, three times before they need a rest. Look up, sneak and jump to take off from the ground, and keep jump held to go straight into a glide. Folded they stop arrows from behind, and while you sneak they wrap around you and stop them from every side. In flight they guard nothing.
+5. **Shards onto wings**, in three levels (30, 45 and 60): they stop 5, 8 and 12 arrows in a row instead of 3, and soften blows. At III the arrows fly back.
+
+What holds it all together is **Ender Amber** from the End. As long as there is none in the game, dragon's breath takes its place. All numbers are in `config/livingseasons-dragonarmor.json`.
+
 ## Advancements
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-416 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+426 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
