@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /** Finds a way for a cart between the houses of a village, over open ground that is wide enough, along the streets where it can. */
-final class VillageWay {
+public final class VillageWay {
 	private static final int NONE = Integer.MIN_VALUE;
 	private static final int MOST = 9000;
 
@@ -42,7 +42,7 @@ final class VillageWay {
 	 * @param close how near is near enough
 	 * @return places about a block apart, or null if there is no way
 	 */
-	static @Nullable List<Vec3> find(ServerLevel level, double fromX, double fromZ, double toX, double toZ, double close) {
+	public static @Nullable List<Vec3> find(ServerLevel level, double fromX, double fromZ, double toX, double toZ, double close) {
 		return new VillageWay(level).search(fromX, fromZ, toX, toZ, close);
 	}
 

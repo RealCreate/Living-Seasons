@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.livingseasons.guards.Hiring;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.season.Season;
@@ -78,6 +79,7 @@ public final class Trading {
 		if (standing.atLeast(Standing.FRIEND) && VillagerConfig.INSTANCE.seasonalTrades && SeasonClock.isActive()) {
 			villager.getOffers().addAll(stock(villager).offers());
 		}
+		villager.getOffers().addAll(Hiring.offers(Quests.job(villager), standing));
 		return true;
 	}
 
@@ -118,7 +120,7 @@ public final class Trading {
 	/** Takes the goods of the season off the counter, so that only friends see them and none stays when the season is over. */
 	public static void putAway(Villager villager) {
 		MerchantOffers offers = villager.getOffers();
-		offers.removeIf(SeasonGoods::isSeasonal);
+		offers.removeIf(o -> SeasonGoods.isSeasonal(o) || Hiring.isOffer(o));
 	}
 
 	private static Stock stock(Villager villager) {
