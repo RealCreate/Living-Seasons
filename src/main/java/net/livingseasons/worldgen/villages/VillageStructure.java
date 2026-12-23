@@ -31,6 +31,8 @@ public final class VillageStructure extends Structure {
 	public static final MapCodec<VillageStructure> CODEC = simpleCodec(VillageStructure::new);
 	private static final StructureType<VillageStructure> TYPE = () -> CODEC;
 	private static final String OURS = LivingSeasons.id("villages").toString(), GAMES = "minecraft:villages";
+	/** So many of the 16 places around the square must be good to build on. Otherwise only a well and two huts would stand there. */
+	private static final int ROOM = 7;
 	/** For tests: every village gets this size, a number of VillageLayout.Size. */
 	static volatile VillageLayout.@Nullable Size onlySize;
 
@@ -97,10 +99,32 @@ public final class VillageStructure extends Structure {
 		int x = bestX, z = bestZ;
 		BlockPos centre = new BlockPos(x, Math.max(sea, ground) + 1, z);
 		String style = VillageStyles.nameFor(context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(centre.getY()), QuartPos.fromBlock(z)));
-		if (ground < sea - 1 && VillageStyles.get(style).form() != Form.STILT) {
+		boolean stilts = VillageStyles.get(style).form() == Form.STILT;
+		if (room(height, x, z, ground, stilts ? sea - 5 : sea - 2) < ROOM) {
+			return Optional.empty();
+		}
+		if (ground < sea - 1 && !stilts) {
 			return Optional.empty();
 		}
 		return Optional.of(new GenerationStub(centre, builder -> build(builder, new VillageLayout(style, seed, x, z, sea, height, onlySize), style, seed)));
+	}
+
+	/** Of 16 places around the square, on how many one could build a house and get there. */
+	static int room(IntBinaryOperator height, int x, int z, int ground, int low) {
+		int fine = 0;
+		for (int i = 0; i < 8; i++) {
+			double angle = i * Math.PI / 4;
+			int before = ground;
+			for (int ring = 1; ring <= 2; ring++) {
+				int land = height.applyAsInt(x + (int) (Math.cos(angle) * 20 * ring), z + (int) (Math.sin(angle) * 20 * ring));
+				if (land < low || Math.abs(land - before) > 9) {
+					break;
+				}
+				fine++;
+				before = land;
+			}
+		}
+		return fine;
 	}
 
 	/** The height of the untouched land. Each search starts from the one before it, which is close by. */

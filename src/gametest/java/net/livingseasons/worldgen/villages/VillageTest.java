@@ -77,6 +77,7 @@ public class VillageTest implements FabricClientGameTest {
 		Structure structure = set.structures().getFirst().structure().value();
 		List<Found> found = new ArrayList<>();
 		Map<String, Integer> styles = new TreeMap<>(), sizes = new TreeMap<>();
+		Map<Long, Integer> rooms = new TreeMap<>();
 		int cells = 0, villages = 0;
 		long points = 0, plans = 0;
 		int planned = 0, slowest = 0;
@@ -98,13 +99,15 @@ public class VillageTest implements FabricClientGameTest {
 					String style = VillageStyles.nameFor(Compat.biomeLookup(source.getGenerator(), source.randomState()).at(stub.get().position().getX() >> 2, stub.get().position().getY() >> 2, stub.get().position().getZ() >> 2));
 					styles.merge(style, 1, Integer::sum);
 					boolean visit = style.matches("(" + wanted + ")\\+?") && found.stream().filter(f -> f.style.equals(style)).count() < visits;
-					if (visit || ring < 4) {
+					if (visit || ring < 9) {
 						start = System.nanoTime();
 						List<StructurePiece> pieces = stub.get().getPiecesBuilder().build().pieces();
 						int took = (int) ((System.nanoTime() - start) / 1000000);
 						plans += took;
 						slowest = Math.max(slowest, took);
 						planned++;
+						long houses = pieces.stream().filter(p -> p instanceof VillagePieces.House h && List.of("SMALL", "HOME", "LARGE", "HALL").contains(h.kind())).count();
+						rooms.merge(houses, 1, Integer::sum);
 						sizes.merge(pieces.size() / 10 * 10 + " parts", 1, Integer::sum);
 						if (visit) {
 							found.add(new Found(style, stub.get().position(), pieces));
@@ -114,6 +117,7 @@ public class VillageTest implements FabricClientGameTest {
 			}
 		}
 		System.out.printf("[Village] %d of %d places have a village, %.1f ms to look, %.1f ms to plan (at most %d), %s, %s%n", villages, cells, points / 1e6 / cells, (double) plans / Math.max(1, planned), slowest, styles, sizes);
+		System.out.println("[Village] places by number of houses: " + rooms);
 		return found;
 	}
 
@@ -182,7 +186,7 @@ public class VillageTest implements FabricClientGameTest {
 		}
 		long homes = level.getPoiManager().getCountInRange(type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME), village.centre, 110, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
 		long jobs = level.getPoiManager().getCountInRange(type -> type.is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE), village.centre, 110, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
-		return village.style + " at " + village.centre.toShortString() + ": " + beds + " beds (" + homes + " known), " + jobs + " workplaces, " + chests + " chests, " + buildings + ", " + entities;
+		return village.style + " at " + village.centre.toShortString() + ": " + beds + " beds (" + homes + " known), " + jobs + " workplaces, " + level.getPoiManager().getCountInRange(type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING), village.centre, 30, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY) + " bells, " + chests + " chests, " + buildings + ", " + entities;
 	}
 
 	private static void shot(ClientGameTestContext context, TestSingleplayerContext sp, String name, double x, double y, double z, double atX, double atY, double atZ) {
