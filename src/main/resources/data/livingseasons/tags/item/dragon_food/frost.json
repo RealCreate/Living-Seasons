@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:snowball",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    {
+      "id": "livingseasons:star_shard",
+      "required": false
+    }
+  ]
+}

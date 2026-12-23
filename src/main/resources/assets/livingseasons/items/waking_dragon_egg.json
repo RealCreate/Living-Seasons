@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "livingseasons:block/waking_dragon_egg_3",
+    "tints": [
+      {
+        "type": "livingseasons:dragon"
+      }
+    ]
+  }
+}

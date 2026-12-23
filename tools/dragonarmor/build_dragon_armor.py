@@ -302,8 +302,7 @@ TEXTS = {
 def texts():
     path = ASSETS / "lang/en_us.json"
     old = json.loads(path.read_text())
-    mine = ("block.livingseasons.dragon_forge", "item.livingseasons.dragon_", "livingseasons.dragoncraft.", "livingseasons.dragon_armor.", "livingseasons.dragon_forge.")
-    path.write_text(json.dumps({k: v for k, v in old.items() if not k.startswith(mine)} | TEXTS, indent=2, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps({k: v for k, v in old.items() if k not in TEXTS} | TEXTS, indent=2, ensure_ascii=False) + "\n")
 
 
 skin()

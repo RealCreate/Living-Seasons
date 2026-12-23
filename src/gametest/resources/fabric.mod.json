@@ -20,6 +20,7 @@
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
+			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.DragonArmorTest",
 			"net.livingseasons.test.DangerTest",
