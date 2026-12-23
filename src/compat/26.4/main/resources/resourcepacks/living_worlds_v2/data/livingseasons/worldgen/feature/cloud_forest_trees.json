@@ -1,0 +1,25 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "fir",
+   "weight": 4
+  },
+  {
+   "tree": "great_fir",
+   "weight": 1
+  },
+  {
+   "tree": "beech",
+   "weight": 3
+  },
+  {
+   "tree": "young_spruce",
+   "weight": 2
+  }
+ ],
+ "spacing": 3,
+ "extras": [
+  "vines"
+ ]
+}

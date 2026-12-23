@@ -2,12 +2,19 @@
  "replace": false,
  "values": [
   "livingseasons:baobab_savanna",
+  "livingseasons:chalk_downs",
+  "livingseasons:cypress_hills",
   "livingseasons:frost_caves",
   "livingseasons:frozen_spires",
   "livingseasons:fungal_caves",
   "livingseasons:golden_steppe",
   "livingseasons:lavender_fields",
+  "livingseasons:olive_grove",
+  "livingseasons:palm_grove",
+  "livingseasons:poppy_meadows",
+  "livingseasons:red_tundra",
   "livingseasons:stone_pine_hills",
-  "livingseasons:underground_jungle"
+  "livingseasons:underground_jungle",
+  "livingseasons:volcanic_fields"
  ]
 }

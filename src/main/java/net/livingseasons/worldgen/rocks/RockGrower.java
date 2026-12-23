@@ -54,6 +54,9 @@ public final class RockGrower {
 		add("jungle_spire", Shape.SPIRE, 4, 9, true, "moss_block", 0.8, "stone", "mossy_cobblestone", "tuff");
 		add("sea_stack", Shape.SPIRE, 4, 10, true, "grass_block", 0.8, "stone", "andesite", "tuff");
 		add("basalt_boulder", Shape.BOULDER, 1.6, 5, false, "moss_block", 0.4, "tuff", "deepslate", "cobbled_deepslate");
+		add("basalt_spire", Shape.SPIRE, 3, 8, true, null, 0, "smooth_basalt", "blackstone", "tuff");
+		add("chalk_boulder", Shape.BOULDER, 1.6, 6, false, "grass_block", 0.25, "calcite", "diorite", "calcite");
+		add("chalk_arch", Shape.ARCH, 5, 11, true, null, 0, "calcite", "diorite", "calcite");
 	}
 
 	public static Map<String, Kind> kinds() {

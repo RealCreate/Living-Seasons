@@ -1,0 +1,15 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "dead_oak",
+   "weight": 3
+  },
+  {
+   "tree": "mesquite",
+   "weight": 2
+  }
+ ],
+ "spacing": 2,
+ "dry": true
+}

@@ -6,6 +6,272 @@
    "if_true": {
     "type": "minecraft:biome",
     "biome_is": [
+     "livingseasons:volcanic_fields"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.08,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:gravel"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:surface",
+       "min_threshold": 0.1,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:blackstone"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:surface",
+       "min_threshold": -0.12,
+       "max_threshold": 0.1
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:smooth_basalt"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:steep"
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:smooth_basalt"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
+     "livingseasons:salt_flats"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.12,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:diorite"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:surface",
+       "min_threshold": 0.3,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:white_terracotta"
+      }
+     },
+     {
+      "type": "minecraft:block",
+      "result_state": "minecraft:calcite"
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
+     "livingseasons:chalk_downs"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:steep"
+      },
+      "then_run": {
+       "type": "minecraft:sequence",
+       "sequence": [
+        {
+         "type": "minecraft:condition",
+         "if_true": {
+          "type": "minecraft:noise_threshold",
+          "noise": "minecraft:surface",
+          "min_threshold": 0.2,
+          "max_threshold": 9.0
+         },
+         "then_run": {
+          "type": "minecraft:block",
+          "result_state": "minecraft:diorite"
+         }
+        },
+        {
+         "type": "minecraft:block",
+         "result_state": "minecraft:calcite"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
+     "livingseasons:granite_shield"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:steep"
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:granite"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.14,
+       "max_threshold": 0.2
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:stone"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:surface",
+       "min_threshold": 0.28,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:granite"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
+     "livingseasons:red_tundra"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.1,
+       "max_threshold": 0.2
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:coarse_dirt"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
+     "livingseasons:peat_bog"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.12,
+       "max_threshold": 0.2
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:mud"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": -0.2,
+       "max_threshold": -0.12
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:podzol"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
      "minecraft:plains",
      "minecraft:sunflower_plains",
      "minecraft:forest",
@@ -46,7 +312,21 @@
      "livingseasons:frost_fir_forest",
      "livingseasons:frozen_spires",
      "livingseasons:kapok_jungle",
-     "livingseasons:karst_jungle"
+     "livingseasons:karst_jungle",
+     "livingseasons:red_tundra",
+     "livingseasons:birch_taiga",
+     "livingseasons:granite_shield",
+     "livingseasons:cloud_forest",
+     "livingseasons:bluebell_wood",
+     "livingseasons:aspen_glade",
+     "livingseasons:poppy_meadows",
+     "livingseasons:mushroom_woods",
+     "livingseasons:chalk_downs",
+     "livingseasons:cypress_hills",
+     "livingseasons:olive_grove",
+     "livingseasons:palm_grove",
+     "livingseasons:bamboo_highlands",
+     "livingseasons:volcanic_fields"
     ]
    },
    "then_run": {
@@ -185,7 +465,8 @@
       "type": "minecraft:biome",
       "biome_is": [
        "minecraft:desert",
-       "livingseasons:painted_dunes"
+       "livingseasons:painted_dunes",
+       "livingseasons:salt_flats"
       ]
      },
      "then_run": "minecraft:overworld/sand_or_sandstone_if_ceiling"

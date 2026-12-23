@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.6.0
+## 1.7.0
 
 For Minecraft 26.4 and 26.4.1.
 
@@ -14,6 +14,14 @@ For Minecraft 26.4 and 26.4.1.
   - A trip costs experience levels: one for about 600 blocks, 15 at most, 8 to another dimension. The Exploration skill makes it up to half as expensive or less. Standing still for two seconds starts it, moving away or getting hurt stops it. Your mount and animals on a lead come along.
   - The rune tablet opens the map anywhere. A trip with it costs half as much again, and then it rests for 5 minutes.
   - `runestoneCost` in the config makes trips cheaper or dearer, 0 makes them free. Three new advancements in Ruins and Roads.
+
+## 1.6.0
+
+For Minecraft 26.4 and 26.4.1. All of this is for new worlds; worlds you already have keep their biomes and land.
+
+- **17 new biomes**, most of them deep inland: red tundra, birch taiga, granite shield, peat bog, cloud forest, bluebell wood, aspen glade, poppy meadows, mushroom woods, chalk downs, cypress hills, olive grove, palm grove, bamboo highlands, salt flats, volcanic fields and cypress swamp. They bring aspens, cypresses, olive trees and swamp cypresses, chalk boulders and basalt spires.
+- **Works with Biomes O' Plenty.** Install it next to this mod (with TerraBlender and GlitchCore, which it needs) and make a new world: all of its overworld biomes take their place on our climate map, so they meet ours along rivers, coasts and changes in climate, and rivers keep their width. Its trees turn in fall and go bare in winter, and its conifers and tropical trees change with the year. Nothing changes without it.
+- Cherry groves, eroded badlands and frozen peaks can be found again. Our terrain had left no place for them, although `/locate` offered them.
 
 ## 1.5.0
 

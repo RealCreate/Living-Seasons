@@ -30,6 +30,9 @@ public class SkillsScreenTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.otherWanted(this)) {
+			return;
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			var server = sp.getServer();
 			server.runOnServer(s -> Skills.set(s.getPlayerList().getPlayers().getFirst(), DATA));

@@ -53,6 +53,16 @@ public final class SeasonalLeaves {
 		FALL.put("minecraft:red_poplar_leaves", new int[]{0xFFF0552F, 0xFFDC2F2B, 0xFFB3202A});
 		FALL.put("minecraft:orange_poplar_leaves", new int[]{0xFFFFAC35, 0xFFF98526, 0xFFE2611F});
 		FALL.put("minecraft:yellow_poplar_leaves", new int[]{0xFFFFE045, 0xFFFFC234, 0xFFF5A02C});
+		// Biomes O' Plenty, when it is installed. Its conifers and tropical trees are in BlockColorsMixin.
+		FALL.put("biomesoplenty:pink_maple_leaves", new int[]{0xFFF58A5A, 0xFFE8503C, 0xFFC92F3A});
+		FALL.put("biomesoplenty:magenta_maple_leaves", new int[]{0xFFE8604A, 0xFFCC2F45, 0xFFA02048});
+		FALL.put("biomesoplenty:purple_maple_leaves", new int[]{0xFFC9485A, 0xFFA02A4C, 0xFF7A2350});
+		FALL.put("biomesoplenty:jacaranda_leaves", new int[]{0xFFF2D04A, 0xFFE0AE3A, 0xFFC08A3A});
+		FALL.put("biomesoplenty:snowblossom_leaves", new int[]{0xFFFFD27A, 0xFFF5A05A, 0xFFE0705A});
+		FALL.put("biomesoplenty:flowering_oak_leaves", new int[]{0xFFF2B632, 0xFFEE8A24, 0xFFD8541F, 0xFFB93A22});
+		FALL.put("biomesoplenty:origin_oak_leaves", new int[]{0xFFFFD83A, 0xFFFFA82A, 0xFFF0641F});
+		FALL.put("biomesoplenty:willow_leaves", new int[]{0xFFF0DC5A, 0xFFE0BE3E, 0xFFC79A3A});
+		FALL.put("biomesoplenty:cypress_leaves", new int[]{0xFFD9A03A, 0xFFC4702E, 0xFF9C4A28});
 	}
 
 	/** One leaf block's seasonal look. */
@@ -95,7 +105,7 @@ public final class SeasonalLeaves {
 	public static void init() {
 		FALL.forEach((name, fall) -> {
 			Identifier id = Identifier.parse(name);
-			// Poplars only exist from Minecraft 26.3 on.
+			// Poplars only exist from Minecraft 26.3 on, other mods' leaves only with those mods.
 			BuiltInRegistries.BLOCK.getOptional(id).ifPresent(block -> LOOKS.put(block, new Look(id, fall)));
 		});
 		ModelLoadingPlugin.register(context -> LOOKS.values().forEach(look ->

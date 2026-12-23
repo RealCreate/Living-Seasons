@@ -153,9 +153,9 @@ public final class LandSketch {
 			return BEACH;
 		} else if (biome.is(ConventionalBiomeTags.IS_MOUNTAIN) || has(path, "peak", "mountain", "slope", "spire", "windswept", "karst", "alpine", "glacier")) {
 			return MOUNTAIN;
-		} else if (biome.is(BiomeTags.IS_BADLANDS) || has(path, "canyon", "badland")) {
+		} else if (biome.is(BiomeTags.IS_BADLANDS) || has(path, "canyon", "badland", "volcanic")) {
 			return BADLANDS;
-		} else if (has(path, "desert", "dune")) {
+		} else if (has(path, "desert", "dune", "salt_flat")) {
 			return DESERT;
 		} else if (biome.is(BiomeTags.IS_JUNGLE)) {
 			return JUNGLE;
