@@ -278,7 +278,7 @@ TEXTS = {
     "livingseasons.dragon_armor.wings.take_off": "Look up, sneak and jump to take off",
     "livingseasons.dragon_armor.wings.1": "Glide, and jump in flight to beat them",
     "livingseasons.dragon_armor.wings.2": "Look up, sneak and jump to take off",
-    "livingseasons.dragon_armor.wings.3": "Stop arrows from behind. Sneak to stop them from all sides",
+    "livingseasons.dragon_armor.wings.3": "Stop arrows from behind, or from all sides if you sneak",
     "livingseasons.dragon_armor.shards.1": "Stop %s arrows in a row and soften blows by 15%%",
     "livingseasons.dragon_armor.shards.2": "Stop %s arrows in a row and soften blows by 30%%",
     "livingseasons.dragon_armor.shards.3": "Stop %s arrows, throw them back, soften blows by 45%%",
