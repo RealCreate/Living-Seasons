@@ -1,9 +1,11 @@
 {
  "replace": false,
  "values": [
+  "livingseasons:birch_taiga",
   "livingseasons:frost_fir_forest",
   "livingseasons:frozen_spires",
   "livingseasons:glacier",
+  "livingseasons:granite_shield",
   "livingseasons:heather_moor",
   "livingseasons:highland_taiga",
   "livingseasons:larch_forest",

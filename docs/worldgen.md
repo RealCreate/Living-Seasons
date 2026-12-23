@@ -76,6 +76,14 @@ RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks t
 - `FallenPetals.java` lays pink petals under every cherry tree in worlds with `fallenPetals` (no such line in the file means off,
   as in 1.4.1 and older). It takes no random numbers from the world generator, so trees and plants elsewhere stay the same.
   Check it with FallenPetalsTest.
+- New biomes can join version 2, because each world saves its own biome map (the list in `world_preset/normal.json`) when it is made.
+  Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
+  released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.
+  OldWorldTest makes a world on the old version and compares it on the new one.
+- `biomes_bop.py` writes `living_worlds_bop`, on top of version 2 when Biomes O' Plenty is installed: the same map with its biomes
+  on one side of each valley. It only names them, nothing of that mod is in ours. `TerraBlenderMixin` keeps TerraBlender from
+  cutting such a world into patches. BiomeMapTest (`LS_ONLY=BiomeMapTest`) draws the biome map and counts borders; load the mods
+  with `-Dfabric.addMods=<folder>`.
 - World settings (`WorldSettings.java`) are applied to the pack in memory by `SettingsPack.java`. Each world keeps its own in
   `livingseasons-world.json` in its folder.
 - 26.1 and 26.2 only cache density functions while making a chunk, so the pack wraps them in `livingseasons:column_cache` there.

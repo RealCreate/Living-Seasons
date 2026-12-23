@@ -58,6 +58,13 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			String season = System.getenv("LS_SEASON");
 			server.runCommand("season set " + (season == null ? "summer 3" : season));
 
+			// LS_BIOMES=elder_grove,desert only looks at those, LS_SEASON="fall 5" picks the season.
+			String only = System.getenv("LS_BIOMES");
+			if (only != null) {
+				landscapes(context, sp, only.split(","), 0, 0);
+				return;
+			}
+
 			// Time how long 15x15 new chunks take to generate.
 			int cx = 1000, cz = 1000;
 			long start = System.nanoTime();
@@ -86,16 +93,7 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 			look(context, sp, px - 60, py + 30, pz - 60, -45, 30, "peak_top");
 			distance = 7;
 
-			// One look into each forest and landscape. LS_BIOMES=elder_grove,desert limits it to those, LS_SEASON="fall 5" picks the season.
-			String only = System.getenv("LS_BIOMES");
-			for (String biome : (only == null ? String.join(",", LANDSCAPES) : only).split(",")) {
-				int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
-				if (at != null) {
-					look(context, sp, at[0], at[1] + 48, at[2] - 40, at[3], 25, "above_" + biome);
-					int ground = server.computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.OCEAN_FLOOR, at[0], at[2] - 12));
-					look(context, sp, at[0], Math.min(ground, at[1] + 12) + 2, at[2] - 12, at[3], -8, "inside_" + biome);
-				}
-			}
+			landscapes(context, sp, LANDSCAPES, px, pz);
 
 			for (String cave : new String[] {"fungal_caves", "frost_caves", "underground_jungle"}) {
 				server.runCommand("effect give @a night_vision infinite 0 true");
@@ -111,6 +109,37 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 				}
 			}
 		}
+	}
+
+	/** One look into each forest and landscape, from above and from inside. */
+	private static void landscapes(ClientGameTestContext context, TestSingleplayerContext sp, String[] biomes, int px, int pz) {
+		var server = sp.getServer();
+		for (String biome : biomes) {
+			int[] at = server.computeOnServer(s -> landscape(s, biome, px, pz));
+			if (at != null) {
+				System.out.println("[LivingWorlds] " + biome + " at " + at[0] + " " + at[1] + " " + at[2]);
+				look(context, sp, at[0], at[1] + 48, at[2] - 40, at[3], 25, "above_" + biome);
+				int[] clear = server.computeOnServer(s -> clearing(s, at[0], at[2] - 12));
+				look(context, sp, clear[0], clear[1] + 2, clear[2], at[3], 0, "inside_" + biome);
+			}
+		}
+	}
+
+	/** A spot to stand near x, z with nothing right in front of the eyes, looking south: x, ground, z. */
+	private static int[] clearing(MinecraftServer server, int x, int z) {
+		ServerLevel level = server.overworld();
+		for (int i = 0; i < 400; i++) {
+			int px = x + i % 20 * 2 - 20, pz = z + i / 20 * 2 - 20;
+			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
+			boolean clear = true;
+			for (int d = 0; d < 9 && clear; d++) {
+				clear = level.getBlockState(new net.minecraft.core.BlockPos(px, y + 2, pz + d)).isAir() && level.getBlockState(new net.minecraft.core.BlockPos(px, y + 3, pz + d)).isAir();
+			}
+			if (clear) {
+				return new int[] {px, y, pz};
+			}
+		}
+		return new int[] {x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z};
 	}
 
 	/**
@@ -179,13 +208,13 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 		var resolver = TestCompat.biomes(level);
 		var chunks = level.getChunkSource();
 		var random = chunks.randomState();
-		for (int r = 0; r < 12000; r += 64) {
+		for (int r = 0; r < 20000; r += 64) {
 			for (int k = -r; k <= r; k += 64) {
 				for (int[] at : new int[][] {{x + k, z - r}, {x + k, z + r}, {x - r, z + k}, {x + r, z + k}}) {
 					boolean inside = true;
 					for (int[] d : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
-						int y = chunks.getGenerator().getFirstFreeHeight(at[0] + d[0], at[1] + d[1], Heightmap.Types.WORLD_SURFACE_WG, level, random);
-						inside = resolver.at((at[0] + d[0]) >> 2, y >> 2, (at[1] + d[1]) >> 2).unwrapKey()
+						// High in the air it has the biome of the ground below, and no caves.
+						inside = resolver.at((at[0] + d[0]) >> 2, 500 >> 2, (at[1] + d[1]) >> 2).unwrapKey()
 								.map(b -> b.identifier().getPath().equals(biome)).orElse(false);
 						if (!inside) {
 							break;
