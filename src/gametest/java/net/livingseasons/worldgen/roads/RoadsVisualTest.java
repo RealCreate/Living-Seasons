@@ -80,6 +80,15 @@ public class RoadsVisualTest implements FabricClientGameTest {
 					context.takeScreenshot("spot_" + at[0]);
 				}
 			}
+			if (System.getenv("LS_VILLAGES") != null) {
+				for (String at : server.computeOnServer(s -> foreignVillages(s.overworld()))) {
+					String[] spot = at.split(" ", 2);
+					server.runCommand("tp @a " + spot[1]);
+					context.waitTicks(100);
+					TestCompat.waitForChunksRender(sp);
+					context.takeScreenshot("village_" + spot[0]);
+				}
+			}
 			for (View view : views) {
 				if (System.getenv("LS_VIEW") != null && !view.name.matches(System.getenv("LS_VIEW"))) {
 					continue;
@@ -566,6 +575,64 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Which villages other mods add, where, and how many roads they get. LS_VILLAGES is how many of them to show, LS_TOWERS a structure set to show too. */
+	private static List<String> foreignVillages(ServerLevel level) {
+		RoadNetwork network = VillageRoads.network(level);
+		List<String> spots = new ArrayList<>();
+		Set<String> kinds = new HashSet<>();
+		for (Village village : network.villagesWithin(CENTRE_X, CENTRE_Z, RADIUS)) {
+			var chunk = level.getChunk(village.chunkX, village.chunkZ, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
+			var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+			String kind = chunk.getAllStarts().entrySet().stream().filter(e -> !e.getValue().getPieces().isEmpty()).map(e -> String.valueOf(structures.getKey(e.getKey())))
+				.filter(id -> id.contains("village")).findFirst().orElse("MISSING");
+			int ground = network.exactGround((int) village.x, (int) village.z);
+			long roads = network.linksOf(village).stream().filter(link -> network.road(link).isPresent()).count();
+			String biome = net.livingseasons.compat.Compat.biomeLookup(level.getChunkSource().getGenerator(), level.getChunkSource().randomState()).at((int) village.x >> 2, ground >> 2, (int) village.z >> 2)
+				.unwrapKey().map(key -> key.identifier().toString()).orElse("?");
+			log("village %s at %.0f %d %.0f in %s with %d of %d roads", kind, village.x, ground, village.z, biome, roads, network.linksOf(village).size());
+			if (!kind.startsWith("minecraft:") && kinds.add(kind) && kinds.size() <= Integer.parseInt(System.getenv("LS_VILLAGES"))) {
+				spots.add(String.format(java.util.Locale.ROOT, "%s %.0f %d %.0f 180 30", kind.replaceAll(".*village_", ""), village.x, ground + 38, village.z + 62));
+			}
+		}
+		// And their other buildings, which are rarer.
+		String towers = System.getenv("LS_TOWERS");
+		if (towers == null) {
+			return spots;
+		}
+		var state = level.getChunkSource().getGeneratorState();
+		var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+		var set = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).stream()
+			.filter(one -> towers.equals(name(level, one))).findFirst().orElseThrow();
+		var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+		int foretold = 0;
+		int all = 0;
+		for (int cellX = -14; cellX < 14; cellX++) {
+			for (int cellZ = -14; cellZ < 14; cellZ++) {
+				var chunk = placement.getPotentialStructureChunk(state.getLevelSeed(), cellX * placement.spacing(), cellZ * placement.spacing());
+				if (!placement.isStructureChunk(state, chunk.x(), chunk.z())) {
+					continue;
+				}
+				for (var start : level.getChunk(chunk.x(), chunk.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().values()) {
+					String kind = String.valueOf(structures.getKey(start.getStructure()));
+					if (start.getPieces().isEmpty() || set.structures().stream().noneMatch(entry -> entry.structure().value() == start.getStructure())) {
+						continue;
+					}
+					var box = start.getBoundingBox();
+					var centre = box.getCenter();
+					all++;
+					boolean known = network.sitesNear(centre.getX(), centre.getZ()).stream().anyMatch(site -> site.covers(centre.getX(), centre.getZ(), 24));
+					foretold += known ? 1 : 0;
+					log("tower %s in %s at %d %d %d, %s", kind, net.livingseasons.compat.Compat.biomeLookup(level.getChunkSource().getGenerator(), state.randomState()).at(centre.getX() >> 2, box.maxY() >> 2, centre.getZ() >> 2).getRegisteredName(), centre.getX(), box.minY(), centre.getZ(), known ? "foretold" : "NOT FORETOLD");
+					if (kinds.add(kind) && spots.size() < Integer.parseInt(System.getenv("LS_VILLAGES"))) {
+						spots.add(String.format(java.util.Locale.ROOT, "%s %d %d %d 180 25", kind.replaceAll(".*[:/]", ""), centre.getX(), box.minY() + 32, box.maxZ() + 36));
+					}
+				}
+			}
+		}
+		log("%d of %d towers are foretold", foretold, all);
+		return spots;
+	}
+
 	/** Buildings that the roads avoid must really stand where they were expected. */
 	private static void foretold(ServerLevel level, RoadNetwork network, List<Road> roads, List<String> failures) {
 		Set<RoadNetwork.Site> seen = new HashSet<>();
@@ -750,5 +817,9 @@ public class RoadsVisualTest implements FabricClientGameTest {
 
 	private static void log(String format, Object... args) {
 		System.out.printf("[Roads] " + format + "%n", args);
+	}
+
+	private static String name(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.levelgen.structure.StructureSet set) {
+		return String.valueOf(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getKey(set));
 	}
 }

@@ -6,6 +6,7 @@ import net.livingseasons.worldgen.BiomeLookup;
 import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -116,6 +116,7 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Site>>> sites = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Site>>> built = new ConcurrentHashMap<>();
 
+	private final ConcurrentHashMap<Long, Boolean> treeStarts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
 
 	/** Marks a column that no road runs through. */
@@ -153,7 +154,7 @@ final class RoadNetwork {
 				villageSets.add(set.value());
 			}
 			if (!village && set.value().placement() instanceof RandomSpreadStructurePlacement && set.value().structures().stream()
-					.anyMatch(entry -> entry.structure().value().step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(entry.structure().value() instanceof GiantTreeStructure))) {
+					.anyMatch(entry -> standsOnLand(entry.structure().value()) && !(entry.structure().value() instanceof GiantTreeStructure))) {
 				buildingSets.add(set.value());
 			}
 			if (WorldSettings.active().giantTrees > 0 && set.value().placement() instanceof RandomSpreadStructurePlacement placement
@@ -180,6 +181,20 @@ final class RoadNetwork {
 	/** Whether roads to the same village join on the way, and stay clear of buildings, bays and holes. */
 	boolean sharesRoads() {
 		return layout >= 3;
+	}
+
+	/** Whether roads know every building on the land, whichever step it is placed in, and that a village at sea needs none. */
+	private boolean seesEveryBuilding() {
+		return layout >= 6;
+	}
+
+	/** Whether a structure is a building that roads go round. The first layouts that did only knew those of the usual step. */
+	private boolean standsOnLand(Structure structure) {
+		return switch (structure.step()) {
+			case SURFACE_STRUCTURES -> true;
+			case LOCAL_MODIFICATIONS, FLUID_SPRINGS, VEGETAL_DECORATION, TOP_LAYER_MODIFICATION -> seesEveryBuilding();
+			default -> false;
+		};
 	}
 
 	/** Whether roads, bridges and mines may use every kind of wood, not just the first six. */
@@ -245,20 +260,30 @@ final class RoadNetwork {
 		int chunkX = (int) Math.floor(x) >> 4;
 		int chunkZ = (int) Math.floor(z) >> 4;
 		int reach = (distance >> 4) + 1;
-		for (RandomSpreadStructurePlacement placement : giantTrees) {
-			for (int cx = chunkX - reach; cx <= chunkX + reach; cx++) {
-				for (int cz = chunkZ - reach; cz <= chunkZ + reach; cz++) {
-					if (Math.hypot((cx << 4) + 8 - x, (cz << 4) + 8 - z) > distance) {
-						continue;
-					}
-					ChunkPos start = placement.getPotentialStructureChunk(state.getLevelSeed(), cx, cz);
-					if (start.x() == cx && start.z() == cz && placement.isStructureChunk(state, cx, cz)) {
-						return true;
-					}
+		for (int cx = chunkX - reach; cx <= chunkX + reach; cx++) {
+			for (int cz = chunkZ - reach; cz <= chunkZ + reach; cz++) {
+				if (Math.hypot((cx << 4) + 8 - x, (cz << 4) + 8 - z) <= distance && giantTreeStarts(cx, cz)) {
+					return true;
 				}
 			}
 		}
 		return false;
+	}
+
+	/** Remembered, because finding out that no village stands too close to a tree is slow and roads ask for the same places a lot. */
+	private boolean giantTreeStarts(int chunkX, int chunkZ) {
+		if (giantTrees.isEmpty()) {
+			return false;
+		}
+		return treeStarts.computeIfAbsent(ChunkPos.pack(chunkX, chunkZ), key -> {
+			for (RandomSpreadStructurePlacement placement : giantTrees) {
+				ChunkPos start = placement.getPotentialStructureChunk(state.getLevelSeed(), chunkX, chunkZ);
+				if (start.x() == chunkX && start.z() == chunkZ && placement.isStructureChunk(state, chunkX, chunkZ)) {
+					return true;
+				}
+			}
+			return false;
+		});
 	}
 
 	/** The biome where a bridge starts, so that all of it can be built from the same wood, however far apart its chunks are. */
@@ -472,7 +497,15 @@ final class RoadNetwork {
 	/** The village a structure set puts in a chunk. */
 	private Optional<Village> villageIn(StructureSet set, ChunkPos chunk) {
 		Picked picked = pick(set, chunk);
-		return picked != null && picked.structure.is(StructureTags.VILLAGE) ? Optional.of(new Village(chunk, picked.point)) : Optional.empty();
+		if (picked == null || !picked.structure.is(StructureTags.VILLAGE)) {
+			return Optional.empty();
+		}
+		BlockPos centre = picked.point.position();
+		// Ships out at sea, for example.
+		if (seesEveryBuilding() && ground(centre.getX(), centre.getZ(), seaLevel()) < seaLevel() - 6) {
+			return Optional.empty();
+		}
+		return Optional.of(new Village(chunk, picked.point));
 	}
 
 	private record Picked(Holder<Structure> structure, Structure.GenerationStub point) {
@@ -680,7 +713,7 @@ final class RoadNetwork {
 			}
 			try {
 				Picked picked = pick(buildingSets.get(cell.set), start);
-				if (picked == null || picked.structure.value().step() != GenerationStep.Decoration.SURFACE_STRUCTURES) {
+				if (picked == null || !standsOnLand(picked.structure.value())) {
 					return Optional.empty();
 				}
 				List<BoundingBox> pieces = new ArrayList<>();

@@ -38,6 +38,8 @@ public final class LivingWorlds {
 	public static final String PACK = LivingSeasons.id("living_worlds_v2").toString();
 	/** The same world with the biomes of Biomes O' Plenty in it; only there when that mod is, see tools/worldgen/biomes_bop.py. */
 	public static final String BOP_PACK = LivingSeasons.id("living_worlds_bop").toString();
+	/** Villages of Towns and Towers in our biomes; only there when that mod is, see tools/worldgen/towns_and_towers.py. */
+	public static final String TOWNS_PACK = LivingSeasons.id("living_worlds_towns").toString();
 	/** Which world folder a pack list belongs to; lists of the world creation screen are not in here. */
 	private static final Map<PackRepository, Path> FOLDERS = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -57,6 +59,10 @@ public final class LivingWorlds {
 			if (FabricLoader.getInstance().isModLoaded("biomesoplenty")) {
 				ResourceLoader.registerBuiltinPack(LivingSeasons.id("living_worlds_bop"), mod,
 						Component.literal("Living Worlds with Biomes O' Plenty"), PackActivationType.DEFAULT_ENABLED);
+			}
+			if (FabricLoader.getInstance().isModLoaded("t_and_t")) {
+				ResourceLoader.registerBuiltinPack(LivingSeasons.id("living_worlds_towns"), mod,
+						Component.literal("Living Worlds with Towns and Towers"), PackActivationType.DEFAULT_ENABLED);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -87,7 +93,7 @@ public final class LivingWorlds {
 	public static WorldDataConfiguration keepExistingWorld(WorldDataConfiguration config) {
 		DataPackConfig packs = config.dataPacks();
 		List<String> disabled = new ArrayList<>(packs.getDisabled());
-		for (String id : List.of(OLD_PACK, PACK, BOP_PACK)) {
+		for (String id : List.of(OLD_PACK, PACK, BOP_PACK, TOWNS_PACK)) {
 			if (!packs.getEnabled().contains(id) && !disabled.contains(id)) {
 				disabled.add(id);
 			}
@@ -97,7 +103,7 @@ public final class LivingWorlds {
 
 	/** Puts the world's settings above our terrain pack. Runs each time a world, or the creation screen, loads its packs. */
 	public static List<PackResources> applySettings(PackRepository repository, List<PackResources> selected) {
-		List<PackResources> opened = withBiomesOPlenty(selected);
+		List<PackResources> opened = withAddon(withAddon(selected, TOWNS_PACK), BOP_PACK);
 		int at = -1;
 		for (int i = 0; i < opened.size(); i++) {
 			if (opened.get(i).packId().equals(PACK)) {
@@ -140,11 +146,11 @@ public final class LivingWorlds {
 		}
 	}
 
-	/** The Biomes O' Plenty pack replaces one file of our terrain pack, so it belongs right above it and is nothing without it. */
-	private static List<PackResources> withBiomesOPlenty(List<PackResources> selected) {
+	/** An add-on for our terrain pack changes or names what is in it, so it belongs right above it and is nothing without it. */
+	private static List<PackResources> withAddon(List<PackResources> selected, String id) {
 		PackResources addon = null, terrain = null;
 		for (PackResources pack : selected) {
-			if (pack.packId().equals(BOP_PACK)) {
+			if (pack.packId().equals(id)) {
 				addon = pack;
 			} else if (pack.packId().equals(PACK)) {
 				terrain = pack;

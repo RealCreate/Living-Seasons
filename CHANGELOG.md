@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.15.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds, unless it says otherwise.
+
+- **Towns and Towers fits into the world.** Install [Towns and Towers](https://modrinth.com/mod/towns-and-towers) and its library Cristel Lib (tested with 1.13.13 and 3.1.13), then make a new world:
+  - Its villages and pillager outposts also stand in our own biomes, in a style that suits each: Mediterranean towers in the lavender fields, Tudor ones on the heather moor, Swedish ones on the granite shield.
+  - Our roads and bridges link its villages like any other, and go round its towers. Its ships at sea get no road.
+- **Cristel Lib no longer stops every world from opening** on 26.4 (`Invalid argument type: string()`). We leave out the one command of it that breaks, the rest of it works. This helps in all worlds.
+- **Roads are planned much faster**, in all worlds that have them: about three times in our measurements. They run exactly where they did before.
+
 ## 1.14.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

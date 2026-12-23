@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "livingseasons:cypress_swamp",
+  "livingseasons:peat_bog",
+  "livingseasons:willow_marsh"
+ ]
+}
