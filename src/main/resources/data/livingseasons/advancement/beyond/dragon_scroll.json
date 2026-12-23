@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/end","display":{"icon":{"id":"livingseasons:dragon_scroll"},"title":"What the Old Smith Knew","description":"Learn Dragoncraft in the End","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

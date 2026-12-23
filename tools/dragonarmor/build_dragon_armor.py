@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Builds everything about dragon armor that is not code: the skin of the scales and the wings, the items, the dragon forge,
+its recipe and drops, and all names and texts.
+
+Run from anywhere: python3 tools/dragonarmor/build_dragon_armor.py   (needs Pillow and numpy)
+The places in dragon_armor.png must match DragonShape.java.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+RES = Path(__file__).resolve().parents[2] / "src/main/resources"
+ASSETS = RES / "assets/livingseasons"
+DATA = RES / "data"
+
+# From light to dark.
+SCALE = ((150, 112, 190), (104, 70, 142), (70, 45, 102), (46, 29, 70), (28, 17, 44))
+SKIN = ((132, 62, 150), (106, 44, 126), (82, 32, 102), (60, 23, 78), (40, 15, 54))
+HORN = ((232, 220, 206), (200, 182, 172), (158, 136, 138), (112, 92, 104), (70, 54, 72))
+SHARD = ((255, 232, 255), (240, 170, 255), (204, 108, 244), (142, 60, 196), (80, 28, 124))
+STONE = ((92, 84, 112), (68, 60, 88), (50, 43, 68), (36, 30, 52), (22, 18, 34))
+GOLD = ((255, 232, 150), (232, 178, 60), (170, 112, 30), (104, 64, 18))
+PAPER = ((240, 222, 184), (226, 204, 160), (206, 180, 132), (158, 126, 82))
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent="\t") + "\n")
+
+
+def save(path, im):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path)
+
+
+def scales(w, h, tones, seed):
+    """Rows of round scales, eight wide, each hanging over the row below it, lit in the middle and dark at the rim."""
+    own = np.random.default_rng(seed)
+    lift = own.choice((0, 0, 0, 1), (h // 4 + 1, w // 8))
+    hang = (0, 2, 3, 4, 4, 3, 2, 0)
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        row, b = y // 4, y % 4
+        for x in range(w):
+            above = row - 1
+            at = (x + 4 * (above % 2)) % w
+            if b < hang[at % 8]:
+                tone = 4 if b == hang[at % 8] - 1 else (1 if at % 8 in (3, 4) and b < 2 else 2) - lift[above % (h // 4), at // 8]
+            else:
+                at = (x + 4 * (row % 2)) % w
+                tone = 4 if at % 8 in (0, 7) else 3
+            im.putpixel((x, y), (*tones[max(0, tone)], 255))
+    return im
+
+
+def streaks(w, h, tones, seed, dark_end=True):
+    """Horn or bone: long fibers, lighter toward the top."""
+    own = np.random.default_rng(seed)
+    column = own.integers(0, 2, w)
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):
+            tone = int(column[x] + (y / h * 2.2 if dark_end else 1) + (own.random() < 0.15) + (0.8 if y % 5 == 4 else 0))
+            im.putpixel((x, y), (*tones[min(4, tone)], 255))
+    return im
+
+
+def crystal(w, h):
+    im = Image.new("RGBA", (w, h))
+    for y in range(h):
+        for x in range(w):
+            facet = (x * 3 + y) // 5 % 3
+            im.putpixel((x, y), (*SHARD[min(4, (facet == 2) + (1 if y > 0 else 0) + (1 if y > 2 else 0) + (1 if y > 9 else 0))], 255))
+    return im
+
+
+def membrane(seed, veins):
+    """Skin of the wing, 32 by 32: the wrist is at the top and the free edge, a little torn, at the bottom. Returns it and its glow."""
+    own = np.random.default_rng(seed)
+    im, glow = Image.new("RGBA", (32, 32)), Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    noise = own.random((32, 32))
+    for y in range(32):
+        for x in range(32):
+            side = min(x, 31 - x)
+            tone = 1.2 + y / 32 * 1.7 + (1.3 if side < 2 else 0.5 if side < 4 else 0) + (noise[y, x] - 0.5) * 0.7 + (0.9 if y > 28 else 0)
+            im.putpixel((x, y), (*SKIN[int(min(4, max(0, tone)))], 255))
+    for start, sway, length in veins:
+        x = float(start)
+        for y in range(1, length):
+            x += sway + (own.random() - 0.5) * 0.9
+            at = int(min(30, max(1, round(x))))
+            im.putpixel((at, y), (*SKIN[0], 255))
+            fade = 1 - y / length
+            glow.putpixel((at, y), (int(120 * fade + 26), int(34 * fade + 6), int(150 * fade + 36), 255))
+            if y % 7 == 3 and y < length - 4:
+                turn = 1 if own.random() < 0.5 else -1
+                for k in range(1, 4):
+                    if 0 < at + turn * k < 31:
+                        im.putpixel((at + turn * k, y + k), (*SKIN[1], 255))
+                        glow.putpixel((at + turn * k, y + k), (int(60 * fade + 14), 6, int(76 * fade + 20), 255))
+    for x in range(32):
+        for y in range(32 - int(own.choice((0, 0, 1, 1, 2)) if 2 < x < 29 else 0), 32):
+            im.putpixel((x, y), (0, 0, 0, 0))
+            glow.putpixel((x, y), (0, 0, 0, 0))
+    return im, glow
+
+
+def skin():
+    im, glow = Image.new("RGBA", (64, 64)), Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    im.paste(scales(32, 32, SCALE, 4), (0, 0))
+    im.paste(streaks(16, 16, HORN, 5), (32, 0))
+    im.paste(crystal(16, 16), (48, 0))
+    im.paste(streaks(16, 16, SCALE, 6, False), (32, 16))
+    light = Image.new("RGBA", (16, 16), (*SHARD[2], 255))
+    im.paste(light, (48, 16))
+    for x in range(16):
+        for y in range(16):
+            r, g, b = SHARD[1 if (x + y) % 5 == 0 else 2]
+            glow.putpixel((48 + x, 16 + y), (r, g, b, 255))
+            r, g, b, _ = im.getpixel((48 + x, y))
+            glow.putpixel((48 + x, y), (r // 2, g // 2, b // 2, 255))
+    for x, (seed, veins) in ((0, (7, ((8, -0.1, 29), (17, 0.05, 30), (24, 0.12, 26)))), (32, (8, ((6, 0.1, 28), (15, 0.15, 30), (23, 0.1, 24), (28, -0.05, 18))))):
+        a, b = membrane(seed, veins)
+        im.paste(a, (x, 32))
+        glow.paste(b, (x, 32))
+    save(ASSETS / "textures/entity/dragon_armor.png", im)
+    save(ASSETS / "textures/entity/dragon_armor_glow.png", glow)
+
+
+def drawn(rows, colors):
+    im = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                im.putpixel((x, y), (*colors[c], 255))
+    return im
+
+
+def items():
+    s = dict(zip("01234", SCALE)) | {"g": SHARD[2], "h": SHARD[1]}
+    pictures = {
+        "dragon_scale": drawn((
+            "................", "......4444......", "....44111144....", "...4111001124...", "..411100011124..", "..411000011224..", "..411001112224..", "..41111h122234..",
+            "..41112g222334..", "...4122g22334...", "...4122g23334...", "....422g3334....", ".....423334.....", "......4334......", ".......44.......", "................"), s),
+        "dragon_shard": drawn((
+            "................", "...........44...", "..........4014..", ".........40014..", "........400124..", ".......4001124..", "......40011234..", "......4011234...",
+            ".....40112234...", ".....4011234....", "....40112234....", "....4112234.....", "...4112344......", "...412344.......", "...4444.........", "................"), dict(zip("01234", SHARD))),
+        "dragon_scroll": drawn((
+            "................", "..DDDDDDDDDDDD..", ".DabbbbbbbbbbcD.", ".DabbbbbbbbbbcD.", "..DDDDDDDDDDDD..", "...DabbbbbbcD...", "...DabgbbgbcD...", "...DaggbbggcD...",
+            "...DabggggbcD...", "...DabbggbbcD...", "...DabbgbbbcD...", "...DabbbbbbcD...", "..DDDDDDDDDDDD..", ".DabbbbbbbbbbcD.", ".DabbbbbbbbbbcD.", "..DDDDDDDDDDDD.."),
+            {"D": (92, 62, 34), "a": PAPER[0], "b": PAPER[1], "c": PAPER[2], "g": (142, 60, 196)}),
+    }
+    half = ("........", "......3.", "...3323.", "..322123", ".32m2112", "32mm1m21", "3mmm2mm2", "3mmn2mm2", "3mn3mmn2", "3n33mmn3", "33.3mn33", "3..3mn3.", "...3n3..", "...33...", "...3....", "........")
+    wings = drawn([r + r[::-1] for r in half], dict(zip("0123", (SCALE[0], SCALE[0], SCALE[1], SCALE[4]))) | {"m": SKIN[0], "n": SKIN[2]})
+    pictures["dragon_wings"] = wings
+    for name, im in pictures.items():
+        save(ASSETS / f"textures/item/{name}.png", im)
+        write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"livingseasons:item/{name}"}})
+        write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{name}"}})
+
+
+def stone(seed):
+    own = np.random.default_rng(seed)
+    n = own.random((16, 16))
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x, y), (*STONE[1 if n[y, x] < 0.14 else 3 if n[y, x] > 0.8 else 2], 255))
+    return im
+
+
+def framed(im):
+    for i in range(16):
+        for x, y, c in ((i, 0, STONE[0]), (0, i, STONE[1]), (i, 15, STONE[4]), (15, i, STONE[4])):
+            im.putpixel((x, y), (*c, 255))
+    return im
+
+
+def forge():
+    """An anvil of dark stone with scales, held by four claws, with a pool of dragon's breath in its middle."""
+    top = framed(stone(21))
+    for y in range(16):
+        for x in range(16):
+            far = max(abs(x - 7.5), abs(y - 7.5)) + 0.35 * min(abs(x - 7.5), abs(y - 7.5))
+            if far < 4.4:
+                top.putpixel((x, y), (*SHARD[int(min(4, max(0, far + ((x * 5 + y * 3) % 7) / 5 - 0.2)))], 255))
+            elif far < 5.8:
+                top.putpixel((x, y), (*GOLD[1 if x + y < 14 else 2], 255))
+    side = framed(scales(16, 16, STONE, 9))
+    for x in range(16):
+        side.putpixel((x, 1), (*GOLD[1 if x % 3 else 0], 255))
+        side.putpixel((x, 2), (*GOLD[3], 255))
+    base = framed(stone(22))
+    for i in range(16):
+        base.putpixel((i, 13), (*GOLD[2], 255))
+    save(ASSETS / "textures/block/dragon_forge_top.png", top)
+    save(ASSETS / "textures/block/dragon_forge_side.png", side)
+    save(ASSETS / "textures/block/dragon_forge_base.png", base)
+    save(ASSETS / "textures/block/dragon_forge_horn.png", streaks(16, 16, HORN, 12))
+
+    def box(a, b, top_, side_, bottom="#base", light=0):
+        def uv(face):
+            (x0, y0, z0), (x1, y1, z1) = a, b
+            u = {"up": (x0, z0, x1, z1), "down": (x0, z0, x1, z1), "north": (x0, 16 - y1, x1, 16 - y0), "south": (x0, 16 - y1, x1, 16 - y0),
+                 "east": (z0, 16 - y1, z1, 16 - y0), "west": (z0, 16 - y1, z1, 16 - y0)}[face]
+            return [min(16, max(0, v)) for v in u]
+        out = {"from": list(a), "to": list(b), "faces": {f: {"uv": uv(f), "texture": top_ if f == "up" else bottom if f == "down" else side_} for f in ("up", "down", "north", "south", "east", "west")}}
+        if light:
+            out["light_emission"] = light
+        return out
+
+    def horn(x, z):
+        """A claw that grows from the table's corner and bends inward."""
+        out = [box((x, 9.5, z), (x + 2, 17, z + 2), "#horn", "#horn", "#horn")]
+        ix, iz = (0.8 if x < 8 else -0.8), (0.8 if z < 8 else -0.8)
+        out.append(box((x + 0.3 + ix, 16.5, z + 0.3 + iz), (x + 1.7 + ix, 19, z + 1.7 + iz), "#horn", "#horn", "#horn"))
+        out.append(box((x + 0.6 + ix * 2.1, 18.6, z + 0.6 + iz * 2.1), (x + 1.4 + ix * 2.1, 20.4, z + 1.4 + iz * 2.1), "#horn", "#horn", "#horn"))
+        return out
+
+    elements = [box((1, 0, 1), (15, 2, 15), "#base", "#base"), box((2, 2, 2), (14, 4, 14), "#base", "#base"), box((4, 4, 4), (12, 9, 12), "#side", "#side"),
+                box((0.5, 9, 0.5), (15.5, 15, 15.5), "#top", "#side"), box((4, 14.9, 4), (12, 15.2, 12), "#top", "#top", light=12)]
+    for x, z in ((-0.6, -0.6), (14.6, -0.6), (-0.6, 14.6), (14.6, 14.6)):
+        elements += horn(x, z)
+    write(ASSETS / "models/block/dragon_forge.json", {"parent": "minecraft:block/block", "textures": {
+        "particle": "livingseasons:block/dragon_forge_base", **{k: f"livingseasons:block/dragon_forge_{k}" for k in ("top", "side", "base", "horn")}}, "elements": elements})
+    write(ASSETS / "blockstates/dragon_forge.json", {"variants": {f"facing={f}": {"model": "livingseasons:block/dragon_forge"} | ({"y": y} if y else {})
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    write(ASSETS / "items/dragon_forge.json", {"model": {"type": "minecraft:model", "model": "livingseasons:block/dragon_forge"}})
+    write(DATA / "livingseasons/loot_table/blocks/dragon_forge.json", {"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"},
+        "entries": [{"type": "minecraft:item", "name": "livingseasons:dragon_forge"}], "rolls": 1}], "random_sequence": "livingseasons:blocks/dragon_forge"})
+    write(DATA / "livingseasons/recipe/dragon_forge.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+        "key": {"R": "minecraft:end_rod", "B": "minecraft:dragon_breath", "E": "minecraft:end_stone_bricks", "A": "minecraft:anvil", "O": "minecraft:obsidian"},
+        "pattern": ["RBR", "EAE", "OOO"], "result": {"id": "livingseasons:dragon_forge"}})
+    tag = DATA / "minecraft/tags/block/mineable/pickaxe.json"
+    values = json.loads(tag.read_text())["values"]
+    if "livingseasons:dragon_forge" not in values:
+        tag.write_text(json.dumps({"values": values + ["livingseasons:dragon_forge"]}, indent=2) + "\n")
+
+
+TEXTS = {
+    "block.livingseasons.dragon_forge": "Dragon Forge",
+    "block.livingseasons.dragon_forge.about": "Puts dragon scales and wings on armor",
+    "item.livingseasons.dragon_scale": "Dragon Scale",
+    "item.livingseasons.dragon_scale.about": "Goes on armor at a dragon forge",
+    "item.livingseasons.dragon_shard": "Dragon Shard",
+    "item.livingseasons.dragon_shard.about": "Goes on dragon wings at a dragon forge",
+    "item.livingseasons.dragon_wings": "Dragon Wings",
+    "item.livingseasons.dragon_wings.about": "Go on a chestplate with dragon scales, and on nothing else",
+    "item.livingseasons.dragon_scroll": "Dragonsmith's Scroll",
+    "item.livingseasons.dragon_scroll.about": "Read it in the End to learn Dragoncraft",
+    "livingseasons.dragoncraft.learned": "You have learned Dragoncraft",
+    "livingseasons.dragoncraft.learned.how": "Craft a dragon forge and bring armor, dragon scales and glue from the End. See the skills book for more.",
+    "livingseasons.dragoncraft.known": "You know Dragoncraft already",
+    "livingseasons.dragoncraft.not_here": "The signs only glow in the End",
+    "livingseasons.dragoncraft.unknown": "Learn Dragoncraft in the End first",
+    "livingseasons.dragoncraft.hint": "A Dragonsmith's Scroll teaches what to do with it. Look for one in the villages and cities of the End.",
+    "livingseasons.dragon_armor.spoils": "Your share of the dragon: %s scales",
+    "livingseasons.dragon_armor.spoils.wings": "And its wings!",
+    "livingseasons.dragon_armor.roar": "Your armor roars",
+    "livingseasons.dragon_armor.scales": "Dragon scales %s",
+    "livingseasons.dragon_armor.head.1": "Endermen stay calm when you look at them",
+    "livingseasons.dragon_armor.head.2": "You see in the dark",
+    "livingseasons.dragon_armor.head.3": "Sneak to see monsters through walls",
+    "livingseasons.dragon_armor.chest.1": "+1 heart",
+    "livingseasons.dragon_armor.chest.2": "+2 hearts",
+    "livingseasons.dragon_armor.chest.3": "+3 hearts",
+    "livingseasons.dragon_armor.legs.1": "30% less harm from fire and lava",
+    "livingseasons.dragon_armor.legs.2": "60% less harm from fire and lava",
+    "livingseasons.dragon_armor.legs.3": "90% less harm from fire and lava",
+    "livingseasons.dragon_armor.feet.1": "30% less harm from falls",
+    "livingseasons.dragon_armor.feet.2": "60% less harm from falls",
+    "livingseasons.dragon_armor.feet.3": "No harm from falls, and landing throws monsters back",
+    "livingseasons.dragon_armor.wings": "Dragon wings",
+    "livingseasons.dragon_armor.wings.shards": "Dragon wings with shards %s",
+    "livingseasons.dragon_armor.wings.beat": "Jump in flight to beat them",
+    "livingseasons.dragon_armor.wings.take_off": "Look up, sneak and jump to take off",
+    "livingseasons.dragon_armor.wings.1": "Glide, and jump in flight to beat them",
+    "livingseasons.dragon_armor.wings.2": "Look up, sneak and jump to take off",
+    "livingseasons.dragon_armor.wings.3": "Stop arrows from behind. Sneak to stop them from all sides",
+    "livingseasons.dragon_armor.shards.1": "Stop %s arrows in a row and soften blows by 15%%",
+    "livingseasons.dragon_armor.shards.2": "Stop %s arrows in a row and soften blows by 30%%",
+    "livingseasons.dragon_armor.shards.3": "Stop %s arrows, throw them back, soften blows by 45%%",
+    "livingseasons.dragon_forge.scales": "Scales onto armor",
+    "livingseasons.dragon_forge.scales.about": "Dragon scales make armor stronger and give each piece its own abilities, in three levels.",
+    "livingseasons.dragon_forge.split": "Shards",
+    "livingseasons.dragon_forge.split.about": "Split a dragon scale into %s shards.",
+    "livingseasons.dragon_forge.wings": "Wings onto armor",
+    "livingseasons.dragon_forge.wings.about": "Dragon wings go on a chestplate that has dragon scales.",
+    "livingseasons.dragon_forge.shards": "Shards onto wings",
+    "livingseasons.dragon_forge.shards.about": "Shards make the wings a better guard, in three levels.",
+    "livingseasons.dragon_forge.tab.scales": "Scales",
+    "livingseasons.dragon_forge.tab.wings": "Wings",
+    "livingseasons.dragon_forge.tab.shards": "Shards",
+    "livingseasons.dragon_forge.do.scales": "Add scales %s",
+    "livingseasons.dragon_forge.do.wings": "Add the wings",
+    "livingseasons.dragon_forge.do.shards": "Add shards %s",
+}
+
+
+def texts():
+    path = ASSETS / "lang/en_us.json"
+    old = json.loads(path.read_text())
+    mine = ("block.livingseasons.dragon_forge", "item.livingseasons.dragon_", "livingseasons.dragoncraft.", "livingseasons.dragon_armor.", "livingseasons.dragon_forge.")
+    path.write_text(json.dumps({k: v for k, v in old.items() if not k.startswith(mine)} | TEXTS, indent=2, ensure_ascii=False) + "\n")
+
+
+skin()
+items()
+forge()
+texts()
