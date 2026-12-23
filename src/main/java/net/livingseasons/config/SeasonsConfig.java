@@ -68,6 +68,9 @@ public final class SeasonsConfig {
 	/** Deep snow slows you down, rough winter seas push boats around, thin mountain air makes you hungry. */
 	public boolean terrainEffects = true;
 
+	/** What travel between runestones costs: 1 is normal, 2 twice as many levels, 0 free. */
+	public float runestoneCost = 1f;
+
 	// --- Visuals (client) ---
 	public boolean seasonalColors = true;
 	public boolean bareTreesInWinter = true;
@@ -77,17 +80,31 @@ public final class SeasonsConfig {
 
 	/** The dial at the top of the screen that shows the season, the day and the time of day. */
 	public boolean seasonDial = true;
+	/** Keep all of the dial on screen. If not, only its day sign shows, and the dial comes down at every sunrise. */
+	public boolean seasonDialPinned = false;
+	/** "small", "medium" or "large". */
+	public String seasonDialSize = "medium";
+
+	/** The name of a biome or dimension, for a moment after you enter it. */
+	public boolean placeTitles = true;
 
 	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
 	public boolean advancementStyle = true;
 	/** Keep the leaderboard on screen. It always shows while you hold the player list key (Tab). */
 	public boolean leaderboardPinned = false;
 
+	/** The season length in the file. The one in use can come from the world or the server, and must not be saved. */
+	private static int ownDaysPerSeason = 7;
+
 	public void save() {
+		int inUse = daysPerSeason;
+		daysPerSeason = ownDaysPerSeason;
 		try (Writer writer = Files.newBufferedWriter(FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + ".json"))) {
 			GSON.toJson(this, writer);
 		} catch (java.io.IOException e) {
 			LivingSeasons.LOGGER.error("Could not save the settings", e);
+		} finally {
+			daysPerSeason = inUse;
 		}
 	}
 
@@ -103,6 +120,7 @@ public final class SeasonsConfig {
 				}
 			}
 			INSTANCE.sanitize();
+			ownDaysPerSeason = INSTANCE.daysPerSeason;
 			try (Writer writer = Files.newBufferedWriter(path)) {
 				GSON.toJson(INSTANCE, writer);
 			}
@@ -119,9 +137,13 @@ public final class SeasonsConfig {
 		maxDriftLayers = Math.clamp(maxDriftLayers, maxSnowLayers, 24);
 		catchUpChunksPerTick = Math.clamp(catchUpChunksPerTick, 0, 32);
 		avalancheStepsPerTick = Math.clamp(avalancheStepsPerTick, 0, 1024);
+		runestoneCost = Math.clamp(runestoneCost, 0f, 10f);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
 		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
 			difficulty = "normal";
+		}
+		if (seasonDialSize == null || !(seasonDialSize.equals("small") || seasonDialSize.equals("medium") || seasonDialSize.equals("large"))) {
+			seasonDialSize = "medium";
 		}
 	}
 

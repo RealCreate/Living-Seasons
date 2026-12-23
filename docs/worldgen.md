@@ -29,6 +29,10 @@ kilometre around.
 - Each road is first planned on its own (`draft`). Where a bridge or mine would run into another road, the one with the
   later name is planned again (`settled`). It only looks at drafts, so the order in which land is explored changes nothing.
   Where two roads meet on the ground, `RoadBuilder.height` eases both to the same height.
+- Since layout 3 roads join (`RoadNetwork.sharesRoads`). Links are planned in an order drawn from the seed, and a road may
+  end on one that was planned before it (`RoadPlanner.Joint`) instead of running beside it to the village. A road that ends
+  up tangled, too close to houses or through a building is planned again a few times, and the best try is kept.
+  `RoadNetwork.sitesNear` predicts where structures of any mod will stand without loading chunks.
 - `RoadPlanner.mineFrom` lets the search go straight through a mountain. `MineDesign` picks the style, saved with the road
   like a bridge's, and `Mine` draws it: frames, rails and gates once as a `Blueprint`, the digging chunk by chunk because
   it depends on the rock, water and caves there.
@@ -47,6 +51,21 @@ roads and never gets any. If a change would move roads, raise `VillageRoads.LAYO
 `WorldSettings.villageRoads` is the choice for a new world. Check roads in game with
 RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks the seed.
 
+## Ground around large structures
+
+`net.livingseasons.worldgen.ground` blends the land into structures of any mod (new worlds only, `WorldSettings.groundShapes`;
+raise `GROUND_SHAPES` for a change and keep the older shape working).
+
+- Large structures bring a box of air down to their floor, which cuts a sheer wall into a hill. `Site` reads the structure's
+  templates and finds each building's outline and the height of the floor along it. Structures that float, lie underground or
+  in water, or bring no air are left alone. Villages are left alone too, because roads end inside them.
+- `GroundShape` moves the ground of each column towards that floor height, less and less over up to 48 blocks. `ChunkTerrainBuilderMixin`
+  does this on the bare column before the game picks surface blocks, so the slopes get the biome's own surface, plants and trees.
+  Where land is taken away, the surface biome moves down with it, or cave biomes would come to light.
+- A chunk can only see structures that start up to 8 chunks away, so slopes end before that.
+- Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
+  `LS_SHAPES=0` shows the land without it.
+
 ## Keeping existing worlds stable
 
 - Ids are permanent: biomes `livingseasons:alpine_meadow, maple_woods, highland_taiga, golden_steppe, red_canyons,
@@ -59,6 +78,20 @@ RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks t
   script writes everything in the 26.3+ format and translates it for them. Our changes are the same on every version;
   only vanilla's own differences between versions remain, exactly as in a vanilla world, and Minecraft blends new
   chunks into old ones at the border.
+
+## YUNG's structures
+
+The structures in `yungs/` ([README](../yungs/README.md)) are data of a normal mod, so they are always loaded. Which of them a
+world has is saved in its `livingseasons-world.json` as `yungsStructures`, a list of mod ids. A file without that list is from an
+older world and means none. `WorldSettings.activate` passes the list to `Yungs`, and from there:
+
+- `ChunkGeneratorStructureStateMixin` drops the structure sets the world does not have, and vanilla's own where one of these
+  takes its place.
+- `ChunkGeneratorMixin` hides the unused structures when the game numbers them, since that number seeds their random details.
+- Small ruins from YUNG's Extras are not in the biomes' feature lists, where they would renumber the other features.
+  `WildRuins` places them after villages and before roads, with random numbers of their own.
+
+If another mod is added, append it to `Yungs.ALL`. Worlds made before that do not have its id and stay the same.
 
 ## Version 2
 

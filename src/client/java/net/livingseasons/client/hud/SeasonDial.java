@@ -21,7 +21,8 @@ import net.minecraft.world.level.Level;
 /**
  * The lower part of a big medieval dial that hangs from the top of the screen. The golden ring stands still.
  * The wheel inside it turns with the year, so today is always in the middle and the next season comes in from
- * the right. Two medallions on the ring show this season and the next. In the middle, the sun and the moon cross a small sky.
+ * the right. Most of the time only the sign with the day shows. At sunrise the dial comes down, turns to the new
+ * day and goes back up, unless the player keeps it down. Two medallions on the ring show this season and the next. In the middle, the sun and the moon cross a small sky.
  * The art comes from tools/ui/build_dial.py, which has the same sizes.
  */
 public final class SeasonDial {
@@ -39,6 +40,11 @@ public final class SeasonDial {
 	private static final int EMBLEM_X = 72;
 	private static final int EMBLEM_Y = 27;
 	private static final int HEIGHT = PLAQUE_Y + 16;
+	/** How far up the dial goes when only the sign shows. A little of the ring still holds it. */
+	private static final int TUCKED = PLAQUE_Y - 2;
+	/** When the wheel turns to the new day, and when the dial goes back up, in seconds after it began to come down. */
+	private static final float TURN = 1.2f;
+	private static final float LEAVE = 5.5f;
 	private static final float SKY_RADIUS = 92.5f;
 	private static final float NAME_RADIUS = 102.5f;
 	private static final float NAME_SCALE = 0.75f;
@@ -68,6 +74,12 @@ public final class SeasonDial {
 	private static float shown = -1f;
 	/** 0 = hanging, 1 = pulled up out of sight. */
 	private static float raised = 1f;
+	/** 0 = only the sign shows, 1 = the whole dial. */
+	private static float down;
+	/** Seconds since the dial began to come down for a new day, or -1 when it has nothing to show. */
+	private static float visit = -1f;
+	/** The day the dial shows, counted through the year. */
+	private static int day = -1;
 	private static long lastFrame;
 
 	private SeasonDial() {
@@ -76,11 +88,36 @@ public final class SeasonDial {
 	public static void reset() {
 		shown = -1f;
 		raised = 1f;
+		down = 0f;
+		visit = -1f;
+		day = -1;
 	}
 
 	/** How far other things at the top of the screen, like boss bars, have to move down. */
 	public static int height() {
-		return Math.round((1f - ease(raised)) * HEIGHT);
+		return Math.round(extent());
+	}
+
+	/** How much of the dial hangs into the screen, in GUI pixels. Goes in steps of one pixel of the screen, so it glides. */
+	private static float extent() {
+		int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		return Math.round((1f - ease(raised)) * (HEIGHT - (1f - ease(down)) * TUCKED) * scale() * gui) / (float) gui;
+	}
+
+	/** True when only the sign with the day shows. */
+	public static boolean tucked() {
+		return raised <= 0f && down <= 0f;
+	}
+
+	/** Smaller than the rest of the interface, but always in whole pixels of the screen, so that it stays sharp. */
+	private static float scale() {
+		int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		float share = switch (SeasonsConfig.INSTANCE.seasonDialSize) {
+			case "large" -> 1f;
+			case "medium" -> 0.75f;
+			default -> 0.5f;
+		};
+		return Math.clamp(Math.round(gui * share), Math.min(2, gui), gui) / (float) gui;
 	}
 
 	private static float ease(float t) {
@@ -88,14 +125,14 @@ public final class SeasonDial {
 	}
 
 	private static boolean available(Minecraft mc) {
-		return SeasonsConfig.INSTANCE.seasonDial && SeasonClock.isActive() && mc.player != null && mc.level != null
+		return SeasonClock.isActive() && mc.player != null && mc.level != null
 			&& mc.level.dimensionType().hasSkyLight() && mc.level.dimension() != Level.END;
 	}
 
-	/** Out of the way of the player list, the debug text and open screens. */
+	/** Switched off, or out of the way of the player list, the debug text and open screens. */
 	private static boolean covered(Minecraft mc) {
 		Screen screen = ClientCompat.screen(mc);
-		return screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
+		return !SeasonsConfig.INSTANCE.seasonDial || screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
 	}
 
 	/** Moves the wheel and the dial. Called once a frame, before anything at the top of the screen is drawn. */
@@ -108,14 +145,55 @@ public final class SeasonDial {
 			reset();
 			return;
 		}
-		raised = Math.clamp(raised + (covered(mc) ? seconds : -seconds) * 4f, 0f, 1f);
-		float target = SeasonClock.phase() * 4f;
+		boolean covered = covered(mc);
+		boolean pinned = SeasonsConfig.INSTANCE.seasonDialPinned;
+		raised = Math.clamp(raised + (covered ? seconds : -seconds) * 4f, 0f, 1f);
+		int today = SeasonClock.dayOfYear();
+		if (day < 0) {
+			// Shows the season once when you enter a world.
+			day = today;
+			visit = TURN;
+		}
+		if (day != today && visit < 0f && !pinned) {
+			visit = 0f;
+		}
+		if (pinned) {
+			visit = -1f;
+			day = today;
+		} else if (visit >= 0f && !covered) {
+			visit += seconds;
+			if (visit >= TURN && visit < LEAVE - 2f) {
+				day = today;
+			}
+			if (visit >= LEAVE) {
+				visit = -1f;
+			}
+		}
+		down = Math.clamp(down + (pinned || visit >= 0f ? seconds : -seconds) * 1.6f, 0f, 1f);
+
+		// Kept down, the wheel turns slowly with the time. Otherwise it goes one day further at every sunrise.
+		int days = days();
+		float target = pinned ? SeasonClock.phase() * 4f : (day % (days * 4) + 0.5f) / days;
 		if (shown < 0f) {
 			shown = target;
 		}
 		// The short way around, also over the new year.
 		float way = Mth.positiveModulo(target - shown + 2f, 4f) - 2f;
-		shown = Mth.positiveModulo(shown + way * Math.min(1f, seconds * 4f), 4f);
+		shown = Mth.positiveModulo(shown + way * Math.min(1f, seconds * 3f), 4f);
+	}
+
+	private static int days() {
+		return Math.max(1, SeasonsConfig.INSTANCE.daysPerSeason);
+	}
+
+	/** The season of the day on the dial. */
+	private static int season() {
+		return day / days() % 4;
+	}
+
+	/** While the wheel turns, the same season can be on it twice. The one that counts is the closest to the hand. */
+	private static boolean isCurrent(int season) {
+		return Math.floorMod(season, 4) == season() && Math.abs(season + 0.5f - shown) <= 2f;
 	}
 
 	public static void extract(GuiGraphicsExtractor g) {
@@ -127,10 +205,28 @@ public final class SeasonDial {
 		int middle = g.guiWidth() / 2;
 		var pose = g.pose();
 		pose.pushMatrix();
-		pose.translate(middle, height() - HEIGHT);
+		float scale = scale();
+		pose.translate(middle, extent() - HEIGHT * scale);
+		pose.scale(scale, scale);
 
-		sky(g, mc);
+		if (down > 0f) {
+			sky(g, mc);
+			wheel(g, font);
+		}
+		ClientCompat.blit(g, RING, -RING_W / 2, 0, 0, 0, RING_W, RING_H, 256, 128);
+		// On the ring: this season at the left, the next one at the right.
+		medallion(g, -EMBLEM_X - 1, EMBLEM_Y, season());
+		medallion(g, EMBLEM_X, EMBLEM_Y, (season() + 1) % 4);
+		plaque(g, font);
+		pose.popMatrix();
+	}
 
+	private static void medallion(GuiGraphicsExtractor g, int x, int y, int season) {
+		ClientCompat.blit(g, RING, x - 8, y - 8, 28 + season * 18, 82, 17, 17, 256, 128);
+	}
+
+	private static void wheel(GuiGraphicsExtractor g, Font font) {
+		var pose = g.pose();
 		pose.pushMatrix();
 		pose.translate(0f, -CENTER_Y);
 		pose.pushMatrix();
@@ -144,14 +240,6 @@ public final class SeasonDial {
 			name(g, font, season);
 		}
 		pose.popMatrix();
-
-		ClientCompat.blit(g, RING, -RING_W / 2, 0, 0, 0, RING_W, RING_H, 256, 128);
-		// On the ring: this season at the left, the next one at the right.
-		int season = SeasonClock.season().ordinal();
-		ClientCompat.blit(g, RING, -EMBLEM_X - 9, EMBLEM_Y - 8, 28 + season * 18, 82, 17, 17, 256, 128);
-		ClientCompat.blit(g, RING, EMBLEM_X - 8, EMBLEM_Y - 8, 28 + (season + 1) % 4 * 18, 82, 17, 17, 256, 128);
-		plaque(g, font);
-		pose.popMatrix();
 	}
 
 	/** Turns the drawing so that down points outward at this place of the wheel. Angles grow to the right. */
@@ -162,7 +250,7 @@ public final class SeasonDial {
 	}
 
 	private static void days(GuiGraphicsExtractor g, Font font, int season) {
-		int days = Math.max(1, SeasonsConfig.INSTANCE.daysPerSeason);
+		int days = days();
 		float dayAngle = SEASON_ANGLE / days;
 		float dayWidth = dayAngle * Mth.DEG_TO_RAD * DIGIT_RADIUS;
 		int needed = String.valueOf(days).length() * 4 + 3;
@@ -173,8 +261,8 @@ public final class SeasonDial {
 				break;
 			}
 		}
-		boolean current = season == Mth.floor(shown);
-		int today = SeasonClock.dayOfSeason();
+		boolean current = isCurrent(season);
+		int today = SeasonDial.day % days + 1;
 		float start = (season - shown) * SEASON_ANGLE;
 		int tick = dayWidth >= 3f ? 1 : days;
 		for (int day = tick; day < days; day += tick) {
@@ -248,7 +336,7 @@ public final class SeasonDial {
 			return;
 		}
 		float middle = Math.clamp(start + SEASON_ANGLE / 2f, left + half, right - half);
-		boolean current = season == Mth.floor(shown);
+		boolean current = isCurrent(season);
 		int color = ARGB.color(alpha, current ? BRIGHT : DIMMED);
 		int outline = ARGB.color(alpha, 0xFF24140C);
 		// All outlines first, so that no letter lies on its neighbour.
@@ -321,12 +409,13 @@ public final class SeasonDial {
 	}
 
 	private static void plaque(GuiGraphicsExtractor g, Font font) {
-		Component text = Component.translatable("hud.livingseasons.day", SeasonClock.dayOfSeason(), Math.max(1, SeasonsConfig.INSTANCE.daysPerSeason));
+		Component text = Component.translatable("hud.livingseasons.day", day % days() + 1, days());
 		int width = font.width(text);
 		// Even, so that the big pixels stay whole.
 		int half = Math.clamp((width / 2 + 9) / 2 * 2, 34, 80);
 		ClientCompat.blit(g, RING, -half, PLAQUE_Y, 0, 64, half, 16, 256, 128);
 		ClientCompat.blit(g, RING, 0, PLAQUE_Y, 160 - half, 64, half, 16, 256, 128);
 		g.text(font, text, -width / 2, PLAQUE_Y + 4, INK, false);
+		medallion(g, -half - 5, PLAQUE_Y + 8, season());
 	}
 }

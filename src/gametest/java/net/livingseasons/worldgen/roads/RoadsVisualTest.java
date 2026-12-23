@@ -32,10 +32,17 @@ import java.util.Set;
  * It sits in the mod's own package so it can look at the planned roads directly.
  */
 public class RoadsVisualTest implements FabricClientGameTest {
-	private static final int RADIUS = 2400;
+	private static final int RADIUS = number("LS_RADIUS", 2400);
+	/** The middle of the part of the world to look at. */
+	private static final int CENTRE_X = number("LS_X", 0);
+	private static final int CENTRE_Z = number("LS_Z", 0);
 	private static final int STEP = 12;
 
 	private record View(String name, Road road, int index) {
+	}
+
+	private static int number(String name, int normally) {
+		return Integer.parseInt(System.getenv().getOrDefault(name, "" + normally));
 	}
 
 	@Override
@@ -49,6 +56,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			choices(context, seed, failures);
 		}
 		pickRoads(true);
+		VillageRoads.newLayout = number("LS_LAYOUT", VillageRoads.newLayout);
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed(seed))
@@ -59,9 +67,19 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
-			server.runCommand("season set summer 3");
+			server.runCommand("season set " + System.getenv().getOrDefault("LS_SEASON", "summer 3"));
 
 			List<View> views = server.computeOnServer(s -> survey(s, failures));
+			// Places given as "name x y z yaw pitch; ...", for a look at a spot someone wrote about.
+			for (String spot : System.getenv().getOrDefault("LS_SPOTS", "").split(";")) {
+				String[] at = spot.trim().split(" ", 2);
+				if (at.length == 2) {
+					server.runCommand("tp @a " + at[1]);
+					context.waitTicks(100);
+					TestCompat.waitForChunksRender(sp);
+					context.takeScreenshot("spot_" + at[0]);
+				}
+			}
 			for (View view : views) {
 				if (System.getenv("LS_VIEW") != null && !view.name.matches(System.getenv("LS_VIEW"))) {
 					continue;
@@ -82,6 +100,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				if (gate || view.name.equals("tunnel") || view.name.endsWith("_mine")) {
 					server.computeOnServer(s -> {
 						walk(s.overworld(), view, failures);
+						barrels(s.overworld(), view, failures);
 						return null;
 					});
 					// A cart in one of the niches near by, seen from the middle of the mine.
@@ -185,6 +204,12 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		WorldSettings.pick(settings);
 	}
 
+	private static List<Path> files(Path folder) throws IOException {
+		try (var files = Files.list(folder)) {
+			return files.toList();
+		}
+	}
+
 	/** A world keeps the choice it was made with, a world from before roads gets none, and saved roads are used again. */
 	private static void choices(ClientGameTestContext context, String seed, List<String> failures) {
 		pickRoads(false);
@@ -218,7 +243,12 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			if (!Files.exists(folder.resolve("roads").resolve(link.name() + ".road"))) {
 				failures.add("the road was not saved");
 			}
-			// A world from 1.2.1 or 1.3.0.
+			// A world from 1.2.1 or 1.3.0. The other roads around spawn were planned and saved with today's layout, mines included.
+			for (Path road : files(folder.resolve("roads"))) {
+				if (!road.getFileName().toString().equals(link.name() + ".road")) {
+					Files.delete(road);
+				}
+			}
 			Files.writeString(folder.resolve("roads.json"), "{\"enabled\": true, \"layout\": 1}");
 			try (TestSingleplayerContext sp = save.open()) {
 				String wrong = sp.getServer().computeOnServer(s -> firstLayout(VillageRoads.network(s.overworld()), link, route));
@@ -276,7 +306,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			return views;
 		}
 		long start = System.nanoTime();
-		List<Village> villages = network.villagesWithin(0, 0, RADIUS);
+		List<Village> villages = network.villagesWithin(CENTRE_X, CENTRE_Z, RADIUS);
 		log("%d villages within %d blocks, found in %d ms", villages.size(), RADIUS, (System.nanoTime() - start) / 1_000_000);
 		Set<String> seen = new HashSet<>();
 		List<Road> roads = new ArrayList<>();
@@ -359,6 +389,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			}
 		}
 		crossings(roads);
+		log("roads add up to %08x", roads.stream().mapToInt(r -> Arrays.hashCode(r.x) * 31 + Arrays.hashCode(r.z) * 17 + Arrays.hashCode(r.y) * 7 + Arrays.hashCode(r.kind) * 3 + Arrays.hashCode(r.look)).sum());
 		log("%d of %d road points are where a giant tree's trunk may stand", close, points);
 		if (close > 0) {
 			failures.add(close + " road points run through giant trees");
@@ -370,6 +401,17 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		Road first = roads.getFirst();
 		views.add(new View("village_exit", first, 30));
 		views.add(new View("village_gate", first, 5));
+		for (Road road : roads) {
+			for (int i = 0; i < road.length; i++) {
+				if (road.kind[i] == Road.BRIDGE && road.bridgeStart[i] == i && road.look[i] == BridgeDesign.SMALL.ordinal()) {
+					int lowest = road.y[i];
+					for (int j = i; j < i + road.bridgeLength[i]; j++) {
+						lowest = Math.min(lowest, network.exactGround((int) Math.floor(road.x[j]), (int) Math.floor(road.z[j])));
+					}
+					log("  small bridge at %.0f %d %.0f, %d long, over ground at %d", road.x[i], road.y[i], road.z[i], road.bridgeLength[i], lowest);
+				}
+			}
+		}
 		for (BridgeDesign design : BridgeDesign.values()) {
 			log("%d %s bridges", roads.stream().mapToLong(r -> java.util.stream.IntStream.range(0, r.length)
 				.filter(i -> r.kind[i] == Road.BRIDGE && r.bridgeStart[i] == i && r.look[i] == design.ordinal()).count()).sum(), design);
@@ -385,6 +427,14 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			pick(views, roads, name + "_mine", (r, i) -> r.mine(i) && r.look[i] == design.ordinal() + 1 && i == r.mineStart[i] + r.mineLength[i] / 2 ? r.mineLength[i] : -1);
 			pick(views, roads, name + "_gate", (r, i) -> i > 30 && r.mine(i) && r.look[i] == design.ordinal() + 1 && i == r.mineStart[i] ? r.mineLength[i] : -1);
 		}
+		// Where a road ends on another one that leads to the same village.
+		int forks = 0;
+		for (Road road : roads) {
+			if (road.beyondEnd > 60 && road.length > 80 && forks < 4) {
+				views.add(new View("fork" + ++forks, road, road.length - 12));
+			}
+		}
+		log("%d roads join another one on the way", roads.stream().filter(r -> r.beyondStart > 0 || r.beyondEnd > 0).count());
 		// Where another road joins at a different height.
 		pick(views, roads, "meeting", (r, i) -> {
 			int most = 0;
@@ -400,6 +450,22 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			}
 			return most;
 		});
+		pick(views, roads, "desert", (r, i) -> i % 40 == 0 && r.kind[i] == Road.GROUND && r.fromVillage(i) > 60 && network.biome(r, i).is(net.minecraft.world.level.biome.Biomes.DESERT) ? 1 : -1);
+		pick(views, roads, "beach", (r, i) -> i % 40 == 0 && r.kind[i] == Road.GROUND && r.fromVillage(i) > 60 && network.biome(r, i).is(net.minecraft.tags.BiomeTags.IS_BEACH) ? 1 : -1);
+		int inside = 0;
+		String built = "";
+		for (Road road : roads) {
+			for (int i = 20; i < road.length - 20; i += 4) {
+				double x = road.x[i];
+				double z = road.z[i];
+				if (!road.mine(i) && network.sitesNear(x, z).stream().anyMatch(site -> site.covers(x, z, 0))) {
+					inside++;
+					built = Math.round(x) + " " + road.y[i] + " " + Math.round(z);
+				}
+			}
+		}
+		foretold(level, network, roads, failures);
+		log("%d road points run through buildings of other structures %s", inside, built);
 		pick(views, roads, "climb", (r, i) -> r.kind[i] == Road.GROUND ? Math.abs(r.y[Math.min(r.length - 1, i + 20)] - r.y[Math.max(0, i - 20)]) : -1);
 		pick(views, roads, "middle", (r, i) -> r.kind[i] == Road.GROUND && i == r.length / 2 ? r.length : -1);
 		return views;
@@ -497,6 +563,49 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		} else {
 			log("%s at %.0f %d %.0f", name, best.road.x[best.index], best.road.y[best.index], best.road.z[best.index]);
 			views.add(best);
+		}
+	}
+
+	/** Buildings that the roads avoid must really stand where they were expected. */
+	private static void foretold(ServerLevel level, RoadNetwork network, List<Road> roads, List<String> failures) {
+		Set<RoadNetwork.Site> seen = new HashSet<>();
+		int right = 0;
+		for (Road road : roads) {
+			for (int i = 0; i < road.length && seen.size() < 8; i += 40) {
+				for (RoadNetwork.Site site : network.sitesNear(road.x[i], road.z[i])) {
+					if (seen.add(site)) {
+						var box = site.pieces().getFirst();
+						var chunk = new net.minecraft.world.level.ChunkPos(box.minX() + box.maxX() >> 5, box.minZ() + box.maxZ() >> 5);
+						level.getChunk(chunk.x(), chunk.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_REFERENCES);
+						right += net.livingseasons.compat.Compat.structuresAt(level.structureManager(), chunk).stream().flatMap(start -> start.getPieces().stream())
+							.anyMatch(piece -> piece.getBoundingBox().minX() == box.minX() && piece.getBoundingBox().maxZ() == box.maxZ()) ? 1 : 0;
+					}
+				}
+			}
+		}
+		log("%d of %d foretold buildings are there", right, seen.size());
+		if (right < seen.size()) {
+			failures.add("buildings are not where they were foretold");
+		}
+	}
+
+	/** Every barrel in a mine holds something for whoever opens it. */
+	private static void barrels(ServerLevel level, View view, List<String> failures) {
+		int full = 0;
+		int empty = 0;
+		Set<BlockPos> seen = new HashSet<>();
+		for (int i = view.road.mineStart[view.index]; view.road.mine(view.index) && i < view.road.mineStart[view.index] + view.road.mineLength[view.index]; i += 3) {
+			for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(view.road.x[i] - 9, view.road.y[i], view.road.z[i] - 9), BlockPos.containing(view.road.x[i] + 9, view.road.y[i] + 4, view.road.z[i] + 9))) {
+				if (level.getBlockState(p).is(Blocks.BARREL) && seen.add(p.immutable())) {
+					boolean loot = level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity barrel && barrel.getLootTable() != null;
+					full += loot ? 1 : 0;
+					empty += loot ? 0 : 1;
+				}
+			}
+		}
+		log("%s: %d barrels with loot, %d without", view.name, full, empty);
+		if (empty > 0) {
+			failures.add(empty + " barrels without loot in " + view.name);
 		}
 	}
 
@@ -601,7 +710,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		java.util.stream.IntStream.range(0, size).parallel().forEach(i -> {
 			int h = network.maxY();
 			for (int j = 0; j < size; j++) {
-				h = network.ground(i * STEP - RADIUS, j * STEP - RADIUS, h);
+				h = network.ground(CENTRE_X + i * STEP - RADIUS, CENTRE_Z + j * STEP - RADIUS, h);
 				int sea = network.seaLevel();
 				int v = Math.clamp(90 + (h - sea) * 3 / 4, 0, 255);
 				img.setRGB(i, j, h < sea - 1 ? 0x2850a0 : v << 16 | Math.min(255, v + 25) << 8 | v);
@@ -628,8 +737,8 @@ public class RoadsVisualTest implements FabricClientGameTest {
 	}
 
 	private static void dot(BufferedImage img, double x, double z, int r, int color) {
-		int px = (int) ((x + RADIUS) * 3 / STEP);
-		int pz = (int) ((z + RADIUS) * 3 / STEP);
+		int px = (int) ((x - CENTRE_X + RADIUS) * 3 / STEP);
+		int pz = (int) ((z - CENTRE_Z + RADIUS) * 3 / STEP);
 		for (int i = px - r; i <= px + r; i++) {
 			for (int j = pz - r; j <= pz + r; j++) {
 				if (i >= 0 && j >= 0 && i < img.getWidth() && j < img.getHeight()) {

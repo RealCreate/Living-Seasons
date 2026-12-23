@@ -1,0 +1,7 @@
+{
+  "parent": "livingseasons:block/runestone/shape/wayshrine_item",
+  "textures": {
+    "stone": "livingseasons:block/runestone/red_sandstone_wayshrine",
+    "particle": "minecraft:block/red_sandstone_top"
+  }
+}

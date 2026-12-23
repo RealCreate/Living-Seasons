@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "livingseasons:wayshrine",
+  "key": {
+    "S": "minecraft:cut_red_sandstone",
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:lantern"
+  },
+  "pattern": [
+    " S ",
+    "ALA",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:red_sandstone_wayshrine"
+  }
+}

@@ -174,7 +174,7 @@ final class BridgeArchitect {
 				continue;
 			}
 			for (int c = -RAIL; c <= RAIL; c++) {
-				b.leg(a, c, base(a) - 1, masonry(a, c));
+				b.bank(a, c, base(a) - 1, masonry(a, c));
 			}
 		}
 	}
@@ -184,14 +184,14 @@ final class BridgeArchitect {
 		for (int a = 0; a < length; a += length - 1) {
 			for (int c = -RAIL; c <= RAIL; c += 2 * RAIL) {
 				int foot = base(a) + 1;
-				b.leg(a, c, foot - 1, masonry(a, c));
+				b.bank(a, c, foot - 1, masonry(a, c));
 				for (int up = 0; up < height; up++) {
 					b.put(a, c, foot + up, up == height - 1 ? stone.accent : body(a, c, foot + up));
 				}
 				b.put(a, c, foot + height, lamps ? Blueprint.lantern(false) : stone.slab.defaultBlockState());
 				// Steps lead down from the pillar to the road and to the wall.
 				b.put(a + end(a), c, foot, Blueprint.stairs(steps(a, c, foot), b.along(-end(a))));
-				b.leg(a + end(a), c, foot - 1, masonry(a + end(a), c));
+				b.bank(a + end(a), c, foot - 1, masonry(a + end(a), c));
 			}
 		}
 	}
@@ -258,6 +258,16 @@ final class BridgeArchitect {
 			double u = Math.min(1, Math.abs(a - middle) / half);
 			double drop = rise * (1 - Math.sqrt(1 - u * u));
 			out[a - from] = base(a) - crown - (int) Math.round(drop);
+		}
+		// Under a sloping deck that can dip and rise again. An arch only ever rises towards its middle.
+		int last = out.length - 1;
+		for (int k = 1; 2 * k <= last; k++) {
+			out[k] = Math.clamp(out[k - 1], out[k], base(from + k) - crown);
+			out[last - k] = Math.clamp(out[last - k + 1], out[last - k], base(to - k) - crown);
+		}
+		for (int k = last / 2; k > 0; k--) {
+			out[k - 1] = Math.min(out[k - 1], out[k]);
+			out[last - k + 1] = Math.min(out[last - k + 1], out[last - k]);
 		}
 		return out;
 	}
@@ -756,12 +766,9 @@ final class BridgeArchitect {
 			double line = b.top[from] + (b.top[to] - b.top[from]) * (double) (a - from) / (to - from);
 			int half = (int) Math.round(Math.max(line, b.top[a]) + 4 + (2 * TOWER - 5) * t * t);
 			int y = Math.floorDiv(half, 2);
-			b.put(a, c, y, half % 2 == 0 ? stone.slab.defaultBlockState() : Blueprint.topSlab(stone.slab));
-			// Steep parts need whole blocks to hold together.
-			int near = Math.min(a - from, to - a) == 1 ? 0 : 1;
-			if (before != Integer.MIN_VALUE && Math.abs(half - before) >= 2 || near == 0) {
-				b.put(a, c, y, body(a, c, y));
-			}
+			// Whole blocks where it is steep and at every other half step, so that each piece touches the next one and its post.
+			boolean whole = half % 2 != 0 || before != Integer.MIN_VALUE && Math.abs(half - before) >= 2 || Math.min(a - from, to - a) == 1;
+			b.put(a, c, y, whole ? body(a, c, y) : stone.slab.defaultBlockState());
 			before = half;
 			for (int post = base(a) + 1; post < y; post++) {
 				if (post == base(a) + 1 || Math.min(a - from, to - a) % 2 == 0) {
@@ -860,7 +867,7 @@ final class BridgeArchitect {
 			for (int s = -1; s <= 1; s += 2) {
 				int c = s * RAIL;
 				if (sill) {
-					b.leg(a, c, base(a), masonry(a, c));
+					b.bank(a, c, base(a), masonry(a, c));
 					b.put(a, c, base(a) + 1, stone.wall.defaultBlockState());
 					b.put(a, c, base(a) + 2, a == 0 == s > 0 ? Blueprint.lantern(false) : stone.slab.defaultBlockState());
 				} else if (boards) {
@@ -893,7 +900,7 @@ final class BridgeArchitect {
 	private void sills() {
 		for (int a = 0; a < length; a += length - 1) {
 			for (int c = -RAIL; c <= RAIL; c++) {
-				b.leg(a, c, base(a) - 1, masonry(a, c));
+				b.bank(a, c, base(a) - 1, masonry(a, c));
 			}
 		}
 	}

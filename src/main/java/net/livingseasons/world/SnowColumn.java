@@ -1,5 +1,6 @@
 package net.livingseasons.world;
 
+import net.livingseasons.worldgen.roads.VillageRoads;
 import net.livingseasons.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -103,6 +104,9 @@ public final class SnowColumn {
 	/** The same with other {@link Block} update flags. */
 	public static int setLayers(ServerLevel level, BlockPos base, int total, int flags) {
 		total = Math.clamp(total, 0, MAX_LAYERS);
+		if (total > 0) {
+			total = Math.min(total, VillageRoads.snowLimit(level, base));
+		}
 		int placed = 0;
 		BlockPos.MutableBlockPos p = base.mutable();
 		for (int i = 0; i < MAX_LAYERS / 8; i++) {

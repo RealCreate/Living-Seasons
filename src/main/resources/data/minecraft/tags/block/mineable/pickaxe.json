@@ -1,6 +1,6 @@
 {
-  "replace": false,
   "values": [
-    "livingseasons:thin_ice"
+    "livingseasons:thin_ice",
+    "#livingseasons:runestones"
   ]
 }

@@ -3,6 +3,7 @@ package net.livingseasons.world;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +32,12 @@ public final class SnowSim {
 	public static void snowfall(ServerLevel level, int x, int z, RandomSource random) {
 		SeasonsConfig cfg = SeasonsConfig.INSTANCE;
 		SnowColumn col = SnowColumn.at(level, x, z);
+
+		// Roads are kept clear, also of snow that fell before they were.
+		if (col.layers > 0 && col.layers > VillageRoads.snowLimit(level, col.base)) {
+			SnowColumn.setLayers(level, col.base, col.layers);
+			return;
+		}
 
 		// Steep roofs: snow can't sit on stairs, it slides down to the eaves.
 		BlockState groundState = level.getBlockState(col.ground());
