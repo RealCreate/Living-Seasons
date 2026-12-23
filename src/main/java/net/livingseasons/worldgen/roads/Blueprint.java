@@ -42,7 +42,7 @@ final class Blueprint {
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
 	/** A post or pier from a height down to the ground, or from the ground up to a height above it. */
-	private record Leg(int a, int c, int top, int aboveGround, boolean onLand, IntFunction<BlockState> of) {
+	private record Leg(int a, int c, int top, int aboveGround, boolean onLand, boolean onBank, IntFunction<BlockState> of) {
 	}
 
 	final int length;
@@ -155,17 +155,22 @@ final class Blueprint {
 
 	/** From a height down to the ground, through water. */
 	void leg(int a, int c, int y, IntFunction<BlockState> of) {
-		legs.add(new Leg(a, c, y, 0, false, of));
+		legs.add(new Leg(a, c, y, 0, false, false, of));
+	}
+
+	/** Like leg, for masonry that rests on the bank. Over the mouth of a cave it stays short, instead of standing on a stilt. */
+	void bank(int a, int c, int y, IntFunction<BlockState> of) {
+		legs.add(new Leg(a, c, y, 0, false, true, of));
 	}
 
 	/** From the ground up, but no higher than a limit. */
 	void foot(int a, int c, int height, int highest, IntFunction<BlockState> of) {
-		legs.add(new Leg(a, c, highest, height, false, of));
+		legs.add(new Leg(a, c, highest, height, false, false, of));
 	}
 
 	/** Like foot, but only on dry land and only in the air. */
 	void plant(int a, int c, int height, int highest, IntFunction<BlockState> of) {
-		legs.add(new Leg(a, c, highest, height, true, of));
+		legs.add(new Leg(a, c, highest, height, true, false, of));
 	}
 
 	// ---------------------------------------------------------------- turned blocks
@@ -220,6 +225,11 @@ final class Blueprint {
 	/** Call once everything is drawn. */
 	Blueprint finish() {
 		for (long key : blocks.keySet()) {
+			BlockState state = blocks.get(key);
+			// Fences, lamps and hedges would hover half a block above a slab. Make it a whole block of the same material.
+			if (state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM && blocks.containsKey(BlockPos.offset(key, Direction.UP))) {
+				blocks.put(key, state.setValue(SlabBlock.TYPE, SlabType.DOUBLE));
+			}
 			blocksByChunk.computeIfAbsent(ChunkPos.pack(BlockPos.getX(key) >> 4, BlockPos.getZ(key) >> 4), k -> new ArrayList<>()).add(key);
 		}
 		for (Leg leg : legs) {
@@ -253,7 +263,8 @@ final class Blueprint {
 			if (leg.onLand && !at.get(x, ground + 1, z).getFluidState().isEmpty()) {
 				continue;
 			}
-			for (int y = top; y > ground && y > top - 160; y--) {
+			int deepest = leg.onBank && ground < Math.min(top, floor[Math.clamp(leg.a, 0, length - 1)]) - 10 ? 3 : 160;
+			for (int y = top; y > ground && y > top - deepest; y--) {
 				if (leg.onLand) {
 					at.hang(x, y, z, leg.of.apply(y));
 				} else {

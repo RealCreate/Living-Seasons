@@ -32,12 +32,13 @@ enum RoadStyle {
 	BOARDS(Blocks.DIRT, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_SLAB,
 		Masonry.mix(Blocks.DIRT_PATH, 48, Blocks.MOSSY_COBBLESTONE, 27, Blocks.COBBLESTONE, 25),
 		Masonry.mix(Blocks.MOSS_BLOCK, 40, Blocks.MOSSY_COBBLESTONE, 30, Blocks.COARSE_DIRT, 30)),
-	SAND(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_SLAB,
-		Masonry.mix(Blocks.SMOOTH_SANDSTONE, 88, Blocks.SANDSTONE, 12),
-		Masonry.mix(Blocks.SANDSTONE, 40, Blocks.CUT_SANDSTONE, 22, Blocks.BIRCH_PLANKS, 22, Blocks.SMOOTH_SANDSTONE, 16)),
+	/** Trodden earth with birch boards, brown enough to stand out from the sand around it. */
+	SAND(Blocks.SANDSTONE, Blocks.BIRCH_PLANKS, Blocks.BIRCH_SLAB,
+		Masonry.mix(Blocks.DIRT_PATH, 40, Blocks.PACKED_MUD, 30, Blocks.COARSE_DIRT, 12, Blocks.BIRCH_PLANKS, 18),
+		Masonry.mix(Blocks.PACKED_MUD, 32, Blocks.BIRCH_PLANKS, 26, Blocks.COARSE_DIRT, 24, Blocks.DIRT_PATH, 18)),
 	RED_SAND(Blocks.RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE_SLAB,
-		Masonry.mix(Blocks.SMOOTH_RED_SANDSTONE, 85, Blocks.RED_SANDSTONE, 15),
-		Masonry.mix(Blocks.RED_SANDSTONE, 40, Blocks.CUT_RED_SANDSTONE, 30, Blocks.TERRACOTTA, 30));
+		Masonry.mix(Blocks.PACKED_MUD, 38, Blocks.DIRT_PATH, 26, Blocks.BIRCH_PLANKS, 18, Blocks.CUT_RED_SANDSTONE, 18),
+		Masonry.mix(Blocks.PACKED_MUD, 34, Blocks.CUT_RED_SANDSTONE, 24, Blocks.BIRCH_PLANKS, 22, Blocks.TERRACOTTA, 20));
 
 	/** Goes under the road where the ground is too low. */
 	final BlockState fill;
