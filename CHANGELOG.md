@@ -5,6 +5,8 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 ## 1.4.0
 
+This version is for Minecraft 26.4 and 26.4.1 only. For 26.1 to 26.3, 1.3.1 is the last version for now.
+
 - **A road network across the whole land, and mines through mountains.** In new worlds every village is linked to its neighbours all around, four or five roads each instead of two, and no road runs past another village.
   - Where a mountain stands in the way, a mine goes straight through it, up to 640 blocks long. Five styles by biome: heavy timber, cobbled walls, mossy stone with glow berries, brick vaults and dark stone. Rails, lanterns, barrels and mine carts lie inside, some carts with a chest.
   - Where a mine breaks into a cave it goes on over a boardwalk with railings, on posts or hanging from chains.
