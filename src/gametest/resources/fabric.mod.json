@@ -13,6 +13,7 @@
 			"net.livingseasons.test.SkillsScreenTest",
 			"net.livingseasons.test.AdventuringTest",
 			"net.livingseasons.test.WeaponsTest",
+			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.FeaturesTest",
 			"net.livingseasons.test.FloodTest",

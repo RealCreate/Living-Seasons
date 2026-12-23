@@ -181,6 +181,9 @@ public final class Exploring {
 		if (data.has(Perk.FRESH_EYES)) {
 			FRESH_UNTIL.put(player.getUUID(), player.level().getServer().overworld().getGameTime() + FRESH_EYES_TICKS);
 		}
+		if (data.rank(Upgrade.TALES) > 0) {
+			player.giveExperiencePoints(Math.round(data.value(Upgrade.TALES)));
+		}
 		if (data.has(Perk.TRAILBLAZER)) {
 			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, true, false, true));
 			player.addEffect(new MobEffectInstance(MobEffects.SPEED, 1200, 0, true, false, true));

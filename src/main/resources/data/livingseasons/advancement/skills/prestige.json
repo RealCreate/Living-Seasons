@@ -1,0 +1,1 @@
+{"parent":"livingseasons:skills/grandmaster","display":{"icon":{"id":"minecraft:gold_block"},"title":"From the Top","description":"Reach Prestige I in any skill","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

@@ -11,6 +11,7 @@ import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.Trial;
+import net.livingseasons.skills.Upgrade;
 import net.minecraft.network.chat.Component;
 
 import java.util.Map;
@@ -24,7 +25,8 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			Map.entry("luck", 12000), Map.entry("axes", 2600), Map.entry("spears", 400), Map.entry("tridents", 1300), Map.entry("exploration", 6100)),
 		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4, "fishing", 1, "luck", 2, "axes", 1, "tridents", 1, "exploration", 2),
 		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75, "fi2", 12, "ag1", 3140, "lu3", 2, "ax2", 6),
-		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter", "luck:0", "treasure_sense"));
+		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter", "luck:0", "treasure_sense"),
+		Map.of(), Map.of());
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -71,6 +73,40 @@ public class SkillsScreenTest implements FabricClientGameTest {
 			}
 			TestCompat.clearToasts(context);
 			context.takeScreenshot("skills_perk_taken");
+
+			// Prestige: archery is at level 100. The button takes two clicks, and so does an upgrade.
+			open(context, Skill.ARCHERY);
+			click(context, 217 + 80, 58);
+			context.waitTicks(5);
+			if (server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()).prestige(Skill.ARCHERY)) != 0) {
+				throw new AssertionError("One click must not begin a prestige");
+			}
+			TestCompat.clearToasts(context);
+			context.takeScreenshot("skills_prestige_button");
+			click(context, 217 + 80, 58);
+			context.waitTicks(10);
+			SkillData after = server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()));
+			if (after.prestige(Skill.ARCHERY) != 1 || after.level(Skill.ARCHERY) != 1 || after.points(Skill.ARCHERY) != 2 || !after.has(Perk.HEADHUNTER)) {
+				throw new AssertionError("Archery must be in Prestige I with 2 points and its perks, not " + after);
+			}
+			click(context, 217 + 14 + 54 + 13, 140);
+			TestCompat.clearToasts(context);
+			context.takeScreenshot("skills_upgrade_picked");
+			click(context, 217 + 14 + 54 + 13, 140);
+			context.waitTicks(10);
+			after = server.computeOnServer(s -> Skills.data(s.getPlayerList().getPlayers().getFirst()));
+			if (after.rank(Upgrade.STALKER) != 1 || after.points(Skill.ARCHERY) != 1) {
+				throw new AssertionError("The second click must buy the upgrade: " + after);
+			}
+			server.runCommand("skills set @p toughness 63 3");
+			server.runCommand("execute as @p run skills upgrade toughness stone_blood");
+			server.runCommand("execute as @p run skills upgrade toughness stone_blood");
+			server.runCommand("execute as @p run skills upgrade toughness fireproof");
+			context.waitTicks(5);
+			open(context, Skill.TOUGHNESS);
+			hover(context, 5, 5);
+			TestCompat.clearToasts(context);
+			context.takeScreenshot("skills_prestige");
 
 			click(context, 217 + 157, 15);
 			if (context.computeOnClient(mc -> ClientCompat.screen(mc) != null)) {
@@ -134,8 +170,8 @@ public class SkillsScreenTest implements FabricClientGameTest {
 				if (Skill.Chapter.values().length * 6 < Skill.values().length || skill.chapter().skills().size() > 6 || !skill.chapter().skills().contains(skill)) {
 					out.append(skill.displayName).append(" has no row in the book\n");
 				}
-				if (mc.font.width(Skills.effectText(skill, 100)) > 100) {
-					out.append(Skills.effectText(skill, 100)).append('\n');
+				if (mc.font.width(Skills.effectText(skill, 1.3f)) > 100) {
+					out.append(Skills.effectText(skill, 1.3f)).append('\n');
 				}
 			}
 			return out.toString();

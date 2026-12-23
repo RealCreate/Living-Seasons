@@ -55,7 +55,7 @@ public final class Adventuring {
 
 	static void init() {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> refreshAttributes(newPlayer));
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !dodges(entity, source));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && Prestige.ignores(player, source)) && !dodges(entity, source));
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !cheatsDeath(entity, source));
 	}
 
@@ -71,10 +71,11 @@ public final class Adventuring {
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
 		SkillData data = Skills.data(player);
 		boolean on = cfg.skills;
-		modify(player, Attributes.MOVEMENT_SPEED, on ? Leveling.bonus(data.level(Skill.AGILITY), cfg.moveSpeedAtMax) : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		modify(player, Attributes.LUCK, on ? Leveling.bonus(data.level(Skill.LUCK), 2f) : 0, AttributeModifier.Operation.ADD_VALUE);
+		modify(player, Attributes.MOVEMENT_SPEED, on ? Leveling.bonus(data, Skill.AGILITY, cfg.moveSpeedAtMax) : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		modify(player, Attributes.LUCK, on ? Leveling.bonus(data, Skill.LUCK, 2f) : 0, AttributeModifier.Operation.ADD_VALUE);
 		modify(player, Attributes.STEP_HEIGHT, on && data.has(Perk.MOUNTAIN_GOAT) ? 0.4 : 0, AttributeModifier.Operation.ADD_VALUE);
 		modify(player, Attributes.SAFE_FALL_DISTANCE, on && data.has(Perk.SOFT_LANDING) ? 5 : 0, AttributeModifier.Operation.ADD_VALUE);
+		Prestige.refresh(player);
 	}
 
 	private static void modify(ServerPlayer player, Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
@@ -121,9 +122,13 @@ public final class Adventuring {
 		}
 	}
 
+	private static float dodgeChance(SkillData data) {
+		return (data.has(Perk.DODGE) ? 0.12f : 0f) + data.value(Upgrade.CHARMED);
+	}
+
 	private static boolean dodges(LivingEntity entity, DamageSource source) {
 		if (!SkillsConfig.INSTANCE.skills || !(entity instanceof ServerPlayer player) || source.getEntity() == null || source.getEntity() == entity
-			|| source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !Skills.data(player).has(Perk.DODGE) || player.getRandom().nextFloat() >= 0.12f) {
+			|| source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || player.getRandom().nextFloat() >= dodgeChance(Skills.data(player))) {
 			return false;
 		}
 		player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.4), player.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
@@ -212,7 +217,7 @@ public final class Adventuring {
 		if (nursery) {
 			child.setAge(AgeableMob.BABY_START_AGE / 2);
 		}
-		if (parent.getRandom().nextFloat() < Leveling.bonus(data.level(Skill.HUSBANDRY), SkillsConfig.INSTANCE.twinChanceAtMax)) {
+		if (parent.getRandom().nextFloat() < Leveling.bonus(data, Skill.HUSBANDRY, SkillsConfig.INSTANCE.twinChanceAtMax)) {
 			AgeableMob twin = parent.getBreedOffspring(level, partner);
 			if (twin != null) {
 				twin.setBaby(true);
@@ -240,7 +245,7 @@ public final class Adventuring {
 			return 0;
 		}
 		SkillData data = Skills.data(player);
-		float speed = 1f + Leveling.bonus(data.level(Skill.FISHING), SkillsConfig.INSTANCE.biteSpeedAtMax);
+		float speed = 1f + Leveling.bonus(data, Skill.FISHING, SkillsConfig.INSTANCE.biteSpeedAtMax);
 		if (data.has(Perk.ICE_FISHER) && SeasonClock.season() == Season.WINTER) {
 			speed *= 1.5f;
 		}
@@ -257,6 +262,7 @@ public final class Adventuring {
 		if (now % 5 == 0) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Exploring.onRoad(player, Skills.data(player).has(Perk.PATHFINDER));
+				Prestige.refresh(player);
 			}
 		}
 		if (now % 100 == 0) {

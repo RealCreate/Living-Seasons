@@ -5,12 +5,16 @@ public final class Leveling {
 	private Leveling() {
 	}
 
-	/** Total XP needed to reach a level. Level 20 is about 30 felled oaks, level 100 about 1800. */
 	public static int totalXpFor(int level) {
+		return totalXpFor(level, 0);
+	}
+
+	/** Total XP needed to reach a level. Level 20 is about 30 felled oaks, level 100 about 1800, and more in every prestige. */
+	public static int totalXpFor(int level, int prestige) {
 		if (level <= 1) {
 			return 0;
 		}
-		return (int) Math.round(0.6 * Math.pow(level - 1, 2.5) * SkillsConfig.INSTANCE.xpCurveMultiplier);
+		return (int) Math.round(0.6 * Math.pow(level - 1, 2.5) * SkillsConfig.INSTANCE.xpCurveMultiplier * (1 + prestige * SkillsConfig.INSTANCE.prestigeXpStep));
 	}
 
 	/** The highest level this skill can reach before its next trial is passed. */
@@ -18,10 +22,10 @@ public final class Leveling {
 		return Math.min(Skill.MAX_LEVEL, Skill.TIER_LEVELS * (passed + 1));
 	}
 
-	public static int levelFor(int xp, int passed) {
+	public static int levelFor(int xp, int passed, int prestige) {
 		int cap = SkillsConfig.INSTANCE.trials ? levelCap(passed) : Skill.MAX_LEVEL;
 		int level = 1;
-		while (level < cap && xp >= totalXpFor(level + 1)) {
+		while (level < cap && xp >= totalXpFor(level + 1, prestige)) {
 			level++;
 		}
 		return level;
@@ -42,14 +46,19 @@ public final class Leveling {
 		return (Math.clamp(level, 1, Skill.MAX_LEVEL) - 1) / (float) (Skill.MAX_LEVEL - 1);
 	}
 
-	/** Felling time as a multiple of chopping every log: 1.5 at level 1 down to 0.3 at level 100 by default. */
-	public static float fellingTime(int level) {
+	/** Felling time as a multiple of chopping every log: 1.5 at level 1 down to 0.3 at level 100 by default. Past that, Mastery makes it that much faster. */
+	public static float fellingTime(float power) {
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
-		return cfg.fellingTimeAtLevel1 + (cfg.fellingTimeAtLevel100 - cfg.fellingTimeAtLevel1) * t(level);
+		return (cfg.fellingTimeAtLevel1 + (cfg.fellingTimeAtLevel100 - cfg.fellingTimeAtLevel1) * Math.min(1f, power)) / Math.max(1f, power);
 	}
 
-	/** Bonus for mining speed, sword and arrow damage, and the farming extra-crop chance: 0 at level 1, the config maximum at 100. */
-	public static float bonus(int level, float atMax) {
-		return atMax * t(level);
+	/** What a skill gives: nothing at level 1, the config maximum at level 100, and up to 30% more with Mastery. */
+	public static float bonus(SkillData data, Skill skill, float atMax) {
+		return atMax * data.power(skill);
+	}
+
+	/** The same for what makes something less, such as damage: never all of it. */
+	public static float reduction(SkillData data, Skill skill, float atMax) {
+		return Math.min(0.95f, bonus(data, skill, atMax));
 	}
 }

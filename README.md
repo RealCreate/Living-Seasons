@@ -157,13 +157,39 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | Shields | Bulwark (-10% damage while carrying a shield) or Shield Bash (throws the attacker back) | Rally (blocking heals half a heart) or Arrow Catcher (blocked arrows go into your inventory) |
 | Exploration | Pathfinder (20% faster on roads) or Fresh Eyes (+50% XP in every skill for 5 minutes after a discovery) | Trailblazer (a discovery heals you and gives Speed) or Cave Eyes (see in the dark underground) |
 
+- **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. You keep the bonus, the perks and the trials you passed. Levels take 1.5 times the XP in Prestige I, up to 3.5 times in Prestige V.
+
+![Toughness in Prestige III, with its upgrades](docs/prestige.png)
+
+- **Upgrades.** Every prestige gives 2 points for that skill's three upgrades, for good. Each has three ranks, which cost 1, 1 and 2 points. Everything costs 12 and five prestiges give 10, so you choose. Every skill has Mastery, which makes what its level gives you 10 / 20 / 30% stronger, and two of its own:
+
+| Skill | Upgrades (values at rank I / II / III) |
+|---|---|
+| Woodcutting | **Long Arms**: Reach 0.5 / 1 / 1.5 blocks further with an axe. **Golden Bough**: 3 / 6 / 9% chance of a golden apple from a tree you fell. |
+| Mining | **Long Haft**: Reach 0.5 / 1 / 1.5 blocks further with a pickaxe. **Rich Seam**: 5 / 10 / 15% chance that an ore drops twice. |
+| Digging | **Sure Step**: Soul sand, honey and other slow ground slow you 33 / 67 / 100% less. **Buried Riches**: 0.5 / 1 / 1.5% chance to dig up treasure from soil, sand and gravel. |
+| Farming | **Hearty**: 1 / 2 / 3 more hearts. **Golden Harvest**: 1 / 2 / 3% chance of a golden carrot from every harvest. |
+| Fishing | **Deep Breath**: Your breath lasts 100 / 200 / 300% longer underwater. **Full Creel**: 10 / 20 / 30% chance to pull up two instead of one. |
+| Husbandry | **Companion**: Your pets deal 15 / 30 / 45% more damage and take that much less. **Plenty**: 10 / 20 / 30% chance that an animal you slay drops everything twice. |
+| Swords | **Quick Blade**: Swing a sword 5 / 10 / 15% faster. **Wide Sweep**: Sweeping hits deal 20 / 40 / 60% of your damage on top. |
+| Axes | **Heavy Swing**: Swing an axe 6 / 12 / 18% faster. **Bloodlust**: Slaying something with an axe heals 0.5 / 1 / 1.5 hearts. |
+| Spears | **Charge**: Move 5 / 10 / 15% faster while holding a spear. **Firm Grip**: Enemies hit you back 25 / 50 / 75% less far while you hold a spear. |
+| Maces | **Skyfall**: Fall 3 / 6 / 9 blocks further unhurt while holding a mace. **Stunner**: 8 / 16 / 24% chance that a mace hit stuns for 2 seconds. |
+| Tridents | **Sea Legs**: Water slows you 25 / 50 / 75% less while you hold a trident. **Salt in the Wound**: Tridents deal 10 / 20 / 30% more damage to anyone wet. |
+| Archery | **Stalker**: Move 5 / 10 / 15% faster while holding a bow or crossbow. **Hunter's Mark**: What you hit glows through walls for 3 / 6 / 9 seconds. |
+| Exploration | **Quiet Traveler**: Monsters notice you from 15 / 30 / 45% less far. **Tales to Tell**: Every discovery gives 25 / 50 / 75 experience points. |
+| Agility | **Spring Heels**: Jump 8 / 16 / 24% stronger. **Cat's Paws**: Sneak 50 / 100 / 150% faster. |
+| Luck | **Gem Eye**: 3 / 6 / 9% chance of an emerald from a monster you slay. **Charmed**: 3 / 6 / 9% chance that an attack misses you. |
+| Toughness | **Stone Blood**: 2 / 4 / 6 absorption hearts that come back after 30 seconds without damage. **Fireproof**: Fire and lava hurt you 33 / 67 / 100% less. |
+| Shields | **Braced**: Hits push you 25 / 50 / 75% less far while you carry a shield. **Plated**: 1 / 2 / 3 more armor while you carry a shield. |
+
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
 ## Advancements
 
 ![The Chronicle, open at Ruins and Roads](docs/chronicle.png)
 
-404 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
+406 advancements in 14 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -197,7 +223,9 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 |---|---|
 | `/skills [player]` | Shows levels, titles, trials and perks. Naming another player is for operators. |
 | `/skills perk <skill> <perk>` | Chooses a perk at Journeyman or Master (the K screen does this too). |
-| `/skills set <player> <skill> <level>` | Sets a skill level and passes the trials below it. |
+| `/skills prestige <skill>` | Starts a skill at level 100 again as its next prestige. |
+| `/skills upgrade <skill> <upgrade>` | Spends points on the next rank of an upgrade. |
+| `/skills set <player> <skill> <level> [prestige]` | Sets a skill level and passes the trials below it. |
 | `/skills trial <player> <skill>` | Passes the skill's current trial. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
@@ -224,7 +252,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`. On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## Building
 
