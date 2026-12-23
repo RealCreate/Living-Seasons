@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.13.0
+## 1.14.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
@@ -15,6 +15,18 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
   - Horses and all other vanilla animals ask for nothing. `mountDemands` in the skills config turns it off.
   - Mods and data packs can add their own animals with a small file, see the readme.
 - **Luck saves food.** The luckier you are, the more often a wild horse or proud mount does not use up what you feed it.
+
+## 1.13.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Fell every tree.** Chopping with an axe now brings down any natural tree whole: the giants, very wide trees, dead trees without leaves, the giant fungi of the Nether and the trees of other mods. Tiny dead shrubs still go log by log, and log houses stay up.
+- **You grow into it.** Small trees fall from level 1, and higher Woodcutting levels fell bigger ones: up to 160 logs at first, 350 from level 20, 800 from level 40, 1500 from level 60 and 3000 from level 80. From Prestige I every tree comes down in one go. The skills book shows what you can fell, and a tree that is too big tells you what you need.
+- **Only the tree you chop falls.** Before, trees whose branches touched came down together.
+- **Big trees fall from the top down** over a few seconds, and their wood lies in stacks at the stump instead of thousands of loose items.
+- **Replanter plants the right sapling**, also for other mods' trees, and four of them for dark oaks and pale oaks where there is room.
+- A finished chop always brings the whole tree down, even if your axe breaks from it.
+- In `livingseasons-skills.json`, `fellingSizes` replaces `maxTreeLogs`. If you had changed that, set it again there.
 
 ## 1.12.3
 

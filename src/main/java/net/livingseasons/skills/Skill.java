@@ -19,7 +19,7 @@ public enum Skill {
 		List.of(
 			Trial.distinct("wc1", "Fell trees of 3 different kinds", 3, Trial.Kind.TREE_FELLED, e -> e.key()),
 			Trial.count("wc2", "Fell 10 trees in winter", 10, Trial.Kind.TREE_FELLED, e -> e.season() == Season.WINTER ? 1 : 0),
-			Trial.count("wc3", "Fell a giant tree of 40 or more logs", 1, Trial.Kind.TREE_FELLED, e -> e.amount() >= 40 ? 1 : 0),
+			Trial.count("wc3", "Fell a big tree of 40 or more logs", 1, Trial.Kind.TREE_FELLED, e -> e.amount() >= 40 ? 1 : 0),
 			Trial.distinct("wc4", "Fell trees of 6 different kinds", 6, Trial.Kind.TREE_FELLED, e -> e.key())),
 		Perk.LOG_CARRIER, Perk.REPLANTER, Perk.CLEAN_CUT, Perk.GIANT_SLAYER),
 	MINING("mining", "Mining", ItemTags.PICKAXES, null, 1f, null,

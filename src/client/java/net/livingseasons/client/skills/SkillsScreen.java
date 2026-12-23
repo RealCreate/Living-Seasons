@@ -13,6 +13,7 @@ import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.SkillsConfig;
 import net.livingseasons.skills.Trial;
+import net.livingseasons.skills.TreeFelling;
 import net.livingseasons.skills.Upgrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -160,10 +161,19 @@ public class SkillsScreen extends DrawnScreen {
 			Component.literal("Red").withStyle(ChatFormatting.RED).append(plain(" trial   "))
 				.append(Component.literal("Blue").withColor(TOOLTIP_BLUE)).append(plain(" your choice")))));
 
-		hints.add(new Hint(RIGHT, 70, 110, 15, List.of(
+		boolean felling = selected == Skill.WOODCUTTING && SkillsConfig.INSTANCE.treeFelling;
+		List<Component> effect = new ArrayList<>(List.of(
 			gold(Skills.effectText(selected, data.power(selected))),
 			text(Skills.effectHelp(selected)),
-			plain(again ? "You keep this in every prestige. Mastery adds to it." : "At level 100: " + Skills.effectValue(selected, 1f)))));
+			plain(again ? "You keep this in every prestige. Mastery adds to it." : "At level 100: " + Skills.effectValue(selected, 1f))));
+		if (felling) {
+			boolean all = TreeFelling.fellsEverything(data);
+			effect.add(Component.literal(all ? "You can fell every tree, even the giants." : "You can fell trees of up to " + TreeFelling.maxLogs(data) + " logs.").withStyle(ChatFormatting.GREEN));
+			if (!all) {
+				effect.add(plain("Bigger trees lose one log at a time. The shields below show when you can fell more, and giants come down from " + TreeFelling.giantsFrom() + "."));
+			}
+		}
+		hints.add(new Hint(RIGHT, 70, 110, 15, effect));
 
 		if (hasSeasonBonus()) {
 			String season = selected.bonusSeason.displayName();
@@ -185,6 +195,10 @@ public class SkillsScreen extends DrawnScreen {
 			}
 			if (!again && (i == 1 || i == 3)) {
 				lines.add(Component.literal("Unlocks a perk").withColor(TOOLTIP_BLUE));
+			}
+			if (felling && !again) {
+				lines.add(Component.literal(i < 4 ? "Fells trees of up to " + TreeFelling.maxLogsAt(at) + " logs"
+					: SkillsConfig.INSTANCE.maxPrestige == 0 ? "Fells every tree, even the giants" : "Prestige I after this fells every tree, even the giants").withStyle(ChatFormatting.GREEN));
 			}
 			if (milestone(i, data, selected) == Milestone.EARNED) {
 				lines.add(Component.literal("Earned").withStyle(ChatFormatting.GOLD));
@@ -600,7 +614,8 @@ public class SkillsScreen extends DrawnScreen {
 			SkillsConfig cfg = SkillsConfig.INSTANCE;
 			int next = data.prestige(selected) + 1;
 			return List.of(gold("Prestige " + Prestige.roman(next)),
-				text("Start again at level 1. Your bonus, perks and upgrades stay."),
+				text("Start again at level 1. Your bonus, perks and upgrades stay."
+					+ (selected == Skill.WOODCUTTING && next == 1 && cfg.treeFelling ? " From here on you can fell every tree in one go, even the giants." : "")),
 				Component.literal("+" + cfg.pointsPerPrestige + " points for upgrades").withStyle(ChatFormatting.GREEN),
 				plain("Levels take " + String.format(Locale.ROOT, "%.1f", 1 + next * cfg.prestigeXpStep) + " times the XP of the first time."),
 				Component.literal(prestigePicked ? "Click again to begin" : "Click to choose").withColor(TOOLTIP_BLUE));

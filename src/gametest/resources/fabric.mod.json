@@ -10,6 +10,7 @@
 			"net.livingseasons.test.ClimateTest",
 			"net.livingseasons.test.PerformanceTest",
 			"net.livingseasons.test.TreeFellingTest",
+			"net.livingseasons.worldgen.trees.EveryTreeTest",
 			"net.livingseasons.test.SkillsScreenTest",
 			"net.livingseasons.test.AdventuringTest",
 			"net.livingseasons.test.WeaponsTest",

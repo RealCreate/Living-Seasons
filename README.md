@@ -126,7 +126,9 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 **Tree felling**
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. A big tree is real work, but its many branches come down with the trunk: 100 logs take as long as chopping 40.
-- The few giants of the world stand too firm for that. They lose one log at a time.
+- It works on every tree: ours, Minecraft's, those of other mods, dead trees without leaves and the giant fungi of the Nether. In a dense forest only the tree you chop falls, with perhaps a few twigs of its neighbours.
+- You grow into it. At Woodcutting level 1 you can fell trees of up to 160 logs, enough for oaks, birches and spruces. Level 20 brings that to 350 logs, level 40 to 800, level 60 to 1500 and level 80 to 3000. From Prestige I every tree comes down in one go, even the giants with thousands of logs. A tree that is still too big loses one log at a time and tells you what you need.
+- Big trees take a few seconds to fall, from the top down, and their wood lies in stacks at the stump.
 - Your Woodcutting level makes it faster: 1.5 times as long at level 1, down to 0.3 times at level 100.
 - Sneak to break just one log. Log houses and logs without natural leaves are never felled.
 
@@ -150,7 +152,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 | Skill | Trials (levels 20, 40, 60, 80) |
 |---|---|
-| Woodcutting | Fell 3 kinds of tree · Fell 10 trees in winter · Fell a giant of 40+ logs · Fell 6 kinds of tree |
+| Woodcutting | Fell 3 kinds of tree · Fell 10 trees in winter · Fell a big tree of 40+ logs · Fell 6 kinds of tree |
 | Mining | Mine 20 iron ore · Mine 5 diamond ore · Mine 500 blocks below y 0 · Mine 4 ancient debris |
 | Digging | Dig 64 gravel · Shovel 200 snow · Dig 64 clay · Dig 64 soul sand or soul soil |
 | Farming | Harvest 4 kinds of crop · Harvest 64 crops in fall · Harvest 100 melons or pumpkins · Harvest 64 nether wart |
@@ -173,7 +175,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 
 | Skill | Journeyman | Master |
 |---|---|---|
-| Woodcutting | Log Carrier (logs go into your inventory) or Replanter (a sapling plants itself on the stump) | Clean Cut (half the axe wear) or Giant Slayer (trees of 30+ logs fall 40% faster) |
+| Woodcutting | Log Carrier (logs go into your inventory) or Replanter (the tree's own sapling plants itself on the stump, also for other mods' trees) | Clean Cut (half the axe wear) or Giant Slayer (trees of 30+ logs fall 40% faster) |
 | Mining | Vein Miner (mines the rest of the ore vein, sneak for one) or Prospector (10% double ore) | Deep Delver (+30% speed below y 0) or Gold Rush (Haste after mining ore) |
 | Digging | Treasure Hunter (flint, bones, nuggets, emeralds) or Snow Plough (+50% on snow, sand, gravel) | Archaeologist (more and better treasure) or Wide Shovel (clears snow 3 by 3) |
 | Farming | Replant (replants from your seeds) or Green Thumb (nearby crops grow a stage) | Harvest Moon (an extra crop every fall harvest) or Bumper Crop (+20% extra crop chance) |
@@ -289,7 +291,7 @@ Everyone can use `/season` and `/skills`. The other commands are for operators.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `maxTreeLogs`, `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## For mods and data packs
 

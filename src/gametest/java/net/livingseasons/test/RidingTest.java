@@ -61,7 +61,8 @@ public class RidingTest implements FabricClientGameTest {
 		on(server, p -> set(p, SkillData.EMPTY.withXp(Skill.RIDING, Leveling.totalXpFor(12)).withPassed(Skill.AXES, 1).withXp(Skill.AXES, Leveling.totalXpFor(23))
 			.withXp(Skill.TOUGHNESS, Leveling.totalXpFor(7))));
 		server.runCommand("summon camel 0.5 " + Y + " 3 {NoAI:1b,Tame:1b,equipment:{saddle:{id:saddle}}}");
-		context.waitTicks(10);
+		// long enough for the biome title and the chat to fade, so the picture shows only the card
+		context.waitTicks(240);
 		check(!on(server, p -> click(p, "camel")), "A beginner must not ride the camel");
 		context.waitTicks(15);
 		TestCompat.clearToasts(context);

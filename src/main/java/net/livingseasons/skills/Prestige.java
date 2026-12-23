@@ -86,6 +86,9 @@ public final class Prestige {
 			.append(Component.literal(" has reached ").withStyle(ChatFormatting.GRAY))
 			.append(Component.literal(skill.displayName + " Prestige " + roman(prestige)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
 		player.sendSystemMessage(Component.literal("You have " + SkillsConfig.INSTANCE.pointsPerPrestige + " points for its upgrades. Press K to spend them.").withStyle(ChatFormatting.AQUA));
+		if (skill == Skill.WOODCUTTING && prestige == 1 && SkillsConfig.INSTANCE.treeFelling) {
+			player.sendSystemMessage(Component.literal("No tree is too big for you now. Even the giants come down in one go.").withStyle(ChatFormatting.AQUA));
+		}
 		player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 0.8f);
 		return true;
 	}
