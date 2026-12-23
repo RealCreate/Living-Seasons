@@ -73,6 +73,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Torches, lanterns, campfires and fire keep snow away.
 - The sea stays open: only polar oceans have ice. Rivers freeze in taiga and snowy land, and stay open for boats elsewhere.
 - Coasts and swamps have mild winters, and the tropics never see snow.
+- Water in farms, channels and fountains stays open: running water and water on built blocks never freezes. Iron golems also appear on snow and fallen leaves.
 - Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint or land on it. Thick ice holds boats.
 - Avalanches: a pile more than 2 layers taller than its neighbour slides downhill. After a week of storms a slope can be one layer from letting go, and a thrown snowball sets it off. Tree trunks stop the slide.
 
@@ -107,7 +108,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Four kinds of giant tree stand in elder groves, sakura valleys, willow marshes and kapok jungles, up to 120 blocks tall.
 - Boulders, stone arches, spires and hoodoos.
 - Worlds you already have keep the terrain they were made with.
-- On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
+- On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, rare buildings, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
 - On a server, write `config/livingseasons-world.json` before the world is made. Without it, the first start makes the world with the defaults and leaves you the file to edit for the next one:
 
 | Option | Default | |
