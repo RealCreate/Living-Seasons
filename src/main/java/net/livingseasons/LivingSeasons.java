@@ -46,6 +46,8 @@ public class LivingSeasons implements ModInitializer {
 		SeasonServer.init();
 		MapSketches.init();
 		net.livingseasons.skills.Skills.init();
+		// After Skills, whose perks double what a mob drops: that is for its usual drops only.
+		net.livingseasons.danger.DangerZones.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
 		LivingWorlds.init();

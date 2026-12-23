@@ -3,13 +3,28 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.17.0
+## 1.19.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.
 
 - **Volcanoes.** Great cones that you recognise from far away, up to 300 blocks high, with a lava lake in a real crater, streams of lava down their sides, red cinders at the rim and black sand around the foot. They stand far apart on land, and some are islands in the open sea. `/locate biome livingseasons:volcano` finds the nearest one.
   - With Biomes O' Plenty installed, they have its black sand, and its volcanic plains lie around them.
   - "Volcanoes" on the world settings page makes them rare, common or turns them off.
+
+## 1.18.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The further you go, the stronger the mobs.** Danger grows in 20 steps, from I at 600 blocks from spawn to XX at 17,700. Mobs take more hits, hit harder and wear better armor, from copper to full netherite. Around spawn nothing changes.
+- **And the better the loot.** Mobs you beat far out drop more, sometimes a treasure or a piece of their armor. Every treasure chest holds more too, so village chests are modest near spawn and rich far away.
+- **All your farms still work, at any distance.** Mobs only get strong in a real fight with you. In a farm they keep the game's own health, spawning, behavior and drops.
+- A line above the hotbar tells you when the danger changes, and `/danger` shows it. `dangerByDistance`, `dangerDistance` and `dangerStrength` in the config change it or turn it off.
+
+## 1.16.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The parchment of a proud mount moved out of the middle of the screen.** It slides in from the right edge, is a quarter smaller, and slides away by itself. It no longer covers the name of the place or the skill XP line, and hangs below pop-ups when there are many.
 
 ## 1.16.0
 

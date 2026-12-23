@@ -68,6 +68,14 @@ public class RidingTest implements FabricClientGameTest {
 		TestCompat.clearToasts(context);
 		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
 		context.takeScreenshot("riding_card");
+		// The smallest screen, with the leaderboard pinned to the same edge.
+		context.getInput().resizeWindow(640, 480);
+		context.runOnClient(mc -> SeasonsConfig.INSTANCE.leaderboardPinned = true);
+		check(!on(server, p -> click(p, "camel")), "A second click must be refused too");
+		context.waitTicks(10);
+		context.takeScreenshot("riding_card_small_window");
+		context.runOnClient(mc -> SeasonsConfig.INSTANCE.leaderboardPinned = false);
+		context.getInput().resizeWindow(854, 480);
 		// A portal or a mount that catches its falling rider forces the ride.
 		check(on(server, p -> p.startRiding(find(p, "camel"), true, true)), "A forced ride must pass");
 		on(server, p -> {
