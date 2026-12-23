@@ -620,6 +620,11 @@ final class RoadNetwork {
 
 	/** The buildings of one structure that stand on the land, of this game or any other mod. */
 	record Site(List<BoundingBox> pieces) {
+		/** Large enough for the land around it to be shaped. */
+		boolean wide() {
+			return pieces.stream().anyMatch(b -> Math.max(b.getXSpan(), b.getZSpan()) >= 24);
+		}
+
 		boolean covers(double x, double z, double margin) {
 			for (BoundingBox b : pieces) {
 				if (x >= b.minX() - margin && x <= b.maxX() + 1 + margin && z >= b.minZ() - margin && z <= b.maxZ() + 1 + margin) {
@@ -636,7 +641,7 @@ final class RoadNetwork {
 		int tileZ = Math.floorDiv((int) Math.floor(z), SITE_TILE);
 		return once(sites, ChunkPos.pack(tileX, tileZ), () -> {
 			List<Site> found = new ArrayList<>();
-			BoundingBox here = new BoundingBox(tileX * SITE_TILE - 16, level.getMinY(), tileZ * SITE_TILE - 16, (tileX + 1) * SITE_TILE + 16, maxY(), (tileZ + 1) * SITE_TILE + 16);
+			BoundingBox here = new BoundingBox(tileX * SITE_TILE - 32, level.getMinY(), tileZ * SITE_TILE - 32, (tileX + 1) * SITE_TILE + 32, maxY(), (tileZ + 1) * SITE_TILE + 32);
 			for (int set = 0; set < buildingSets.size(); set++) {
 				RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) buildingSets.get(set).placement();
 				int cell = placement.spacing();

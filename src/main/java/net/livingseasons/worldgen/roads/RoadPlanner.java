@@ -62,6 +62,8 @@ final class RoadPlanner {
 	private static final int LEAVING = 14;
 	/** Distance that roads keep from the houses of a village, once they have left it. */
 	private static final int HOUSES = 9;
+	/** Around a large building the land may be shaped (see worldgen.ground), so the heights known here are off. */
+	private static final int SLOPES = 32;
 	/** A road with more faults than this is not built. */
 	private static final double UNFIT = 60;
 	/** A road cuts this deep into the land where it runs through no mine. */
@@ -209,6 +211,9 @@ final class RoadPlanner {
 				if (site.covers(road.x[i], road.z[i], 4)) {
 					sites.add(site);
 					fault = Math.max(fault, 8);
+				} else if (site.wide() && home > HOUSES && site.covers(road.x[i], road.z[i], SLOPES)) {
+					sites.add(site);
+					fault = Math.max(fault, 0.2);
 				}
 			}
 			if (road.floor[i] >= sea && network.giantTreeNear(road.x[i], road.z[i], 10)) {
@@ -1144,6 +1149,7 @@ final class RoadPlanner {
 		}
 		for (RoadNetwork.Site site : sites) {
 			cost += site.covers(x, z, 14) || site.covers((x + fromX) / 2.0, (z + fromZ) / 2.0, 10) ? length * 12 : 0;
+			cost += site.wide() && site.covers(x, z, SLOPES + 8) ? length * 1.5 : 0;
 		}
 		for (Village village : villages) {
 			cost += village.covers(x, z, 16) ? length * 3 : 0;
