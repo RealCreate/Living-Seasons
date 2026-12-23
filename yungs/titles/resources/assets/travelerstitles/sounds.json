@@ -1,0 +1,18 @@
+{
+  "biome": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "travelerstitles:biome"
+      }
+    ]
+  },
+  "dimension": {
+    "category": "ambient",
+    "sounds": [
+      {
+        "name": "travelerstitles:dimension"
+      }
+    ]
+  }
+}

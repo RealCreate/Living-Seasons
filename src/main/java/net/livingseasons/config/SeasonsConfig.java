@@ -85,6 +85,9 @@ public final class SeasonsConfig {
 	/** "small", "medium" or "large". */
 	public String seasonDialSize = "medium";
 
+	/** The name of a biome or dimension, for a moment after you enter it. */
+	public boolean placeTitles = true;
+
 	/** Our own pop-up and chat message for every advancement, also those of the game and of data packs. */
 	public boolean advancementStyle = true;
 	/** Keep the leaderboard on screen. It always shows while you hold the player list key (Tab). */

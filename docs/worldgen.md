@@ -79,6 +79,20 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
   only vanilla's own differences between versions remain, exactly as in a vanilla world, and Minecraft blends new
   chunks into old ones at the border.
 
+## YUNG's structures
+
+The structures in `yungs/` ([README](../yungs/README.md)) are data of a normal mod, so they are always loaded. Which of them a
+world has is saved in its `livingseasons-world.json` as `yungsStructures`, a list of mod ids. A file without that list is from an
+older world and means none. `WorldSettings.activate` passes the list to `Yungs`, and from there:
+
+- `ChunkGeneratorStructureStateMixin` drops the structure sets the world does not have, and vanilla's own where one of these
+  takes its place.
+- `ChunkGeneratorMixin` hides the unused structures when the game numbers them, since that number seeds their random details.
+- Small ruins from YUNG's Extras are not in the biomes' feature lists, where they would renumber the other features.
+  `WildRuins` places them after villages and before roads, with random numbers of their own.
+
+If another mod is added, append it to `Yungs.ALL`. Worlds made before that do not have its id and stay the same.
+
 ## Version 2
 
 `living_worlds_v2` is the terrain of new worlds. `LivingWorlds.java` enables it for new worlds only, never for an existing one.

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.yungnickyoung.minecraft.betteroceanmonuments.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PersistentTridentMixin",
+    "accessor.ProjectileAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

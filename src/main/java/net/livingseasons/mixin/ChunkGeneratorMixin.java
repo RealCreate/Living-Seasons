@@ -2,6 +2,7 @@ package net.livingseasons.mixin;
 
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import net.livingseasons.worldgen.WildRuins;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Lays village roads between two steps of chunk decoration. They are not a feature in the biomes' feature lists on
+ * Places small ruins and lays village roads between two steps of chunk decoration. They are not a feature in the biomes' feature lists on
  * purpose: adding one there reshuffles the random numbers of other features, which would change existing worlds.
  */
 @Mixin(ChunkGenerator.class)
@@ -30,6 +31,7 @@ public abstract class ChunkGeneratorMixin {
 			return;
 		}
 		if (next == GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() + 1) {
+			WildRuins.place(level, chunk, (ChunkGenerator) (Object) this);
 			VillageRoads.build(level, chunk, structures);
 		} else if (next == GenerationStep.Decoration.VEGETAL_DECORATION.ordinal() + 1) {
 			VillageRoads.trim(level, chunk, structures);

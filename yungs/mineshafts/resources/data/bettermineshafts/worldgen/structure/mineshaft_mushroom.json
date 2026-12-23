@@ -1,0 +1,74 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_mushroom",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.95,
+    "legVariant": "inner",
+    "decorationChances": {
+      "vineChance": 0.1,
+      "snowChance": 0,
+      "cactusChance": 0,
+      "deadBushChance": 0,
+      "mushroomChance": 0.4,
+      "gravelPileChance": 0.1,
+      "lushDecorations": false,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:red_mushroom_block",
+      "supportBlockState": "minecraft:mushroom_stem",
+      "slabBlockState": "minecraft:brown_mushroom_block",
+      "gravelBlockState": "minecraft:gravel",
+      "stoneWallBlockState": "minecraft:red_mushroom_block",
+      "stoneSlabBlockState": "minecraft:red_mushroom_block",
+      "trapdoorBlockState": "minecraft:oak_trapdoor",
+      "smallLegBlockState": "minecraft:mushroom_stem"
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:red_mushroom_block",
+        "entries": [
+          {
+            "blockState": "minecraft:red_mushroom_block",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:brown_mushroom_block",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:mushroom_stem",
+            "probability": 0.333
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:mycelium",
+        "entries": []
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:red_mushroom_block",
+        "entries": [
+          {
+            "blockState": "minecraft:red_mushroom_block",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:brown_mushroom_block",
+            "probability": 0.333
+          },
+          {
+            "blockState": "minecraft:mushroom_stem",
+            "probability": 0.333
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": "minecraft:mushroom_stem",
+        "entries": []
+      }
+    }
+  }
+}

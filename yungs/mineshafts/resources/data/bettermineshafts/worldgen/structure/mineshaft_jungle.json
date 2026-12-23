@@ -1,0 +1,121 @@
+{
+  "type": "bettermineshafts:mineshaft",
+  "biomes": "#bettermineshafts:has_structure/better_mineshaft_jungle",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "config": {
+    "replacementRate": 0.6,
+    "legVariant": "edge",
+    "decorationChances": {
+      "vineChance": 0.5,
+      "snowChance": 0,
+      "cactusChance": 0,
+      "deadBushChance": 0,
+      "mushroomChance": 0,
+      "gravelPileChance": 0.1,
+      "lushDecorations": false,
+      "dripstoneDecorations": false
+    },
+    "blockStates": {
+      "mainBlockState": "minecraft:jungle_planks",
+      "supportBlockState": "minecraft:jungle_fence",
+      "slabBlockState": "minecraft:jungle_slab",
+      "gravelBlockState": "minecraft:gravel",
+      "stoneWallBlockState": "minecraft:cobblestone_wall",
+      "stoneSlabBlockState": "minecraft:cobblestone_slab",
+      "trapdoorBlockState": "minecraft:jungle_trapdoor",
+      "smallLegBlockState": {
+        "id": "minecraft:stripped_jungle_log",
+        "properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "blockStateRandomizers": {
+      "mainRandomizer": {
+        "defaultBlockState": "minecraft:jungle_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:mossy_cobblestone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:mossy_stone_bricks",
+            "probability": 0.2
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:chiseled_stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:cave_air",
+            "probability": 0.2
+          }
+        ]
+      },
+      "floorRandomizer": {
+        "defaultBlockState": "minecraft:jungle_planks",
+        "entries": [
+          {
+            "blockState": "minecraft:mossy_cobblestone",
+            "probability": 0.1
+          },
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:mossy_stone_bricks",
+            "probability": 0.2
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.05
+          },
+          {
+            "blockState": "minecraft:chiseled_stone_bricks",
+            "probability": 0.05
+          }
+        ]
+      },
+      "brickRandomizer": {
+        "defaultBlockState": "minecraft:stone_bricks",
+        "entries": [
+          {
+            "blockState": "minecraft:stone_bricks",
+            "probability": 0.25
+          },
+          {
+            "blockState": "minecraft:mossy_stone_bricks",
+            "probability": 0.25
+          },
+          {
+            "blockState": "minecraft:cracked_stone_bricks",
+            "probability": 0.25
+          },
+          {
+            "blockState": "minecraft:chiseled_stone_bricks",
+            "probability": 0.25
+          }
+        ]
+      },
+      "legRandomizer": {
+        "defaultBlockState": {
+          "id": "minecraft:stripped_jungle_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "entries": []
+      }
+    }
+  }
+}
