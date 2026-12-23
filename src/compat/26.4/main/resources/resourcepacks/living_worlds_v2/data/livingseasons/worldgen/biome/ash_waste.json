@@ -83,7 +83,6 @@
    "modifier": "overlay"
   },
   "minecraft:visual/fog_color": "#4a4644",
-  "minecraft:visual/fog_end_distance": 160.0,
   "minecraft:visual/ambient_particles": {
    "modifier": "append",
    "argument": [

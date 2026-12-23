@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.livingseasons.runes.RunestoneBlock;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
@@ -23,14 +24,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 
 /**
  * Our Nether in a new world: every biome lies where the shape of the land expects it, the roof is flat with free space above,
  * every fortress stands in a valley or a lake, and ruins have their runestones. Then takes pictures.
- * LS_SEED picks the seed, LS_VIEW is a pattern for the pictures, LS_FAR how far they see, LS_CHECK=0 skips the checks.
+ * LS_SEED picks the seed, LS_VIEW is a pattern for the pictures, LS_FAR how far they see (8 chunks at most, more cannot be kept loaded), LS_CHECK=0 skips the checks,
+ * LS_VIEWS is how many pictures each biome gets.
  */
 public class NetherTest implements FabricClientGameTest {
 	private static final int FAR = Integer.parseInt(System.getenv().getOrDefault("LS_FAR", "8"));
+	private static final int VIEWS = Integer.parseInt(System.getenv().getOrDefault("LS_VIEWS", "1"));
 	private static final String IN = "execute in minecraft:the_nether run ";
 
 	@Override
@@ -60,10 +64,17 @@ public class NetherTest implements FabricClientGameTest {
 			for (NetherKind kind : NetherKind.values()) {
 				String name = kind.name().toLowerCase();
 				if (name.matches(view)) {
-					double[] at = server.computeOnServer(s -> sight(s, kind));
-					if (at == null) {
-						System.out.println("[Nether] no good place to look at " + name);
-					} else {
+					List<double[]> all = server.computeOnServer(s -> sights(land(s.getLevel(Level.NETHER)), biomeAt(s), kind.biome));
+					for (int i = 0; i < all.size(); i++) {
+						look(context, sp, all.get(i), "nether_" + name + (i == 0 ? "" : "_" + (i + 1)));
+					}
+				}
+			}
+			for (String guest : server.computeOnServer(s -> s.getLevel(Level.NETHER).getChunkSource().getGenerator().getBiomeSource().possibleBiomes().stream()
+					.map(b -> b.getRegisteredName()).filter(n -> n.startsWith("biomesoplenty:")).sorted().toList())) {
+				String name = "guest_" + guest.substring(guest.indexOf(':') + 1);
+				if (name.matches(view)) {
+					for (double[] at : server.computeOnServer(s -> sights(land(s.getLevel(Level.NETHER)), biomeAt(s), guest))) {
 						look(context, sp, at, "nether_" + name);
 					}
 				}
@@ -72,7 +83,7 @@ public class NetherTest implements FabricClientGameTest {
 				double[] at = server.computeOnServer(s -> {
 					NetherLand land = land(s.getLevel(Level.NETHER));
 					int[] ruin = ruin(land);
-					return seen(land, ruin[0], ruin[1] + 3, ruin[2], 26, 8);
+					return seen(land, ruin[0], ruin[1] + 3, ruin[2], 22, 10);
 				});
 				look(context, sp, at, "nether_ruin");
 			}
@@ -93,7 +104,38 @@ public class NetherTest implements FabricClientGameTest {
 		} finally {
 			context.runOnClient(client -> WorldSettings.pick(null));
 		}
+		if (!"0".equals(System.getenv("LS_CHECK"))) {
+			plain(context, seed);
+		}
 		System.out.println("[Nether] all passed");
+	}
+
+	/** Whoever picks the game's own Nether gets exactly that, also after the world is opened again. */
+	private static void plain(ClientGameTestContext context, String seed) {
+		context.runOnClient(client -> {
+			WorldSettings settings = new WorldSettings();
+			settings.nether = WorldSettings.NETHER_GAME;
+			WorldSettings.pick(settings);
+		});
+		TestWorldSave save;
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+			save = sp.getWorldSave();
+			sp.getServer().runOnServer(NetherTest::games);
+		} finally {
+			context.runOnClient(client -> WorldSettings.pick(null));
+		}
+		try (TestSingleplayerContext sp = save.open()) {
+			sp.getServer().runOnServer(NetherTest::games);
+		}
+		System.out.println("[Nether] the game's own Nether can still be picked");
+	}
+
+	private static void games(MinecraftServer server) {
+		ServerLevel nether = server.getLevel(Level.NETHER);
+		var generator = nether.getChunkSource().getGenerator();
+		check(NetherPlacer.land(generator, nether.getSeed()) == null, "our Nether although the game's was picked");
+		check(generator.getBiomeSource().possibleBiomes().stream().allMatch(b -> b.getRegisteredName().startsWith("minecraft:")), "our biomes in the game's Nether");
+		nether.getChunk(5, 5);
 	}
 
 	static NetherLand land(ServerLevel nether) {
@@ -203,7 +245,7 @@ public class NetherTest implements FabricClientGameTest {
 		for (int sx = -3; sx < 3; sx++) {
 			for (int sz = -3; sz < 3; sz++) {
 				int[] at = NetherRuins.find(land, sx, sz);
-				if (at != null && (best == null || Math.hypot(at[0], at[2]) < Math.hypot(best[0], best[2]))) {
+				if (at != null && !NetherKind.of(land.column(at[0], at[2]), false).biome.endsWith("forest") && (best == null || Math.hypot(at[0], at[2]) < Math.hypot(best[0], best[2]))) {
 					best = at;
 				}
 			}
@@ -239,18 +281,22 @@ public class NetherTest implements FabricClientGameTest {
 		return t;
 	}
 
-	/** Where most of one biome can be seen: x, y, z, yaw, pitch. */
-	private static double[] sight(MinecraftServer server, NetherKind kind) {
-		NetherLand land = land(server.getLevel(Level.NETHER));
-		double[] best = null;
-		double most = 0;
+	private static BiFunction<Integer, Integer, String> biomeAt(MinecraftServer server) {
+		var source = server.getLevel(Level.NETHER).getChunkSource();
+		var resolver = source.getGenerator().getBiomeSource().createUncachedResolver(source.randomState());
+		return (x, z) -> resolver.getNoiseBiome(x >> 2, 16, z >> 2).getRegisteredName();
+	}
+
+	/** Where most of one biome can be seen, the best first: x, y, z, yaw, pitch. */
+	private static List<double[]> sights(NetherLand land, BiFunction<Integer, Integer, String> biomes, String biome) {
+		List<double[]> all = new ArrayList<>();
 		int tried = 0;
 		for (int r = 0; r < 2400 && tried < 90; r += 40) {
 			for (int a = 0; a < Math.max(1, r / 8) && tried < 90; a++) {
 				double angle = a * Math.PI * 2 / Math.max(1, r / 8);
 				int x = (int) (Math.cos(angle) * r), z = (int) (Math.sin(angle) * r);
 				NetherLand.Column c = land.column(x, z);
-				if (NetherKind.of(c, false) != kind || c.fort() > 0) {
+				if (!biomes.apply(x, z).equals(biome) || c.fort() > 0) {
 					continue;
 				}
 				int ground = Math.max(land.ground(x, z, 20), NetherLand.LAVA);
@@ -258,23 +304,35 @@ public class NetherTest implements FabricClientGameTest {
 					continue;
 				}
 				tried++;
+				double[] best = null;
+				double most = 0;
 				for (int yaw = 0; yaw < 360; yaw += 30) {
 					double score = 0;
 					for (int side = -30; side <= 30; side += 15) {
 						int far = open(land, x, ground + 13, z, yaw + side, 6);
 						for (int t = 10; t < far; t += 10) {
 							double rad = Math.toRadians(yaw + side);
-							score += NetherKind.of(land.column((int) (x - Math.sin(rad) * t), (int) (z + Math.cos(rad) * t)), false) == kind ? 1 : 0.1;
+							score += biomes.apply((int) (x - Math.sin(rad) * t), (int) (z + Math.cos(rad) * t)).equals(biome) ? 1 : 0.1;
 						}
 					}
 					if (score > most) {
 						most = score;
-						best = new double[] {x, ground + 13, z, yaw, 10};
+						best = new double[] {x, ground + 13, z, yaw, 10, score};
 					}
+				}
+				if (best != null) {
+					all.add(best);
 				}
 			}
 		}
-		return best;
+		all.sort((a, b) -> Double.compare(b[5], a[5]));
+		List<double[]> apart = new ArrayList<>();
+		for (double[] at : all) {
+			if (apart.size() < VIEWS && apart.stream().allMatch(o -> Math.hypot(o[0] - at[0], o[2] - at[2]) > 100)) {
+				apart.add(at);
+			}
+		}
+		return apart;
 	}
 
 	/** The best side to look at one spot from. */

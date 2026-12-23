@@ -144,6 +144,11 @@ public final class NetherPlacer {
 		if (!wanted || c.fort() > (thing == Thing.LAVA_FALL ? 0.6 : 0.25) || land.forts.nearBastion(x, z, 64)) {
 			return NOTHING;
 		}
+		// A ruin can be seen, instead of standing below some giant fungus.
+		int[] ruin = ruinIn(land, x, z);
+		if (ruin != null && Math.hypot(x - ruin[0], z - ruin[2]) < 12 + Math.min(thing.reach, 14)) {
+			return NOTHING;
+		}
 		Sketch s = new Sketch(land);
 		if (thing == Thing.COLUMNS) {
 			NetherThings.columns(s, r, x, z);

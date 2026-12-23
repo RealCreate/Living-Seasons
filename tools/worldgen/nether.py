@@ -1,6 +1,6 @@
 """Our Nether: noise settings, ground, biomes and biome map. The land itself is Java (worldgen/nether/NetherLand.java).
 
-Nothing here changes a file of the game's own Nether. Worlds that were made with that one name its settings and keep it; new
+Nothing here changes the land of the game's own Nether, only how far its fog lets one see. Worlds that were made with that one name its settings and keep it; new
 worlds name ours in their preset. Once released, all of this is frozen for the worlds that use it.
 """
 import copy
@@ -104,6 +104,12 @@ def ground():
     roof = when({"type": "minecraft:y_above", "add_stone_depth": False, "anchor": {"below_top": 5}, "surface_depth_multiplier": 0}, state("netherrack"))
     return seq("minecraft:bedrock_floor", "minecraft:bedrock_roof", roof, *rules, "minecraft:nether")
 
+def view(vanilla):
+    """The game's biomes follow the dimension, so this is what lets one see across a hall there too. It is only fog."""
+    nether = v1.load(vanilla, "dimension_type/the_nether.json")
+    nether["attributes"]["minecraft:visual/fog_end_distance"] = VIEW
+    v1.write("minecraft/dimension_type/the_nether.json", nether)
+
 def settings(vanilla):
     ns = v1.load(vanilla, "worldgen/noise_settings/nether.json")
     def part(name):
@@ -143,7 +149,7 @@ BIOMES = {
     "frostfire_hollow": dict(base="soul_sand_valley", fog="#2a5f70", air=drift(("snowflake", 0.012), ("ash", 0.004)), drop=("basalt_pillar", "patch_fire", "patch_crimson", "ore_soul"),
                              mobs=[mob("skeleton", 40, 2, 4), mob("zombified_piglin", 40, 2, 4), mob("ghast", 15, 1), mob("enderman", 5, 1, 2)]),
 }
-# The game's own Nether biomes end in fog after 96 blocks. Ours have halls and lakes worth seeing.
+# The game's Nether ends in fog after 96 blocks. Ours has halls and lakes worth seeing.
 VIEW = 160.0
 # Which of the game's lists name the new biomes too.
 FORESTS = ["dusk_forest"]
@@ -163,7 +169,6 @@ def biomes(vanilla):
         spawns["spawns_by_category"]["monster"] = b["mobs"]
         spawns["spawn_costs"] = {}
         looks["minecraft:visual/fog_color"] = b["fog"]
-        looks["minecraft:visual/fog_end_distance"] = VIEW
         looks["minecraft:visual/ambient_particles"] = b["air"]
         v1.write(f"{NS}/worldgen/biome/{name}.json", biome)
 
@@ -175,6 +180,7 @@ def tags():
     tag("has_structure/bastion_remnant", [n for n in every if n.split(":")[1] not in NO_BASTION])
 
 def build(vanilla):
+    view(vanilla)
     settings(vanilla)
     biomes(vanilla)
     tags()

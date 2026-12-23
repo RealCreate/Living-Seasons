@@ -30,7 +30,7 @@ Package `villages`. One structure, `livingseasons:village`, stands in for the ga
   `VillageStructure.setsOf` leaves out the set that a world does not use.
 - A saved village only knows its designs, not its blocks. Once released, a change to how something is drawn also changes the part of a
   village in chunks that were not made yet, so change looks with care.
-- `tools/worldgen/villages.py` writes the biome tag, the structure files and the chests. Chests are modest: `danger` makes them richer further out.
+- `tools/worldgen/villages.py` (run by `build_all.sh`) writes the biome tag, the structure files and the chests. Chests are modest: `danger` makes them richer further out.
 
 Look at houses with `LS_ONLY=HouseShowroomTest` (`LS_HOUSE` is a pattern for styles), which also checks that every bed and workplace can be
 reached, and at whole villages with `LS_ONLY=VillageTest`.
@@ -144,6 +144,24 @@ If another mod is added, append it to `Yungs.ALL`. Worlds made before that do no
 ## Biomes O' Plenty
 
 `biomesOPlenty` in the world's settings says what an installed Biomes O' Plenty gives the world. 1, which is also what files without it mean: its biomes, through the pack `living_worlds_bop`. 2: only its blocks. Then `LivingWorlds` leaves that pack out, `TreeSpecies.block` swaps the wood and leaves of the species named in `plenty(...)`, and `SettingsPack` swaps the flower fields. 0: nothing. For 0 and 2 `TerraBlenderMixin` also keeps TerraBlender from adding the biomes in its own way. `WorldgenVisualTest` with `LS_PLENTY=2` shows such a world, and `WorldSettingsTest` checks the choice when the mod is installed.
+
+## The Nether
+
+New worlds name `livingseasons:nether` as the noise settings of their Nether in the world preset. Older worlds have the game's saved and
+keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset (`PlainDimensions`).
+
+- `NetherLand` is the whole shape of the land as plain arithmetic, from the seed and a place alone. The generator reads it through the
+  density function `livingseasons:nether` (`NetherFunction`), and everything that is put on the land asks it for heights before a chunk exists.
+- `NetherForts` works out where fortresses will be. `NetherLand` gives each one a lava lake or a soul sand valley, by its seed.
+- The roof is the game's: bedrock at 127, nothing above it.
+- `tools/worldgen/nether.py` has the biome map, the ground and the biomes. `NetherKind` has the same rules as that map, because decorations need
+  the biome of places that are not made yet. `NetherTest` compares the two.
+- `NetherPlacer` decides where large things go, `NetherThings` and `NetherRuins` draw them. A `Sketch` is drawn once and placed chunk by chunk.
+- Every new biome needs zombified piglins, for gold farms. `NetherFarmTest` counts what spawns on farms in two fortresses and above the roof.
+- Biomes O' Plenty's biomes take the part of their land where `rare` is high. Its Visceral Heap is left out on purpose.
+- Once released, all numbers in `NetherLand`, `NetherForts` and the biome map are frozen: a change would tear the land of existing worlds.
+
+`LS_ONLY=NetherTest` checks all of this and takes pictures (`LS_VIEW` is a pattern, `LS_VIEWS` the number for each biome, `LS_CHECK=0` only pictures).
 
 ## Version 2
 

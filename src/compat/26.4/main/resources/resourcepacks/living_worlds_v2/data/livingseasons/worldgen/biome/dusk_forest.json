@@ -94,8 +94,7 @@
     }
    ]
   },
-  "minecraft:visual/fog_color": "#2b0836",
-  "minecraft:visual/fog_end_distance": 160.0
+  "minecraft:visual/fog_color": "#2b0836"
  },
  "carvers": "minecraft:nether_cave",
  "downfall": 0.0,
