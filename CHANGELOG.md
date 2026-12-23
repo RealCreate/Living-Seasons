@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## Unreleased
+## 1.7.0
 
 For Minecraft 26.4 and 26.4.1.
 
