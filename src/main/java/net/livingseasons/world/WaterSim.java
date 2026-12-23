@@ -64,9 +64,13 @@ public final class WaterSim {
 
 	/**
 	 * Whether water here can freeze at all in winter. Lakes and ponds do. Salt water only freezes in the
-	 * polar seas, and rivers keep flowing unless they run through really cold country.
+	 * polar seas, and rivers keep flowing unless they run through really cold country. Water in something built stays
+	 * open too, or farms would stand still all winter.
 	 */
 	public static boolean canFreeze(ServerLevel level, BlockPos water) {
+		if (inSomethingBuilt(level, water) || feedsStream(level, water)) {
+			return false;
+		}
 		if (level.dimension() != Level.OVERWORLD) {
 			return true;
 		}
@@ -75,6 +79,30 @@ public final class WaterSim {
 			return Climate.zone(level, water).riversFreeze() && !nearOpenWater(level, water, false);
 		}
 		return here == ClimateZone.POLAR || here.lakesFreeze() && !nearOpenWater(level, water, !here.riversFreeze());
+	}
+
+	private static boolean inSomethingBuilt(ServerLevel level, BlockPos water) {
+		BlockState below = level.getBlockState(water.below());
+		return !below.isAir() && below.getFluidState().isEmpty() && !below.is(ModBlocks.THIN_ICE) && !Climate.isNaturalGround(below);
+	}
+
+	/** Does water run from here to the side or down? Chunks that have not loaded are not asked. */
+	private static boolean feedsStream(ServerLevel level, BlockPos water) {
+		if (isFlowing(level, water.below())) {
+			return true;
+		}
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos beside = water.relative(d);
+			if (level.hasChunkAt(beside) && isFlowing(level, beside)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean isFlowing(ServerLevel level, BlockPos pos) {
+		FluidState f = level.getFluidState(pos);
+		return f.is(Fluids.WATER) && !f.isSource();
 	}
 
 	/** Per 8x8 column: is the open sea, or a river that stays open, close by? Biomes never move, so each answer is only worked out once. */
