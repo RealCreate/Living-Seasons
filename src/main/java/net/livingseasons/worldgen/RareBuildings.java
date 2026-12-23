@@ -74,7 +74,7 @@ final class RareBuildings implements PackResources {
 	}
 
 	/** The file as the highest of the packs has it. */
-	private static @Nullable JsonObject read(List<PackResources> packs, Identifier file) throws IOException {
+	static @Nullable JsonObject read(List<PackResources> packs, Identifier file) throws IOException {
 		for (PackResources pack : packs.reversed()) {
 			IoSupplier<InputStream> in = pack.getResource(PackType.SERVER_DATA, file);
 			if (in != null) {

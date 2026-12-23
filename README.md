@@ -112,6 +112,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are about 50 kinds, from krummholz to redwoods. Saplings grow into them too.
 - Four kinds of giant tree stand in elder groves, sakura valleys, willow marshes and kapok jungles, up to 120 blocks tall.
 - Boulders, stone arches, spires and hoodoos.
+- The Nether is new too: lava seas and rivers, great halls, pillars and rock bridges, six new biomes next to Minecraft's five, giant fungi, and ruined blackstone roads with runestones. Fortresses always stand in a soul sand valley or a lava lake, and the bedrock roof stays flat and free for farms.
 - Worlds you already have keep the terrain they were made with.
 - On the world creation screen, open the **World** tab and press **Customize** to choose the build limit, mountains, slopes, rivers, continents, biomes, caves, trees, giant trees, boulders, rare buildings, village roads and season length. The choices are saved in the world as `livingseasons-world.json`.
 - On a server, write `config/livingseasons-world.json` before the world is made. Without it, the first start makes the world with the defaults and leaves you the file to edit for the next one:
@@ -124,6 +125,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
 | `villages` | 1 | 1 is our own villages, 0 is Minecraft's. |
+| `nether` | 1 | 1 is our own Nether, 0 is Minecraft's. |
 | `villageRoads` | true | Roads that connect villages. |
 | `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
