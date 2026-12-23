@@ -78,13 +78,15 @@ public final class SeasonServer {
 			}
 		}
 		data.lastClock = clock;
+		// A day of the year begins at sunrise, also after a command changed the time or the season.
+		data.yearTicks += Math.floorMod(clock, SeasonClock.TICKS_PER_DAY) - data.yearTicks % SeasonClock.TICKS_PER_DAY;
 
 		long time = level.getGameTime();
 		if (time % 20 == 0) {
 			updateWind(level, data, random);
 		}
 		boolean stormy = level.isRaining() && (level.isThundering() || data.windStrength > 0.7f);
-		Season before = SeasonClock.isActive() ? SeasonClock.season() : null;
+		long dayBefore = SeasonClock.isActive() ? SeasonClock.dayOfYear() : -1;
 		SeasonClock.set(data.yearTicks, data.windAngle, data.windStrength, stormy);
 
 		if (time % 1200 == 0) {
@@ -94,7 +96,7 @@ public final class SeasonServer {
 			tickPlayers(level, random);
 		}
 		Season now = SeasonClock.season();
-		if (time % 100 == 0 || (before != null && before != now)) {
+		if (time % 100 == 0 || SeasonClock.dayOfYear() != dayBefore) {
 			syncAll(level.getServer());
 		}
 		if (time % 600 == 0) {
