@@ -17,6 +17,7 @@
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
+			"net.livingseasons.caravans.CaravanTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",

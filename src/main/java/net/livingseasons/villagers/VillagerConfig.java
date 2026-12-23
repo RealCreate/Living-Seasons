@@ -66,6 +66,16 @@ public final class VillagerConfig {
 	/** Days between the gifts for a hero. */
 	public int giftDays = 3;
 
+	/** Trader caravans travel the roads between villages. Minecraft's own wandering trader comes as always. */
+	public boolean caravans = true;
+	/** Minutes between two caravans for someone who stays near a road, about. */
+	public int caravanMinutes = 20;
+	/** For every monster you beat near a caravan, once it has arrived, and the most it can be for one trip. */
+	public int caravanHelp = 10;
+	public int mostFromCaravan = 100;
+	/** How likely it is that robbers attack a caravan on its way to the next village while you are near. */
+	public float caravanRobbers = 0.35f;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -105,6 +115,9 @@ public final class VillagerConfig {
 		questDays = Math.max(1, questDays);
 		questRewards = Math.clamp(questRewards, 0f, 100f);
 		giftDays = Math.max(1, giftDays);
+		caravanMinutes = Math.max(1, caravanMinutes);
+		mostFromCaravan = Math.max(0, mostFromCaravan);
+		caravanRobbers = Math.clamp(caravanRobbers, 0f, 1f);
 		forgivenPerDay = Math.max(0, forgivenPerDay);
 	}
 }

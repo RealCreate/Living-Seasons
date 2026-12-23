@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.29.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads between villages.
+
+- **Trader caravans.** A trader in a covered wagon, pulled by two llamas and watched over by two guards, travels the roads from village to village. A parchment tells you where a caravan comes from and where it goes.
+- **Goods from far away.** They sell what the lands they came through have, from blue ice to cactus and cherry wood, and pay well for what the next village lacks. Twelve kinds of land have their own goods and their own colors on the wagon.
+- **They stop at the square**, rest for some minutes, wait for the morning if it is late, and go on to another village.
+- **Robbers** sometimes attack on the way, and the guards get off to fight. Help them, and once the caravan arrives you get a gift and the village thinks better of you. Attack the caravan, and it thinks worse.
+- Minecraft's own wandering trader comes as he always did.
+- Two new advancements: Safe Travels and Friend of the Long Road.
+- New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
+
 ## 1.28.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
