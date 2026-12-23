@@ -11,6 +11,16 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - `tradingStyle` in `config/livingseasons.json` turns it off, for example for the trading window of a resource pack.
 - The scroll that opens the quests stays in its place when the window changes its size.
 
+## 1.27.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Carts.** Craft one from planks, a chest, sticks and iron, lead tame horses, donkeys, mules or llamas to it, click to harness them, and drive. Roads are faster than open ground, and driving trains Riding.
+- **Five levels**, from a handcart with 27 slots to a Grand Wagon with 162 slots, two animals and four seats. Each is built in the cart's own book while the load stays where it is.
+- **Make it yours**: any wood, a cloth roof in your colors and patterns or a little wooden house, lanterns, metal fittings and a name.
+- **Caravans.** Click a cart with a lead and it follows you. Hitch cart after cart behind it.
+- **Nothing gets lost.** A cart breaks only by hand and only when empty, and it is saved together with its animals and its load.
+
 ## 1.26.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

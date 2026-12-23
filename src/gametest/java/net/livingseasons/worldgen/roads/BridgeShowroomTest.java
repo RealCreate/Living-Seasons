@@ -22,13 +22,13 @@ import java.util.Locale;
  * LS_HALF=2 draws them as narrow as in worlds from before there were carts.
  */
 public class BridgeShowroomTest implements FabricClientGameTest {
-	private static final int BANK = 90;
+	static final int BANK = 90;
 	private static final int HALF = Integer.parseInt(System.getenv().getOrDefault("LS_HALF", "" + Road.WIDE));
 
-	private record Show(BridgeDesign design, Masonry stone, Timber wood, int length, int deep, int rise) {
+	record Show(BridgeDesign design, Masonry stone, Timber wood, int length, int deep, int rise) {
 	}
 
-	private static final Show[] SHOWS = {
+	static final Show[] SHOWS = {
 		new Show(BridgeDesign.SMALL, Masonry.STONE, Timber.OAK, 8, 4, 0),
 		new Show(BridgeDesign.TIMBER, Masonry.STONE, Timber.SPRUCE, 42, 10, 0),
 		new Show(BridgeDesign.FLOWERS, Masonry.STONE, Timber.OAK, 30, 8, 0),
@@ -106,7 +106,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 		context.takeScreenshot("bridge_" + name);
 	}
 
-	private static void build(ServerLevel level, Show show, int z0, long roll, List<String> failures) {
+	static void build(ServerLevel level, Show show, int z0, long roll, List<String> failures) {
 		int length = show.length;
 		int[] floor = new int[length];
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
