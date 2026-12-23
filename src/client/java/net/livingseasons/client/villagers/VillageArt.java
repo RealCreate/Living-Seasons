@@ -59,6 +59,11 @@ final class VillageArt {
 		g.pose().popMatrix();
 	}
 
+	/** The sign of the caravans, as large as a coat of arms. */
+	static void wagon(GuiGraphicsExtractor g, int x, int y) {
+		ClientCompat.blit(g, TEXTURE, x, y, 176, 0, ARMS_W, ARMS_H, 256, 64);
+	}
+
 	static void tag(GuiGraphicsExtractor g, int x, int y, boolean lit) {
 		ClientCompat.blit(g, TEXTURE, x, y, 144, lit ? 26 : 0, 28, 24, 256, 64);
 	}

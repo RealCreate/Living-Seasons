@@ -15,6 +15,18 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - `config/livingseasons-dragon.json` holds all numbers, and `portalAsksForSkills` and `hardDragon` turn the two parts off.
 - Fixed: on YUNG's End island, walking to the tower quickly could make the game think the dragon had been killed before, and the first win left no egg.
 
+## 1.34.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, on the roads between villages.
+
+- **Trader caravans.** A trader in a covered wagon, pulled by two llamas and watched over by two guards, travels the roads from village to village. A parchment tells you where a caravan comes from and where it goes.
+- **Goods from far away.** They sell what the lands they came through have, from blue ice to cactus and cherry wood, and pay well for what the next village lacks. Twelve kinds of land have their own goods and their own colors on the wagon.
+- **They stop at the square**, rest for some minutes, wait for the morning if it is late, and go on to another village.
+- **Robbers** sometimes attack on the way, and the guards get off to fight. Help them, and once the caravan arrives you get a gift and the village thinks better of you. Attack the caravan, and it thinks worse.
+- Minecraft's own wandering trader comes as he always did.
+- Two new advancements: Safe Travels and Friend of the Long Road.
+- New settings in `config/livingseasons-villagers.json`: `caravans`, `caravanMinutes`, `caravanHelp`, `mostFromCaravan`, `caravanRobbers`. Operators can call a caravan with `/caravan`.
+
 ## 1.33.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

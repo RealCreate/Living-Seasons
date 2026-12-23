@@ -647,6 +647,17 @@ INKS = {"outlaw": ((236, 232, 220), (190, 186, 176), RED), "distrusted": ((250, 
         "hero": (GOLD_L, GOLD, GOLD_D)}
 
 
+WAGON = """
+..wrwrw..
+.wwrwrww.
+.wwrwrww.
+.wwrwrww.
+bbbbbbbbb
+bgbbbbbgb
+.k.k.k.k.
+..k...k.."""
+
+
 def village():
     """village.png: coats of arms, 26x30, and the ribbon that leads to a master's quests. Positions must match VillageArt.java."""
     im = Image.new("RGBA", (256, 64))
@@ -675,6 +686,13 @@ def village():
         for y in (4, 6):
             d.line((5, y, 7, y), fill=INK)
         im.paste(big(c), (144, i * 26))
+    # x 176: a wagon on a shield of leather, for the caravans.
+    c = framed(shield_mask(13, 15), GOLD_D, GOLD_L, (150, 84, 48), (130, 70, 40), GOLD)
+    for y, row in enumerate(WAGON.split()):
+        for x, key in enumerate(row):
+            if key != ".":
+                c.putpixel((x + 2, y + 3), (*{"w": PAPER[0], "r": RED_L, "b": LEATHER[3], "k": INK, "g": GOLD_L}[key], 255))
+    im.paste(big(c), (176, 0))
     folder = ASSETS / "textures/gui/villages"
     folder.mkdir(parents=True, exist_ok=True)
     im.save(folder / "village.png")

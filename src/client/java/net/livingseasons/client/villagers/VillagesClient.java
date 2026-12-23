@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.livingseasons.caravans.CaravanNews;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.deeds.Seals;
@@ -47,6 +48,7 @@ public final class VillagesClient {
 		});
 		ClientCompat.registerVillageCard();
 		ClientPlayNetworking.registerGlobalReceiver(VillagePayloads.News.TYPE, (payload, context) -> VillageCard.show(payload));
+		ClientPlayNetworking.registerGlobalReceiver(CaravanNews.TYPE, (payload, context) -> VillageCard.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(VillagePayloads.Counter.TYPE, (payload, context) -> {
 			VillageArt.levels = payload.levels();
 			counter = payload;
