@@ -83,7 +83,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Deep snow slows you down without leather boots, thin mountain air makes you hungry, and winter storms rock and capsize boats.
 
 **A new world**
-- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 40 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
+- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 44 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
 - Biomes O' Plenty is supported, not required: with it installed, a new world mixes its overworld biomes with ours on one climate map. Make the world with it from the start. Added to a world that already exists, it places its biomes its own way, in patches.
 - Towns and Towers is supported, not required: with it installed, a new world also puts its villages and outposts in our biomes, and our roads link its villages and go round its towers.
 - Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are about 50 kinds, from krummholz to redwoods. Saplings grow into them too.

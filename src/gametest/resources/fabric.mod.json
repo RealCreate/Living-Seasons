@@ -31,6 +31,7 @@
 			"net.livingseasons.test.BiomeMapTest",
 			"net.livingseasons.test.OldWorldTest",
 			"net.livingseasons.test.VolcanoTest",
+			"net.livingseasons.test.TreePhotoTest",
 			"net.livingseasons.test.FallenPetalsTest",
 			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.test.YungsStructuresTest",

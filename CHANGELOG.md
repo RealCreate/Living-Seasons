@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.21.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.
+
+- **Four magical biomes.** Far inland you can now find Cloudwood, a bright wood in white mist; Blossom Heights with giant pink trees; Moonglow Grove, whose turquoise trees carry lights that glow at night; and Amethyst Vale, a violet valley with crystals.
+- **Grand new trees.** Up to about 50 blocks tall, with bare limbs that sweep out and each carry a round puff of leaves like a cloud. Some weep, others grow in wide flat storeys. No two are the same.
+- **Biomes O' Plenty, your way.** With that mod installed, the world settings page asks what you want from it: its biomes between ours as before, only its blocks, or nothing. With "Blocks" the world has only our own biomes, and our trees and flower fields are made of its woods, leaves and plants.
+
 ## 1.20.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.

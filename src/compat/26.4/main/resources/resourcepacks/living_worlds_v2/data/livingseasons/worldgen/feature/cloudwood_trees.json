@@ -1,0 +1,10 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "small_cloud_tree",
+   "weight": 1
+  }
+ ],
+ "spacing": 5
+}
