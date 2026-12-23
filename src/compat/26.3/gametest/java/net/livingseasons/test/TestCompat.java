@@ -22,7 +22,7 @@ public final class TestCompat {
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 	}
 
-	static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
+	public static void waitFor(ClientGameTestContext context, TestServerContext server, Predicate<MinecraftServer> condition, int maxTicks) {
 		server.waitFor(condition, maxTicks);
 	}
 

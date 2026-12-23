@@ -35,6 +35,8 @@
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
+			"net.livingseasons.worldgen.villages.HouseShowroomTest",
+			"net.livingseasons.worldgen.villages.HamletTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
 			"net.livingseasons.worldgen.roads.OldStonesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
