@@ -42,6 +42,7 @@ public final class TreeGrower {
 		switch (species.form) {
 			case CONIFER -> g.conifer();
 			case SPREADING, UMBRELLA -> g.branching();
+			case CLOUD -> g.cloud();
 			case PALM -> g.palm();
 			case BUSH -> g.bush();
 		}
@@ -226,6 +227,101 @@ public final class TreeGrower {
 		}
 		if (!s.dead) {
 			clump(x, y + clumpHeight * 0.35, z, clumpSize * between(0.88, 1.12), clumpHeight * between(0.9, 1.1));
+		}
+	}
+
+	/** A winding trunk whose bare limbs sweep out and then up, each to its own round puff of leaves. */
+	private void cloud() {
+		double r = Math.max(0.5, s.trunk * scale), crown = s.crownRadius * scale;
+		double lean = s.bend * height * between(0.6, 1.1), leanYaw = yaw(), phase = yaw();
+		double puff = s.clump * Math.pow(scale, 0.6), tall = s.clumpHeight * Math.pow(scale, 0.6);
+		double fork = height * s.crownBase, top = height - tall;
+		double[] at = new double[3];
+		for (double y = 0; y <= top; y += 0.5) {
+			bendTrunk(at, y, lean, leanYaw, phase);
+			trunkDisc(at[0], y, at[2], trunkRadius(y, r, 0.8));
+		}
+		roots(r);
+		puff(at[0], top, at[2], puff * 1.1, tall * 1.1);
+		int limbs = Math.max(3, (int) Math.round(s.limbs * between(0.9, 1.15)));
+		double turn = yaw();
+		for (int i = 0; i < limbs; i++) {
+			// The lowest limbs reach farthest, so that together the puffs make a dome with gaps to look through.
+			double t = (double) i / (limbs - 1), from = fork + (top - fork) * 0.62 * t;
+			bendTrunk(at, from, lean, leanYaw, phase);
+			double a = turn + i * 2.399963 + between(-0.25, 0.25), out = crown * (1 - 0.42 * t) * between(0.88, 1.08);
+			double end = fork + (top - fork) * (0.36 + 0.5 * t) + between(-2, 2);
+			double size = between(0.82, 1.05) * (1 - 0.12 * t);
+			double[] tip = sweep(at[0], from, at[2], a, out, Math.max(from + 3, end), trunkRadius(from, r, 0.8) * 0.62);
+			puff(tip[0], tip[1] + tall * size * 0.3, tip[2], puff * size, tall * size);
+			if (s.levels > 0 && t < 0.75) {
+				// A shorter arm on one side, lower down, with a small puff.
+				double side = a + (random.nextBoolean() ? 1 : -1) * between(0.55, 0.85), small = between(0.5, 0.64);
+				double[] arm = sweep(tip[3], tip[4], tip[5], side, out * between(0.42, 0.55), tip[4] + between(1.5, 4), 0.7);
+				puff(arm[0], arm[1] + tall * small * 0.3, arm[2], puff * small, tall * small);
+			}
+		}
+	}
+
+	/** Draws a limb that leaves almost level and curls up to its tip. Gives the tip, then a spot on its first half. */
+	private double[] sweep(double x, double y, double z, double a, double out, double end, double radius) {
+		double dx = Math.cos(a), dz = Math.sin(a), wave = between(-1, 1) * out * 0.12, rise = end - y;
+		int steps = (int) Math.ceil((out + rise) * 1.6);
+		double[] spot = new double[6];
+		double px = x, py = y, pz = z;
+		for (int i = 1; i <= steps; i++) {
+			double t = (double) i / steps, d = out * t * (1.25 - 0.25 * t), w = wave * Math.sin(t * 5);
+			double nx = x + dx * d - dz * w, ny = y + rise * (0.2 * t + 0.8 * t * t), nz = z + dz * d + dx * w;
+			double thick = radius * (1 - 0.55 * t);
+			if (thick < 0.75) {
+				line(nx, ny, nz, nx - px, ny - py, nz - pz);
+			} else {
+				ball(nx, ny, nz, thick);
+			}
+			px = nx;
+			py = ny;
+			pz = nz;
+			if (i == steps * 45 / 100) {
+				spot[3] = nx;
+				spot[4] = ny;
+				spot[5] = nz;
+			}
+		}
+		spot[0] = px;
+		spot[1] = py;
+		spot[2] = pz;
+		return spot;
+	}
+
+	/** A round, billowing puff: a flat-bottomed ball with smaller balls swelling out of it, and twigs inside that keep it alive. */
+	private void puff(double x, double y, double z, double width, double tall) {
+		dome(x, y, z, width * 0.78, tall * 0.85);
+		int lobes = 5 + (int) Math.round(width * 0.6);
+		double turn = yaw();
+		for (int i = 0; i < lobes; i++) {
+			double up = i < lobes * 0.6 ? between(-0.12, 0.2) : between(0.4, 0.75) * Math.min(1, tall / 4.5);
+			double a = turn + i * 2.399963, out = width * 0.62 * Math.sqrt(1 - up * up);
+			double lx = x + Math.cos(a) * out, ly = y + tall * 0.8 * up, lz = z + Math.sin(a) * out, size = between(0.4, 0.52);
+			for (double t = 0; t <= 0.8; t += 0.5 / width) {
+				line(x + (lx - x) * t, y + (ly - y) * t, z + (lz - z) * t, lx - x, ly - y, lz - z);
+			}
+			dome(lx, ly, lz, width * size, tall * size * 1.1);
+		}
+	}
+
+	private void dome(double x, double y, double z, double width, double tall) {
+		int n = (int) Math.ceil(width), h = (int) Math.ceil(tall);
+		int bx = floor(x), by = floor(y), bz = floor(z);
+		for (int dy = -h; dy <= h; dy++) {
+			for (int dx = -n; dx <= n; dx++) {
+				for (int dz = -n; dz <= n; dz++) {
+					double cx = bx + dx + 0.5 - x, cy = by + dy + 0.5 - y, cz = bz + dz + 0.5 - z;
+					double vertical = cy / (cy < 0 ? tall * 0.6 : tall);
+					if ((cx * cx + cz * cz) / (width * width) + vertical * vertical < 1 - s.ragged * random.nextDouble()) {
+						leaf(bx + dx, by + dy, bz + dz);
+					}
+				}
+			}
 		}
 	}
 

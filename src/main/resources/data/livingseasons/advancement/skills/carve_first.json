@@ -1,0 +1,1 @@
+{"parent":"livingseasons:skills/level_10","display":{"icon":{"id":"minecraft:amethyst_shard"},"title":"First Marks","description":"Carve a rune at a rune table","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

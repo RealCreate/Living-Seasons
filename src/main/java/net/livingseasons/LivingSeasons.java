@@ -48,6 +48,8 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.skills.Skills.init();
 		// After Skills, whose perks double what a mob drops: that is for its usual drops only.
 		net.livingseasons.danger.DangerZones.init();
+		// Last, so that nothing above doubles the runes that a mob drops.
+		net.livingseasons.carving.Carving.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
 		LivingWorlds.init();

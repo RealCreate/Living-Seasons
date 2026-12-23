@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.skills.Adventuring;
 import net.livingseasons.skills.Leveling;
@@ -75,13 +76,15 @@ public class AdventuringTest implements FabricClientGameTest {
 	// --- Luck ---
 
 	private static void luck(TestServerContext server) {
-		// The same 150 dungeon chests for a beginner and for a Grandmaster.
+		// The same 150 dungeon chests for a beginner and for a Grandmaster. Without runes, which are found without luck too.
 		reset(server);
+		RuneConfig.INSTANCE.runes = false;
 		int[] beginner = on(server, p -> openChests(p, "chests/simple_dungeon", 150));
 		int xp = on(server, p -> Skills.data(p).xp(Skill.LUCK));
 		int kinds = on(server, p -> Skills.data(p).trialCount(Skill.LUCK.trials.get(0)));
 		server.runCommand("skills set @p luck 100");
 		int[] master = on(server, p -> openChests(p, "chests/simple_dungeon", 150));
+		RuneConfig.INSTANCE.runes = true;
 		log("150 dungeon chests: lucky finds in " + beginner[1] + " for a beginner who reaches level 20, in " + master[1] + " at level 100. Items " + beginner[0] + " and " + master[0] + ". XP at the cap " + xp + ", kinds of places " + kinds);
 		check(beginner[1] < 45, "A beginner must get few lucky finds");
 		check(xp == Leveling.totalXpFor(20), "150 chests must fill the first tier");

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import net.livingseasons.LivingSeasons;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -36,7 +37,11 @@ final class SettingsPack implements PackResources {
 	private static final String DENSITY = "worldgen/density_function/overworld/";
 	private static final int MIN_Y = -64;
 	/** Mountains keep their shape and are squeezed or stretched above this height, see terrain_v2.py. */
-	private static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
+	static final double FIXED_BELOW = 90, DEFAULT_PEAK = 455;
+
+	/** Beds of flowers in our own biomes, and what grows there instead in a world with the blocks of Biomes O' Plenty. */
+	private static final Map<String, String> PLENTY_FLOWERS = Map.of("lavender", "lavender", "heather", "violet", "violet_flowers", "violet",
+			"blue_flowers", "glowflower", "bluebells", "blue_hydrangea", "daisies", "white_petals", "poppies", "orange_cosmos");
 
 	private final PackResources base;
 	private final Map<Identifier, byte[]> files = new HashMap<>();
@@ -45,11 +50,10 @@ final class SettingsPack implements PackResources {
 
 	SettingsPack(PackResources base, WorldSettings s) throws IOException {
 		this.base = base;
-		double peak = peak(s.worldTop);
 		number("mountain_height", 3.1 * s.mountainHeight);
 		number("river_band", 0.009 * s.riverWidth);
 		number("river_band_low", -0.009 * s.riverWidth);
-		number("height_scale", (peak - FIXED_BELOW) / (DEFAULT_PEAK - FIXED_BELOW));
+		number("height_scale", heightScale(s.worldTop));
 		// Vanilla is 0.27; higher means less open space.
 		number("cave_bias", 0.2 + 0.1 * (1 - s.caveSize));
 		scale(vanilla(DENSITY + "continents.json"), 1 / s.continentSize);
@@ -79,6 +83,21 @@ final class SettingsPack implements PackResources {
 		dimension.addProperty("height", top - MIN_Y);
 		dimension.addProperty("logical_height", top - MIN_Y);
 		put(dimensionId, dimension);
+		if (WorldgenBlocks.usePlenty()) {
+			plentyFlowers();
+		}
+	}
+
+	private void plentyFlowers() throws IOException {
+		for (Map.Entry<String, String> bed : PLENTY_FLOWERS.entrySet()) {
+			Identifier flower = Identifier.fromNamespaceAndPath("biomesoplenty", bed.getValue()), id = LivingSeasons.id("worldgen/feature/" + bed.getKey() + ".json");
+			if (read(id) instanceof JsonObject feature && BuiltInRegistries.BLOCK.containsKey(flower)) {
+				JsonObject block = new JsonObject();
+				block.addProperty("id", flower.toString());
+				feature.add("to_place", block);
+				put(id, feature);
+			}
+		}
 	}
 
 	/**
@@ -91,6 +110,11 @@ final class SettingsPack implements PackResources {
 			return DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * (DEFAULT_PEAK - 279) / (WorldSettings.DEFAULT_TOP - WorldSettings.VANILLA_TOP);
 		}
 		return Math.min(top - 40, DEFAULT_PEAK + (top - WorldSettings.DEFAULT_TOP) * 208.0 / 192);
+	}
+
+	/** How much the land above {@link #FIXED_BELOW} is squeezed or stretched. */
+	static double heightScale(int worldTop) {
+		return (peak(worldTop) - FIXED_BELOW) / (DEFAULT_PEAK - FIXED_BELOW);
 	}
 
 	private static Identifier vanilla(String path) {

@@ -38,6 +38,11 @@ public final class SkillLoot {
 	private SkillLoot() {
 	}
 
+	/** Whether a table is rolled only to pick something from it, and nothing should be added. */
+	public static boolean isRolling() {
+		return rolling;
+	}
+
 	static void init() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			if (rolling || !SkillsConfig.INSTANCE.skills) {

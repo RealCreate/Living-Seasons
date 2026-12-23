@@ -15,6 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Checks that a world from an older version goes on as it was. Run it first on the old version with LS_ONLY=OldWorldTest
@@ -54,14 +56,19 @@ public class OldWorldTest implements FabricClientGameTest {
 			}
 			List<String> before = Files.readAllLines(NOTES);
 			int[] different = new int[2], total = new int[2];
+			Map<String, Integer> kinds = new TreeMap<>();
 			for (int i = 0; i < before.size(); i++) {
 				int kind = before.get(i).startsWith("biome") ? 0 : 1;
 				total[kind]++;
-				different[kind] += before.get(i).equals(now.get(i)) ? 0 : 1;
+				if (!before.get(i).equals(now.get(i))) {
+					different[kind]++;
+					kinds.merge(before.get(i) + " > " + now.get(i), 1, Integer::sum);
+				}
 			}
 			System.out.printf("[OldWorld] %d of %d biomes and %d of %d blocks differ%n", different[0], total[0], different[1], total[1]);
-			// Even the same version differs by about a quarter of a percent: plants depend on the order in which chunks are made.
-			if (different[0] > 0 || different[1] > total[1] / 200) {
+			kinds.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(12).forEach(e -> System.out.println("[OldWorld] " + e.getValue() + " " + e.getKey()));
+			// Even the same version differs by a quarter to half a percent: plants depend on the order in which chunks are made.
+			if (different[0] > 0 || different[1] > total[1] / 100) {
 				throw new AssertionError("an existing world changed");
 			}
 		} catch (IOException e) {

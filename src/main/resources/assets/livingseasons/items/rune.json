@@ -1,0 +1,405 @@
+{
+	"model": {
+		"type": "minecraft:range_dispatch",
+		"property": "livingseasons:rune",
+		"entries": [
+			{
+				"threshold": 0,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_0",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 1,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_1",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 2,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_2",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 3,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_3",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 4,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_4",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 5,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_5",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 6,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_6",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 7,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_7",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 8,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_8",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 9,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_9",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 10,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_10",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 11,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_11",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 12,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_12",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 13,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_13",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 14,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_14",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 15,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_15",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 16,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_16",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 17,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_17",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 18,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_18",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 19,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_19",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 20,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_20",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 21,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_21",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 22,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_22",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			},
+			{
+				"threshold": 23,
+				"model": {
+					"type": "minecraft:model",
+					"model": "livingseasons:item/runes/rune_23",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "livingseasons:rune"
+						}
+					]
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "livingseasons:item/runes/rune_0",
+			"tints": [
+				{
+					"type": "minecraft:constant",
+					"value": -1
+				},
+				{
+					"type": "livingseasons:rune"
+				}
+			]
+		}
+	}
+}

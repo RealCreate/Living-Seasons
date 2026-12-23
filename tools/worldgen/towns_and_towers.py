@@ -14,9 +14,9 @@ import sys
 
 # Village -> (its outpost, our biomes that suit it). A biome may have more than one kind.
 KINDS = {
-    "village_forest_ruins": ("pillager_outpost_forest", "beech_forest bluebell_wood elder_grove"),
+    "village_forest_ruins": ("pillager_outpost_forest", "beech_forest bluebell_wood elder_grove cloudwood"),
     "village_birch_forest_romanian": ("pillager_outpost_birch_forest", "birch_taiga aspen_glade"),
-    "village_flower_forest_japanese": ("pillager_outpost_flower_forest", "sakura_valley bamboo_highlands"),
+    "village_flower_forest_japanese": ("pillager_outpost_flower_forest", "sakura_valley bamboo_highlands blossom_heights"),
     "village_meadow_swiss": ("pillager_outpost_meadow", "alpine_meadow poppy_meadows"),
     "village_sunflower_plains_farm": ("pillager_outpost_sunflower_plains", "golden_steppe chalk_downs poppy_meadows"),
     "village_old_growth_taiga_polish": ("pillager_outpost_old_growth_taiga", "redwood_forest highland_taiga larch_forest"),
@@ -29,7 +29,7 @@ KINDS = {
     "village_savanna_plateau_ramshackled": ("pillager_outpost_savanna_plateau", "baobab_savanna volcanic_fields"),
     "village_badlands_pueblo": ("pillager_outpost_badlands", "red_canyons painted_dunes"),
     "village_wooded_badlands_tipi": ("pillager_outpost_wooded_badlands", "red_canyons"),
-    "village_mushroom_fields_fantasy": ("pillager_outpost_mushroom_fields", "mushroom_woods"),
+    "village_mushroom_fields_fantasy": ("pillager_outpost_mushroom_fields", "mushroom_woods moonglow_grove amethyst_vale"),
     # The mod's extra villages, which no biome of the game itself gets.
     "exclusives/village_swedish": ("exclusives/pillager_outpost_swedish", "maple_woods granite_shield"),
     "exclusives/village_rustic": ("exclusives/pillager_outpost_rustic", "maple_woods beech_forest"),

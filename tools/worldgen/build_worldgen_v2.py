@@ -89,14 +89,15 @@ def terrain(vanilla):
     # into loose pieces and fills river valleys, so there is a lower limit, and a higher one along the rivers.
     factor = load(vanilla, WG + "factor.json")
     write_df(V2 + "factor_vanilla.json", factor["argument" if v1.OLD else "input"])
-    write_df(f"minecraft/{WG}factor.json", {"type": "minecraft:cache", "input": t2.high(ref("overworld/v2/factor_vanilla"), t2.spline(
-        ref("overworld/v2/valley"), (0.0, 7.0), (0.05, 6.5), (0.16, 4.5)))})
+    write_df(f"minecraft/{WG}factor.json", t2.cache(t2.volcano("firmness", t2.high(ref("overworld/v2/factor_vanilla"), t2.spline(
+        ref("overworld/v2/valley"), (0.0, 7.0), (0.05, 6.5), (0.16, 4.5))))))
 
     jag = load(vanilla, WG + "jaggedness.json")
     if v1.OLD:
         jag = {"type": "minecraft:mul", "argument1": 0.25, "argument2": jag}
     else:
         jag["input"] = {"type": "minecraft:mul", "left": 0.25, "right": jag["input"]}
+        jag = t2.volcano("jaggedness", jag)
     write(f"minecraft/{WG}jaggedness.json", jag)
 
     write(f"minecraft/{WG}depth.json", walk(load(vanilla, WG + "depth.json"), move_top))
