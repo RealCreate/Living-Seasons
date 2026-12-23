@@ -93,6 +93,14 @@ older world and means none. `WorldSettings.activate` passes the list to `Yungs`,
 
 If another mod is added, append it to `Yungs.ALL`. Worlds made before that do not have its id and stay the same.
 
+## Volcanoes
+
+`Volcanoes` decides where they stand: at most one in each square of 2600 blocks, on fairly level land without a river or in the open sea, never within 700 blocks of the start. `Volcano` is the shape of one, as plain arithmetic: cone, crater, notch, gullies and lava streams. The density function `livingseasons:volcano` (`VolcanoFunction`) puts that shape into the terrain's height, and `VolcanoPlacer` paints the ground and pours the lava, chunk by chunk.
+
+- On a volcano the biome temperature is raised past what any other place has, 2.0 on the cone and 1.7 on the fields around it. That is how the biomes `volcano` and `volcanic_fields` find it. Their entries in the biome list need the same two depths as every other surface biome; with a depth range they win everywhere in the sky and deep underground.
+- `volcanoes` in the world's settings is how common they are. It is 0 for every world made before 1.16.0, and then the density function passes its input through unchanged.
+- `VolcanoTest` finds, draws and photographs them. `BiomeMapTest` with `LS_Y=500` and `LS_Y=-50` shows whether the biomes stay where they belong.
+
 ## Version 2
 
 `living_worlds_v2` is the terrain of new worlds. `LivingWorlds.java` enables it for new worlds only, never for an existing one.

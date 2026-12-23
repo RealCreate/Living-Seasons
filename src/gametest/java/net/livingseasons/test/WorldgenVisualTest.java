@@ -146,14 +146,22 @@ public class WorldgenVisualTest implements FabricClientGameTest {
 	 * Takes a picture. Every tick of a client test also draws a frame, which is slow without a graphics card, so the land is made
 	 * first while the client sees next to nothing, and only then drawn.
 	 */
+	static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name, int chunks) {
+		distance = chunks;
+		look(context, sp, x, y, z, yaw, pitch, name);
+	}
+
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int y, int z, float yaw, float pitch, String name) {
 		var server = sp.getServer();
 		see(context, 2);
 		context.waitTicks(2);
 		int cx = x >> 4, cz = z >> 4, r = distance;
 		server.runCommand("forceload remove all");
-		for (int[] d : new int[][] {{-r, -r}, {-r, 0}, {0, -r}, {0, 0}}) {
-			server.runCommand("forceload add " + ((cx + d[0]) << 4) + " " + ((cz + d[1]) << 4) + " " + ((cx + d[0] + r - 1) << 4) + " " + ((cz + d[1] + r - 1) << 4));
+		// One command may load 16 by 16 chunks at most.
+		for (int i = -r; i < r; i += 16) {
+			for (int j = -r; j < r; j += 16) {
+				server.runCommand("forceload add " + ((cx + i) << 4) + " " + ((cz + j) << 4) + " " + ((cx + Math.min(i + 15, r - 1)) << 4) + " " + ((cz + Math.min(j + 15, r - 1)) << 4));
+			}
 		}
 		server.runCommand("tp @a " + x + " " + y + " " + z + " " + yaw + " " + pitch);
 		TestCompat.waitFor(context, server, s -> {

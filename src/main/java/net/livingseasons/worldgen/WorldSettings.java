@@ -54,6 +54,8 @@ public final class WorldSettings {
 	public double giantTrees = 1;
 	/** How common boulders, arches and spires are. 0 turns them off. */
 	public double boulders = 1;
+	/** How common volcanoes are. 0 turns them off, which is also what files from 1.15.1 and older mean. */
+	public double volcanoes = 1;
 	/** Roads between villages. */
 	public boolean villageRoads = true;
 	/**
@@ -151,6 +153,9 @@ public final class WorldSettings {
 			if (!json.has("yungsStructures")) {
 				json.add("yungsStructures", new JsonArray());
 			}
+			if (!json.has("volcanoes")) {
+				json.addProperty("volcanoes", 0);
+			}
 			return GSON.fromJson(json, WorldSettings.class).limited();
 		} catch (IOException | JsonParseException e) {
 			LivingSeasons.LOGGER.error("Could not read world settings from {}", path, e);
@@ -183,6 +188,7 @@ public final class WorldSettings {
 		treeSize = limit(treeSize, 0.6, 1.5);
 		giantTrees = limit(giantTrees, 0, 2);
 		boulders = limit(boulders, 0, 3);
+		volcanoes = limit(volcanoes, 0, 2);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();

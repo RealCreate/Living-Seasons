@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.16.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep their land.
+
+- **Volcanoes.** Great cones that you recognise from far away, up to 300 blocks high, with a lava lake in a real crater, streams of lava down their sides, red cinders at the rim and black sand around the foot. They stand far apart on land, and some are islands in the open sea. `/locate biome livingseasons:volcano` finds the nearest one.
+  - With Biomes O' Plenty installed, they have its black sand, and its volcanic plains lie around them.
+  - "Volcanoes" on the world settings page makes them rare, common or turns them off.
+
 ## 1.15.1
 
 For Minecraft 26.4 and 26.4.1.
