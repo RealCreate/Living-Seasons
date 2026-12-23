@@ -203,6 +203,11 @@ final class RoadNetwork {
 		};
 	}
 
+	/** Free blocks to each side of the middle of a road: two carts can pass each other since layout 8. */
+	int half() {
+		return layout >= 8 ? Road.WIDE : Road.NARROW;
+	}
+
 	/** Whether roads, bridges and mines may use every kind of wood, not just the first six. */
 	boolean everyWood() {
 		return layout >= 4;
@@ -394,7 +399,7 @@ final class RoadNetwork {
 				continue;
 			}
 			boolean bridge = spot.road().kind[spot.index()] == Road.BRIDGE;
-			if (spot.distance() > (bridge ? Blueprint.DECK + 0.6 : 2.2)) {
+			if (spot.distance() > spot.road().half + (bridge ? 0.6 : 0.2)) {
 				continue;
 			}
 			if (found == NOWHERE) {
@@ -848,12 +853,12 @@ final class RoadNetwork {
 	}
 
 	/** A saved road, empty if the link was found impossible, or null if it was never planned. */
-	private static Optional<Road> load(Path file) {
+	private Optional<Road> load(Path file) {
 		if (!Files.exists(file)) {
 			return null;
 		}
 		try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(file))))) {
-			return in.readBoolean() ? Optional.of(Road.read(in)) : Optional.empty();
+			return in.readBoolean() ? Optional.of(Road.read(in, half())) : Optional.empty();
 		} catch (IOException e) {
 			LivingSeasons.LOGGER.warn("Could not read road {}, planning it again", file, e);
 			return null;
