@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.12.3
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Fixed a crash while exploring new worlds.** When a tree grew right at the edge of a large village's area, the game could stop with "Requested chunk unavailable during world generation". Worlds this happened in are fine, just open them with this version.
+
 ## 1.12.2
 
 For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.
