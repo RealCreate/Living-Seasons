@@ -46,6 +46,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonServer.init();
 		MapSketches.init();
 		net.livingseasons.skills.Skills.init();
+		net.livingseasons.carving.Carving.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
 		LivingWorlds.init();

@@ -317,6 +317,7 @@ public final class Skills {
 			case SHIELDS -> "Strikes back";
 			case EXPLORATION -> "Hunger";
 			case RIDING -> "Mount speed";
+			case ENCHANTING -> "Carving cost";
 		};
 	}
 
@@ -336,6 +337,7 @@ public final class Skills {
 			case SHIELDS -> percent(power, cfg.shieldReturnAtMax);
 			case EXPLORATION -> "-" + percent(power, cfg.hungerSavingAtMax);
 			case RIDING -> "+" + percent(power, cfg.mountSpeedAtMax);
+			case ENCHANTING -> "-" + percent(power, cfg.carvingSavingAtMax);
 		};
 	}
 
@@ -360,6 +362,7 @@ public final class Skills {
 			case SHIELDS -> "How much of a blow you block goes back to the attacker.";
 			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP.";
 			case RIDING -> "How much faster the animals you ride are. The proudest mounts only let a skilled rider near them.";
+			case ENCHANTING -> "How many fewer experience levels it costs to carve a rune. Every step of a rune also needs its own Enchanting level.";
 		};
 	}
 

@@ -481,9 +481,9 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
-	/** Each tab is as wide as its name, with room for a seal. */
+	/** Each tab is as wide as its name. A seal hangs over its corner. */
 	private static int tabWidth(Font font, Skill.Chapter chapter) {
-		return font.width(chapter.displayName) + 12;
+		return font.width(chapter.displayName) + 4;
 	}
 
 	public static int tabX(Font font, Skill.Chapter chapter) {
@@ -531,10 +531,10 @@ public class SkillsScreen extends DrawnScreen {
 				g.fill(bookX, bookY, bookX + bookW, bookY + 14, 0x24785020);
 			}
 			boolean waiting = !here && chapter.skills().stream().anyMatch(s -> waiting(data, s));
-			centered(g, getMessage(), bookX + (waiting ? bookW - 11 : bookW) / 2, bookY + 3, here ? RED : FADED);
+			centered(g, getMessage(), bookX + bookW / 2, bookY + 3, here ? RED : FADED);
 			g.fill(bookX, bookY + 14, bookX + bookW, bookY + (here ? 16 : 15), here ? GOLD : TROUGH);
 			if (waiting) {
-				part(g, bookX + bookW - 11, bookY + 1, 62, 54, 11, 11);
+				part(g, bookX + bookW - 8, bookY - 5, 62, 54, 11, 11);
 			}
 		}
 	}

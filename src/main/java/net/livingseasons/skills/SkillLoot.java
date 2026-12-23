@@ -38,6 +38,11 @@ public final class SkillLoot {
 	private SkillLoot() {
 	}
 
+	/** Whether a table is rolled only to pick something from it, and nothing should be added. */
+	public static boolean isRolling() {
+		return rolling;
+	}
+
 	static void init() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			if (rolling || !SkillsConfig.INSTANCE.skills) {
@@ -65,7 +70,7 @@ public final class SkillLoot {
 	}
 
 	/** Chests, barrels, chest minecarts and vaults that hold generated treasure. Dispensers in traps use these tables too. */
-	static boolean isTreasure(String table) {
+	public static boolean isTreasure(String table) {
 		return (table.startsWith("chests/") || table.contains("/chests/")) && !table.contains("dispenser");
 	}
 
