@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
@@ -36,7 +37,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -59,17 +59,11 @@ final class RoadBuilder {
 	/** Near a village the road follows the ground exactly, like the village's own streets, then eases into its planned height. */
 	private static final int STREET = 10;
 	private static final int EASE = 14;
-	/** Half the width of a road with its edges. */
-	private static final double LANE = 2.7;
 	/** From how far away a road starts to bend up or down to another one that it meets. */
 	private static final double JOIN = 11;
 	/** Up to the first difference in height two roads meet fully, from the second on not at all. In between it fades, so that there is no sudden step. */
 	private static final int JOIN_ALL = 4;
 	private static final int JOIN_NONE = 8;
-	/** Half the width that is kept free of branches. */
-	private static final double DECK = 2.0;
-	/** Blocks above a road that are kept free of wood and leaves. */
-	static final int HEADROOM = 4;
 	/** A road keeps one style for about this many blocks. */
 	private static final int STRETCH = 220;
 
@@ -110,10 +104,11 @@ final class RoadBuilder {
 		}
 		this.roads = roads;
 		buildings = new ArrayList<>();
+		var names = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 		for (StructureStart start : Compat.structuresAt(structures, chunk.getPos())) {
 			// Roads run under the crown of a giant tree. The planner keeps them away from its trunk.
-			// A mineshaft is all passages, so a road may cut through it.
-			if (start.getStructure() instanceof GiantTreeStructure || start.getStructure() instanceof MineshaftStructure) {
+			// A mineshaft is all passages, so a road may cut through it. The box of a way down into one reaches up to the sky.
+			if (start.getStructure() instanceof GiantTreeStructure || names.wrapAsHolder(start.getStructure()).is(StructureTags.MINESHAFT)) {
 				continue;
 			}
 			for (StructurePiece piece : start.getPieces()) {
@@ -211,16 +206,23 @@ final class RoadBuilder {
 							continue;
 						}
 						int y = height(network, roads, cx + dx, cz + dz, spot, x, z);
-						for (int up = 1; up <= HEADROOM; up++) {
+						for (int up = 1; up <= spot.road.headroom(); up++) {
 							BlockState grown = get(x, y + up, z);
+							if (grown.is(Blocks.BAMBOO) || grown.is(Blocks.CACTUS)) {
+								// These stand on their own foot, so all of it goes.
+								for (int top = y + up; get(x, top, z).is(grown.getBlock()); top++) {
+									set(x, top, z, AIR);
+								}
+								continue;
+							}
 							// The logs in a tunnel are its frame.
 							if (grown.is(BlockTags.LEAVES) || grown.is(Blocks.POINTED_DRIPSTONE) || grown.is(BlockTags.LOGS) && spot.road.kind[spot.index] != Road.TUNNEL) {
 								set(x, y + up, z, AIR);
-							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.getFluidState().isEmpty()
+							} else if (up < spot.road.headroom() && spot.distance < path(spot.road) && spot.road.kind[spot.index] == Road.GROUND && grown.getFluidState().isEmpty()
 									&& !grown.isAir() && !grown.is(Blocks.LANTERN) && !grown.is(Blocks.STONE_BUTTON) && grown.getCollisionShape(level, pos).isEmpty()) {
 								// Grass and flowers do not grow where people walk.
 								set(x, y + up, z, AIR);
-							} else if (up <= 3 && spot.distance < 1.7 && spot.road.kind[spot.index] == Road.GROUND && grown.isSolidRender()
+							} else if (up < spot.road.headroom() && spot.distance < path(spot.road) && spot.road.kind[spot.index] == Road.GROUND && grown.isSolidRender()
 									&& spot.road.fromVillage(spot.index) > STREET + EASE) {
 								// A boulder of a chunk next door.
 								set(x, y + up, z, AIR);
@@ -240,7 +242,7 @@ final class RoadBuilder {
 
 	/** Whether branches are kept off the road here. Near a village the road is a street, where trees may stand. */
 	static boolean trimmed(Spot spot) {
-		return spot.distance <= DECK + 0.5 && spot.road.fromVillage(spot.index) >= STREET;
+		return spot.distance <= spot.road.half + 0.5 && spot.road.fromVillage(spot.index) >= STREET;
 	}
 
 	/** Whether the road is at its planned height here, not easing down to the ground of a village. */
@@ -248,9 +250,19 @@ final class RoadBuilder {
 		return spot.road.fromVillage(spot.index) >= STREET + EASE;
 	}
 
+	/** Half the width of a road where it is narrowest. Its edges reach up to a block further out. */
+	private static double path(Road road) {
+		return road.wide() ? road.half : 1.7;
+	}
+
+	/** Half the width of a road with its edges. */
+	private static double lane(Road road) {
+		return road.half + 0.7;
+	}
+
 	/** Blocks past the edge of the road, negative on it. The edges wander in and out a little, differently on each side. */
 	static double beyond(long seed, Spot spot) {
-		return spot.distance - 1.7 - hash(seed, spot.index / 7, spot.side > 0 ? 1 : 2, 21) * 0.9;
+		return spot.distance - path(spot.road) - hash(seed, spot.index / 7, spot.side > 0 ? 1 : 2, 21) * 0.9;
 	}
 
 	/** How high the land may be some blocks beyond the edge of a road at height y. Anything above is cut away. */
@@ -264,7 +276,7 @@ final class RoadBuilder {
 		double bestDistance = Road.REACH * Road.REACH;
 		Road onLand = null;
 		int landIndex = 0;
-		double landDistance = LANE * LANE;
+		double landDistance = Double.MAX_VALUE;
 		for (Road road : roads) {
 			IntArrayList points = road.pointsNear(chunkX, chunkZ);
 			if (points == null) {
@@ -284,7 +296,7 @@ final class RoadBuilder {
 					best = road;
 					bestIndex = i;
 				}
-				if (d < landDistance && road.kind[i] != Road.BRIDGE) {
+				if (d < landDistance && d < lane(road) * lane(road) && road.kind[i] != Road.BRIDGE) {
 					landDistance = d;
 					onLand = road;
 					landIndex = i;
@@ -299,6 +311,17 @@ final class RoadBuilder {
 			best = onLand;
 			bestIndex = landIndex;
 			bestDistance = landDistance;
+		}
+		if (best.wide() && best.kind[bestIndex] == Road.BRIDGE) {
+			// Where a road turns right at a bridge, the outside of the bend lies past the end of the deck. It belongs to the road.
+			for (int next = bestIndex - 1; next <= bestIndex + 1; next += 2) {
+				if (next >= 0 && next < best.length && best.kind[next] == Road.GROUND
+						&& (x + 0.5 - best.x[bestIndex]) * (best.x[next] - best.x[bestIndex]) + (z + 0.5 - best.z[bestIndex]) * (best.z[next] - best.z[bestIndex]) > 0.4) {
+					bestIndex = next;
+					bestDistance = Math.min(bestDistance, Math.pow(x + 0.5 - best.x[next], 2) + Math.pow(z + 0.5 - best.z[next], 2));
+					break;
+				}
+			}
 		}
 		int before = Math.max(0, bestIndex - 1);
 		int after = Math.min(best.length - 1, bestIndex + 1);
@@ -328,6 +351,44 @@ final class RoadBuilder {
 	 * turn from one into the other.
 	 */
 	static int height(RoadNetwork network, List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
+		int height = eased(network, roads, chunkX, chunkZ, spot, x, z);
+		if (!spot.road.wide() || !slopesTogether(roads, chunkX, chunkZ, spot, x, z)) {
+			return height;
+		}
+		// The road's own slope and the one towards the other road can add up to a step that no cart climbs.
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				int away = Math.max(Math.abs(dx), Math.abs(dz));
+				if (away == 0) {
+					continue;
+				}
+				Spot next = nearest(roads, chunkX, chunkZ, x + dx, z + dz);
+				if (next != null && next.road.kind[next.index] == Road.GROUND && next.distance < lane(next.road)) {
+					height = Math.min(height, eased(network, roads, chunkX, chunkZ, next, x + dx, z + dz) + away);
+				}
+			}
+		}
+		return height;
+	}
+
+	/** Whether another road runs close by at a slightly different height. */
+	private static boolean slopesTogether(List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
+		if (roads.size() < 2 || spot.road.kind[spot.index] != Road.GROUND || spot.distance > lane(spot.road)) {
+			return false;
+		}
+		for (Road other : roads) {
+			IntArrayList points = other == spot.road ? null : other.pointsNear(chunkX, chunkZ);
+			for (int k = 0; points != null && k < points.size(); k++) {
+				int i = points.getInt(k);
+				if (Math.abs(other.y[i] - spot.road.y[spot.index]) <= JOIN_NONE && Math.hypot(x + 0.5 - other.x[i], z + 0.5 - other.z[i]) < JOIN + 2) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static int eased(RoadNetwork network, List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
 		int own = spot.road.y[spot.index];
 		if (roads.size() < 2 || !network.joinsRoads() || spot.road.kind[spot.index] != Road.GROUND) {
 			return own;
@@ -380,7 +441,17 @@ final class RoadBuilder {
 			int nx = x + (side == 0 ? 1 : side == 1 ? -1 : 0);
 			int nz = z + (side == 2 ? 1 : side == 3 ? -1 : 0);
 			Spot next = nearest(roads, cx, cz, nx, nz);
-			if (next != null && next.distance < DECK && height(network, roads, cx, cz, next, nx, nz) == height + 1) {
+			if (next != null && next.distance < next.road.half && height(network, roads, cx, cz, next, nx, nz) == height + 1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether the road goes up or down so close by that columns off its middle may need a slab of their own. */
+	private static boolean bends(Road road, int index) {
+		for (int i = Math.max(1, index - road.half); i <= Math.min(road.length - 1, index + road.half); i++) {
+			if (road.y[i] != road.y[i - 1]) {
 				return true;
 			}
 		}
@@ -406,7 +477,7 @@ final class RoadBuilder {
 			}
 		}
 		// Past the last point the road is over: no half circle behind the street it joins.
-		if ((i == 0 || i == road.length - 1) && spot.distance > DECK + 0.7) {
+		if ((i == 0 || i == road.length - 1) && spot.distance > spot.road.half + 0.7) {
 			return;
 		}
 		int ground = groundAt(x, z, planned);
@@ -423,8 +494,8 @@ final class RoadBuilder {
 					double t = Math.clamp((fromEnd - STREET) / (double) EASE, 0, 1);
 					target = (int) Math.round(local + (planned - local) * t);
 				}
-				boolean step = target == planned && road.step[i];
-				if (roads.size() > 1 && network.joinsRoads() && spot.distance < LANE && target == planned) {
+				boolean step = target == planned && (road.step[i] || road.wide() && bends(road, i) && stepsUp(roads, x, z, planned));
+				if (roads.size() > 1 && network.joinsRoads() && spot.distance < lane(road) && target == planned) {
 					// Two roads make a slope of their own where they meet.
 					boolean up = stepsUp(roads, x, z, planned);
 					step = joined ? up : step || up;
@@ -448,7 +519,7 @@ final class RoadBuilder {
 			boolean edge = beyond > -0.8;
 			if (ground < y - 16) {
 				// A cave mouth or ravine opened up under the road: cross it on planks.
-				clear(x, y + 1, z, y + 4);
+				clear(x, y + 1, z, y + spot.road.headroom());
 				set(x, y, z, boards.planks);
 				if (step) {
 					set(x, y + 1, z, boards.slab);
@@ -460,7 +531,7 @@ final class RoadBuilder {
 					set(x, fy, z, wet || y - ground > 5 ? Masonry.STONE.foot(hash(seed, x * 31 + fy, z, 25)) : style.fill);
 				}
 			}
-			clear(x, y + 1, z, Math.max(ground, y + 4));
+			clear(x, y + 1, z, Math.max(ground, y + spot.road.headroom()));
 			BlockState surface = style.surface(beyond > -0.9, spot.index, worn(x, z), boards);
 			if (step) {
 				boolean wooden = style == RoadStyle.BOARDS;
@@ -521,7 +592,7 @@ final class RoadBuilder {
 	private void roadside(Spot spot, int x, int z, int surface, double beyond, Holder<Biome> biome, RoadStyle style) {
 		int fromEnd = spot.road.fromVillage(spot.index);
 		// Branches are kept off the road up to this distance, see trim.
-		if (fromEnd < STREET + 4 || spot.distance <= DECK + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir() || besideOther(spot, x, z)) {
+		if (fromEnd < STREET + 4 || spot.distance <= spot.road.half + 0.5 || beyond > 2.6 || !get(x, surface + 1, z).isAir() || besideOther(spot, x, z)) {
 			return;
 		}
 		int side = spot.side > 0 ? 1 : 0;
@@ -657,9 +728,9 @@ final class RoadBuilder {
 			double tz = road.z[i + 1] - road.z[i - 1];
 			double size = Math.max(0.01, Math.hypot(tx, tz));
 			int side = fromEnd / 22 % 2 == 0 ? 1 : -1;
-			int x = (int) Math.floor(road.x[i] - tz / size * 3.6 * side);
-			int z = (int) Math.floor(road.z[i] + tx / size * 3.6 * side);
-			if (x >> 4 != minX >> 4 || z >> 4 != minZ >> 4 || inBuilding(x, z) || onOther(roads, road, x, z)) {
+			int x = (int) Math.floor(road.x[i] - tz / size * (road.half + (road.wide() ? 2.2 : 1.6)) * side);
+			int z = (int) Math.floor(road.z[i] + tx / size * (road.half + (road.wide() ? 2.2 : 1.6)) * side);
+			if (x >> 4 != minX >> 4 || z >> 4 != minZ >> 4 || inBuilding(x, z) || onOther(roads, road, x, z) || road.wide() && inTheWay(roads, x, z)) {
 				continue;
 			}
 			int ground = groundAt(x, z, road.y[i]);
@@ -687,7 +758,21 @@ final class RoadBuilder {
 	/** Whether a place is on another road. */
 	private boolean onOther(List<Road> roads, Road road, int x, int z) {
 		Spot spot = roads.size() < 2 ? null : nearest(roads, chunk.getPos().x(), chunk.getPos().z(), x, z);
-		return spot != null && spot.road != road && spot.distance < LANE;
+		return spot != null && spot.road != road && spot.distance < lane(spot.road);
+	}
+
+	/** Whether a lamp would stand or hang where a cart needs room, on the inside of a bend or beside another road. */
+	private boolean inTheWay(List<Road> roads, int x, int z) {
+		for (Road road : roads) {
+			IntArrayList points = road.pointsNear(chunk.getPos().x(), chunk.getPos().z());
+			for (int k = 0; points != null && k < points.size(); k++) {
+				// The arm of the lamp takes one block.
+				if (Math.hypot(x + 0.5 - road.x[points.getInt(k)], z + 0.5 - road.z[points.getInt(k)]) < road.half + 1.5) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** One lamp post, in one of three shapes. */

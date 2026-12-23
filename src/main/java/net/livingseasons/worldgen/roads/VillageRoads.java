@@ -39,8 +39,9 @@ public final class VillageRoads {
 	 * 5: runestones stand in villages and where roads join, also in worlds without roads; routes and woods as in 4.
 	 * 6: roads also go round buildings that a mod places late, such as the outposts of Towns and Towers, and leave ship villages alone.
 	 * 7: roads know how the land is shaped around the houses of villages.
+	 * 8: roads, bridges and mines are wide and high enough for two carts to pass each other.
 	 */
-	private static final int LAYOUT = 7;
+	private static final int LAYOUT = 8;
 	private static final int FIRST_WITH_STONES = 5;
 	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
 	static int newLayout = LAYOUT;

@@ -30,10 +30,9 @@ import java.util.function.IntFunction;
  *
  * <p>Bridges run exactly east or south. Positions are given as {@code a}, blocks along the bridge from 0 to {@code length - 1},
  * {@code c}, blocks to the side from the centre line (positive is right when looking ahead), and the height {@code y}.
- * Players walk on {@code c} from -{@link #DECK} to {@link #DECK}.
+ * Players walk on {@code c} from -{@link #deck} to {@link #deck}.
  */
 final class Blueprint {
-	static final int DECK = 2;
 	/** Furthest that anything sticks out to the side, and past the ends. */
 	static final int WIDE = 7;
 	static final int PAST = 12;
@@ -45,6 +44,8 @@ final class Blueprint {
 	private record Leg(int a, int c, int top, int aboveGround, boolean onLand, boolean onBank, IntFunction<BlockState> of) {
 	}
 
+	/** Half the width of the deck, not counting the middle and the railings. */
+	final int deck;
 	final int length;
 	final Direction ahead;
 	final Direction right;
@@ -64,7 +65,8 @@ final class Blueprint {
 	private final Long2ObjectOpenHashMap<List<Long>> blocksByChunk = new Long2ObjectOpenHashMap<>();
 	private final Long2ObjectOpenHashMap<List<Leg>> legsByChunk = new Long2ObjectOpenHashMap<>();
 
-	Blueprint(int x0, int z0, boolean alongX, int[] top, int[] floor, int water, long seed) {
+	Blueprint(int deck, int x0, int z0, boolean alongX, int[] top, int[] floor, int water, long seed) {
+		this.deck = deck;
 		this.x0 = x0;
 		this.z0 = z0;
 		this.length = top.length;
@@ -241,7 +243,7 @@ final class Blueprint {
 	/** Builds the part that lies in one chunk. */
 	void build(RoadBuilder at, int chunkX, int chunkZ) {
 		for (int a = 0; a < length; a++) {
-			for (int c = -DECK - 1; c <= DECK + 1; c++) {
+			for (int c = -deck - 1; c <= deck + 1; c++) {
 				int x = x(a, c);
 				int z = z(a, c);
 				if (x >> 4 == chunkX && z >> 4 == chunkZ) {
@@ -280,7 +282,7 @@ final class Blueprint {
 	/** Puts back what a tree of a nearby chunk grew over, and takes its branches off the deck. */
 	void prune(RoadBuilder at, int fromX, int fromZ, int toX, int toZ) {
 		for (int a = 0; a < length; a++) {
-			for (int c = -DECK - 1; c <= DECK + 1; c++) {
+			for (int c = -deck - 1; c <= deck + 1; c++) {
 				int x = x(a, c);
 				int z = z(a, c);
 				if (x < fromX || x > toX || z < fromZ || z > toZ) {
@@ -321,7 +323,7 @@ final class Blueprint {
 		boolean alongX = ahead == Direction.EAST;
 		int a = alongX ? x - x0 : z - z0;
 		int c = alongX ? z - z0 : x0 - x;
-		return a >= 0 && a < length && Math.abs(c) <= DECK + 1 && y > base(a) && y <= base(a) + HEADROOM;
+		return a >= 0 && a < length && Math.abs(c) <= deck + 1 && y > base(a) && y <= base(a) + HEADROOM;
 	}
 
 	private static boolean grown(BlockState state) {

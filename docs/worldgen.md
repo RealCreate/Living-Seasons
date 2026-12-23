@@ -62,6 +62,10 @@ kilometre around.
   saved roads store their number. `BridgeArchitect` draws the whole bridge once as a `Blueprint`, which is then placed chunk by
   chunk. `Masonry` and `Timber` hold the stones and woods (since layout 4 also those of Biomes O' Plenty, looked up by name), `RoadStyle` the path blocks.
 - `BridgeShowroomTest` builds every design in an empty world, walks it and takes pictures. `LS_BRIDGE` picks designs by name.
+- Since layout 8 a road has a free width (`Road.half`): 7 blocks on bridges and in mines, 6 or more on open ground, with 4 blocks
+  of air above (`Road.headroom`). Nothing may stand in it, slopes go up by half blocks and never by more than one block at once, and `RoadPlanner.eased`
+  rounds the bends. `LS_CART=<number of roads>` makes RoadsVisualTest push a box of a cart's size (2.4 wide, 3.3 high) along
+  real roads, and fails where one gets stuck. It also reports where two side by side would not fit.
 - `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
   feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
 

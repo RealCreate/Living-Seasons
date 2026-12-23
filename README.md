@@ -33,7 +33,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 **Roads between villages** (new worlds only)
 - Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
 - Roads to the same village meet on the way and share one bridge. They keep clear of large buildings and houses, and wind up to villages high in the mountains.
-- Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping.
+- Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping. Roads, bridges and mines are wide and high enough for a cart from one village to the next.
 - Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
 - Where the land allows no sensible route, there is no road.
 
@@ -61,6 +61,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Torches, lanterns, campfires and fire keep snow away.
 - The sea stays open: only polar oceans have ice. Rivers freeze in taiga and snowy land, and stay open for boats elsewhere.
 - Coasts and swamps have mild winters, and the tropics never see snow.
+- Water in farms, channels and fountains stays open: running water and water on built blocks never freezes. Iron golems also appear on snow and fallen leaves.
 - Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint or land on it. Thick ice holds boats.
 - Avalanches: a pile more than 2 layers taller than its neighbour slides downhill. After a week of storms a slope can be one layer from letting go, and a thrown snowball sets it off. Tree trunks stop the slide.
 

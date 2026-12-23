@@ -3,11 +3,11 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.23.0
+## 1.24.0
 
 For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Minecraft's villages.
 
-- **Our own villages.** They grow from a square with a well, a bell, market stalls and a Great Runestone. Streets bend with the land, houses line up along them, and fields, pens, barns and docks fill in around. Some are a hamlet of six houses, others a town of twenty with a hall, a chapel, a tower and gates.
+- **Our own villages.** They grow from a square with a well, a bell, market stalls and a Great Runestone. Streets bend with the land, houses line up along them, and fields, pens, barns and docks fill in around. Some are a hamlet of six houses, others a town of twenty or more with a hall, a chapel, a tower and gates.
 - **Houses that suit the climate**, in 33 styles, after how people really built: turf houses in the tundra, snow houses on the ice, chalets on alpine meadows, log houses in the taiga, stone cottages on the moors, timber frames in mild forests, white walls by warm coasts, courtyards in the desert, terraced clay houses in the canyons, round huts on the savanna and houses on stilts in marshes and jungles. No two houses are the same.
 - **Japanese villages** under the cherry trees, with verandas, dark swept roofs, shrines and red gates, and **Chinese villages** among bamboo and karst, with white walls, horse-head gables, moon gates and pagodas.
 - **The magical biomes have their own**: turquoise roofs in Moonglow Grove, violet ones in Amethyst Vale and pale ones in Cloudwood.
@@ -16,6 +16,21 @@ For Minecraft 26.4 and 26.4.1. For new worlds; worlds you already have keep Mine
 - **Streets and gates are wide enough for carts**, with half steps up the hills, and roads between villages lead right into them.
 - **Chests hold everyday things** near where the world begins and more the further out. Villagers find their beds, workplaces and bell as always, and iron farms work as before.
 - **"Villages" on the world settings page** chooses between ours and Minecraft's.
+
+## 1.23.0
+
+For Minecraft 26.4 and 26.4.1. The wider roads are for new worlds; roads in worlds you already have stay as they are.
+
+- **Roads between villages are wide enough for a cart, all the way.** Bridges and mines are now 7 blocks wide and have more room overhead, and open roads are 6 blocks or wider. The bridges and mines keep their looks.
+- **Gentler roads**: bends are rounder, slopes go up by half blocks all the way across, and lamp posts stand clear of the road.
+- **No more gaps in roads near the entrance of a mineshaft**, and bamboo and cactus no longer grow on them. This also helps worlds you already have, in land you have not visited yet.
+
+## 1.22.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Farms under the open sky keep working in winter and fall.** Iron golems now also appear where snow or fallen leaves lie; before, a snowed-in iron farm made no golems until spring.
+- **Water in farms no longer freezes.** Water that runs somewhere, or that lies on something built, stays open in winter. Lakes and ponds freeze as before.
 
 ## 1.22.0
 
