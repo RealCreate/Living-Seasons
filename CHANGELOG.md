@@ -3,6 +3,24 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.5.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **A season dial at the top of the screen.** A big golden ring with a mosaic wheel inside that turns slowly through the year.
+  - Today is always in the middle, the next season comes in from the right, and every day has its number. The season length from the config sets how many there are.
+  - Two medallions on the ring show this season and the next one. Behind the wheel, the sun crosses a small sky by day and the moon by night.
+  - Boss bars move below it, and it pulls itself up while you look at a screen, the player list or the debug text. `seasonDial` in the config turns it off.
+- **Pink petals under cherry trees.** In new worlds every cherry tree stands in a ring of fallen petals, thick around the trunk and thinner towards the edge of the crown. Worlds you already have stay as they are. To get petals there too, in land that is not generated yet, set `fallenPetals` to `true` in the `livingseasons-world.json` of the world.
+
+## 1.4.1
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Banners hang right below each other.** With two or more on screen, Minecraft left a gap as tall as a whole banner. Now there is none, and when one leaves, the others slide up.
+- **New recipes come on a small scroll in the same style**, instead of Minecraft's own pop-up. It shows each item you can make now. `advancementStyle` set to false brings the old pop-ups back.
+- **The banners, the Chronicle, the skills book and the leaderboard are drawn again in bigger, clearer pixels**, with parchment and leather in flat tones instead of smooth shades.
+
 ## 1.4.0
 
 This version is for Minecraft 26.4 and 26.4.1 only. For 26.1 to 26.3, 1.3.1 is the last version for now.
