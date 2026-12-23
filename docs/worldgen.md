@@ -69,6 +69,13 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 - Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
   `LS_SHAPES=0` shows the land without it.
 
+## How common structures are
+
+`LS_SMOKE=1 LS_ONLY=StructureCensusTest` counts every kind of structure around the middle of a world, then generates the nearest of each
+of the game's own kinds and checks that it was built. `LS_OLD=make` on an older version and `LS_OLD=check` on the new one do the same
+for an existing world. A new biome needs to be in the `has_structure` tags, which `tags()` in the pack scripts fills in from the vanilla
+biome it is based on.
+
 ## Keeping existing worlds stable
 
 - Ids are permanent: biomes `livingseasons:alpine_meadow, maple_woods, highland_taiga, golden_steppe, red_canyons,
