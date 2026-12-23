@@ -481,7 +481,7 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
-	/** Each tab is as wide as its name. A seal hangs over its corner. */
+	/** Each tab is as wide as its name. */
 	private static int tabWidth(Font font, Skill.Chapter chapter) {
 		return font.width(chapter.displayName) + 4;
 	}
@@ -530,12 +530,10 @@ public class SkillsScreen extends DrawnScreen {
 			if (!here && lit()) {
 				g.fill(bookX, bookY, bookX + bookW, bookY + 14, 0x24785020);
 			}
+			// Blue means that something in there waits for your choice.
 			boolean waiting = !here && chapter.skills().stream().anyMatch(s -> waiting(data, s));
-			centered(g, getMessage(), bookX + bookW / 2, bookY + 3, here ? RED : FADED);
-			g.fill(bookX, bookY + 14, bookX + bookW, bookY + (here ? 16 : 15), here ? GOLD : TROUGH);
-			if (waiting) {
-				part(g, bookX + bookW - 8, bookY - 5, 62, 54, 11, 11);
-			}
+			centered(g, getMessage(), bookX + bookW / 2, bookY + 3, here ? RED : waiting ? BLUE : FADED);
+			g.fill(bookX, bookY + 14, bookX + bookW, bookY + (here || waiting ? 16 : 15), here ? GOLD : waiting ? BLUE : TROUGH);
 		}
 	}
 
