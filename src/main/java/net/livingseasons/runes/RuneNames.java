@@ -8,8 +8,8 @@ import net.minecraft.world.level.Level;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Names for stones, such as Ravenford. */
-final class RuneNames {
+/** Names for stones and villages, such as Ravenford. */
+public final class RuneNames {
 	private static final String[] FIRST = {"Raven", "Ash", "Oak", "Elder", "Thorn", "Wolf", "Stag", "Amber", "Moss", "Iron", "Silver", "Storm", "Mist", "Fox", "Hazel",
 		"Rowan", "Heather", "Crow", "Stone", "Winter", "Summer", "Harvest", "Bram", "Alder", "Falcon", "Badger", "Otter", "Linden", "Birch", "Hart"};
 	private static final String[] LAST = {"ford", "stead", "watch", "mere", "fell", "crag", "hollow", "barrow", "gate", "rest", "haven", "moor", "wick", "holt", "dale", "ridge"};
@@ -23,9 +23,14 @@ final class RuneNames {
 
 	/** A name that no other stone has. The same place always gets the same one if it is free. */
 	static String name(ServerLevel level, BlockPos pos) {
+		return name(level, pos, Set.of());
+	}
+
+	/** @param others more names that are taken */
+	public static String name(ServerLevel level, BlockPos pos, Set<String> others) {
 		String[] first = level.dimension() == Level.NETHER ? NETHER_FIRST : level.dimension() == Level.END ? END_FIRST : FIRST;
 		String[] last = level.dimension() == Level.NETHER ? NETHER_LAST : level.dimension() == Level.END ? END_LAST : LAST;
-		Set<String> taken = new HashSet<>();
+		Set<String> taken = new HashSet<>(others);
 		Runestones.book(level.getServer()).all().forEach(stone -> taken.add(stone.name()));
 		RandomSource random = RandomSource.create(level.getSeed() ^ pos.asLong() * 31);
 		String name = "";

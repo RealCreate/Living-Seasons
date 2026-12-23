@@ -3495,6 +3495,82 @@
     ]
    },
    {
+    "id": "quest",
+    "parent": "village",
+    "icon": "minecraft:writable_book",
+    "frame": "task",
+    "title": "Odd Jobs",
+    "description": "Finish a quest for a villager",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "quest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "quest_many",
+    "parent": "quest",
+    "icon": "minecraft:paper",
+    "frame": "goal",
+    "title": "The Name on Every Door",
+    "description": "Finish 25 quests for villagers",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "quest"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "quest_masters",
+    "parent": "quest",
+    "icon": "minecraft:lectern",
+    "frame": "challenge",
+    "title": "Student of All Trades",
+    "description": "Finish quests for 13 different masters",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     },
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/quest"
+      ],
+      "need": 13,
+      "steps": 13,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "village_all",
     "parent": "village_five",
     "icon": "minecraft:emerald_ore",

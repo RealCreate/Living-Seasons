@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/village","display":{"icon":{"id":"minecraft:writable_book"},"title":"Odd Jobs","description":"Finish a quest for a villager","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
