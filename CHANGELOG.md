@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.16.0
+
+For Minecraft 26.4 and 26.4.1. For new worlds.
+
+- **The land slopes to villages.** Houses on a hillside no longer stand against a wall of bare rock or half inside the hill: the hill comes down to each house, and hollows are filled up to its door. Works for vanilla villages and those of other mods, such as Towns and Towers. On flat land villages look as before.
+- Roads know the new lie of the land and lead into villages at its height.
+
 ## 1.15.1
 
 For Minecraft 26.4 and 26.4.1.
