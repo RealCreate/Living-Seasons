@@ -94,6 +94,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders` | 1 | How many there are. 0 is none. |
 | `villageRoads` | true | Roads that connect villages. |
+| `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.0 and older. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
 
 **Tree felling**
