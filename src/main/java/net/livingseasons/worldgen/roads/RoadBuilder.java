@@ -52,9 +52,11 @@ final class RoadBuilder {
 	private static final int EASE = 14;
 	/** Half the width of a road with its edges. */
 	private static final double LANE = 2.7;
-	/** From how far away a road starts to bend up or down to another one that it meets, and the most it does so. */
+	/** From how far away a road starts to bend up or down to another one that it meets. */
 	private static final double JOIN = 11;
-	private static final int MAX_JOIN = 5;
+	/** Up to the first difference in height two roads meet fully, from the second on not at all. In between it fades, so that there is no sudden step. */
+	private static final int JOIN_ALL = 4;
+	private static final int JOIN_NONE = 8;
 	/** Half the width that is kept free of branches. */
 	private static final double DECK = 2.0;
 	/** Blocks above a road that are kept free of wood and leaves. */
@@ -335,12 +337,13 @@ final class RoadBuilder {
 					at = i;
 				}
 			}
-			if (at < 0 || Math.abs(other.y[at] - own) > MAX_JOIN) {
+			if (at < 0 || Math.abs(other.y[at] - own) >= JOIN_NONE) {
 				continue;
 			}
 			double away = Math.sqrt(nearest);
 			// Bridges and mines stay as they are, so there this road has to do all of it.
 			double weight = other.kind[at] == Road.GROUND ? Math.clamp(1 - (away - spot.distance) / JOIN, 0, 1) : Math.min(30, JOIN / Math.max(0.1, away) - 1);
+			weight *= Math.min(1, (JOIN_NONE - Math.abs(other.y[at] - own)) / (double) (JOIN_NONE - JOIN_ALL));
 			sum += weight * other.y[at];
 			weights += weight;
 		}

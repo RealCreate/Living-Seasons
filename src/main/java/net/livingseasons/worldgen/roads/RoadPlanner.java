@@ -53,6 +53,8 @@ final class RoadPlanner {
 	private static final int ATTEMPTS = 10;
 	/** A road that goes wrong this close to a village tries another street end. */
 	private static final int DOORSTEP = 72;
+	/** This much of a road may touch the village it starts in. */
+	private static final int LEAVING = 14;
 	private static final int[][] MOVES = {
 		{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1},
 		{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {1, -2}, {-1, 2}, {-1, -2}};
@@ -120,8 +122,13 @@ final class RoadPlanner {
 		return spare;
 	}
 
-	/** Where a road runs through a spot for a giant tree, or -1. */
+	/** Where a road runs through a spot for a giant tree or past a village's own houses, or -1. No road is laid inside a house. */
 	private int trunk(Road road) {
+		for (int i = LEAVING; i < road.length - LEAVING; i += 2) {
+			if (a.covers(road.x[i], road.z[i], 2) || b.covers(road.x[i], road.z[i], 2)) {
+				return i;
+			}
+		}
 		for (int i = 0; i < road.length; i += 4) {
 			if (road.floor[i] >= sea && !road.mine(i) && network.giantTreeNear(road.x[i], road.z[i], 10)) {
 				return i;

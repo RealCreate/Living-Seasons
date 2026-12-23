@@ -150,7 +150,7 @@ final class Road {
 
 	/**
 	 * Places, about 24 blocks apart, where a bridge or mine of this road would run into another road or the other way
-	 * round. Far enough above or below each other they do no harm.
+	 * round, or where two roads meet at very different heights. Far enough above or below each other they do no harm.
 	 */
 	List<double[]> clashes(List<Road> others) {
 		List<double[]> found = new ArrayList<>();
@@ -163,7 +163,9 @@ final class Road {
 					int apart = Math.abs(y[i] - other.y[j]);
 					boolean land = kind[i] == GROUND || other.kind[j] == GROUND;
 					// A road may well end up on another one's bridge head, so land and bridge only clash at different heights.
-					if ((kind[i] != GROUND || other.kind[j] != GROUND) && apart <= 8 && (!land || apart > 0) && j >= VILLAGE && j < other.length - VILLAGE
+					// Two roads on the ground ease to the same height, unless they are too far apart for that.
+					int least = kind[i] == GROUND && other.kind[j] == GROUND ? 4 : land ? 1 : 0;
+					if (apart >= least && apart <= 8 && j >= VILLAGE && j < other.length - VILLAGE
 							&& Math.hypot(x[i] - other.x[j], z[i] - other.z[j]) < (land ? 4.5 : 9)) {
 						found.add(new double[] {x[i], z[i]});
 						last = i;
