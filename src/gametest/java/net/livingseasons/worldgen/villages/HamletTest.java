@@ -99,11 +99,15 @@ public class HamletTest implements FabricClientGameTest {
 				client.options.broadcastOptions();
 			});
 			context.waitTicks(60);
-			shot(context, sp, named + "_air", cx - 34, y + 30, cz - 40, cx, y + 2, cz);
-			shot(context, sp, named + "_square", cx - 10, y + 3, cz - 10, cx + 4, y + 5, cz + 10);
-			shot(context, sp, named + "_street", cx + 14, y + 4, cz + 9, cx - 8, y + 4, cz - 4);
-			shot(context, sp, named + "_side", cx + 44, y + 16, cz + 34, cx, y + 3, cz);
-			shot(context, sp, named + "_low", cx - 40, y + 9, cz - 10, cx, y + 5, cz + 4);
+			shot(context, sp, named + "_air", cx - 28, y + 22, cz - 33, cx + 1, y + 1, cz + 1);
+			shot(context, sp, named + "_square", cx + 14, y + 10, cz - 12, cx - 3, y + 3, cz + 4);
+			shot(context, sp, named + "_street", cx + 34, y + 5, cz + 4, cx - 2, y + 5, cz - 1);
+			shot(context, sp, named + "_side", cx + 37, y + 15, cz - 28, cx + 2, y + 2, cz);
+			for (String command : List.of("effect clear @a", "time set 13100")) {
+				server.runCommand(command);
+			}
+			context.waitTicks(20);
+			shot(context, sp, named + "_evening", cx - 36, y + 9, cz - 10, cx, y + 5, cz + 3);
 		}
 	}
 
@@ -112,10 +116,10 @@ public class HamletTest implements FabricClientGameTest {
 		var source = level.getChunkSource();
 		int[] best = null;
 		double least = 1e9;
-		for (int ring = 0; ring < 60 && (best == null || ring < 24); ring++) {
+		for (int ring = 0; ring < 80 && (least > 6 || ring < 12); ring++) {
 			for (int gx = -ring; gx <= ring; gx++) {
 				for (int gz = -ring; gz <= ring; gz += Math.abs(gx) == ring ? 1 : Math.max(1, 2 * ring)) {
-					int x = gx * 48, z = gz * 48;
+					int x = gx * 80, z = gz * 80;
 					int y = source.getGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
 					if (y < level.getSeaLevel() + 2 || !net.livingseasons.compat.Compat.biomeLookup(source.getGenerator(), source.randomState()).at(x >> 2, y + 1 >> 2, z >> 2).getRegisteredName().matches(biome)) {
 						continue;
@@ -183,7 +187,7 @@ public class HamletTest implements FabricClientGameTest {
 		List<int[]> built = new ArrayList<>();
 		for (int i = 0; i < LOTS.length; i++) {
 			Lot lot = LOTS[i];
-			HousePlan plan = HouseArchitect.draw(lot.kind, style, 31L * i + 5);
+			HousePlan plan = HouseArchitect.draw(lot.kind == Kind.HOUSE && style == HouseStyle.MUD ? Kind.TERRACE : lot.kind, style.variant(new double[] {0.5, 0.1, 0.8, 0.6, 0.2, 0.5, 0.75, 0.5, 0.5, 0.5}[i]), 31L * i + 5);
 			plans.add(plan);
 			BlockPos corner = corner(lot);
 			int[] heights = plan.feet.stream().map(f -> HousePlan.turn(f, turn(lot), lot.mirrored)).mapToInt(f -> land(corner.getX() + f.getX(), corner.getZ() + f.getZ())).sorted().toArray();
@@ -245,10 +249,12 @@ public class HamletTest implements FabricClientGameTest {
 			BlockPos corner = corner(LOTS[i]).offset(cx, floors[i], cz);
 			HouseShowroomTest.place(level, plans.get(i), corner, turn(LOTS[i]), LOTS[i].mirrored);
 		}
-		garden(level, dice, style, -14, 12, 7, 6);
-		garden(level, dice, style, 15, -18, 7, 5);
-		garden(level, dice, style, -28, -8, 6, 8);
-		for (int[] lamp : new int[][] {{-9, -7}, {10, -4}, {-8, 8}, {12, 9}, {-22, -5}, {30, 1}}) {
+		garden(level, dice, style, -14, 16, 8, 6);
+		garden(level, dice, style, 19, -20, 8, 6);
+		garden(level, dice, style, -31, -22, 8, 6);
+		garden(level, dice, style, -4, -34, 8, 6);
+		garden(level, dice, style, 6, 27, 8, 6);
+		for (int[] lamp : new int[][] {{-10, -6}, {12, -3}, {-9, 9}, {13, 9}, {-22, -7}, {32, 0}}) {
 			lamp(level, style, lamp[0], lamp[1]);
 		}
 		runestone(level, 4, 1);
@@ -278,7 +284,10 @@ public class HamletTest implements FabricClientGameTest {
 		if (dice.roll(x, 0, z, 61) > share) {
 			return;
 		}
-		BlockState state = roll < 0.4 ? style.foot().at(dice.roll(x, 0, z, 62)) : roll < 0.55 ? Blocks.GRAVEL.defaultBlockState() : roll < 0.7 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState();
+		boolean square = Math.hypot((x - 1) / 10.0, z / 8.5) < 1;
+		Block stone = style == HouseStyle.MUD ? Blocks.MUD_BRICKS : style == HouseStyle.PLASTER ? Blocks.POLISHED_DIORITE : Blocks.STONE_BRICKS;
+		BlockState state = square ? (roll < 0.35 ? style.foot().at(0.7) : roll < 0.75 ? stone.defaultBlockState() : Blocks.GRAVEL.defaultBlockState())
+			: roll < 0.3 ? Blocks.GRAVEL.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState();
 		level.setBlock(new BlockPos(cx + x, land(x, z), cz + z), state, 2 | 16);
 	}
 

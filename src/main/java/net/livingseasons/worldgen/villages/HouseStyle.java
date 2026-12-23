@@ -91,10 +91,28 @@ record HouseStyle(Mix foot, Mix lower, Mix upper, Block post, Block beam, Pitch 
 		mix(Blocks.MUD_BRICKS, 70, Blocks.TUFF_BRICKS, 10, Blocks.BRICKS, 20),
 		mix(Blocks.MUD_BRICKS, 35, Blocks.PACKED_MUD, 65),
 		mix(Blocks.PACKED_MUD, 85, Blocks.MUD_BRICKS, 15),
-		Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_LOG, Pitch.NORMAL,
+		Blocks.MUD_BRICKS, Blocks.STRIPPED_JUNGLE_LOG, Pitch.NORMAL,
 		mix(Blocks.MUD_BRICKS, 70, Blocks.PACKED_MUD, 30), of(Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_STAIRS),
 		of(Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICK_SLAB), Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB,
 		mix(Blocks.PACKED_MUD, 50, Blocks.MUD_BRICKS, 50), Blocks.MUD_BRICK_WALL,
 		Blocks.ACACIA_PLANKS, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.WARPED_TRAPDOOR, Blocks.WARPED_DOOR, Blocks.GLASS_PANE, Blocks.MUD_BRICK_STAIRS,
 		Blocks.BED.pick(DyeColor.ORANGE), Blocks.CARPET.pick(DyeColor.ORANGE), of(Blocks.POTTED_CACTUS, Blocks.POTTED_DEAD_BUSH, Blocks.POTTED_ACACIA_SAPLING), false);
+
+	private HouseStyle with(Mix lower, Mix upper, Mix roof, Block[] roofStairs, Block[] roofSlabs, boolean timbered) {
+		return new HouseStyle(foot, lower, upper, post, beam, pitch, roof, roofStairs, roofSlabs, verge, vergeStairs, vergeSlab, chimney, chimneyWall, planks, plankStairs, plankSlab,
+			fence, trapdoor, door, glass, lintel, bed, carpet, pots, timbered);
+	}
+
+	/** Neighbours do not build the same house twice: walls and roofs of a village differ, but all from its own few materials. */
+	HouseStyle variant(double roll) {
+		if (this == BRICK) {
+			return roll < 0.35 ? with(lower, upper, SLATE.roof, SLATE.roofStairs, SLATE.roofSlabs, true)
+				: roll < 0.7 ? with(SLATE.lower, upper, roof, roofStairs, roofSlabs, true) : with(upper, upper, roof, roofStairs, roofSlabs, true);
+		}
+		if (this == SLATE) {
+			return roll < 0.4 ? this : roll < 0.7 ? with(lower, BRICK.upper, roof, roofStairs, roofSlabs, true)
+				: with(lower, mix(Blocks.SPRUCE_PLANKS, 100), roof, roofStairs, roofSlabs, false);
+		}
+		return this;
+	}
 }

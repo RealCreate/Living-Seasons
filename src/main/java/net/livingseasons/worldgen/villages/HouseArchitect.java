@@ -423,7 +423,7 @@ final class HouseArchitect {
 
 	/** Walls with posts at the corners and a beam on top. Clears the room, but not what other wings built in it. */
 	private void storey(Box box, int y0, int height, HouseStyle.Mix mix, boolean stone) {
-		boolean framed = !stone && style.timbered();
+		boolean framed = style.timbered() && (!stone || mix == style.upper());
 		for (int x = box.x0 + 1; x < box.x1; x++) {
 			for (int z = box.z0 + 1; z < box.z1; z++) {
 				for (int y = y0; y < y0 + height; y++) {
