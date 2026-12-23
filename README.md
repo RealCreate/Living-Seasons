@@ -56,6 +56,7 @@ Updating Minecraft is safe: swap in the jar for the new version and your world c
 - Torches, lanterns, campfires and fire keep snow away.
 - The sea stays open: only polar oceans have ice. Rivers freeze in taiga and snowy land, and stay open for boats elsewhere.
 - Coasts and swamps have mild winters, and the tropics never see snow.
+- Water in farms, channels and fountains stays open: running water and water on built blocks never freezes. Iron golems also appear on snow and fallen leaves.
 - Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint or land on it. Thick ice holds boats.
 - Avalanches: a pile more than 2 layers taller than its neighbour slides downhill. After a week of storms a slope can be one layer from letting go, and a thrown snowball sets it off. Tree trunks stop the slide.
 

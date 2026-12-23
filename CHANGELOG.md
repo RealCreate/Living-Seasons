@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.21.2
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Farms under the open sky keep working in winter and fall.** Iron golems now also appear where snow or fallen leaves lie; before, a snowed-in iron farm made no golems until spring.
+- **Water in farms no longer freezes.** Water that runs somewhere, or that lies on something built, stays open in winter. Lakes and ponds freeze as before.
+
 ## 1.21.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
