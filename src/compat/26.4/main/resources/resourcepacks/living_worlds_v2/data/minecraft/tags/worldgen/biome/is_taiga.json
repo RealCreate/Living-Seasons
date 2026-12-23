@@ -1,7 +1,9 @@
 {
  "replace": false,
  "values": [
+  "livingseasons:birch_taiga",
   "livingseasons:frost_fir_forest",
+  "livingseasons:granite_shield",
   "livingseasons:highland_taiga",
   "livingseasons:larch_forest",
   "livingseasons:redwood_forest"

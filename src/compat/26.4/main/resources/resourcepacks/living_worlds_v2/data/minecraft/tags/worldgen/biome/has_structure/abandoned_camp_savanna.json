@@ -2,6 +2,8 @@
  "replace": false,
  "values": [
   "livingseasons:baobab_savanna",
-  "livingseasons:stone_pine_hills"
+  "livingseasons:cypress_hills",
+  "livingseasons:stone_pine_hills",
+  "livingseasons:volcanic_fields"
  ]
 }

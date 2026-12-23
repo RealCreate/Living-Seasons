@@ -9,10 +9,26 @@
       "id": "livingseasons:lavender_fields",
       "required": false
     },
+    {
+      "id": "livingseasons:chalk_downs",
+      "required": false
+    },
+    {
+      "id": "livingseasons:poppy_meadows",
+      "required": false
+    },
     "minecraft:sunflower_plains",
     "minecraft:swamp",
     {
       "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    {
+      "id": "livingseasons:peat_bog",
+      "required": false
+    },
+    {
+      "id": "livingseasons:cypress_swamp",
       "required": false
     },
     "minecraft:meadow",

@@ -9,6 +9,10 @@
       "id": "livingseasons:stone_pine_hills",
       "required": false
     },
+    {
+      "id": "livingseasons:olive_grove",
+      "required": false
+    },
     "minecraft:savanna_plateau",
     {
       "id": "#c:is_savanna",

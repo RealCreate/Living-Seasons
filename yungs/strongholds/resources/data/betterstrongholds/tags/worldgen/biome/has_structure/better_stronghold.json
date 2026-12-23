@@ -8,7 +8,15 @@
     },
     "#minecraft:is_hill",
     "#minecraft:is_taiga",
+    {
+      "id": "livingseasons:red_tundra",
+      "required": false
+    },
     "#minecraft:is_jungle",
+    {
+      "id": "livingseasons:palm_grove",
+      "required": false
+    },
     {
       "id": "#c:is_jungle",
       "required": false
@@ -43,6 +51,10 @@
       "required": false
     },
     {
+      "id": "livingseasons:salt_flats",
+      "required": false
+    },
+    {
       "id": "#c:is_desert",
       "required": false
     },
@@ -53,6 +65,10 @@
     },
     {
       "id": "livingseasons:stone_pine_hills",
+      "required": false
+    },
+    {
+      "id": "livingseasons:olive_grove",
       "required": false
     },
     "minecraft:snowy_plains",
@@ -66,6 +82,14 @@
       "required": false
     },
     {
+      "id": "livingseasons:chalk_downs",
+      "required": false
+    },
+    {
+      "id": "livingseasons:poppy_meadows",
+      "required": false
+    },
+    {
       "id": "#c:is_plains",
       "required": false
     },
@@ -73,6 +97,14 @@
     "minecraft:swamp",
     {
       "id": "livingseasons:willow_marsh",
+      "required": false
+    },
+    {
+      "id": "livingseasons:peat_bog",
+      "required": false
+    },
+    {
+      "id": "livingseasons:cypress_swamp",
       "required": false
     },
     "minecraft:savanna_plateau",

@@ -76,6 +76,10 @@ public enum ClimateZone {
 		if (path.equals("snowy_plains") || path.equals("snowy_taiga") || path.equals("frost_fir_forest") || path.equals("snowy_beach") || path.equals("frozen_river")) {
 			return TUNDRA;
 		}
+		// Biomes O' Plenty calls its snowy lowland biomes this cold too. They thaw in summer like ours, only peaks don't.
+		if (base < 0.15f && holder.unwrapKey().map(k -> k.identifier().getNamespace().equals("biomesoplenty")).orElse(false)) {
+			return TUNDRA;
+		}
 		return classify(base, true);
 	}
 

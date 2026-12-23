@@ -92,6 +92,18 @@ TREES = {
     "mangrove_trees": (9, {"mangrove": 1}, dict(spacing=3, water=5, extras=["propagules", "vines"])),
     "river_trees": (0.3, {"willow": 3, "poplar": 2, "birch": 1}, {}),
     "plains_trees": (0.08, {"oak": 4, "poplar": 2, "young_oak": 2, "maple": 1}, dict(bees=0.1)),
+    "birch_taiga_trees": (6, {"birch": 5, "old_birch": 2, "spruce": 3, "young_spruce": 3}, dict(spacing=2)),
+    "shield_trees": (3, {"pine": 5, "young_spruce": 3, "birch": 1, "snag": 1}, dict(spacing=3)),
+    "bog_trees": (1.5, {"young_spruce": 4, "krummholz": 2, "snag": 2, "birch": 1}, dict(spacing=3, water=1)),
+    "cloud_forest_trees": (6, {"fir": 4, "great_fir": 1, "beech": 3, "young_spruce": 2}, dict(spacing=3, extras=["vines"])),
+    "bluebell_trees": (5, {"beech": 5, "birch": 3, "young_oak": 1}, dict(spacing=4, bees=0.02)),
+    "aspen_trees": (4, {"aspen": 7, "birch_clump": 1}, dict(spacing=2)),
+    "mushroom_woods_trees": (2, {"dark_oak": 4, "snag": 1, "young_oak": 1}, dict(spacing=5)),
+    "cypress_trees": (2, {"cypress": 7, "juniper": 2, "stone_pine": 1}, dict(spacing=3, dry=True)),
+    "olive_trees": (1.5, {"olive": 8, "cypress": 1}, dict(spacing=5, bees=0.02)),
+    "palm_grove_trees": (3, {"palm": 4, "tall_palm": 4, "jungle_young": 1}, dict(spacing=3)),
+    "volcanic_trees": (0.3, {"dead_oak": 3, "mesquite": 2}, dict(dry=True)),
+    "cypress_swamp_trees": (4, {"swamp_cypress": 7, "swamp_oak": 1}, dict(spacing=4, water=4, extras=["vines"])),
     # Undergrowth last.
     "bushes": (1, {"bush": 1}, dict(spacing=1)),
     "many_bushes": (3, {"bush": 1}, dict(spacing=1)),
@@ -121,14 +133,17 @@ ROCK_SETS = {
     "karst_rocks": (1.6, {"jungle_spire": 6, "mossy_boulder": 1}, None),
     "river_rocks": (0.25, {"granite_boulder": 3, "mossy_boulder": 3}, (1, 7)),
     "shore_rocks": (0.3, {"sea_stack": 3, "mountain_boulder": 3}, (0, 12)),
+    "shield_rocks": (1.1, {"granite_boulder": 8, "mossy_boulder": 3, "mountain_slab": 1}, None),
+    "chalk_rocks": (0.2, {"chalk_boulder": 5, "chalk_arch": 1}, None),
+    "volcanic_rocks": (0.8, {"basalt_spire": 4, "basalt_boulder": 5}, None),
     "sea_rocks": (0.012, {"sea_stack": 1}, (3, 24)),
 }
 ROCK_ORDER = []
 
-def flowers(name, block, count):
+def flowers(name, block, count, under_trees=False):
     feature(name, v1.block(block), [
         {"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
-        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}])
+        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING" + "_NO_LEAVES" * under_trees}, {"type": "minecraft:biome"}])
 
 def features(vanilla):
     for name, (count, species, options) in TREES.items():
@@ -149,6 +164,12 @@ def features(vanilla):
     flowers("lavender", "minecraft:allium", 70)
     flowers("heather", "minecraft:allium", 12)
     flowers("daisies", "minecraft:oxeye_daisy", 14)
+    flowers("bluebells", "minecraft:cornflower", 70, under_trees=True)
+    flowers("poppies", "minecraft:poppy", 45)
+    for name in ("huge_brown_mushrooms", "huge_red_mushrooms"):
+        kind = name[:-1]
+        write(f"{NS}/worldgen/placed_feature/many_{name}.json", {"feature": f"minecraft:{kind}", "placement": spread(2)})
+        PLACED.append(ref("many_" + name))
     vanilla_trees(vanilla)
 
 def has_block(vanilla, name):
@@ -349,6 +370,90 @@ def _(b):
 def _(b):
     b["temperature"] = 0.95
 
+@biome("red_tundra", "plains", ["snowy_few", "spruce_bushes"], ["moor_rocks"])
+def _(b):
+    b["temperature"] = 0.2
+    v1.tint(b, grass="#a8603c", foliage="#a04a30", fog="#c9d3da")
+
+@biome("birch_taiga", "taiga", ["birch_taiga_trees", "spruce_bushes"], ["forest_rocks"])
+def _(b):
+    b["temperature"] = 0.28
+    v1.tint(b, grass="#86a765")
+
+@biome("granite_shield", "taiga", ["shield_trees", "spruce_bushes"], ["shield_rocks"])
+def _(b):
+    b["temperature"] = 0.29
+    v1.tint(b, grass="#7f9c5c")
+
+@biome("peat_bog", "swamp", ["bog_trees", "heather", "spruce_bushes"], [])
+def _(b):
+    b["temperature"] = 0.35
+    v1.tint(b, grass="#8a8047", foliage="#75743c", water="#5a4a33", fog="#c4c9c4")
+
+@biome("cloud_forest", "forest", ["cloud_forest_trees", "many_bushes"], ["elder_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.5, 1.0
+    plants = b["features"][VEGETATION]
+    plants.insert(plants.index("minecraft:glow_lichen") + 1, "minecraft:patch_large_fern")
+    v1.tint(b, grass="#5fa556", foliage="#4c9445", fog="#dde6e6", sky="#a9c3d6")
+
+@biome("bluebell_wood", "birch_forest", ["bluebell_trees", "bluebells", "bushes"], ["forest_rocks"])
+def _(b):
+    b["temperature"] = 0.62
+    v1.tint(b, grass="#6cab55", foliage="#74b548")
+
+@biome("aspen_glade", "birch_forest", ["aspen_trees", "daisies", "bushes"], ["field_rocks"])
+def _(b):
+    b["temperature"] = 0.5
+    v1.tint(b, grass="#9cbd5c")
+
+@biome("poppy_meadows", "plains", ["lone_oaks", "poppies", "bushes"], ["field_rocks"])
+def _(b):
+    b["temperature"] = 0.75
+    v1.tint(b, grass="#93bc58")
+
+@biome("mushroom_woods", "dark_forest", ["mushroom_woods_trees", "many_huge_brown_mushrooms", "many_huge_red_mushrooms", "bushes"], ["elder_rocks"])
+def _(b):
+    b["temperature"] = 0.65
+    v1.tint(b, grass="#6f8a55", foliage="#5f7a48", fog="#b7adc0")
+
+@biome("chalk_downs", "plains", ["plains_trees", "daisies", "bushes"], ["chalk_rocks"])
+def _(b):
+    b["temperature"] = 0.7
+    v1.tint(b, grass="#93c265")
+
+@biome("cypress_hills", "savanna", ["cypress_trees", "dry_bushes"], ["moor_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.95, 0.35
+    v1.tint(b, grass="#a9b45f", foliage="#5f8040")
+
+@biome("olive_grove", "plains", ["olive_trees", "lavender", "dry_bushes"], ["field_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.92, 0.4
+    v1.tint(b, grass="#a5b866", foliage="#8a9f5e")
+
+@biome("palm_grove", "plains", ["palm_grove_trees", "jungle_bushes"], ["jungle_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 0.95, 0.8
+    v1.tint(b, grass="#7cc04e", foliage="#5fb03a")
+
+@biome("bamboo_highlands", "bamboo_jungle", ["bamboo_jungle_trees", "jungle_bushes"], ["karst_rocks"])
+def _(b):
+    v1.tint(b, grass="#6cc454", fog="#cfe6dc")
+
+@biome("salt_flats", "desert", [], ["chalk_rocks"])
+def _(b):
+    v1.tint(b, sky="#8fbfe8", fog="#e6e8e4")
+
+@biome("volcanic_fields", "savanna", ["volcanic_trees", "dry_bushes"], ["volcanic_rocks"])
+def _(b):
+    b["temperature"] = 1.6
+    v1.tint(b, grass="#7f8a4a", foliage="#77803f", fog="#b3aca8")
+
+@biome("cypress_swamp", "swamp", ["cypress_swamp_trees"], [])
+def _(b):
+    v1.tint(b, grass="#66893f", foliage="#5e8a3c", water="#53663a")
+
 def is_removed(name):
     return any(name.startswith("minecraft:" + r) for r in REMOVED)
 
@@ -422,15 +527,51 @@ sunflower_plains  sakura_valley   forest            birch_forest    dark_forest
 savanna           baobab_savanna  stone_pine_hills  sparse_jungle   karst_jungle
 painted_dunes     desert          red_canyons       savanna         jungle
 """
-TABLES = {(hilly, side): [row.split() for row in table.strip().splitlines()]
-          for (hilly, side), table in {(False, 0): FLAT_A, (False, 1): FLAT_B, (True, 0): HILLY_A, (True, 1): HILLY_B}.items()}
+# Deep inland other biomes take over. The continents rise slowly towards their middle, so this adds few borders.
+FAR_FLAT_A = """
+snowy_plains   frozen_spires   snowy_taiga      frost_fir_forest  frost_fir_forest
+red_tundra     red_tundra      birch_taiga      granite_shield    cloud_forest
+poppy_meadows  chalk_downs     bluebell_wood    aspen_glade       mushroom_woods
+olive_grove    cypress_hills   olive_grove      palm_grove        bamboo_highlands
+salt_flats     desert          volcanic_fields  baobab_savanna    jungle
+"""
+FAR_FLAT_B = """
+ice_spikes     snowy_plains     snowy_taiga    snowy_taiga     taiga
+red_tundra     red_tundra       larch_forest   granite_shield  cloud_forest
+poppy_meadows  lavender_fields  aspen_glade    bluebell_wood   elder_grove
+golden_steppe  olive_grove      cypress_hills  palm_grove      kapok_jungle
+salt_flats     volcanic_fields  painted_dunes  savanna         sparse_jungle
+"""
+FAR_HILLY_A = """
+snowy_plains     frozen_spires  snowy_taiga       frost_fir_forest  highland_taiga
+heather_moor     red_tundra     granite_shield    granite_shield    cloud_forest
+chalk_downs      poppy_meadows  aspen_glade       bluebell_wood     cloud_forest
+cypress_hills    cypress_hills  stone_pine_hills  bamboo_highlands  karst_jungle
+volcanic_fields  painted_dunes  volcanic_fields   baobab_savanna    karst_jungle
+"""
+FAR_HILLY_B = """
+ice_spikes       frozen_spires  highland_taiga  highland_taiga  frost_fir_forest
+red_tundra       heather_moor   birch_taiga     highland_taiga  old_growth_spruce_taiga
+aspen_glade      sakura_valley  chalk_downs     beech_forest    mushroom_woods
+golden_steppe    cypress_hills  olive_grove     karst_jungle    bamboo_highlands
+volcanic_fields  desert         red_canyons     savanna         jungle
+"""
+def rows(table):
+    return [row.split() for row in table.strip().splitlines()]
+
+# (far inland, hilly, side of the valley) -> table
+TABLES = {(far, hilly, side): rows(tables[far][hilly * 2 + side]) for far in (0, 1) for hilly in (0, 1) for side in (0, 1)
+          for tables in [((FLAT_A, FLAT_B, HILLY_A, HILLY_B), (FAR_FLAT_A, FAR_FLAT_B, FAR_HILLY_A, FAR_HILLY_B))]}
+CONTINENT = [(-1.2, 0.03), (0.03, 0.3), (0.3, 1.0)]     # coast and near it, inland, far inland
 # Vanilla's ordinary lowland biomes: only these are swapped by the tables.
 LOWLAND = {"snowy_plains", "ice_spikes", "snowy_taiga", "taiga", "plains", "sunflower_plains", "forest", "flower_forest", "birch_forest",
            "old_growth_birch_forest", "dark_forest", "old_growth_pine_taiga", "old_growth_spruce_taiga", "savanna", "jungle",
            "sparse_jungle", "bamboo_jungle", "desert"}
 # Other vanilla biomes give one side of the valley to one of ours.
 OTHER_SIDE = {"meadow": "alpine_meadow", "cherry_grove": "sakura_valley", "badlands": "red_canyons", "eroded_badlands": "red_canyons",
-              "swamp": "willow_marsh", "frozen_peaks": "glacier", "windswept_hills": "heather_moor"}
+              "frozen_peaks": "glacier", "windswept_hills": "heather_moor"}
+# These would swallow a biome of vanilla's whole, so it keeps the drier lands (up to this humidity band).
+KEEPS_DRY = {"cherry_grove": 0, "eroded_badlands": 0, "frozen_peaks": 1}
 RIVER_HALF = 0.02               # how much of a valley line is river biome; the banks belong to the land around them
 
 def span(v):
@@ -447,15 +588,32 @@ def band(bands, v):
 def full(name):
     return ref(name) if name in NEW else "minecraft:" + name
 
+def situation(p):
+    """Which kind of land this is: continent band, hilly or not, side of the valley, temperature row and humidity column."""
+    return (band(CONTINENT, p["continentalness"]), int(middle(p["erosion"]) < HILLY), int(middle(p["weirdness"]) >= 0),
+            band(TEMPERATURES, p["temperature"]), band(HUMIDITIES, p["humidity"]))
+
 def pick(p):
-    table = TABLES[middle(p["erosion"]) < HILLY, int(middle(p["weirdness"]) >= 0)]
-    return full(table[band(TEMPERATURES, p["temperature"])][band(HUMIDITIES, p["humidity"])])
+    continent, hilly, side, t, h = situation(p)
+    return full(TABLES[int(continent == 2), hilly, side][t][h])
+
+def swamp(p):
+    _, _, side, t, h = situation(p)
+    return ref("peat_bog" if t < 2 else "willow_marsh" if side else "cypress_swamp") if t < 2 or side or h > 2 else "minecraft:swamp"
+
+def by_climate(p, choose):
+    """Splits land that vanilla lists as one wherever our choice changes within it."""
+    pieces = [{**p, "continentalness": list(c), "temperature": list(t), "humidity": list(h)} for t in overlapping(TEMPERATURES, p["temperature"])
+              for h in overlapping(HUMIDITIES, p["humidity"]) for c in overlapping(CONTINENT, p["continentalness"])]
+    names = [choose(q) for q in pieces]
+    return [(names[0], p)] if len(set(names)) == 1 else list(zip(names, pieces))
 
 def overlapping(bands, v):
     a, b = span(v)
     return [(max(a, x), min(b, y)) for x, y in bands if min(b, y) - max(a, x) > 1e-6] or [(a, b)]
 
-def placement(vanilla, report):
+def placement(vanilla, report, choose=pick, other={}, caves=()):
+    """Writes the biome map of new worlds. An add-on passes its own choice for ordinary land, for other vanilla biomes, and its caves."""
     out, seen = [], set()
     def put(name, p):
         key = name + json.dumps(p, sort_keys=True)
@@ -473,29 +631,46 @@ def placement(vanilla, report):
             frozen = middle(p["temperature"]) < -0.45
             put("minecraft:frozen_river" if frozen else "minecraft:river", {**p, "weirdness": [-RIVER_HALF, RIVER_HALF]})
             for weird in ([-0.05, -RIVER_HALF], [RIVER_HALF, 0.05]):
-                for t in overlapping(TEMPERATURES, p["temperature"]):
-                    for h in overlapping(HUMIDITIES, p["humidity"]):
-                        bank = {**p, "temperature": list(t), "humidity": list(h), "weirdness": weird}
-                        put(pick(bank), bank)
+                for biome_name, bank in by_climate({**p, "weirdness": weird}, choose):
+                    put(biome_name, bank)
             continue
         if name in LOWLAND:
-            put(pick(p), p)
+            for biome_name, land in by_climate(p, choose):
+                put(biome_name, land)
+        elif name in other:
+            for biome_name, land in by_climate(p, other[name]):
+                put(biome_name, land)
+        elif name == "swamp":
+            for biome_name, land in by_climate(p, swamp):
+                put(biome_name, land)
         elif name == "beach" and middle(p["temperature"]) > 0.2:
             put(ref("palm_beach"), p)
-        elif name in OTHER_SIDE and middle(p["weirdness"]) >= 0:
+        elif name in OTHER_SIDE and middle(p["weirdness"]) >= 0 and band(HUMIDITIES, p["humidity"]) > KEEPS_DRY.get(name, -1):
             put(ref(OTHER_SIDE[name]), p)
         else:
             put(e["biome"], p)
 
     def cave(name, **ranges):
-        put(ref(name), {"continentalness": [-0.19, 0.8], "depth": [0.2, 0.9], "erosion": [-1.0, 1.0], "humidity": [-1.0, 1.0],
+        put(name if ":" in name else ref(name), {"continentalness": [-0.19, 0.8], "depth": [0.2, 0.9], "erosion": [-1.0, 1.0], "humidity": [-1.0, 1.0],
                         "offset": 0.0, "temperature": [-1.0, 1.0], "weirdness": [-1.0, 1.0], **ranges})
     cave("fungal_caves", humidity=[0.3, 0.7], temperature=[-0.45, 0.55], weirdness=[-0.85, -0.2])
     cave("frost_caves", humidity=[-1.0, 0.3], temperature=[-1.0, -0.45], weirdness=[-0.5, 0.5])
     cave("underground_jungle", humidity=[0.3, 0.7], temperature=[0.2, 1.0], weirdness=[0.2, 0.85])
 
+    for name, ranges in caves:
+        cave(name, **ranges)
+
     used = {e["biome"] for e in out}
-    missing = [n for n in NEW if ref(n) not in used]
+    # Minecraft refuses to load a world where two entries share a climate. Only caves have ranges of their own, so check those.
+    ranges = [(e["biome"], [span(v) for k, v in e["parameters"].items() if k != "offset"]) for e in out]
+    for name, mine in ranges:
+        if isinstance(mine[1], tuple) and mine[1][0] < mine[1][1]:
+            for other_name, theirs in ranges:
+                if theirs is not mine and all(min(b, d) > max(a, c) or a == b == c for (a, b), (c, d) in zip(mine, theirs)):
+                    raise SystemExit(f"{name} and {other_name} overlap: {mine} {theirs}")
+
+    vanilla_names = {e["biome"] for e in json.load(open(report))["biomes"]}
+    missing = [n for n in NEW if ref(n) not in used] + sorted(vanilla_names - used)
     if missing:
         raise SystemExit(f"biomes that lie nowhere: {missing}")
     preset = load(vanilla, "worldgen/world_preset/normal.json")
@@ -536,9 +711,21 @@ def cliffs():
     def patch(noise, lo, hi, name):
         return when({"type": "minecraft:noise_threshold", "noise": noise, "min_threshold": lo, "max_threshold": hi}, state(name))
     grassy = ["minecraft:" + n for n in ROCKY] + [ref(n) for n, (base, ground, _, _) in NEW.items() if ground.split(":")[1] in ROCKY]
-    return when({"type": "minecraft:biome", "biome_is": grassy}, when({"type": "minecraft:steep"}, {"type": "minecraft:sequence", "sequence": [
+    def on(biomes, *rules):
+        return when({"type": "minecraft:biome", "biome_is": [ref(b) for b in biomes]}, {"type": "minecraft:sequence", "sequence": list(rules)})
+    steep = {"type": "minecraft:steep"}
+    own = [
+        on(["volcanic_fields"], patch("minecraft:gravel", 0.08, 9.0, "gravel"), patch("minecraft:surface", 0.1, 9.0, "blackstone"),
+           patch("minecraft:surface", -0.12, 0.1, "smooth_basalt"), when(steep, state("smooth_basalt"))),
+        on(["salt_flats"], patch("minecraft:gravel", 0.12, 9.0, "diorite"), patch("minecraft:surface", 0.3, 9.0, "white_terracotta"), state("calcite")),
+        on(["chalk_downs"], when(steep, {"type": "minecraft:sequence", "sequence": [patch("minecraft:surface", 0.2, 9.0, "diorite"), state("calcite")]})),
+        on(["granite_shield"], when(steep, state("granite")), patch("minecraft:gravel", 0.14, 0.2, "stone"), patch("minecraft:surface", 0.28, 9.0, "granite")),
+        on(["red_tundra"], patch("minecraft:gravel", 0.1, 0.2, "coarse_dirt")),
+        on(["peat_bog"], patch("minecraft:gravel", 0.12, 0.2, "mud"), patch("minecraft:gravel", -0.2, -0.12, "podzol")),
+    ]
+    return own + [when({"type": "minecraft:biome", "biome_is": grassy}, when({"type": "minecraft:steep"}, {"type": "minecraft:sequence", "sequence": [
         patch("minecraft:surface", 0.12, 0.3, "andesite"), patch("minecraft:surface", -0.32, -0.2, "tuff"),
-        patch("minecraft:gravel", 0.1, 0.16, "mossy_cobblestone"), state("stone")]}))
+        patch("minecraft:gravel", 0.1, 0.16, "mossy_cobblestone"), state("stone")]}))]
 
 def ground_like():
     like = {}
@@ -563,7 +750,7 @@ def surface_changer(changed):
             condition = first.get("if_true") if isinstance(first, dict) else None
             biomes_named = names(condition.get("biome_is", [])) if isinstance(condition, dict) else []
             if [n for n in biomes_named if n.startswith("minecraft:")] == ["minecraft:frozen_peaks"]:
-                node["sequence"].insert(0, cliffs())
+                node["sequence"][:0] = cliffs()
                 changed[0] += 1
                 changed[1] += 1
     return change
@@ -598,4 +785,4 @@ def tags(vanilla):
             if extra:
                 write("minecraft/tags/worldgen/biome/" + rel, {"replace": False, "values": extra})
     # Common tags that vanilla has no version of; ClimateZone.java reads this one.
-    write("c/tags/worldgen/biome/is_swamp.json", {"replace": False, "values": [ref("willow_marsh")]})
+    write("c/tags/worldgen/biome/is_swamp.json", {"replace": False, "values": [ref("willow_marsh"), ref("peat_bog"), ref("cypress_swamp")]})

@@ -19,13 +19,15 @@ OLD_TAGS = {'is_mesa': 'is_badlands', 'in_mesa': 'is_badlands', 'in_jungle': 'is
 # Our biomes, next to something they are like. Lists that name a whole group of vanilla's (#minecraft:is_forest) have ours
 # in them already. All of them are optional: they only exist in worlds with our terrain.
 LIKE = {
-    'minecraft:plains': ['golden_steppe', 'lavender_fields'],
-    '#c:is_plains': ['golden_steppe', 'lavender_fields'],
+    'minecraft:plains': ['golden_steppe', 'lavender_fields', 'chalk_downs', 'poppy_meadows'],
+    '#c:is_plains': ['golden_steppe', 'lavender_fields', 'chalk_downs', 'poppy_meadows'],
     'minecraft:meadow': ['alpine_meadow', 'heather_moor', 'sakura_valley'],
-    'minecraft:savanna': ['baobab_savanna', 'stone_pine_hills'],
-    'minecraft:desert': ['painted_dunes'],
-    '#c:is_desert': ['painted_dunes'],
-    'minecraft:swamp': ['willow_marsh'],
+    'minecraft:savanna': ['baobab_savanna', 'stone_pine_hills', 'olive_grove'],
+    'minecraft:desert': ['painted_dunes', 'salt_flats'],
+    '#c:is_desert': ['painted_dunes', 'salt_flats'],
+    'minecraft:swamp': ['willow_marsh', 'peat_bog', 'cypress_swamp'],
+    '#minecraft:is_taiga': ['red_tundra'],
+    '#minecraft:is_jungle': ['palm_grove'],
     'minecraft:snowy_slopes': ['glacier'],
     'minecraft:ice_spikes': ['frozen_spires', 'frost_caves'],
     'minecraft:lush_caves': ['fungal_caves', 'underground_jungle'],

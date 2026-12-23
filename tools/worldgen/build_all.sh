@@ -6,8 +6,9 @@ cd "$(dirname "$0")/../.."
 work=$(mktemp -d)
 manifest="$work/manifest.json"
 curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json -o "$manifest"
+# Only 26.4 is being developed; LS_GROUPS="26.3:26.3" builds another group.
 # group -> the Minecraft version whose files it is built from (the group's oldest; later patches share the format)
-for pair in 26.1:26.1 26.2:26.2 26.3:26.3 26.4:26.4.1; do
+for pair in ${LS_GROUPS:-26.4:26.4.1}; do
 	group=${pair%%:*}; mc=${pair##*:}
 	dir="$work/$mc"; mkdir -p "$dir"
 	url=$(python3 -c "import json,sys;print([v['url'] for v in json.load(open('$manifest'))['versions'] if v['id']=='$mc'][0])")
@@ -22,6 +23,10 @@ for pair in 26.1:26.1 26.2:26.2 26.3:26.3 26.4:26.4.1; do
 		python3 "tools/worldgen/build_worldgen${pack%%:*}.py" "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
 			"src/compat/$group/main/resources/resourcepacks/living_worlds${pack##*:}" "$format"
 	done
+	if [ "$group" = 26.4 ]; then
+		python3 tools/worldgen/biomes_bop.py "$dir/data/minecraft" "$dir/out/reports/biome_parameters/minecraft/overworld.json" \
+			"src/compat/$group/main/resources/resourcepacks/living_worlds_bop" "$format"
+	fi
 	echo "built $group from $mc (data format $format)"
 done
 rm -rf "$work"

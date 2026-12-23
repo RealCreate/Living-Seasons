@@ -2,6 +2,10 @@
   "values": [
     "#minecraft:is_taiga",
     {
+      "id": "livingseasons:red_tundra",
+      "required": false
+    },
+    {
       "id": "terralith:cloud_forest",
       "required": false
     },

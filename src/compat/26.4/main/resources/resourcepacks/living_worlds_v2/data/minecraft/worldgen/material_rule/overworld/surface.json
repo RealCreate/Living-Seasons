@@ -76,7 +76,9 @@
        "type": "minecraft:biome",
        "biome_is": [
         "minecraft:swamp",
-        "livingseasons:willow_marsh"
+        "livingseasons:willow_marsh",
+        "livingseasons:peat_bog",
+        "livingseasons:cypress_swamp"
        ]
       },
       "then_run": {
@@ -463,7 +465,8 @@
        "type": "minecraft:biome",
        "biome_is": [
         "minecraft:desert",
-        "livingseasons:painted_dunes"
+        "livingseasons:painted_dunes",
+        "livingseasons:salt_flats"
        ]
       },
       "then_run": {
