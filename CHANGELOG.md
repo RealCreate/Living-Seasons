@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.52.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.
+
+- **Every village has at least two roads, to two different villages.** The villages are the nodes of the network and the roads are the routes between them. We counted 59 villages in six areas, from open land to the highest peaks, and none had fewer than two. An island far out at sea can still be the exception.
+- **Roads find a way out of any village.** A road can now leave from the side of a street, not only from its end. That is what small villages with one street lacked.
+- **Long bridges over the sea and long mines** connect villages that had no other way to a second road.
+- **Better for carts.** Roads no longer turn off sharply right at the end of a bridge, and two roads no longer meet where one lies high above the other.
+
 ## 1.51.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

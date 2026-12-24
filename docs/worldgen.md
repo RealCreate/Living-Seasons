@@ -76,6 +76,10 @@ kilometre around.
   with a slope: each gets its own set of attempts, and the next one starts only when the last found nothing fit. Where a road would lie more
   than 24 blocks deep in a slope, `RoadPlanner.dig` puts a mine there. Land heights are shared by all roads (`RoadNetwork.quickLand`).
   `LS_GENTLE=1` runs RoadsVisualTest with the gentlest and highest mountains.
+- Since layout 10 (`RoadNetwork.persists`) villages are the nodes of the network, and each should have at least two roads to two different
+  villages. A link without a road gets a second try (`RoadNetwork.late`) only when one of its villages has fewer. That try
+  (`RoadPlanner.planAnyhow`) knows all the other roads, may start from the side of a street and may cross the sea or a wide mountain. Its result
+  is saved as `*_late.road`. RoadsVisualTest logs how many villages have no road, one, or more.
 - `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
   feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
 

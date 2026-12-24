@@ -392,6 +392,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			}
 		}
 		log("%d roads for %d links, planned in %d ms", roads.size(), links, (System.nanoTime() - start) / 1_000_000);
+		nodes(network, villages);
 		if (roads.isEmpty()) {
 			failures.add("no roads around spawn");
 			return views;
@@ -421,7 +422,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 			failures.add(close + " road points run through giant trees");
 		}
 		if (System.getenv("LS_ROADMAP") != null) {
-			map(network, roads, villages);
+			map(network, roads);
 		}
 
 		Road first = roads.getFirst();
@@ -1042,7 +1043,23 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		return y;
 	}
 
-	private static void map(RoadNetwork network, List<Road> roads, List<Village> villages) {
+	/** Villages are the nodes of the network: counts how many other villages each one has a road to. */
+	private static void nodes(RoadNetwork network, List<Village> villages) {
+		int[] count = new int[3];
+		for (Village village : villages) {
+			List<RoadNetwork.Link> links = network.linksOf(village);
+			int roads = (int) links.stream().filter(link -> network.road(link).isPresent()).count();
+			count[Math.min(roads, 2)]++;
+			if (roads < 2) {
+				log("  %d roads at the village at %.0f %.0f, height %d, links: %s", roads, village.x, village.z,
+					network.ground((int) village.x, (int) village.z, network.maxY()),
+					links.stream().map(link -> "%.0f%s".formatted(link.a().distanceTo(link.b().x, link.b().z), network.road(link).isPresent() ? "" : " failed")).toList());
+			}
+		}
+		log("villages without a road: %d, with one: %d, with two or more: %d", count[0], count[1], count[2]);
+	}
+
+	private static void map(RoadNetwork network, List<Road> roads) {
 		int size = 2 * RADIUS / STEP;
 		BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
 		java.util.stream.IntStream.range(0, size).parallel().forEach(i -> {
@@ -1063,7 +1080,8 @@ public class RoadsVisualTest implements FabricClientGameTest {
 				dot(big, road.x[i], road.z[i], 1, road.kind[i] == Road.BRIDGE ? 0xffe000 : road.kind[i] == Road.TUNNEL ? 0xff00ff : 0xd03000);
 			}
 		}
-		for (Village v : villages) {
+		// The picture is square, so its corners show villages outside the circle too.
+		for (Village v : network.villagesWithin(CENTRE_X, CENTRE_Z, RADIUS * 1.5)) {
 			dot(big, v.x, v.z, 6, 0xffffff);
 		}
 		try {
