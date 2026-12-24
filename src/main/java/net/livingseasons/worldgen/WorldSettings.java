@@ -35,8 +35,8 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
-	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages. */
-	public static final int GROUND_SHAPES = 2;
+	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages, 3 also to ocean monuments. */
+	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
 	/** The game's own villages, or ours in their place. */

@@ -58,6 +58,7 @@
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.test.StructureCensusTest",
+			"net.livingseasons.test.OceanMonumentTest",
 			"net.livingseasons.worldgen.roads.BridgeShowroomTest",
 			"net.livingseasons.worldgen.roads.CartRoadsTest",
 			"net.livingseasons.worldgen.villages.HouseShowroomTest",

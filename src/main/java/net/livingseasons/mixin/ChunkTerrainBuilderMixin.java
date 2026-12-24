@@ -1,5 +1,7 @@
 package net.livingseasons.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.livingseasons.worldgen.ground.GroundShape;
 import net.livingseasons.worldgen.ground.LoweredSurface;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -38,5 +40,10 @@ public abstract class ChunkTerrainBuilderMixin implements GroundShape.Target {
 		if (this.livingseasons$shape != null) {
 			((LoweredSurface) (Object) this.ruleContext).livingseasons$surfaceAt(this.livingseasons$shape.apply(chunk, column, blockX, blockZ));
 		}
+	}
+
+	@WrapOperation(method = "fillColumn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/CarvingMask$Column;isCarved(I)Z"))
+	private boolean livingseasons$keepSeaFloor(CarvingMask.Column carving, int y, Operation<Boolean> isCarved) {
+		return isCarved.call(carving, y) && (this.livingseasons$shape == null || this.livingseasons$shape.canDig(y));
 	}
 }
