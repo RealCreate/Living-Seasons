@@ -7,6 +7,8 @@ import net.livingseasons.danger.Danger;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.guards.Guard;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.story.Stories;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.villagers.Villages;
@@ -306,6 +308,7 @@ public final class Warband {
 			pay.forEach(line -> Stories.give(p, Stories.reward(level, p, line)));
 			p.giveExperiencePoints(60 + 25 * danger);
 			Bands.teach(p, m -> 15 + danger);
+			Paths.add(p, Path.FIGHTER, warlord ? 300 : 120);
 			Deeds.event(p, "army", clan.id, 1);
 			if (warlord) {
 				Deeds.event(p, "warlord", clan.id, 1);

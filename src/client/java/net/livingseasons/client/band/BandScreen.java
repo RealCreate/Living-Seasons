@@ -324,7 +324,7 @@ public class BandScreen extends DrawnScreen {
 				g.text(font, of, right + 3, y - 1, Seals.INK, false);
 				y += 9;
 				int x = LEFT + 15;
-				for (ItemStack food : breed.foods().stream().limit(9).toList()) {
+				for (ItemStack food : breed.foods(minecraft.level).stream().limit(9).toList()) {
 					item(g, food, x, y, 0.85f);
 					x += 16;
 				}

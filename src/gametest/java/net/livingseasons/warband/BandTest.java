@@ -494,7 +494,7 @@ public class BandTest implements FabricClientGameTest {
 			beside(server, on(server, p -> dragon(p).blockPosition()), 9);
 			on(server, p -> {
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_SALMON, 16));
-				p.getInventory().add(VillageDragons.breed("livingseasons:frost").foods().getFirst().copyWithCount(16));
+				p.getInventory().add(VillageDragons.breed("livingseasons:frost").foods(p.level()).getFirst().copyWithCount(16));
 				return 0;
 			});
 			for (int i = 0; i < 80 && on(server, p -> dragon(p).distanceTo(p)) > 4.5; i++) {
@@ -521,7 +521,7 @@ public class BandTest implements FabricClientGameTest {
 			context.waitTicks(60);
 			until(context, server, 120, p -> !dragon(p).isFlying(), "It must land again");
 			on(server, p -> {
-				p.setItemInHand(InteractionHand.MAIN_HAND, VillageDragons.breed("livingseasons:frost").foods().getFirst().copyWithCount(16));
+				p.setItemInHand(InteractionHand.MAIN_HAND, VillageDragons.breed("livingseasons:frost").foods(p.level()).getFirst().copyWithCount(16));
 				return 0;
 			});
 			for (int i = 0; i < 6 && !on(server, p -> VillageDragons.wish(p).isLed()); i++) {

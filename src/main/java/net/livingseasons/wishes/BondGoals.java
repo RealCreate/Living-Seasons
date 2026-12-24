@@ -19,6 +19,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
+import static net.livingseasons.wishes.VillageDragons.ROUNDS;
+import static net.livingseasons.wishes.VillageDragons.WATCHES;
+
 /** What a dragon with a {@link Bond} does besides its own habits. */
 final class BondGoals {
 	private BondGoals() {
@@ -34,6 +37,8 @@ final class BondGoals {
 		private int away;
 		private double angle;
 		private int stuck;
+		private int homing;
+		private int hop;
 
 		Shy(TamableAnimal dragon) {
 			this.dragon = dragon;
@@ -59,6 +64,8 @@ final class BondGoals {
 
 		private void scare(Vec3 from) {
 			away = SCARED_TICKS;
+			homing = 0;
+			hop = 0;
 			angle = Math.atan2(dragon.getZ() - from.z, dragon.getX() - from.x);
 			dragon.playSound(SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 1.2f);
 			dragon.level().getEntitiesOfClass(ServerPlayer.class, dragon.getBoundingBox().inflate(20)).forEach(p -> VillageDragons.say(p, "shy", false));
@@ -87,7 +94,8 @@ final class BondGoals {
 				} else if (!dragon.onGround()) {
 					double x = nest.getX() + 0.5;
 					double z = nest.getZ() + 0.5;
-					if (Math.hypot(dragon.getX() - x, dragon.getZ() - z) > 3) {
+					// One that cannot get there comes down where it is.
+					if (homing++ < 160 && Math.hypot(dragon.getX() - x, dragon.getZ() - z) > 3 + dragon.getBbWidth()) {
 						breed.fly(dragon, new Vec3(x, Breed.ground(level, x, z) + 3, z), 0.5);
 					} else {
 						breed.land(dragon);
@@ -130,16 +138,22 @@ final class BondGoals {
 			}
 			double near = 2 + dragon.getBbWidth() * 0.7;
 			if (dragon.distanceTo(friend) > near) {
-				if (dragon.tickCount % 10 == 0) {
-					stuck = dragon.getNavigation().moveTo(friend, 0.9) && dragon.getDeltaMovement().horizontalDistanceSqr() > 1e-5 ? 0 : stuck + 1;
-				}
-				if (stuck > 5 || stuck > 0 && !dragon.onGround()) {
-					// Something is in the way on foot.
-					Vec3 beside = dragon.position().subtract(friend.position()).multiply(1, 0, 1);
-					if (beside.length() > near) {
+				Vec3 beside = dragon.position().subtract(friend.position()).multiply(1, 0, 1);
+				if (hop > 0) {
+					// Something is in the way on foot: a short flight, and down again wherever that ends.
+					if (--hop > 100 && beside.length() > near) {
 						breed.fly(dragon, friend.position().add(beside.normalize().scale(near * 0.8)).add(0, 1.5, 0), 0.4);
+					} else if (dragon.onGround()) {
+						hop = 0;
 					} else {
+						hop = Math.min(hop, 100);
 						breed.land(dragon);
+					}
+				} else if (dragon.tickCount % 10 == 0) {
+					stuck = dragon.getNavigation().moveTo(friend, 0.9) && dragon.getDeltaMovement().horizontalDistanceSqr() > 1e-5 ? 0 : stuck + 1;
+					if (stuck > 5) {
+						stuck = 0;
+						hop = 150;
 					}
 				}
 			} else {
@@ -151,21 +165,118 @@ final class BondGoals {
 		}
 	}
 
+	/** Large as they are, they can get caught under a cliff. A keeper that wants to go somewhere and does not get there starts again from the square. */
+	static final class Free extends Goal {
+		private final TamableAnimal dragon;
+		private Vec3 last = Vec3.ZERO;
+		private int stuck;
+
+		Free(TamableAnimal dragon) {
+			this.dragon = dragon;
+			setFlags(EnumSet.noneOf(Flag.class));
+		}
+
+		@Override
+		public boolean canUse() {
+			Bond bond = VillageDragons.bond(dragon);
+			return bond != null && bond.stage() == Bond.Stage.KEEPER;
+		}
+
+		@Override
+		public void tick() {
+			if (dragon.tickCount % 40 > 1) {
+				return;
+			}
+			boolean busy = dragon.getTarget() != null || !dragon.onGround();
+			stuck = busy && dragon.position().distanceToSqr(last) < 9 && !dragon.level().canSeeSky(dragon.blockPosition().above((int) dragon.getBbHeight())) ? stuck + 1 : 0;
+			last = dragon.position();
+			if (stuck > 4) {
+				stuck = 0;
+				VillageDragons.toSquare(dragon);
+			}
+		}
+	}
+
+	/** The keeper of a village flies a round over it now and then, and comes back when it strayed too far. Our own dragons do so anyway. */
+	static final class Rounds extends Goal {
+		private final TamableAnimal dragon;
+		private int left;
+		private double angle;
+
+		Rounds(TamableAnimal dragon) {
+			this.dragon = dragon;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+		}
+
+		private double across(BlockPos home) {
+			return Math.hypot(dragon.getX() - home.getX() - 0.5, dragon.getZ() - home.getZ() - 0.5);
+		}
+
+		@Override
+		public boolean canUse() {
+			Bond bond = VillageDragons.bond(dragon);
+			return bond != null && bond.stage() == Bond.Stage.KEEPER && dragon.getTarget() == null && (across(bond.home()) > ROUNDS + 8 || dragon.getRandom().nextInt(reducedTickDelay(3600)) == 0);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return left > 0 && dragon.getTarget() == null && VillageDragons.bond(dragon) != null;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			BlockPos home = VillageDragons.bond(dragon).home();
+			left = 500;
+			angle = Math.atan2(dragon.getZ() - home.getZ(), dragon.getX() - home.getX());
+		}
+
+		@Override
+		public void tick() {
+			Bond bond = VillageDragons.bond(dragon);
+			Breed breed = VillageDragons.breed(bond.breed());
+			if (breed == null) {
+				left = 0;
+				return;
+			}
+			if (--left < 60) {
+				if (dragon.onGround()) {
+					left = 0;
+				} else {
+					breed.land(dragon);
+				}
+				return;
+			}
+			angle += 0.02;
+			double x = bond.home().getX() + 0.5 + Math.cos(angle) * 18;
+			double z = bond.home().getZ() + 0.5 + Math.sin(angle) * 18;
+			breed.fly(dragon, new Vec3(x, Breed.ground((ServerLevel) dragon.level(), x, z) + 14, z), 0.8);
+		}
+	}
+
 	/** The keeper of a village goes for armies, and for monsters that are after someone there. */
 	static final class Watch extends NearestAttackableTargetGoal<Mob> {
 		private final TamableAnimal dragon;
 
 		Watch(TamableAnimal dragon) {
-			super(dragon, Mob.class, 10, true, false, (target, level) -> target instanceof Mob mob && threat(dragon, mob));
+			super(dragon, Mob.class, 10, false, false, (target, level) -> target instanceof Mob mob && threat(dragon, mob));
 			this.dragon = dragon;
 		}
 
 		private static boolean threat(TamableAnimal dragon, Mob mob) {
 			Bond bond = VillageDragons.bond(dragon);
-			if (bond == null || !(mob instanceof Enemy) || mob instanceof Creeper || bond.home().distToCenterSqr(mob.getX(), bond.home().getY(), mob.getZ()) > VillageDragons.WATCHES * VillageDragons.WATCHES) {
+			if (bond == null || !(mob instanceof Enemy) || mob instanceof Creeper || bond.home().distToCenterSqr(mob.getX(), bond.home().getY(), mob.getZ()) > WATCHES * WATCHES) {
 				return false;
 			}
-			return mob instanceof Marauder || (mob.getTarget() instanceof Player || mob.getTarget() instanceof AbstractVillager) && !Ally.isKept(mob);
+			if (mob instanceof Marauder) {
+				return true;
+			}
+			// What creeps about in the caves below is none of its business.
+			return (mob.getTarget() instanceof Player || mob.getTarget() instanceof AbstractVillager) && !Ally.isKept(mob) && (dragon.level().canSeeSky(mob.blockPosition()) || dragon.hasLineOfSight(mob));
 		}
 
 		@Override
@@ -176,7 +287,7 @@ final class BondGoals {
 
 		@Override
 		protected double getFollowDistance() {
-			return 40;
+			return WATCHES + ROUNDS;
 		}
 	}
 }

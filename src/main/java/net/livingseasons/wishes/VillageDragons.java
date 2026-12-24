@@ -20,9 +20,12 @@ import net.livingseasons.band.Bands;
 import net.livingseasons.band.Ally;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.guards.Guard;
 import net.livingseasons.mixin.MobGoalsAccessor;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.story.Stories;
 import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.Towns;
@@ -65,6 +68,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 
 /**
  * Some villages wish for a dragon, now and then for a certain one. A friend of the village finds it, wins it over with food and
@@ -93,7 +97,7 @@ public final class VillageDragons {
 
 	/** How far around the middle of its village a dragon watches, and flies. */
 	static final int WATCHES = 64;
-	private static final int ROUNDS = 30;
+	static final int ROUNDS = 30;
 	/** One village in so many wishes for a dragon, and one wish in so many is for a certain breed. */
 	private static final int WISHING = 3;
 	private static final int CERTAIN = 2;
@@ -102,6 +106,8 @@ public final class VillageDragons {
 	private static final int RECOVERS = 48000;
 
 	private static final Map<String, Breed> BREEDS = new LinkedHashMap<>();
+	/** Finds the dragon that a clicked part belongs to. */
+	private static final List<UnaryOperator<Entity>> BODIES = new ArrayList<>();
 	/** The next meal, and the next time that a blow counts, by dragon. */
 	private static final Map<UUID, Long> CHEWING = new HashMap<>();
 	private static final Map<UUID, Long> HURT = new HashMap<>();
@@ -124,6 +130,11 @@ public final class VillageDragons {
 	/** Lets villages wish for one more breed. Call this while the game starts. */
 	public static void add(Breed breed) {
 		BREEDS.put(breed.id(), breed);
+	}
+
+	/** For dragons of several parts, which are clicked one by one: gives the dragon for a part, and anything else as it is. */
+	public static void addBody(UnaryOperator<Entity> body) {
+		BODIES.add(body);
 	}
 
 	public static @Nullable Breed breed(String id) {
@@ -202,8 +213,15 @@ public final class VillageDragons {
 			flee(dragon);
 			return false;
 		});
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide() || !(player instanceof ServerPlayer server) || player.isSpectator() || !(entity instanceof TamableAnimal dragon) || !isBonded(entity)) {
+		UseEntityCallback.EVENT.register((player, level, hand, clicked, hit) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer server) || player.isSpectator()) {
+				return InteractionResult.PASS;
+			}
+			Entity entity = clicked;
+			for (UnaryOperator<Entity> body : BODIES) {
+				entity = body.apply(entity);
+			}
+			if (!(entity instanceof TamableAnimal dragon) || !isBonded(entity)) {
 				return InteractionResult.PASS;
 			}
 			return clicked(server, dragon, hand);
@@ -224,7 +242,13 @@ public final class VillageDragons {
 	private static void teach(TamableAnimal dragon) {
 		var goals = (MobGoalsAccessor) dragon;
 		if (goals.livingseasons$goals().getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof BondGoals.Shy)) {
-			goals.livingseasons$goals().addGoal(0, new BondGoals.Shy(dragon));
+			goals.livingseasons$goals().addGoal(-1, new BondGoals.Shy(dragon));
+			goals.livingseasons$goals().addGoal(-1, new BondGoals.Free(dragon));
+			if (!(dragon instanceof Dragon)) {
+				// Those of others may hunt animals or players, or go for whatever hurt them.
+				goals.livingseasons$targets().removeAllGoals(g -> true);
+				goals.livingseasons$goals().addGoal(-1, new BondGoals.Rounds(dragon));
+			}
 			goals.livingseasons$targets().addGoal(0, new BondGoals.Watch(dragon));
 		}
 	}
@@ -377,9 +401,27 @@ public final class VillageDragons {
 		if (wish.where().distSqr(dragon.blockPosition()) > 64) {
 			player.setAttached(WISH, wish = wish.at(dragon.blockPosition()));
 		}
+		if (dragon.distanceToSqr(player) > 48 * 48 && !breed.isSitting(dragon) && !dragon.isLeashed() && !dragon.isPassenger() && player.onGround()) {
+			Vec3 beside = spot(level, player.blockPosition());
+			if (beside != null) {
+				dragon.teleportTo(beside.x, beside.y, beside.z);
+				dragon.getNavigation().stop();
+			}
+		}
 		Town there = Towns.at(level, dragon.blockPosition());
 		if (there != null && there.id().equals(wish.town()) && player.distanceToSqr(dragon) < 48 * 48) {
 			arrive(player, level, there, dragon, breed);
+		}
+	}
+
+	/** Puts the keeper of a village on its square. */
+	static void toSquare(TamableAnimal dragon) {
+		ServerLevel level = (ServerLevel) dragon.level();
+		BlockPos home = bond(dragon).home();
+		Vec3 at = level.isLoaded(home) ? spot(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home)) : null;
+		if (at != null) {
+			dragon.teleportTo(at.x, at.y, at.z);
+			dragon.getNavigation().stop();
 		}
 	}
 
@@ -501,7 +543,7 @@ public final class VillageDragons {
 		dragon.setAttached(BOND, new Bond(Stage.KEEPER, player.getUUID(), town.id(), breed.id(), home));
 		dragon.setOwnerReference(null);
 		dragon.setTame(false, false);
-		dragon.setOrderedToSit(false);
+		breed.sit(dragon, false);
 		dragon.dropLeash();
 		breed.settle(dragon, home, ROUNDS);
 		level.sendParticles(ParticleTypes.HEART, dragon.getX(), dragon.getY(1.1), dragon.getZ(), 14, 1, 0.5, 1, 0);
@@ -516,6 +558,7 @@ public final class VillageDragons {
 			Stories.give(player, Stories.reward(level, player, line));
 		}
 		player.giveExperiencePoints(200);
+		Paths.add(player, Path.RIDER, 250);
 		Deeds.event(player, "village_dragon", breed.id(), 1);
 	}
 
@@ -539,8 +582,8 @@ public final class VillageDragons {
 			}
 			if (bond.stage() == Stage.LED) {
 				if (dragon.isOwnedBy(player)) {
-					dragon.setOrderedToSit(!dragon.isOrderedToSit());
-					dragon.getNavigation().stop();
+					breed.sit(dragon, !breed.isSitting(dragon));
+					say(player, breed.isSitting(dragon) ? "waits_here" : "comes", true);
 				}
 			} else {
 				say(player, bond.stage() == Stage.SHY ? "hungry" : "watches", true, breed.title());
@@ -556,7 +599,7 @@ public final class VillageDragons {
 			say(player, "other", false);
 			return InteractionResult.SUCCESS_SERVER;
 		}
-		boolean loved = breed.loves(stack);
+		boolean loved = breed.loves(dragon, stack);
 		stack.consume(1, player);
 		CHEWING.put(dragon.getUUID(), now + CHEWS);
 		dragon.heal(8);

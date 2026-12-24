@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -54,13 +55,13 @@ record OwnBreed(DragonKind kind) implements Breed {
 	}
 
 	@Override
-	public boolean loves(ItemStack food) {
+	public boolean loves(TamableAnimal dragon, ItemStack food) {
 		return Dragon.taste(food) == kind;
 	}
 
 	@Override
-	public List<ItemStack> foods() {
-		return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(s -> s.is(kind.food)).toList();
+	public List<ItemStack> foods(Level level) {
+		return BuiltInRegistries.ITEM.get(kind.food).map(all -> all.stream().map(ItemStack::new).toList()).orElse(List.of());
 	}
 
 	@Override
