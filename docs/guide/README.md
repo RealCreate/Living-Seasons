@@ -6,7 +6,7 @@
 |---|---|
 | [The seasons](seasons.md) | The year, fall, winter, spring and summer, temperature, and what each biome does |
 | [The world](world.md) | Land, villages, roads, bridges and mines, and the settings for a new world |
-| [Getting around](travel.md) | Carts, caravans of your own, and runestones |
+| [Getting around](travel.md) | Carts, cages, carrying animals and dragons, and runestones |
 | [Skills, runes and trees](skills.md) | All 21 skills with their trials, perks and upgrades, runes, and tree felling |
 | [Crafting recipes](recipes.md) | Every recipe in pictures, from the rune table to the dragon forge |
 | [Villagers](villagers.md) | Reputation, quests, trading, caravans, guides and guards |

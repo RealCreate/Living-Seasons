@@ -6,10 +6,10 @@ Carts, caravans and runestones.
 
 ## Carts and caravans
 
-![Carts of all five levels](../pictures/carts.jpg)
+![Carts of the first five levels](../pictures/carts.jpg)
 
 - Craft a cart from planks, a chest, sticks and iron ([recipe](recipes.md#cart)). Lead tame horses, donkeys, mules or llamas to it and click the cart to harness them. Then sit on the bench and drive with the usual keys. A road is a quarter faster than open ground, and driving trains your Riding skill.
-- Five levels, built in the cart's own book while the load stays where it is:
+- Six levels, built in the cart's own book while the load stays where it is:
 
 | | Slots | Animals | Seats |
 |---|---|---|---|
@@ -18,11 +18,26 @@ Carts, caravans and runestones.
 | Wagon | 81 | 2 | 2 |
 | Merchant's Wagon | 108 | 2 | 3 |
 | Grand Wagon | 162 | 2 | 4 |
+| Dragon Wagon | 216 | 6 | 4 |
 
 - **Make it yours**: any planks, a cloth roof in two colors and five patterns or a little wooden house, lanterns, fittings from iron to netherite, and a name. Painting is free.
 - **Caravans**: click a cart with a lead and it comes along behind you. Click another cart next and it is hitched on behind that one, as many as you like.
 - **The load is safe.** A cart breaks only by hand and only when it is empty. No monster, fire or explosion hurts it, and it waits for you with its animals when you leave the game.
 - Sneak and click opens the book, or your inventory key while you sit on it. Sneak and click an animal with an empty hand to let it go.
+
+## Carrying animals and dragons
+
+![A young dragon on a Dragon Wagon with six horses](../pictures/dragon-wagon.jpg)
+
+- **On the cart**: lead an animal to a cart and click the cart to put it on the bed. Sneak while you click for a horse, donkey, mule or llama, or it goes in front to pull. Whatever fits can come along on any cart, and young dragons too. On the cart nothing hurts them, and they keep still.
+- **The Dragon Wagon** is long and low like a ship, with carved heads and shields along its sides. Up to six animals pull it in pairs. A heavy load needs more of them: with too few it still moves, only slower.
+- **Off the cart**: click the cart with a lead, or press the button in its book. Sneak and click an animal with an empty hand to let only that one off.
+
+![A grown dragon carries a caged young one through the air](../pictures/dragon-cage.jpg)
+
+- **Cages** ([recipe](recipes.md#cart)) take an animal, a tame dragon, or a monster with no more than half its health left. Click one with the cage in your hand to shut it in. Pull the cage on a lead, or put it on a cart. Sneak and click with an empty hand to open it.
+- **In flight**: ride a grown dragon and click the cage, and it hangs below you on ropes. The heavier it is, the slower you fly. Come down gently and the cage is set down by itself. If you lose your dragon in the air, the cage still lands safely.
+- Wild dragons, other players' pets and bosses can't be taken.
 
 ## Runestones
 

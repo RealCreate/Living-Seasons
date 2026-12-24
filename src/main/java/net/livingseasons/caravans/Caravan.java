@@ -221,6 +221,17 @@ final class Caravan {
 		cart.driveTo(new Vec3(x, cart.getY(), z), top <= 0 ? 0 : Math.min(1, PACE / top));
 	}
 
+	/** Goes there, and if a corner of the road is in the way, tries it further left and further right. */
+	private void aim(double x, double z) {
+		double far = flat(x, z);
+		if (stuck < 30 || far < 1) {
+			go(x, z);
+			return;
+		}
+		double side = stuck / 40 % 2 == 0 ? 2.5 : -2.5;
+		go(x - (z - cart.getZ()) / far * side, z + (x - cart.getX()) / far * side);
+	}
+
 	private double flat(double x, double z) {
 		return Math.hypot(x - cart.getX(), z - cart.getZ());
 	}
@@ -235,7 +246,7 @@ final class Caravan {
 			set(journey.at(Part.ENTERING, 0));
 			return;
 		}
-		go(trip.x()[index], trip.z()[index]);
+		aim(trip.x()[index], trip.z()[index]);
 		if (!journey.robbed() && robbers < 0 && index > 120 && end - index > 120 && trip.onLand(index) && (cart.tickCount / EVERY) % 20 == 0) {
 			Player near = level.getNearestPlayer(cart, 40);
 			// About one try for every trip, somewhere on the way.

@@ -131,6 +131,7 @@ public class CargoTest implements FabricClientGameTest {
 		context.waitTicks(100);
 		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
 		TestCompat.clearToasts(context);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 		photo(context, server, "cargo_wagon_front", -4.6, 3, 9, 0, 1.1, 16.5);
 		photo(context, server, "cargo_wagon_side", 7, 3.2, 16, 0, 1.2, 17);
 		photo(context, server, "cargo_wagon_back", 4, 3.6, 27, 0, 1.2, 19);
@@ -141,6 +142,7 @@ public class CargoTest implements FabricClientGameTest {
 		photo(context, server, "cargo_cages", 28.6, 3, 18, 24, 1.6, 20.5);
 		photo(context, server, "cargo_empty", -20.5, 4.4, 24.5, -24, 0.9, 19.5);
 		photo(context, server, "cargo_cages_ground", -31.5, 2.2, 4.8, -32, 0.9, 10);
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 		server.runCommand("gamemode survival @p");
 		clean(context, server);
 	}
@@ -180,9 +182,10 @@ public class CargoTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			for (int i = 0; i < 6; i++) {
 				float turn = 55 + i * 50;
+				int step = i;
 				context.runOnClient(mc -> {
 					mc.player.setYRot(mc.player.getYRot() + turn);
-					mc.player.setXRot(i(turn));
+					mc.player.setXRot(18 + 6 * (step % 3));
 				});
 				context.waitTicks(1);
 				context.takeScreenshot("cargo_photo_" + i);
@@ -195,11 +198,6 @@ public class CargoTest implements FabricClientGameTest {
 			context.getInput().releaseKey(o -> o.keyUp);
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
 		}
-	}
-
-	/** Looks a little down on it, and from some sides a little up. */
-	private static float i(float turn) {
-		return turn > 200 ? -12 : 14;
 	}
 
 	// --- The bed of a cart ---
