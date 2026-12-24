@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.runes.Runestones;
 import net.minecraft.ChatFormatting;
@@ -221,8 +224,11 @@ public final class Riding {
 			}
 			count(player, ride);
 			SkillData data = Skills.data(player);
-			strengthen(mount, Leveling.bonus(data, Skill.RIDING, SkillsConfig.INSTANCE.mountSpeedAtMax), data.value(Upgrade.HIGH_LEAP), data.value(Upgrade.BARDING));
+			strengthen(mount, Leveling.bonus(data, Skill.RIDING, SkillsConfig.INSTANCE.mountSpeedAtMax) + Paths.bonus(player, Path.RIDER), data.value(Upgrade.HIGH_LEAP), data.value(Upgrade.BARDING));
 			if (now % 40 == 0 && data.has(Perk.GOOD_CARE) && mount.getHealth() < mount.getMaxHealth()) {
+				mount.heal(1f);
+			}
+			if (now % 40 == 0 && Paths.has(player, PathPerk.KIND_HAND) && mount.getHealth() < mount.getMaxHealth()) {
 				mount.heal(1f);
 			}
 		}
@@ -294,7 +300,10 @@ public final class Riding {
 
 	/** Damage on its way to an animal that someone rides. */
 	static float modifyMountDamage(LivingEntity target, float damage) {
-		return target.isVehicle() && target.getControllingPassenger() instanceof ServerPlayer rider && Skills.data(rider).has(Perk.WAR_MOUNT) ? damage * 0.6f : damage;
+		if (target.isVehicle() && target.getControllingPassenger() instanceof ServerPlayer rider) {
+			damage *= (Skills.data(rider).has(Perk.WAR_MOUNT) ? 0.6f : 1f) * (Paths.has(rider, PathPerk.STEADY_SEAT) ? 0.75f : 1f);
+		}
+		return damage;
 	}
 
 	// --- The whistle ---

@@ -13,6 +13,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.PathPerks;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.survival.BodyTemperature;
@@ -181,6 +185,7 @@ public final class Skills {
 		if (Exploring.freshEyes(player)) {
 			amount = Math.round(amount * 1.5f);
 		}
+		Paths.fromSkill(player, skill, amount);
 		SkillData before = data(player);
 		int passed = before.passed(skill);
 		int prestige = before.prestige(skill);
@@ -227,6 +232,7 @@ public final class Skills {
 		if (!player.isSpectator()) {
 			Deeds.trial(player, kind, key, amount, distance);
 			net.livingseasons.villagers.Quests.happened(player, kind, key, amount);
+			Paths.trial(player, kind, key, amount);
 		}
 		if (!SkillsConfig.INSTANCE.skills || !SkillsConfig.INSTANCE.trials || player.isCreative() || player.isSpectator()) {
 			return;
@@ -493,6 +499,9 @@ public final class Skills {
 			extra += 0.2f;
 		}
 		int extras = level.getRandom().nextFloat() < extra ? 1 : 0;
+		if (Paths.has(player, PathPerk.BOUNTIFUL_LAND) && level.getRandom().nextFloat() < 0.25f) {
+			extras++;
+		}
 		if (data.has(Perk.HARVEST_MOON) && SeasonClock.season() == Season.FALL) {
 			extras++;
 		}
@@ -686,7 +695,7 @@ public final class Skills {
 		}
 		long[] tree = TreeFelling.treeAt(player, level, pos, state);
 		if (tree != null) {
-			return progress * TreeFelling.progressMultiplier(player, tree.length);
+			return progress * TreeFelling.progressMultiplier(player, tree.length) * (1f + Paths.bonus(player, Path.SETTLER));
 		}
 		if (!SkillsConfig.INSTANCE.skills) {
 			return progress;
@@ -703,7 +712,7 @@ public final class Skills {
 				&& (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL))) {
 				mult *= 1.5f;
 			}
-			return progress * mult;
+			return progress * mult * (1f + Paths.bonus(player, Path.SETTLER));
 		}
 		return progress;
 	}
@@ -715,7 +724,7 @@ public final class Skills {
 		}
 		SkillsConfig cfg = SkillsConfig.INSTANCE;
 		if (source.getEntity() instanceof ServerPlayer attacker && attacker != target) {
-			damage = Weapons.modifyDamage(attacker, target, source, damage);
+			damage = PathPerks.modifyDealt(attacker, target, Weapons.modifyDamage(attacker, target, source, damage));
 		}
 		if (source.getEntity() instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner) {
 			damage *= (data(owner).has(Perk.LOYAL_PACK) ? 1.5f : 1f) * (1f + data(owner).value(Upgrade.COMPANION));
@@ -747,7 +756,7 @@ public final class Skills {
 			if (data.has(Perk.IRON_WILL) && player.getHealth() < 8f) {
 				damage *= 0.75f;
 			}
-			damage = Weapons.modifyTaken(player, data, source, damage);
+			damage = PathPerks.modifyTaken(player, source, Weapons.modifyTaken(player, data, source, damage));
 			if (data.has(Perk.GUARDIAN) && Skill.forTool(player.getMainHandItem()) == Skill.SWORDS) {
 				damage *= 0.85f;
 			}
