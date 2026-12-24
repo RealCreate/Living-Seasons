@@ -133,6 +133,18 @@ public class OceanMonumentTest implements FabricClientGameTest {
 			}
 			return true;
 		}, 20 * 300);
+		int above = sp.getServer().computeOnServer(s -> {
+			var level = s.overworld();
+			int count = 0;
+			for (var p : net.minecraft.core.BlockPos.betweenClosed(x - 64, level.getSeaLevel(), z - 64, x + 64, level.getSeaLevel() + 30, z + 64)) {
+				count += net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath().matches(".*prismarine.*|.*copper.*|sea_lantern") ? 1 : 0;
+			}
+			return count;
+		});
+		System.out.println("[Monument] " + name + ": blocks above the sea: " + above);
+		if (above > 0) {
+			throw new AssertionError("[Monument] rises out of the sea at " + x + " " + z);
+		}
 		int dry = sp.getServer().computeOnServer(s -> {
 			var level = s.overworld();
 			var pos = new net.minecraft.core.BlockPos.MutableBlockPos();
