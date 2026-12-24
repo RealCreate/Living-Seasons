@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/seven_scales","display":{"icon":{"id":"livingseasons:elder_scale"},"title":"Older Than Iron","description":"Put elder scales on a piece of armor","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

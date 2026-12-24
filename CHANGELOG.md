@@ -3,6 +3,40 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.46.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Carry animals and dragons on your cart.** Lead an animal to a cart and click the cart to put it on the bed. Everything that fits can come along, young dragons too. Nothing hurts them there. A click with a lead, or the new button in the cart's book, lets them off again.
+- **The Dragon Wagon**, a sixth level: a long, low wagon with carved heads and shields, 216 slots and up to six animals to pull it. Heavy loads need more animals. With too few it still moves, only slower.
+- **Cages.** Craft one from iron bars, a lead and planks. Shut in an animal, a tame dragon or a weakened monster, pull the cage on a lead, or put it on a cart.
+- **Dragons carry cages in flight.** Ride a grown dragon and click the cage, and it hangs below you on ropes until you bring it down gently.
+- Fixed: a trader caravan could stand still for a long time at a high corner in the road. It now steers around it.
+
+## 1.45.0
+
+For Minecraft 26.4 and 26.4.1. The new sizes are for new worlds. The tidier houses show in villages in newly made land, in every world.
+
+- **Smaller and larger villages.** Besides hamlets, villages and towns there are now lone farmsteads of three or four houses, and cities of 35 houses or more with side streets, several towers and barns.
+- **Every kind of village comes in every size.** Ice, turf, stilt and round hut villages could never be a town before.
+- Cities and towns need gentle land, so a steep mountainside gets something smaller, and roads no longer start where a village street ends at a cliff.
+- **Tidier houses in all 33 styles.** Street lanterns in Japanese and Chinese villages have no loose slab above them, single logs no longer stand around in rooms, and the black blocks in Asian halls are now candles.
+- The tower of the great hall is a proper room again: the roof no longer came through its wall, and there are books, a desk and a lamp in it.
+- Fields of sugar cane grow wheat where there is no water next to them, instead of lying half empty.
+
+## 1.44.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Dragon armor you already have keeps its powers and gets the new look.
+
+- **Every dragon you raise has its own scales.** Seven kinds, each in its color. They come when a dragon grows up, and after that with a brush, whenever it glitters.
+- **Armor climbs step by step.** Above dragon scales III you can add scales of each kind, one kind after another. Every kind guards you against its own element, and gives an ability once it is on all four pieces: breathing under water, no burning, no cold, no poison and more.
+- **A new look for dragon armor, with far fewer horns.** Plates lie over each other like real scales, and light runs along their edges. Each kind has an ornament of its own: flames, ice, flowers, a halo, wisps, a sail or a broken ring.
+- **Elder armor** is the last step and the best armor there is. It takes all seven kinds and 16 scales of the elder dragon for every piece, and seven shards circle over it as a crown. A whole set brings you back from a deadly blow, once in 10 minutes. Friends of the elder dragon can brush it for scales.
+- **Dragon dust for tools and weapons.** Split scales into shards, grind the shards to dust, and forge the dust into anything you hold. Two kinds go into one tool, and make one of 21 blends whose every fifth hit bursts over all monsters around. The edge glows in the colors of the dragons.
+- **The dragon forge has a screen of its own**, with an anvil over the fire, a socket for each kind of dragon, and a mill.
+- **So does the rune table**, with your gear in the middle of a circle of runes.
+- 11 new advancements.
+
 ## 1.43.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

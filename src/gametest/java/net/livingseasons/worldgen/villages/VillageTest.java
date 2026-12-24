@@ -34,7 +34,7 @@ import java.util.TreeMap;
 
 /**
  * Finds our own villages in a new world, counts what is in them and takes pictures: LS_ONLY=VillageTest, LS_HOUSE a pattern for the
- * styles to visit, LS_VISITS how many of each, LS_SIZE hamlet, village or town.
+ * styles to visit, LS_VISITS how many of each, LS_SIZE farmstead, hamlet, village, town or city.
  */
 public class VillageTest implements FabricClientGameTest {
 	private record Found(String style, BlockPos centre, List<StructurePiece> pieces) {

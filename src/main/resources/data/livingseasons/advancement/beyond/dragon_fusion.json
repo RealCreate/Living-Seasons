@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/dragon_dust","display":{"icon":{"id":"livingseasons:frost_dust"},"title":"Two Tempers","description":"Forge the dust of two dragons into the same tool","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

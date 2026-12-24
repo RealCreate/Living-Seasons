@@ -197,7 +197,7 @@ public final class VillageRoads {
 
 	/** The same, but only in worlds that have our own villages: the others keep every plant they have. */
 	public static boolean inOwnVillage(WorldGenLevel level, int x, int z) {
-		return WorldSettings.active().villages == WorldSettings.VILLAGES_OURS && onSquare(level, x, z);
+		return WorldSettings.active().villages != WorldSettings.VILLAGES_GAME && onSquare(level, x, z);
 	}
 
 	/** Trims leaves and branches that this chunk's trees hung over a road at head height. Runs once its trees have grown. */

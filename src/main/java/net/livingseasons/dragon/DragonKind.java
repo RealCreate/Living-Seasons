@@ -74,7 +74,7 @@ public enum DragonKind implements StringRepresentable {
 	}
 
 	/** What its breath does besides the damage. */
-	void touch(ServerLevel level, LivingEntity target, LivingEntity dragon) {
+	public void touch(ServerLevel level, LivingEntity target, LivingEntity dragon) {
 		switch (this) {
 			case VOID -> give(target, dragon, MobEffects.LEVITATION, 30, 1);
 			case EMBER -> target.igniteForSeconds(6);

@@ -3,6 +3,7 @@ package net.livingseasons.client.dragonarmor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -44,11 +45,12 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
 		DragonGear chest = DragonGear.of(state.chestEquipment);
 		if (chest.wings()) {
+			boolean elder = DragonEssence.of(state.chestEquipment).elder();
 			WingMotion.Pose move = state.getDataOrDefault(WINGS, WingMotion.Pose.STILL);
 			stack.pushPose();
 			model.body.translateAndRotate(stack);
-			out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> WingShape.draw(move, chest.shards(), false, pose, buffer, light, overlay));
-			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> WingShape.draw(move, chest.shards(), true, pose, buffer, BRIGHT, overlay));
+			out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> WingShape.draw(move, chest.shards(), elder, false, pose, buffer, light, overlay));
+			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> WingShape.draw(move, chest.shards(), elder, true, pose, buffer, BRIGHT, overlay));
 			stack.popPose();
 		}
 	}
@@ -58,11 +60,12 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 		if (level == 0 || !bone.visible) {
 			return;
 		}
+		DragonEssence essence = DragonEssence.of(armor);
 		stack.pushPose();
 		bone.translateAndRotate(stack);
-		out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> ArmorShape.draw(part, side, level, false, pose, buffer, light, overlay));
+		out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> ArmorShape.draw(part, side, level, essence, false, pose, buffer, light, overlay));
 		if (level >= DragonGear.MAX) {
-			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> ArmorShape.draw(part, side, level, true, pose, buffer, BRIGHT, overlay));
+			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> ArmorShape.draw(part, side, level, essence, true, pose, buffer, BRIGHT, overlay));
 		}
 		stack.popPose();
 	}

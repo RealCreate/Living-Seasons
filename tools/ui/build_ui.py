@@ -595,6 +595,37 @@ def cart_item():
                 shade = 1 - 0.05 * ((x * 3 + y * 5) % 3) - (0.12 if key in "wr" and (x < 4 or y == 7) else 0)
                 im.putpixel((x, y), (int(r * shade), int(g * shade), int(b * shade), 255))
     im.save(ASSETS / "textures/item/cart.png")
+
+CAGE = """
+.......rr.......
+......r..r......
+.bbbbbbrrbbbbbb.
+.dkdddkddkdddkd.
+.b.i..i..i..i.b.
+.b.i..i..i..i.b.
+.b.i..i..i..i.b.
+.b.i..i..i..i.b.
+.biiiiillliiiib.
+.b.i..illli.i.b.
+.b.i..i..i..i.b.
+.b.i..i..i..i.b.
+.bhihhihhihhihb.
+.bbbbbbbbbbbbbb.
+.dkddddkdddddkd.
+................""".split()
+
+
+def cage_item():
+    colors = {"r": (190, 150, 92), "b": (112, 80, 48), "d": (84, 58, 34), "k": (150, 150, 158), "i": (138, 138, 148), "l": (92, 92, 102), "h": (214, 180, 72)}
+    im = Image.new("RGBA", (16, 16))
+    for y, line in enumerate(CAGE):
+        for x, key in enumerate(line):
+            if key != ".":
+                shade = 1 - 0.06 * ((x * 3 + y * 5) % 3)
+                im.putpixel((x, y), tuple(int(c * shade) for c in colors[key]) + (255,))
+    im.save(ASSETS / "textures/item/cage.png")
+
+
 # What a village thinks of you: a coat of arms for each level. # outline, l lit, m middle, d dark.
 ARMS = {
     "outlaw": ("""
@@ -839,26 +870,16 @@ def trading():
         c.save(folder / f"{name}.png")
 
 
-book()
-parts()
-chronicle()
-travel_map()
-cart_book()
-cart_item()
-village()
-trading()
-font("heading", "jacquard-12.ttf", 21, 10)
-font("initial", "jacquard-24.ttf", 43, 20)
-tooltip()
-licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
-licence.parent.mkdir(parents=True, exist_ok=True)
-licence.write_text((HERE / "fonts/OFL.txt").read_text())
-
-
 if __name__ == "__main__":
     book()
     parts()
     chronicle()
+    travel_map()
+    cart_book()
+    cart_item()
+    cage_item()
+    village()
+    trading()
     font("heading", "jacquard-12.ttf", 21, 10)
     font("initial", "jacquard-24.ttf", 43, 20)
     tooltip()

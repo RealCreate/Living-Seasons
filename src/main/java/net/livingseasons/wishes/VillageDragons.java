@@ -18,10 +18,12 @@ import net.livingseasons.band.BandConfig;
 import net.livingseasons.band.BandPayloads.News.Sign;
 import net.livingseasons.band.Bands;
 import net.livingseasons.band.Ally;
+import net.livingseasons.carts.Cargo;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.DragonTrust;
 import net.livingseasons.guards.Guard;
 import net.livingseasons.mixin.MobGoalsAccessor;
 import net.livingseasons.paths.Path;
@@ -48,6 +50,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -226,6 +229,8 @@ public final class VillageDragons {
 			}
 			return clicked(server, dragon, hand);
 		});
+		// One that was won over lets its friend load it onto a cart. The shy ones and the keepers of villages do not come along.
+		Cargo.WILLING.register((player, mob) -> isBonded(mob) ? TriState.from(DragonTrust.trusts(mob, player)) : TriState.DEFAULT);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
 			var ask = Commands.literal("ask").executes(c -> ask(c.getSource().getPlayerOrException(), ""));
 			BREEDS.keySet().forEach(id -> ask.then(Commands.literal(id).executes(c -> ask(c.getSource().getPlayerOrException(), id))));
@@ -540,6 +545,7 @@ public final class VillageDragons {
 		keep(level.getServer(), new Keeper(town.id(), breed.id(), player.getUUID(), dragon.getUUID(), 0));
 		end(player, 3);
 		BlockPos home = home(level, town);
+		Cargo.setDown(dragon);
 		dragon.setAttached(BOND, new Bond(Stage.KEEPER, player.getUUID(), town.id(), breed.id(), home));
 		dragon.setOwnerReference(null);
 		dragon.setTame(false, false);

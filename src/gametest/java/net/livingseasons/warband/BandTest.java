@@ -12,6 +12,12 @@ import net.livingseasons.band.Bands;
 import net.livingseasons.band.Member;
 import net.livingseasons.band.Role;
 import net.livingseasons.caravans.CaravanTest;
+import net.livingseasons.carts.Cage;
+import net.livingseasons.carts.Cargo;
+import net.livingseasons.carts.Cart;
+import net.livingseasons.carts.CartLook;
+import net.livingseasons.carts.CartTier;
+import net.livingseasons.carts.Carts;
 import net.livingseasons.client.band.BandScreen;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.dragon.Dragon;
@@ -27,6 +33,7 @@ import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.roads.RoadTrips.Trip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -35,7 +42,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Locale;
@@ -536,6 +545,30 @@ public class BandTest implements FabricClientGameTest {
 			big(context, "dragon_trusts");
 			wishBook(context, "book_dragon_lead");
 
+			// It lets its friend load it onto a cart, and stays there until it is let off.
+			on(server, p -> {
+				Dragon d = dragon(p);
+				check(Cage.fits(d) && Cargo.WILLING.invoker().comes(p, d) == TriState.TRUE, "It must come along in a cage or on a cart");
+				BlockPos at = d.blockPosition();
+				Cart cart = Carts.spawn(p.level(), d.position().add(0, 0.5, 0), 0, new CartLook(CartTier.DRAGON_WAGON, Blocks.SPRUCE_PLANKS, CartLook.Roof.OPEN, CartLook.Pattern.STRIPES, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, CartLook.Metal.IRON));
+				check(cart.stow(d), "There must be room for it at " + at);
+				return 0;
+			});
+			context.waitTicks(80);
+			check(on(server, p -> Cargo.isCarried(dragon(p)) && VillageDragons.wish(p).isLed()), "It must stay on the cart");
+			on(server, p -> {
+				stand(p, dragon(p).getX() + 7, dragon(p).getZ() + 4);
+				return 0;
+			});
+			face(server);
+			big(context, "dragon_cart");
+			on(server, p -> {
+				Entity cart = Cargo.carrier(dragon(p));
+				Cargo.setDown(dragon(p));
+				cart.discard();
+				return 0;
+			});
+
 			// Home, a good walk at a time.
 			for (int i = 0; i < 30 && on(server, p -> VillageDragons.wish(p) != null); i++) {
 				on(server, p -> {
@@ -562,6 +595,7 @@ public class BandTest implements FabricClientGameTest {
 			face(server);
 			big(context, "dragon_home");
 
+			check(on(server, p -> Cargo.WILLING.invoker().comes(p, dragon(p))) == TriState.FALSE, "Nobody carts off the dragon of a village");
 			// It guards the village, and leaves people and what belongs to them alone.
 			float health = on(server, p -> p.getHealth());
 			on(server, p -> {

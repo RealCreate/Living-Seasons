@@ -50,7 +50,7 @@ public final class Dragoncraft {
 
 	/** What a step costs this player. */
 	public static DragonConfig.Step price(DragonConfig.Step step, Work work, SkillData data) {
-		boolean saves = data.has(Perk.SCALE_SAVER) && (work == Work.SCALES || work == Work.SHARDS);
+		boolean saves = data.has(Perk.SCALE_SAVER) && (work == Work.SCALES || work == Work.SHARDS || work == Work.ELEMENT || work == Work.INFUSE);
 		int parts = saves ? (step.parts() * 3 + 3) / 4 : step.parts();
 		int xp = step.xp() == 0 ? 0 : Math.max(1, Math.round(step.xp() * (1f - Math.min(0.9f, SkillsConfig.INSTANCE.graftingSavingAtMax * data.power(Skill.DRAGONCRAFT)))));
 		return new DragonConfig.Step(step.level(), parts, step.glue(), xp);

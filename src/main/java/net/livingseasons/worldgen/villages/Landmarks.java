@@ -9,6 +9,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -75,6 +76,11 @@ class Landmarks extends Homes {
 		roofs.add(new Roof(front, 8, false, true, false));
 		roof();
 		close(3, 1, 3, 7, 9);
+		// The roof of the hall ends at the tower and does not come in through its wall.
+		storey(tower, 6, 3, style.lower(), true);
+		storey(tower, 10, 2, style.lower(), true);
+		plan.air(-2, 6, 0, 1, 8, 3);
+		plan.air(-2, 10, 0, 1, 10, 3);
 		spire(tower, 12);
 		// Between the front wing and the hall there is no wall.
 		for (int x = 8; x <= 10; x++) {
@@ -127,6 +133,13 @@ class Landmarks extends Homes {
 			plan.set(15, 2, z, log(style.wood().stripped(), Direction.Axis.X));
 		}
 		stairs(13, 7, -1, 1, 5);
+		// The elder's papers in the middle of the tower, and a lamp at the top of it.
+		plan.set(1, 6, 0, Blocks.BOOKSHELF);
+		plan.set(1, 7, 0, Blocks.BOOKSHELF);
+		plan.set(1, 6, 1, Blocks.BOOKSHELF);
+		plan.set(0, 6, 3, HousePlan.stair(style.plankStairs(), Direction.WEST, false));
+		plan.set(1, 6, 3, HousePlan.slab(style.plankSlab(), true));
+		plan.set(1, 10, 3, Blocks.LANTERN);
 		shelf(4, 1);
 		treasure(5, 1, 7, Direction.NORTH, "hall");
 		if (trade.block != null) {
@@ -227,9 +240,9 @@ class Landmarks extends Homes {
 		if (style.form() == Form.CHINA) {
 			columns(w);
 		}
-		// Something golden at the back.
-		plan.set(door, 1, d - 2, style.foot().at(0.6));
-		plan.set(door, 2, d - 2, Blocks.GILDED_BLACKSTONE);
+		// Candles on a stone table at the back.
+		plan.set(door, 1, d - 2, HousePlan.slab(style.lintelSlab(), true));
+		plan.set(door, 2, d - 2, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
 		plan.set(door - 1, 1, d - 2, style.pots()[0]);
 		plan.set(door + 1, 1, d - 2, style.pots()[0]);
 		Room room = new Room(1, 1, w - 2, d - 2, 1);
