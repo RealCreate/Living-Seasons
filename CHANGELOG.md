@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.43.1
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.
+
+- **More villages get their roads.** Villages high up or between steep mountains were often left with one road or none. Roads now wind up slopes in wide bends, and go through a mine where a slope is too steep. In one mountain area that we measured, 43 of 48 roads work now instead of 31. Wide seas still have no road across them.
+- **Better for carts.** Roads run straight for a few blocks in front of a bridge, bends are smoother, and there are no high steps where two roads meet. Branches of very big trees no longer hang into a road or a bridge.
+
 ## 1.43.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
