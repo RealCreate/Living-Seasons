@@ -146,7 +146,7 @@ Skills end at some point. Paths never do. There are five, and you walk all of th
 
 ## Runes
 
-![The book of the rune table](../rune-table.png)
+![The rune table](../rune-table.png)
 
 Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck.
 

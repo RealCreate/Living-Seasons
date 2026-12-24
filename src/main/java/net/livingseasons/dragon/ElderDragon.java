@@ -1,6 +1,7 @@
 package net.livingseasons.dragon;
 
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.dragonarmor.DragonSpoils;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ClipContext;
@@ -236,6 +238,12 @@ public class ElderDragon extends Dragon {
 			return InteractionResult.SUCCESS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
+		if (stack.is(Items.BRUSH)) {
+			if (!isVehicle()) {
+				belongTo(player);
+			}
+			return brush(player, hand, stack);
+		}
 		if (isFood(stack) && getHealth() < getMaxHealth()) {
 			usePlayerItem(player, hand, stack);
 			heal(40);
@@ -263,6 +271,17 @@ public class ElderDragon extends Dragon {
 			Deeds.event(friend, "elder", "ridden", 1);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Its horn makes it anew out of the sky and it has many friends, so each of them has a time of their own. */
+	@Override
+	protected int moltLeft(ServerPlayer player) {
+		return (int) Math.clamp(player.getAttachedOrElse(ElderStory.BRUSHED, 0L) - player.level().getServer().overworld().getGameTime(), 0L, (long) DragonSpoils.moltTicks(this));
+	}
+
+	@Override
+	protected void brushed(ServerPlayer player) {
+		player.setAttached(ElderStory.BRUSHED, player.level().getServer().overworld().getGameTime() + DragonSpoils.moltTicks(this));
 	}
 
 	@Override
@@ -432,6 +451,9 @@ public class ElderDragon extends Dragon {
 
 	@Override
 	protected void serverTick(ServerLevel level) {
+		if (tickCount % 20 == 0) {
+			setMolt(getOwner() instanceof ServerPlayer friend ? moltLeft(friend) : 20);
+		}
 		if (volleyRest > 0) {
 			volleyRest--;
 		}

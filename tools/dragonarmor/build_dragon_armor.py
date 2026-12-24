@@ -25,6 +25,28 @@ GOLD = ((255, 232, 150), (232, 178, 60), (170, 112, 30), (104, 64, 18))
 PAPER = ((240, 222, 184), (226, 204, 160), (206, 180, 132), (158, 126, 82))
 
 
+# The colors of the seven kinds, as in DragonKind.java, and their names.
+KINDS = {"void": (0xb23cf5, "Void"), "ember": (0xff6a12, "Ember"), "frost": (0x66ccff, "Frost"), "bloom": (0xff6cb4, "Bloom"),
+         "sun": (0xffc83a, "Sun"), "soul": (0x24dccb, "Soul"), "tide": (0x1c8cff, "Tide")}
+# The deep colors that flow over the elder dragon, as in ElderDragon.java.
+WHEEL = ((255, 60, 8), (255, 154, 16), (12, 194, 164), (70, 180, 255), (20, 80, 255), (122, 30, 240), (216, 42, 134))
+
+
+def rgb(color):
+    return color >> 16 & 255, color >> 8 & 255, color & 255
+
+
+def mix(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def tones(kind, dark=0.0):
+    """Five steps of a kind's color, from a light one to nearly black."""
+    c = rgb(KINDS[kind][0])
+    night = mix((18, 12, 30), c, 0.12)
+    return tuple(mix(x, night, dark) for x in (mix(c, (255, 255, 255), 0.55), c, mix(c, night, 0.35), mix(c, night, 0.62), mix(c, night, 0.86)))
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent="\t") + "\n")
@@ -108,7 +130,15 @@ def membrane(seed, veins):
 
 
 def skin():
-    im, glow = Image.new("RGBA", (64, 64)), Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    im, glow = Image.new("RGBA", (64, 128)), Image.new("RGBA", (64, 128), (0, 0, 0, 0))
+    # Below: scales, horn and light without a color, which the game tints in those of the seven kinds.
+    im.paste(scales(32, 32, ((255, 255, 255), (222, 222, 226), (176, 176, 184), (122, 122, 134), (66, 66, 80)), 4), (0, 64))
+    im.paste(streaks(16, 16, ((255, 255, 255), (226, 226, 230), (184, 184, 192), (136, 136, 148), (88, 88, 102)), 5), (32, 64))
+    for x in range(16):
+        for y in range(16):
+            light = 255 if (x + y) % 5 == 0 else 224
+            im.putpixel((48 + x, 64 + y), (light, light, light, 255))
+            glow.putpixel((48 + x, 64 + y), (light, light, light, 255))
     im.paste(scales(32, 32, SCALE, 4), (0, 0))
     im.paste(streaks(16, 16, HORN, 5), (32, 0))
     im.paste(crystal(16, 16), (48, 0))
@@ -138,15 +168,52 @@ def drawn(rows, colors):
     return im
 
 
+SCALE_SHAPE = (
+    "................", "......4444......", "....44111144....", "...4111001124...", "..411100011124..", "..411000011224..", "..411001112224..", "..41111h122234..",
+    "..41112g222334..", "...4122g22334...", "...4122g23334...", "....422g3334....", ".....423334.....", "......4334......", ".......44.......", "................")
+SHARD_SHAPE = (
+    "................", "...........44...", "..........4014..", ".........40014..", "........400124..", ".......4001124..", "......40011234..", "......4011234...",
+    ".....40112234...", ".....4011234....", "....40112234....", "....4112234.....", "...4112344......", "...412344.......", "...4444.........", "................")
+DUST_SHAPE = (
+    "................", "................", ".........0......", "................", "......0.....0...", "................", "....0...1.......", ".......101......",
+    "......41114..0..", "....441021144...", "...41102111234..", "..4111120112334.", ".411201112123334", ".412112212322334", "..4444222333444.", "......444444....")
+# The largest of all: a scale with a crest, black, with one seam of light that flows through the colors.
+ELDER_SHAPE = (
+    ".......44.......", "....4.4114.4....", "...4141111414...", "...4110001124...", "..411000011224..", "..41100h011234..", ".4110001h112234.", ".411001h1122334.",
+    ".41101g11222334.", ".411121g2223334.", "..41122g223334..", "..4112g2233334..", "...412g233334...", "....42233334....", ".....444444.....", "................")
+
+
+def seven():
+    """What the seven kinds of dragons give, whole, split and ground, and the scale of the elder dragon."""
+    pictures = {}
+    for kind in KINDS:
+        t = tones(kind, 0.12)
+        glow = mix(rgb(KINDS[kind][0]), (255, 255, 255), 0.75)
+        pictures[f"{kind}_scale"] = drawn(SCALE_SHAPE, dict(zip("01234", (mix(t[1], t[0], 0.35), *tones(kind, 0.3)[1:]))) | {"g": mix(rgb(KINDS[kind][0]), (255, 255, 255), 0.45), "h": glow})
+        pictures[f"{kind}_shard"] = drawn(SHARD_SHAPE, dict(zip("01234", (glow, *t[:3], t[4]))))
+        pictures[f"{kind}_dust"] = drawn(DUST_SHAPE, dict(zip("01234", (glow, *t[:3], t[4]))))
+    frames = 28
+    strip = Image.new("RGBA", (16, 16 * frames))
+    for f in range(frames):
+        at = f / frames * len(WHEEL)
+        def wheel(shift):
+            a = (at + shift) % len(WHEEL)
+            return mix(WHEEL[int(a)], WHEEL[(int(a) + 1) % len(WHEEL)], a % 1)
+        light = wheel(0)
+        im = drawn(ELDER_SHAPE, {"0": mix((86, 80, 108), wheel(0.6), 0.3), "1": mix((52, 47, 68), wheel(0.3), 0.14), "2": (34, 30, 46), "3": (22, 19, 31), "4": (9, 7, 14), "g": light, "h": mix(light, (255, 255, 255), 0.5)})
+        strip.paste(im, (0, 16 * f))
+    pictures["elder_scale"] = strip
+    write(ASSETS / "textures/item/elder_scale.png.mcmeta", {"animation": {"frametime": 5, "interpolate": True}})
+    # A plain light, for the edges of tools with dust in them.
+    pictures["essence_light"] = Image.new("RGBA", (16, 16), (255, 255, 255, 255))
+    return pictures
+
+
 def items():
     s = dict(zip("01234", SCALE)) | {"g": SHARD[2], "h": SHARD[1]}
     pictures = {
-        "dragon_scale": drawn((
-            "................", "......4444......", "....44111144....", "...4111001124...", "..411100011124..", "..411000011224..", "..411001112224..", "..41111h122234..",
-            "..41112g222334..", "...4122g22334...", "...4122g23334...", "....422g3334....", ".....423334.....", "......4334......", ".......44.......", "................"), s),
-        "dragon_shard": drawn((
-            "................", "...........44...", "..........4014..", ".........40014..", "........400124..", ".......4001124..", "......40011234..", "......4011234...",
-            ".....40112234...", ".....4011234....", "....40112234....", "....4112234.....", "...4112344......", "...412344.......", "...4444.........", "................"), dict(zip("01234", SHARD))),
+        "dragon_scale": drawn(SCALE_SHAPE, s),
+        "dragon_shard": drawn(SHARD_SHAPE, dict(zip("01234", SHARD))),
         "dragon_scroll": drawn((
             "................", "..DDDDDDDDDDDD..", ".DabbbbbbbbbbcD.", ".DabbbbbbbbbbcD.", "..DDDDDDDDDDDD..", "...DabbbbbbcD...", "...DabgbbgbcD...", "...DaggbbggcD...",
             "...DabggggbcD...", "...DabbggbbcD...", "...DabbgbbbcD...", "...DabbbbbbcD...", "..DDDDDDDDDDDD..", ".DabbbbbbbbbbcD.", ".DabbbbbbbbbbcD.", "..DDDDDDDDDDDD.."),
@@ -155,8 +222,10 @@ def items():
     half = ("........", "......3.", "...3323.", "..322123", ".32m2112", "32mm1m21", "3mmm2mm2", "3mmn2mm2", "3mn3mmn2", "3n33mmn3", "33.3mn33", "3..3mn3.", "...3n3..", "...33...", "...3....", "........")
     wings = drawn([r + r[::-1] for r in half], dict(zip("0123", (SCALE[0], SCALE[0], SCALE[1], SCALE[4]))) | {"m": SKIN[0], "n": SKIN[2]})
     pictures["dragon_wings"] = wings
-    for name, im in pictures.items():
+    for name, im in (pictures | seven()).items():
         save(ASSETS / f"textures/item/{name}.png", im)
+        if name == "essence_light":
+            continue
         write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"livingseasons:item/{name}"}})
         write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{name}"}})
 
@@ -241,7 +310,7 @@ def forge():
 
 TEXTS = {
     "block.livingseasons.dragon_forge": "Dragon Forge",
-    "block.livingseasons.dragon_forge.about": "Puts dragon scales and wings on armor",
+    "block.livingseasons.dragon_forge.about": "Works dragon scales into armor and their dust into tools",
     "item.livingseasons.dragon_scale": "Dragon Scale",
     "item.livingseasons.dragon_scale.about": "Goes on armor at a dragon forge",
     "item.livingseasons.dragon_shard": "Dragon Shard",
@@ -296,6 +365,51 @@ TEXTS = {
     "livingseasons.dragon_forge.do.scales": "Add scales %s",
     "livingseasons.dragon_forge.do.wings": "Add the wings",
     "livingseasons.dragon_forge.do.shards": "Add shards %s",
+    "livingseasons.dragon_forge.do.element": "Add %s Scales",
+    "livingseasons.dragon_forge.do.elder": "Add Elder Scales",
+    "livingseasons.dragon_forge.do.infuse": "Forge in %s",
+    "livingseasons.dragon_forge.do.split": "Split a scale",
+    "livingseasons.dragon_forge.do.grind": "Grind a shard",
+}
+
+# What the seven kinds do: on a piece of armor, on all four pieces, in a weapon and in a tool.
+POWERS = {
+    "void": ("arrows and other missiles", 10, "One blow in eight goes right through you", "Strikes the hardest of all", "What you dig comes straight to you, and from II on you reach further"),
+    "ember": ("fire and lava", 20, "You never burn for long", "Sets enemies on fire", "Smelts ores and sand as it digs them"),
+    "frost": ("cold", 25, "No cold can touch you", "Slows enemies down", "Lava around what you dig turns to stone"),
+    "bloom": ("magic, thorns and poison", 20, "Poison can't hold you, and you heal out of a fight", "Poisons enemies, and mends itself", "Mends itself"),
+    "sun": ("explosions, and heat", 15, "Heat, blindness and darkness can't touch you", "Weakens enemies, twice as strong on the undead", "Digs faster"),
+    "soul": ("wither and sonic booms", 25, "Wither can't touch you, and kills heal you", "Withers enemies, and kills leave more experience", "Ores leave more experience"),
+    "tide": ("drowning and lightning", 25, "You breathe under water and swim freely", "Throws enemies back, twice as strong in water and rain", "Digs well under water"),
+}
+FUSIONS = {
+    "void_ember": "Dark Star", "void_frost": "Deep Winter", "void_bloom": "Nightshade", "void_sun": "Eclipse", "void_soul": "Oblivion", "void_tide": "Abyss",
+    "ember_frost": "Frostfire", "ember_bloom": "Wildfire", "ember_sun": "Solar Flare", "ember_soul": "Hellfire", "ember_tide": "Scalding Steam",
+    "frost_bloom": "Snowdrop", "frost_sun": "Northern Lights", "frost_soul": "Dead of Winter", "frost_tide": "Iceberg",
+    "bloom_sun": "Midsummer", "bloom_soul": "Grave Rose", "bloom_tide": "Monsoon", "sun_soul": "Last Light", "sun_tide": "Golden Shore", "soul_tide": "Ghost Ship",
+}
+for kind, (_, name) in KINDS.items():
+    guard, percent, whole, weapon, tool = POWERS[kind]
+    TEXTS |= {
+        f"item.livingseasons.{kind}_scale": f"{name} Scale", f"item.livingseasons.{kind}_scale.about": f"From {'an' if name[0] in 'E' else 'a'} {name} dragon that you raised. Goes on armor with dragon scales III",
+        f"item.livingseasons.{kind}_shard": f"{name} Shard", f"item.livingseasons.{kind}_shard.about": "Grind it to dust at a dragon forge",
+        f"item.livingseasons.{kind}_dust": f"{name} Dust", f"item.livingseasons.{kind}_dust.about": "Goes into tools and weapons at a dragon forge",
+        f"livingseasons.essence.kind.{kind}": name, f"livingseasons.essence.guard.{kind}": f"%s%% less harm from {guard}", f"livingseasons.essence.whole.{kind}": whole,
+        f"livingseasons.essence.weapon.{kind}": weapon, f"livingseasons.essence.tool.{kind}": tool,
+    }
+TEXTS |= {f"livingseasons.essence.fusion.{k}": v for k, v in FUSIONS.items()} | {
+    "item.livingseasons.elder_scale": "Elder Scale",
+    "item.livingseasons.elder_scale.about": "Goes on armor that has the scales of all seven kinds. The elder dragon gives them to its friends: brush it now and then",
+    "livingseasons.essence.fusion": "Two dragons in one: %s",
+    "livingseasons.essence.burst": "Every fifth hit bursts over all monsters around",
+    "livingseasons.essence.elder": "Scales of the elder dragon",
+    "livingseasons.essence.elder.1": "10% less harm from anything, +1 heart, never breaks",
+    "livingseasons.essence.elder.2": "All four: you rise again instead of dying, once in 10 minutes",
+    "livingseasons.essence.all": "All seven kinds",
+    "livingseasons.dragon_armor.rise": "The elder dragon does not let you fall",
+    "livingseasons.dragon_armor.spoils.elder": "It leaves you %s of its own scales",
+    "livingseasons.dragon.brush.small": "%s still needs all its scales. Wait until it is grown",
+    "livingseasons.dragon.brush.wait": "%s has no loose scales yet. Come back in about %s min",
 }
 
 

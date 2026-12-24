@@ -42,17 +42,22 @@ final class WingShape extends DragonShape {
 	private final WingMotion.Pose move;
 	private final int shards;
 	private final boolean glow;
+	private final boolean elder;
 
-	private WingShape(WingMotion.Pose move, int shards, boolean glow, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+	private WingShape(WingMotion.Pose move, int shards, boolean elder, boolean glow, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
 		super(pose, out, light, overlay);
 		this.move = move;
 		this.shards = shards;
 		this.glow = glow;
+		this.elder = elder;
 	}
 
 	/** @param glow draw only what glows */
-	static void draw(WingMotion.Pose move, int shards, boolean glow, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
-		WingShape shape = new WingShape(move, shards, glow, pose, out, light, overlay);
+	static void draw(WingMotion.Pose move, int shards, boolean elder, boolean glow, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+		WingShape shape = new WingShape(move, shards, elder, glow, pose, out, light, overlay);
+		if (elder) {
+			shape.wash = glow ? EssenceLook.elder(0) : 0xFF6E687C;
+		}
 		shape.wing(1);
 		shape.wing(-1);
 	}
@@ -231,7 +236,8 @@ final class WingShape extends DragonShape {
 			Vector3f root = new Vector3f(from).lerp(to, (i + 0.5f) / n);
 			float s = size * (i % 2 == 0 ? 1f : 0.75f);
 			Vector3f tip = new Vector3f(root).add(out.x * s - along.x * s * 0.45f, out.y * s - along.y * s * 0.45f, out.z * s - along.z * s * 0.45f);
-			limb(SHARD, glow && shards < 3 ? 0xFF585858 : WHITE, turned(side, root), turned(side, tip), 1.7f, 0.15f);
+			// Those on elder armor shine in its colors, which run along the wing.
+			limb(elder ? PALE_LIGHT : SHARD, elder ? EssenceLook.elder((from.x + root.y) * 0.02f) : glow && shards < 3 ? 0xFF585858 : WHITE, turned(side, root), turned(side, tip), 1.7f, 0.15f);
 		}
 	}
 }

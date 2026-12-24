@@ -402,6 +402,17 @@ dragon_set | dragon_scales | netherite_chestplate | challenge | More Dragon Than
 dragon_wings | dragon_scales | livingseasons:dragon_wings | challenge | Spread Them | Put dragon wings on a chestplate | dragoncraft/wings | phantom_membrane x 16 + golden_carrot x 32
 dragon_shards | dragon_wings | livingseasons:dragon_shard | challenge | A Knife on Every Finger | Put shards on your wings 3 times | dragoncraft/shards x 3 | diamond_block x 2
 dragon_guard | dragon_wings | arrow | goal | Not in the Back | Stop 100 arrows with your wings | dragoncraft/arrow x 100 | spectral_arrow x 64
+kind_scales | dragon_scales | livingseasons:ember_scale | goal | One of the Family | Add the scales of a dragon you raised to your armor | dragoncraft/element | livingseasons:ender_amber x 4
+seven_scales | kind_scales | livingseasons:bloom_scale | challenge | Seven Coats Deep | Put the scales of all seven kinds on one piece of armor | max/dragon_kinds x 7 | livingseasons:ender_amber x 8 + diamond_block x 2
+elder_scales | seven_scales | livingseasons:elder_scale | challenge | Older Than Iron | Put elder scales on a piece of armor | dragoncraft/elder | netherite_ingot x 2
+elder_set | elder_scales | netherite_chestplate | challenge | Nothing Left to Fear | Put elder scales on armor 4 times, enough for a whole set | dragoncraft/elder x 4 | netherite_block
+elder_rise | elder_set | totem_of_undying | challenge | Not Today Either | Let elder armor save your life | dragoncraft/rise | totem_of_undying x 2
+dragon_brush | dragon_scroll | brush | goal | Behind the Ears | Brush loose scales off a dragon you raised | dragon_brush | glow_berries x 32
+dragon_brush_all | dragon_brush | livingseasons:tide_scale | challenge | Groom to the Seven Courts | Brush all seven kinds of dragon | dragon_brush/void, dragon_brush/ember, dragon_brush/frost, dragon_brush/bloom, dragon_brush/sun, dragon_brush/soul, dragon_brush/tide | diamond_block x 2
+dragon_dust | dragon_scroll | livingseasons:sun_dust | goal | A Pinch of Dragon | Forge dragon dust into a tool or a weapon | dragoncraft/infuse | livingseasons:ender_amber x 2
+dragon_dust_full | dragon_dust | livingseasons:void_dust | challenge | Down to the Last Grain | Bring the dust in a tool or a weapon to III | max/dragon_dust x 3 | diamond x 8
+dragon_fusion | dragon_dust | livingseasons:frost_dust | goal | Two Tempers | Forge the dust of two dragons into the same tool | dragon_fusion | livingseasons:ender_amber x 4
+dragon_fusions | dragon_fusion | livingseasons:soul_dust | challenge | Every Which Blend | Forge 7 different pairs | kinds/dragon_fusion x 7 | netherite_ingot x 2
 elder_memory | end | livingseasons:soul_memory | goal | It Was There Before Us | Let one of your own dragons tell you about the elder dragon | elder/memory | livingseasons:star_shard x 8
 elder_memories | elder_memory | livingseasons:void_memory | challenge | What Seven Remember | Hear it from all seven kinds of dragon | elder/memory x 7 | diamond_block x 2
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4

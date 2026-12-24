@@ -8,6 +8,7 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.net.BodyTemperaturePayload;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.dragonarmor.DragonElements;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.Climate;
 import net.livingseasons.world.SeasonServer;
@@ -212,7 +213,7 @@ public final class BodyTemperature {
 			feel += leather * 0.06f + (outside && !night ? metal * 0.03f : 0f);
 		}
 
-		return Math.clamp(feel, -1f, 1f);
+		return DragonElements.feels(player, Math.clamp(feel, -1f, 1f));
 	}
 
 	/** Warmth from fires, campfires, lava, furnaces and lights close by. */

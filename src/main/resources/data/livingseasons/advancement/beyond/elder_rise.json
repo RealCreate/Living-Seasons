@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/elder_set","display":{"icon":{"id":"minecraft:totem_of_undying"},"title":"Not Today Either","description":"Let elder armor save your life","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}
