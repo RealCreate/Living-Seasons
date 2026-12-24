@@ -160,10 +160,10 @@ public final class DragonArmor {
 		};
 	}
 
-	/** Whether a kind of dust would be the second one in this tool. */
-	public static boolean second(ItemStack stack, @Nullable DragonKind kind) {
+	/** How many other kinds are in this tool already if this one is new to it, or 0. */
+	public static int others(ItemStack stack, @Nullable DragonKind kind) {
 		DragonEssence essence = DragonEssence.of(stack);
-		return kind != null && !essence.isEmpty() && !essence.has(kind);
+		return kind == null || essence.has(kind) ? 0 : essence.size();
 	}
 
 	/** Does a piece of work if everything it takes is there. */
@@ -189,7 +189,7 @@ public final class DragonArmor {
 		}
 		SkillData data = Skills.data(player);
 		if (!player.isCreative()) {
-			DragonConfig.Step step = prices(forge).step(work, ask.level(), work == Work.INFUSE && second(gear, kind));
+			DragonConfig.Step step = prices(forge).step(work, ask.level(), work == Work.INFUSE ? others(gear, kind) : 0);
 			DragonConfig.Step price = Dragoncraft.price(step, work, data);
 			Predicate<ItemStack> parts = plain(part(work, kind));
 			Predicate<ItemStack> glue = plain(glue());
@@ -214,12 +214,13 @@ public final class DragonArmor {
 		if (work == Work.SCALES) {
 			Dragoncraft.event(player, Trial.Kind.GRAFT, String.valueOf(DragonGear.slot(gear)), 1);
 		}
-		Deeds.event(player, "dragoncraft", work.name().toLowerCase(Locale.ROOT), 1);
+		Deeds.event(player, "dragoncraft", work == Work.ELDER && DragonGear.slot(gear) == null ? "elder_tool" : work.name().toLowerCase(Locale.ROOT), 1);
 		DragonEssence essence = DragonEssence.of(gear);
 		if (work == Work.ELEMENT) {
 			Deeds.max(player, "max/dragon_kinds", essence.size());
 		} else if (work == Work.INFUSE) {
 			Deeds.max(player, "max/dragon_dust", ask.level());
+			Deeds.max(player, "max/dragon_dusts", essence.size());
 			if (essence.fusion() != null) {
 				Deeds.event(player, "dragon_fusion", essence.fusion(), 1);
 			}
@@ -238,7 +239,7 @@ public final class DragonArmor {
 		Inventory inventory = player.getInventory();
 		Predicate<ItemStack> parts = plain(part(work, kind));
 		times = Math.min(Math.clamp(times, 0, 64), player.isCreative() ? 64 : count(inventory, parts));
-		if (times == 0 || !player.isCreative() && !Dragoncraft.open(Skills.data(player), prices(forge).step(work, 1, false))) {
+		if (times == 0 || !player.isCreative() && !Dragoncraft.open(Skills.data(player), prices(forge).step(work, 1, 0))) {
 			return;
 		}
 		if (!player.isCreative()) {

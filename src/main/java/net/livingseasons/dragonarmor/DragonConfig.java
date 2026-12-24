@@ -50,11 +50,11 @@ public final class DragonConfig {
 
 	/** Scales of the seven kinds on one piece of armor: what the first of them takes, the second, and so on. */
 	public Step[] elements = {new Step(40, 2, 1, 10), new Step(45, 2, 1, 12), new Step(50, 3, 1, 14), new Step(55, 3, 1, 17), new Step(60, 4, 2, 20), new Step(65, 4, 2, 24), new Step(70, 5, 2, 28)};
-	/** Scales of the elder dragon on a piece of armor that has all seven kinds. */
+	/** Scales of the elder dragon on a piece of armor, a tool or a weapon that has all seven kinds. */
 	public Step elder = new Step(90, 16, 6, 50);
 	/** Dust in a tool or a weapon, in three levels. */
 	public Step[] dust = {new Step(20, 6, 1, 8), new Step(35, 12, 1, 16), new Step(60, 24, 2, 30)};
-	/** Dragoncraft level from which a second kind of dust goes into the same tool. */
+	/** Dragoncraft level from which a second kind of dust goes into the same tool. Each kind after that needs 5 more. */
 	public int fusionLevel = 50;
 	/** Dragoncraft level from which shards can be ground, and how much dust each one gives. */
 	public int grindLevel = 15;

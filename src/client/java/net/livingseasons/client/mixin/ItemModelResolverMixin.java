@@ -18,6 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ItemModelResolverMixin {
 	@Inject(method = "appendItemLayers", at = @At("TAIL"))
 	private void livingseasons$essence(ItemStackRenderState output, ItemStack item, ItemDisplayContext context, @Nullable Level level, @Nullable ItemOwner owner, int seed, CallbackInfo ci) {
-		EssenceGlow.add(output, item);
+		EssenceGlow.add(output, item, context);
 	}
 }

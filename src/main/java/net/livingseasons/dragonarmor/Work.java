@@ -16,7 +16,7 @@ public enum Work {
 	SPLIT,
 	/** A scale of one of the seven kinds onto armor. */
 	ELEMENT,
-	/** Scales of the elder dragon onto armor. */
+	/** Scales of the elder dragon onto armor, a tool or a weapon. */
 	ELDER,
 	/** Shards of a kind into dust. */
 	GRIND,
@@ -43,12 +43,12 @@ public enum Work {
 		DragonEssence essence = DragonEssence.of(stack);
 		if (this == INFUSE || this == SCRAPE) {
 			int level = DragonTools.fits(stack) ? essence.level(kind) : 0;
-			return this == SCRAPE ? level : DragonTools.fits(stack) && level < DragonEssence.MAX ? level + 1 : 0;
+			return this == SCRAPE ? essence.elder() ? 0 : level : DragonTools.fits(stack) && level < DragonEssence.MAX ? level + 1 : 0;
 		}
 		EquipmentSlot slot = DragonGear.slot(stack);
 		DragonGear gear = DragonGear.of(stack);
 		if (slot == null) {
-			return 0;
+			return this == ELDER && DragonTools.fits(stack) && !essence.elder() ? 1 : 0;
 		}
 		return switch (this) {
 			case SCALES -> gear.scales() < DragonGear.MAX ? gear.scales() + 1 : 0;
@@ -63,18 +63,17 @@ public enum Work {
 
 	/**
 	 * Whether what this work builds on is there. Armor climbs step by step: scales of the Ender Dragon up to III, then those
-	 * of the seven kinds, then those of the elder dragon. Wings grow only from dragon armor, and shards go only on wings.
+	 * of the seven kinds, then those of the elder dragon. A tool needs all seven kinds of dust at III for them. Wings grow only from dragon armor, and shards go only on wings.
 	 */
 	public boolean ready(ItemStack stack, @Nullable DragonKind kind) {
 		DragonGear gear = DragonGear.of(stack);
 		DragonEssence essence = DragonEssence.of(stack);
 		return switch (this) {
-			case SCALES, SPLIT, GRIND, SCRAPE -> true;
+			case SCALES, SPLIT, GRIND, SCRAPE, INFUSE -> true;
 			case WINGS -> gear.scales() > 0;
 			case SHARDS -> gear.wings();
 			case ELEMENT -> gear.scales() >= DragonGear.MAX;
-			case ELDER -> gear.scales() >= DragonGear.MAX && essence.whole();
-			case INFUSE -> kind != null && (essence.has(kind) || essence.size() < DragonEssence.KINDS);
+			case ELDER -> DragonGear.slot(stack) == null ? essence.mastered() : gear.scales() >= DragonGear.MAX && essence.whole();
 		};
 	}
 }

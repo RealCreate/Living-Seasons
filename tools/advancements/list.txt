@@ -413,6 +413,8 @@ dragon_dust | dragon_scroll | livingseasons:sun_dust | goal | A Pinch of Dragon 
 dragon_dust_full | dragon_dust | livingseasons:void_dust | challenge | Down to the Last Grain | Bring the dust in a tool or a weapon to III | max/dragon_dust x 3 | diamond x 8
 dragon_fusion | dragon_dust | livingseasons:frost_dust | goal | Two Tempers | Forge the dust of two dragons into the same tool | dragon_fusion | livingseasons:ender_amber x 4
 dragon_fusions | dragon_fusion | livingseasons:soul_dust | challenge | Every Which Blend | Forge 7 different pairs | kinds/dragon_fusion x 7 | netherite_ingot x 2
+dragon_tool_seven | dragon_fusion | livingseasons:ember_dust | challenge | All Hands on One Hilt | Forge the dust of all seven dragons into the same tool | max/dragon_dusts x 7 | netherite_ingot x 3
+elder_tool | dragon_tool_seven | netherite_sword | challenge | The Last Edge | Put elder scales on a tool or a weapon | dragoncraft/elder_tool | netherite_block x 2
 elder_memory | end | livingseasons:soul_memory | goal | It Was There Before Us | Let one of your own dragons tell you about the elder dragon | elder/memory | livingseasons:star_shard x 8
 elder_memories | elder_memory | livingseasons:void_memory | challenge | What Seven Remember | Hear it from all seven kinds of dragon | elder/memory x 7 | diamond_block x 2
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4

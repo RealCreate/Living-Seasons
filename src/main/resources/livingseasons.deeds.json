@@ -9719,6 +9719,54 @@
     ]
    },
    {
+    "id": "dragon_tool_seven",
+    "parent": "dragon_fusion",
+    "icon": "livingseasons:ember_dust",
+    "frame": "challenge",
+    "title": "All Hands on One Hilt",
+    "description": "Forge the dust of all seven dragons into the same tool",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/dragon_dusts"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_tool",
+    "parent": "dragon_tool_seven",
+    "icon": "minecraft:netherite_sword",
+    "frame": "challenge",
+    "title": "The Last Edge",
+    "description": "Put elder scales on a tool or a weapon",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/elder_tool"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "elder_memory",
     "parent": "end",
     "icon": "livingseasons:soul_memory",

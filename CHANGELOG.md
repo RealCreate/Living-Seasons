@@ -15,6 +15,16 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - 19 new advancements in a chapter of their own, Banner and Horn.
 - All of it can be set in `config/livingseasons-quests.json`.
 
+## 1.49.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have dragon dust in them get the new look.
+
+- **Every dragon sword looks different.** The blade keeps its shape, and glowing flames in the colors of the dragon burn around it, higher with each level. Small pieces float beside it: embers, crystals, blossoms, drops and more. Two dragons share the blade, one edge each. Axes, pickaxes, shovels, hoes, spears, maces, bows and crossbows change in the same way, whatever they are made of. A trident shows it only as an icon, not in the hand.
+- **Dragon armor burns too.** Flames of every kind on it rise around you, higher with each kind, and small crystals float around your chest. The flames of the elder dragon are dark, with a rim of light.
+- **Tools climb to all seven dragons.** They no longer stop at two kinds. Each one after the second needs 5 more levels of Dragoncraft, up to 75 for the seventh.
+- **Elder tools and weapons** are the last step. They take all seven kinds at III and 16 elder scales, and never break. A weapon strikes a quarter harder, and every third hit bursts far around. A pickaxe, shovel or hoe digs much faster and three blocks wide and high. Sneak to dig one block.
+- 2 new advancements.
+
 ## 1.48.1
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.

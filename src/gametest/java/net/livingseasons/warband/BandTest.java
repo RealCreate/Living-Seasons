@@ -501,6 +501,7 @@ public class BandTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			// In a hurry: it flies off.
 			beside(server, on(server, p -> dragon(p).blockPosition()), 5);
+			System.out.println("[BandTest] in a hurry at " + on(server, p -> p.position() + ", the dragon at " + dragon(p).position() + ", " + dragon(p).distanceTo(p) + " away"));
 			until(context, server, 20, p -> dragon(p).isFlying(), "It must take off");
 			context.waitTicks(60);
 			face(server);
@@ -841,7 +842,19 @@ public class BandTest implements FabricClientGameTest {
 
 	private static void beside(TestServerContext server, BlockPos at, int far) {
 		on(server, p -> {
-			stand(p, at.getX() + 0.5 + far, at.getZ() + 0.5);
+			// On the side where the ground is as high as there, because a cliff is a long way for a player and a dragon.
+			int best = 0;
+			int least = Integer.MAX_VALUE;
+			for (int side = 0; side < 8; side++) {
+				int x = at.getX() + (int) Math.round(far * Math.cos(side * Math.PI / 4));
+				int z = at.getZ() + (int) Math.round(far * Math.sin(side * Math.PI / 4));
+				int off = Math.abs(p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - at.getY());
+				if (off < least) {
+					least = off;
+					best = side;
+				}
+			}
+			stand(p, at.getX() + 0.5 + Math.round(far * Math.cos(best * Math.PI / 4)), at.getZ() + 0.5 + Math.round(far * Math.sin(best * Math.PI / 4)));
 			return 0;
 		});
 		face(server);

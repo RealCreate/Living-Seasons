@@ -207,7 +207,7 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_elder.png" alt="Elder scales, per piece of armor" width="300"></td>
-<td><b>Elder scales, per piece of armor</b><br>16 × Elder Scale, 6 × Ender Amber<br>On a piece that has all seven kinds<br>Dragoncraft 90, 50 experience levels</td>
+<td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 6 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
@@ -219,7 +219,7 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_dust.png" alt="Dust I, in a tool or a weapon" width="300"></td>
-<td><b>Dust I, in a tool or a weapon</b><br>6 × the dust of a kind, Ender Amber<br>Dragoncraft 20, 8 experience levels<br>II: 12 dust, level 35, 16 experience levels · III: 24 dust, 2 amber, level 60, 30 experience levels<br>A second kind in the same tool: Dragoncraft 50</td>
+<td><b>Dust I, in a tool or a weapon</b><br>6 × the dust of a kind, Ender Amber<br>Dragoncraft 20, 8 experience levels<br>II: 12 dust, level 35, 16 experience levels · III: 24 dust, 2 amber, level 60, 30 experience levels<br>A second kind in the same tool: Dragoncraft 50, and 5 more for each kind after that</td>
 </tr>
 </table>
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/dragon_tool_seven","display":{"icon":{"id":"minecraft:netherite_sword"},"title":"The Last Edge","description":"Put elder scales on a tool or a weapon","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}
