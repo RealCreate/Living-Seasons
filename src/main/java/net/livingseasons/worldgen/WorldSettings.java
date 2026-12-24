@@ -46,7 +46,7 @@ public final class WorldSettings {
 	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
-	/** The game's own villages, or ours in their place: as up to 1.42, or in every size. A world keeps what it began with, because its roads end at its villages. */
+	/** The game's own villages, or ours in their place: as up to 1.44, or in every size. A world keeps what it began with, because its roads end at its villages. */
 	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1, VILLAGES_ALL_SIZES = 2;
 	/** The game's own End, or ours, see {@link net.livingseasons.worldgen.end.EndLand}. */
 	public static final int END_GAME = 0, END_OURS = 1;

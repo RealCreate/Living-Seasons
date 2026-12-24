@@ -1,5 +1,8 @@
 package net.livingseasons.client.mixin;
 
+import net.livingseasons.client.dragonarmor.EssenceLook;
+import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,14 +13,42 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A row of small scales in the corner of armor with dragon scales, one for each level. They are gold once it has wings. */
+/** A row of small scales in the corner of armor with dragon scales, one for each level. They are gold once it has wings. Below
+ * them is a dot for each kind of dragon that gave its scales, or its dust to a tool, and a bright rim for the elder dragon. */
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class DragonArmorIconMixin {
 	@Inject(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("TAIL"))
 	private void livingseasons$scales(Font font, ItemStack stack, int x, int y, @Nullable String count, CallbackInfo ci) {
 		DragonGear gear = DragonGear.of(stack);
+		DragonEssence essence = DragonEssence.of(stack);
+		GuiGraphicsExtractor g = (GuiGraphicsExtractor) (Object) this;
+		if (essence.elder()) {
+			for (int i = 0; i < 15; i++) {
+				g.fill(x + i, y, x + i + 1, y + 1, EssenceLook.elder(i / 16f));
+				g.fill(x, y + i, x + 1, y + i + 1, EssenceLook.elder(-i / 16f));
+				g.fill(x + 1 + i, y + 15, x + i + 2, y + 16, EssenceLook.elder(0.9f - i / 16f + 0.1f));
+				g.fill(x + 15, y + 1 + i, x + 16, y + i + 2, EssenceLook.elder(0.9f + i / 16f + 0.1f));
+			}
+			return;
+		}
+		int at = 0;
+		for (DragonKind kind : essence.kinds()) {
+			// On armor in a column on the left, on a tool as pairs of pips, one for each level.
+			int color = EssenceLook.color(kind);
+			if (gear.scales() > 0) {
+				int left = x + at / 4 * 3;
+				int top = y + 5 + at % 4 * 3;
+				g.fill(left, top, left + 3, top + 3, 0xFF140C1C);
+				g.fill(left, top, left + 2, top + 2, color);
+			} else {
+				for (int i = 0; i < essence.level(kind); i++) {
+					g.fill(x + i * 3, y + at * 3, x + i * 3 + 3, y + at * 3 + 3, 0xFF140C1C);
+					g.fill(x + i * 3, y + at * 3, x + i * 3 + 2, y + at * 3 + 2, color);
+				}
+			}
+			at++;
+		}
 		if (gear.scales() > 0) {
-			GuiGraphicsExtractor g = (GuiGraphicsExtractor) (Object) this;
 			int light = gear.wings() ? 0xFFFFE08C : 0xFFE0B4FF;
 			int dark = gear.wings() ? 0xFFC88420 : 0xFF8A46C8;
 			for (int i = 0; i < gear.scales(); i++) {

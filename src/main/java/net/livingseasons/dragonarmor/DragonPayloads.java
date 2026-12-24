@@ -1,49 +1,67 @@
 package net.livingseasons.dragonarmor;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.DragonKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-import java.util.function.IntFunction;
+import org.jspecify.annotations.Nullable;
 
 public final class DragonPayloads {
 	private DragonPayloads() {
 	}
 
-	/** Server to client: open the book of the dragon forge, with the server's prices. */
-	public record Open(BlockPos forge, DragonConfig.Step[] scales, DragonConfig.Step wings, DragonConfig.Step[] shards, int splitLevel, int shardsPerScale) implements CustomPacketPayload {
+	/** Server to client: open the forge, with the server's prices. */
+	public record Open(BlockPos forge, DragonConfig.Step[] scales, DragonConfig.Step wings, DragonConfig.Step[] shards, DragonConfig.Step[] elements, DragonConfig.Step elder, DragonConfig.Step[] dust,
+		int fusionLevel, int splitLevel, int shardsPerScale, int grindLevel, int dustPerShard) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(LivingSeasons.id("dragon_forge_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.forge);
-			for (DragonConfig.Step s : p.scales) {
-				s.write(buf);
-			}
-			p.wings.write(buf);
-			for (DragonConfig.Step s : p.shards) {
-				s.write(buf);
-			}
-			buf.writeVarInt(p.splitLevel);
-			buf.writeVarInt(p.shardsPerScale);
-		}, buf -> {
-			IntFunction<DragonConfig.Step[]> three = n -> {
-				DragonConfig.Step[] steps = new DragonConfig.Step[n];
-				for (int i = 0; i < n; i++) {
-					steps[i] = DragonConfig.Step.read(buf);
-				}
-				return steps;
-			};
-			return new Open(buf.readBlockPos(), three.apply(DragonGear.MAX), DragonConfig.Step.read(buf), three.apply(DragonGear.MAX), buf.readVarInt(), buf.readVarInt());
-		});
+			write(buf, p.scales);
+			write(buf, p.wings);
+			write(buf, p.shards);
+			write(buf, p.elements);
+			write(buf, p.elder);
+			write(buf, p.dust);
+			buf.writeVarInt(p.fusionLevel).writeVarInt(p.splitLevel).writeVarInt(p.shardsPerScale).writeVarInt(p.grindLevel).writeVarInt(p.dustPerShard);
+		}, buf -> new Open(buf.readBlockPos(), read(buf, DragonGear.MAX), read(buf, 1)[0], read(buf, DragonGear.MAX), read(buf, DragonKind.values().length), read(buf, 1)[0], read(buf, DragonEssence.MAX),
+			buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
 
-		/** What a step takes. */
-		public DragonConfig.Step step(Work work, int level) {
+		private static void write(RegistryFriendlyByteBuf buf, DragonConfig.Step... steps) {
+			for (DragonConfig.Step s : steps) {
+				s.write(buf);
+			}
+		}
+
+		private static DragonConfig.Step[] read(RegistryFriendlyByteBuf buf, int n) {
+			DragonConfig.Step[] steps = new DragonConfig.Step[n];
+			for (int i = 0; i < n; i++) {
+				steps[i] = DragonConfig.Step.read(buf);
+			}
+			return steps;
+		}
+
+		/**
+		 * What a step takes.
+		 *
+		 * @param second whether it would be the second kind of dust in a tool
+		 */
+		public DragonConfig.Step step(Work work, int level, boolean second) {
 			return switch (work) {
 				case SCALES -> scales[level - 1];
 				case WINGS -> wings;
 				case SHARDS -> shards[level - 1];
 				case SPLIT -> new DragonConfig.Step(splitLevel, 1, 0, 0);
+				case ELEMENT -> elements[level - 1];
+				case ELDER -> elder;
+				case GRIND -> new DragonConfig.Step(grindLevel, 1, 0, 0);
+				case INFUSE -> {
+					DragonConfig.Step step = dust[level - 1];
+					yield second ? new DragonConfig.Step(Math.max(step.level(), fusionLevel), step.parts(), step.glue(), step.xp()) : step;
+				}
+				case SCRAPE -> new DragonConfig.Step(1, 0, 0, 0);
 			};
 		}
 
@@ -53,7 +71,7 @@ public final class DragonPayloads {
 		}
 	}
 
-	/** Server to client: the work is done. The book flashes. */
+	/** Server to client: the work is done. The forge flares up. */
 	public record Done(Work work) implements CustomPacketPayload {
 		public static final Type<Done> TYPE = new Type<>(LivingSeasons.id("dragon_forge_done"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Done> CODEC = CustomPacketPayload.codec((p, buf) -> buf.writeEnum(p.work), buf -> new Done(buf.readEnum(Work.class)));
@@ -65,18 +83,26 @@ public final class DragonPayloads {
 	}
 
 	/**
-	 * Client to server: do this work on the armor in this slot of my inventory.
+	 * Client to server: do this work on the gear in this slot of my inventory.
 	 *
-	 * @param level the level it would reach, so that a second click on its way does nothing unexpected
+	 * @param kind  the kind of dragon it is done with, or null
+	 * @param level the level it would reach, so that a second click on its way does nothing unexpected. For what is split or
+	 *              ground: how many of them.
 	 */
-	public record Graft(BlockPos forge, Work work, int slot, int level) implements CustomPacketPayload {
+	public record Graft(BlockPos forge, Work work, @Nullable DragonKind kind, int slot, int level) implements CustomPacketPayload {
 		public static final Type<Graft> TYPE = new Type<>(LivingSeasons.id("dragon_forge_graft"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Graft> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.forge);
 			buf.writeEnum(p.work);
+			buf.writeByte(p.kind == null ? -1 : p.kind.ordinal());
 			buf.writeVarInt(p.slot);
 			buf.writeVarInt(p.level);
-		}, buf -> new Graft(buf.readBlockPos(), buf.readEnum(Work.class), buf.readVarInt(), buf.readVarInt()));
+		}, buf -> {
+			BlockPos forge = buf.readBlockPos();
+			Work work = buf.readEnum(Work.class);
+			int kind = buf.readByte();
+			return new Graft(forge, work, kind < 0 ? null : DragonKind.of(kind), buf.readVarInt(), buf.readVarInt());
+		});
 
 		@Override
 		public Type<Graft> type() {

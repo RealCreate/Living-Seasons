@@ -1,32 +1,23 @@
 package net.livingseasons.client.carving;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.CarvingPayloads;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.Runes;
-import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.DrawnButton;
-import net.livingseasons.client.compat.DrawnScreen;
+import net.livingseasons.client.workshop.WorkshopScreen;
 import net.livingseasons.skills.Prestige;
-import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
-import net.livingseasons.skills.Skills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -39,58 +30,27 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The book of the rune table. The left page holds your gear, the right page the runes that fit the chosen piece, how far
- * each one is carved, and what the next step takes. Drawn on the same book as the skills, with the same colors: gold is
- * carved, blue is your choice, green is there, red is missing and faded is still locked.
+ * The rune table. The gear lies in the middle of a circle carved in stone, and the runes that fit it stand around it, each with
+ * how far it is carved. What is carved already shines over to the gear. The parchment says what the chosen rune does, how far
+ * it goes, and what the next step takes.
  */
-public class CarvingScreen extends DrawnScreen {
-	private static final Identifier BOOK = LivingSeasons.id("textures/gui/skills/book.png");
-	private static final Identifier PARTS = LivingSeasons.id("textures/gui/skills/parts.png");
-	private static final Identifier TOOLTIP = LivingSeasons.id("skills");
-	private static final Style HEADING = Style.EMPTY.withFont(new FontDescription.Resource(LivingSeasons.id("heading")));
-
-	private static final int INK = 0xFF3B2716;
-	private static final int FADED = 0xFF7A6040;
-	private static final int RED = 0xFF9E2A1E;
-	private static final int BLUE = 0xFF2C4E8E;
-	private static final int GREEN = 0xFF4C7428;
-	private static final int GOLD = 0xFFCE982C;
-	private static final int GOLD_LIGHT = 0xFFF6D676;
-	private static final int GOLD_INK = 0xFF7A4E10;
-	private static final int TROUGH = 0xFFB89C6C;
-	private static final int TROUGH_EDGE = 0xFF80643C;
-	private static final int VEIL = 0xA8D4BC90;
-	private static final int TOOLTIP_BLUE = 0x8FB4F0;
-
-	private static final int BOOK_W = 400;
-	private static final int BOOK_H = 228;
-	private static final int LEFT = 20;
-	private static final int RIGHT = 217;
-	private static final int PAGE_W = 162;
-	private static final int GEAR_Y = 46;
-	private static final int GEAR_COLUMNS = 6;
-	private static final int RUNES_Y = 53;
-	private static final int RUNE_COLUMNS = 7;
-	private static final int RUNES_SHOWN = 14;
-	private static final int LADDER_Y = 134;
-	private static final int PRICE_Y = 148;
-	private static final int BUTTONS_Y = 178;
+public class CarvingScreen extends WorkshopScreen {
+	private static final int CENTER_X = MIDDLE - 1;
+	private static final int CENTER_Y = 110;
+	private static final int CIRCLE = 55;
+	private static final int RUNES_SHOWN = 12;
+	private static final int SLOTS_Y = 191;
+	private static final int LADDER_Y = 128;
+	private static final int LIGHT = 0xFFA8DCFF;
 
 	private final CarvingPayloads.Open table;
-	private final List<Hint> hints = new ArrayList<>();
-	private int slot = -1;
 	private @Nullable Holder<Enchantment> rune;
 	/** The first rune shown, for gear that more runes fit on than there is room for. */
 	private int scrolled;
 	private boolean scraping;
-	private int seen;
+	private int runeCount;
 	private long flashed;
-	private float scale = 1f;
-	private int originX;
-	private int originY;
-
-	private record Hint(int x, int y, int w, int h, List<Component> lines) {
-	}
+	private List<Price> prices = List.of();
 
 	/** Everything about the next step of the chosen rune on the chosen piece. */
 	private record Next(int level, RuneConfig.Step step, Runes.Price price, int runes, int dust, int material, boolean unlocked, boolean slot, boolean compatible, boolean known) {
@@ -104,7 +64,7 @@ public class CarvingScreen extends DrawnScreen {
 	}
 
 	public CarvingScreen(CarvingPayloads.Open table) {
-		super(Component.translatable("block.minecraft.enchanting_table"));
+		super(Component.translatable("block.minecraft.enchanting_table"), "rune_table", true);
 		this.table = table;
 	}
 
@@ -120,20 +80,38 @@ public class CarvingScreen extends DrawnScreen {
 
 	// --- State ---
 
-	private Inventory inventory() {
-		return minecraft.player.getInventory();
+	@Override
+	protected BlockPos block() {
+		return table.table();
 	}
 
-	private SkillData data() {
-		return Skills.data(minecraft.player);
+	@Override
+	protected List<Integer> gearSlots() {
+		List<Integer> slots = new ArrayList<>();
+		for (int i = 0; i < inventory().getContainerSize(); i++) {
+			if (Runes.carvable(inventory().getItem(i))) {
+				slots.add(i);
+			}
+		}
+		return slots;
 	}
 
-	private boolean creative() {
-		return minecraft.player.isCreative();
+	@Override
+	protected void chosen() {
+		rune = null;
+		scrolled = 0;
+		scraping = false;
 	}
 
-	private ItemStack gear() {
-		return slot < 0 ? ItemStack.EMPTY : inventory().getItem(slot);
+	@Override
+	protected List<Component> about(ItemStack s) {
+		List<Component> lines = new ArrayList<>();
+		ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(s);
+		for (var e : on.entrySet()) {
+			lines.add(text(name(e.getKey()).getString() + (e.getIntValue() > 1 || Runes.top(e.getKey()) > 1 ? " " + roman(e.getIntValue()) : "")));
+		}
+		lines.add(plain(Runes.used(s) + " of " + Runes.slots(s, data()) + " runes"));
+		return lines;
 	}
 
 	private static int level(ItemStack stack, Holder<Enchantment> rune) {
@@ -163,110 +141,84 @@ public class CarvingScreen extends DrawnScreen {
 		return Runes.count(inventory(), Carving.isRune(rune, false)) + Runes.count(inventory(), Carving.isRune(rune, true));
 	}
 
-	/** A number that changes whenever something here has to be drawn anew. */
-	private int state() {
-		int hash = data().hashCode() * 31 + minecraft.player.experienceLevel;
-		for (int i = 0; i < inventory().getContainerSize(); i++) {
-			ItemStack s = inventory().getItem(i);
-			hash = hash * 31 + (s.isEmpty() ? 0 : ItemStack.hashItemAndComponents(s) * 31 + s.getCount());
-		}
-		return hash;
-	}
-
 	// --- Building ---
 
 	@Override
-	protected void init() {
-		if (minecraft == null || minecraft.player == null) {
-			return;
-		}
-		seen = state();
-		scale = Math.min(1f, Math.min((width - 4) / (float) BOOK_W, (height - 4) / (float) BOOK_H));
-		originX = Math.round((width - BOOK_W * scale) / 2f);
-		originY = Math.round((height - BOOK_H * scale) / 2f);
-		hints.clear();
-
-		List<Integer> slots = new ArrayList<>();
-		for (int i = 0; i < inventory().getContainerSize(); i++) {
-			if (Runes.carvable(inventory().getItem(i))) {
-				slots.add(i);
-			}
-		}
-		if (!slots.contains(slot)) {
-			// What is in the hand first: that is what the player came with.
-			int hand = inventory().getSelectedSlot();
-			slot = slots.contains(hand) ? hand : slots.isEmpty() ? -1 : slots.getFirst();
-			rune = null;
-			scrolled = 0;
-		}
-		for (int i = 0; i < Math.min(slots.size(), GEAR_COLUMNS * 6); i++) {
-			addRenderableWidget(new GearButton(slots.get(i), LEFT + 1 + i % GEAR_COLUMNS * 27, GEAR_Y + i / GEAR_COLUMNS * 27));
-		}
-		if (slot >= 0) {
-			List<Holder<Enchantment>> choices = Runes.choices(minecraft.player.registryAccess(), gear());
-			// What is on it already but fits nothing we know of, such as from another mod's gear.
-			for (Holder<Enchantment> e : EnchantmentHelper.getEnchantmentsForCrafting(gear()).keySet()) {
-				if (!choices.contains(e) && !Runes.isCurse(e)) {
-					choices.add(e);
-				}
-			}
-			if (rune == null || !choices.contains(rune)) {
-				// The one carved furthest, or one there are runes for.
-				rune = choices.isEmpty() ? null : choices.stream().max(Comparator.comparingInt(e -> level(gear(), e) * 1000 + Math.min(999, owned(e)))).orElseThrow();
-			}
-			scrolled = Math.clamp(scrolled, 0, Math.max(0, (choices.size() - 1) / RUNE_COLUMNS - 1) * RUNE_COLUMNS);
-			for (int i = 0; i < Math.min(RUNES_SHOWN, choices.size() - scrolled); i++) {
-				addRenderableWidget(new RuneButton(choices.get(scrolled + i), RIGHT + i % RUNE_COLUMNS * 23, RUNES_Y + i / RUNE_COLUMNS * 32));
-			}
-			if (choices.size() > RUNES_SHOWN) {
-				hints.add(new Hint(RIGHT + 122, 20, 26, 26, List.of(plain("Scroll to see all " + choices.size() + " runes"))));
-			}
-			addSlotHint();
-			Next next = next();
-			boolean carved = rune != null && level(gear(), rune) > 0;
-			if (next != null) {
-				addPriceHints(next);
-				addRenderableWidget(new CarveButton(next, carved ? 118 : PAGE_W));
-			}
-			if (carved) {
-				addRenderableWidget(new ScrapeButton(next == null ? RIGHT + 60 : RIGHT + 122));
-			}
-		}
-		hints.add(new Hint(LEFT + 2, 21, 13, 13, List.of(gold("How runes work"),
+	protected void build() {
+		help(82, 18, gold("How runes work"),
 			text("Find runes in treasure chests, from monsters you fight, and in trial chambers."),
 			text("Every step takes runes, experience, and iron, gold or better."),
 			text("Better gear holds more kinds of runes. Higher steps need a higher Enchanting level."),
 			text("Missing a rune? Crush others in the crafting grid. " + table.dustPerRune() + " dust stand in for any rune."),
-			plain("Greater runes, for step VI and up, lie far from the start."))));
-		addRenderableWidget(new CloseRibbon());
+			plain("Greater runes, for step VI and up, lie far from the start."));
+		prices = List.of();
+		runeCount = 0;
+		if (slot < 0) {
+			return;
+		}
+		List<Holder<Enchantment>> choices = Runes.choices(minecraft.player.registryAccess(), gear());
+		// What is on it already but fits nothing we know of, such as from another mod's gear.
+		for (Holder<Enchantment> e : EnchantmentHelper.getEnchantmentsForCrafting(gear()).keySet()) {
+			if (!choices.contains(e) && !Runes.isCurse(e)) {
+				choices.add(e);
+			}
+		}
+		if (rune == null || !choices.contains(rune)) {
+			// The one carved furthest, or one there are runes for.
+			rune = choices.isEmpty() ? null : choices.stream().max(Comparator.comparingInt(e -> level(gear(), e) * 1000 + Math.min(999, owned(e)))).orElseThrow();
+		}
+		runeCount = choices.size();
+		scrolled = Math.clamp(scrolled, 0, Math.max(0, (runeCount - 1) / RUNES_SHOWN * RUNES_SHOWN));
+		int shown = Math.min(RUNES_SHOWN, runeCount - scrolled);
+		for (int i = 0; i < shown; i++) {
+			float a = (i / (float) shown - 0.25f) * Mth.TWO_PI;
+			addRenderableWidget(new RuneButton(choices.get(scrolled + i), CENTER_X + Math.round(CIRCLE * Mth.cos(a)), CENTER_Y + Math.round(CIRCLE * Mth.sin(a))));
+		}
+		if (runeCount > RUNES_SHOWN) {
+			addRenderableWidget(new PageButton(-1, 107));
+			addRenderableWidget(new PageButton(1, 223));
+		}
+		int slots = Math.max(Runes.slots(gear(), data()), Runes.used(gear()));
+		hint(CENTER_X - slots * 11 / 2, SLOTS_Y, slots * 11, 9, gold(Runes.used(gear()) + " of " + Runes.slots(gear(), data()) + " runes"),
+			text("How many different runes this holds. Leather, wood and stone hold 2, iron 3, gold 4, diamond 5 and netherite 7."));
+		Next next = next();
+		boolean carved = rune != null && level(gear(), rune) > 0;
+		if (next != null) {
+			if (next.allowed()) {
+				prices = prices(next);
+				priceHints(prices);
+			}
+			addRenderableWidget(new CarveButton(next, carved ? 74 : SHEET_W));
+		}
+		if (carved) {
+			addRenderableWidget(new ScrapeButton(next == null ? SHEET + 38 : SHEET + 77));
+		}
 	}
 
-	private void addSlotHint() {
-		int slots = Runes.slots(gear(), data());
-		hints.add(new Hint(RIGHT, 36, PAGE_W - 20, 12, List.of(gold(Runes.used(gear()) + " of " + slots + " runes"),
-			text("How many different runes this holds. Leather, wood and stone hold 2, iron 3, gold 4, diamond 5 and netherite 7."))));
-	}
-
-	private void addPriceHints(Next next) {
-		int i = 0;
+	private List<Price> prices(Next next) {
+		List<Price> out = new ArrayList<>();
 		Runes.Price p = next.price;
-		String kind = next.step.greater() ? "greater runes" : "runes";
+		boolean greater = next.step.greater();
+		String kind = greater ? "greater runes" : "runes";
 		if (next.step.runes() > 0) {
-			hints.add(new Hint(RIGHT + i++ * 41, PRICE_Y, 40, 20, List.of(gold("Runes of " + name(rune).getString()),
-				text("Takes " + next.step.runes() + " " + kind + ". You have " + next.runes + "."))));
+			out.add(new Price(Carving.stack(rune, greater, 1), next.step.runes(), next.runes >= next.step.runes() ? GREEN : p.dust() <= next.dust ? GOLD_INK : RED,
+				List.of(gold("Runes of " + name(rune).getString()), text("Takes " + next.step.runes() + " " + kind + ". You have " + next.runes + "."))));
 		}
 		if (p.dust() > 0) {
-			hints.add(new Hint(RIGHT + i++ * 41, PRICE_Y, 40, 20, List.of(gold(new ItemStack(Carving.dust(next.step.greater())).getHoverName().getString()),
+			ItemStack dust = new ItemStack(Carving.dust(greater));
+			out.add(new Price(dust, p.dust(), next.dust >= p.dust() ? GREEN : RED, List.of(gold(dust.getHoverName().getString()),
 				text("Stands in for the runes you miss. Takes " + p.dust() + ", you have " + next.dust + "."), plain("Crush any " + kind + " in the crafting grid."))));
 		}
 		if (p.amount() > 0) {
-			hints.add(new Hint(RIGHT + i++ * 41, PRICE_Y, 40, 20, List.of(gold(new ItemStack(p.material()).getHoverName().getString()),
-				text("Takes " + p.amount() + ", you have " + next.material + "."))));
+			ItemStack material = new ItemStack(p.material());
+			out.add(new Price(material, p.amount(), next.material >= p.amount() ? GREEN : RED, List.of(gold(material.getHoverName().getString()), text("Takes " + p.amount() + ", you have " + next.material + "."))));
 		}
 		if (p.xp() > 0) {
-			hints.add(new Hint(RIGHT + i * 41, PRICE_Y, 40, 20, List.of(gold("Experience levels"),
-				text("Takes " + p.xp() + ", you have " + minecraft.player.experienceLevel + "."), plain("Your Enchanting level makes this cheaper."))));
+			int have = minecraft.player.experienceLevel;
+			out.add(new Price(new ItemStack(Items.EXPERIENCE_BOTTLE), p.xp(), have >= p.xp() ? GREEN : RED, List.of(gold("Experience levels"),
+				text("Takes " + p.xp() + ", you have " + have + "."), plain("Your Enchanting level makes this cheaper."))));
 		}
+		return out;
 	}
 
 	private static Component name(Holder<Enchantment> rune) {
@@ -279,252 +231,119 @@ public class CarvingScreen extends DrawnScreen {
 	}
 
 	private static String needs(RuneConfig.Step step) {
-		return step.prestige() > 0 ? "Enchanting Prestige " + Prestige.roman(step.prestige()) : "Enchanting level " + step.level();
+		return step.prestige() > 0 ? "Enchanting Prestige " + Prestige.roman(step.prestige()) : "Enchanting " + step.level();
 	}
 
 	// --- Drawing ---
 
-	private void push(GuiGraphicsExtractor g) {
-		g.pose().pushMatrix();
-		g.pose().translate(originX, originY);
-		g.pose().scale(scale, scale);
-	}
-
 	@Override
-	protected void drawBehind(GuiGraphicsExtractor g) {
-		if (minecraft == null || minecraft.player == null) {
+	protected void paint(GuiGraphicsExtractor g) {
+		centered(g, Component.literal("Rune Table").withStyle(HEADING), CENTER_X, 20, 0xFFE8C468);
+		if (slot < 0) {
+			wrapped(g, Component.literal("Bring a tool, a weapon or armor to carve runes into."), CENTER_X, 90, 84, 0xFFE6DCC8);
 			return;
 		}
-		push(g);
-		ClientCompat.blit(g, BOOK, 0, 0, 0, 0, BOOK_W, BOOK_H, 512, 256);
-		centered(g, Component.literal("Your gear").withStyle(HEADING), LEFT + PAGE_W / 2, 23, RED);
-		part(g, LEFT + 1, 33, 0, 160, 160, 7);
-		part(g, LEFT + 2, 20, 36, 134, 13, 13);
-		g.text(font, "?", LEFT + 6, 23, INK, false);
-		if (slot < 0) {
-			int y = 90;
-			for (FormattedCharSequence line : font.split(Component.literal("Bring a tool, a weapon or armor to carve runes into."), PAGE_W - 20)) {
-				g.text(font, line, LEFT + (PAGE_W - font.width(line)) / 2, y, FADED, false);
-				y += 11;
+		for (var child : children()) {
+			if (child instanceof RuneButton b && b.now > 0) {
+				beam(g, b.x, b.y, b.which.equals(rune));
 			}
-		} else {
-			drawRight(g);
 		}
-		g.pose().popMatrix();
+		large(g, gear(), CENTER_X, CENTER_Y);
+		int slots = Runes.slots(gear(), data());
+		int used = Runes.used(gear());
+		int all = Math.max(slots, used);
+		for (int i = 0; i < all; i++) {
+			// A small stone for every rune there is room for.
+			int x = CENTER_X - all * 11 / 2 + i * 11 + 1;
+			g.fill(x, SLOTS_Y, x + 9, SLOTS_Y + 9, i < used ? GOLD_EDGE : 0xFF58647A);
+			g.fill(x + 1, SLOTS_Y + 1, x + 8, SLOTS_Y + 8, i < used ? GOLD : 0xFF1A2030);
+			if (i < used) {
+				g.fill(x + 1, SLOTS_Y + 1, x + 8, SLOTS_Y + 2, GOLD_LIGHT);
+			}
+		}
+		if (rune != null) {
+			paintSheet(g);
+		}
 	}
 
-	private void drawRight(GuiGraphicsExtractor g) {
-		ItemStack gear = gear();
-		Component fancy = Component.literal(gear.getHoverName().getString()).withStyle(HEADING);
-		boolean fits = font.width(fancy) <= 144 && gear.getHoverName().getString().chars().allMatch(c -> c < 127);
-		g.text(font, fits ? fancy : Component.literal(font.plainSubstrByWidth(gear.getHoverName().getString(), 144)), RIGHT, 21, INK, false);
-		int slots = Runes.slots(gear, data());
-		int used = Runes.used(gear);
-		for (int i = 0; i < Math.max(slots, used); i++) {
-			int x = RIGHT + i * 11;
-			g.fill(x, 37, x + 9, 46, i < used ? 0xFF805416 : TROUGH_EDGE);
-			g.fill(x + 1, 38, x + 8, 45, i < used ? GOLD : TROUGH);
-			if (i < used) {
-				g.fill(x + 1, 38, x + 8, 39, GOLD_LIGHT);
-			}
+	/** A line of light from a carved rune to the gear. */
+	private static void beam(GuiGraphicsExtractor g, int x, int y, boolean chosen) {
+		float run = Util.getMillis() % 1200 / 1200f;
+		for (int i = 0; i < 5; i++) {
+			float t = (i + run) / 5f;
+			int px = Math.round(Mth.lerp(0.25f + t * 0.4f, x, CENTER_X));
+			int py = Math.round(Mth.lerp(0.25f + t * 0.4f, y, CENTER_Y));
+			g.fill(px - 1, py - 1, px + 1, py + 1, ARGB.color(Math.round(255 * Mth.sin(t * Mth.PI)), chosen ? GOLD_LIGHT : LIGHT));
 		}
-		if (rune == null) {
-			return;
-		}
-		int now = level(gear, rune);
+	}
+
+	private void paintSheet(GuiGraphicsExtractor g) {
+		int now = level(gear(), rune);
 		int top = Runes.top(rune);
-		String title = name(rune).getString();
-		g.text(font, Component.literal(font.plainSubstrByWidth(title, 112)), RIGHT, 121, RED, false);
+		title(g, name(rune).getString());
 		String road = (now > 0 ? roman(now) : "-") + (now < top ? " \u2192 " + roman(now + 1) : "");
-		g.text(font, road, RIGHT + PAGE_W - font.width(road), 121, now < top ? BLUE : GOLD_INK, false);
+		centered(g, Component.literal(road), SHEET + SHEET_W / 2, 47, now < top ? BLUE : GOLD_INK);
+		Component about = about(rune);
+		if (about != null) {
+			wrapped(g, about, SHEET + SHEET_W / 2, 62, SHEET_W, INK);
+		}
 		SkillData data = data();
 		// One mark for every step there is.
 		for (int i = 0; i < top; i++) {
-			int a = RIGHT + i * PAGE_W / top;
-			int b = RIGHT + (i + 1) * PAGE_W / top - (top > 1 ? 1 : 0);
+			int a = SHEET + i * SHEET_W / top;
+			int b = SHEET + (i + 1) * SHEET_W / top - (top > 1 ? 1 : 0);
 			boolean open = creative() || Runes.unlocked(data, table.steps().get(Runes.step(rune, i + 1) - 1));
-			g.fill(a, LADDER_Y, b, LADDER_Y + 8, i == now ? BLUE : i < now ? 0xFF805416 : TROUGH_EDGE);
+			g.fill(a, LADDER_Y, b, LADDER_Y + 8, i == now ? BLUE : i < now ? GOLD_EDGE : TROUGH_EDGE);
 			g.fill(a + 1, LADDER_Y + 1, b - 1, LADDER_Y + 7, i < now ? GOLD : i == now ? 0xFFC8D4E4 : open ? 0xFFDCC898 : TROUGH);
 		}
 		Next next = next();
 		if (next == null) {
-			centered(g, Component.literal("Nothing left to carve"), RIGHT + PAGE_W / 2, PRICE_Y + 6, GOLD_INK);
-			return;
-		}
-		if (!next.allowed()) {
+			centered(g, Component.literal("Nothing left to carve"), SHEET + SHEET_W / 2, PRICE_Y + 22, GOLD_INK);
+		} else if (!next.allowed()) {
 			String why = !next.compatible ? "Doesn't go with another rune" : !next.slot ? "No room for another rune" : !next.unlocked ? "Needs " + needs(next.step) : "First rune: trial chambers";
-			centered(g, Component.literal(why), RIGHT + PAGE_W / 2, PRICE_Y + 6, RED);
-			return;
+			wrapped(g, Component.literal(why), SHEET + SHEET_W / 2, PRICE_Y + 18, SHEET_W, RED);
+		} else {
+			prices(g, prices);
 		}
-		int i = 0;
-		Runes.Price p = next.price;
-		if (next.step.runes() > 0) {
-			price(g, i++, Carving.stack(rune, next.step.greater(), 1), next.step.runes(), next.runes >= next.step.runes() ? GREEN : p.dust() <= next.dust ? GOLD_INK : RED);
-		}
-		if (p.dust() > 0) {
-			price(g, i++, new ItemStack(Carving.dust(next.step.greater())), p.dust(), next.dust >= p.dust() ? GREEN : RED);
-		}
-		if (p.amount() > 0) {
-			price(g, i++, new ItemStack(p.material()), p.amount(), next.material >= p.amount() ? GREEN : RED);
-		}
-		if (p.xp() > 0) {
-			price(g, i, new ItemStack(Items.EXPERIENCE_BOTTLE), p.xp(), minecraft.player.experienceLevel >= p.xp() ? GREEN : RED);
-		}
-	}
-
-	private void price(GuiGraphicsExtractor g, int i, ItemStack icon, int n, int color) {
-		int x = RIGHT + i * 41;
-		g.fill(x, PRICE_Y, x + 39, PRICE_Y + 20, 0x24785020);
-		g.item(icon, x + 2, PRICE_Y + 2);
-		g.text(font, String.valueOf(n), x + 21, PRICE_Y + 6, color, false);
 	}
 
 	@Override
 	protected void drawFront(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		long since = Util.getMillis() - flashed;
-		if (since < 600 && rune != null) {
-			// The step that was just carved lights up.
+		if (since < 700 && rune != null) {
+			// The circle lights up, and so does the step that was just carved.
 			push(g);
-			int alpha = (int) (200 * (1 - since / 600f));
-			g.fill(RIGHT - 2, LADDER_Y - 2, RIGHT + PAGE_W + 2, LADDER_Y + 10, alpha << 24 | 0xFFF0C0);
+			float left = 1 - since / 700f;
+			int alpha = (int) (200 * left);
+			g.fill(SHEET - 2, LADDER_Y - 2, SHEET + SHEET_W + 2, LADDER_Y + 10, alpha << 24 | 0xFFF0C0);
+			for (int i = 0; i < 48; i++) {
+				float a = i / 48f * Mth.TWO_PI;
+				float far = 20 + 47 * since / 700f;
+				int x = CENTER_X + Math.round(Mth.cos(a) * far);
+				int y = CENTER_Y + Math.round(Mth.sin(a) * far);
+				g.fill(x - 1, y - 1, x + 1, y + 1, ARGB.color((int) (255 * left), i % 2 == 0 ? LIGHT : GOLD_LIGHT));
+			}
 			g.pose().popMatrix();
 		}
-		float x = (mouseX - originX) / scale;
-		float y = (mouseY - originY) / scale;
-		for (Hint h : hints) {
-			if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) {
-				tooltip(g, h.lines, mouseX, mouseY);
-				return;
-			}
-		}
-		for (var child : children()) {
-			if (child instanceof BookButton b && (b.isHovered() || b.isFocused())) {
-				List<Component> lines = b.lines();
-				if (!lines.isEmpty()) {
-					tooltip(g, lines, b.isHovered() ? mouseX : b.getX(), b.isHovered() ? mouseY : b.getY());
-				}
-				return;
-			}
-		}
-	}
-
-	private void tooltip(GuiGraphicsExtractor g, List<Component> lines, int x, int y) {
-		List<FormattedCharSequence> wrapped = new ArrayList<>();
-		for (Component line : lines) {
-			wrapped.addAll(font.split(line, 180));
-		}
-		g.setTooltipForNextFrame(font, wrapped, x, y, TOOLTIP);
-	}
-
-	private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
-		ClientCompat.blit(g, PARTS, x, y, u, v, w, h, 256, 256);
-	}
-
-	private void centered(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
-		g.text(font, text, x - font.width(text) / 2, y, color, false);
-	}
-
-	private static MutableComponent gold(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GOLD);
-	}
-
-	private static MutableComponent text(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.WHITE);
-	}
-
-	private static MutableComponent plain(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GRAY);
+		super.drawFront(g, mouseX, mouseY);
 	}
 
 	// --- Buttons ---
 
-	/** A button placed and drawn in book coordinates. */
-	private abstract class BookButton extends DrawnButton {
-		final int bookX;
-		final int bookY;
-		final int bookW;
-
-		BookButton(int x, int y, int w, int h, Component message) {
-			super(originX + Math.round(x * scale), originY + Math.round(y * scale), Math.round(w * scale), Math.round(h * scale), message);
-			bookX = x;
-			bookY = y;
-			bookW = w;
-		}
-
-		abstract void drawInBook(GuiGraphicsExtractor g);
-
-		List<Component> lines() {
-			return List.of();
-		}
-
-		boolean lit() {
-			return isHovered() || isFocused();
-		}
-
-		@Override
-		protected void draw(GuiGraphicsExtractor g) {
-			push(g);
-			drawInBook(g);
-			g.pose().popMatrix();
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			defaultButtonNarrationText(output);
-		}
-	}
-
-	private final class GearButton extends BookButton {
-		private final int at;
-
-		GearButton(int at, int x, int y) {
-			super(x, y, 26, 26, inventory().getItem(at).getHoverName());
-			this.at = at;
-		}
-
-		@Override
-		public void onPress(InputWithModifiers input) {
-			if (slot != at) {
-				slot = at;
-				rune = null;
-				scrolled = 0;
-				scraping = false;
-				rebuildWidgets();
-			}
-		}
-
-		@Override
-		List<Component> lines() {
-			ItemStack s = inventory().getItem(at);
-			List<Component> lines = new ArrayList<>();
-			lines.add(gold(s.getHoverName().getString()));
-			ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(s);
-			for (var e : on.entrySet()) {
-				lines.add(text(name(e.getKey()).getString() + (e.getIntValue() > 1 || Runes.top(e.getKey()) > 1 ? " " + roman(e.getIntValue()) : "")));
-			}
-			lines.add(plain(Runes.used(s) + " of " + Runes.slots(s, data()) + " runes"));
-			return lines;
-		}
-
-		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			part(g, bookX, bookY, slot == at ? 28 : 84, 26, 26, 26);
-			if (slot == at || lit()) {
-				g.fill(bookX + 3, bookY + 3, bookX + 23, bookY + 23, slot == at ? 0x80F6D676 : 0x50F6D676);
-			}
-			ItemStack s = inventory().getItem(at);
-			g.item(s, bookX + 5, bookY + 5);
-			g.itemDecorations(font, s, bookX + 5, bookY + 5);
-		}
-	}
-
-	private final class RuneButton extends BookButton {
+	/** A rune in the circle, with how far it is carved below it. */
+	private final class RuneButton extends WorkButton {
 		private final Holder<Enchantment> which;
 		private final int now;
 		private final boolean possible;
 
+		/** Its middle. */
+		private final int x;
+		private final int y;
+
 		RuneButton(Holder<Enchantment> which, int x, int y) {
-			super(x, y, 22, 31, name(which));
+			super(x - 11, y - 14, 22, 28, name(which));
+			this.x = x;
+			this.y = y;
 			this.which = which;
 			this.now = level(gear(), which);
 			this.possible = now > 0 || Runes.compatible(which, EnchantmentHelper.getEnchantmentsForCrafting(gear())) && Runes.used(gear()) < Runes.slots(gear(), data())
@@ -541,7 +360,7 @@ public class CarvingScreen extends DrawnScreen {
 		}
 
 		@Override
-		List<Component> lines() {
+		protected List<Component> lines() {
 			List<Component> lines = new ArrayList<>();
 			lines.add(gold(name(which).getString() + (now > 0 ? " " + roman(now) : "")));
 			Component about = about(which);
@@ -570,31 +389,54 @@ public class CarvingScreen extends DrawnScreen {
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
+		protected void paint(GuiGraphicsExtractor g) {
 			boolean chosen = which.equals(rune);
-			if (chosen || lit()) {
-				g.fill(bookX, bookY, bookX + 22, bookY + 31, chosen ? 0x90F6D676 : 0x40F6D676);
-			}
-			if (chosen) {
-				g.outline(bookX, bookY, 22, 31, BLUE);
-			}
-			g.item(Carving.stack(which, now >= 5 && Runes.top(which) > 5, 1), bookX + 3, bookY + 3);
+			g.fill(left, top, left + 22, top + 28, chosen ? 0xF02C4E8E : lit() ? 0xF0384868 : 0xE0161C2C);
+			g.outline(left, top, 22, 28, chosen ? 0xFFA8DCFF : now > 0 ? GOLD : possible ? 0xFF58647A : 0xFF323A4E);
+			g.item(Carving.stack(which, now >= 5 && Runes.top(which) > 5, 1), left + 3, top + 2);
 			if (!possible) {
-				g.fill(bookX + 3, bookY + 3, bookX + 19, bookY + 19, VEIL);
+				g.fill(left + 3, top + 2, left + 19, top + 18, 0xB0161C2C);
 			}
 			if (owned(which) > 0) {
-				g.fill(bookX + 16, bookY + 2, bookX + 21, bookY + 7, 0xFF2C4418);
-				g.fill(bookX + 17, bookY + 3, bookX + 20, bookY + 6, 0xFF8CC84C);
+				g.fill(left + 16, top + 1, left + 21, top + 6, 0xFF2C4418);
+				g.fill(left + 17, top + 2, left + 20, top + 5, 0xFF8CC84C);
 			}
-			centered(g, Component.literal(now > 0 ? roman(now) : "-"), bookX + 11, bookY + 21, now > 0 ? GOLD_INK : FADED);
+			centered(g, Component.literal(now > 0 ? roman(now) : "-"), left + 11, top + 18, now > 0 ? GOLD_LIGHT : 0xFF6E7A92);
 		}
 	}
 
-	private final class CarveButton extends BookButton {
+	/** Turns to the runes that there is no room for in the circle. */
+	private final class PageButton extends WorkButton {
+		private final int way;
+
+		PageButton(int way, int x) {
+			super(x, 186, 18, 18, Component.literal(way < 0 ? "<" : ">"));
+			this.way = way;
+			this.active = way < 0 ? scrolled > 0 : scrolled + RUNES_SHOWN < runeCount;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			scrolled += way * RUNES_SHOWN;
+			rebuildWidgets();
+		}
+
+		@Override
+		protected List<Component> lines() {
+			return List.of(plain("All " + runeCount + " runes that fit this"));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			plate(g, false);
+		}
+	}
+
+	private final class CarveButton extends WorkButton {
 		private final Next next;
 
 		CarveButton(Next next, int w) {
-			super(RIGHT, BUTTONS_Y, w, 18, Component.literal("Carve " + roman(next.level)));
+			super(SHEET, BUTTON_Y, w, 18, Component.literal("Carve " + roman(next.level)));
 			this.next = next;
 			this.active = next.allowed() && (creative() || next.affordable(minecraft.player.experienceLevel));
 		}
@@ -608,17 +450,15 @@ public class CarvingScreen extends DrawnScreen {
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			g.fill(bookX, bookY, bookX + bookW, bookY + 18, !active ? 0x24785020 : lit() ? 0xB0F6D676 : 0x302C4E8E);
-			g.outline(bookX, bookY, bookW, 18, active ? BLUE : TROUGH_EDGE);
-			centered(g, getMessage(), bookX + bookW / 2, bookY + 5, active ? BLUE : FADED);
+		protected void paint(GuiGraphicsExtractor g) {
+			flat(g);
 		}
 	}
 
 	/** Takes a second click, because the rune is gone then. */
-	private final class ScrapeButton extends BookButton {
+	private final class ScrapeButton extends WorkButton {
 		ScrapeButton(int x) {
-			super(x, BUTTONS_Y, 40, 18, Component.literal(scraping ? "Sure?" : "Scrape"));
+			super(x, BUTTON_Y, 41, 18, Component.literal(scraping ? "Sure?" : "Scrape"));
 		}
 
 		@Override
@@ -634,60 +474,25 @@ public class CarvingScreen extends DrawnScreen {
 		}
 
 		@Override
-		List<Component> lines() {
+		protected List<Component> lines() {
 			return List.of(gold("Scrape it off"), text("Takes " + (rune == null ? "it" : name(rune).getString()) + " off to make room for another rune."),
 				Component.literal(scraping ? "Click again. Nothing comes back." : "Nothing comes back.").withStyle(ChatFormatting.RED));
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			g.fill(bookX, bookY, bookX + bookW, bookY + 18, scraping ? 0x60CC523A : lit() ? 0x40CC523A : 0x18785020);
-			g.outline(bookX, bookY, bookW, 18, scraping || lit() ? RED : TROUGH_EDGE);
-			centered(g, getMessage(), bookX + bookW / 2, bookY + 5, scraping || lit() ? RED : FADED);
-		}
-	}
-
-	private final class CloseRibbon extends BookButton {
-		CloseRibbon() {
-			super(RIGHT + 150, 5, 15, 24, Component.literal("Close"));
-		}
-
-		@Override
-		public void onPress(InputWithModifiers input) {
-			onClose();
-		}
-
-		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			part(g, bookX, bookY, lit() ? 17 : 0, 134, 15, 24);
+		protected void paint(GuiGraphicsExtractor g) {
+			danger(g, scraping);
 		}
 	}
 
 	// --- Screen ---
 
 	@Override
-	public boolean mouseScrolled(double x, double y, double dx, double dy) {
-		int before = scrolled;
-		scrolled += dy < 0 ? RUNE_COLUMNS : -RUNE_COLUMNS;
-		rebuildWidgets();
-		return scrolled != before;
-	}
-
-	@Override
-	public void tick() {
-		super.tick();
-		if (minecraft == null || minecraft.player == null) {
-			return;
+	protected boolean scroll(float x, float y, int way) {
+		if (runeCount <= RUNES_SHOWN) {
+			return false;
 		}
-		if (minecraft.player.distanceToSqr(table.table().getX() + 0.5, table.table().getY() + 0.5, table.table().getZ() + 0.5) > 64) {
-			onClose();
-		} else if (state() != seen) {
-			rebuildWidgets();
-		}
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+		scrolled += way * RUNES_SHOWN;
+		return true;
 	}
 }

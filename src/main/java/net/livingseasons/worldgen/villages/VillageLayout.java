@@ -100,14 +100,14 @@ final class VillageLayout {
 	private final List<Street> streets = new ArrayList<>();
 	/** No building reaches further from the square than a little more than this. */
 	private final int radius;
-	/** Whether to look at the slopes for the size and the street ends, as since 1.43. */
+	/** Whether to look at the slopes for the size and the street ends, as since 1.45. */
 	private final boolean choosy;
 	private int drawn;
 
 	/**
 	 * @param height highest block of the ground in a column
 	 * @param size   or null to let the dice decide
-	 * @param every  whether every style comes in every size, or only as up to 1.42
+	 * @param every  whether every style comes in every size, or only as up to 1.44
 	 */
 	VillageLayout(String style, long seed, int x, int z, int sea, IntBinaryOperator height, @Nullable Size size, boolean every) {
 		this.style = style;

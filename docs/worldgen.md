@@ -25,7 +25,7 @@ Package `villages`. One structure, `livingseasons:village`, stands in for the ga
 - `VillageLayout` decides where everything goes, from the seed and the heights of the untouched land. `VillageStructure` picks the
   spot and leaves out places without room, `VillagePieces` saves and places the parts.
 - `VillageLayout.Size` has the sizes, from a farmstead of three houses to a city of up to 40. The smallest and the largest, and towns in every
-  style, are only for worlds with `WorldSettings.villages` 2 (new worlds since 1.43.0). A world with 1 keeps the dice it had, because
+  style, are only for worlds with `WorldSettings.villages` 2 (new worlds since 1.45.0). A world with 1 keeps the dice it had, because
   its saved roads end where the streets of those villages end. A city reaches 124 blocks from its middle, close to the 8 chunks the game allows,
   and is only built where the land around is gentle enough (`room`). Towns need that too, and
   streets that end at a cliff get no road, unless there is no other.

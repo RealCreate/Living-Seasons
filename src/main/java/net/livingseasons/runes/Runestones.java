@@ -15,6 +15,10 @@ import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.paths.PathGoals;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.PathQuests;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.Skills;
 import net.minecraft.ChatFormatting;
@@ -290,6 +294,9 @@ public final class Runestones {
 		}
 		double levels = near ? Math.min(DEAREST, distance / BLOCKS_PER_LEVEL) : OTHER_DIMENSION;
 		float skilled = 1f - Math.min(0.6f, 0.5f * Skills.data(player).power(Skill.EXPLORATION));
+		if (Paths.has(player, PathPerk.STONE_FRIEND)) {
+			skilled *= 0.6f;
+		}
 		return Math.max(1, (int) Math.ceil(levels * factor * skilled));
 	}
 
@@ -422,6 +429,7 @@ public final class Runestones {
 		level.playSound(null, target.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 0.9f);
 		player.sendSystemMessage(Component.literal(target.name()).withStyle(ChatFormatting.GOLD), true);
 		Deeds.add(player, "runestone_trips", 1);
+		PathQuests.happened(player, PathGoals.Event.STONE_TRIP, "", 1);
 		Deeds.add(player, "runestone_blocks", (int) distance);
 	}
 

@@ -95,15 +95,16 @@ Roads link the villages, cross rivers on bridges and go through mountains in min
 <table>
 <tr>
 <td width="50%"><img src="docs/pictures/skills-book.png" alt="The skills book, open at Woodcutting"></td>
-<td width="50%"><img src="docs/rune-table.png" alt="The book of the rune table, carving Sharpness VIII"></td>
+<td width="50%"><img src="docs/rune-table.png" alt="The rune table, with a sword that has Sharpness VIII"></td>
 </tr>
 </table>
 
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
+- **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.
-- **436 advancements** wait in a book of their own, each with a reward.
+- **447 advancements** wait in a book of their own, each with a reward.
 
 **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -128,7 +129,7 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 
 <p><img src="docs/pictures/dragon-breath.webp" alt="Dragons of all seven varieties breathing, one after the other" width="100%"></p>
 
-The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Its scales and wings can go on your armor.
+The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that makes tools and weapons glow. The best armor takes the scales of all seven, and then those of the elder dragon.
 
 <p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathing fire over a snowy forest at sunset" width="100%"></p>
 

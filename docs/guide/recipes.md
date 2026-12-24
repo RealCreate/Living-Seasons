@@ -142,7 +142,7 @@ Use another stone in place of the stone bricks for eleven more looks. They all w
 </tr>
 </table>
 
-At the forge you put scales, wings and shards onto the armor you already have. Any armor will do; the pictures show netherite. Every step also takes experience levels and a [Dragoncraft](dragons.md#dragon-armor) level.
+At the forge you put scales, wings and shards onto the armor you already have, and dragon dust into tools and weapons. Any armor and any tool will do; the pictures show netherite, and an ember dragon for the seven kinds. Every step also takes experience levels and a [Dragoncraft](dragons.md#dragon-armor) level.
 
 <table>
 <tr>
@@ -176,6 +176,26 @@ At the forge you put scales, wings and shards onto the armor you already have. A
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_split.png" alt="Splitting a scale" width="300"></td>
 <td><b>Splitting a scale</b><br>Dragon Scale<br>Dragoncraft 10</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_kind.png" alt="Scales of a dragon you raised, per piece of armor" width="300"></td>
+<td><b>Scales of a dragon you raised, per piece of armor</b><br>2 to 5 × the scale of its kind, 1 or 2 × Ender Amber<br>Dragoncraft 40 for the first kind on a piece, up to 70 for the seventh, 10 to 28 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_elder.png" alt="Elder scales, per piece of armor" width="300"></td>
+<td><b>Elder scales, per piece of armor</b><br>16 × Elder Scale, 6 × Ender Amber<br>On a piece that has all seven kinds<br>Dragoncraft 90, 50 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
+<td><b>Splitting a scale of any kind</b><br>The scale of a kind<br>Dragoncraft 10</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_grind.png" alt="Grinding a shard" width="300"></td>
+<td><b>Grinding a shard</b><br>The shard of a kind<br>Dragoncraft 15</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_dust.png" alt="Dust I, in a tool or a weapon" width="300"></td>
+<td><b>Dust I, in a tool or a weapon</b><br>6 × the dust of a kind, Ender Amber<br>Dragoncraft 20, 8 experience levels<br>II: 12 dust, level 35, 16 experience levels · III: 24 dust, 2 amber, level 60, 30 experience levels<br>A second kind in the same tool: Dragoncraft 50</td>
 </tr>
 </table>
 

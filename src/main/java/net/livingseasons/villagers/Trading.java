@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.guards.Hiring;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.RuneConfig;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.villagers.Towns.Town;
@@ -95,6 +97,11 @@ public final class Trading {
 	public static void price(Villager villager, Player player) {
 		if (!(player instanceof ServerPlayer sp)) {
 			return;
+		}
+		if (Paths.has(sp, PathPerk.HAGGLER)) {
+			for (MerchantOffer offer : villager.getOffers()) {
+				offer.addToSpecialPriceDiff(-Math.round(offer.getBaseCostA().getCount() * 0.1f));
+			}
 		}
 		Town town = Villages.townOf(villager);
 		if (town == null) {
