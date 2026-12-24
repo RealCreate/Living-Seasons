@@ -2,15 +2,20 @@ package net.livingseasons.client.dragonarmor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragonarmor.DragonEssence;
+
+import java.util.List;
 
 /**
  * The scales on a piece of armor, one part of the body at a time. They lie over the armor that is worn, which stays visible
- * between them. Level I has plates, level II spikes and horns, and level III is covered and glows between the scales.
- * The plates and the light take on the colors of the dragons whose scales are on it. With those of the elder dragon it is black,
- * with taller horns, crystals, and light that flows through all colors.
+ * between them. Level I has plates, level II lays more of them over each other and adds one pair of horns that lie close to
+ * the head, and level III is covered and glows between the scales.
+ * The plates and the light take on the colors of the dragons whose scales are on it, and each kind has an ornament of light of
+ * its own in place of the horns ({@link ArmorOrnament}). From three kinds on, a shard of each floats over the head. With the scales of the elder
+ * dragon the armor is black, the shoulders spread like wings, and seven shards circle as a crown.
  */
-final class ArmorShape extends DragonShape {
+final class ArmorShape extends ArmorOrnament {
 	enum Part {
 		HEAD, BODY, ARM, LEG, FOOT
 	}
@@ -89,29 +94,36 @@ final class ArmorShape extends DragonShape {
 
 	/** A crystal of light, only on elder armor. */
 	private void crystal(int side, float x, float y, float z, float pitch, float out, float length, float thick) {
-		if (!essence.elder()) {
-			return;
+		if (essence.elder()) {
+			push();
+			at.translate(x * side, y, z);
+			blade(EssenceLook.seam(essence, seams++), pitch, out * side, length, thick, thick);
+			pop();
 		}
-		int color = EssenceLook.seam(essence, seams++);
-		float t = thick / 2;
-		push();
-		at.translate(x * side, y, z).rotateZ(out * side * 0.01745f).rotateX(-pitch * 0.01745f);
-		spike(PALE_LIGHT, color, -t, -length, -t, t, 0, t, 0.05f, 0, 0);
-		// It is pointed at the root as well.
-		at.rotateX(3.14159f);
-		spike(PALE_LIGHT, color, -t, -length * 0.35f, -t, t, 0, t, 0.05f, 0, 0);
-		pop();
+	}
+
+	/** Plates that lie over each other like the scales of a dragon, each lifted at its lower end, down along the back. */
+	private void spine(int rows) {
+		for (int i = rows - 1; i >= 0; i--) {
+			float half = 2.3f - i * 0.22f;
+			push();
+			at.translate(0, 0.4f + i * 10.4f / rows, 3.1f).rotateX(0.26f);
+			if (!glow) {
+				scales(-half, 0, -0.3f, half, 10.4f / rows + 1f, 0.7f);
+			}
+			seam(1, -0.3f, 0.5f, 0.6f, 0.3f, 10.4f / rows + 0.4f, 0.95f);
+			pop();
+		}
 	}
 
 	private void head() {
-		if (essence.elder()) {
-			for (int s = -1; s <= 1; s += 2) {
-				horn(s, 4.2f, -8.8f, 0.4f, 34, 30, 6.4f, 2.8f, 4, 20);
-				count(Part.HEAD);
-				crystal(s, 2.2f, -10f, -4.2f, 8, 12, 3.4f, 1.3f);
-				crystal(s, 4.4f, -9.4f, -3.4f, 12, 30, 2.4f, 1.1f);
+		List<DragonKind> kinds = essence.kinds();
+		if (level >= 3) {
+			if (essence.elder() || kinds.size() >= 3) {
+				crown(kinds, essence.elder());
+			} else if (!kinds.isEmpty()) {
+				crest(kinds.getFirst());
 			}
-			crystal(1, 0, -10.4f, -4.8f, 4, 0, 5f, 1.6f);
 		}
 		for (int s = -1; s <= 1; s += 2) {
 			count(Part.HEAD);
@@ -129,18 +141,20 @@ final class ArmorShape extends DragonShape {
 			}
 			seam(s, 1.1f, -4.9f, -5.5f, 4.2f, -4.4f, -5f);
 			seam(s, 5.6f, -4.2f, -4f, 5.95f, -3.6f, 0f);
-			if (level == 1) {
-				horn(s, 3.6f, -8.6f, 2.6f, 55, 22, 3.6f, 1.8f, 1, 0);
-			} else {
-				horn(s, 3.8f, -8.4f, 2.2f, 62, 24, level == 2 ? 3.6f : 4.4f, 2.4f, level == 2 ? 2 : 3, 26);
-				horn(s, 5.2f, -3.4f, 3f, 80, 30, 2.6f, 1.4f, level - 1, 18);
+			if (level >= 2 && essence.isEmpty()) {
+				// They lie back along the head. The ornaments of the seven kinds take their place.
+				horn(s, 4.8f, -7.8f, 0.4f, 84, 6, level == 2 ? 3f : 3.6f, 1.8f, level == 2 ? 2 : 3, 7);
 			}
 		}
 		if (!glow) {
-			scales(-1.2f, -10.1f, -5.4f, 1.2f, -8.6f, 5f);
-		}
-		for (int i = 0; i < (level >= 3 ? 4 : level == 2 ? 2 : 0); i++) {
-			horn(1, 0, -9.7f, -2.6f + i * 2.3f, 34, 0, 2.8f - i * 0.35f, 1.4f, 1, 0);
+			// The crest, scale over scale.
+			int rows = level + 1;
+			for (int i = 0; i < rows; i++) {
+				push();
+				at.translate(0, -9.3f, -5.2f + i * 9f / rows).rotateX(0.2f);
+				scales(-1.3f, -0.7f, 0, 1.3f, 0.5f, 9f / rows + 1.2f);
+				pop();
+			}
 		}
 	}
 
@@ -167,80 +181,81 @@ final class ArmorShape extends DragonShape {
 		seam(1, -0.35f, 0.8f, -3.75f, 0.35f, 10.4f, -3.2f);
 		if (!glow) {
 			scales(-5.3f, -0.9f, -3.2f, 5.3f, 0.7f, 3.3f);
-			// The ridge along the spine.
-			scales(-1.4f, 0.4f, 3f, 1.4f, 10.6f, 3.8f);
 		}
-		for (int i = 0; i < level + 1; i++) {
-			horn(1, 0, 2.4f + i * 2.6f, 3.4f, 118, 0, 2.6f - i * 0.25f, 1.5f, 1, 0);
-		}
+		spine(level + 2);
 	}
 
 	private void arm(int side) {
-		if (essence.elder()) {
-			horn(side, 3.8f, -3.4f, 0, 0, 44, 5.2f, 2.6f, 3, 0);
-			crystal(side, 2.2f, -3.6f, -2.2f, 14, 16, 3.4f, 1.4f);
-			crystal(side, 2.2f, -3.6f, 2.2f, -14, 16, 3.4f, 1.4f);
-			seam(side, 2.6f, 5.9f, -3.6f, 3.1f, 8.8f, -3.2f);
-		}
 		// The bone of the arm sits at the shoulder: out is +x on the left.
-		if (!glow) {
+		int lames = essence.elder() ? 4 : level;
+		for (int i = lames - 1; i >= 0; i--) {
+			float lift = essence.elder() ? 0.62f - i * 0.2f : 0.3f - i * 0.14f;
+			float wide = essence.elder() ? 7.2f - i * 0.75f : 5.2f - i * 0.25f;
+			float deep = 3.8f - i * 0.12f;
 			push();
-			at.rotateZ(-0.1f * side);
-			plate(side, -2.3f, -3.7f, -3.4f, 4.5f, -0.4f, 3.4f);
-			plate(side, 1f, -1.2f, -3.7f, 5f, 1.6f, 3.7f);
-			if (level >= 2) {
-				plate(side, 1.4f, 0.9f, -3.4f, 4.9f, 3.4f, 3.4f);
+			at.translate(-0.6f * side, -3.3f + i * 1.75f, 0).rotateZ(-lift * side);
+			if (!glow) {
+				plate(side, i == 0 ? -1.7f : 0.6f, 0, -deep, wide, 1.9f, deep);
 			}
+			// Light along the lower edge.
+			seam(side, wide - 0.35f, 1.5f, -deep + 0.5f, wide + 0.15f, 1.95f, deep - 0.5f);
 			pop();
+		}
+		if (!glow) {
 			plate(side, 1.2f, 5.4f, -3.3f, 4.6f, 9.2f, 3.3f);
+			if (level >= 2) {
+				push();
+				at.translate(4.3f * side, 5f, 0).rotateZ(-0.14f * side);
+				plate(side, -0.3f, 0, -2.4f, 0.8f, 2.6f, 2.4f);
+				pop();
+			}
 		}
-		seam(side, 4.3f, 5.9f, -1.6f, 4.75f, 8.8f, -1.1f);
-		seam(side, 4.3f, 5.9f, 1.1f, 4.75f, 8.8f, 1.6f);
-		seam(side, 1.6f, 1.5f, -3.8f, 5.05f, 1.9f, 3.8f);
-		horn(side, 2.4f, -3.4f, 0, 0, 28, level >= 3 ? 4f : 2.6f, 2f, level >= 3 ? 2 : 1, 0);
-		if (level >= 2) {
-			horn(side, 3.6f, -2.4f, -1.8f, -14, 52, 2.6f, 1.5f, 1, 0);
-			horn(side, 3.6f, -2.4f, 1.8f, 14, 52, 2.6f, 1.5f, 1, 0);
-		}
-		if (level >= 3) {
-			horn(side, 4.4f, 8.6f, 1.6f, 40, 60, 3f, 1.4f, 1, 0);
+		seam(side, 4.3f, 7.4f, -1.6f, 4.75f, 9f, -1.1f);
+		seam(side, 4.3f, 7.4f, 1.1f, 4.75f, 9f, 1.6f);
+		List<DragonKind> kinds = essence.kinds();
+		if (essence.elder()) {
+			crystal(side, 2.4f, -6.2f, 0, 0, 14, 3.2f, 1.8f);
+		} else if (level >= 3 && !kinds.isEmpty()) {
+			push();
+			at.translate(2.6f * side, -4.5f, 0).rotateZ(0.15f * side).scale(1.45f);
+			emblem(kinds.getLast(), side);
+			pop();
 		}
 	}
 
 	private void leg(int side) {
-		crystal(side, 0, 6f, -3.7f, 0, 0, 2f, 1.3f);
+		crystal(side, 0, 6.6f, -3.6f, 0, 0, 1.6f, 1.2f);
+		for (int i = level - 1; i >= 0; i--) {
+			// Plates that hang from the hip.
+			push();
+			at.translate(1.9f * side, -0.8f + i * 2f, 0).rotateZ((-0.16f + i * 0.03f) * side);
+			if (!glow) {
+				plate(side, -0.9f, 0, -2.95f + i * 0.1f, 1.2f, 2.6f, 2.95f - i * 0.1f);
+			}
+			seam(side, 1f, 0.6f, -0.3f, 1.35f, 2.6f, 0.3f);
+			pop();
+		}
 		if (!glow) {
-			plate(side, 0.4f, -0.6f, -2.95f, 3.2f, 3f, 2.95f);
-			plate(side, 0.9f, 2.4f, -2.75f, 2.95f, level >= 2 ? 6.4f : 5f, 2.75f);
 			plate(side, -1.6f, 4.6f, -3.4f, 1.6f, 7.4f, -2.3f);
-		}
-		seam(side, 3f, -0.2f, -0.3f, 3.35f, 6f, 0.3f);
-		if (level >= 2) {
-			horn(side, 0, 5.8f, -3f, -52, 0, 2.6f, 1.6f, 1, 0);
-		}
-		if (level >= 3) {
-			horn(side, 2.8f, 2.4f, 0.4f, 24, 66, 2.6f, 1.4f, 1, 0);
 		}
 	}
 
 	private void foot(int side) {
-		crystal(side, 3f, 8.6f, 0, 10, 24, 2.6f, 1.2f);
 		if (!glow) {
 			plate(side, -2.6f, 7.2f, -3.6f, 2.6f, 10.6f, -2.8f);
 			plate(side, -3f, 10.4f, -4.2f, 3f, 12.7f, 0.4f);
+			if (level >= 2) {
+				plate(side, 1.9f, 7.6f, -2.4f, 3.1f, 10.4f, 2.4f);
+			}
+			// Claws.
 			for (int i = -1; i <= 1; i++) {
 				push();
-				at.translate(i * 1.8f, 12f, -4f).rotateX(1.72f);
-				spike(HORN, WHITE, -0.6f, -2.2f, -0.6f, 0.6f, 0, 0.6f, 0.15f, 0, 0);
+				at.translate(i * 1.8f, 12.2f, -4f).rotateX(1.72f);
+				spike(HORN, WHITE, -0.5f, -1.5f, -0.5f, 0.5f, 0, 0.5f, 0.15f, 0, 0);
 				pop();
 			}
 		}
 		seam(side, -0.35f, 7.6f, -3.85f, 0.35f, 10.3f, -3.5f);
-		if (level >= 2) {
-			horn(side, 0, 9.4f, 2.9f, 74, 0, 3f, 1.5f, 1, 0);
-		}
-		if (level >= 3) {
-			horn(side, 2.8f, 9.6f, 0.6f, 50, 50, 3f, 1.4f, 1, 0);
-		}
+		seam(side, 2.9f, 8f, -0.3f, 3.3f, 10.2f, 0.3f);
 	}
 }

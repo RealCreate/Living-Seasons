@@ -795,11 +795,15 @@ public class DragonArmorTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gui.hud.toggle());
 		DragonKind[] all = DragonKind.values();
 		DragonKind[][] rows = {{DragonKind.EMBER}, {DragonKind.FROST}, {DragonKind.BLOOM}, {DragonKind.SUN}, {DragonKind.SOUL}, {DragonKind.TIDE}, {DragonKind.VOID}};
-		stands(server, rows, 0);
+		stands(server, rows, 0, 0);
 		context.waitTicks(20);
 		shot(context, "looks_kinds");
 		server.runCommand("kill @e[type=armor_stand]");
-		stands(server, new DragonKind[][]{{}, {DragonKind.EMBER}, {DragonKind.EMBER, DragonKind.FROST, DragonKind.SUN}, all, all}, 1);
+		stands(server, rows, 0, 145);
+		context.waitTicks(20);
+		shot(context, "looks_kinds_back");
+		server.runCommand("kill @e[type=armor_stand]");
+		stands(server, new DragonKind[][]{{}, {DragonKind.EMBER}, {DragonKind.EMBER, DragonKind.FROST, DragonKind.SUN}, all, all}, 1, 0);
 		context.waitTicks(20);
 		shot(context, "looks_ladder");
 		server.runCommand("kill @e[type=armor_stand]");
@@ -813,7 +817,7 @@ public class DragonArmorTest implements FabricClientGameTest {
 		server.runCommand("tp @p 0.5 " + Y + " 4 0 0");
 		context.waitTicks(20);
 		for (int yaw : new int[]{180, 215, 30}) {
-			FilmCamera.set(context, yaw, 8, 2.8f);
+			FilmCamera.set(context, yaw, 8, 2.6f);
 			context.waitTicks(2);
 			shot(context, "looks_elder_" + yaw);
 		}
@@ -894,11 +898,11 @@ public class DragonArmorTest implements FabricClientGameTest {
 	}
 
 	/** Armor stands next to each other, with these kinds on their armor. The last few also wear the scales of the elder dragon. */
-	private static void stands(TestServerContext server, DragonKind[][] rows, int elders) {
+	private static void stands(TestServerContext server, DragonKind[][] rows, int elders, int turn) {
 		for (int i = 0; i < rows.length; i++) {
 			int k = i;
 			String tag = "look" + i;
-			server.runCommand("summon armor_stand " + (0.5 - (i - (rows.length - 1) / 2.0) * 1.7) + " " + Y + " 6 {ShowArms:1b,NoBasePlate:1b,Rotation:[" + (180 + (i - rows.length / 2) * -8) + "f,0f],Tags:[\"" + tag + "\"]}");
+			server.runCommand("summon armor_stand " + (0.5 - (i - (rows.length - 1) / 2.0) * 1.7) + " " + Y + " 6 {ShowArms:1b,NoBasePlate:1b,Rotation:[" + (180 + turn + (i - rows.length / 2) * -8) + "f,0f],Tags:[\"" + tag + "\"]}");
 			on(server, p -> {
 				p.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, p.getBoundingBox().inflate(20), a -> a.entityTags().contains(tag)).forEach(a -> {
 					for (Item item : new Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}) {

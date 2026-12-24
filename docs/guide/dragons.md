@@ -86,6 +86,10 @@ On a piece of armor with dragon scales III you can add **scales of each kind**, 
 | Soul | -25% harm from wither and sonic booms | No wither, and kills heal you |
 | Tide | -25% harm from drowning and lightning | Breathe under water and swim freely |
 
+![Armor of each kind, front and back](../pictures/dragon-armor-kinds.jpg)
+
+Every kind has an ornament of light on the helmet and the shoulders: flames, ice, flowers, a halo, wisps, a sail or a broken ring. From three kinds on, a shard of each floats above your head.
+
 ![From plain dragon scales on the left to elder armor on the right](../pictures/dragon-armor-ladder.jpg)
 
 Whoever strikes you while you wear all four of a kind meets the breath of that dragon, and your roar carries it too. The plates and the light of your armor take the color of every kind on it.
@@ -97,6 +101,7 @@ Whoever strikes you while you wear all four of a kind meets the breath of that d
 The best armor there is. It goes only on a piece that has all seven kinds, and takes **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 8 of its scales to everyone who beats it, and gives 2 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
 
 - Each piece: another -10% harm from anything, +1 heart, +1 armor, +1 toughness, much less knockback, and it never breaks.
+- Seven shards circle over the helmet as a crown.
 - All four pieces: a blow that would kill you doesn't. You rise with half your health and a roar of all seven dragons, once in 10 minutes.
 
 ### Dragon dust
