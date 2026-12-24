@@ -42,6 +42,8 @@ public final class WorldSettings {
 	public static final int SLOPE_SHAPES = 3;
 	/** What rivers are: 1 follows the valleys of a noise, as up to 1.41.0; 2 joins them and leads all of them to the sea. */
 	public static final int RIVER_SHAPES = 2;
+	/** What hillsides look like: 0 is even, as up to 1.47.0, 1 has gullies, ledges and rough ground. */
+	public static final int RELIEF_SHAPES = 1;
 	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages, 3 also to ocean monuments. */
 	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
@@ -99,6 +101,8 @@ public final class WorldSettings {
 	public int slopeShapes = SLOPE_SHAPES;
 	/** Which rivers this world has. Like rockShapes, a world keeps what it was made with; files without it mean 1. */
 	public int riverShapes = RIVER_SHAPES;
+	/** Which hillsides this world has. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
+	public int reliefShapes = RELIEF_SHAPES;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/**
@@ -146,6 +150,7 @@ public final class WorldSettings {
 		settings.rockShapes = ROCK_SHAPES;
 		settings.slopeShapes = SLOPE_SHAPES;
 		settings.riverShapes = RIVER_SHAPES;
+		settings.reliefShapes = RELIEF_SHAPES;
 		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
 		// The file may be from before there was every size.
@@ -189,6 +194,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("riverShapes")) {
 				json.addProperty("riverShapes", 1);
+			}
+			if (!json.has("reliefShapes")) {
+				json.addProperty("reliefShapes", 0);
 			}
 			if (!json.has("groundShapes")) {
 				json.addProperty("groundShapes", 0);
@@ -255,6 +263,7 @@ public final class WorldSettings {
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		slopeShapes = Math.max(1, Math.min(SLOPE_SHAPES, slopeShapes));
 		riverShapes = Math.max(1, Math.min(RIVER_SHAPES, riverShapes));
+		reliefShapes = Math.max(0, Math.min(RELIEF_SHAPES, reliefShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();
 		}
@@ -275,7 +284,7 @@ public final class WorldSettings {
 
 	/** True when the terrain files need no changes, only the parts that Java reads differ at most. */
 	boolean hasDefaultTerrain() {
-		return riverShapes == 1 && worldTop == DEFAULT_TOP && mountainHeight == 1 && mountainSteepness == 1 && riverWidth == 1
+		return riverShapes == 1 && reliefShapes == 0 && worldTop == DEFAULT_TOP && mountainHeight == 1 && mountainSteepness == 1 && riverWidth == 1
 				&& continentSize == 1 && biomeSize == 1 && caveSize == 1;
 	}
 

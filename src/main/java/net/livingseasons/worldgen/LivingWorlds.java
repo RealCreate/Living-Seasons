@@ -134,6 +134,7 @@ public final class LivingWorlds {
 			settings.rockShapes = isNew ? WorldSettings.ROCK_SHAPES : 1;
 			settings.slopeShapes = isNew ? WorldSettings.SLOPE_SHAPES : 1;
 			settings.riverShapes = isNew ? WorldSettings.RIVER_SHAPES : 1;
+			settings.reliefShapes = isNew ? WorldSettings.RELIEF_SHAPES : 0;
 			settings.groundShapes = isNew ? WorldSettings.GROUND_SHAPES : 0;
 			settings.fallenPetals = isNew;
 			if (!isNew) {

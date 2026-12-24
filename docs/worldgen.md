@@ -213,6 +213,12 @@ keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset
   until it is in the sea, and a spring that finds no way there gets no river. Rivers that meet share the rest of the way and get
   wider. The sea can be an inland one. `overworld/v2/rivers` (`river_functions`) cuts the valleys, also through mountains.
   `RIVER_SHAPES` works like `SLOPE_SHAPES`, and these files are frozen too.
+- Hillsides get their gullies, ribs, ledges and rough ground from `Relief.java` in worlds with `reliefShapes` 1 (no such line in the
+  file means 0, up to 1.47.0). It measures the slope of the finished land and cuts stripes that run downhill, each size into the
+  sides of the larger one. `SettingsPack.hillsides` puts `overworld/v2/relief/offset` in the place of the land height and adds
+  `relief/bumps` to the density after the game has blended its cells, because anything smaller than a cell would be smoothed away.
+  Code that asks for the density of one block, such as the roads, does not see the bumps. It also swaps the game's `steep` for
+  `HillsideCondition.java`. Once released all this is frozen: raise `RELIEF_SHAPES` for a change.
 - New biomes can join version 2, because each world saves its own biome map (the list in `world_preset/normal.json`) when it is made.
   Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
   released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.
