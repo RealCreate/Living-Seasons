@@ -79,9 +79,9 @@ public final class QuestBook {
 		job("cleric");
 		slay(0, Skill.LUCK, 10, "rotten_flesh", "Slay 10 undead", null, UNDEAD);
 		bring(0, Skill.LUCK, 8, "gold_ingot", "Bring 8 gold ingots", null);
-		bring(1, Skill.LUCK, 16, "nether_wart", "Bring 16 nether wart", "glowstone x 8");
+		bring(1, Skill.ALCHEMY, 16, "nether_wart", "Bring 16 nether wart", "glowstone x 8");
 		slay(1, Skill.LUCK, 20, "bone", "Slay 20 undead", "golden_apple", UNDEAD);
-		bring(2, Skill.LUCK, 4, "ghast_tear", "Bring 4 ghast tears", "golden_apple x 3");
+		bring(2, Skill.ALCHEMY, 4, "ghast_tear", "Bring 4 ghast tears", "golden_apple x 3");
 
 		job("farmer");
 		task(0, Skill.FARMING, Trial.Kind.HARVEST, 32, "wheat", "Harvest 32 ripe crops", null);

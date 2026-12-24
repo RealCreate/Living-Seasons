@@ -25,6 +25,7 @@
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.dragon.ElderDragonTest",
 			"net.livingseasons.test.CarvingTest",
+			"net.livingseasons.test.AlchemyTest",
 			"net.livingseasons.test.DragonArmorTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",

@@ -71,6 +71,9 @@ public record Upgrade(Skill skill, String id, String displayName, String text, f
 	public static final Upgrade TAILWIND = add(Skill.DRAGONCRAFT, "tailwind", "Tailwind", "Every wingbeat is {}% stronger.", 0.1f, 100);
 	public static final Upgrade WRATH = add(Skill.DRAGONCRAFT, "wrath", "Wrath", "The Dragon's Roar deals {} hearts of damage.", 4f, 0.5f);
 
+	public static final Upgrade VIGOR = add(Skill.ALCHEMY, "vigor", "Vigor", "Every potion you drink also heals {} hearts.", 2f, 0.5f);
+	public static final Upgrade SPARE_BOTTLE = add(Skill.ALCHEMY, "spare_bottle", "Spare Bottle", "{}% chance that a brew you started gives one more potion.", 0.1f, 100);
+
 	private static Upgrade add(Skill skill, String id, String displayName, String text, float perRank, float scale) {
 		Upgrade upgrade = new Upgrade(skill, id, displayName, text, perRank, scale);
 		ALL.computeIfAbsent(skill, s -> new ArrayList<>()).add(upgrade);

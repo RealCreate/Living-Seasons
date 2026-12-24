@@ -15,6 +15,18 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Wild dragons of all seven varieties now nest in the End.
 - Five new advancements, and new settings in `config/livingseasons-elder.json`.
 
+## 1.39.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Alchemy**, a new skill in the Lore chapter of the skills book. Every bottle you brew trains it, and lingering potions train it most. At level 100 the good effects of the potions you drink last 50% longer.
+- **Four perks**: Quick Boil (your brews take half as long) or Bottomless Flask (1 in 4 potions stays full), then Frugal Brewer (30% chance to keep the ingredient) or Iron Stomach (harmful effects wear off in half the time).
+- **Prestige upgrades**: Vigor heals you with every potion you drink, and Spare Bottle sometimes gives a fourth potion.
+- **Brewing machines work as before.** Only what you put into a stand by hand counts for the skill and its perks. What hoppers bring in brews exactly as in Minecraft.
+- Clerics now pay Alchemy XP for nether wart and ghast tears.
+- One new advancement: Bubble and Trouble. A Hand in Everything now asks for 20 skills. If you have it already, you keep it.
+- New setting in `config/livingseasons-skills.json`: `potionTimeAtMax`.
+
 ## 1.38.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

@@ -100,7 +100,12 @@ public enum Perk {
 	SCALE_SAVER("scale_saver", "Scale Saver", "Grafting takes a quarter fewer scales and shards."),
 	DEEP_LUNGS("deep_lungs", "Deep Lungs", "The Dragon's Roar rests half as long."),
 	STRONG_PINIONS("strong_pinions", "Strong Pinions", "Your dragon wings have one more wingbeat."),
-	UNBROKEN_GUARD("unbroken_guard", "Unbroken Guard", "Your dragon wings stop 4 more arrows before they need a rest.");
+	UNBROKEN_GUARD("unbroken_guard", "Unbroken Guard", "Your dragon wings stop 4 more arrows before they need a rest."),
+
+	QUICK_BOIL("quick_boil", "Quick Boil", "What you put into a brewing stand yourself brews twice as fast."),
+	BOTTOMLESS_FLASK("bottomless_flask", "Bottomless Flask", "1 in 4 potions you drink stays full."),
+	FRUGAL_BREWER("frugal_brewer", "Frugal Brewer", "30% chance that a brew does not use up the ingredient you put in."),
+	IRON_STOMACH("iron_stomach", "Iron Stomach", "Poison, weakness and other harmful effects wear off in half the time.");
 
 	public final String id;
 	public final String displayName;

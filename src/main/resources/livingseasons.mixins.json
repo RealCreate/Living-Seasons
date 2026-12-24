@@ -62,7 +62,10 @@
 		"EnderEyeItemMixin",
 		"DragonArmorEndermanMixin",
 		"DragonArmorRepairMixin",
-		"DragonWingsWearMixin"
+		"DragonWingsWearMixin",
+		"BrewingStandMixin",
+		"BrewingStandClickMixin",
+		"PlayerEffectMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

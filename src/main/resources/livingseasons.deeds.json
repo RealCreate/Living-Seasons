@@ -7620,6 +7620,34 @@
     ]
    },
    {
+    "id": "alchemy",
+    "parent": "enchanting",
+    "icon": "minecraft:brewing_stand",
+    "frame": "goal",
+    "title": "Bubble and Trouble",
+    "description": "Reach Alchemy level 40",
+    "reward": [
+     {
+      "item": "minecraft:ghast_tear",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:blaze_powder",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "skill/alchemy"
+      ],
+      "need": 40,
+      "steps": 40,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "dragoncraft",
     "parent": "enchanting",
     "icon": "minecraft:dragon_breath",
@@ -7737,7 +7765,7 @@
     "icon": "minecraft:nether_star",
     "frame": "challenge",
     "title": "A Hand in Everything",
-    "description": "Reach level 10 in all 19 skills",
+    "description": "Reach level 10 in 20 skills",
     "reward": [
      {
       "item": "minecraft:diamond_block",
@@ -7749,8 +7777,8 @@
       "stats": [
        "skills_at/10"
       ],
-      "need": 19,
-      "steps": 19,
+      "need": 20,
+      "steps": 20,
       "name": "0_"
      }
     ]

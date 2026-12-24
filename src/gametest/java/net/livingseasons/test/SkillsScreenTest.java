@@ -22,10 +22,10 @@ public class SkillsScreenTest implements FabricClientGameTest {
 	private static final SkillData DATA = new SkillData(
 		Map.ofEntries(Map.entry("woodcutting", 8000), Map.entry("mining", 3000), Map.entry("digging", 40), Map.entry("farming", 1500),
 			Map.entry("swords", 7000), Map.entry("archery", 100000), Map.entry("toughness", 300), Map.entry("fishing", 2200), Map.entry("agility", 700),
-			Map.entry("luck", 12000), Map.entry("axes", 2600), Map.entry("spears", 400), Map.entry("tridents", 1300), Map.entry("exploration", 6100)),
-		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4, "fishing", 1, "luck", 2, "axes", 1, "tridents", 1, "exploration", 2),
-		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75, "fi2", 12, "ag1", 3140, "lu3", 2, "ax2", 6),
-		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter", "luck:0", "treasure_sense"),
+			Map.entry("luck", 12000), Map.entry("axes", 2600), Map.entry("spears", 400), Map.entry("tridents", 1300), Map.entry("exploration", 6100), Map.entry("alchemy", 9000)),
+		Map.of("woodcutting", 2, "farming", 1, "swords", 2, "archery", 4, "fishing", 1, "luck", 2, "axes", 1, "tridents", 1, "exploration", 2, "alchemy", 2),
+		Map.of("mi1", 13, "sw3", 4, "fa2", 40, "to1", 75, "fi2", 12, "ag1", 3140, "lu3", 2, "ax2", 6, "al3#swiftness", 1, "al3#healing", 1),
+		Map.of("woodcutting:0", "log_carrier", "archery:0", "steady_aim", "archery:1", "headhunter", "luck:0", "treasure_sense", "alchemy:0", "quick_boil"),
 		Map.of(), Map.of());
 
 	@Override
