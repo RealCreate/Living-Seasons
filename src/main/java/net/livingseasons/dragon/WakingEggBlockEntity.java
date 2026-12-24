@@ -108,6 +108,9 @@ public class WakingEggBlockEntity extends BlockEntity {
 		level.playSound(null, pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.NEUTRAL, 0.6f, 1.9f);
 		level.sendParticles(new DustParticleOptions(dragon.kind().color, 1.8f), at.x, at.y + 0.6, at.z, 70, 0.6, 0.6, 0.6, 0);
 		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.6, at.z, 30, 0.2, 0.2, 0.2, 0.1);
+		if (back == null) {
+			net.livingseasons.deeds.Deeds.add(player, "dragon_hatched", 1);
+		}
 		player.sendSystemMessage(back == null ? Component.translatable("livingseasons.dragon.egg.hatched")
 			: Component.translatable("livingseasons.dragon.egg.back", dragon.getDisplayName()), false);
 	}

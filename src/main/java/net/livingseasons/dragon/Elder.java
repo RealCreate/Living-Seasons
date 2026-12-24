@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,19 @@ public final class Elder {
 		ElderItems.init();
 		ElderLair.init();
 		ElderStory.init();
+	}
+
+	/** Whether a player can read the recipe on the back of the chart. */
+	public static boolean knowsRecipe(ServerPlayer player) {
+		return ElderStory.knowsRecipe(player);
+	}
+
+	public static boolean isChart(ItemStack stack) {
+		return stack.is(ElderItems.CHART);
+	}
+
+	public static boolean isMemory(ItemStack stack) {
+		return ElderItems.isMemory(stack);
 	}
 
 	/** A player opens a brewing stand. */

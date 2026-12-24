@@ -346,6 +346,7 @@ public final class Stories {
 			news(player, "livingseasons.story.done", "livingseasons.story." + chapter.id(), "", Sign.DONE);
 			player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7f, 1);
 			Bands.teach(player, m -> 20);
+			Lore.say(player, chapter);
 		} else {
 			player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8f, 1.2f);
 		}
