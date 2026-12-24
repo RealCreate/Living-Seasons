@@ -54,7 +54,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 </tr>
 </table>
 
-47 new biomes join Minecraft's own, and every tree is grown from rules for its species, so no two are alike. Giant ones reach 120 blocks. Mountains rise to about y 450, and you set their height, the rivers, the trees and much more when you create the world.
+48 new biomes join Minecraft's own, and every tree is grown from rules for its species, so no two are alike. Giant ones reach 120 blocks. Mountains rise to about y 450, and you set their height, the rivers, the trees and much more when you create the world.
 
 **[Read more about the world →](docs/guide/world.md)**
 

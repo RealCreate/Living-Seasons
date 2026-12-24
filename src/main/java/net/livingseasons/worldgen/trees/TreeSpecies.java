@@ -25,6 +25,8 @@ public final class TreeSpecies {
 		PALM,
 		/** Bare limbs that sweep out and up, each with one big round puff of leaves at its end, like a cloud. */
 		CLOUD,
+		/** A stout trunk that opens into a dense fan of bare branches under one wide, domed roof of leaves: dragon blood trees. */
+		PARASOL,
 		/** Small and round, on almost no trunk. */
 		BUSH
 	}
@@ -35,6 +37,8 @@ public final class TreeSpecies {
 	public final Form form;
 	/** Wood and leaves by vanilla block name, e.g. "oak" for oak_log, oak_wood and oak_leaves. */
 	public String wood = "oak", leaves = "oak";
+	/** Wood of the branches where it differs from the trunk's; null is the same. */
+	public @Nullable String branches = null;
 	/** A second leaf block mixed in, and how much of the crown it takes. */
 	public String leaves2 = null;
 	public double leaves2Share = 0;
@@ -197,6 +201,10 @@ public final class TreeSpecies {
 		add("stone_pine", Form.UMBRELLA, "spruce", "spruce", 13, 19).trunk(0.7, 1.3, 3, 2).crown(0.6, 7).limbs(6, 1, 0.66, 0.05, 0.1).clump(3.4, 1.2, 0.3).bend(0.08);
 		add("mesquite", Form.SPREADING, "acacia", "acacia", 5, 8).trunk(0.6, 1.2, 3, 2).crown(0.14, 5).limbs(4, 1, 0.7, 0.02, 0.3).clump(2.4, 1.0, 0.5);
 		add("juniper", Form.SPREADING, "spruce", "acacia", 5, 9).trunk(0.7, 1.4, 3, 2).crown(0.18, 3.4).limbs(4, 1, 0.5, 0.05, 0.3).clump(2.1, 1.6, 0.45).mix("spruce", 0.3);
+		// Grey bark, and red branches under a dark evergreen roof.
+		add("dragon_blood", Form.PARASOL, "acacia", "spruce", 11, 16).trunk(1.05, 1.9, 6, 2.6).crown(0.44, 7.5).bend(0.05).branches = "stripped_mangrove";
+		add("great_dragon_blood", Form.PARASOL, "acacia", "spruce", 18, 24).trunk(1.75, 2, 9, 2.8).crown(0.44, 13).bend(0.04).branches = "stripped_mangrove";
+		add("young_dragon_blood", Form.PARASOL, "acacia", "spruce", 6, 9).trunk(0.6, 1.4, 4, 2).crown(0.5, 3.8).bend(0.08).branches = "stripped_mangrove";
 		// Blossom
 		add("cherry", Form.SPREADING, "cherry", "cherry", 10, 15).trunk(0.9, 1.7, 5, 2.4).crown(0.36, 7).limbs(5, 2, 0.74, 0.03, 0.24).clump(2.9, 1.6, 0.35).bend(0.14);
 		add("great_cherry", Form.SPREADING, "cherry", "cherry", 18, 25).trunk(2.0, 1.9, 8, 3).crown(0.34, 14).limbs(7, 3, 0.78, 0.02, 0.24).clump(3.3, 1.8, 0.35).bend(0.12);

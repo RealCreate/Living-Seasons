@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "livingseasons:rivers",
+  "continents": "minecraft:overworld/continents",
+  "spacing": 500.0,
+  "reach": 330.0,
+  "width": 1.0,
+  "springs": 0.17
+ }
+}
