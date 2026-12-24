@@ -139,9 +139,13 @@ final class BondGoals {
 			double near = 2 + dragon.getBbWidth() * 0.7;
 			if (dragon.distanceTo(friend) > near) {
 				Vec3 beside = dragon.position().subtract(friend.position()).multiply(1, 0, 1);
+				double up = friend.getY() - dragon.getY();
 				if (hop > 0) {
 					// Something is in the way on foot: a short flight, and down again wherever that ends.
-					if (--hop > 100 && beside.length() > near) {
+					if (--hop > 100 && up > 2) {
+						// Up the cliff first, a bit away from it, and then over its edge.
+						breed.fly(dragon, dragon.position().add(beside.normalize()).add(0, up + 3, 0), 0.4);
+					} else if (hop > 100 && beside.length() > near) {
 						breed.fly(dragon, friend.position().add(beside.normalize().scale(near * 0.8)).add(0, 1.5, 0), 0.4);
 					} else if (dragon.onGround()) {
 						hop = 0;
@@ -150,10 +154,11 @@ final class BondGoals {
 						breed.land(dragon);
 					}
 				} else if (dragon.tickCount % 10 == 0) {
-					stuck = dragon.getNavigation().moveTo(friend, 0.9) && dragon.getDeltaMovement().horizontalDistanceSqr() > 1e-5 ? 0 : stuck + 1;
+					var path = dragon.getNavigation().createPath(friend, 0);
+					stuck = path != null && (up < 3 || path.canReach()) && dragon.getNavigation().moveTo(path, 0.9) && dragon.getDeltaMovement().horizontalDistanceSqr() > 1e-5 ? 0 : stuck + 1;
 					if (stuck > 5) {
 						stuck = 0;
-						hop = 150;
+						hop = 150 + (int) Math.clamp(up * 12, 0, 240);
 					}
 				}
 			} else {
