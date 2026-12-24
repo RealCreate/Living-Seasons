@@ -39,6 +39,7 @@ final class BondGoals {
 		private int stuck;
 		private int homing;
 		private int hop;
+		private int late;
 
 		Shy(TamableAnimal dragon) {
 			this.dragon = dragon;
@@ -134,13 +135,20 @@ final class BondGoals {
 					VillageDragons.say(friend, "hungry", true);
 				}
 				dragon.getNavigation().stop();
+				late = 0;
 				return;
 			}
 			double near = 2 + dragon.getBbWidth() * 0.7;
 			if (dragon.distanceTo(friend) > near) {
 				Vec3 beside = dragon.position().subtract(friend.position()).multiply(1, 0, 1);
 				double up = friend.getY() - dragon.getY();
-				if (hop > 0) {
+				if (++late > 300) {
+					// Caught in a tree or a cleft: nobody should wait for it forever.
+					late = 0;
+					hop = 0;
+					breed.land(dragon);
+					VillageDragons.toFriend(dragon, friend);
+				} else if (hop > 0) {
 					// Something is in the way on foot: a short flight, and down again wherever that ends.
 					if (--hop > 100 && up > 2) {
 						// Up the cliff first, a bit away from it, and then over its edge.
@@ -162,6 +170,7 @@ final class BondGoals {
 					}
 				}
 			} else {
+				late = 0;
 				dragon.getNavigation().stop();
 				if (dragon.tickCount % 30 == 0) {
 					level.sendParticles(ParticleTypes.NOTE, dragon.getX(), dragon.getY(1.1), dragon.getZ(), 1, 0.3, 0.1, 0.3, 0.5);

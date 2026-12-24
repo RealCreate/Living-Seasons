@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.50.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Fixed: a village dragon that was caught in a tree or a cleft could stay there instead of coming to you for food. It now gets out after a while.
+
 ## 1.50.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

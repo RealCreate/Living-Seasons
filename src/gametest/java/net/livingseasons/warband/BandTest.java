@@ -53,7 +53,7 @@ import java.util.function.Function;
 /**
  * LS_PART=looks: pictures of everyone and of the book. LS_PART=band: companions and soldiers join, follow, hold, fight, fall and
  * are there again after the world was closed. LS_PART=army: an army comes in waves, harms no villagers, animals or fields, and is
- * beaten. LS_PART=photos: staged scenes in a real village, only on request. LS_PART=dragon: a village gets the dragon it wishes for. LS_PART=story: the first chapter in a real village, up to the knight in the next one.
+ * beaten. LS_PART=photos: staged scenes in a real village, only on request. LS_PART=dragon: a village gets the dragon it wishes for (stuck|dragon: it is shut in on the way to its food). LS_PART=story: the first chapter in a real village, up to the knight in the next one.
  */
 public class BandTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -517,6 +517,18 @@ public class BandTest implements FabricClientGameTest {
 				p.getInventory().add(VillageDragons.breed("livingseasons:frost").foods(p.level()).getFirst().copyWithCount(16));
 				return 0;
 			});
+			if (PART.contains("stuck")) {
+				// Shut in on all sides, it must still get to a friend with food in the end.
+				on(server, p -> {
+					BlockPos in = dragon(p).blockPosition();
+					for (BlockPos at : BlockPos.betweenClosed(in.offset(-4, -1, -4), in.offset(4, 5, 4))) {
+						if (Math.abs(at.getX() - in.getX()) == 4 || Math.abs(at.getZ() - in.getZ()) == 4 || at.getY() == in.getY() + 5) {
+							p.level().setBlockAndUpdate(at, Blocks.BARRIER.defaultBlockState());
+						}
+					}
+					return 0;
+				});
+			}
 			for (int i = 0; i < 80 && on(server, p -> dragon(p).distanceTo(p)) > 4.5; i++) {
 				context.waitTicks(5);
 				face(server);
