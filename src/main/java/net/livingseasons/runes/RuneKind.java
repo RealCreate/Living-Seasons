@@ -23,6 +23,8 @@ public enum RuneKind {
 	public static final float TABLET_PRICE = 1.5f;
 	/** What travel with the book asks compared to a runestone. It needs no stone and no tablet, so stones stay the better way. */
 	public static final float BOOK_PRICE = 2f;
+	/** To a place without a stone. */
+	public static final float WAYPOINT_PRICE = 3f;
 
 	public final String id;
 	/** In blocks. */

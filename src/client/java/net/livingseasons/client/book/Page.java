@@ -5,6 +5,7 @@ import net.livingseasons.client.deeds.Seals;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
@@ -47,8 +48,27 @@ abstract class Page {
 	void shown() {
 	}
 
+	/** The book is put away. */
+	void closed() {
+	}
+
 	/** The mouse did something on the page, outside of all spots. Returns whether the page cares. */
 	boolean pressed(float x, float y) {
+		return false;
+	}
+
+	/** The same with the right button. */
+	boolean marked(float x, float y) {
+		return false;
+	}
+
+	/** A letter was typed. Returns whether the page writes it down. */
+	boolean typed(String letter) {
+		return false;
+	}
+
+	/** A key was pressed. Returns whether the page takes it, so that the book does nothing with it. */
+	boolean pressed(KeyEvent key) {
 		return false;
 	}
 

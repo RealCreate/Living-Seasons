@@ -4,11 +4,13 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.Runestones;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.Skills;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -63,11 +65,16 @@ public final class OpenBooks {
 		}
 	}
 
-	/** Server to client: what is in it. The runestones come as {@link net.livingseasons.runes.RunePayloads.OpenMap}. */
-	public record Contents(int travelLevel, List<Entry> recipes) implements CustomPacketPayload {
+	/**
+	 * Server to client: what is in it. The runestones come as {@link net.livingseasons.runes.RunePayloads.OpenMap}.
+	 *
+	 * @param places every dimension the player has been to, and where they were last
+	 */
+	public record Contents(int travelLevel, int waypointLevel, float waypointPrice, List<GlobalPos> places, List<Entry> recipes) implements CustomPacketPayload {
 		public static final Type<Contents> TYPE = new Type<>(LivingSeasons.id("book"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Contents> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, Contents::travelLevel, Entry.CODEC.apply(ByteBufCodecs.list()), Contents::recipes, Contents::new);
+			ByteBufCodecs.VAR_INT, Contents::travelLevel, ByteBufCodecs.VAR_INT, Contents::waypointLevel, ByteBufCodecs.FLOAT, Contents::waypointPrice,
+			GlobalPos.STREAM_CODEC.apply(ByteBufCodecs.list()), Contents::places, Entry.CODEC.apply(ByteBufCodecs.list()), Contents::recipes, Contents::new);
 
 		@Override
 		public Type<Contents> type() {
@@ -76,11 +83,13 @@ public final class OpenBooks {
 	}
 
 	public static void init() {
+		Waypoints.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Contents.TYPE, Contents.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			ServerPlayNetworking.send(player, new Contents(SeasonsConfig.INSTANCE.bookTravelLevel, recipes(player)));
+			ServerPlayNetworking.send(player, new Contents(SeasonsConfig.INSTANCE.bookTravelLevel, SeasonsConfig.INSTANCE.waypointTravelLevel,
+				SeasonsConfig.INSTANCE.runestoneCost * RuneKind.WAYPOINT_PRICE, Explored.places(player), recipes(player)));
 			Runestones.openBook(player);
 		});
 	}
@@ -88,6 +97,11 @@ public final class OpenBooks {
 	/** Whether the skill of a player is high enough to travel with the book. */
 	public static boolean mayTravel(Player player) {
 		return player.isCreative() || Skills.data(player).bestLevel(TRAVEL_SKILL) >= SeasonsConfig.INSTANCE.bookTravelLevel;
+	}
+
+	/** The same for places that the player marked, where no stone stands. */
+	public static boolean mayTravelAnywhere(Player player) {
+		return player.isCreative() || Skills.data(player).bestLevel(TRAVEL_SKILL) >= SeasonsConfig.INSTANCE.waypointTravelLevel;
 	}
 
 	private static List<Entry> recipes(ServerPlayer player) {

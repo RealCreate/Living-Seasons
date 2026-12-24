@@ -8,14 +8,17 @@ import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.compat.DrawnScreen;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.runes.RuneKind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -114,6 +117,20 @@ public final class OpenBook extends DrawnScreen {
 	/** The level of the skill that lets the book travel. */
 	int travelLevel() {
 		return contents == null ? SeasonsConfig.INSTANCE.bookTravelLevel : contents.travelLevel();
+	}
+
+	/** The level from which it also travels to places without a stone. */
+	int waypointLevel() {
+		return contents == null ? SeasonsConfig.INSTANCE.waypointTravelLevel : contents.waypointLevel();
+	}
+
+	float waypointPrice() {
+		return contents == null ? SeasonsConfig.INSTANCE.runestoneCost * RuneKind.WAYPOINT_PRICE : contents.waypointPrice();
+	}
+
+	/** Where the player was last in every dimension they know. */
+	List<GlobalPos> places() {
+		return contents == null ? List.of() : contents.places();
 	}
 
 	int contentsAge() {
@@ -509,6 +526,14 @@ public final class OpenBook extends DrawnScreen {
 		if (super.mouseClicked(event, twice)) {
 			return true;
 		}
+		if (event.isRightMouse()) {
+			for (boolean left : new boolean[]{true, false}) {
+				float[] place = onPage(left, event.x(), event.y());
+				if (place != null && side(left).marked(place[0], place[1])) {
+					return true;
+				}
+			}
+		}
 		if (!event.isLeftMouse()) {
 			return false;
 		}
@@ -565,6 +590,9 @@ public final class OpenBook extends DrawnScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (!spreads.isEmpty() && (side(true).pressed(event) || side(false).pressed(event))) {
+			return true;
+		}
 		if (minecraft.options.keyInventory.matches(event) || BookKey.matches(event)) {
 			onClose();
 			return true;
@@ -574,6 +602,11 @@ public final class OpenBook extends DrawnScreen {
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		return !spreads.isEmpty() && event.isAllowedChatCharacter() && (side(true).typed(event.codepointAsString()) || side(false).typed(event.codepointAsString())) || super.charTyped(event);
 	}
 
 	// --- Buttons of the book itself ---
@@ -674,6 +707,7 @@ public final class OpenBook extends DrawnScreen {
 	@Override
 	public void removed() {
 		super.removed();
+		spreads.forEach(s -> s.right.closed());
 		MapPages.closed();
 	}
 

@@ -72,6 +72,8 @@ public final class SeasonsConfig {
 	public float runestoneCost = 1f;
 	/** From which level of Exploration on the book (B) can take you to your runestones from anywhere. 0 lets everyone, 101 nobody. */
 	public int bookTravelLevel = 40;
+	/** The same for the places you marked on its map yourself. */
+	public int waypointTravelLevel = 60;
 
 	// --- Your own dragon ---
 	/** How many minutes a dragon egg has to lie warm until it hatches. A fallen dragon comes back in a quarter of that. */
@@ -102,6 +104,9 @@ public final class SeasonsConfig {
 	public boolean seasonDialPinned = false;
 	/** "small", "medium" or "large". */
 	public String seasonDialSize = "medium";
+
+	/** The ring below the dial that turns with you, with the four winds, degrees and your waypoints. */
+	public boolean compassRing = true;
 
 	/** The name of a biome or dimension, for a moment after you enter it. */
 	public boolean placeTitles = true;
@@ -162,6 +167,7 @@ public final class SeasonsConfig {
 		dangerStrength = Math.clamp(dangerStrength, 0f, 10f);
 		runestoneCost = Math.clamp(runestoneCost, 0f, 10f);
 		bookTravelLevel = Math.clamp(bookTravelLevel, 0, 101);
+		waypointTravelLevel = Math.clamp(waypointTravelLevel, 0, 101);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
 		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
 			difficulty = "normal";

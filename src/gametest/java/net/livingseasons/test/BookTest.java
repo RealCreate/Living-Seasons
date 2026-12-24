@@ -136,9 +136,9 @@ public class BookTest implements FabricClientGameTest {
 		context.runOnClient(mc -> book(mc).turnTo(Part.MAP));
 		context.waitTicks(40);
 		// The third stone of the list, then the place where the button would be.
-		click(context, false, 80, 34 + 2 * 18 + 9);
+		click(context, false, 80, 46 + 2 * 16 + 8);
 		context.waitTicks(3);
-		click(context, false, 91, 183);
+		click(context, false, 91, 187);
 		context.waitTicks(60);
 		check(moved(server, start) < 5, "Without the skill the book must not travel");
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof OpenBook), "The book must stay open");
@@ -150,7 +150,7 @@ public class BookTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.takeScreenshot("book_map_unlocked");
 		int before = on(server, p -> p.experienceLevel);
-		click(context, false, 91, 183);
+		click(context, false, 91, 187);
 		context.waitTicks(3);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc)) == null, "The travel button must close the book");
 		context.waitTicks(110);
@@ -170,11 +170,11 @@ public class BookTest implements FabricClientGameTest {
 		check(moved(server, there) < 5, "A resting book must not travel");
 	}
 
-	private static double moved(TestServerContext server, double[] from) {
+	static double moved(TestServerContext server, double[] from) {
 		return on(server, p -> Math.hypot(p.getX() - from[0], p.getZ() - from[1]));
 	}
 
-	private static void level(ServerPlayer player, int exploration) {
+	static void level(ServerPlayer player, int exploration) {
 		Skills.set(player, SkillData.EMPTY.withPassed(Skill.EXPLORATION, 4).withXp(Skill.EXPLORATION, Leveling.totalXpFor(exploration)));
 	}
 
@@ -182,12 +182,16 @@ public class BookTest implements FabricClientGameTest {
 		return player.getRecipeBook().contains(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("livingseasons", recipe)));
 	}
 
-	private static OpenBook book(net.minecraft.client.Minecraft mc) {
+	static OpenBook book(net.minecraft.client.Minecraft mc) {
 		return (OpenBook) ClientCompat.screen(mc);
 	}
 
 	/** Clicks a place on one of the two pages. */
-	private static void click(ClientGameTestContext context, boolean left, int x, int y) {
+	static void click(ClientGameTestContext context, boolean left, int x, int y) {
+		click(context, left, x, y, InputConstants.MOUSE_BUTTON_LEFT);
+	}
+
+	static void click(ClientGameTestContext context, boolean left, float x, float y, int button) {
 		double[] at = context.computeOnClient(mc -> {
 			double[] place = book(mc).screenPlace(left, x, y);
 			double gui = mc.getWindow().getScreenWidth() / (double) ClientCompat.screen(mc).width;
@@ -195,7 +199,7 @@ public class BookTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTick();
-		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(button);
 		context.waitTick();
 	}
 }

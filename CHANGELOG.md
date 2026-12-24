@@ -11,6 +11,9 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - **A guide** of 14 topics, from your first skill to the elder dragon, that shows what you have done and what comes next.
 - **Recipes to discover.** Find the right thing and a recipe of the mod appears in the book. Until then it tells you what to look for.
 - **Travel with the book.** Its map shows your runestones and where the quest line leads. From Exploration 40 on it takes you to every runestone you have woken, from anywhere. It costs twice as much as from a stone, and then it rests for 5 minutes. `bookTravelLevel` in the settings changes the level.
+- **The map grows as you explore.** It shows what you have seen, in the Overworld, the Nether and the End, and the rest stays blank. What you explored before counts too.
+- **Your own waypoints.** Mark where you stand or right-click the map, then give the place a name and a color. From Exploration 60 on the book takes you there as well, if you have seen the place, for three times the price of a runestone trip.
+- **A compass ring** hangs below the season dial and turns with you, with N, E, S, W and degrees. It shows your waypoints, and follows the one you choose, or a runestone, with its name and how far it is. In the Nether and the End it shows too. A click on the compass on the map switches it off.
 - **The world has a story.** Your book is almost empty at first, and 28 torn pages come back as you play. They tell why there are seasons, who built the roads and the runestones, what the four clans want and where the elder dragon went. What you did before counts too.
 - **A hint for what comes next**, also after the last chapter of the quest line, all the way to the elder dragon.
 - Your companions have something to say when a chapter ends.

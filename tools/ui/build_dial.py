@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from build_ui import GOLD, GOLD_D, GOLD_L, LEATHER, RED, big, paper
+from build_ui import BAYER, GOLD, GOLD_D, GOLD_L, LEATHER, RED, big, paper
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/main/resources/assets/livingseasons"
 GUI = ASSETS / "textures/gui/dial"
@@ -211,6 +211,42 @@ def digits():
         {"type": "bitmap", "file": "livingseasons:font/dial.png", "height": 5, "ascent": 5, "chars": ["0123456789"]}]}, indent=1) + "\n")
 
 
+def compass():
+    """The frame of the compass ring, around the season dial. The game draws the winds and numbers, which turn."""
+    width, height = 292, 90
+    gap, rim, band, edge, outer = 128, 140, 144, 156, 162
+    half = Image.new("RGBA", (256, 64))
+    px = half.load()
+    mid = width // 4
+    night = ((22, 32, 66), (28, 42, 82))
+    for y in range(height // 2):
+        for x in range(width // 2):
+            dx, dy = x + 0.5 - mid, y + 0.5 + CENTER_Y / 2
+            r = float(np.hypot(dx, dy)) * 2
+            angle = np.degrees(np.arctan2(dx, dy))
+            if gap <= r < rim:
+                # Leather, with a gold stud here and there.
+                stud = abs((angle + 6) % 12 - 6) * np.pi / 180 * r < 1.4 and abs(r - 135) < 1.5
+                c = GOLD if stud else LEATHER[2] if BAYER[y % 4][x % 4] < 0.3 else LEATHER[1]
+            elif rim <= r < band:
+                c = (OUTLINE, GOLD)[int((r - rim) / 2)]
+            elif band <= r < edge:
+                c = night[int(BAYER[y % 4][x % 4] < (r - band) / (edge - band))]
+            elif edge <= r < outer:
+                c = (GOLD_L, GOLD_D if int(angle // 4) % 2 else GOLD, OUTLINE)[int((r - edge) / 2)]
+            else:
+                continue
+            px[x, y] = (*c, 255)
+    d = ImageDraw.Draw(half)
+    # The hand, which shows where you look.
+    foot = (edge - CENTER_Y) // 2
+    d.line((mid - 1, foot - 1, mid, foot - 1), fill=GOLD_L)
+    d.line((mid - 2, foot, mid + 1, foot), fill=GOLD_L)
+    d.rectangle((mid - 2, foot + 1, mid + 1, foot + 2), fill=RED)
+    big(half).save(GUI / "compass.png", optimize=True)
+
+
 wheel()
 ring()
 digits()
+compass()

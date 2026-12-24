@@ -1,7 +1,9 @@
 package net.livingseasons.client.hud;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.book.Waypoints.Waypoint;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
@@ -16,13 +18,18 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Locale;
 
 /**
  * The lower part of a big medieval dial that hangs from the top of the screen. The golden ring stands still.
  * The wheel inside it turns with the year, so today is always in the middle and the next season comes in from
  * the right. Most of the time only the sign with the day shows. At sunrise the dial comes down, turns to the new
  * day and goes back up, unless the player keeps it down. Two medallions on the ring show this season and the next. In the middle, the sun and the moon cross a small sky.
+ * Around it lies the {@link CompassRing}, which also shows where there are no seasons.
  * The art comes from tools/ui/build_dial.py, which has the same sizes.
  */
 public final class SeasonDial {
@@ -40,6 +47,8 @@ public final class SeasonDial {
 	private static final int EMBLEM_X = 72;
 	private static final int EMBLEM_Y = 27;
 	private static final int HEIGHT = PLAQUE_Y + 16;
+	/** The sign below the compass ring with the place you follow. */
+	private static final int LABEL = 15;
 	/** How far up the dial goes when only the sign shows. A little of the ring still holds it. */
 	private static final int TUCKED = PLAQUE_Y - 2;
 	/** When the wheel turns to the new day, and when the dial goes back up, in seconds after it began to come down. */
@@ -81,13 +90,22 @@ public final class SeasonDial {
 	/** The day the dial shows, counted through the year. */
 	private static int day = -1;
 	private static long lastFrame;
+	/** 1 while the sign with the place you follow is out. */
+	private static float leading;
+	private static @Nullable Waypoint goal;
 
 	private SeasonDial() {
 	}
 
 	public static void reset() {
-		shown = -1f;
 		raised = 1f;
+		leading = 0f;
+		goal = null;
+		forgetSeason();
+	}
+
+	private static void forgetSeason() {
+		shown = -1f;
 		down = 0f;
 		visit = -1f;
 		day = -1;
@@ -101,7 +119,16 @@ public final class SeasonDial {
 	/** How much of the dial hangs into the screen, in GUI pixels. Goes in steps of one pixel of the screen, so it glides. */
 	private static float extent() {
 		int gui = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
-		return Math.round((1f - ease(raised)) * (HEIGHT - (1f - ease(down)) * TUCKED) * scale() * gui) / (float) gui;
+		return Math.round((1f - ease(raised)) * (full() - (1f - ease(down)) * TUCKED) * scale() * gui) / (float) gui;
+	}
+
+	/** The height of all that hangs down, in its own pixels. */
+	private static float full() {
+		return compass() ? CompassRing.HEIGHT + LABEL * ease(leading) : HEIGHT;
+	}
+
+	private static boolean compass() {
+		return SeasonsConfig.INSTANCE.compassRing;
 	}
 
 	/** True when only the sign with the day shows. */
@@ -124,15 +151,16 @@ public final class SeasonDial {
 		return t * t * (3f - 2f * t);
 	}
 
+	/** Whether the dial itself shows. The compass ring can hang there without it. */
 	private static boolean available(Minecraft mc) {
-		return SeasonClock.isActive() && mc.player != null && mc.level != null
+		return SeasonsConfig.INSTANCE.seasonDial && SeasonClock.isActive() && mc.player != null && mc.level != null
 			&& mc.level.dimensionType().hasSkyLight() && mc.level.dimension() != Level.END;
 	}
 
 	/** Switched off, or out of the way of the player list, the debug text and open screens. */
 	private static boolean covered(Minecraft mc) {
 		Screen screen = ClientCompat.screen(mc);
-		return !SeasonsConfig.INSTANCE.seasonDial || screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
+		return screen != null && !(screen instanceof ChatScreen) || mc.options.keyPlayerList.isDown() || mc.getDebugOverlay().showDebugScreen();
 	}
 
 	/** Moves the wheel and the dial. Called once a frame, before anything at the top of the screen is drawn. */
@@ -141,13 +169,21 @@ public final class SeasonDial {
 		long now = System.nanoTime();
 		float seconds = Math.clamp((now - lastFrame) / 1e9f, 0f, 0.1f);
 		lastFrame = now;
-		if (!available(mc)) {
+		boolean seasons = available(mc);
+		if (mc.player == null || mc.level == null || !seasons && !compass()) {
 			reset();
 			return;
 		}
+		Waypoint followed = compass() ? CompassRing.followed(mc.player) : null;
+		goal = followed == null ? goal : followed;
+		leading = Math.clamp(leading + (followed == null ? -seconds : seconds) * 5f, 0f, 1f);
 		boolean covered = covered(mc);
 		boolean pinned = SeasonsConfig.INSTANCE.seasonDialPinned;
 		raised = Math.clamp(raised + (covered ? seconds : -seconds) * 4f, 0f, 1f);
+		if (!seasons) {
+			forgetSeason();
+			return;
+		}
 		int today = SeasonClock.dayOfYear();
 		if (day < 0) {
 			// Shows the season once when you enter a world.
@@ -198,7 +234,8 @@ public final class SeasonDial {
 
 	public static void extract(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (raised >= 1f || !available(mc)) {
+		boolean seasons = available(mc);
+		if (raised >= 1f || mc.player == null || mc.level == null || !seasons && !compass() || seasons && day < 0) {
 			return;
 		}
 		Font font = mc.font;
@@ -206,14 +243,25 @@ public final class SeasonDial {
 		var pose = g.pose();
 		pose.pushMatrix();
 		float scale = scale();
-		pose.translate(middle, extent() - HEIGHT * scale);
+		pose.translate(middle, extent() - full() * scale);
 		pose.scale(scale, scale);
+		if (compass()) {
+			if (goal != null && leading > 0f) {
+				label(g, font, mc.player, goal);
+			}
+			CompassRing.extract(g, font, mc.player, CENTER_Y, full() - extent() / scale);
+		}
 
 		if (down > 0f) {
 			sky(g, mc);
 			wheel(g, font);
 		}
 		ClientCompat.blit(g, RING, -RING_W / 2, 0, 0, 0, RING_W, RING_H, 256, 128);
+		if (!seasons) {
+			sign(g, font, PlaceNames.dimension(mc.level.dimension()), PLAQUE_Y);
+			pose.popMatrix();
+			return;
+		}
 		// On the ring: this season at the left, the next one at the right.
 		medallion(g, -EMBLEM_X - 1, EMBLEM_Y, season());
 		medallion(g, EMBLEM_X, EMBLEM_Y, (season() + 1) % 4);
@@ -409,13 +457,25 @@ public final class SeasonDial {
 	}
 
 	private static void plaque(GuiGraphicsExtractor g, Font font) {
-		Component text = Component.translatable("hud.livingseasons.day", day % days() + 1, days());
+		int half = sign(g, font, Component.translatable("hud.livingseasons.day", day % days() + 1, days()), PLAQUE_Y);
+		medallion(g, -half - 5, PLAQUE_Y + 8, season());
+	}
+
+	/** The place you follow and how far it is. It slides out from behind the ring. */
+	private static void label(GuiGraphicsExtractor g, Font font, Player player, Waypoint goal) {
+		String away = String.format(Locale.ROOT, "%,d", Math.round(goal.distance(player)));
+		Component text = Component.literal(Seals.cut(font, goal.name(), 134 - font.width(away))).append(Component.literal("  " + away).withColor(Seals.GOLD_INK & 0xFFFFFF));
+		sign(g, font, text, CompassRing.HEIGHT - 16 + Math.round(LABEL * ease(leading)));
+	}
+
+	/** A sign with a text. Returns half its width. */
+	private static int sign(GuiGraphicsExtractor g, Font font, Component text, int y) {
 		int width = font.width(text);
 		// Even, so that the big pixels stay whole.
 		int half = Math.clamp((width / 2 + 9) / 2 * 2, 34, 80);
-		ClientCompat.blit(g, RING, -half, PLAQUE_Y, 0, 64, half, 16, 256, 128);
-		ClientCompat.blit(g, RING, 0, PLAQUE_Y, 160 - half, 64, half, 16, 256, 128);
-		g.text(font, text, -width / 2, PLAQUE_Y + 4, INK, false);
-		medallion(g, -half - 5, PLAQUE_Y + 8, season());
+		ClientCompat.blit(g, RING, -half, y, 0, 64, half, 16, 256, 128);
+		ClientCompat.blit(g, RING, 0, y, 160 - half, 64, half, 16, 256, 128);
+		g.text(font, text, -width / 2, y + 4, INK, false);
+		return half;
 	}
 }

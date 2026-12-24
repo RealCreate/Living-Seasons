@@ -103,13 +103,14 @@ public final class RunePayloads {
 	}
 
 	/** Client to server: draw me the land around here. */
-	public record AskLand(int centerX, int centerZ, int blocksPerCell) implements CustomPacketPayload {
+	public record AskLand(ResourceKey<Level> dimension, int centerX, int centerZ, int blocksPerCell) implements CustomPacketPayload {
 		public static final Type<AskLand> TYPE = id("ask_land");
 		public static final StreamCodec<RegistryFriendlyByteBuf, AskLand> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeResourceKey(p.dimension);
 			buf.writeVarInt(p.centerX);
 			buf.writeVarInt(p.centerZ);
 			buf.writeVarInt(p.blocksPerCell);
-		}, buf -> new AskLand(buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+		}, buf -> new AskLand(buf.readResourceKey(Registries.DIMENSION), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
 
 		@Override
 		public Type<AskLand> type() {
@@ -118,14 +119,15 @@ public final class RunePayloads {
 	}
 
 	/** Server to client: the land, one byte for each cell of the map, see {@link LandSketch}. */
-	public record Land(int centerX, int centerZ, int blocksPerCell, byte[] cells) implements CustomPacketPayload {
+	public record Land(ResourceKey<Level> dimension, int centerX, int centerZ, int blocksPerCell, byte[] cells) implements CustomPacketPayload {
 		public static final Type<Land> TYPE = id("land");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Land> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeResourceKey(p.dimension);
 			buf.writeVarInt(p.centerX);
 			buf.writeVarInt(p.centerZ);
 			buf.writeVarInt(p.blocksPerCell);
 			buf.writeByteArray(p.cells);
-		}, buf -> new Land(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readByteArray(LandSketch.WIDTH * LandSketch.HEIGHT)));
+		}, buf -> new Land(buf.readResourceKey(Registries.DIMENSION), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readByteArray(LandSketch.WIDTH * LandSketch.HEIGHT)));
 
 		@Override
 		public Type<Land> type() {

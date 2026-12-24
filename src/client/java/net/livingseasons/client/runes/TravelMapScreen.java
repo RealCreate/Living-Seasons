@@ -89,13 +89,13 @@ public class TravelMapScreen extends DrawnScreen {
 		if (texture == null) {
 			texture = new PaintedTexture(LivingSeasons.id("travel_map"), LandSketch.WIDTH, LandSketch.HEIGHT);
 		}
-		texture.paint(LandPainter.paint(newer));
+		texture.paint(LandPainter.paint(newer, false));
 		land = newer;
 	}
 
 	private void askLand() {
-		if (shown == Level.OVERWORLD && minecraft.level != null && minecraft.level.dimension() == Level.OVERWORLD) {
-			ClientPlayNetworking.send(new RunePayloads.AskLand((int) Math.round(centerX), (int) Math.round(centerZ), blocksPerCell()));
+		if (minecraft.level != null) {
+			ClientPlayNetworking.send(new RunePayloads.AskLand(shown, (int) Math.round(centerX), (int) Math.round(centerZ), blocksPerCell()));
 		}
 	}
 
@@ -238,6 +238,7 @@ public class TravelMapScreen extends DrawnScreen {
 				centerZ = stone.pos().getZ();
 			}
 		}
+		askLand();
 	}
 
 	private void zoom(int by) {
@@ -414,7 +415,7 @@ public class TravelMapScreen extends DrawnScreen {
 
 	private void drawLand(GuiGraphicsExtractor g) {
 		RunePayloads.Land drawn = land;
-		if (drawn == null || texture == null || shown != Level.OVERWORLD) {
+		if (drawn == null || texture == null || shown != drawn.dimension()) {
 			return;
 		}
 		// Until the new land arrives, the old one moves and grows with the map.

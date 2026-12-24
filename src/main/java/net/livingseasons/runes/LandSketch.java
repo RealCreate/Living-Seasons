@@ -3,10 +3,11 @@ package net.livingseasons.runes;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.book.Explored;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.season.SeasonClock;
-import net.livingseasons.skills.Exploring;
 import net.livingseasons.worldgen.BiomeLookup;
+import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerChunkCache;
@@ -24,7 +25,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.LongPredicate;
 
 /**
  * The land on the travel map: for every cell what kind of land lies there, worked out from the world generator on other
@@ -33,16 +33,19 @@ import java.util.function.LongPredicate;
 public final class LandSketch {
 	/** Cells across and down. */
 	public static final int WIDTH = 122, HEIGHT = 84;
-	/** What a cell can be. The order must match TravelMapScreen. */
+	/** What a cell can be. The order must match LandPainter. */
 	public static final byte UNKNOWN = 0, DEEP = 1, SEA = 2, RIVER = 3, BEACH = 4, PLAINS = 5, FOREST = 6, CONIFER = 7, JUNGLE = 8, MOUNTAIN = 9, DESERT = 10,
-		BADLANDS = 11, SAVANNA = 12, SWAMP = 13, SNOW = 14;
+		BADLANDS = 11, SAVANNA = 12, SWAMP = 13, SNOW = 14, WASTES = 15, CRIMSON = 16, WARPED = 17, SOUL = 18, BASALT = 19, LAVA = 20, END = 21, CHORUS = 22,
+		CRYSTAL = 23, VOID = 24;
 	/** Set on top of the kind of land where a road runs. */
 	public static final byte ROAD = 64;
 	/** Zoom levels, in blocks per cell. */
 	public static final int[] ZOOMS = {4, 8, 16, 32, 64};
-	/** Around stones you know, and around yourself, you know the land this far. */
+	/** Around stones you know, you know the land this far. */
 	private static final int KNOWN_AROUND = 400;
 	private static final int ROWS = 14;
+	/** Where nothing solid is at any of these heights lies a lava sea of the Nether, or the void of the End. */
+	private static final int[] LAVA_HEIGHTS = {31, 38}, ISLAND_HEIGHTS = {44, 54, 62, 70, 80};
 
 	private static final Map<Holder<Biome>, Byte> KINDS = new ConcurrentHashMap<>();
 	/** Players whose map is being drawn, with the newest place they asked for since. Server thread only. */
@@ -62,7 +65,7 @@ public final class LandSketch {
 			valid |= zoom == ask.blocksPerCell();
 		}
 		if (!valid || Math.abs((long) ask.centerX()) > Level.MAX_LEVEL_SIZE || Math.abs((long) ask.centerZ()) > Level.MAX_LEVEL_SIZE
-				|| player.level().dimension() != Level.OVERWORLD) {
+				|| player.level().getServer().getLevel(ask.dimension()) == null) {
 			return;
 		}
 		// One at a time for each player. Whoever scrolls quickly gets only the last place.
@@ -75,12 +78,12 @@ public final class LandSketch {
 	}
 
 	private static void draw(ServerPlayer player, RunePayloads.AskLand ask) {
-		ServerLevel level = player.level();
-		LongPredicate seen = Exploring.seenLand(player);
+		ServerLevel level = player.level().getServer().getLevel(ask.dimension());
+		Explored.look(player);
+		Explored.Land seen = Explored.of(player, ask.dimension());
 		List<int[]> known = new ArrayList<>();
-		known.add(new int[]{player.getBlockX(), player.getBlockZ()});
 		for (StoneBook.Stone stone : Runestones.known(player)) {
-			if (stone.dimension() == Level.OVERWORLD) {
+			if (stone.dimension() == ask.dimension()) {
 				known.add(new int[]{stone.pos().getX(), stone.pos().getZ()});
 			}
 		}
@@ -98,17 +101,19 @@ public final class LandSketch {
 			if (player.hasDisconnected()) {
 				return;
 			}
-			ServerPlayNetworking.send(player, new RunePayloads.Land(ask.centerX(), ask.centerZ(), ask.blocksPerCell(), cells));
+			ServerPlayNetworking.send(player, new RunePayloads.Land(ask.dimension(), ask.centerX(), ask.centerZ(), ask.blocksPerCell(), cells));
 			if (newest != null && !newest.equals(ask)) {
 				ask(player, newest);
 			}
 		}));
 	}
 
-	private static void lookUp(ServerLevel level, RunePayloads.AskLand ask, LongPredicate seen, List<int[]> known, byte[] cells, int from) {
+	private static void lookUp(ServerLevel level, RunePayloads.AskLand ask, Explored.Land seen, List<int[]> known, byte[] cells, int from) {
 		ServerChunkCache chunks = level.getChunkSource();
 		// Each thread has its own lookup, because it remembers the last place it was asked about.
 		BiomeLookup land = Compat.biomeLookup(chunks.getGenerator(), chunks.randomState());
+		boolean nether = level.dimension() == Level.NETHER;
+		TerrainDensity rock = nether || level.dimension() == Level.END ? Compat.terrainDensity(chunks.getGenerator(), chunks.randomState()) : null;
 		int y = level.getSeaLevel() >> 2;
 		int scale = ask.blocksPerCell();
 		for (int row = from; row < Math.min(HEIGHT, from + ROWS); row++) {
@@ -116,14 +121,27 @@ public final class LandSketch {
 				int x = ask.centerX() + (column - WIDTH / 2) * scale;
 				int z = ask.centerZ() + (row - HEIGHT / 2) * scale;
 				if (isKnown(x, z, seen, known)) {
-					cells[row * WIDTH + column] = KINDS.computeIfAbsent(land.at(x >> 2, y, z >> 2), LandSketch::kind);
+					cells[row * WIDTH + column] = rock != null && isOpen(rock, nether ? LAVA_HEIGHTS : ISLAND_HEIGHTS, x, z) ? nether ? LAVA : VOID
+						: KINDS.computeIfAbsent(land.at(x >> 2, y, z >> 2), LandSketch::kind);
 				}
 			}
 		}
 	}
 
+	private static boolean isOpen(TerrainDensity rock, int[] heights, int x, int z) {
+		for (int y : heights) {
+			if (rock.at(x, y, z) > 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Roads through land that the player knows. */
 	private static void roads(ServerLevel level, RunePayloads.AskLand ask, byte[] cells) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return;
+		}
 		int scale = ask.blocksPerCell();
 		int left = ask.centerX() - WIDTH / 2 * scale;
 		int top = ask.centerZ() - HEIGHT / 2 * scale;
@@ -139,7 +157,7 @@ public final class LandSketch {
 	}
 
 	/** The edge of what you know is frayed, not straight. */
-	private static boolean isKnown(int x, int z, LongPredicate seen, List<int[]> known) {
+	private static boolean isKnown(int x, int z, Explored.Land seen, List<int[]> known) {
 		float fray = SeasonClock.hash01(x, 7, z);
 		for (int[] at : known) {
 			double reach = KNOWN_AROUND - fray * 70;
@@ -148,19 +166,17 @@ public final class LandSketch {
 				return true;
 			}
 		}
-		int reach = 230 - (int) (fray * 70);
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				if (seen.test(Exploring.stretch(Level.OVERWORLD, x + dx * reach, z + dz * reach))) {
-					return true;
-				}
-			}
-		}
-		return false;
+		return seen.has(x + (int) ((SeasonClock.hash01(x, 5, z) - 0.5f) * 40), z + (int) ((fray - 0.5f) * 40));
 	}
 
 	static byte kind(Holder<Biome> biome) {
 		String path = biome.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+		if (biome.is(BiomeTags.IS_NETHER)) {
+			return has(path, "crimson", "fungal", "ember") ? CRIMSON : has(path, "warped", "frostfire") ? WARPED : has(path, "soul") ? SOUL
+				: has(path, "basalt", "ash", "obsidian") ? BASALT : WASTES;
+		} else if (biome.is(BiomeTags.IS_END)) {
+			return has(path, "chorus") ? CHORUS : has(path, "crystal", "starlit") ? CRYSTAL : has(path, "spires") ? MOUNTAIN : has(path, "amber") ? SAVANNA : END;
+		}
 		float temperature = biome.value().getBaseTemperature();
 		if (biome.is(BiomeTags.IS_DEEP_OCEAN)) {
 			return DEEP;
