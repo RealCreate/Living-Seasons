@@ -1,0 +1,128 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:mul",
+  "left": {
+   "type": "minecraft:mul",
+   "left": {
+    "type": "minecraft:spline",
+    "spline": {
+     "coordinate": "minecraft:overworld/continents",
+     "points": [
+      {
+       "location": -0.19,
+       "value": 0.0,
+       "derivative": 0.0
+      },
+      {
+       "location": -0.12,
+       "value": 1.0,
+       "derivative": 0.0
+      }
+     ]
+    }
+   },
+   "right": {
+    "type": "minecraft:spline",
+    "spline": {
+     "coordinate": "livingseasons:overworld/v2/gentle/continents",
+     "points": [
+      {
+       "location": -0.16,
+       "value": 0.0,
+       "derivative": 0.0
+      },
+      {
+       "location": 0.05,
+       "value": 0.35,
+       "derivative": 1.857143
+      },
+      {
+       "location": 0.36,
+       "value": 1.0,
+       "derivative": 0.0
+      }
+     ]
+    }
+   }
+  },
+  "right": {
+   "type": "minecraft:max",
+   "left": {
+    "type": "minecraft:mul",
+    "left": {
+     "type": "minecraft:spline",
+     "spline": {
+      "coordinate": {
+       "type": "minecraft:abs",
+       "input": {
+        "type": "minecraft:noise",
+        "noise": "livingseasons:mountain_chain",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+       }
+      },
+      "points": [
+       {
+        "location": 0.02,
+        "value": 1.0,
+        "derivative": 0.0
+       },
+       {
+        "location": 0.13,
+        "value": 0.55,
+        "derivative": -3.613139
+       },
+       {
+        "location": 0.3,
+        "value": 0.0,
+        "derivative": 0.0
+       }
+      ]
+     }
+    },
+    "right": {
+     "type": "minecraft:spline",
+     "spline": {
+      "coordinate": "livingseasons:overworld/v2/gentle/massifs",
+      "points": [
+       {
+        "location": 0.0,
+        "value": 1.0,
+        "derivative": 0.0
+       },
+       {
+        "location": 0.55,
+        "value": 0.35,
+        "derivative": 0.0
+       }
+      ]
+     }
+    }
+   },
+   "right": {
+    "type": "minecraft:spline",
+    "spline": {
+     "coordinate": "livingseasons:overworld/v2/gentle/massifs",
+     "points": [
+      {
+       "location": -0.85,
+       "value": 1.0,
+       "derivative": 0.0
+      },
+      {
+       "location": -0.5,
+       "value": 0.55,
+       "derivative": -1.328859
+      },
+      {
+       "location": -0.1,
+       "value": 0.0,
+       "derivative": 0.0
+      }
+     ]
+    }
+   }
+  }
+ }
+}

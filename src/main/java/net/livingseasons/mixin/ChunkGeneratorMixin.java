@@ -7,6 +7,7 @@ import net.livingseasons.worldgen.WildRuins;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.nether.NetherPlacer;
 import net.livingseasons.worldgen.roads.VillageRoads;
+import net.livingseasons.worldgen.villages.VillagePieces;
 import net.livingseasons.worldgen.villages.VillageStructure;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -52,6 +53,10 @@ public abstract class ChunkGeneratorMixin {
 		if (next == GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() + 1) {
 			WildRuins.place(level, chunk, (ChunkGenerator) (Object) this);
 			VillageRoads.build(level, chunk, structures);
+		} else if (next == GenerationStep.Decoration.UNDERGROUND_ORES.ordinal()) {
+			VillagePieces.keepOreOut(level, chunk.getPos());
+		} else if (next == GenerationStep.Decoration.UNDERGROUND_ORES.ordinal() + 1) {
+			VillagePieces.letOreIn();
 		} else if (next == GenerationStep.Decoration.VEGETAL_DECORATION.ordinal() + 1) {
 			VillageRoads.trim(level, chunk, structures);
 		}

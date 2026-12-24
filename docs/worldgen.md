@@ -90,6 +90,7 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 - `GroundShape` moves the ground of each column towards that floor height, less and less over up to 48 blocks. `ChunkTerrainBuilderMixin`
   does this on the bare column before the game picks surface blocks, so the slopes get the biome's own surface, plants and trees.
   Where land is taken away, the surface biome moves down with it, or cave biomes would come to light.
+- YUNG's ocean monument (`GROUND_SHAPES` 3) gets a level sea floor at the height of its yard, and the sea follows where the floor goes down.
 - A chunk can only see structures that start up to 8 chunks away, so slopes end before that.
 - Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
   `LS_SHAPES=0` shows the land without it.
@@ -105,6 +106,11 @@ biome it is based on.
 game has, 2 is the default. `RareBuildings` rewrites the spacing in their structure sets in memory, and keeps them clear of villages. A
 world without this line in its file (made before 1.22.0) means 0, which touches nothing. Its rules are frozen once released. Roads need
 nothing extra, because `RoadNetwork.sitesNear` reads the placements of the running world. `LS_BUILDINGS=1` picks a number for the census.
+
+`Monuments` turns down ocean monuments that the game would build: where the sea floor rises too high under or around them, and closer than
+24 chunks (or their spacing, if that is less) to another one that stays. This is true for every world, old ones too, because it only takes away monuments that have not been
+started. A chunk that has a monument keeps it in its own file. `LS_SMOKE=1 LS_ONLY=OceanMonumentTest` measures how monuments lie, checks
+that the sea around them has no holes, and takes pictures with the water gone.
 
 ## Keeping existing worlds stable
 
@@ -189,6 +195,11 @@ keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset
 - `FallenPetals.java` lays pink petals under every cherry tree in worlds with `fallenPetals` (no such line in the file means off,
   as in 1.4.1 and older). It takes no random numbers from the world generator, so trees and plants elsewhere stay the same.
   Check it with FallenPetalsTest.
+- Gentle slopes (`mountainSteepness` below 1) use their own density functions, in `overworld/v2/gentle` (`gentle_functions` in
+  `terrain_v2.py`). `SettingsPack.gentleSlopes` puts them in the place of the normal ones and widens them by how high the mountains
+  of the world are. `WorldSettings.slopeShapes` keeps older worlds as they were (no such line in the file means 1, up to 1.40.5).
+  Once released these functions and numbers are frozen too: raise `SLOPE_SHAPES` for a change. Check with `LS_ONLY=SlopeTest`,
+  which measures the slopes of a 12 km square; `LS_VIEW=1` takes pictures of the suddenest rise.
 - New biomes can join version 2, because each world saves its own biome map (the list in `world_preset/normal.json`) when it is made.
   Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
   released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.

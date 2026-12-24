@@ -3,6 +3,39 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.41.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.
+
+- **Gentle slopes are really gentle.** With Slopes on gentle, mountains now rise slowly from wide foothills to round tops. The higher your mountains and your build limit, the wider the mountains get. With the highest mountains, slopes are less than half as steep as before, and walls that shot up 800 blocks are gone.
+- Such wide mountains leave room for fewer rivers. Normal and steep slopes have not changed.
+
+## 1.40.5
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, in sea you have not explored yet.
+
+- **Ocean monuments stay under water.** They no longer have the dome that rose out of the sea.
+
+## 1.40.4
+
+For Minecraft 26.4 and 26.4.1. This shows in villages in newly made land, in every world. Buildings that already stand stay as they are.
+
+- **Tidier houses in our villages.** Stairs are a clean slope with room to walk under, without planks packed around them. Beds stand in rows with their heads against the wall. Hay, wool and logs are stacked by the workplace instead of lying around, and never next to a fire.
+- **Loot in barrels and pots.** Every barrel and decorated pot in a village now holds something small, and better things further out.
+- **Better mills.** The ladder has a wall behind it, the millstone stands in the middle on its shaft, and the straw is piled up on one side.
+- Fixed: walls and foundations of plain stone had patches of dirt, gravel and ore in them, because the game puts those into the ground after the houses.
+- Fixed: wells were filled with dirt under the top layer of water.
+- Fixed: roofs with bamboo poles and holes in them, gaps between a wing and the main roof, and lanterns, carpets and wool blocks that hung in the air.
+
+## 1.40.3
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Ocean monuments no longer stand inside hills and islands.** They now need open, deep sea around them.
+- **They no longer stand right next to each other.** With the usual settings there are at least 350 blocks between two of them, where it could be less than 200 before. There are fewer of them, but still enough for guardian farms.
+- In new worlds the sea floor also slopes gently down to a monument, instead of ending at a wall.
+- In a world you already have, this counts for sea you have not explored yet. Monuments that are already there stay as they are.
+
 ## 1.40.2
 
 For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.

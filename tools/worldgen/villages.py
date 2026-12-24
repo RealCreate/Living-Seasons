@@ -18,7 +18,9 @@ windswept_gravelly_hills windswept_forest windswept_savanna jungle sparse_jungle
 meadow cherry_grove grove mushroom_fields beach snowy_beach dappled_forest""".split()
 # Not on peaks, in caves or on the cone of a volcano.
 NOT_OURS = {"frost_caves", "fungal_caves", "underground_jungle", "volcano", "frozen_spires", "molten_sea", "ash_waste", "dusk_forest", "crystal_grove",
-            "obsidian_crags", "frostfire_hollow"}
+            "obsidian_crags", "frostfire_hollow",
+            # In the End.
+            "chorus_wilds", "starlit_meadows", "crystal_crags", "dragon_spires", "amber_grove", "drifting_isles"}
 PLENTY = """auroral_garden bayou bog cold_desert coniferous_forest crag dead_forest dryland dune_beach field fir_clearing floodplain forested_field
 fungal_jungle gravel_beach highland hot_springs jade_cliffs lavender_field lush_desert lush_savanna maple_woods marsh mediterranean_forest moor
 muskeg mystic_grove old_growth_dead_forest old_growth_woodland ominous_woods orchard origin_valley overgrown_greens palm_beach pasture prairie
@@ -57,10 +59,19 @@ CHESTS = {
                         item("clay_ball", 6, 2, 6), item("bricks", 5, 2, 6), item("shears", 3), item("lead", 3, 1, 2), item("fishing_rod", 3), item("bow", 1), item("iron_nugget", 5, 1, 5), item("emerald", 3, 1, 2, 1)]),
     "study": (3, 6, [item("paper", 13, 1, 6), item("book", 8, 1, 2), item("feather", 7, 1, 3), item("ink_sac", 7, 1, 3), item("candle", 6, 1, 3), item("glass_bottle", 5, 1, 3), item("bread", 5, 1, 2),
                      item("map", 4), item("compass", 2, quality=1), item("lapis_lazuli", 4, 1, 4, 1), item("redstone", 4, 1, 4), item("emerald", 4, 1, 2, 1), item("spyglass", 1, quality=1)]),
+    # Where fishers work and boats land.
+    "barrel": (2, 5, [item("cod", 14, 1, 4), item("salmon", 9, 1, 3), item("dried_kelp", 8, 2, 6), item("kelp", 6, 1, 4), item("string", 7, 1, 4), item("bone", 4, 1, 3), item("ink_sac", 5, 1, 3),
+                      item("tropical_fish", 4, 1, 2), item("pufferfish", 2), item("lily_pad", 3, 1, 2), item("fishing_rod", 3), item("bucket", 1), item("prismarine_shard", 2, 1, 3, 1), item("emerald", 2, 1, 2, 1),
+                      item("nautilus_shell", 1, quality=1)]),
     "hall": (4, 7, [item("emerald", 9, 1, 3, 1), item("bread", 9, 2, 4), item("iron_ingot", 8, 1, 4, 1), item("gold_ingot", 5, 1, 2, 1), item("book", 6, 1, 3), item("candle", 6, 1, 4), item("map", 4),
                     item("compass", 3), item("saddle", 2), item("name_tag", 2, quality=1), item("golden_apple", 1, quality=1), item("white_banner", 3), item("goat_horn", 1), item("cake", 2),
                     item("iron_chestplate", 1, quality=1)]),
 }
+
+
+POT = [item("wheat_seeds", 10, 2, 6), item("wheat", 10, 1, 5), item("potato", 7, 1, 3), item("carrot", 7, 1, 3), item("apple", 6, 1, 2), item("sugar", 5, 1, 3), item("clay_ball", 5, 1, 4),
+       item("flower_pot", 3), item("string", 6, 1, 2), item("iron_nugget", 7, 1, 5), item("gold_nugget", 4, 1, 4), item("emerald", 5, 1, 2), item("brick", 4, 1, 3), item("amethyst_shard", 2, 1, 2),
+       item("honey_bottle", 1), item("arms_up_pottery_sherd", 1), item("plenty_pottery_sherd", 1), item("angler_pottery_sherd", 1)]
 
 
 def main(vanilla):
@@ -79,6 +90,8 @@ def main(vanilla):
     for name, (low, high, entries) in CHESTS.items():
         write(MOD, f"livingseasons/loot_table/chests/village/{name}.json", {"type": "minecraft:chest", "pools": [
             {"rolls": {"type": "minecraft:uniform", "min": low, "max": high}, "entries": entries}]})
+    # A pot holds a single stack, so this table must never give more than one. Some are empty.
+    write(MOD, "livingseasons/loot_table/pots/village.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:empty", "weight": 12}] + POT}]})
 
 
 if __name__ == "__main__":
