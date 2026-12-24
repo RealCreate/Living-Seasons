@@ -52,6 +52,10 @@ public class CargoTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
+		if (PART.equals("photos")) {
+			photos(context);
+			return;
+		}
 		TestWorldSave save;
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			save = sp.getWorldSave();
@@ -139,6 +143,63 @@ public class CargoTest implements FabricClientGameTest {
 		photo(context, server, "cargo_cages_ground", -31.5, 2.2, 4.8, -32, 0.9, 10);
 		server.runCommand("gamemode survival @p");
 		clean(context, server);
+	}
+
+	/** Pictures of a dragon with a cage over real land. Only when asked for by name. */
+	private static void photos(ClientGameTestContext context) {
+		try (TestSingleplayerContext sp = context.worldBuilder().adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "time set 2500", "weather clear", "season set summer", "gamemode creative @p"}) {
+				server.runCommand(c);
+			}
+			context.runOnClient(mc -> mc.options.renderDistance().set(12));
+			context.getInput().resizeWindow(1280, 720);
+			on(server, p -> {
+				Vec3 at = p.position().add(0, 26, 0);
+				p.teleportTo(at.x, at.y, at.z);
+				Dragon d = dragon(p, DragonKind.EMBER, 2f, at.x, at.z);
+				d.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+				d.setOrderedToSit(false);
+				d.setInSittingPose(false);
+				Dragon small = dragon(p, DragonKind.FROST, 0.55f, at.x, at.z);
+				Cage cage = caged(p, small);
+				d.setPos(at);
+				cage.setPos(at.add(0, -5, 0));
+				p.startRiding(d, true, true);
+				click(p, cage);
+				check(cage.getVehicle() == d, "The cage must hang");
+				return 0;
+			});
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.getInput().holdKeyFor(o -> o.keyJump, 20);
+			context.waitTicks(300);
+			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+			TestCompat.clearToasts(context);
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+			context.getInput().holdKey(o -> o.keyUp);
+			context.waitTicks(30);
+			for (int i = 0; i < 6; i++) {
+				float turn = 55 + i * 50;
+				context.runOnClient(mc -> {
+					mc.player.setYRot(mc.player.getYRot() + turn);
+					mc.player.setXRot(i(turn));
+				});
+				context.waitTicks(1);
+				context.takeScreenshot("cargo_photo_" + i);
+				context.runOnClient(mc -> {
+					mc.player.setYRot(mc.player.getYRot() - turn);
+					mc.player.setXRot(0);
+				});
+				context.waitTicks(16);
+			}
+			context.getInput().releaseKey(o -> o.keyUp);
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+		}
+	}
+
+	/** Looks a little down on it, and from some sides a little up. */
+	private static float i(float turn) {
+		return turn > 200 ? -12 : 14;
 	}
 
 	// --- The bed of a cart ---

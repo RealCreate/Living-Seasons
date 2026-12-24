@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.livingseasons.carts.Cart;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.Dragons;
 import net.livingseasons.carts.Carts;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
@@ -31,7 +34,7 @@ public class CartRoadsTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
 	/** LS_LONG=1 drives the long wagon with three pairs of horses. */
 	private static final boolean LONG = System.getenv("LS_LONG") != null;
-	private static final CartLook LOOK = new CartLook(LONG ? CartTier.DRAGON_WAGON : CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, CartLook.Metal.GOLD);
+	private static final CartLook LOOK = new CartLook(LONG ? CartTier.DRAGON_WAGON : CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, LONG ? CartLook.Roof.OPEN : CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, LONG ? CartLook.Metal.IRON : CartLook.Metal.GOLD);
 
 	private final List<String> failures = new ArrayList<>();
 
@@ -65,6 +68,14 @@ public class CartRoadsTest implements FabricClientGameTest {
 			horse.snapTo(at);
 			level.addFreshEntity(horse);
 			cart.harness(horse);
+		}
+		if (LONG) {
+			Dragon dragon = Dragons.DRAGON.create(level, EntitySpawnReason.COMMAND);
+			dragon.setKind(DragonKind.TIDE);
+			dragon.setGrowth(0.62f);
+			dragon.snapTo(at);
+			level.addFreshEntity(dragon);
+			cart.stow(dragon);
 		}
 		cart.setGuided(true);
 		return cart;
