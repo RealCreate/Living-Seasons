@@ -120,7 +120,10 @@ public class OceanMonumentTest implements FabricClientGameTest {
 
 	private static void look(ClientGameTestContext context, TestSingleplayerContext sp, int x, int z, String name) {
 		int r = 7;
-		context.runOnClient(client -> client.options.renderDistance().set(2));
+		context.runOnClient(client -> {
+			client.options.renderDistance().set(2);
+			client.options.broadcastOptions();
+		});
 		sp.getServer().runCommand("forceload remove all");
 		sp.getServer().runCommand("forceload add " + (x - r * 16) + " " + (z - r * 16) + " " + (x + r * 16) + " " + (z + r * 16));
 		TestCompat.waitFor(context, sp.getServer(), s -> {
@@ -141,6 +144,14 @@ public class OceanMonumentTest implements FabricClientGameTest {
 			}
 			return count;
 		});
+		String quarters = sp.getServer().computeOnServer(s -> {
+			int[] count = new int[4];
+			for (var p : net.minecraft.core.BlockPos.betweenClosed(x - 64, 15, z - 64, x + 64, s.overworld().getSeaLevel(), z + 64)) {
+				count[(p.getX() < x ? 0 : 1) + (p.getZ() < z ? 0 : 2)] += net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.overworld().getBlockState(p).getBlock()).getPath().contains("prismarine") ? 1 : 0;
+			}
+			return Arrays.toString(count);
+		});
+		System.out.println("[Monument] " + name + ": prismarine in each quarter: " + quarters);
 		System.out.println("[Monument] " + name + ": blocks above the sea: " + above);
 		if (above > 0) {
 			throw new AssertionError("[Monument] rises out of the sea at " + x + " " + z);
@@ -183,13 +194,28 @@ public class OceanMonumentTest implements FabricClientGameTest {
 				}
 			}
 		});
-		context.runOnClient(client -> client.options.renderDistance().set(12));
-		double[][] views = {{-75, 100, -75}, {80, 85, 60}};
+		context.runOnClient(client -> {
+			client.options.renderDistance().set(16);
+			client.options.broadcastOptions();
+		});
+		double[][] views = {{-80, 105, -80}, {80, 105, 80}, {-80, 105, 80}, {80, 105, -80}};
 		for (int i = 0; i < views.length; i++) {
 			double[] v = views[i];
 			double yaw = Math.toDegrees(Math.atan2(v[0], -v[2])), pitch = Math.toDegrees(Math.atan2(v[1] - 45, Math.hypot(v[0], v[2])));
 			sp.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %.1f", x + v[0], v[1], z + v[2], yaw, pitch));
-			context.waitTicks(120);
+			context.waitTicks(20);
+			// All of the land has to have arrived and be drawn, or the picture shows half a monument.
+			context.waitFor(client -> {
+				for (int cx = (x >> 4) - r; cx <= (x >> 4) + r; cx++) {
+					for (int cz = (z >> 4) - r; cz <= (z >> 4) + r; cz++) {
+						if (!client.level.getChunkSource().hasChunk(cx, cz)) {
+							return false;
+						}
+					}
+				}
+				return true;
+			}, 20 * 120);
+			context.waitTicks(200);
 			context.takeScreenshot(TestScreenshotOptions.of("monument_" + name + "_" + i).withSize(1708, 960));
 		}
 	}
