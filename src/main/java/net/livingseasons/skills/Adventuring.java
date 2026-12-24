@@ -264,6 +264,7 @@ public final class Adventuring {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Exploring.onRoad(player, Skills.data(player).has(Perk.PATHFINDER));
 				Prestige.refresh(player);
+				net.livingseasons.paths.PathPerks.refresh(player);
 			}
 		}
 		if (now % 100 == 0) {

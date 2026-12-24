@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"FishingHookMixin",
+		"TradeMixin",
+		"PlayerListNameMixin",
 		"LootContextAccessor",
 		"DropExperienceBlockAccessor",
 		"BambooFeatureMixin",

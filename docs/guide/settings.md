@@ -6,7 +6,7 @@ For players, server owners, and makers of mods and data packs.
 
 ## Commands
 
-Everyone can use `/season`, `/skills` and `/village`. The other commands are for operators.
+Everyone can use `/season`, `/skills`, `/paths` and `/village`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
@@ -17,6 +17,11 @@ Everyone can use `/season`, `/skills` and `/village`. The other commands are for
 | `/skills call` | Calls your last mount with the Whistle perk, like the H key. |
 | `/skills set <player> <skill> <level> [prestige]` | Sets a skill level and passes the trials below it. |
 | `/skills trial <player> <skill>` | Passes the skill's current trial. |
+| `/paths` | Shows your paths, their levels and quests. |
+| `/paths main <path>` | Makes it your main path (the K book does this and the next two as well). |
+| `/paths gifts <path>` | Takes the gifts that wait there. |
+| `/paths collect\|swap <path> <1-3>` | Collects a finished quest, or swaps one for another. |
+| `/paths set <player> <path> <level>` | Sets a path level. For operators. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
@@ -57,7 +62,7 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 `config/livingseasons-elder.json` holds the elder dragon: `learnAlchemy` and `brewAlchemy` (the levels for the potion), `hideStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power` and `healMinutes`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `mountDemands` (off = everyone may ride everything), `paths` (off = no paths), `mainPathBonus` (0.5 = the main path grows half as fast again). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## For mods and data packs
 

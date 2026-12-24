@@ -18,6 +18,7 @@
 			"net.livingseasons.test.AdventuringTest",
 			"net.livingseasons.test.WeaponsTest",
 			"net.livingseasons.test.PrestigeTest",
+			"net.livingseasons.test.PathsTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
 			"net.livingseasons.caravans.CaravanTest",

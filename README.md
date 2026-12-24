@@ -100,6 +100,7 @@ Roads link the villages, cross rivers on bridges and go through mountains in min
 </table>
 
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
+- **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.

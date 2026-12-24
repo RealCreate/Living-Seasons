@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.43.0
+## 1.44.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Dragon armor you already have keeps its powers and gets the new look.
 
@@ -15,6 +15,17 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Dragon armor yo
 - **The dragon forge has a screen of its own**, with an anvil over the fire, a socket for each kind of dragon, and a mill.
 - **So does the rune table**, with your gear in the middle of a circle of runes.
 - 11 new advancements.
+
+## 1.43.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Five paths that never end:** Fighter, Explorer, Settler, Rider and Trader. Whatever you do moves the path it belongs to, and there is always a next level. Find them under **Paths** at the top of the K book.
+- **Pick a main path.** It grows 50% faster and shows its title behind your name in the player list. You still walk all the others, and you can switch whenever you like without losing anything.
+- **Quests of its own for every path.** Three are always open, from small to big, and a new one comes as soon as you collect one.
+- **A gift for every level,** made for the path, and a big one with diamonds and a rune every 10 levels.
+- **15 perks,** three on each path. Once you have one it works for good, whichever path is your main one.
+- Skills you already have give your paths a head start, with a few gifts waiting on each. Skills, perks and prestiges stay as they are.
 
 ## 1.42.0
 
