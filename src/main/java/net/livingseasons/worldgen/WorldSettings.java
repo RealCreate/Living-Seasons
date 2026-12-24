@@ -46,8 +46,8 @@ public final class WorldSettings {
 	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
 	public static final int PLENTY_OFF = 0, PLENTY_BIOMES = 1, PLENTY_BLOCKS = 2;
-	/** The game's own villages, or ours in their place. */
-	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1;
+	/** The game's own villages, or ours in their place: as up to 1.44, or in every size. A world keeps what it began with, because its roads end at its villages. */
+	public static final int VILLAGES_GAME = 0, VILLAGES_OURS = 1, VILLAGES_ALL_SIZES = 2;
 	/** The game's own End, or ours, see {@link net.livingseasons.worldgen.end.EndLand}. */
 	public static final int END_GAME = 0, END_OURS = 1;
 	/** The game's own Nether, or ours in its place. */
@@ -75,8 +75,8 @@ public final class WorldSettings {
 	public double volcanoes = 1;
 	/** What Biomes O' Plenty, if it is installed, gives this world: see the three constants. Files that do not have this mean its biomes. */
 	public int biomesOPlenty = PLENTY_BIOMES;
-	/** Whose villages there are, see the two constants. Files of worlds that do not have this mean the game's. */
-	public int villages = VILLAGES_OURS;
+	/** Whose villages there are, see the constants. Files of worlds that do not have this mean the game's. */
+	public int villages = VILLAGES_ALL_SIZES;
 	/** Which End there is, see the two constants. Files of worlds that do not have this mean the game's. */
 	public int end = END_OURS;
 	/** Whose Nether a new world gets, see the two constants. Files of worlds that do not have this mean the game's. */
@@ -148,6 +148,10 @@ public final class WorldSettings {
 		settings.riverShapes = RIVER_SHAPES;
 		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
+		// The file may be from before there was every size.
+		if (settings.villages != VILLAGES_GAME) {
+			settings.villages = VILLAGES_ALL_SIZES;
+		}
 		settings.setYungsStructures(!settings.yungsStructures.isEmpty());
 		return settings;
 	}
@@ -245,7 +249,7 @@ public final class WorldSettings {
 		volcanoes = limit(volcanoes, 0, 2);
 		rareBuildings = rareBuildings == 0 ? 0 : limit(rareBuildings, FEWEST_BUILDINGS, MOST_BUILDINGS);
 		biomesOPlenty = Math.clamp(biomesOPlenty, PLENTY_OFF, PLENTY_BLOCKS);
-		villages = Math.clamp(villages, VILLAGES_GAME, VILLAGES_OURS);
+		villages = Math.clamp(villages, VILLAGES_GAME, VILLAGES_ALL_SIZES);
 		end = Math.clamp(end, END_GAME, END_OURS);
 		nether = Math.clamp(nether, NETHER_GAME, NETHER_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
