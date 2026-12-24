@@ -48,6 +48,19 @@ You improve a cart in its own book, not at a crafting table. Sneak and click it 
 <td align="center"><img src="../pictures/recipes/cart_grand_wagon.png" alt="Grand Wagon" width="300"></td>
 <td><b>Grand Wagon</b><br>96 × any planks, 8 × Block of Iron, 4 × Block of Gold, 6 × Diamond, 2 × Chest</td>
 </tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart_dragon_wagon.png" alt="Dragon Wagon" width="300"></td>
+<td><b>Dragon Wagon</b><br>128 × any planks, 12 × Block of Iron, 4 × Block of Gold, 4 × Shield, 32 × Leather</td>
+</tr>
+</table>
+
+A cage takes an animal, a tame dragon or a weakened monster along, on a cart or under a flying dragon:
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/cage.png" alt="Cage" width="250"></td>
+<td><b>Cage</b><br>4 × Iron Bars, Lead, 3 × any planks</td>
+</tr>
 </table>
 
 ## Runestones

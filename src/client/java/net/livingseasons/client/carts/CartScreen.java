@@ -109,9 +109,16 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 			if (look.tier().next() != null) {
 				addRenderableWidget(new Upgrade());
 			}
-			if (!menu.cart.animals().isEmpty()) {
-				addRenderableWidget(new Wide(X, 203, PAGE_W, 16, Component.translatable("livingseasons.cart.unharness"),
+			boolean team = !menu.cart.animals().isEmpty();
+			boolean cargo = !menu.cart.cargo().isEmpty();
+			int w = team && cargo ? PAGE_W / 2 - 1 : PAGE_W;
+			if (team) {
+				addRenderableWidget(new Wide(X, 203, w, 16, Component.translatable(cargo ? "livingseasons.cart.unharness.short" : "livingseasons.cart.unharness"),
 					() -> ClientPlayNetworking.send(new CartPayloads.Work(CartPayloads.Ask.UNHARNESS.ordinal()))));
+			}
+			if (cargo) {
+				addRenderableWidget(new Wide(X + PAGE_W - w, 203, w, 16, Component.translatable("livingseasons.cart.unload"),
+					() -> ClientPlayNetworking.send(new CartPayloads.Work(CartPayloads.Ask.UNLOAD.ordinal()))));
 			}
 		} else if (page == LOOKS) {
 			looks();
@@ -229,7 +236,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 		if (menu.cart == null) {
 			return 0;
 		}
-		int hash = menu.cart.animals().size() * 31 + menu.cart.look().hashCode();
+		int hash = menu.cart.animals().size() * 31 + menu.cart.cargo().size() * 961 + menu.cart.look().hashCode();
 		if (page == WORKSHOP && look.tier().next() != null) {
 			for (CartTier.Cost cost : look.tier().next().costs) {
 				hash = hash * 31 + cost.owned(minecraft.player);
@@ -353,10 +360,12 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 		state.steer = 0;
 		state.ahead = 0;
 		state.team = List.of();
+		state.pairs = List.of();
+		state.carrying = false;
 		state.reins = false;
 		state.far = false;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-16)).rotateY((float) Math.toRadians(turn));
-		float scale = h * 0.3f - shown.tier().ordinal() * 0.6f;
+		float scale = shown.tier() == CartTier.DRAGON_WAGON ? h * 0.215f : h * 0.3f - shown.tier().ordinal() * 0.6f;
 		g.entity(state, scale, new Vector3f(0, shown.roof() == CartLook.Roof.OPEN ? 0.95f : 1.45f, 0), rotation, null, leftPos + X + 1, topPos + y + 1, leftPos + X + PAGE_W - 1, topPos + y + h - 1);
 	}
 
@@ -496,7 +505,7 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 			ClientCompat.blit(g, BOOK, x + out, y, 200, on ? 0 : 26, 26 - out, 25, 256, 256);
 			g.item(icon, x + out + 5, y + 4);
 			if (to < WORKSHOP && menu.pages() > 1) {
-				String n = "I".repeat(to + 1);
+				String n = to == 3 ? "IV" : "I".repeat(to + 1);
 				g.text(font, n, x + out + 21 - font.width(n), y + 14, 0xFFFFFFFF, true);
 			}
 		}

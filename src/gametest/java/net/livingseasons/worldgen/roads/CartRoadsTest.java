@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.livingseasons.carts.Cart;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.Dragons;
 import net.livingseasons.carts.Carts;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
@@ -29,7 +32,9 @@ import java.util.Locale;
  */
 public class CartRoadsTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
-	private static final CartLook LOOK = new CartLook(CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, CartLook.Metal.GOLD);
+	/** LS_LONG=1 drives the long wagon with three pairs of horses. */
+	private static final boolean LONG = System.getenv("LS_LONG") != null;
+	private static final CartLook LOOK = new CartLook(LONG ? CartTier.DRAGON_WAGON : CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, LONG ? CartLook.Roof.OPEN : CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, LONG ? CartLook.Metal.IRON : CartLook.Metal.GOLD);
 
 	private final List<String> failures = new ArrayList<>();
 
@@ -58,11 +63,19 @@ public class CartRoadsTest implements FabricClientGameTest {
 
 	private static Cart wagon(ServerLevel level, Vec3 at, float yaw) {
 		Cart cart = Carts.spawn(level, at, yaw, LOOK);
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < LOOK.tier().animals; i++) {
 			Mob horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
 			horse.snapTo(at);
 			level.addFreshEntity(horse);
 			cart.harness(horse);
+		}
+		if (LONG) {
+			Dragon dragon = Dragons.DRAGON.create(level, EntitySpawnReason.COMMAND);
+			dragon.setKind(DragonKind.TIDE);
+			dragon.setGrowth(0.62f);
+			dragon.snapTo(at);
+			level.addFreshEntity(dragon);
+			cart.stow(dragon);
 		}
 		cart.setGuided(true);
 		return cart;

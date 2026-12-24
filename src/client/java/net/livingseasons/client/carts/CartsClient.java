@@ -15,6 +15,7 @@ public final class CartsClient {
 	@SuppressWarnings("unchecked")
 	public static void init() {
 		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, Carts.CART, CartRenderer::new);
+		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, Carts.CAGE, CageRenderer::new);
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, Carts.MENU, CartScreen::new);
 	}
 }

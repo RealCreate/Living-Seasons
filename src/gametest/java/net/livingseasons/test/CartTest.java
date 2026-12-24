@@ -567,7 +567,7 @@ public class CartTest implements FabricClientGameTest {
 			}
 			cart.hurtServer(p.level(), p.damageSources().explosion(null, null), 100);
 			cart.hurtServer(p.level(), p.damageSources().lava(), 100);
-			check(cart.isAlive() && kept(cart, 162), "A full cart must not break");
+			check(cart.isAlive() && kept(cart, CartTier.MOST_SLOTS), "A full cart must not break");
 			cart.harness(animal(p, "horse", 0, 4));
 			cart.harness(animal(p, "llama", 0, 4));
 			return 0;
@@ -587,8 +587,8 @@ public class CartTest implements FabricClientGameTest {
 		}
 		context.waitTicks(20);
 		on(server, p -> {
-			Cart cart = cart(p, CartTier.GRAND_WAGON);
-			check(kept(cart, 162) && cart.animals().size() == 2, "The load and the animals must be there after the land was unloaded");
+			Cart cart = cart(p, CartTier.DRAGON_WAGON);
+			check(kept(cart, CartTier.MOST_SLOTS) && cart.animals().size() == 2, "The load and the animals must be there after the land was unloaded");
 			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			click(p, cart);
 			check(p.getVehicle() == cart, "On the bench");
@@ -608,9 +608,9 @@ public class CartTest implements FabricClientGameTest {
 			TestServerContext server = sp.getServer();
 			context.waitTicks(60);
 			on(server, p -> {
-				check(p.getVehicle() instanceof Cart cart && cart.tier() == CartTier.GRAND_WAGON, "The player must sit on the cart again, not on " + p.getVehicle());
+				check(p.getVehicle() instanceof Cart cart && cart.tier() == CartTier.DRAGON_WAGON, "The player must sit on the cart again, not on " + p.getVehicle());
 				Cart cart = (Cart) p.getVehicle();
-				check(kept(cart, 162) && cart.animals().size() == 2 && cart.getControllingPassenger() == p, "With the load, the animals and the reins");
+				check(kept(cart, CartTier.MOST_SLOTS) && cart.animals().size() == 2 && cart.getControllingPassenger() == p, "With the load, the animals and the reins");
 				check(carts(p.level()).size() == 2, "There must be two carts, not " + carts(p.level()).size());
 				Cart next = cart(p, CartTier.HANDCART);
 				check(kept(next, 27) && next.leader() == cart && next.animals().size() == 1, "The second must still be hitched on");
@@ -632,7 +632,7 @@ public class CartTest implements FabricClientGameTest {
 				check(!cart.isAlive(), "An empty cart must break");
 				var drops = p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cart.getBoundingBox().inflate(4));
 				check(drops.size() == 1 && Carts.ITEM == drops.getFirst().getItem().getItem()
-					&& net.livingseasons.carts.CartItem.look(drops.getFirst().getItem()).tier() == CartTier.GRAND_WAGON, "It must drop with its level, not " + drops);
+					&& net.livingseasons.carts.CartItem.look(drops.getFirst().getItem()).tier() == CartTier.DRAGON_WAGON, "It must drop with its level, not " + drops);
 				return 0;
 			});
 			log("Nothing got lost");

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Carts and caravans: a cart that horses, donkeys, mules and llamas pull, with five levels, a big load and its own looks.
+ * Carts and caravans: a cart that horses, donkeys, mules and llamas pull, with six levels, a big load and its own looks.
  *
  * <p>For caravans that drive themselves: {@link #spawn} one, {@link Cart#harness} its animals, seat the driver with
  * {@code driver.startRiding(cart, true, true)}, keep players off with {@link Cart#setGuided}, and send it from bend to bend
@@ -46,6 +46,8 @@ public final class Carts {
 	public static final TagKey<Block> ROADS = TagKey.create(Registries.BLOCK, LivingSeasons.id("cart_roads"));
 
 	private static final ResourceKey<EntityType<?>> CART_KEY = ResourceKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("cart"));
+	private static final ResourceKey<EntityType<?>> CAGE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("cage"));
+	private static final ResourceKey<Item> CAGE_ITEM_KEY = ResourceKey.create(Registries.ITEM, LivingSeasons.id("cage"));
 	private static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, LivingSeasons.id("cart"));
 
 	public static final EntityType<Cart> CART = Registry.register(BuiltInRegistries.ENTITY_TYPE, CART_KEY, EntityType.Builder.<Cart>of(Cart::new, MobCategory.MISC)
@@ -53,6 +55,9 @@ public final class Carts {
 	public static final DataComponentType<CartLook> LOOK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LivingSeasons.id("cart"),
 		DataComponentType.<CartLook>builder().persistent(CartLook.CODEC).networkSynchronized(CartLook.STREAM_CODEC).build());
 	public static final CartItem ITEM = Registry.register(BuiltInRegistries.ITEM, ITEM_KEY, new CartItem(new Item.Properties().setId(ITEM_KEY).stacksTo(1)));
+	public static final EntityType<Cage> CAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, CAGE_KEY, EntityType.Builder.<Cage>of(Cage::new, MobCategory.MISC)
+		.noLootTable().fireImmune().sized(1.1f, 1.3f).clientTrackingRange(10).updateInterval(2).build(CAGE_KEY));
+	public static final CageItem CAGE_ITEM = Registry.register(BuiltInRegistries.ITEM, CAGE_ITEM_KEY, new CageItem(new Item.Properties().setId(CAGE_ITEM_KEY).stacksTo(16)));
 	public static final MenuType<CartMenu> MENU = Registry.register(BuiltInRegistries.MENU, LivingSeasons.id("cart"),
 		new ExtendedMenuType<>(CartMenu::new, CartMenu.Opening.CODEC));
 
@@ -61,6 +66,7 @@ public final class Carts {
 
 	/** Before the first cart is made. */
 	public static void init() {
+		Cargo.init();
 		FabricEntityDataRegistry.register(LivingSeasons.id("cart_look"), Cart.LOOK_SERIALIZER);
 		PayloadTypeRegistry.serverboundPlay().register(CartPayloads.Work.TYPE, CartPayloads.Work.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CartPayloads.Paint.TYPE, CartPayloads.Paint.CODEC);
@@ -74,6 +80,8 @@ public final class Carts {
 				upgrade(context.player(), cart);
 			} else if (payload.ask() == CartPayloads.Ask.UNHARNESS.ordinal()) {
 				cart.unharness();
+			} else if (payload.ask() == CartPayloads.Ask.UNLOAD.ordinal()) {
+				cart.unload();
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(CartPayloads.Paint.TYPE, (payload, context) -> {
@@ -91,7 +99,14 @@ public final class Carts {
 		});
 		// A click on an animal in front of a cart is meant for the cart. Food, name tags and the like still reach the animal.
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (player.isSpectator() || !(entity.getVehicle() instanceof Cart cart) || !Cart.pulls(entity)) {
+			if (player.isSpectator() || entity instanceof Cage || entity.getVehicle() == null) {
+				return InteractionResult.PASS;
+			}
+			if (entity.getVehicle() instanceof Cage cage) {
+				// Through the bars you can feed and trade, but everything else is meant for the cage.
+				return player.getItemInHand(hand).isEmpty() || player.isSecondaryUseActive() || player.isPassenger() ? cage.interact(player, hand, entity.position()) : InteractionResult.PASS;
+			}
+			if (!(entity.getVehicle() instanceof Cart cart) || !Cart.isPulling(entity) && !Cargo.isStowed(entity)) {
 				return InteractionResult.PASS;
 			}
 			if (hand != InteractionHand.MAIN_HAND || cart.isGuided()) {
@@ -116,6 +131,7 @@ public final class Carts {
 				stack.set(LOOK, look);
 				output.accept(stack);
 			}
+			output.accept(CAGE_ITEM);
 		});
 	}
 
