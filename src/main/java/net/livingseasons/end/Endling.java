@@ -240,6 +240,10 @@ public class Endling extends AbstractVillager {
 	}
 
 	private void dropPersonal() {
+		// The client gets here too when it sees one die, and has no offers to look at.
+		if (level().isClientSide()) {
+			return;
+		}
 		MerchantOffers list = getOffers();
 		for (; personal > 0 && !list.isEmpty(); personal--) {
 			list.removeLast();

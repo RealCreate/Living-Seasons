@@ -71,7 +71,10 @@ public class EndLifeTest implements FabricClientGameTest {
 			in(server, "tp @a 1600 200 -5 0 8");
 			context.waitTicks(30);
 			shoot(context, "people");
-			server.runOnServer(s -> end(s).getEntitiesOfClass(Endling.class, around()).forEach(Entity::discard));
+			// Seeing one die once threw the player out of the world.
+			server.runOnServer(s -> end(s).getEntitiesOfClass(Endling.class, around()).forEach(one -> one.kill(end(s))));
+			context.waitTicks(30);
+			check(context.computeOnClient(client -> client.level != null && client.getConnection() != null), "the death of an endling throws the player out");
 
 			ray(context, server);
 			hunter(context, server);
