@@ -21,14 +21,15 @@ import java.util.stream.IntStream;
 /**
  * Measures how steep hills and mountains are for some choices on the settings page, on a square 12 km wide, and checks that
  * gentle slopes are gentle, also under the highest mountains. Runs only when asked for: LS_ONLY=SlopeTest. LS_SEED picks the
- * seed, LS_STEP the blocks between two measured places and LS_SLOPES="slopes,mountains,build limit,look,rivers;..." other
- * choices, where the numbers of the look and the rivers are those of {@link WorldSettings#slopeShapes} and
- * {@link WorldSettings#riverShapes}.
+ * seed, LS_X and LS_Z the middle, LS_STEP the blocks between two measured places and LS_SLOPES="slopes,mountains,build limit,look,rivers,relief;..." other
+ * choices, where the numbers of the look, the rivers and the relief are those of {@link WorldSettings#slopeShapes},
+ * {@link WorldSettings#riverShapes} and {@link WorldSettings#reliefShapes}.
  * LS_VIEW=1 also takes a picture of the suddenest rise in each.
  */
 public class SlopeTest implements FabricClientGameTest {
 	private static final int SIZE = 1000, STEP = Integer.parseInt(System.getenv().getOrDefault("LS_STEP", "12")), HILLS = 110;
-	private static final String CHOICES = "1,1,511,3,2;0.7,1.4,1023,1,1;0.7,1.4,1023,3,2;0.7,1,511,3,2";
+	private static final int X = Integer.parseInt(System.getenv().getOrDefault("LS_X", "0")), Z = Integer.parseInt(System.getenv().getOrDefault("LS_Z", "0"));
+	private static final String CHOICES = "1,1,511,3,2,1;0.7,1.4,1023,1,1,0;0.7,1.4,1023,3,2,1;0.7,1,511,3,2,1";
 
 	/** @param usual rise per block in the middle of all hills, @param steep the share of them that rises more than 45 degrees */
 	private record Slopes(double usual, double steep, int[] peak, int[] foot, int[] wall) {
@@ -51,6 +52,7 @@ public class SlopeTest implements FabricClientGameTest {
 				settings.worldTop = Integer.parseInt(c[2]);
 				settings.slopeShapes = Integer.parseInt(c[3]);
 				settings.riverShapes = Integer.parseInt(c[4]);
+				settings.reliefShapes = Integer.parseInt(c[5]);
 				// They are steep on purpose.
 				settings.volcanoes = 0;
 				settings.villageRoads = false;
@@ -82,7 +84,7 @@ public class SlopeTest implements FabricClientGameTest {
 			Files.writeString(older, "{\"worldTop\": 1023, \"mountainSteepness\": 0.7}");
 			WorldSettings read = WorldSettings.read(older);
 			Files.delete(older);
-			check(read != null && read.slopeShapes == 1 && read.riverShapes == 1, "an older world gets new slopes or rivers");
+			check(read != null && read.slopeShapes == 1 && read.riverShapes == 1 && read.reliefShapes == 0, "an older world gets new slopes, rivers or hillsides");
 		} catch (IOException e) {
 			throw new AssertionError(e);
 		}
@@ -99,7 +101,7 @@ public class SlopeTest implements FabricClientGameTest {
 			for (int i = t; i < SIZE; i += 4) {
 				int near = 100;
 				for (int j = 0; j < SIZE; j++) {
-					near = density.ground(place(i), place(j), near, bottom, top);
+					near = density.ground(X + place(i), Z + place(j), near, bottom, top);
 					h[i][j] = near;
 				}
 			}
@@ -142,13 +144,13 @@ public class SlopeTest implements FabricClientGameTest {
 		Map<String, Integer> land = new TreeMap<>();
 		for (int i = 0; i < SIZE; i += 8) {
 			for (int j = 0; j < SIZE; j += 8) {
-				land.merge(biomes.at(place(i) >> 2, h[i][j] >> 2, place(j) >> 2).unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), 1, Integer::sum);
+				land.merge(biomes.at(X + place(i) >> 2, h[i][j] >> 2, Z + place(j) >> 2).unwrapKey().map(k -> k.identifier().getPath()).orElse("?"), 1, Integer::sum);
 			}
 		}
 		System.out.println("[Slopes] rises by " + rise + " within 300 blocks at most. Biomes: " + land.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(40)
 				.map(e -> e.getKey() + " " + Math.round(1000f * 64 * e.getValue() / (SIZE * SIZE)) / 10f + "%").collect(Collectors.joining(", ")));
-		return new Slopes(slopes[n / 2], (double) steep / n, new int[] {place(pi), h[pi][pj], place(pj)}, new int[] {place(from[0]), h[from[0]][from[1]], place(from[1])},
-				new int[] {place(to[0]), h[to[0]][to[1]], place(to[1])});
+		return new Slopes(slopes[n / 2], (double) steep / n, new int[] {X + place(pi), h[pi][pj], Z + place(pj)}, new int[] {X + place(from[0]), h[from[0]][from[1]], Z + place(from[1])},
+				new int[] {X + place(to[0]), h[to[0]][to[1]], Z + place(to[1])});
 	}
 
 	private static int place(int i) {
