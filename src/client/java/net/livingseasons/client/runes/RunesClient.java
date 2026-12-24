@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.book.MapPages;
+import net.livingseasons.client.book.OpenBook;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.RunePayloads;
@@ -74,7 +76,9 @@ public final class RunesClient {
 		RunestoneBlockEntity.ambience = RunesClient::ambience;
 		ClientPlayNetworking.registerGlobalReceiver(RunePayloads.OpenMap.TYPE, (payload, context) -> {
 			Minecraft mc = context.client();
-			if (ClientCompat.screen(mc) instanceof TravelMapScreen map) {
+			if (payload.from().equals(RunePayloads.BOOK)) {
+				MapPages.stones(payload);
+			} else if (ClientCompat.screen(mc) instanceof TravelMapScreen map) {
 				map.refresh(payload);
 			} else if (ClientCompat.screen(mc) == null) {
 				ClientCompat.setScreen(mc, new TravelMapScreen(payload));
@@ -83,6 +87,8 @@ public final class RunesClient {
 		ClientPlayNetworking.registerGlobalReceiver(RunePayloads.Land.TYPE, (payload, context) -> {
 			if (ClientCompat.screen(context.client()) instanceof TravelMapScreen map) {
 				map.land(payload);
+			} else if (ClientCompat.screen(context.client()) instanceof OpenBook) {
+				MapPages.land(payload);
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(RunePayloads.Effect.TYPE, (payload, context) -> show(payload));

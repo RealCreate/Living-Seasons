@@ -58,6 +58,26 @@ Carts, caravans and runestones.
 
 - [All recipes in pictures](recipes.md#runestones). Use other stone instead of stone bricks for 11 more looks: mossy, frosted, sandstone, red sandstone, deepslate, blackstone, basalt, crimson, warped, end stone and purpur.
 - A trip costs one experience level for about 600 blocks, 15 at most, and 8 to another dimension. The Exploration skill lowers that by up to 60%.
-- The travel map shows only land you have been near. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
+- The travel map shows only land you have seen, and land around stones you woke. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
 
 ![Travel map](../travel-map.png)
+
+### Travel with the book
+
+![The map in the book](../pictures/book-map.jpg)
+
+The book (**B**) has the same map. From **Exploration 40** on it takes you to every runestone you have woken, from anywhere, with no stone and nothing in your hand. That costs twice as much as from a runestone, and then the book rests for 5 minutes together with the rune tablet. So the stones stay the cheap way, and the only one until your skill is high enough. A blue flag shows where the quest line leads.
+
+The map grows as you explore: whatever comes within 176 blocks of you is drawn, in every dimension, and the rest stays blank. Drag to move it, scroll to zoom.
+
+### Waypoints and the compass ring
+
+![Waypoints on the map](../pictures/book-waypoints.jpg)
+
+- **Mark a place**: open the tab *Waypoints* and press *Mark where I stand*, or right-click anywhere on the map. Write a name, press Enter, and pick a color. You can have 100 of them, and only you see them.
+- **Follow** one, or a runestone, and the ring at the top of the screen leads you there. It lets go when you arrive.
+- **Travel** to a waypoint from **Exploration 60** on, if you have seen the place. It costs three times as much as a trip between runestones, and the book rests for 5 minutes.
+
+![The compass ring](../pictures/compass-ring.jpg)
+
+The ring hangs below the season dial and turns with you: what you look at is at the red mark. It has the winds, the degrees and a gem for every waypoint that is *On ring*. The one you follow is larger. While it is out of sight it waits at the edge, with an arrow that shows which way to turn. A click on the compass in the corner of the map switches the ring on and off.

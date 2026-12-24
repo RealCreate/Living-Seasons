@@ -18,7 +18,7 @@ What changes through the year, in every biome. This is one village in all four s
 ## The year
 
 - Spring, summer, fall and winter, 7 in-game days each by default.
-- A golden dial shows the season, the day, the time of day and the season that comes next. It is tucked in at the top of the screen with only the day showing, comes down at sunrise, turns its wheel to the new day and goes back up. Press J to keep it down. The wheel has as many days as you set in the config. Boss bars move below it.
+- A golden dial shows the season, the day, the time of day and the season that comes next. It is tucked in at the top of the screen with only the day showing, comes down at sunrise, turns its wheel to the new day and goes back up. Press J to keep it down. The wheel has as many days as you set in the config. Boss bars move below it. Around it lies the [compass ring](travel.md#waypoints-and-the-compass-ring).
 
   ![The season dial](../season-dial.png)
 

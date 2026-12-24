@@ -23,6 +23,8 @@ public class SeasonDialTest implements FabricClientGameTest {
 		}
 		int before = SeasonsConfig.INSTANCE.daysPerSeason;
 		boolean pinned = SeasonsConfig.INSTANCE.seasonDialPinned;
+		// The ring around it has its own test.
+		SeasonsConfig.INSTANCE.compassRing = false;
 		context.getInput().resizeWindow(1920, 1080);
 		context.runOnClient(mc -> mc.options.guiScale().set(4));
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
@@ -89,6 +91,7 @@ public class SeasonDialTest implements FabricClientGameTest {
 		} finally {
 			SeasonsConfig.INSTANCE.daysPerSeason = before;
 			SeasonsConfig.INSTANCE.seasonDialPinned = pinned;
+			SeasonsConfig.INSTANCE.compassRing = true;
 			context.runOnClient(mc -> mc.options.guiScale().set(0));
 			context.getInput().resizeWindow(854, 480);
 		}

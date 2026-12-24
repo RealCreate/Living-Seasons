@@ -57,6 +57,10 @@ final class ElderItems {
 		return MEMORIES.get(kind);
 	}
 
+	static boolean isMemory(ItemStack stack) {
+		return MEMORIES.containsValue(stack.getItem());
+	}
+
 	static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> MEMORIES.values().forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {

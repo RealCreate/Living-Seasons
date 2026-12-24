@@ -43,6 +43,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonsConfig.load();
 		ModBlocks.init();
 		net.livingseasons.runes.Runestones.init();
+		net.livingseasons.book.OpenBooks.init();
 		net.livingseasons.carts.Carts.init();
 		net.livingseasons.end.TheEnd.init();
 		net.livingseasons.dragon.Dragons.init();
@@ -64,6 +65,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.caravans.Caravans.init();
 		net.livingseasons.band.Bands.init();
 		net.livingseasons.story.Stories.init();
+		net.livingseasons.story.Lore.init();
 		net.livingseasons.warband.Warbands.init();
 		net.livingseasons.wishes.VillageDragons.init();
 

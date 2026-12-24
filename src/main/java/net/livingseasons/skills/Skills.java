@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.paths.Path;
 import net.livingseasons.paths.PathPerk;
@@ -372,7 +373,9 @@ public final class Skills {
 			case MACES -> "How much harder a mace hits.";
 			case TRIDENTS -> "How much harder a trident hits, in your hand or thrown.";
 			case SHIELDS -> "How much of a blow you block goes back to the attacker.";
-			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP.";
+			case EXPLORATION -> "How much less food you burn. New biomes, structures and land you have never walked give XP."
+				+ (SeasonsConfig.INSTANCE.bookTravelLevel > 0 && SeasonsConfig.INSTANCE.bookTravelLevel <= Skill.MAX_LEVEL
+				? " At level " + SeasonsConfig.INSTANCE.bookTravelLevel + " the book (B) takes you to your runestones from anywhere." : "");
 			case RIDING -> "How much faster the animals you ride are. The proudest mounts only let a skilled rider near them.";
 			case ENCHANTING -> "How many fewer experience levels it costs to carve a rune. Every step of a rune also needs its own Enchanting level.";
 			case DRAGONCRAFT -> "How many fewer experience levels it costs to work with dragon scales. Your level also opens the craft step by step: see the dragon forge.";

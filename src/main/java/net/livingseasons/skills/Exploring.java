@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.LongPredicate;
+import java.util.function.BiConsumer;
 
 /**
  * Exploration: XP for seeing new things. Every 5 seconds it looks at the biome, the structure and the stretch of land a
@@ -106,10 +106,14 @@ public final class Exploring {
 		return dimension(dimension) << 48 | (x >> 7 & 0xFFFFFFL) << 24 | z >> 7 & 0xFFFFFFL;
 	}
 
-	/** Which stretches of land a player has been to by now. Safe to ask on other threads. */
-	public static LongPredicate seenLand(ServerPlayer player) {
-		Set<Long> land = Set.copyOf(player.getAttachedOrCreate(SEEN).land);
-		return land::contains;
+	/** Gives the middle of every stretch of land that a player has been to in a dimension. */
+	public static void eachStretch(ServerPlayer player, ResourceKey<Level> dimension, BiConsumer<Integer, Integer> middles) {
+		for (long stretch : player.getAttachedOrCreate(SEEN).land) {
+			if (stretch >>> 48 == dimension(dimension)) {
+				// The sign is in the highest of 24 bits.
+				middles.accept(((int) (stretch >> 24) << 8 >> 8) * 128 + 64, ((int) stretch << 8 >> 8) * 128 + 64);
+			}
+		}
 	}
 
 	/** One look around. Public for the tests. */

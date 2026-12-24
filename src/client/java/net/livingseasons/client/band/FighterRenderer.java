@@ -2,6 +2,8 @@ package net.livingseasons.client.band;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.compat.ClientCompat;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.livingseasons.band.Ally;
 import net.livingseasons.band.Role;
 import net.livingseasons.client.band.FighterModel.Gear;
@@ -30,7 +32,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /** Companions, soldiers and marauders. */
-abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
+public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
 	static final Identifier PLAIN = texture("band/footman_0");
 	private static final Identifier EMBER_GLOW = texture("band/ember_glow");
 
@@ -59,6 +61,17 @@ abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, Sta
 	}
 
 	/** The sheet of someone in a band, 128x64 with the face at 8,8 and what is over it at 40,8. */
+	/** The face of someone, eight pixels wide, and what they wear around it. */
+	public static void face(GuiGraphicsExtractor g, Role role, int look, int x, int y, int size) {
+		Identifier texture = texture(role, look);
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(size, size);
+		ClientCompat.blit(g, texture, 0, 0, 8, 8, 8, 8, 128, 64);
+		ClientCompat.blit(g, texture, 0, 0, 40, 8, 8, 8, 128, 64);
+		g.pose().popMatrix();
+	}
+
 	static Identifier texture(Role role, int look) {
 		return texture("band/" + role.getSerializedName() + (role.companion ? "" : "_" + Math.floorMod(look, Ally.LOOKS)));
 	}

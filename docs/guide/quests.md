@@ -4,9 +4,24 @@
 
 A story that leads from your first village to the End, friends who fight at your side, armies that come for you, and dragons that guard villages.
 
-Press **B** for the book with your quest line on the left and your band on the right.
+Press **B** for your book.
 
-![The book: the quest line, and the band](../pictures/band-book.png)
+## The book
+
+![The book, open at the quest line](../pictures/book-journey.jpg)
+
+It lies open in front of you like a real one, and its pages turn: click a corner, use the arrow keys or the mouse wheel, or jump to a part with the bookmarks at its sides.
+
+| Bookmark | What is in it |
+|---|---|
+| Compass | The quest line, what to do now, and a hint for what lies ahead |
+| Feather | [The torn pages](#the-torn-pages) |
+| Lantern | A guide of 14 topics, from your first skill to the elder dragon. What you have done is gold, the next step is blue |
+| Shield | Your companions and soldiers, and their orders |
+| Map | The land you know with your runestones, and [travel to them](travel.md#travel-with-the-book) |
+| Crafting table | Every recipe of the mod. A recipe shows itself once you find the right thing, and until then the book tells you what to look for |
+
+![Recipes in the book](../pictures/book-recipes.jpg)
 
 ## The quest line
 
@@ -25,6 +40,15 @@ Nine chapters lead you further out, step by step. The book shows the next step a
 | The Last Wing | The End and its dragon |
 
 Every chapter pays emeralds, diamonds or runes, and lets you lead two more soldiers.
+
+## The torn pages
+
+Your book also tells the story of the world: why there are seasons, who built the roads and the runestones, what the four clans want, and why monsters grow stronger far from home. At first almost every page is torn out.
+
+- **28 pages come back** as you play: with each chapter of the quest line, and with what you find and do besides, from waking a runestone to hatching a dragon. What you did before counts too.
+- A missing page tells you in one line where to look for it.
+- **A hint** always says what comes next. It goes on after the last chapter, all the way to the [elder dragon](dragons.md#the-elder-dragon).
+- When a chapter ends, one of your companions has something to say about it.
 
 ## Companions
 

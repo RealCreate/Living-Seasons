@@ -13,6 +13,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.book.Explored;
+import net.livingseasons.book.OpenBooks;
+import net.livingseasons.book.Waypoints;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.paths.PathGoals;
@@ -58,6 +61,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -68,6 +73,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -247,7 +253,7 @@ public final class Runestones {
 		List<RunePayloads.Entry> entries = new ArrayList<>();
 		for (StoneBook.Stone stone : known(player)) {
 			entries.add(new RunePayloads.Entry(stone.id(), stone.name(), stone.dimension(), stone.pos(), stone.kind(), stone.rock(),
-				cost(player, at == null ? null : at.kind(), stone), mayName(player, stone)));
+				at == null ? priceAnywhere(player, from, stone) : cost(player, at.kind(), stone), mayName(player, stone)));
 		}
 		ServerPlayNetworking.send(player, new RunePayloads.OpenMap(from, entries));
 	}
@@ -259,6 +265,11 @@ public final class Runestones {
 		}
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.8f, 0.8f);
 		open(player, RunePayloads.TABLET);
+	}
+
+	/** Sends the stones to the book behind the B key, also when there are none. */
+	public static void openBook(ServerPlayer player) {
+		open(player, RunePayloads.BOOK);
 	}
 
 	private static boolean mayName(ServerPlayer player, StoneBook.Stone stone) {
@@ -288,7 +299,22 @@ public final class Runestones {
 		if (from != null && from.range != Integer.MAX_VALUE && (!near || distance > from.range)) {
 			return -1;
 		}
-		float factor = SeasonsConfig.INSTANCE.runestoneCost * (from == null ? RuneKind.TABLET_PRICE : from.price);
+		return price(player, to, from == null ? RuneKind.TABLET_PRICE : from.price);
+	}
+
+	/** What a trip without a stone costs, with a tablet or the book. */
+	private static int priceAnywhere(ServerPlayer player, UUID from, StoneBook.Stone to) {
+		return price(player, to, isWaypoint(player, from, to.id()) ? RuneKind.WAYPOINT_PRICE : from.equals(RunePayloads.BOOK) ? RuneKind.BOOK_PRICE : RuneKind.TABLET_PRICE);
+	}
+
+	private static int price(ServerPlayer player, StoneBook.Stone to, float times) {
+		return price(player, to.dimension(), to.pos(), SeasonsConfig.INSTANCE.runestoneCost * times);
+	}
+
+	/** What a trip costs in levels. The book asks it on the client for places without a stone. */
+	public static int price(Player player, ResourceKey<Level> dimension, BlockPos to, float factor) {
+		boolean near = dimension == player.level().dimension();
+		double distance = Math.sqrt(player.blockPosition().distToLowCornerSqr(to.getX(), player.getBlockY(), to.getZ()));
 		if (player.isCreative() || factor <= 0) {
 			return 0;
 		}
@@ -300,14 +326,57 @@ public final class Runestones {
 		return Math.max(1, (int) Math.ceil(levels * factor * skilled));
 	}
 
-	/** Whether the player stands at this stone, or holds a tablet. */
+	/** Whether the player stands at this stone, holds a tablet, or may travel with the book. */
 	private static boolean isAt(ServerPlayer player, UUID from) {
 		if (from.equals(RunePayloads.TABLET)) {
 			return tablet(player) != null;
 		}
+		if (from.equals(RunePayloads.BOOK)) {
+			return OpenBooks.mayTravel(player);
+		}
 		StoneBook.Stone stone = book(player.level().getServer()).get(from);
 		return stone != null && stone.dimension() == player.level().dimension() && player.position().closerThan(Vec3.atCenterOf(stone.pos()), REACH)
 			&& woken(player).contains(from);
+	}
+
+	/** Travel that starts at no stone. */
+	private static boolean isAnywhere(UUID from) {
+		return from.equals(RunePayloads.TABLET) || from.equals(RunePayloads.BOOK);
+	}
+
+	/** Whether a trip leads to a place that the player marked in the book. */
+	private static boolean isWaypoint(ServerPlayer player, UUID from, UUID to) {
+		return from.equals(RunePayloads.BOOK) && !woken(player).contains(to) && Waypoints.of(player).get(to) != null;
+	}
+
+	/** Where a trip leads: a stone, or a marked place that the player has seen, which then counts as one. */
+	private static StoneBook.@Nullable Stone target(ServerPlayer player, UUID from, UUID to) {
+		if (!isWaypoint(player, from, to)) {
+			return book(player.level().getServer()).get(to);
+		}
+		Waypoints.Waypoint point = Waypoints.of(player).get(to);
+		return new StoneBook.Stone(to, point.name(), point.dimension(), point.pos(), RuneKind.RUNESTONE, RuneRock.STONE, Optional.empty());
+	}
+
+	/** A safe place near a marked one, also when nobody knows its height. */
+	private static @Nullable Vec3 landingNear(ServerLevel level, BlockPos pos, Entity traveller, AABB body) {
+		if (pos.getY() != Waypoints.UNKNOWN_HEIGHT) {
+			Vec3 spot = landing(level, pos, traveller, body, List.of());
+			if (spot != null) {
+				return spot;
+			}
+		}
+		if (level.dimensionType().hasCeiling()) {
+			for (int y = 34; y < 118; y += 4) {
+				Vec3 spot = landing(level, pos.atY(y), traveller, body, List.of());
+				if (spot != null) {
+					return spot;
+				}
+			}
+			return null;
+		}
+		level.getChunk(pos);
+		return landing(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos), traveller, body, List.of());
 	}
 
 	private static @Nullable ItemStack tablet(ServerPlayer player) {
@@ -315,21 +384,31 @@ public final class Runestones {
 	}
 
 	private static void depart(ServerPlayer player, UUID from, UUID to) {
-		if (JOURNEYS.containsKey(player.getUUID()) || player.isSpectator() || !player.isAlive() || from.equals(to) || !isAt(player, from) || !woken(player).contains(to)) {
+		if (JOURNEYS.containsKey(player.getUUID()) || player.isSpectator() || !player.isAlive() || from.equals(to) || !isAt(player, from) || !woken(player).contains(to) && !isWaypoint(player, from, to)) {
 			return;
 		}
 		StoneBook book = book(player.level().getServer());
-		StoneBook.Stone target = book.get(to);
+		StoneBook.Stone target = target(player, from, to);
 		if (target == null) {
 			player.sendSystemMessage(Component.translatable("livingseasons.runes.gone"), true);
 			return;
 		}
-		ItemStack tablet = from.equals(RunePayloads.TABLET) ? tablet(player) : null;
-		if (tablet != null && player.getCooldowns().isOnCooldown(tablet)) {
-			player.sendSystemMessage(Component.translatable("livingseasons.runes.resting"), true);
+		if (isWaypoint(player, from, to)) {
+			if (!OpenBooks.mayTravelAnywhere(player)) {
+				return;
+			}
+			if (!player.isCreative() && !Explored.has(player, target.dimension(), target.pos().getX(), target.pos().getZ())) {
+				player.sendSystemMessage(Component.translatable("livingseasons.waypoint.unseen"), true);
+				return;
+			}
+		}
+		boolean anywhere = isAnywhere(from);
+		// The book rests together with the tablet, or one would do while the other rests.
+		if (anywhere && player.getCooldowns().isOnCooldown(new ItemStack(TABLET))) {
+			player.sendSystemMessage(Component.translatable(from.equals(RunePayloads.BOOK) ? "livingseasons.runes.book_resting" : "livingseasons.runes.resting"), true);
 			return;
 		}
-		int cost = cost(player, tablet != null ? null : book.get(from).kind(), target);
+		int cost = anywhere ? priceAnywhere(player, from, target) : cost(player, book.get(from).kind(), target);
 		if (cost < 0 || cost > player.experienceLevel && cost > 0) {
 			player.sendSystemMessage(Component.translatable(cost < 0 ? "livingseasons.runes.far" : "livingseasons.runes.poor"), true);
 			return;
@@ -368,30 +447,31 @@ public final class Runestones {
 	private static void arrive(ServerPlayer player, Journey journey) {
 		MinecraftServer server = player.level().getServer();
 		StoneBook book = book(server);
-		StoneBook.Stone target = book.get(journey.to);
+		boolean waypoint = isWaypoint(player, journey.from, journey.to);
+		StoneBook.Stone target = target(player, journey.from, journey.to);
 		StoneBook.Stone from = book.get(journey.from);
-		boolean byTablet = journey.from.equals(RunePayloads.TABLET);
+		boolean anywhere = isAnywhere(journey.from);
 		ServerLevel level = target == null ? null : server.getLevel(target.dimension());
 		// Asking for the block entity loads the chunk.
-		if (level == null || !(level.getBlockEntity(target.pos()) instanceof RunestoneBlockEntity stone) || !target.id().equals(stone.stone())) {
-			if (target != null) {
+		if (level == null || !waypoint && !(level.getBlockEntity(target.pos()) instanceof RunestoneBlockEntity stone && target.id().equals(stone.stone()))) {
+			if (target != null && !waypoint) {
 				forget(server, target.id());
 			}
 			fail(player, "livingseasons.runes.gone");
 			return;
 		}
-		if (!byTablet && from == null || byTablet && tablet(player) == null) {
+		if (anywhere ? !isAt(player, journey.from) || waypoint && !OpenBooks.mayTravelAnywhere(player) : from == null) {
 			fail(player, "livingseasons.runes.moved");
 			return;
 		}
-		int cost = cost(player, byTablet ? null : from.kind(), target);
+		int cost = anywhere ? priceAnywhere(player, journey.from, target) : cost(player, from.kind(), target);
 		if (cost < 0 || cost > 0 && cost > player.experienceLevel) {
 			fail(player, "livingseasons.runes.poor");
 			return;
 		}
 		Entity rides = player.getRootVehicle();
 		AABB body = body(rides);
-		Vec3 spot = landing(level, target.pos(), rides, body, List.of());
+		Vec3 spot = waypoint ? landingNear(level, target.pos(), rides, body) : landing(level, target.pos(), rides, body, List.of());
 		if (spot == null) {
 			fail(player, rides == player ? "livingseasons.runes.blocked" : "livingseasons.runes.blocked_mount");
 			return;
@@ -399,8 +479,8 @@ public final class Runestones {
 		if (cost > 0) {
 			player.giveExperienceLevels(-cost);
 		}
-		if (byTablet && !player.isCreative()) {
-			player.getCooldowns().addCooldown(tablet(player), RuneTabletItem.REST_TICKS);
+		if (anywhere && !player.isCreative()) {
+			player.getCooldowns().addCooldown(new ItemStack(TABLET), RuneTabletItem.REST_TICKS);
 		}
 		ServerLevel old = player.level();
 		double distance = old == level ? player.position().distanceTo(spot) : 0;
@@ -408,14 +488,15 @@ public final class Runestones {
 		show(old, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, left, player.getId(), RunePayloads.Effect.VANISHED));
 		old.playSound(null, player.blockPosition(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.8f);
 		List<Entity> company = company(player);
+		BlockPos goal = waypoint ? BlockPos.containing(spot) : target.pos();
 		Vec3 stoneMiddle = Vec3.atBottomCenterOf(target.pos());
-		float yaw = (float) Math.toDegrees(Math.atan2(stoneMiddle.z - spot.z, stoneMiddle.x - spot.x)) - 90f;
+		float yaw = waypoint ? player.getYRot() : (float) Math.toDegrees(Math.atan2(stoneMiddle.z - spot.z, stoneMiddle.x - spot.x)) - 90f;
 		rides.teleport(new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0f, TeleportTransition.PLACE_PORTAL_TICKET));
 		List<AABB> taken = new ArrayList<>(List.of(body.move(spot)));
 		for (Entity animal : company) {
 			// Beside the player if there is room, or else in the same place.
 			AABB size = body(animal);
-			Vec3 beside = landing(level, target.pos(), animal, size, taken);
+			Vec3 beside = landing(level, goal, animal, size, taken);
 			Vec3 place = beside == null ? spot : beside;
 			taken.add(size.move(place));
 			Entity there = animal.teleport(new TeleportTransition(level, place, Vec3.ZERO, animal.getYRot(), animal.getXRot(), TeleportTransition.DO_NOTHING));
@@ -425,12 +506,14 @@ public final class Runestones {
 		}
 		player.resetFallDistance();
 		show(level, new RunePayloads.Effect(RunePayloads.Show.ARRIVE, spot, player.getId(), 0));
-		level.playSound(null, target.pos(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 1.1f);
-		level.playSound(null, target.pos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 0.9f);
+		level.playSound(null, goal, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 0.7f, 1.1f);
+		level.playSound(null, goal, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 0.9f);
 		player.sendSystemMessage(Component.literal(target.name()).withStyle(ChatFormatting.GOLD), true);
-		Deeds.add(player, "runestone_trips", 1);
-		PathQuests.happened(player, PathGoals.Event.STONE_TRIP, "", 1);
-		Deeds.add(player, "runestone_blocks", (int) distance);
+		if (!waypoint) {
+			Deeds.add(player, "runestone_trips", 1);
+			PathQuests.happened(player, PathGoals.Event.STONE_TRIP, "", 1);
+			Deeds.add(player, "runestone_blocks", (int) distance);
+		}
 	}
 
 	private static void fail(ServerPlayer player, String why) {

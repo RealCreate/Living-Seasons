@@ -181,6 +181,11 @@ public final class Deeds {
 		}
 	}
 
+	/** How often a player has done something, by the name it is counted under. */
+	public static int count(ServerPlayer player, String stat) {
+		return tally(player).get(stat);
+	}
+
 	static Tally tally(ServerPlayer player) {
 		return player.getAttachedOrCreate(TALLY);
 	}
