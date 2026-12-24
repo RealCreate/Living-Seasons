@@ -22,7 +22,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,21 +43,37 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		DragonKind.SOUL, new String[]{"ram", "tail_spade"},
 		DragonKind.TIDE, new String[]{"fin", "tail_fan"});
 
-	private final ModelPart body;
-	private final ModelPart head;
-	private final ModelPart jaw;
+	protected final ModelPart body;
+	protected final ModelPart head;
+	protected final ModelPart jaw;
 	private final ModelPart saddle;
-	private final ModelPart[] neck = new ModelPart[5];
-	private final ModelPart[] tail = new ModelPart[8];
+	/** As many as the shape has: the elder dragon's are longer. */
+	protected final ModelPart[] neck;
+	protected final ModelPart[] tail;
 	private final Side[] sides = new Side[2];
 	private final Map<String, ModelPart> finery = new HashMap<>();
 
-	private static final class Side {
+	/** A wing, and how it is held. */
+	protected static class Wing {
 		final float sign;
 		final ModelPart wing;
 		final ModelPart mid;
 		final ModelPart tip;
 		final ModelPart[] sails = new ModelPart[3];
+
+		/** The tag tells one pair of wings from another. */
+		Wing(ModelPart body, String tag, String side, float sign) {
+			this.sign = sign;
+			wing = body.getChild("wing" + tag + "_" + side);
+			mid = wing.getChild("mid" + tag + "_" + side);
+			tip = mid.getChild("tip" + tag + "_" + side);
+			sails[0] = wing.getChild("sail" + tag + "1_" + side);
+			sails[1] = mid.getChild("sail" + tag + "2_" + side);
+			sails[2] = tip.getChild("sail" + tag + "3_" + side);
+		}
+	}
+
+	private static final class Side extends Wing {
 		final ModelPart arm;
 		final ModelPart forearm;
 		final ModelPart hand;
@@ -64,13 +82,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		final ModelPart foot;
 
 		Side(ModelPart body, String side, float sign) {
-			this.sign = sign;
-			wing = body.getChild("wing_" + side);
-			mid = wing.getChild("mid_" + side);
-			tip = mid.getChild("tip_" + side);
-			sails[0] = wing.getChild("sail1_" + side);
-			sails[1] = mid.getChild("sail2_" + side);
-			sails[2] = tip.getChild("sail3_" + side);
+			super(body, "", side, sign);
 			arm = body.getChild("arm_" + side);
 			forearm = arm.getChild("forearm_" + side);
 			hand = forearm.getChild("hand_" + side);
@@ -84,32 +96,44 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		super(root);
 		body = root.getChild("body");
 		saddle = body.getChild("saddle");
-		ModelPart on = body;
-		for (int i = 0; i < neck.length; i++) {
-			on = neck[i] = on.getChild("neck" + (i + 1));
-		}
-		head = on.getChild("head");
+		neck = chain(body, "neck");
+		tail = chain(body, "tail");
+		head = neck[neck.length - 1].getChild("head");
 		jaw = head.getChild("jaw");
-		on = body;
-		for (int i = 0; i < tail.length; i++) {
-			on = tail[i] = on.getChild("tail" + (i + 1));
-		}
 		sides[0] = new Side(body, "left", 1);
 		sides[1] = new Side(body, "right", -1);
 		for (String name : new String[]{"swept_left", "swept_right", "crown_left", "crown_right", "crown_side_left", "crown_side_right", "crown_top_left", "crown_top_right",
 			"antler_left", "antler_right", "ram_left", "ram_right", "fin_left", "fin_right", "fin_top"}) {
-			finery.put(name, head.getChild(name));
+			if (head.hasChild(name)) {
+				finery.put(name, head.getChild(name));
+			}
 		}
 		for (String name : new String[]{"tail_spade", "tail_spikes", "tail_fan"}) {
-			finery.put(name, tail[7].getChild(name));
+			if (tail[tail.length - 1].hasChild(name)) {
+				finery.put(name, tail[tail.length - 1].getChild(name));
+			}
 		}
 	}
 
-	/** Reads the shape. It is not part of the resource packs, because the bones have to be the ones that this class moves. */
+	/** Bones that hang one on the other: neck1, neck2 and so on. */
+	protected static ModelPart[] chain(ModelPart from, String name) {
+		List<ModelPart> found = new ArrayList<>();
+		for (ModelPart on = from; on.hasChild(name + (found.size() + 1)); ) {
+			on = on.getChild(name + (found.size() + 1));
+			found.add(on);
+		}
+		return found.toArray(ModelPart[]::new);
+	}
+
 	public static LayerDefinition create() {
+		return create("model", TEXTURE_WIDTH, TEXTURE_HEIGHT);
+	}
+
+	/** Reads a shape. It is not part of the resource packs, because the bones have to be the ones that this class moves. */
+	protected static LayerDefinition create(String file, int width, int height) {
 		MeshDefinition mesh = new MeshDefinition();
 		Map<String, PartDefinition> parts = new HashMap<>();
-		try (InputStream in = DragonModel.class.getResourceAsStream("/assets/livingseasons/dragon/model.json")) {
+		try (InputStream in = DragonModel.class.getResourceAsStream("/assets/livingseasons/dragon/" + file + ".json")) {
 			for (JsonElement element : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonArray()) {
 				JsonObject bone = element.getAsJsonObject();
 				CubeListBuilder cubes = CubeListBuilder.create();
@@ -134,7 +158,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		} catch (IOException e) {
 			throw new IllegalStateException("The shape of the dragon is missing from the mod's file", e);
 		}
-		return LayerDefinition.create(mesh, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+		return LayerDefinition.create(mesh, width, height);
 	}
 
 	private static float[] floats(JsonArray array) {
@@ -145,11 +169,18 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		return out;
 	}
 
-	private static float mix(float t, float ground, float air) {
+	/** The turn of one of so many bones, from a pose that was made for another number of them. */
+	private static float share(float[] pose, int i, int bones) {
+		float at = bones < 2 ? 0 : i * (pose.length - 1f) / (bones - 1);
+		int k = Math.min((int) at, pose.length - 2);
+		return Mth.lerp(at - k, pose[k], pose[k + 1]) * pose.length / bones;
+	}
+
+	protected static float mix(float t, float ground, float air) {
 		return ground + (air - ground) * t;
 	}
 
-	private static void add(ModelPart part, float x, float y, float z) {
+	protected static void add(ModelPart part, float x, float y, float z) {
 		part.xRot += x;
 		part.yRot += y;
 		part.zRot += z;
@@ -197,8 +228,8 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			float bow = gait * 0.04f * Mth.cos(2 * turn - 4.6f - i * 0.5f);
 			swayed += weave;
 			bowed += bow;
-			float low = Mth.lerp(prowl, stand[i], stalk[i]);
-			add(neck[i], mix(air, low + sit * (i < 2 ? 0.28f : -0.08f), fly[i]) + wave + bow + nod * 0.08f, yaw * 0.13f + weave, 0);
+			float low = Mth.lerp(prowl, share(stand, i, neck.length), share(stalk, i, neck.length));
+			add(neck[i], mix(air, low + sit * (i < 2 ? 0.28f : -0.08f), share(fly, i, neck.length)) + wave + bow + nod * 0.08f, yaw * 0.13f + weave, 0);
 		}
 		// The head keeps its eyes on the way while the neck moves under it.
 		add(head, mix(air, Mth.lerp(prowl, 0.28f, 0.12f) - sit * 0.25f, 0.02f) + nod * 0.6f - s.jaw * 0.18f - bowed * 0.8f, yaw * 0.35f - swayed * 0.8f, -body.zRot * 0.8f);
@@ -210,7 +241,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		for (int i = 0; i < tail.length; i++) {
 			float sway = Mth.sin(time * 0.045f - i * 0.45f) * (0.05f + 0.012f * i) * (1 - 0.7f * gait) + Mth.sin(turn - 2 - i * 0.6f) * (0.1f + 0.012f * i) * gait;
 			float whip = Mth.sin(beat - 0.9f - i * 0.55f) * 0.055f * power * air;
-			add(tail[i], mix(air, hang[i] * (1 - sit) * (1 - 0.6f * haste * gait) - sit * lie[i], 0) + whip, sway + sit * 0.3f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, i == 0 ? -body.zRot * 0.7f : 0);
+			add(tail[i], mix(air, share(hang, i, tail.length) * (1 - sit) * (1 - 0.6f * haste * gait) - sit * share(lie, i, tail.length), 0) + whip, sway + sit * 0.3f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, i == 0 ? -body.zRot * 0.7f : 0);
 		}
 
 		for (Side side : sides) {
@@ -256,6 +287,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	private static final float GROUND = 24;
 	private static final float ANKLE = 2;
 
+	/** The upper wing on the left (0) or on the right (1). */
+	protected Wing upper(int side) {
+		return sides[side];
+	}
+
 	private void front(Side side, DragonRenderState s, float air, float sit, float gait, float beat, float power) {
 		Foot foot = step(s, side.sign > 0 ? 2 : 3, gait);
 		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power;
@@ -298,7 +334,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		foot.zRot = -body.zRot * (1 - air);
 	}
 
-	private static void wings(Side side, float air, float beat, float power, float time, float breath, float sit) {
+	protected static void wings(Wing side, float air, float beat, float power, float time, float breath, float sit) {
 		float k = side.sign;
 		float down = Mth.sin(beat);
 		float late = Mth.sin(beat - 0.9f);

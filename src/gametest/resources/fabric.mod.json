@@ -23,6 +23,7 @@
 			"net.livingseasons.caravans.CaravanTest",
 			"net.livingseasons.guards.HiringTest",
 			"net.livingseasons.test.DragonTest",
+			"net.livingseasons.dragon.ElderDragonTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.DragonArmorTest",
 			"net.livingseasons.test.DangerTest",

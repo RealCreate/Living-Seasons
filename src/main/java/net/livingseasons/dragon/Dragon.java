@@ -1,6 +1,7 @@
 package net.livingseasons.dragon;
 
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.end.EndItems;
 import net.livingseasons.mixin.MobLootAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -98,8 +99,8 @@ public class Dragon extends TamableAnimal {
 
 	private final int[] tastes = new int[DragonKind.values().length];
 	private int full;
-	private int breath;
-	private int breathRest;
+	int breath;
+	int breathRest;
 	/** Growth in the full number of digits. The one that the client knows moves in steps. */
 	private float growth;
 	private @Nullable BlockPos home;
@@ -346,7 +347,7 @@ public class Dragon extends TamableAnimal {
 		discard();
 	}
 
-	private static void catchRider(Entity rider) {
+	static void catchRider(Entity rider) {
 		if (rider instanceof LivingEntity living) {
 			living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400));
 		}
@@ -377,6 +378,13 @@ public class Dragon extends TamableAnimal {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!isTame() || isWild()) {
 			return InteractionResult.PASS;
+		}
+		// Before its food, because frost dragons like to eat these.
+		if (stack.is(EndItems.STAR_SHARD) && isGrown() && isOwnedBy(player) && hand == InteractionHand.MAIN_HAND) {
+			if (player instanceof ServerPlayer owner) {
+				ElderStory.tell(owner, this, stack);
+			}
+			return InteractionResult.SUCCESS;
 		}
 		if (isFood(stack)) {
 			if (level().isClientSide()) {
@@ -450,7 +458,7 @@ public class Dragon extends TamableAnimal {
 		return InteractionResult.SUCCESS;
 	}
 
-	private void jawSnap() {
+	void jawSnap() {
 		level().broadcastEntityEvent(this, SNAP);
 	}
 
@@ -544,7 +552,7 @@ public class Dragon extends TamableAnimal {
 		}
 	}
 
-	private void serverTick(ServerLevel level) {
+	protected void serverTick(ServerLevel level) {
 		if (!isAlive()) {
 			return;
 		}
@@ -586,12 +594,32 @@ public class Dragon extends TamableAnimal {
 		if (breathRest > 0 || !isYoung() || !isAlive() || level().isClientSide()) {
 			return false;
 		}
-		breath = BREATH_TICKS;
-		breathRest = BREATH_REST + BREATH_TICKS;
+		breath = breathTicks();
+		breathRest = BREATH_REST + breath;
 		entityData.set(AIM, aim().toVector3f());
 		entityData.set(BREATHING, true);
 		playSound(SoundEvents.ENDER_DRAGON_SHOOT, 1.5f, 1.4f - 0.4f * Math.min(size(), 1));
 		return true;
+	}
+
+	/** How long one breath lasts. */
+	protected int breathTicks() {
+		return BREATH_TICKS;
+	}
+
+	/** The first part of a breath, in which nothing comes out yet. */
+	protected int windUp() {
+		return 0;
+	}
+
+	/** How wide its breath gets on its way: blocks to the side for a block ahead. */
+	protected double spread() {
+		return 0.25;
+	}
+
+	/** What its breath does to someone besides the damage. */
+	protected void touch(ServerLevel level, LivingEntity target) {
+		kind().touch(level, target, this);
 	}
 
 	public Vec3 mouth() {
@@ -604,7 +632,7 @@ public class Dragon extends TamableAnimal {
 		return position().add(ahead.scale(3.7 * s * Math.cos(tilt))).add(0, (1.75 + 3.7 * Math.sin(tilt)) * s - bob(), 0);
 	}
 
-	private Vec3 aim() {
+	Vec3 aim() {
 		if (getControllingPassenger() instanceof LivingEntity rider) {
 			return rider.getLookAngle();
 		}
@@ -612,7 +640,7 @@ public class Dragon extends TamableAnimal {
 		return target != null ? target.getEyePosition().subtract(mouth()).normalize() : getLookAngle();
 	}
 
-	private double reach() {
+	protected double reach() {
 		return 6 + 9 * size();
 	}
 
@@ -622,24 +650,24 @@ public class Dragon extends TamableAnimal {
 		entityData.set(AIM, aim.toVector3f());
 		double reach = reach();
 		// The first moment is only the deep breath before it.
-		if (breath % 7 != 0) {
+		if (breath % 7 != 0 || breathTicks() - breath < windUp()) {
 			return;
 		}
 		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.4f;
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach + 2), this::mayBurn)) {
 			Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
 			double far = to.dot(aim);
-			if (far > -1 && far < reach && to.subtract(aim.scale(far)).length() < 1 + far * 0.25 + target.getBbWidth() / 2 && hasLineOfSight(target)) {
+			if (far > -1 && far < reach && to.subtract(aim.scale(far)).length() < 1 + far * spread() + target.getBbWidth() / 2 && hasLineOfSight(target)) {
 				LivingEntity rider = getControllingPassenger();
 				if (target.hurtServer(level, rider instanceof Player player ? damageSources().mobProjectile(this, player) : damageSources().mobAttack(this), damage)) {
-					kind().touch(level, target, this);
+					touch(level, target);
 				}
 			}
 		}
 	}
 
 	/** Its breath spares everyone who is no enemy: villagers, animals, pets and friends. */
-	private boolean mayBurn(LivingEntity target) {
+	protected boolean mayBurn(LivingEntity target) {
 		if (target == this || !target.isAlive() || hasPassenger(target) || isAlliedTo(target)) {
 			return false;
 		}
@@ -868,7 +896,7 @@ public class Dragon extends TamableAnimal {
 
 	// --- What you see and hear ---
 
-	private void look() {
+	protected void look() {
 		airO = air;
 		wingO = wing;
 		beatO = beat;
@@ -1012,7 +1040,7 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** How far the body hangs below its middle height, in blocks. The wings lift it with every stroke. */
-	private double bob() {
+	double bob() {
 		return air * dip(swing(wing)) * beat * size() / 16;
 	}
 
@@ -1021,8 +1049,13 @@ public class Dragon extends TamableAnimal {
 		return Mth.sin(swing + 0.6f) * 5;
 	}
 
+	/** Where its breath goes on this screen. */
+	Vec3 shownAim() {
+		return getControllingPassenger() instanceof Player rider && isLocalInstanceAuthoritative() ? rider.getLookAngle() : new Vec3(entityData.get(AIM));
+	}
+
 	/** Draws its breath: a stream of fire that starts white and narrow and ends wide and dark, with sparks and smoke. */
-	private void drawBreath() {
+	protected void drawBreath() {
 		if (!isBreathing()) {
 			blowing = 0;
 			return;
@@ -1032,7 +1065,7 @@ public class Dragon extends TamableAnimal {
 		}
 		DragonKind kind = kind();
 		RandomSource random = this.random;
-		Vec3 aim = getControllingPassenger() instanceof Player rider && isLocalInstanceAuthoritative() ? rider.getLookAngle() : new Vec3(entityData.get(AIM));
+		Vec3 aim = shownAim();
 		Vec3 mouth = mouth();
 		// Particles lose speed, the dragon does not. With this much more they stay ahead of it in full flight.
 		Vec3 along = new Vec3(getX() - xo, getY() - yo, getZ() - zo).scale(1.7);
@@ -1062,7 +1095,7 @@ public class Dragon extends TamableAnimal {
 		}
 	}
 
-	private void blow(int color, int count, double spread, double fast, Vec3 mouth, Vec3 aim, Vec3 along) {
+	void blow(int color, int count, double spread, double fast, Vec3 mouth, Vec3 aim, Vec3 along) {
 		ColorParticleOption fire = ColorParticleOption.create(Dragons.FIRE, 0xff000000 | color);
 		for (int i = 0; i < count; i++) {
 			Vec3 way = aim.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).scale(fast * (0.85 + 0.3 * random.nextDouble()));
@@ -1072,10 +1105,10 @@ public class Dragon extends TamableAnimal {
 		}
 	}
 
-	private int blowing;
+	int blowing;
 
 	/** Sparks in the color of its glow: a few when it rests, and a trail from the wing tips at speed. */
-	private void sparkle(boolean fast) {
+	protected void sparkle(boolean fast) {
 		float s = size();
 		DustParticleOptions dust = new DustParticleOptions(kind().color, fast ? 1.1f : 0.7f);
 		if (!fast) {

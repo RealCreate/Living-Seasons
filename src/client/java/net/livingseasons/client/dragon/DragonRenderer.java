@@ -36,7 +36,7 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 	}
 
 	public DragonRenderer(EntityRendererProvider.Context context) {
-		super(context, new DragonModel(context.bakeLayer(DragonModel.LAYER)), 1.4f);
+		this(context, new DragonModel(context.bakeLayer(DragonModel.LAYER)));
 		addLayer(new RenderLayer<>(this) {
 			@Override
 			public void submit(PoseStack stack, SubmitNodeCollector out, int light, DragonRenderState state, float yRot, float xRot) {
@@ -49,6 +49,11 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 					OverlayTexture.NO_OVERLAY, ARGB.white(glow), null, state.outlineColor);
 			}
 		});
+	}
+
+	/** For a dragon with looks of its own: without the marks of the others. */
+	protected DragonRenderer(EntityRendererProvider.Context context, DragonModel model) {
+		super(context, model, 1.4f);
 	}
 
 	@Override

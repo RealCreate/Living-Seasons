@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "livingseasons:void_memory",
+    "livingseasons:ember_memory",
+    "livingseasons:frost_memory",
+    "livingseasons:bloom_memory",
+    "livingseasons:sun_memory",
+    "livingseasons:soul_memory",
+    "livingseasons:tide_memory"
+  ],
+  "result": {
+    "id": "livingseasons:elder_chart"
+  }
+}

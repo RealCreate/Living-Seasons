@@ -75,7 +75,8 @@ public final class EndPlaces extends Structure {
 	/** How deep a building may reach down to find the ground. */
 	private static final int FOOTING = 14;
 
-	private static final DragonKind[] NESTING = {DragonKind.VOID, DragonKind.SOUL, DragonKind.EMBER, DragonKind.FROST};
+	/** Every kind nests somewhere: each has a clue to the elder dragon. */
+	private static final DragonKind[] NESTING = DragonKind.values();
 
 	private final Place place;
 

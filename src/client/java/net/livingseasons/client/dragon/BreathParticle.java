@@ -42,7 +42,8 @@ final class BreathParticle extends SingleQuadParticle {
 			case FIRE -> {
 				friction = 0.9f;
 				gravity = -0.02f;
-				full = 0.5f + random.nextFloat() * 0.5f;
+				// The fire of the elder dragon is larger. How much is in what would be the alpha of its color, see ElderDragon.puff.
+				full = (0.5f + random.nextFloat() * 0.5f) * (1 + (1 - color.getAlpha()) * 4);
 				lifetime = 15 + random.nextInt(9);
 			}
 			case SPARK -> {

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/elder_lair","display":{"icon":{"id":"livingseasons:elder_horn"},"title":"The Alpha of Seven","description":"Beat the elder dragon","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}
