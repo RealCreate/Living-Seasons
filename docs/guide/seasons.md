@@ -2,7 +2,18 @@
 
 # The seasons
 
-What changes through the year, in every biome.
+What changes through the year, in every biome. This is one village in all four seasons:
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="../pictures/village-spring.jpg" alt="The village in spring"><br><b>Spring</b></td>
+<td width="50%" align="center"><img src="../pictures/village-summer.jpg" alt="The village in summer"><br><b>Summer</b></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="../pictures/village-fall.jpg" alt="The village in fall"><br><b>Fall</b></td>
+<td width="50%" align="center"><img src="../pictures/village-winter.jpg" alt="The village in winter"><br><b>Winter</b></td>
+</tr>
+</table>
 
 ## The year
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/pictures/banner.png" alt="Living Seasons: one village in spring, summer, fall and winter" width="100%">
+<img src="docs/pictures/banner.jpg" alt="Living Seasons: one village in spring, summer, fall and winter" width="100%">
 
 ### A Minecraft world that turns with the year, and a reason to walk to the end of it.
 
@@ -19,7 +19,16 @@ Around those seasons lies a whole new world: villages joined by real roads, 21 s
 
 ## 🍂 Four seasons that change everything
 
-<!-- seasons -->
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/pictures/village-spring.jpg" alt="The village in spring"><br><b>Spring</b></td>
+<td width="50%" align="center"><img src="docs/pictures/village-summer.jpg" alt="The village in summer"><br><b>Summer</b></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/pictures/village-fall.jpg" alt="The village in fall"><br><b>Fall</b></td>
+<td width="50%" align="center"><img src="docs/pictures/village-winter.jpg" alt="The village in winter"><br><b>Winter</b></td>
+</tr>
+</table>
 
 - **Fall** colors every tree in its own way, and leaves pile up where the wind blows them.
 - **Winter** strips the trees bare. Blizzards blind you, avalanches slide, and thin ice breaks if you sprint.
