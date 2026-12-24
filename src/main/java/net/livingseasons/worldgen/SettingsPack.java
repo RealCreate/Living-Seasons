@@ -57,7 +57,11 @@ final class SettingsPack implements PackResources {
 		// Vanilla is 0.27; higher means less open space.
 		number("cave_bias", 0.2 + 0.1 * (1 - s.caveSize));
 		scale(vanilla(DENSITY + "continents.json"), 1 / s.continentSize);
-		scale(LivingSeasons.id(DENSITY + "v2/ridges_raw.json"), s.mountainSteepness);
+		if (s.mountainSteepness < 1 && s.slopeShapes >= 2) {
+			gentleSlopes(s);
+		} else {
+			scale(LivingSeasons.id(DENSITY + "v2/ridges_raw.json"), s.mountainSteepness);
+		}
 		scale(LivingSeasons.id(DENSITY + "v2/temperature_raw.json"), 1 / s.biomeSize);
 		scale(vanilla(DENSITY + "vegetation.json"), 1 / s.biomeSize);
 		// 26.1 and 26.2 keep these inside the noise settings, later versions in their own files.
@@ -85,6 +89,31 @@ final class SettingsPack implements PackResources {
 		put(dimensionId, dimension);
 		if (WorldgenBlocks.usePlenty()) {
 			plentyFlowers();
+		}
+	}
+
+	/**
+	 * Other functions for the mountains, see gentle_functions in terrain_v2.py. The higher the mountains of this world are,
+	 * the wider they get, so that a high build limit does not make them steep again.
+	 */
+	private void gentleSlopes(WorldSettings s) throws IOException {
+		double high = Math.max(1, s.mountainHeight * heightScale(s.worldTop));
+		double valleys = 1.2 * Math.pow(high, 0.9);
+		double crests = 1.3 * Math.pow(high, 1.2);
+		number("gentle_river", valleys - 0.9);
+		// No ragged peaks.
+		put(vanilla(DENSITY + "jaggedness.json"), new JsonPrimitive(0.0));
+		scale(LivingSeasons.id(DENSITY + "v2/gentle/continents.json"), 1 / s.continentSize);
+		// Their edges get wider too.
+		scale(LivingSeasons.id(DENSITY + "v2/gentle/massifs.json"), 1 / high);
+		for (String name : new String[] {"ridges_raw", "ridges_banded", "mountain_mask", "mountains", "highland", "erosion", "factor"}) {
+			JsonElement json = read(LivingSeasons.id(DENSITY + "v2/gentle/" + name + ".json"));
+			if (name.equals("ridges_raw")) {
+				scale(json, s.mountainSteepness / valleys);
+			} else if (name.equals("mountains") || name.equals("highland")) {
+				scale(json, 1 / crests);
+			}
+			put(name.equals("factor") ? vanilla(DENSITY + "factor.json") : LivingSeasons.id(DENSITY + "v2/" + name + ".json"), json);
 		}
 	}
 

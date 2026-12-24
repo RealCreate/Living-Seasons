@@ -195,6 +195,11 @@ keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset
 - `FallenPetals.java` lays pink petals under every cherry tree in worlds with `fallenPetals` (no such line in the file means off,
   as in 1.4.1 and older). It takes no random numbers from the world generator, so trees and plants elsewhere stay the same.
   Check it with FallenPetalsTest.
+- Gentle slopes (`mountainSteepness` below 1) use their own density functions, in `overworld/v2/gentle` (`gentle_functions` in
+  `terrain_v2.py`). `SettingsPack.gentleSlopes` puts them in the place of the normal ones and widens them by how high the mountains
+  of the world are. `WorldSettings.slopeShapes` keeps older worlds as they were (no such line in the file means 1, up to 1.40.5).
+  Once released these functions and numbers are frozen too: raise `SLOPE_SHAPES` for a change. Check with `LS_ONLY=SlopeTest`,
+  which measures the slopes of a 12 km square; `LS_VIEW=1` takes pictures of the suddenest rise.
 - New biomes can join version 2, because each world saves its own biome map (the list in `world_preset/normal.json`) when it is made.
   Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
   released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.
