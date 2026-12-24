@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/elder_won","display":{"icon":{"id":"minecraft:saddle"},"title":"On the Oldest Back","description":"Ride the elder dragon","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

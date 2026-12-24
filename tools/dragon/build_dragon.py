@@ -20,6 +20,8 @@ RES = Path(__file__).resolve().parents[2] / "src/main/resources/assets/livingsea
 SIZE = 256
 HEIGHT = 144
 FACES = ("down", "up", "west", "north", "east", "south")
+# Boxes with these skins that have the same size share their place in the texture.
+SHARED = {"spike", "spiketip", "claw", "tooth", "horntip", "bud"}
 
 # --- Shape ---
 
@@ -162,7 +164,7 @@ def layout():
     shared = {}
     spots = []
     for b, i, c in todo:
-        key = (c["skin"], tuple(c["size"]), str(c["faces"])) if c["skin"] in ("spike", "spiketip", "claw", "tooth", "horntip", "bud") else (b["name"], i)
+        key = (c["skin"], tuple(c["size"]), str(c["faces"])) if c["skin"] in SHARED else (b["name"], i)
         shared.setdefault(key, []).append((b, i, c))
     order = sorted(shared.values(), key=lambda v: (-used(v[0][2])[3], -used(v[0][2])[2]))
     # Skyline packing.
@@ -308,7 +310,7 @@ def tidy(v):
     return int(v) if float(v).is_integer() else round(v, 4)
 
 
-def write_shape():
+def write_shape(file="dragon/model.json"):
     out = []
     for b in BONES:
         entry = {"name": b["name"]}
@@ -326,7 +328,7 @@ def write_shape():
                 cube["mirror"] = True
             entry["boxes"].append(cube)
         out.append(entry)
-    path = RES / "dragon/model.json"
+    path = RES / file
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("[\n" + ",\n".join(json.dumps(e) for e in out) + "\n]\n")
 

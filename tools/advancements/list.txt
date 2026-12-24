@@ -402,6 +402,11 @@ dragon_set | dragon_scales | netherite_chestplate | challenge | More Dragon Than
 dragon_wings | dragon_scales | livingseasons:dragon_wings | challenge | Spread Them | Put dragon wings on a chestplate | dragoncraft/wings | phantom_membrane x 16 + golden_carrot x 32
 dragon_shards | dragon_wings | livingseasons:dragon_shard | challenge | A Knife on Every Finger | Put shards on your wings 3 times | dragoncraft/shards x 3 | diamond_block x 2
 dragon_guard | dragon_wings | arrow | goal | Not in the Back | Stop 100 arrows with your wings | dragoncraft/arrow x 100 | spectral_arrow x 64
+elder_memory | end | livingseasons:soul_memory | goal | It Was There Before Us | Let one of your own dragons tell you about the elder dragon | elder/memory | livingseasons:star_shard x 8
+elder_memories | elder_memory | livingseasons:void_memory | challenge | What Seven Remember | Hear it from all seven kinds of dragon | elder/memory x 7 | diamond_block x 2
+elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4
+elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
+elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | elytra
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block

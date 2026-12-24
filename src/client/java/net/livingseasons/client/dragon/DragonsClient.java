@@ -14,6 +14,8 @@ import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragon.DragonSoul;
 import net.livingseasons.dragon.Dragons;
+import net.livingseasons.dragon.Elder;
+import net.livingseasons.dragon.ElderDragon;
 import net.livingseasons.dragon.WakingEggBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -23,6 +25,7 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
@@ -41,8 +44,13 @@ public final class DragonsClient {
 	@SuppressWarnings("unchecked")
 	public static void init() {
 		ModelLayerRegistry.registerModelLayer(DragonModel.LAYER, DragonModel::create);
-		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, Dragons.DRAGON, DragonRenderer::new);
+		ModelLayerRegistry.registerModelLayer(ElderModel.LAYER, ElderModel::create);
+		var renderers = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
+		EntityRenderers.register(renderers, Dragons.DRAGON, DragonRenderer::new);
+		EntityRenderers.register(renderers, Elder.DRAGON, ElderRenderer::new);
+		EntityRenderers.register(renderers, Elder.BOLT, NoopRenderer::new);
 		KeyMapping breath = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_breath", InputConstants.KEY_R, SkillsClient.CATEGORY));
+		KeyMapping bolts = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_bolts", InputConstants.KEY_G, SkillsClient.CATEGORY));
 		BreathParticle.init();
 		BlockColorRegistry.register(List.<BlockTintSource>of(state -> 0xff000000 | state.getValue(WakingEggBlock.KIND).color), Dragons.EGG);
 		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, LivingSeasons.id("dragon"), EggColor.CODEC);
@@ -50,6 +58,11 @@ public final class DragonsClient {
 			while (breath.consumeClick()) {
 				if (client.player != null && client.player.getVehicle() instanceof Dragon) {
 					ClientPlayNetworking.send(new Dragons.Breathe());
+				}
+			}
+			while (bolts.consumeClick()) {
+				if (client.player != null && client.player.getVehicle() instanceof ElderDragon) {
+					ClientPlayNetworking.send(new Dragons.Shoot());
 				}
 			}
 		});

@@ -167,7 +167,8 @@ final class DragonGoals {
 
 		@Override
 		public boolean canUse() {
-			return dragon.isWild() && !dragon.isVehicle() && (dragon.isFlying() || dragon.getRandom().nextInt(reducedTickDelay(200)) == 0 || tooFar());
+			// The elder dragon is wild without such a home.
+			return dragon.isWild() && dragon.home() != null && !dragon.isVehicle() && (dragon.isFlying() || dragon.getRandom().nextInt(reducedTickDelay(200)) == 0 || tooFar());
 		}
 
 		private boolean tooFar() {
@@ -177,7 +178,7 @@ final class DragonGoals {
 
 		@Override
 		public boolean canContinueToUse() {
-			return dragon.isWild() && (dragon.tickCount < until || tooFar());
+			return dragon.isWild() && dragon.home() != null && (dragon.tickCount < until || tooFar());
 		}
 
 		@Override

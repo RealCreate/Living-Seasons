@@ -9,6 +9,8 @@
 		"BiomeAccessor",
 		"BiomeMixin",
 		"BlockStateDestroyProgressMixin",
+		"BrewingStandBlockEntityMixin",
+		"BrewingStandBlockMixin",
 		"ChunkGeneratorMixin",
 		"ChunkGeneratorStructureStateMixin",
 		"DragonEggMixin",

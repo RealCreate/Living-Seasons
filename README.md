@@ -413,6 +413,21 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - On its own it follows you, also through the air, and fights what you fight. Its breath spares animals, villagers, pets and friends. Click it with sneak to let it sit.
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
+## The elder dragon
+
+![The elder dragon in flight, with its crown of seven crystals](docs/elder-dragon.png)
+
+There is one more dragon, older than all others: the first one, with the powers of all seven varieties. Every world has exactly one. It is larger than the Ender Dragon, it sleeps far out in the End, and no eye can see it.
+
+1. **Collect seven memories.** Each variety remembers a piece of the way. Give your own grown dragon a star shard to hear it, defeat a wild one, or find memories in the chests of the End. All seven together make the **Elder Chart**.
+2. **Follow the chart.** Used in the End, it shows the direction and the distance, more than 5000 blocks from the main island. Used again under the lair, it carries you up.
+3. **Brew the potion.** The recipe stands on the back of the chart, and takes Alchemy level 60 to read. An Awkward Potion with ender amber becomes the **Potion of Elder Sight**, if you have level 75. It lasts eight minutes. Without it you only hear something breathe.
+4. **Wake it** with the chart at the altar, and beat it. The fight has eight stages: one for each of the seven powers, then all of them at once. Every attack shows itself before it hits, and the pillars of the lair are there for a reason.
+5. **Ride it.** It bows to whoever beats it, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath and `G` fires seven bolts at once.
+
+- **Nobody comes too late.** On a server the same dragon can be challenged by everyone who finds it. Each winner becomes its friend and gets a horn.
+- It cannot die at your side. When it falls it heals in the sky, and hears the horn again after ten minutes.
+
 ## Dragon armor
 
 ![Dragon armor at level III, with its wings](docs/dragon-armor.png)
@@ -517,6 +532,8 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 `config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
 
 `config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
+
+`config/livingseasons-elder.json` holds the elder dragon: `learnAlchemy` and `brewAlchemy` (the levels for the potion), `hideStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power` and `healMinutes`.
 
 `config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 

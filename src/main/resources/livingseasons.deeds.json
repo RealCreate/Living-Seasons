@@ -9403,6 +9403,126 @@
     ]
    },
    {
+    "id": "elder_memory",
+    "parent": "end",
+    "icon": "livingseasons:soul_memory",
+    "frame": "goal",
+    "title": "It Was There Before Us",
+    "description": "Let one of your own dragons tell you about the elder dragon",
+    "reward": [
+     {
+      "item": "livingseasons:star_shard",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/memory"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_memories",
+    "parent": "elder_memory",
+    "icon": "livingseasons:void_memory",
+    "frame": "challenge",
+    "title": "What Seven Remember",
+    "description": "Hear it from all seven kinds of dragon",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/memory"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_lair",
+    "parent": "elder_memory",
+    "icon": "livingseasons:elder_chart",
+    "frame": "goal",
+    "title": "Higher Than Birds Go",
+    "description": "Let the Elder Chart carry you to its lair",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/lair"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_won",
+    "parent": "elder_lair",
+    "icon": "livingseasons:elder_horn",
+    "frame": "challenge",
+    "title": "The Alpha of Seven",
+    "description": "Beat the elder dragon",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/won"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_ride",
+    "parent": "elder_won",
+    "icon": "minecraft:saddle",
+    "frame": "challenge",
+    "title": "On the Oldest Back",
+    "description": "Ride the elder dragon",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/ridden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "beyond_done",
     "parent": "debris",
     "icon": "minecraft:end_crystal",

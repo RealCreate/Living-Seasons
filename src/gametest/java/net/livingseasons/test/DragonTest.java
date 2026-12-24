@@ -711,13 +711,15 @@ public class DragonTest implements FabricClientGameTest {
 	}
 
 	private static int frame;
-	private static volatile boolean rolling;
-	private static volatile java.util.function.Consumer<Dragon> act;
+	public static volatile boolean rolling;
+	/** Which dragon the camera follows. */
+	public static volatile Class<? extends Dragon> star = Dragon.class;
+	public static volatile java.util.function.Consumer<Dragon> act;
 	/** The camera: degrees beside the dragon's nose, how far, how high, degrees more every tick, and how far ahead of the dragon it looks. */
-	private static volatile double[] look;
-	private static volatile float[] steer = {0, 0};
+	public static volatile double[] look;
+	public static volatile float[] steer = {0, 0};
 
-	private static void roll(ClientGameTestContext context, int ticks) {
+	public static void roll(ClientGameTestContext context, int ticks) {
 		rolling = true;
 		context.waitTicks(ticks);
 		rolling = false;
@@ -726,13 +728,13 @@ public class DragonTest implements FabricClientGameTest {
 	}
 
 	/** Runs at the end of every tick of the client: moves the camera, and keeps the picture. One for each tick, so 20 a second are true speed. */
-	private static void shoot(net.minecraft.client.Minecraft mc) {
+	public static void shoot(net.minecraft.client.Minecraft mc) {
 		if (mc.level == null || mc.player == null) {
 			return;
 		}
 		double[] l = look;
 		if (l != null) {
-			mc.level.getEntitiesOfClass(Dragon.class, mc.player.getBoundingBox().inflate(120), Entity::isAlive).stream().findFirst().ifPresent(d -> {
+			mc.level.getEntitiesOfClass(Dragon.class, mc.player.getBoundingBox().inflate(120), Entity::isAlive).stream().filter(star::isInstance).findFirst().ifPresent(d -> {
 				if (rolling) {
 					l[0] += l[3];
 				}
@@ -767,19 +769,19 @@ public class DragonTest implements FabricClientGameTest {
 		}
 	}
 
-	private static int ground(ServerPlayer p, int x, int z) {
+	public static int ground(ServerPlayer p, int x, int z) {
 		return p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	}
 
 	/** Without the things on the screen. */
-	private static void clear(ClientGameTestContext context, String name) {
+	public static void clear(ClientGameTestContext context, String name) {
 		context.getInput().pressKey(o -> o.keyToggleGui);
 		context.waitTicks(1);
 		context.takeScreenshot(name);
 		context.getInput().pressKey(o -> o.keyToggleGui);
 	}
 
-	private static void still(Dragon d, float yaw) {
+	public static void still(Dragon d, float yaw) {
 		d.setNoAi(true);
 		d.setNoGravity(true);
 		d.setYRot(yaw);
@@ -926,7 +928,7 @@ public class DragonTest implements FabricClientGameTest {
 		context.takeScreenshot(name);
 	}
 
-	private static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {
+	public static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {
 		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
 	}
 

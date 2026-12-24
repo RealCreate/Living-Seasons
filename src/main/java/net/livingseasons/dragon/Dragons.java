@@ -106,6 +106,17 @@ public final class Dragons {
 		}
 	}
 
+	/** Client to server: let the elder dragon shoot. */
+	public record Shoot() implements CustomPacketPayload {
+		public static final Type<Shoot> TYPE = new Type<>(LivingSeasons.id("dragon_shoot"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Shoot> CODEC = StreamCodec.unit(new Shoot());
+
+		@Override
+		public Type<Shoot> type() {
+			return TYPE;
+		}
+	}
+
 	private Dragons() {
 	}
 
@@ -115,10 +126,17 @@ public final class Dragons {
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(DRAGON, Dragon.createAttributes());
+		Elder.init();
 		PayloadTypeRegistry.serverboundPlay().register(Breathe.TYPE, Breathe.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Breathe.TYPE, (payload, context) -> {
 			if (context.player().getVehicle() instanceof Dragon dragon && dragon.getControllingPassenger() == context.player()) {
 				dragon.breathe();
+			}
+		});
+		PayloadTypeRegistry.serverboundPlay().register(Shoot.TYPE, Shoot.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Shoot.TYPE, (payload, context) -> {
+			if (context.player().getVehicle() instanceof ElderDragon dragon && dragon.getControllingPassenger() == context.player()) {
+				dragon.shoot();
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> deliver(handler.player));

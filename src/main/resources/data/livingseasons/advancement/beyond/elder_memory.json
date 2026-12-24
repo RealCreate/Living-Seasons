@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/end","display":{"icon":{"id":"livingseasons:soul_memory"},"title":"It Was There Before Us","description":"Let one of your own dragons tell you about the elder dragon","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
