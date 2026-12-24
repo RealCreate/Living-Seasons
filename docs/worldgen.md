@@ -66,6 +66,10 @@ kilometre around.
   of air above (`Road.headroom`). Nothing may stand in it, slopes go up by half blocks and never by more than one block at once, and `RoadPlanner.eased`
   rounds the bends. `LS_CART=<number of roads>` makes RoadsVisualTest push a box of a cart's size (2.4 wide, 3.3 high) along
   real roads, and fails where one gets stuck. It also reports where two side by side would not fit.
+- Since layout 9 (`RoadNetwork.climbs`) villages in steep land get their roads as well. `RoadPlanner.Manner` lists the ways a route may deal
+  with a slope: each gets its own set of attempts, and the next one starts only when the last found nothing fit. Where a road would lie more
+  than 24 blocks deep in a slope, `RoadPlanner.dig` puts a mine there. Land heights are shared by all roads (`RoadNetwork.quickLand`).
+  `LS_GENTLE=1` runs RoadsVisualTest with the gentlest and highest mountains.
 - `RoadBuilder` draws each chunk's part. `ChunkGeneratorMixin` calls it after villages and before trees. It is not a biome
   feature on purpose: adding one shifts the random numbers of other features and would change existing worlds.
 

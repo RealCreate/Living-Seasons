@@ -28,6 +28,8 @@ final class RoadPlanner {
 	private static final double HURRY = 1.2;
 	/** Since layout 9: straighter to the goal, for more tries in the same time. */
 	private static final double MORE_HURRY = 1.7;
+	/** Blocks that a road runs straight on in front of a bridge. */
+	private static final int FORECOURT = 6;
 	/** Gives up when the search has looked at this many grid points. */
 	private static final int MAX_NODES = 14000;
 	/** Widest water a road crosses, in blocks. */
@@ -689,15 +691,38 @@ final class RoadPlanner {
 		double[] q = {site[2] + 0.5, site[3] + 0.5};
 		int from = joint(line, p, dx, dz, first, gap.from, -1);
 		int to = joint(line, q, dx, dz, last, gap.to, 1);
+		// Straight on for a few blocks in front of a bridge: its beams and towers reach out there.
+		int before = 0;
+		int behind = 0;
+		if (network.climbs() && !gap.mine) {
+			double[] sooner = {p[0] - dx * FORECOURT, p[1] - dz * FORECOURT};
+			int joint = joint(line, sooner, dx, dz, first, gap.from, -1);
+			if ((sooner[0] - line.get(joint)[0]) * dx + (sooner[1] - line.get(joint)[1]) * dz >= 4) {
+				from = joint;
+				before = FORECOURT;
+			}
+			double[] later = {q[0] + dx * FORECOURT, q[1] + dz * FORECOURT};
+			joint = joint(line, later, dx, dz, last, gap.to, 1);
+			if ((line.get(joint)[0] - later[0]) * dx + (line.get(joint)[1] - later[1]) * dz >= 4) {
+				to = joint;
+				behind = FORECOURT;
+			}
+		}
 
 		List<double[]> out = new ArrayList<>(line.subList(0, from + 1));
-		bend(out, direction(line, from), p, new double[] {dx, dz});
+		bend(out, direction(line, from), new double[] {p[0] - dx * before, p[1] - dz * before}, new double[] {dx, dz});
+		for (int k = before; k > 0; k--) {
+			out.add(new double[] {p[0] - dx * k, p[1] - dz * k});
+		}
 		int start = out.size();
 		int length = Math.abs(site[2] - site[0]) + Math.abs(site[3] - site[1]) + 1;
 		for (int k = 0; k < length; k++) {
 			out.add(new double[] {p[0] + dx * k, p[1] + dz * k});
 		}
 		int end = out.size() - 1;
+		for (int k = 1; k <= behind; k++) {
+			out.add(new double[] {q[0] + dx * k, q[1] + dz * k});
+		}
 		bend(out, new double[] {dx, dz}, line.get(to), direction(line, to));
 		int shift = out.size() - to;
 		out.addAll(line.subList(to, n));
