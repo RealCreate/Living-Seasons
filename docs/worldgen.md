@@ -16,7 +16,7 @@ to `build/run/clientGameTest/screenshots` and logs chunk generation time.
 
 ## Our own villages
 
-Package `villages`. One structure, `livingseasons:village`, stands in for the game's in worlds with `WorldSettings.villages` 1.
+Package `villages`. One structure, `livingseasons:village`, stands in for the game's in worlds with `WorldSettings.villages` 1 or 2.
 
 - `VillageStyles` has one line for each kind of land: which biomes, the form of the houses, woods, rock, walls, roofs, colours and the one special
   thing. A style name with a `+` at the end uses the woods of Biomes O' Plenty first. `GUESTS` is how many houses do so in other biomes.
@@ -24,6 +24,11 @@ Package `villages`. One structure, `livingseasons:village`, stands in for the ga
   their furniture, `Landmarks` halls, chapels, towers and barns, `Yards` fields, pens, docks, gates and the special places.
 - `VillageLayout` decides where everything goes, from the seed and the heights of the untouched land. `VillageStructure` picks the
   spot and leaves out places without room, `VillagePieces` saves and places the parts.
+- `VillageLayout.Size` has the sizes, from a farmstead of three houses to a city of up to 40. The smallest and the largest, and towns in every
+  style, are only for worlds with `WorldSettings.villages` 2 (new worlds since 1.43.0). A world with 1 keeps the dice it had, because
+  its saved roads end where the streets of those villages end. A city reaches 124 blocks from its middle, close to the 8 chunks the game allows,
+  and is only built where the land around is gentle enough (`room`). Towns need that too, and
+  streets that end at a cliff get no road, unless there is no other.
 - The land is shaped to the floors and streets (`Site.ofOwnVillage`), roads start at the street ends (`Village.layOut`), and trees keep
   out of the way (`OldStones.onSquare`).
 - The structure set has the same numbers as `minecraft:villages`, because outposts and giant trees keep their distance by asking for that one.
@@ -32,8 +37,9 @@ Package `villages`. One structure, `livingseasons:village`, stands in for the ga
   village in chunks that were not made yet, so change looks with care.
 - `tools/worldgen/villages.py` (run by `build_all.sh`) writes the biome tag, the structure files and the chests. Chests are modest: `danger` makes them richer further out.
 
-Look at houses with `LS_ONLY=HouseShowroomTest` (`LS_HOUSE` is a pattern for styles), which also checks that every bed and workplace can be
-reached, and at whole villages with `LS_ONLY=VillageTest`.
+Look at houses with `LS_ONLY=HouseShowroomTest` (`LS_HOUSE` is a pattern for styles, `LS_CLOSE=1` photographs every building from both sides and on every floor), which also checks that every bed and workplace can be
+reached, and at whole villages with `LS_ONLY=VillageTest`
+(`LS_SIZE=CITY`).
 
 ## Village roads
 

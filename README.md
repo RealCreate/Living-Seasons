@@ -71,7 +71,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 </tr>
 </table>
 
-Hamlets, villages and towns come in 33 styles that suit their climate, and no two houses are the same. Every village has its own opinion of you: do quests, trade and defend it to go from stranger to hero, then hire guides and guards.
+From lone farmsteads to cities of 35 houses and more, villages come in 33 styles that suit their climate, and no two houses are the same. Every village has its own opinion of you: do quests, trade and defend it to go from stranger to hero, then hire guides and guards.
 
 **[Read more about villagers →](docs/guide/villagers.md)**
 

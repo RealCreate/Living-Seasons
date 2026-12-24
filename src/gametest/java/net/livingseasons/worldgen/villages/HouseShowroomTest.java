@@ -25,7 +25,8 @@ import java.util.Set;
 
 /**
  * Draws every kind of building in every style many times and checks that people can live in it, then builds rows of them in a flat world
- * and takes pictures. Runs with LS_ONLY=HouseShowroomTest; LS_HOUSE is a pattern for the style, LS_KIND for the kind, LS_ROLL changes the dice.
+ * and takes pictures. Runs with LS_ONLY=HouseShowroomTest; LS_HOUSE is a pattern for the style, LS_KIND for the kind, LS_ROLL changes the dice,
+ * LS_CLOSE=1 takes every building on its own, LS_INSIDE=1 looks into the houses.
  */
 public class HouseShowroomTest implements FabricClientGameTest {
 	private static final int GROUND = -61;
@@ -95,6 +96,10 @@ public class HouseShowroomTest implements FabricClientGameTest {
 				context.waitTicks(20);
 				if (System.getenv("LS_INSIDE") != null) {
 					inside(context, sp, designs, style, z0);
+					continue;
+				}
+				if (System.getenv("LS_CLOSE") != null) {
+					close(context, sp, designs, style, z0);
 					continue;
 				}
 				double w = Math.min(end[1], 90);
@@ -372,11 +377,60 @@ public class HouseShowroomTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Every building on its own: from the front, from behind and across each of its floors. */
+	private static void close(ClientGameTestContext context, TestSingleplayerContext sp, List<Design> designs, String style, int z0) {
+		int x = 0;
+		for (int i = 0; i < designs.size(); i++) {
+			int line = i < 5 ? 0 : i < 11 ? 1 : 2;
+			if (i == 5 || i == 11) {
+				x = 0;
+			}
+			Design design = designs.get(i);
+			HousePlan plan = Buildings.get(design);
+			int[] b = plan.bounds();
+			int ox = x - b[0], oz = z0 + line * 26 - b[2];
+			x += b[3] - b[0] + 4;
+			String name = style + "_" + i + "_" + design.kind() + "_" + design.trade();
+			double cx = ox + (b[0] + b[3]) / 2.0 + 0.5, cz = oz + (b[2] + b[5]) / 2.0 + 0.5, cy = GROUND + 1 + b[4] * 0.45;
+			double far = Math.max(4, Math.max(b[3] - b[0], b[4]) * 0.75);
+			shot(context, sp, name + "_a_front", cx - far * 0.6, cy + far * 0.35, oz + b[2] - far, cx, cy, cz);
+			shot(context, sp, name + "_b_back", cx + far * 0.6, cy + far * 0.6, oz + b[5] + far, cx, cy, cz);
+			int last = -9;
+			for (int floor = 1; floor < b[4]; floor++) {
+				List<BlockPos> free = new ArrayList<>();
+				for (int px = b[0]; px <= b[3]; px++) {
+					for (int pz = b[2]; pz <= b[5]; pz++) {
+						int gx = px, gy = floor, gz = pz;
+						boolean roofed = java.util.stream.IntStream.range(floor + 2, b[4] + 1).anyMatch(y -> !plan.open(gx, y, gz));
+						boolean walled = Direction.Plane.HORIZONTAL.stream().allMatch(to -> java.util.stream.IntStream.range(1, 16).anyMatch(n -> !plan.open(gx + to.getStepX() * n, gy + 1, gz + to.getStepZ() * n)));
+						if (roofed && walled && plan.open(px, floor, pz) && plan.open(px, floor + 1, pz) && !plan.open(px, floor - 1, pz) && solid(plan.get(px, floor - 1, pz))) {
+							free.add(new BlockPos(px, floor, pz));
+						}
+					}
+				}
+				if (free.size() < 5 || floor < last + 3) {
+					continue;
+				}
+				last = floor;
+				BlockPos from = free.getFirst(), to = free.getFirst();
+				for (BlockPos one : free) {
+					for (BlockPos two : free) {
+						if (one.distSqr(two) > from.distSqr(to)) {
+							from = one;
+							to = two;
+						}
+					}
+				}
+				shot(context, sp, name + "_in" + floor, ox + from.getX() + 0.5, GROUND + 1 + floor, oz + from.getZ() + 0.5, ox + to.getX() + 0.5, GROUND + 1.2 + floor, oz + to.getZ() + 0.5);
+			}
+		}
+	}
+
 	private static void shot(ClientGameTestContext context, TestSingleplayerContext sp, String name, double x, double y, double z, double atX, double atY, double atZ) {
 		double yaw = Math.toDegrees(Math.atan2(-(atX - x), atZ - z));
 		double pitch = Math.toDegrees(Math.atan2(y + 1.6 - atY, Math.hypot(atX - x, atZ - z)));
 		sp.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.2f %.2f", x, y, z, yaw, pitch));
-		context.waitTicks(30);
+		context.waitTicks(System.getenv("LS_CLOSE") != null ? 12 : 30);
 		context.takeScreenshot(TestScreenshotOptions.of("house_" + name).withSize(1280, 720));
 	}
 }

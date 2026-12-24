@@ -39,7 +39,7 @@ New worlds only. How villagers behave is in [the guide about villagers](villager
 </tr>
 </table>
 
-- Hamlets, villages and towns in 33 styles that suit the climate and biome they stand in, from turf houses in the tundra to Japanese villages under cherry trees. No two houses are the same.
+- Farmsteads, hamlets, villages, towns and cities in 33 styles that suit the climate and biome they stand in, from turf houses in the tundra to Japanese villages under cherry trees. No two houses are the same.
 - They follow the land: streets bend with the hills, houses stand at the height of the street, and docks reach out where a street meets water.
 - Minecraft's own villages can be chosen instead on the world settings page.
 

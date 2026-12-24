@@ -47,7 +47,7 @@ public final class VillageStructure extends Structure {
 
 	/** Leaves out the villages that the world does not have, ours or the game's. Both sets lie on the same spots. */
 	public static List<Holder<StructureSet>> setsOf(List<Holder<StructureSet>> sets) {
-		String other = WorldSettings.active().villages == WorldSettings.VILLAGES_OURS && sets.stream().anyMatch(set -> isSet(set, OURS)) ? GAMES : OURS;
+		String other = WorldSettings.active().villages != WorldSettings.VILLAGES_GAME && sets.stream().anyMatch(set -> isSet(set, OURS)) ? GAMES : OURS;
 		return sets.stream().filter(set -> !isSet(set, other)).toList();
 	}
 
@@ -97,6 +97,7 @@ public final class VillageStructure extends Structure {
 			return Optional.empty();
 		}
 		int x = bestX, z = bestZ;
+		boolean everySize = WorldSettings.active().villages >= WorldSettings.VILLAGES_ALL_SIZES;
 		BlockPos centre = new BlockPos(x, Math.max(sea, ground) + 1, z);
 		String style = VillageStyles.nameFor(context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(centre.getY()), QuartPos.fromBlock(z)));
 		boolean stilts = VillageStyles.get(style).form() == Form.STILT;
@@ -106,7 +107,7 @@ public final class VillageStructure extends Structure {
 		if (ground < sea - 1 && !stilts) {
 			return Optional.empty();
 		}
-		return Optional.of(new GenerationStub(centre, builder -> build(builder, new VillageLayout(style, seed, x, z, sea, height, onlySize), style, seed)));
+		return Optional.of(new GenerationStub(centre, builder -> build(builder, new VillageLayout(style, seed, x, z, sea, height, onlySize, everySize), style, seed)));
 	}
 
 	/** Of 16 places around the square, on how many one could build a house and get there. */

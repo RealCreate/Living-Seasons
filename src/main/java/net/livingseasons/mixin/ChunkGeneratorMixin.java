@@ -34,7 +34,7 @@ public abstract class ChunkGeneratorMixin {
 	 */
 	@ModifyExpressionValue(method = "applyBiomeDecoration", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Registry;stream()Ljava/util/stream/Stream;"))
 	private Stream<Structure> livingseasons$onlyItsOwnVillages(Stream<Structure> structures) {
-		return WorldSettings.active().villages == WorldSettings.VILLAGES_OURS ? structures : structures.filter(structure -> !(structure instanceof VillageStructure));
+		return WorldSettings.active().villages != WorldSettings.VILLAGES_GAME ? structures : structures.filter(structure -> !(structure instanceof VillageStructure));
 	}
 
 	// Runs at the start of every decoration step, so counting the calls tells which step comes next.
