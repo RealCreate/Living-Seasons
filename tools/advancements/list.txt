@@ -485,3 +485,24 @@ pots | bricks | flower_pot | task | A Bit of Green | Plant 10 flower pots | mc/c
 ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an ender chest | mc/crafted/ender_chest | ender_eye x 4
 fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
 workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2
+
+@ band | Banner and Horn | Nobody goes alone. | livingseasons:war_horn | red_wool
+first_friend | - | shield | task | A Knight at Your Side | Have Rowan join you | companion/rowan | iron_ingot x 8
+scout | first_friend | spyglass | task | Knows Every Shortcut | Have Tolk join you | companion/tolk | sugar x 8
+hawk | first_friend | bow | task | Feathers and Aim | Have Wren join you | companion/wren | arrow x 32
+healer | first_friend | glistering_melon_slice | task | It Only Stings a Little | Have Maren join you | companion/maren | golden_carrot x 8
+axe | hawk | iron_axe | goal | Loudest at the Table | Have Bjorn join you | companion/bjorn | honey_bottle x 8
+mage | healer | blaze_powder | goal | Handle With Care | Have Ember join you | companion/ember | fire_charge x 8
+all_six | axe | campfire | challenge | Six Around One Fire | Have all six companions join you | companion/rowan, companion/tolk, companion/wren, companion/maren, companion/bjorn, companion/ember | golden_apple x 6
+story_one | - | writable_book | task | Once Upon a Village | Finish the first chapter of the quest line | story/fire | emerald x 4
+story_five | story_one | goat_horn | goal | The Middle of the Tale | Finish five chapters of the quest line | story x 5 | diamond x 4
+story_all | story_five | dragon_head | challenge | And They Rode Home | Finish every chapter of the quest line | kinds/story x 9 | netherite_ingot x 2
+army | - | crossbow | goal | Hold the Line | Beat an army | army | iron_block x 2
+army_many | army | iron_chestplate | goal | They Should Know by Now | Beat 5 armies | army x 5 | diamond x 6
+army_clans | army_many | white_banner | challenge | Four Banners on the Wall | Beat an army of every clan | army/thorn, army/cinder, army/hollow, army/frost | netherite_scrap x 4
+warlord | army | netherite_axe | challenge | The Biggest One First | Beat a warlord and their army | warlord | netherite_scrap x 4
+soldiers | first_friend | livingseasons:footman_oath | task | Raise Your Hand | Swear in a soldier | soldier | bread x 16
+soldiers_many | soldiers | livingseasons:archer_oath | goal | Small Army, Big Feast | Swear in 12 soldiers | soldier x 12 | cooked_beef x 32
+dragon_home | first_friend | lead | goal | A Watchful Neighbour | Bring a village the dragon it wished for | village_dragon | golden_apple x 4
+dragon_homes | dragon_home | livingseasons:war_horn | challenge | Every Roof Its Dragon | Bring dragons to 3 villages | village_dragon x 3 | diamond x 8
+band_done | all_six | livingseasons:war_horn | challenge | Songs About You | Finish every other page of this chapter | chapter | enchanted_golden_apple

@@ -10,6 +10,7 @@
 | [Skills, runes and trees](skills.md) | All 21 skills with their trials, perks and upgrades, runes, and tree felling |
 | [Crafting recipes](recipes.md) | Every recipe in pictures, from the rune table to the dragon forge |
 | [Villagers](villagers.md) | Reputation, quests, trading, caravans, guides and guards |
+| [Quest line, companions and armies](quests.md) | The story, your band, the armies that come, and dragons for villages |
 | [Danger, the Ender Dragon and the End](danger.md) | Stronger mobs further out, the dragon fight, and the lands of the End |
 | [Dragons](dragons.md) | Your own dragon, the elder dragon, and dragon armor |
 | [Advancements](advancements.md) | The Chronicle and the leaderboard |

@@ -1,5 +1,6 @@
 package net.livingseasons.client.villagers;
 
+import net.livingseasons.band.BandPayloads;
 import net.livingseasons.caravans.CaravanNews;
 import net.livingseasons.caravans.Land;
 import net.livingseasons.client.deeds.Seals;
@@ -50,6 +51,11 @@ public final class VillageCard {
 		WAITING.add(news);
 	}
 
+	/** Something of the quest line or of an army. */
+	public static void show(BandPayloads.News news) {
+		WAITING.add(news);
+	}
+
 	public static void reset() {
 		WAITING.clear();
 		card = null;
@@ -92,6 +98,8 @@ public final class VillageCard {
 			reputation(g, mc, news, age, x, y);
 		} else if (card instanceof CaravanNews news) {
 			caravan(g, mc, news, x, y);
+		} else if (card instanceof BandPayloads.News news) {
+			story(g, mc, news, x, y);
 		}
 	}
 
@@ -103,6 +111,23 @@ public final class VillageCard {
 		g.text(mc.font, Seals.heading(mc.font, Component.translatable("livingseasons.caravan"), right - text), text, y + 10, Seals.INK, false);
 		g.text(mc.font, Seals.cut(mc.font, place(news.fromTown(), news.from(), "from"), right - text), text, y + 24, Seals.INK, false);
 		g.text(mc.font, Seals.cut(mc.font, place(news.toTown(), news.to(), "to"), right - text), text, y + 35, Seals.GREEN, false);
+	}
+
+	private static void story(GuiGraphicsExtractor g, Minecraft mc, BandPayloads.News news, int x, int y) {
+		int left = x + TUCKED + 5;
+		int text = left + VillageArt.ARMS_W + 5;
+		int right = x + Seals.BOARD_W - 9;
+		VillageArt.sign(g, left, y + 11, news.sign());
+		g.text(mc.font, Seals.heading(mc.font, Component.translatable(news.title(), news.name()), right - text), text, y + 10, Seals.INK, false);
+		int color = switch (news.sign()) {
+			case ARMY -> Seals.RED;
+			case DONE -> Seals.GREEN;
+			default -> Seals.INK;
+		};
+		var lines = mc.font.split(Component.translatable(news.text(), news.name()), right - text);
+		for (int i = 0; i < Math.min(3, lines.size()); i++) {
+			g.text(mc.font, lines.get(i), text, y + (lines.size() > 2 ? 20 : 23) + i * 9, color, false);
+		}
 	}
 
 	private static String place(String town, Land land, String way) {

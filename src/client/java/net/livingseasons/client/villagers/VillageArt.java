@@ -1,6 +1,7 @@
 package net.livingseasons.client.villagers;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.BandPayloads.News.Sign;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.villagers.Standing;
@@ -62,6 +63,11 @@ final class VillageArt {
 	/** The sign of the caravans, as large as a coat of arms. */
 	static void wagon(GuiGraphicsExtractor g, int x, int y) {
 		ClientCompat.blit(g, TEXTURE, x, y, 176, 0, ARMS_W, ARMS_H, 256, 64);
+	}
+
+	/** The signs of the quest line and of the armies, as large as a coat of arms. */
+	static void sign(GuiGraphicsExtractor g, int x, int y, Sign sign) {
+		ClientCompat.blit(g, TEXTURE, x, y, sign.ordinal() < 2 ? 202 : 228, sign.ordinal() % 2 * 32, ARMS_W, ARMS_H, 256, 64);
 	}
 
 	static void tag(GuiGraphicsExtractor g, int x, int y, boolean lit) {

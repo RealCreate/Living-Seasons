@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:war_horn"
+		},
+		"title": "Banner and Horn",
+		"description": "Nobody goes alone.",
+		"background": "minecraft:block/red_wool",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

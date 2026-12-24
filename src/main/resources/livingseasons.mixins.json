@@ -26,6 +26,7 @@
 		"LivingEntityWalkMixin",
 		"LivingEntityCarriedMixin",
 		"MobCarriedMixin",
+		"MobGoalsAccessor",
 		"MobInteractMixin",
 		"AnvilRunesMixin",
 		"EntityRidingMixin",

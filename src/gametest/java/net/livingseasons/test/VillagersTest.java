@@ -336,7 +336,7 @@ public class VillagersTest implements FabricClientGameTest {
 			talk(context);
 			if (i > 0) {
 				check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof MerchantScreen), "Trading must open at " + points);
-				prices[i] = on(server, p -> near(p, Villager.class).getOffers().stream().filter(o -> !SeasonGoods.isSeasonal(o)).mapToInt(o -> o.getCostA().getCount()).sum());
+				prices[i] = on(server, p -> near(p, Villager.class).getOffers().stream().filter(o -> !SeasonGoods.isSeasonal(o) && !net.livingseasons.guards.Hiring.isOffer(o)).mapToInt(o -> o.getCostA().getCount()).sum());
 				seasonal[i] = on(server, p -> (int) near(p, Villager.class).getOffers().stream().filter(SeasonGoods::isSeasonal).count());
 				if (points == 700) {
 					check(context.computeOnClient(mc -> ((MerchantScreen) ClientCompat.screen(mc)).getMenu().getOffers().stream().anyMatch(SeasonGoods::isSeasonal)

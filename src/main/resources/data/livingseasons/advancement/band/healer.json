@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/first_friend","display":{"icon":{"id":"minecraft:glistering_melon_slice"},"title":"It Only Stings a Little","description":"Have Maren join you","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

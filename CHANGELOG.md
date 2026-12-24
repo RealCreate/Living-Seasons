@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.50.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **A quest line** in nine chapters, from your first village to the End. Press **B** for the book: it shows the next step and the way there. Nothing in the game is locked behind it.
+- **Six companions** wait in villages near and far: a knight, a scout, an archer, a healer, an axe fighter and a fire mage. They grow with every fight, and one who falls is back in 15 minutes.
+- **Soldiers.** Villages that are your friends sell oaths of footmen and archers. Lead up to 16 with the new **war horn**: attack, hold or follow.
+- **Armies march on you**, one clan for each season, with a warning, a captain, waves and good loot. They break no blocks and harm no villagers. `/army off` switches them off.
+- **Village dragons.** Some villages ask for a dragon. Find it, win its trust with food and patience, and lead it home or take it on your cart. It then guards the village and helps against armies.
+- 19 new advancements in a chapter of their own, Banner and Horn.
+- All of it can be set in `config/livingseasons-quests.json`.
+
 ## 1.49.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have dragon dust in them get the new look.

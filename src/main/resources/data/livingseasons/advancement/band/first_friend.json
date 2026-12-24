@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/root","display":{"icon":{"id":"minecraft:shield"},"title":"A Knight at Your Side","description":"Have Rowan join you","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

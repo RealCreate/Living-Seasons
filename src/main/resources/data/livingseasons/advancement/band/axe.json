@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/hawk","display":{"icon":{"id":"minecraft:iron_axe"},"title":"Loudest at the Table","description":"Have Bjorn join you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

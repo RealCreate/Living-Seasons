@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -145,6 +145,17 @@ Use another stone in place of the stone bricks for eleven more looks. They all w
 </table>
 
 </details>
+
+## War horn
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/war_horn.png" alt="War Horn" width="300"></td>
+<td><b>War Horn</b><br>2 × Bone, 2 × Copper Ingot, String</td>
+</tr>
+</table>
+
+It leads your [companions and soldiers](quests.md#soldiers-and-the-war-horn).
 
 ## Dragon forge
 

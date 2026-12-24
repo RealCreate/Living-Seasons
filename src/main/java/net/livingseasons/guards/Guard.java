@@ -1,6 +1,7 @@
 package net.livingseasons.guards;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.Ally;
 import net.livingseasons.caravans.VillageWay;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.worldgen.roads.RoadTrips;
@@ -163,7 +164,7 @@ public class Guard extends PathfinderMob {
 	}
 
 	/** Free ground around a place, or null. Snow layers, paths and slabs are fine too. */
-	static @Nullable Vec3 placeNear(ServerLevel level, BlockPos around, int reach) {
+	public static @Nullable Vec3 placeNear(ServerLevel level, BlockPos around, int reach) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 60; i++) {
 			BlockPos at = around.offset(random.nextIntBetweenInclusive(-reach, reach), random.nextIntBetweenInclusive(-2, 2), random.nextIntBetweenInclusive(-reach, reach));
@@ -251,13 +252,13 @@ public class Guard extends PathfinderMob {
 	private boolean threat(LivingEntity mob) {
 		Entity at = post();
 		return !isGuide() && mob instanceof Enemy && !(mob instanceof Creeper) && (!(mob instanceof NeutralMob) || ((Mob) mob).getTarget() instanceof AbstractVillager || ((Mob) mob).getTarget() == this || at != null && ((Mob) mob).getTarget() == at)
-			&& mob.distanceToSqr(at == null ? this : at) < SEES * SEES;
+			&& mob.distanceToSqr(at == null ? this : at) < SEES * SEES && !(isHired() && Ally.isKept((Mob) mob));
 	}
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
 		// The llamas of a caravan spit at robbers, and don't always hit them.
-		return !isGuide() && !target.getUUID().equals(post) && !(target instanceof TamableAnimal pet && pet.isTame()) && !(target instanceof AbstractVillager) && !(target instanceof TraderLlama) && !(target instanceof IronGolem) && !(target instanceof Guard) && super.canAttack(target);
+		return !isGuide() && !target.getUUID().equals(post) && !(target instanceof TamableAnimal pet && pet.isTame()) && !(target instanceof AbstractVillager) && !(target instanceof TraderLlama) && !(target instanceof IronGolem) && !(target instanceof Guard) && !(target instanceof Ally) && super.canAttack(target);
 	}
 
 	@Override
