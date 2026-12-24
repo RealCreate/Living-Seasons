@@ -26,6 +26,8 @@ final class RoadPlanner {
 	private static final int GRID = 16;
 	/** Above 1 the search heads for the goal more directly. Curves cost at least 1 and about 1.2 a block, so this loses little. */
 	private static final double HURRY = 1.2;
+	/** Since layout 9: straighter to the goal, for more tries in the same time. */
+	private static final double MORE_HURRY = 1.7;
 	/** Gives up when the search has looked at this many grid points. */
 	private static final int MAX_NODES = 14000;
 	/** Widest water a road crosses, in blocks. */
@@ -122,6 +124,7 @@ final class RoadPlanner {
 	private final Long2IntOpenHashMap heights = new Long2IntOpenHashMap();
 	private final Map<Long, Integer> exact = new HashMap<>();
 	private final Map<Long, Boolean> trunks = new HashMap<>();
+	private final Map<Long, Double> rough = new HashMap<>();
 
 	/** Roads that were planned before this one, which it may join. */
 	private final List<RoadNetwork.Way> ways;
@@ -555,7 +558,13 @@ final class RoadPlanner {
 		}
 
 		boolean touches(int from, int to) {
-			return bridges.stream().anyMatch(g -> g.from <= to && g.to >= from);
+			// A plain loop: this is asked for every point of every road, over and over.
+			for (Gap gap : bridges) {
+				if (gap.from <= to && gap.to >= from) {
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 
@@ -779,11 +788,17 @@ final class RoadPlanner {
 		for (int round = 0; round < 40; round++) {
 			double[][] push = new double[line.size()][];
 			boolean any = false;
+			double[] x = new double[line.size()];
+			double[] z = new double[line.size()];
+			for (int i = 0; i < x.length; i++) {
+				x[i] = line.get(i)[0];
+				z[i] = line.get(i)[1];
+			}
 			for (int i = 0; i < line.size(); i++) {
 				double nearest = Double.MAX_VALUE;
 				for (int j = i + 18; j < line.size(); j++) {
-					double dx = line.get(i)[0] - line.get(j)[0];
-					double dz = line.get(i)[1] - line.get(j)[1];
+					double dx = x[i] - x[j];
+					double dz = z[i] - z[j];
 					double apart = Math.sqrt(dx * dx + dz * dz);
 					if (apart < LEGS && apart > 0.5) {
 						double by = Math.min(0.5, (LEGS - apart) * 0.25) / apart;
@@ -806,18 +821,18 @@ final class RoadPlanner {
 				if (course.touches(i - 3, i + 3)) {
 					continue;
 				}
-				double x = 0;
-				double z = 0;
+				double moveX = 0;
+				double moveZ = 0;
 				for (int k = -5; k <= 5; k++) {
 					double[] here = i + k < 0 || i + k >= push.length ? null : push[i + k];
 					if (here != null) {
 						double share = (6 - Math.abs(k)) / 36.0 / here[2];
-						x += here[0] * share;
-						z += here[1] * share;
+						moveX += here[0] * share;
+						moveZ += here[1] * share;
 					}
 				}
-				if (x != 0 || z != 0) {
-					next.set(i, new double[] {line.get(i)[0] + x, line.get(i)[1] + z});
+				if (moveX != 0 || moveZ != 0) {
+					next.set(i, new double[] {x[i] + moveX, z[i] + moveZ});
 					changed = true;
 				}
 			}
@@ -1237,6 +1252,7 @@ final class RoadPlanner {
 		int visited = 0;
 		boolean shares = network.sharesRoads();
 		boolean climbs = network.climbs();
+		double hurry = climbs ? MORE_HURRY : HURRY;
 		leaves = null;
 		joins = null;
 		Map<Long, Joint> ends = shares ? joints(b) : Map.of();
@@ -1249,7 +1265,7 @@ final class RoadPlanner {
 				if (cost < branch.cost) {
 					branch.cost = cost;
 					branch.joint = joint;
-					open.add(new Open(branch, cost, cost + Math.hypot(branch.gx - goalX, branch.gz - goalZ) * GRID * HURRY, order++));
+					open.add(new Open(branch, cost, cost + Math.hypot(branch.gx - goalX, branch.gz - goalZ) * GRID * hurry, order++));
 				}
 			}
 		}
@@ -1369,7 +1385,7 @@ final class RoadPlanner {
 					to2.waterRun = run;
 					to2.level = level;
 					to2.sinceLeap = node.sinceLeap + length;
-					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * HURRY, order++));
+					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * hurry, order++));
 				}
 			}
 			if (climbs && node.sinceLeap < BETWEEN_LEAPS) {
@@ -1409,15 +1425,15 @@ final class RoadPlanner {
 					far.waterRun = 0;
 					far.sinceLeap = 0;
 					far.level = Math.max(ground(far.gx * GRID, far.gz * GRID, here), sea);
-					open.add(new Open(far, total, total + Math.hypot(far.gx - goalX, far.gz - goalZ) * GRID * HURRY, order++));
+					open.add(new Open(far, total, total + Math.hypot(far.gx - goalX, far.gz - goalZ) * GRID * hurry, order++));
 				}
 			}
 		}
 		return null;
 	}
 
-	/** What it is worth to go round: houses, the shore, and water, holes and rocks that lie between two grid points. */
-	private double detours(int x, int z, int fromX, int fromZ, int here, int there, double length) {
+	/** The part of {@link #detours} that comes from the land alone. */
+	private double rough(int x, int z, int fromX, int fromZ, int here, int there, double length) {
 		double cost = 0;
 		boolean wet = water(here) || water(there);
 		for (int k = 1; k <= 3; k++) {
@@ -1437,6 +1453,14 @@ final class RoadPlanner {
 				}
 			}
 		}
+		return cost;
+	}
+
+	/** What it is worth to go round: houses, the shore, and water, holes and rocks that lie between two grid points. */
+	private double detours(int x, int z, int fromX, int fromZ, int here, int there, double length) {
+		// Nothing about the land itself changes from one attempt to the next.
+		long edge = ((x / GRID & 0x3fffffL) << 22 | z / GRID & 0x3fffffL) * 81 + ((fromX - x) / GRID + 4) * 9L + (fromZ - z) / GRID + 4;
+		double cost = rough.computeIfAbsent(edge, key -> rough(x, z, fromX, fromZ, here, there, length));
 		for (RoadNetwork.Site site : sites) {
 			cost += site.covers(x, z, 14) || site.covers((x + fromX) / 2.0, (z + fromZ) / 2.0, 10) ? length * 12 : 0;
 			cost += site.wide() && site.covers(x, z, SLOPES + 8) ? length * 1.5 : 0;

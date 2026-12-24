@@ -511,7 +511,9 @@ final class RoadBuilder {
 				if (roads.size() > 1 && network.joinsRoads() && spot.distance < lane(road) && target == planned) {
 					// Two roads make a slope of their own where they meet.
 					boolean up = stepsUp(roads, x, z, planned);
-					step = joined ? up : step || up;
+					// Slabs only where a block follows: the road's own steps may have moved.
+					boolean moved = joined || network.climbs() && slopesTogether(roads, chunk.getPos().x(), chunk.getPos().z(), spot, x, z, 6);
+					step = moved ? up : step || up;
 				}
 				ground(spot, x, z, target, ground, step);
 			}
