@@ -17,6 +17,7 @@ import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.SkillsConfig;
 import net.livingseasons.skills.Trial;
+import net.livingseasons.story.Stories;
 import net.livingseasons.villagers.QuestBook.Quest;
 import net.livingseasons.villagers.Towns.Town;
 import net.minecraft.ChatFormatting;
@@ -400,6 +401,7 @@ public final class Quests {
 		}
 		Villages.change(player, from == null ? town : from, pay.points, quest.isAmends() ? "amends" : "quest");
 		net.livingseasons.deeds.Deeds.event(player, "quest", quest.job(), 1);
+		Stories.helped(player);
 		player.level().broadcastEntityEvent(villager, (byte) 14); // happy
 		player.level().playSound(null, villager.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1f, 1f);
 	}
@@ -431,12 +433,14 @@ public final class Quests {
 
 	/** Something that skills count too. */
 	public static void happened(ServerPlayer player, Trial.Kind kind, String key, int amount) {
+		Stories.happened(player, kind, key, amount);
 		if (!player.isCreative()) {
 			count(player, q -> q.event() == kind && (q.keys().isEmpty() || q.keys().contains(key)), amount);
 		}
 	}
 
 	static void slew(ServerPlayer player, Entity monster) {
+		Stories.slew(player, monster);
 		if (!player.isCreative()) {
 			String key = Villages.path(monster.getType());
 			count(player, q -> q.kind() == QuestBook.Kind.SLAY && (q.keys().isEmpty() || q.keys().contains(key)), 1);

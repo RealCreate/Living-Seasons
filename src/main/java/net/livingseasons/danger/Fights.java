@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.Ally;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -111,12 +112,16 @@ public final class Fights {
 				// A creeper is deadly enough as it is.
 				damage *= 1f + (source.is(DamageTypeTags.IS_EXPLOSION) ? more / 2 : more);
 			}
+		} else if (target instanceof Ally && attacker instanceof Mob mob && mob instanceof Enemy) {
+			// Those who fight at your side meet the same strength as you do.
+			damage *= Danger.power(strength(mob, mob.getAttachedOrElse(FIGHTS_AT, FARMED)));
 		} else if (target instanceof Mob mob && mob instanceof Enemy) {
 			if (source.is(DamageTypeTags.DAMAGES_HELMET) && MobArmor.ours(mob.getItemBySlot(EquipmentSlot.HEAD))) {
 				damage /= 0.75f; // the game takes a quarter off for any helmet when an anvil or a stalactite falls
 			}
 			ServerPlayer player = attacker instanceof ServerPlayer p ? p
-				: attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner ? owner : null;
+				: attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner ? owner
+				: attacker instanceof Ally ally ? ally.leader() : null;
 			if (attacker instanceof Enemy && !mob.hasAttached(FIGHTS_AT)) {
 				mob.setAttached(HURT_BY_MONSTERS, mob.getAttachedOrElse(HURT_BY_MONSTERS, 0f) + damage);
 			}

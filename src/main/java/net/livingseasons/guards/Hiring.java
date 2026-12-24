@@ -1,6 +1,8 @@
 package net.livingseasons.guards;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.BandConfig;
+import net.livingseasons.band.Bands;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.VillagerConfig;
@@ -89,13 +91,19 @@ public final class Hiring {
 	/** What this villager can arrange for someone with this standing. */
 	public static List<MerchantOffer> offers(String job, Standing standing) {
 		VillagerConfig cfg = VillagerConfig.INSTANCE;
+		List<MerchantOffer> offers = new ArrayList<>();
 		if (job.equals("cartographer") && cfg.guides && standing.atLeast(Standing.FRIEND)) {
-			return List.of(new MerchantOffer(new ItemCost(Items.EMERALD, cfg.guidePrice), new ItemStack(GUIDE_CONTRACT), 3, 4, MARK));
+			offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, cfg.guidePrice), new ItemStack(GUIDE_CONTRACT), 3, 4, MARK));
 		}
 		if ((job.equals("weaponsmith") || job.equals("armorer")) && cfg.guards && standing.atLeast(Standing.HERO)) {
-			return List.of(new MerchantOffer(new ItemCost(Items.EMERALD, cfg.guardPrice), new ItemStack(GUARD_CONTRACT), 3, 4, MARK));
+			offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, cfg.guardPrice), new ItemStack(GUARD_CONTRACT), 3, 4, MARK));
 		}
-		return List.of();
+		// Soldiers, who stay for as long as they live.
+		boolean smith = job.equals("weaponsmith") || job.equals("armorer");
+		if ((smith || job.equals("fletcher")) && BandConfig.INSTANCE.soldiers && standing.atLeast(Standing.FRIEND)) {
+			offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, BandConfig.INSTANCE.soldierPrice), new ItemStack(smith ? Bands.FOOTMAN_OATH : Bands.ARCHER_OATH), 4, 4, MARK));
+		}
+		return offers;
 	}
 
 	public static boolean isOffer(MerchantOffer offer) {

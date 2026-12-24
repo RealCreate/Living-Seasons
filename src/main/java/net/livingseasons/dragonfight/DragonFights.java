@@ -362,6 +362,7 @@ public final class DragonFights {
 			if (player != null) {
 				winners.add(player);
 				reward(player, state.rank);
+				net.livingseasons.story.Stories.slewDragon(player);
 			}
 		}
 		if (!winners.isEmpty()) {

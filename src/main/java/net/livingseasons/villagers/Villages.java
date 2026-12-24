@@ -347,6 +347,13 @@ public final class Villages {
 		}
 	}
 
+	/** A village was saved from an army, or got a dragon to watch over it. The reason is the end of a livingseasons.village.why key. */
+	public static void thank(ServerPlayer player, Town town, int points, String why) {
+		if (VillagerConfig.INSTANCE.reputation && !player.isCreative()) {
+			change(player, town, points, why);
+		}
+	}
+
 	/** Someone laid hands on a caravan that belongs to this village. */
 	public static void caravanHarmed(ServerPlayer player, Town town, int points) {
 		if (VillagerConfig.INSTANCE.reputation && !player.isCreative()) {
