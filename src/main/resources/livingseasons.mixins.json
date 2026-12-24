@@ -21,6 +21,7 @@
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
 		"LivingEntityWalkMixin",
+		"MobGoalsAccessor",
 		"MobInteractMixin",
 		"AnvilRunesMixin",
 		"EntityRidingMixin",

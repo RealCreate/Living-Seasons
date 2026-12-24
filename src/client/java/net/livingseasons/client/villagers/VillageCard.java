@@ -125,8 +125,8 @@ public final class VillageCard {
 			default -> Seals.INK;
 		};
 		var lines = mc.font.split(Component.translatable(news.text(), news.name()), right - text);
-		for (int i = 0; i < Math.min(2, lines.size()); i++) {
-			g.text(mc.font, lines.get(i), text, y + 23 + i * 10, color, false);
+		for (int i = 0; i < Math.min(3, lines.size()); i++) {
+			g.text(mc.font, lines.get(i), text, y + (lines.size() > 2 ? 20 : 23) + i * 9, color, false);
 		}
 	}
 

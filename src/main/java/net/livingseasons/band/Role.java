@@ -19,8 +19,8 @@ public enum Role implements StringRepresentable {
 	BJORN("bjorn", true, 50, 8, 8, 0.31, Style.BLADE, Items.IRON_AXE, Items.AIR),
 	/** Throws fire that hurts monsters and burns nothing else. */
 	EMBER("ember", true, 28, 6, 7, 0.33, Style.FIRE, Items.BREEZE_ROD, Items.AIR),
-	FOOTMAN("footman", false, 26, 10, 4, 0.32, Style.BLADE, Items.IRON_SPEAR, Items.SHIELD),
-	ARCHER("archer", false, 20, 5, 4, 0.33, Style.BOW, Items.BOW, Items.AIR);
+	FOOTMAN("footman", false, 30, 10, 4, 0.32, Style.BLADE, Items.IRON_SPEAR, Items.SHIELD),
+	ARCHER("archer", false, 24, 5, 4, 0.33, Style.BOW, Items.BOW, Items.AIR);
 
 	public enum Style {
 		BLADE, BOW, LIGHT, FIRE;

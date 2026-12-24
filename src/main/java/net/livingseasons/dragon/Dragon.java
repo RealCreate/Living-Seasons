@@ -2,6 +2,7 @@ package net.livingseasons.dragon;
 
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.end.EndItems;
+import net.livingseasons.wishes.VillageDragons;
 import net.livingseasons.mixin.MobLootAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -277,6 +278,15 @@ public class Dragon extends TamableAnimal {
 
 	public boolean isWild() {
 		return home != null;
+	}
+
+	/** Wild, and an enemy to players. A shy one and the keeper of a village have a home too, but harm nobody. */
+	public boolean isFierce() {
+		return isWild() && !VillageDragons.isBonded(this);
+	}
+
+	public void leaveHome() {
+		home = null;
 	}
 
 	public @Nullable BlockPos home() {
@@ -559,7 +569,7 @@ public class Dragon extends TamableAnimal {
 		if (full > 0) {
 			full--;
 		}
-		if (!isWild() && growth < ANCIENT) {
+		if (!isWild() && growth < ANCIENT && !VillageDragons.isBonded(this)) {
 			growBy(1f / (Math.max(1, SeasonsConfig.INSTANCE.dragonGrowMinutes) * 1200f));
 		}
 		if (tickCount % 100 == 0 && getHealth() < getMaxHealth()) {
@@ -671,8 +681,11 @@ public class Dragon extends TamableAnimal {
 		if (target == this || !target.isAlive() || hasPassenger(target) || isAlliedTo(target)) {
 			return false;
 		}
-		if (isWild()) {
+		if (isFierce()) {
 			return target instanceof Player || target == getTarget();
+		}
+		if (VillageDragons.isBonded(this)) {
+			return target == getTarget() || target instanceof Enemy && !(target instanceof net.minecraft.world.entity.Mob mob && net.livingseasons.band.Ally.isKept(mob));
 		}
 		if (target instanceof OwnableEntity pet && pet.getOwnerReference() != null && pet.getOwnerReference().equals(getOwnerReference())) {
 			return false;
@@ -685,7 +698,7 @@ public class Dragon extends TamableAnimal {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return super.canAttack(target) && (isWild() || isYoung()) && !hasPassenger(target);
+		return super.canAttack(target) && !(target instanceof Player && VillageDragons.isBonded(this)) && (isWild() || isYoung()) && !hasPassenger(target);
 	}
 
 	@Override

@@ -11469,6 +11469,54 @@
     ]
    },
    {
+    "id": "dragon_home",
+    "parent": "first_friend",
+    "icon": "minecraft:lead",
+    "frame": "goal",
+    "title": "A Watchful Neighbour",
+    "description": "Bring a village the dragon it wished for",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "village_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_homes",
+    "parent": "dragon_home",
+    "icon": "livingseasons:war_horn",
+    "frame": "challenge",
+    "title": "Every Roof Its Dragon",
+    "description": "Bring dragons to 3 villages",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "village_dragon"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "band_done",
     "parent": "all_six",
     "icon": "livingseasons:war_horn",

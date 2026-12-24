@@ -227,7 +227,7 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 	/** Someone whom no one in a band ever harms. */
 	public static boolean isFriend(Entity other) {
 		return other instanceof Player || other instanceof Ally || other instanceof Guard || other instanceof AbstractVillager || other instanceof IronGolem
-			|| other instanceof OwnableEntity pet && pet.getOwnerReference() != null || other instanceof Dragon dragon && !dragon.isWild();
+			|| other instanceof OwnableEntity pet && pet.getOwnerReference() != null || other instanceof Dragon dragon && !dragon.isFierce();
 	}
 
 	@Override

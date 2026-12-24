@@ -17,10 +17,14 @@ import net.livingseasons.story.Story;
 import net.livingseasons.story.StoryBook;
 import net.livingseasons.story.StoryBook.Chapter;
 import net.livingseasons.story.StoryBook.Step;
+import net.livingseasons.wishes.Breed;
+import net.livingseasons.wishes.VillageDragons;
+import net.livingseasons.wishes.Wish;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -34,6 +38,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * The book of the quest line and of everyone who goes with you. Left: the road through the chapters and what to do now. Right:
@@ -66,6 +71,10 @@ public class BandScreen extends DrawnScreen {
 	private int chosen;
 	/** The soldier to send away at a second click. */
 	private int leaving;
+	/** Whether the page is about the dragon that a village wishes for. */
+	private boolean wishing;
+	/** A second click gives up looking for the dragon. */
+	private boolean sure;
 	private int seen;
 	private float scale = 1f;
 	private int originX;
@@ -85,12 +94,16 @@ public class BandScreen extends DrawnScreen {
 		return Bands.of(minecraft.player);
 	}
 
+	private @Nullable Wish wish() {
+		return VillageDragons.wish(minecraft.player);
+	}
+
 	private long now() {
 		return minecraft.level.getGameTime();
 	}
 
 	private int state() {
-		return story().hashCode() * 31 + band().hashCode();
+		return (story().hashCode() * 31 + band().hashCode()) * 31 + Objects.hashCode(wish());
 	}
 
 	private static String key(Chapter chapter) {
@@ -108,6 +121,13 @@ public class BandScreen extends DrawnScreen {
 		originY = Math.round((height - BOOK_H * scale) / 2f);
 		for (int i = 0; i < StoryBook.CHAPTERS.size(); i++) {
 			addRenderableWidget(new ChapterButton(i));
+		}
+		wishing &= wish() != null;
+		if (wish() != null) {
+			addRenderableWidget(new WishTag());
+			if (wishing) {
+				addRenderableWidget(new GiveUpButton());
+			}
 		}
 		Band band = band();
 		if (chosen != 0 && band.get(chosen) == null) {
@@ -166,12 +186,17 @@ public class BandScreen extends DrawnScreen {
 		}
 		push(g);
 		ClientCompat.blit(g, BOOK, 0, 0, 0, 0, BOOK_W, BOOK_H, 512, 256);
-		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.story"), PAGE_W), LEFT + PAGE_W / 2, 20, Seals.RED);
+		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.story"), 116), LEFT + PAGE_W / 2, 20, Seals.RED);
 		part(g, LEFT + 1, 31, 0, 160, 160, 7);
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.band"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);
 		drawRoad(g);
-		drawChapter(g);
+		part(g, LEFT + 1, 98, 0, 160, 160, 7);
+		if (wishing && wish() != null) {
+			drawWish(g, wish());
+		} else {
+			drawChapter(g);
+		}
 		drawSoldiers(g);
 		g.pose().popMatrix();
 	}
@@ -203,7 +228,6 @@ public class BandScreen extends DrawnScreen {
 
 	private void drawChapter(GuiGraphicsExtractor g) {
 		Story story = story();
-		part(g, LEFT + 1, 98, 0, 160, 160, 7);
 		int n = shown >= 0 && shown <= story.chapter() ? shown : story.chapter();
 		Chapter chapter = StoryBook.chapter(n);
 		if (chapter == null) {
@@ -246,14 +270,18 @@ public class BandScreen extends DrawnScreen {
 				g.text(font, of, right + 3, y, Seals.INK, false);
 				y += 10;
 			} else if (story.target().isPresent() && minecraft.level.dimension() == Level.OVERWORLD) {
-				way(g, story.target().get(), LEFT + 15, y);
+				way(g, story.target().get().pos(), LEFT + 15, y);
 				y += 11;
 			}
 			y += 3;
 		}
-		// What there is for it.
+		rewards(g, chapter.rewards(), done);
+	}
+
+	/** What there is for it. */
+	private void rewards(GuiGraphicsExtractor g, List<String> rewards, boolean done) {
 		int x = LEFT + 2;
-		for (String line : chapter.rewards()) {
+		for (String line : rewards) {
 			String[] words = line.split(" x ");
 			ItemStack icon = switch (words[0]) {
 				case "rune", "greater" -> new ItemStack(BuiltInRegistries.ITEM.getValue(LivingSeasons.id("rune_tablet")));
@@ -266,10 +294,59 @@ public class BandScreen extends DrawnScreen {
 		}
 	}
 
+	/** The dragon that a village wishes for: find it, win it over, bring it home. */
+	private void drawWish(GuiGraphicsExtractor g, Wish wish) {
+		Breed breed = VillageDragons.breed(wish.breed());
+		if (breed == null) {
+			return;
+		}
+		boolean known = wish.certain() || wish.isFound();
+		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.wish"), PAGE_W), LEFT + PAGE_W / 2, 108, Seals.INK);
+		Component who = known ? breed.title() : Component.translatable("livingseasons.wish.any_kind");
+		Seals.centered(g, font, Component.literal(Seals.cut(font, Component.translatable("livingseasons.wish.for", who, wish.townName()).getString(), PAGE_W)), LEFT + PAGE_W / 2, 121, Seals.GOLD_INK);
+		int at = wish.isLed() ? 2 : wish.isFound() ? 1 : 0;
+		int y = 135;
+		for (int i = 0; i < 3; i++) {
+			if (i < at) {
+				part(g, LEFT + 2, y - 1, 84, 54, 9, 9);
+			} else {
+				g.fill(LEFT + 4, y + 1, LEFT + 9, y + 6, i == at ? GOLD : TROUGH);
+			}
+			g.text(font, Seals.cut(font, Component.translatable("livingseasons.wish.step." + (i + 1)).getString(), PAGE_W - 15), LEFT + 15, y, i == at ? Seals.INK : Seals.FADED, false);
+			y += 11;
+			if (i != at) {
+				continue;
+			}
+			if (i == 1) {
+				String of = wish.trust() + "/" + Wish.TRUSTS;
+				int right = LEFT + PAGE_W - 5 - font.width(of);
+				bar(g, LEFT + 15, y, right - LEFT - 15, 6, wish.trust() / (float) Wish.TRUSTS, Seals.GREEN);
+				g.text(font, of, right + 3, y - 1, Seals.INK, false);
+				y += 9;
+				int x = LEFT + 15;
+				for (ItemStack food : breed.foods().stream().limit(9).toList()) {
+					item(g, food, x, y, 0.85f);
+					x += 16;
+				}
+				y += 16;
+			} else if (minecraft.level.dimension() == Level.OVERWORLD) {
+				// One that was left behind has to be fetched before it can go anywhere.
+				boolean behind = i == 2 && minecraft.player.distanceToSqr(wish.where().getX(), minecraft.player.getY(), wish.where().getZ()) > 80 * 80;
+				if (behind) {
+					g.text(font, Component.translatable("livingseasons.wish.waits"), LEFT + 15, y, Seals.RED, false);
+					y += 10;
+				}
+				way(g, i == 0 || behind ? wish.where() : wish.center(), LEFT + 15, y);
+				y += 12;
+			}
+		}
+		rewards(g, VillageDragons.REWARDS, false);
+	}
+
 	/** An arrow that points to where someone is, as seen by the player, and how far it is. */
-	private void way(GuiGraphicsExtractor g, Story.Target target, int x, int y) {
-		double dx = target.pos().getX() + 0.5 - minecraft.player.getX();
-		double dz = target.pos().getZ() + 0.5 - minecraft.player.getZ();
+	private void way(GuiGraphicsExtractor g, BlockPos target, int x, int y) {
+		double dx = target.getX() + 0.5 - minecraft.player.getX();
+		double dz = target.getZ() + 0.5 - minecraft.player.getZ();
 		int far = (int) Math.round(Math.hypot(dx, dz) / 10) * 10;
 		String[] winds = {"south", "southwest", "west", "northwest", "north", "northeast", "east", "southeast"};
 		double yaw = Math.toDegrees(Math.atan2(-dx, dz));
@@ -396,6 +473,10 @@ public class BandScreen extends DrawnScreen {
 		public void onPress(InputWithModifiers input) {
 			if (n <= story().chapter()) {
 				shown = n == story().chapter() ? -1 : n;
+				if (wishing) {
+					wishing = false;
+					rebuildWidgets();
+				}
 			}
 		}
 
@@ -584,6 +665,66 @@ public class BandScreen extends DrawnScreen {
 			g.fill(bookX, bookY, bookX + bookW, bookY + bookH, lit() ? 0xB0F6D676 : on ? 0x602C4E8E : 0x202C4E8E);
 			g.outline(bookX, bookY, bookW, bookH, color);
 			Seals.centered(g, font, Component.literal(Seals.cut(font, getMessage().getString(), bookW - 2)), bookX + bookW / 2, bookY + 5, color);
+		}
+	}
+
+	/** Turns the page to the dragon that a village wishes for, and back. */
+	private final class WishTag extends BookButton {
+		WishTag() {
+			super(LEFT + 141, 9, 20, 20, Component.translatable("livingseasons.wish"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			wishing = !wishing;
+			sure = false;
+			rebuildWidgets();
+		}
+
+		@Override
+		List<Component> lines() {
+			Wish wish = wish();
+			return wish == null ? List.of() : List.of(gold(getMessage()), plain(Component.translatable("livingseasons.wish.tag", wish.townName())));
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			Wish wish = wish();
+			Breed breed = wish == null ? null : VillageDragons.breed(wish.breed());
+			g.fill(bookX, bookY, bookX + 20, bookY + 20, Seals.INK);
+			g.fill(bookX + 1, bookY + 1, bookX + 19, bookY + 19, wishing ? BLUE : lit() ? 0xFFF6D676 : GOLD);
+			g.fill(bookX + 2, bookY + 2, bookX + 18, bookY + 18, 0xFFE4CC9C);
+			if (breed != null) {
+				g.item(wish.certain() || wish.isFound() ? breed.icon() : new ItemStack(Items.LEAD), bookX + 2, bookY + 2);
+			}
+		}
+	}
+
+	private final class GiveUpButton extends BookButton {
+		GiveUpButton() {
+			super(LEFT + 118, 194, 43, 14, Component.translatable("livingseasons.wish.give_up"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			if (!sure) {
+				sure = true;
+			} else if (ClientPlayNetworking.canSend(VillageDragons.GiveUp.TYPE)) {
+				ClientPlayNetworking.send(new VillageDragons.GiveUp());
+				sure = false;
+			}
+		}
+
+		@Override
+		List<Component> lines() {
+			return List.of(sure ? Component.translatable("livingseasons.wish.sure").withStyle(ChatFormatting.RED) : plain(Component.translatable("livingseasons.wish.give_up.about")));
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			g.fill(bookX, bookY, bookX + bookW, bookY + bookH, lit() ? 0xB0F6D676 : 0x18CC523A);
+			g.outline(bookX, bookY, bookW, bookH, Seals.RED);
+			Seals.centered(g, font, Component.literal(Seals.cut(font, getMessage().getString(), bookW - 2)), bookX + bookW / 2, bookY + 3, Seals.RED);
 		}
 	}
 

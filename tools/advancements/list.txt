@@ -490,4 +490,6 @@ army_clans | army_many | white_banner | challenge | Four Banners on the Wall | B
 warlord | army | netherite_axe | challenge | The Biggest One First | Beat a warlord and their army | warlord | netherite_scrap x 4
 soldiers | first_friend | livingseasons:footman_oath | task | Raise Your Hand | Swear in a soldier | soldier | bread x 16
 soldiers_many | soldiers | livingseasons:archer_oath | goal | Small Army, Big Feast | Swear in 12 soldiers | soldier x 12 | cooked_beef x 32
+dragon_home | first_friend | lead | goal | A Watchful Neighbour | Bring a village the dragon it wished for | village_dragon | golden_apple x 4
+dragon_homes | dragon_home | livingseasons:war_horn | challenge | Every Roof Its Dragon | Bring dragons to 3 villages | village_dragon x 3 | diamond x 8
 band_done | all_six | livingseasons:war_horn | challenge | Songs About You | Finish every other page of this chapter | chapter | enchanted_golden_apple

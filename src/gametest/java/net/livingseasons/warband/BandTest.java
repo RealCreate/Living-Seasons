@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.livingseasons.band.Ally;
 import net.livingseasons.band.BandConfig;
 import net.livingseasons.band.Bands;
@@ -13,9 +14,15 @@ import net.livingseasons.band.Role;
 import net.livingseasons.caravans.CaravanTest;
 import net.livingseasons.client.band.BandScreen;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonTrust;
 import net.livingseasons.story.Stories;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
+import net.livingseasons.villagers.Towns;
+import net.livingseasons.villagers.Towns.Town;
+import net.livingseasons.wishes.Bond;
+import net.livingseasons.wishes.VillageDragons;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.roads.RoadTrips.Trip;
 import net.minecraft.core.BlockPos;
@@ -37,7 +44,7 @@ import java.util.function.Function;
 /**
  * LS_PART=looks: pictures of everyone and of the book. LS_PART=band: companions and soldiers join, follow, hold, fight, fall and
  * are there again after the world was closed. LS_PART=army: an army comes in waves, harms no villagers, animals or fields, and is
- * beaten. LS_PART=story: the first chapter in a real village, up to the knight in the next one.
+ * beaten. LS_PART=dragon: a village gets the dragon it wishes for. LS_PART=story: the first chapter in a real village, up to the knight in the next one.
  */
 public class BandTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -56,6 +63,9 @@ public class BandTest implements FabricClientGameTest {
 		}
 		if ("army".matches(PART)) {
 			army(context);
+		}
+		if ("dragon".matches(PART)) {
+			dragon(context);
 		}
 		if ("story".matches(PART)) {
 			story(context);
@@ -94,13 +104,13 @@ public class BandTest implements FabricClientGameTest {
 				}
 				return 0;
 			});
-			shot(context, server, "band_companions", 0, 0.6, 0, 4);
+			photo(context, server, "band_companions", 0, 0.3, 1);
 			on(server, p -> {
 				allies(p).forEach(a -> a.setYBodyRot(20));
 				allies(p).forEach(a -> stand(a, a.getX(), a.getZ(), 20));
 				return 0;
 			});
-			shot(context, server, "band_companions_back", 0, 0.6, 0, 4);
+			photo(context, server, "band_companions_back", 0, 0.3, 1);
 			clear(server);
 			for (Clan clan : Clan.values()) {
 				on(server, p -> {
@@ -114,7 +124,7 @@ public class BandTest implements FabricClientGameTest {
 					}
 					return 0;
 				});
-				shot(context, server, "army_" + clan.id, 0, 0.8, 0, 2);
+				photo(context, server, "army_" + clan.id, 0, 0.3, 0.6);
 				clear(server);
 			}
 			server.runCommand("gamemode survival @p");
@@ -152,7 +162,7 @@ public class BandTest implements FabricClientGameTest {
 				}
 				return 0;
 			});
-			shot(context, server, "band_soldiers", 0, 0.6, 0, 1);
+			photo(context, server, "band_soldiers", 0, 0.3, 1);
 		}
 	}
 
@@ -179,8 +189,19 @@ public class BandTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 	}
 
+	/** From close by, without anything on the screen. */
+	private static void photo(ClientGameTestContext context, TestServerContext server, String name, double x, double up, double z) {
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		on(server, p -> {
+			p.getInventory().clearContent();
+			return 0;
+		});
+		shot(context, server, name, x, up, z, 8);
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+	}
+
 	private static void shot(ClientGameTestContext context, TestServerContext server, String name, double x, double up, double z, int wait) {
-		put(server, x, 150 + up, z, 0, 14);
+		put(server, x, 150 + up, z, 0, name.startsWith("army_") ? 2 : 10);
 		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
 		TestCompat.clearToasts(context);
 		context.getInput().resizeWindow(1280, 720);
@@ -325,7 +346,7 @@ public class BandTest implements FabricClientGameTest {
 				return 0;
 			});
 			context.waitTicks(20);
-			server.runCommand("army call");
+			server.runCommand("execute as @p at @s run army call");
 			context.getInput().resizeWindow(1280, 720);
 			context.waitTicks(20);
 			context.takeScreenshot("army_warning");
@@ -373,7 +394,7 @@ public class BandTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(427, 240);
 
 			// One that nobody waits for goes away, and leaves nothing behind.
-			server.runCommand("army call warlord");
+			server.runCommand("execute as @p at @s run army call warlord");
 			context.waitTicks(160);
 			check(on(server, p -> marauders(p).size()) > 3, "The warlord's army must be there");
 			server.runCommand("army stop");
@@ -427,6 +448,230 @@ public class BandTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			check(on(server, p -> Bands.of(p).companion(Role.ROWAN) != null && p.getInventory().countItem(Bands.WAR_HORN) == 1 && Stories.of(p).step() == 3), "Rowan must join and bring the horn");
 		}
+	}
+
+	// --- The dragon of a village ---
+
+	private void dragon(ClientGameTestContext context) {
+		WorldSettings settings = new WorldSettings();
+		settings.villageRoads = true;
+		WorldSettings.pick(settings);
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			TestServerContext server = sp.getServer();
+			rules(server);
+			server.runCommand("gamemode spectator @p");
+			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			Trip trip = CaravanTest.trip(context, server).back();
+			server.runCommand("gamemode survival @p");
+			put(server, trip.from().x(), trip.y()[0] + 2, trip.from().z(), 0, 10);
+			until(context, server, 40, p -> Towns.at(p.level(), p.blockPosition()) != null, "There must be a village");
+			Town town = on(server, p -> Towns.at(p.level(), p.blockPosition()));
+			server.runCommand("effect give @p resistance infinite 4 true");
+			server.runCommand("execute as @p at @s run dragonwish ask livingseasons:frost");
+			context.waitTicks(20);
+			check(on(server, p -> VillageDragons.wish(p) != null), "The village must wish for a dragon");
+			big(context, "dragon_asks");
+			wishBook(context, "book_dragon_find");
+			int before = on(server, p -> points(p, town));
+
+			BlockPos heard = on(server, p -> VillageDragons.wish(p).where());
+			System.out.println("[BandTest] the dragon of " + town.name() + " lives at " + heard + ", the village is at " + town.center());
+			beside(server, heard, 15);
+			until(context, server, 200, p -> dragon(p) != null, "The dragon must be at its nest");
+			BlockPos nest = on(server, p -> VillageDragons.wish(p).where());
+			context.waitTicks(20);
+			// In a hurry: it flies off.
+			beside(server, on(server, p -> dragon(p).blockPosition()), 5);
+			until(context, server, 20, p -> dragon(p).isFlying(), "It must take off");
+			context.waitTicks(60);
+			face(server);
+			big(context, "dragon_shy");
+			beside(server, nest, 16);
+			until(context, server, 120, p -> !dragon(p).isFlying(), "It must land again");
+			// Sneaking, with something it likes.
+			context.getInput().holdKey(o -> o.keyShift);
+			context.waitTicks(5);
+			beside(server, on(server, p -> dragon(p).blockPosition()), 9);
+			on(server, p -> {
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_SALMON, 16));
+				p.getInventory().add(VillageDragons.breed("livingseasons:frost").foods().getFirst().copyWithCount(16));
+				return 0;
+			});
+			for (int i = 0; i < 80 && on(server, p -> dragon(p).distanceTo(p)) > 4.5; i++) {
+				context.waitTicks(5);
+				face(server);
+			}
+			check(on(server, p -> dragon(p).distanceTo(p)) <= 4.5, "It must come to a friend with food, not stay " + on(server, p -> dragon(p).distanceTo(p)) + " away");
+			big(context, "dragon_eats");
+			feed(server);
+			int first = on(server, p -> VillageDragons.wish(p).trust());
+			check(first == 1, "The first meal must count once, not " + first);
+			feed(server);
+			check(on(server, p -> VillageDragons.wish(p).trust()) == 1, "It must chew first");
+			// Hitting it costs trust and some of the good name, and no skills.
+			String skills = on(server, p -> skills(p));
+			on(server, p -> dragon(p).hurtServer(p.level(), p.damageSources().playerAttack(p), 1));
+			context.waitTicks(5);
+			int after = on(server, p -> points(p, town));
+			System.out.printf("[BandTest] the good name went from %d to %d after a blow%n", before, after);
+			check(after < before && on(server, p -> VillageDragons.wish(p).trust()) == 0, "A blow must cost trust and reputation");
+			check(skills.equals(on(server, p -> skills(p))), "A blow must not cost skills");
+			wishBook(context, "book_dragon_trust");
+			beside(server, nest, 16);
+			context.waitTicks(60);
+			until(context, server, 120, p -> !dragon(p).isFlying(), "It must land again");
+			on(server, p -> {
+				p.setItemInHand(InteractionHand.MAIN_HAND, VillageDragons.breed("livingseasons:frost").foods().getFirst().copyWithCount(16));
+				return 0;
+			});
+			for (int i = 0; i < 6 && !on(server, p -> VillageDragons.wish(p).isLed()); i++) {
+				beside(server, on(server, p -> dragon(p).blockPosition()), 4);
+				feed(server);
+				context.waitTicks(165);
+			}
+			check(on(server, p -> VillageDragons.wish(p).isLed() && dragon(p).isOwnedBy(p) && DragonTrust.trusts(dragon(p), p)), "It must trust now");
+			context.getInput().releaseKey(o -> o.keyShift);
+			context.waitTicks(20);
+			face(server);
+			big(context, "dragon_trusts");
+			wishBook(context, "book_dragon_lead");
+
+			// Home, a good walk at a time.
+			for (int i = 0; i < 30 && on(server, p -> VillageDragons.wish(p) != null); i++) {
+				on(server, p -> {
+					double dx = town.center().getX() + 0.5 - p.getX();
+					double dz = town.center().getZ() + 0.5 - p.getZ();
+					double far = Math.max(1, Math.hypot(dx, dz));
+					double hop = Math.min(1, 35 / far);
+					stand(p, p.getX() + dx * hop, p.getZ() + dz * hop);
+					return 0;
+				});
+				context.waitTicks(60);
+			}
+			check(on(server, p -> VillageDragons.wish(p) == null && dragon(p) != null && VillageDragons.bond(dragon(p)).stage() == Bond.Stage.KEEPER), "It must live in the village now");
+			check(on(server, p -> points(p, town)) > before, "The village must be grateful");
+			check(on(server, p -> p.getInventory().countItem(Items.EMERALD)) >= 24, "There must be a reward");
+			face(server);
+			context.waitTicks(260);
+			on(server, p -> {
+				BlockPos at = dragon(p).blockPosition();
+				stand(p, at.getX() + 8.5, at.getZ() + 5.5);
+				return 0;
+			});
+			context.waitTicks(10);
+			face(server);
+			big(context, "dragon_home");
+
+			// It guards the village, and leaves people and what belongs to them alone.
+			float health = on(server, p -> p.getHealth());
+			on(server, p -> {
+				Husk named = EntityTypes.HUSK.spawn(p.level(), p.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().offset(-9, 0, 3)), EntitySpawnReason.COMMAND);
+				named.setCustomName(net.minecraft.network.chat.Component.literal("Bob"));
+				named.setNoAi(true);
+				return 0;
+			});
+			BandConfig.INSTANCE.armyWarning = 2;
+			on(server, p -> {
+				stand(p, town.center().getX() + 0.5, town.center().getZ() + 0.5);
+				return 0;
+			});
+			server.runCommand("execute as @p at @s run army call");
+			int bitten = 0;
+			int fallen = 0;
+			for (int t = 0; t < 240 && fallen < 2; t++) {
+				context.waitTicks(5);
+				bitten = Math.max(bitten, on(server, p -> (int) marauders(p).stream().filter(m -> m.getLastHurtByMob() instanceof Dragon).count()));
+				fallen = on(server, p -> (int) p.level().getEntitiesOfClass(Marauder.class, p.getBoundingBox().inflate(100), m -> !m.isAlive() && m.getLastHurtByMob() instanceof Dragon).size()) > 0 ? fallen + 1 : fallen;
+				if (bitten == 1 && fallen == 0 && t % 4 == 0) {
+					face(server);
+					big(context, "dragon_fights_" + t);
+				}
+			}
+			System.out.printf("[BandTest] the keeper bit %d marauders, and some fell %d times, health of the player %.1f then %.1f%n", bitten, fallen, health, on(server, p -> p.getHealth()));
+			server.runCommand("army stop");
+			context.waitTicks(30);
+			check(bitten > 0, "The dragon must fight an army");
+			check(on(server, p -> !p.level().getEntitiesOfClass(Husk.class, p.getBoundingBox().inflate(80), h -> h.isAlive() && h.hasCustomName()).isEmpty()), "The husk with a name must stay");
+
+			// Beaten, it goes away to heal, and comes back.
+			on(server, p -> dragon(p).hurtServer(p.level(), p.damageSources().genericKill(), 1e6f));
+			context.waitTicks(20);
+			check(on(server, p -> dragon(p) == null), "It must be away");
+			context.waitTicks(220);
+			check(on(server, p -> dragon(p) == null), "It must stay away for a while");
+			put(server, town.center().getX() + 0.5, on(server, p -> p.getY()), town.center().getZ() + 0.5, 0, 10);
+			on(server, p -> {
+				stand(p, town.center().getX() + 0.5, town.center().getZ() + 0.5);
+				return 0;
+			});
+			server.runCommand("execute as @p at @s run dragonwish heal");
+			until(context, server, 100, p -> dragon(p) != null, "It must come back");
+		}
+	}
+
+	private static void big(ClientGameTestContext context, String name) {
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(4);
+		context.takeScreenshot(name);
+		context.getInput().resizeWindow(427, 240);
+	}
+
+	private static void wishBook(ClientGameTestContext context, String name) {
+		context.waitTicks(3);
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new BandScreen()));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(4);
+		context.runOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton b && b.getMessage().getString().equals("A dragon wish"))
+			.findFirst().ifPresent(b -> ((net.minecraft.client.gui.components.AbstractButton) b).onPress(null)));
+		context.waitTicks(4);
+		context.takeScreenshot(name);
+		context.getInput().resizeWindow(427, 240);
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+	}
+
+	private static void feed(TestServerContext server) {
+		on(server, p -> UseEntityCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND, dragon(p), null));
+	}
+
+	private static Dragon dragon(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(Dragon.class, p.getBoundingBox().inflate(120), d -> d.isAlive() && VillageDragons.isBonded(d)).stream().findFirst().orElse(null);
+	}
+
+	private static void stand(ServerPlayer p, double x, double z) {
+		p.level().getChunk(BlockPos.containing(x, 0, z));
+		int y = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+		p.teleportTo(p.level(), x, y + 0.1, z, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
+	}
+
+	private static void beside(TestServerContext server, BlockPos at, int far) {
+		on(server, p -> {
+			stand(p, at.getX() + 0.5 + far, at.getZ() + 0.5);
+			return 0;
+		});
+		face(server);
+	}
+
+	/** Has the player look at the dragon. */
+	private static void face(TestServerContext server) {
+		on(server, p -> {
+			Dragon d = dragon(p);
+			if (d != null) {
+				double dx = d.getX() - p.getX();
+				double dz = d.getZ() - p.getZ();
+				double dy = d.getY(0.5) - p.getEyeY();
+				p.teleportTo(p.level(), p.getX(), p.getY(), p.getZ(), java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))), true);
+			}
+			return 0;
+		});
+	}
+
+	private static int points(ServerPlayer p, Town town) {
+		return net.livingseasons.villagers.Villages.renown(p).get(town.id()).points();
+	}
+
+	private static String skills(ServerPlayer p) {
+		return String.valueOf(p.getAttached(net.livingseasons.skills.Skills.DATA));
 	}
 
 	private static void until(ClientGameTestContext context, TestServerContext server, int tries, Function<ServerPlayer, Boolean> done, String message) {

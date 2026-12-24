@@ -53,7 +53,7 @@ import java.util.EnumSet;
  */
 public class Marauder extends Monster implements RangedAttackMob {
 	public enum Rank {
-		BLADE(20, 4, 3.5, 0.3, 1, 5), ARCHER(16, 2, 3, 0.3, 1, 5), BRUTE(42, 6, 6, 0.26, 1.2, 10), CAPTAIN(100, 10, 7, 0.3, 1.25, 40), WARLORD(280, 14, 10, 0.3, 1.55, 150);
+		BLADE(20, 4, 3.5, 0.3, 1, 5), ARCHER(16, 2, 3, 0.3, 1, 5), BRUTE(42, 6, 5, 0.26, 1.2, 10), CAPTAIN(100, 10, 6, 0.3, 1.25, 40), WARLORD(280, 14, 10, 0.3, 1.55, 150);
 
 		final double health;
 		final double armor;
