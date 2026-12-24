@@ -90,6 +90,10 @@ On a piece of armor with dragon scales III you can add **scales of each kind**, 
 
 Every kind has an ornament of light on the helmet and the shoulders: flames, ice, flowers, a halo, wisps, a sail or a broken ring. From three kinds on, a shard of each floats above your head.
 
+![Armor in flames: each kind, and from plain dragon scales to elder armor at night](../pictures/dragon-flames.png)
+
+Flames of the kinds on it burn around the armor, higher with every kind, and small crystals float around your chest. The flames of elder armor are dark, with a rim of light.
+
 ![From plain dragon scales on the left to elder armor on the right](../pictures/dragon-armor-ladder.jpg)
 
 Whoever strikes you while you wear all four of a kind meets the breath of that dragon, and your roar carries it too. The plates and the light of your armor take the color of every kind on it.
@@ -108,7 +112,11 @@ The best armor there is. It goes only on a piece that has all seven kinds, and t
 
 ![Tools with dragon dust in them](../pictures/dragon-dust.jpg)
 
-The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grinds shards into 2 dust (Dragoncraft 15). Dust goes into **any tool or weapon**, up to level III (Dragoncraft 20, 35 and 60), and makes its edge glow. From Dragoncraft 50 on you can put **two kinds** into the same one. You can scrape a kind off again, but its dust is gone.
+The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grinds shards into 2 dust (Dragoncraft 15). Dust goes into **any tool or weapon**, up to level III (Dragoncraft 20, 35 and 60). From Dragoncraft 50 on you can add **a second kind** to the same one, and 5 levels later each more, up to all seven. You can scrape a kind off again, but its dust is gone.
+
+![Swords of every kind and level, with more and more dragons, and other tools](../pictures/dragon-tools.png)
+
+**Every sword looks different.** The blade keeps its shape, and flames in the colors of the dragon burn around it, higher with each level, while small pieces float beside it: embers, crystals, blossoms and more. Two kinds share the blade, one edge each, and more follow each other along it. Every other tool changes in the same way.
 
 | Kind | In a weapon | In a tool |
 |---|---|---|
@@ -120,7 +128,15 @@ The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grind
 | Soul | Withers enemies, more experience from kills | More experience from ores |
 | Tide | Throws enemies back, twice as strong in water and rain | Digs well under water |
 
-Two kinds in a weapon make one of 21 blends with a name of its own, such as Frostfire or Nightshade. Every fifth hit with it bursts over all monsters around.
+Two kinds in a weapon make one of 21 blends with a name of its own, such as Frostfire or Nightshade. From two kinds on, every fifth hit bursts over all monsters around.
+
+### Elder tools and weapons
+
+The last step for a tool. It takes all seven kinds at III, 16 elder scales, 6 Ender Amber, Dragoncraft 90 and 50 experience levels. The tool turns black, and light of all colors flows around it. It never breaks, and:
+
+- **A weapon** strikes a quarter harder, and every third hit bursts, further than before.
+- **A pickaxe, shovel or hoe** digs much faster and three blocks wide and high. Sneak to dig one block.
+- **An axe** is a weapon that also chops much faster.
 
 ### Good to know
 

@@ -209,6 +209,47 @@ def seven():
     return pictures
 
 
+def flames():
+    """The flames around armor, see ArmorFlames.java: 12 moments in a row, a line for each kind and two for the elder dragon."""
+    size, frames = 16, 12
+    fires = {"void": (0x5A18B8, 0x9A3CFF, 0xE4C0FF), "ember": (0xE03208, 0xFF7A1C, 0xFFE05A), "frost": (0x2F6FE0, 0x7FD8FF, 0xF0FCFF),
+             "bloom": (0xC0307E, 0xFF6FB0, 0xFFD8EC), "sun": (0xF08A10, 0xFFC83C, 0xFFF8C8), "soul": (0x0F8F88, 0x34E0C0, 0xD8FFF4),
+             "tide": (0x1450D0, 0x2A9CFF, 0xBFEAFF)}
+    im = Image.new("RGBA", (size * frames, size * (len(fires) + 2)))
+    for row, name in enumerate([*fires, "elder"]):
+        spots = np.random.default_rng(40 + row).random((8, 4))
+
+        def noise(x, y):
+            """Smooth, and the same again after 16 pixels to the side and 32 up."""
+            x, y = x / 4, y / 4
+            i, j = int(np.floor(x)), int(np.floor(y))
+            f, g = x - i, y - j
+            f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+            at = lambda a, b: spots[b % 8, a % 4]
+            return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g
+
+        for frame in range(frames):
+            heat = np.zeros((size, size))
+            for y in range(size):
+                for x in range(size):
+                    up = size - 1 - y
+                    sway = np.sin(up * 0.45 - 2 * np.pi * frame / frames) * up * 0.08
+                    # Tongues are higher than wide, and rise twice as far as they are seen until they start over.
+                    heat[y, x] = noise(x + sway, up * 0.55 - 32 * frame / frames) * 1.1 + 0.14 - up / size * 1.0 - (0.12 if up == 0 else 0)
+            for y in range(size):
+                for x in range(size):
+                    if heat[y, x] <= 0.08:
+                        continue
+                    if name != "elder":
+                        part = 2 if heat[y, x] > 0.68 else 1 if heat[y, x] > 0.36 else 0
+                        im.putpixel((frame * size + x, row * size + y), rgb(fires[name][part]) + ((185, 215, 235)[part],))
+                        continue
+                    around = [heat[max(0, y - 1), x], heat[min(size - 1, y + 1), x], heat[y, (x + 1) % size], heat[y, x - 1]]
+                    rim = min(around) <= 0.08
+                    im.putpixel((frame * size + x, (row + rim) * size + y), (255, 255, 255, 235) if rim else (18, 10, 32, 190))
+    save(ASSETS / "textures/entity/dragon_flames.png", im)
+
+
 def items():
     s = dict(zip("01234", SCALE)) | {"g": SHARD[2], "h": SHARD[1]}
     pictures = {
@@ -399,9 +440,19 @@ for kind, (_, name) in KINDS.items():
     }
 TEXTS |= {f"livingseasons.essence.fusion.{k}": v for k, v in FUSIONS.items()} | {
     "item.livingseasons.elder_scale": "Elder Scale",
-    "item.livingseasons.elder_scale.about": "Goes on armor that has the scales of all seven kinds. The elder dragon gives them to its friends: brush it now and then",
+    "item.livingseasons.elder_scale.about": "Goes on armor, tools and weapons that have all seven kinds. The elder dragon gives them to its friends: brush it now and then",
     "livingseasons.essence.fusion": "Two dragons in one: %s",
     "livingseasons.essence.burst": "Every fifth hit bursts over all monsters around",
+    "livingseasons.essence.many.3": "Threefold Fang",
+    "livingseasons.essence.many.4": "Four Winds",
+    "livingseasons.essence.many.5": "Fivefold Wrath",
+    "livingseasons.essence.many.6": "Six Fates",
+    "livingseasons.essence.many.7": "Seven in One",
+    "livingseasons.essence.elder.tool": "Elder",
+    "livingseasons.essence.elder.weapon": "Strikes a quarter harder, and every third hit bursts far around",
+    "livingseasons.essence.elder.wide": "Digs three blocks wide and high. Sneak to dig one",
+    "livingseasons.essence.elder.fast": "Digs much faster",
+    "livingseasons.essence.elder.forever": "Never breaks",
     "livingseasons.essence.elder": "Scales of the elder dragon",
     "livingseasons.essence.elder.1": "10% less harm from anything, +1 heart, never breaks",
     "livingseasons.essence.elder.2": "All four: you rise again instead of dying, once in 10 minutes",
@@ -420,6 +471,7 @@ def texts():
 
 
 skin()
+flames()
 items()
 forge()
 texts()

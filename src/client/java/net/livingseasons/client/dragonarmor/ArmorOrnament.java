@@ -56,6 +56,21 @@ abstract class ArmorOrnament extends DragonShape {
 		}
 	}
 
+	/** Small pieces that float around the chest, more with every kind. */
+	void orbit(List<DragonKind> kinds, boolean elder) {
+		int n = elder ? 9 : 2 + kinds.size();
+		for (int i = 0; i < n; i++) {
+			int color = elder ? EssenceLook.elder(i / (float) n) : EssenceLook.color(kinds.get(i % kinds.size()));
+			float size = 0.8f + 0.25f * (i % 3);
+			push();
+			at.rotateY(Mth.TWO_PI * i / n - time * 0.45f).translate(0, 1.5f + i * 5 % 9 + Mth.sin(time * 1.5f + i * 1.7f) * 0.8f, -9.6f - i % 2).rotateY(time * 1.3f + i).rotateZ(0.3f);
+			spike(PALE_LIGHT, pale(color, 0.25f), -size / 2, -size, -size / 2, size / 2, 0, size / 2, 0.05f, 0, 0);
+			at.rotateX(Mth.PI);
+			spike(PALE_LIGHT, color, -size / 2, -size, -size / 2, size / 2, 0, size / 2, 0.05f, 0, 0);
+			pop();
+		}
+	}
+
 	/** The ornament on the helmet. */
 	void crest(DragonKind kind) {
 		int color = EssenceLook.color(kind);

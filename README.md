@@ -113,7 +113,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.
-- **447 advancements** wait in a book of their own, each with a reward.
+- **449 advancements** wait in a book of their own, each with a reward.
 
 **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -138,7 +138,7 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 
 <p><img src="docs/pictures/dragon-breath.webp" alt="Dragons of all seven varieties breathing, one after the other" width="100%"></p>
 
-The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that makes tools and weapons glow. The best armor takes the scales of all seven, and then those of the elder dragon.
+The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that gives every sword and tool a look of its own. The best gear takes all seven, and then the scales of the elder dragon.
 
 <p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathing fire over a snowy forest at sunset" width="100%"></p>
 

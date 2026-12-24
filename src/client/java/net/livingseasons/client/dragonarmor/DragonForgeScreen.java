@@ -39,7 +39,7 @@ import java.util.Locale;
 /**
  * The dragon forge. The gear lies on the anvil in the middle, and the seven kinds of dragons are sockets in an arch above it:
  * scales for armor, dust for tools and weapons. What has been forged in shines over to the gear. The elder dragon waits in the
- * fire below, and opens once all seven are there. A second page is the mill, which splits scales and grinds shards.
+ * fire below, and opens once all seven are there, on a tool each at III. A second page is the mill, which splits scales and grinds shards.
  */
 public class DragonForgeScreen extends WorkshopScreen {
 	private static final Identifier FIRE = LivingSeasons.id("textures/gui/workshop/fire.png");
@@ -120,8 +120,8 @@ public class DragonForgeScreen extends WorkshopScreen {
 				kind = likely(essence, false);
 			}
 		} else {
-			work = Work.INFUSE;
-			kind = essence.isEmpty() ? likely(essence, true) : essence.kinds().getFirst();
+			work = essence.mastered() ? Work.ELDER : Work.INFUSE;
+			kind = work == Work.ELDER ? null : essence.isEmpty() ? likely(essence, true) : essence.kinds().getFirst();
 		}
 	}
 
@@ -144,7 +144,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 	}
 
 	private DragonConfig.Step step(int level) {
-		return forge.step(work, level, work == Work.INFUSE && DragonArmor.second(gear(), kind));
+		return forge.step(work, level, work == Work.INFUSE ? DragonArmor.others(gear(), kind) : 0);
 	}
 
 	private boolean open(DragonConfig.Step step) {
@@ -159,8 +159,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 				case WINGS -> "Needs dragon scales first";
 				case SHARDS -> "Needs dragon wings first";
 				case ELEMENT -> "Needs dragon scales III first";
-				case ELDER -> "Needs all seven kinds first";
-				default -> "Holds two kinds already";
+				default -> isArmor() ? "Needs all seven kinds first" : "Needs all seven kinds at III first";
 			};
 		}
 		DragonConfig.Step step = step(next);
@@ -206,7 +205,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		help(82, 18, gold("How the dragon forge works"),
 			text("Armor climbs step by step: scales of the Ender Dragon I to III, then a scale of each of the seven kinds, then those of the elder dragon."),
 			text("The dragons you raise give scales when they are grown. Brush yours now and then for more."),
-			text("Split scales into shards and grind them to dust at the mill. Dust goes into tools and weapons, two kinds in each."),
+			text("Split scales into shards and grind them to dust at the mill. Dust goes into tools and weapons, each kind up to III. All seven of them open the scales of the elder dragon."),
 			plain("Everything is held by " + new ItemStack(DragonArmor.glue()).getHoverName().getString() + ", which you find by exploring the End."));
 		addRenderableWidget(new MillButton());
 		prices = List.of();
@@ -220,8 +219,8 @@ public class DragonForgeScreen extends WorkshopScreen {
 		for (DragonKind k : DragonKind.values()) {
 			addRenderableWidget(new Socket(k));
 		}
+		addRenderableWidget(new ElderSocket());
 		if (isArmor()) {
-			addRenderableWidget(new ElderSocket());
 			boolean chest = DragonGear.slot(gear()) == EquipmentSlot.CHEST;
 			Work[] tabs = chest ? new Work[]{Work.SCALES, Work.WINGS, Work.SHARDS} : new Work[]{Work.SCALES};
 			for (int i = 0; i < tabs.length; i++) {
@@ -229,7 +228,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 			}
 		}
 		int next = work.next(gear(), kind);
-		boolean dusted = work == Work.INFUSE && DragonEssence.of(gear()).has(kind);
+		boolean dusted = work == Work.INFUSE && DragonEssence.of(gear()).has(kind) && !DragonEssence.of(gear()).elder();
 		if (next > 0) {
 			boolean possible = missing(next) == null;
 			if (possible) {
@@ -300,8 +299,10 @@ public class DragonForgeScreen extends WorkshopScreen {
 			beam(g, MIDDLE - 1, ELDER_Y - 8, EssenceLook.elder(0), 3);
 		}
 		large(g, gear(), MIDDLE - 1, ANVIL_Y);
-		if (essence.fusion() != null) {
-			centered(g, Component.translatable("livingseasons.essence.fusion." + essence.fusion()).withStyle(HEADING), MIDDLE, 152, EMBER);
+		Component name = isArmor() ? null : DragonArmorClient.blend(essence);
+		if (name != null) {
+			g.fill(MIDDLE - 58, TABS_Y - 1, MIDDLE + 56, TABS_Y + 17, 0xC8120E18);
+			centered(g, name.copy().withStyle(HEADING), MIDDLE - 1, TABS_Y + 2, EMBER);
 		}
 		paintSheet(g);
 	}
@@ -410,11 +411,15 @@ public class DragonForgeScreen extends WorkshopScreen {
 		title(g, "Elder Scales");
 		DragonEssence essence = DragonEssence.of(gear());
 		int color = essence.elder() ? GOLD_INK : INK;
-		int y = lines(g, Component.translatable("livingseasons.essence.elder.1"), SHEET, 47, color);
-		y = lines(g, Component.translatable("livingseasons.essence.elder.2"), SHEET, y + 4, color) + 5;
+		int y = 47;
+		for (String use : isArmor() ? List.of("elder.1", "elder.2") : DragonTools.elderUses(gear())) {
+			y = lines(g, Component.translatable("livingseasons.essence." + use), SHEET, y, color) + 4;
+		}
+		y++;
 		for (DragonKind k : DragonKind.values()) {
-			step(g, SHEET + 21 + k.ordinal() * 11, y, 9, 9, essence.has(k), false);
-			if (essence.has(k)) {
+			boolean there = isArmor() ? essence.has(k) : essence.level(k) == DragonEssence.MAX;
+			step(g, SHEET + 21 + k.ordinal() * 11, y, 9, 9, there, false);
+			if (there) {
 				g.fill(SHEET + 23 + k.ordinal() * 11, y + 2, SHEET + 28 + k.ordinal() * 11, y + 7, EssenceLook.color(k));
 			}
 		}
@@ -433,9 +438,9 @@ public class DragonForgeScreen extends WorkshopScreen {
 		for (String use : DragonTools.uses(gear(), kind)) {
 			y = lines(g, Component.translatable("livingseasons.essence." + use), SHEET, y, level > 0 ? GOLD_INK : INK) + 3;
 		}
-		if (DragonTools.isWeapon(gear()) && DragonEssence.of(gear()).fusion() != null) {
+		if (DragonTools.isWeapon(gear()) && DragonEssence.of(gear()).size() > 1) {
 			y = lines(g, Component.translatable("livingseasons.essence.burst"), SHEET, y, GOLD_INK);
-		} else if (level == 0 && DragonArmor.second(gear(), kind) && DragonEssence.of(gear()).size() < DragonEssence.KINDS) {
+		} else if (DragonArmor.others(gear(), kind) == 1) {
 			y = lines(g, Component.translatable("livingseasons.essence.fusion", Component.translatable("livingseasons.essence.fusion." + DragonEssence.of(gear()).with(kind, 1).fusion())), SHEET, y, BLUE);
 		}
 		return y;
@@ -459,7 +464,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		y = lines(g, Component.literal("A shard gives " + forge.dustPerShard() + " dust."), SHEET, y, INK);
 		y = lines(g, Component.literal("Hold shift to turn all of it."), SHEET, y + 6, FADED) + 8;
 		for (Work w : new Work[]{Work.SPLIT, Work.GRIND}) {
-			DragonConfig.Step step = forge.step(w, 1, false);
+			DragonConfig.Step step = forge.step(w, 1, 0);
 			if (!open(step)) {
 				y = lines(g, Component.literal((w == Work.SPLIT ? "Splitting" : "Grinding") + " needs Dragoncraft " + step.level()), SHEET, y, RED) + 4;
 			}
@@ -658,7 +663,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 			super(x, y, 20, 14, Component.translatable("livingseasons.dragon_forge.do." + key(which)));
 			this.which = which;
 			this.of = of;
-			this.active = open(forge.step(which, 1, false)) && (creative() || count(DragonArmor.part(which, of)) > 0);
+			this.active = open(forge.step(which, 1, 0)) && (creative() || count(DragonArmor.part(which, of)) > 0);
 		}
 
 		@Override
@@ -717,7 +722,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 
 		@Override
 		protected List<Component> lines() {
-			return List.of(gold("Scrape it off"), text("Makes room for the dust of another dragon."), Component.literal(scraping ? "Click again. Nothing comes back." : "Nothing comes back.").withStyle(ChatFormatting.RED));
+			return List.of(gold("Scrape it off"), text("Takes this dragon out of the blade again."), Component.literal(scraping ? "Click again. Nothing comes back." : "Nothing comes back.").withStyle(ChatFormatting.RED));
 		}
 
 		@Override

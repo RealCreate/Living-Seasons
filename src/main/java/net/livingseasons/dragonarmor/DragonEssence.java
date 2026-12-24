@@ -18,7 +18,8 @@ import java.util.Map;
 
 /**
  * What the dragons that players raise have given to a piece of gear. On armor these are scales, one of each kind at most, and
- * above them the scales of the elder dragon. On tools and weapons it is the dust of up to two kinds, each from I to III.
+ * above them the scales of the elder dragon. On tools and weapons it is the dust of each kind, from I to III, and above all
+ * seven of them the scales of the elder dragon as well.
  *
  * @param packed two bits for each kind of dragon, in the order of {@link DragonKind}
  * @param elder  whether it has the scales of the elder dragon
@@ -26,8 +27,6 @@ import java.util.Map;
 public record DragonEssence(int packed, boolean elder) {
 	/** How far the dust of one kind goes on a tool. */
 	public static final int MAX = 3;
-	/** How many kinds go on one tool. */
-	public static final int KINDS = 2;
 	public static final DragonEssence NONE = new DragonEssence(0, false);
 	public static final Codec<DragonEssence> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.unboundedMap(DragonKind.CODEC, Codec.intRange(1, MAX)).optionalFieldOf("kinds", Map.of()).forGetter(DragonEssence::levels),
@@ -90,11 +89,21 @@ public record DragonEssence(int packed, boolean elder) {
 		return size() == DragonKind.values().length;
 	}
 
+	/** All seven kinds as far as they go on a tool. */
+	public boolean mastered() {
+		for (DragonKind kind : DragonKind.values()) {
+			if (level(kind) < MAX) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public boolean isEmpty() {
 		return packed == 0 && !elder;
 	}
 
-	/** The two kinds that are forged together on a tool, or null. */
+	/** The two kinds that are forged together on a tool, or null if it does not have exactly two. */
 	public @Nullable String fusion() {
 		List<DragonKind> kinds = kinds();
 		return kinds.size() == 2 ? kinds.get(0).getSerializedName() + "_" + kinds.get(1).getSerializedName() : null;

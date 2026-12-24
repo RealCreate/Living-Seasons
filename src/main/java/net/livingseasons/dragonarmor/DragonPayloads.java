@@ -48,7 +48,7 @@ public final class DragonPayloads {
 		 *
 		 * @param second whether it would be the second kind of dust in a tool
 		 */
-		public DragonConfig.Step step(Work work, int level, boolean second) {
+		public DragonConfig.Step step(Work work, int level, int others) {
 			return switch (work) {
 				case SCALES -> scales[level - 1];
 				case WINGS -> wings;
@@ -59,7 +59,7 @@ public final class DragonPayloads {
 				case GRIND -> new DragonConfig.Step(grindLevel, 1, 0, 0);
 				case INFUSE -> {
 					DragonConfig.Step step = dust[level - 1];
-					yield second ? new DragonConfig.Step(Math.max(step.level(), fusionLevel), step.parts(), step.glue(), step.xp()) : step;
+					yield others > 0 ? new DragonConfig.Step(Math.max(step.level(), Math.min(100, fusionLevel + 5 * (others - 1))), step.parts(), step.glue(), step.xp()) : step;
 				}
 				case SCRAPE -> new DragonConfig.Step(1, 0, 0, 0);
 			};

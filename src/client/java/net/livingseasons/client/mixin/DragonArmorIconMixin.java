@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** A row of small scales in the corner of armor with dragon scales, one for each level. They are gold once it has wings. Below
- * them is a dot for each kind of dragon that gave its scales, or its dust to a tool, and a bright rim for the elder dragon. */
+ * them is a dot for each kind of dragon that gave its scales, and a bright rim for the elder dragon. */
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class DragonArmorIconMixin {
 	@Inject(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At("TAIL"))
 	private void livingseasons$scales(Font font, ItemStack stack, int x, int y, @Nullable String count, CallbackInfo ci) {
 		DragonGear gear = DragonGear.of(stack);
-		DragonEssence essence = DragonEssence.of(stack);
+		DragonEssence essence = gear.scales() > 0 ? DragonEssence.of(stack) : DragonEssence.NONE; // a tool shows its dragons by itself
 		GuiGraphicsExtractor g = (GuiGraphicsExtractor) (Object) this;
 		if (essence.elder()) {
 			for (int i = 0; i < 15; i++) {
@@ -33,19 +33,10 @@ public abstract class DragonArmorIconMixin {
 		}
 		int at = 0;
 		for (DragonKind kind : essence.kinds()) {
-			// On armor in a column on the left, on a tool as pairs of pips, one for each level.
-			int color = EssenceLook.color(kind);
-			if (gear.scales() > 0) {
-				int left = x + at / 4 * 3;
-				int top = y + 5 + at % 4 * 3;
-				g.fill(left, top, left + 3, top + 3, 0xFF140C1C);
-				g.fill(left, top, left + 2, top + 2, color);
-			} else {
-				for (int i = 0; i < essence.level(kind); i++) {
-					g.fill(x + i * 3, y + at * 3, x + i * 3 + 3, y + at * 3 + 3, 0xFF140C1C);
-					g.fill(x + i * 3, y + at * 3, x + i * 3 + 2, y + at * 3 + 2, color);
-				}
-			}
+			int left = x + at / 4 * 3;
+			int top = y + 5 + at % 4 * 3;
+			g.fill(left, top, left + 3, top + 3, 0xFF140C1C);
+			g.fill(left, top, left + 2, top + 2, EssenceLook.color(kind));
 			at++;
 		}
 		if (gear.scales() > 0) {

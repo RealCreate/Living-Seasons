@@ -9,6 +9,7 @@ import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.mixin.DropExperienceBlockAccessor;
 import net.livingseasons.skills.Skill;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -48,11 +49,17 @@ import java.util.WeakHashMap;
 
 /**
  * Tools and weapons with the dust of dragons forged into them. A weapon strikes harder and with the breath of its dragon, a
- * tool digs in its own way. An axe is both. Two kinds in one weapon burst together on every fifth hit.
+ * tool digs in its own way. An axe is both. Two kinds or more in one weapon burst together on every fifth hit. With the scales
+ * of the elder dragon a weapon strikes harder still and bursts on every third, and a pickaxe, a shovel or a hoe digs three blocks wide.
  */
 public final class DragonTools {
 	private static final int HITS_PER_BURST = 5;
+	private static final int HITS_PER_ELDER_BURST = 3;
 	private static final double BURST = 3.5;
+	private static final double ELDER_BURST = 5;
+	private static final float ELDER_HARM = 1.25f;
+	/** How much harder than the block that was dug the ones around it can be. */
+	private static final float HARDER = 4;
 	/** Seconds until a tool with the dust of bloom mends a point by itself. */
 	private static final int[] MEND = {0, 12, 6, 3};
 
@@ -60,6 +67,8 @@ public final class DragonTools {
 	private static final Map<ServerPlayer, Integer> HITS = new WeakHashMap<>();
 	/** True while a burst does its harm, so that it does not set off another. */
 	private static boolean bursting;
+	/** True while the blocks around another one are dug, so that they do not take more with them. */
+	private static boolean widening;
 
 	private DragonTools() {
 	}
@@ -135,7 +144,7 @@ public final class DragonTools {
 			};
 			more += essence.level(kind) * (twice ? 2 : 1);
 		}
-		return damage + Math.min(more, damage);
+		return (damage + Math.min(more, damage)) * (essence.elder() ? ELDER_HARM : 1);
 	}
 
 	private static void struck(LivingEntity target, DamageSource source) {
@@ -151,7 +160,7 @@ public final class DragonTools {
 			touch(player, target, kind, essence.level(kind));
 			DragonElements.sparks(player.level(), target, kind, 4 + 3 * essence.level(kind));
 		}
-		if (kinds.size() == DragonEssence.KINDS && HITS.merge(player, 1, Integer::sum) >= HITS_PER_BURST) {
+		if (kinds.size() > 1 && HITS.merge(player, 1, Integer::sum) >= (essence.elder() ? HITS_PER_ELDER_BURST : HITS_PER_BURST)) {
 			HITS.put(player, 0);
 			burst(player, target, essence);
 		}
@@ -176,7 +185,7 @@ public final class DragonTools {
 		}
 	}
 
-	/** Two dragons in one blow: it goes over to every monster around. */
+	/** Several dragons in one blow: it goes over to every monster around. */
 	private static void burst(ServerPlayer player, LivingEntity target, DragonEssence essence) {
 		ServerLevel level = player.level();
 		List<DragonKind> kinds = essence.kinds();
@@ -184,9 +193,12 @@ public final class DragonTools {
 		for (DragonKind kind : kinds) {
 			harm += 2 * essence.level(kind);
 		}
+		// Each kind after the second adds less.
+		harm = Math.min(harm, 8 + 2 * kinds.size()) * (essence.elder() ? ELDER_HARM : 1);
+		double wide = essence.elder() ? ELDER_BURST : BURST;
 		bursting = true;
 		try {
-			for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BURST), e -> e instanceof Enemy && e.isAlive())) {
+			for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(wide), e -> e instanceof Enemy && e.isAlive())) {
 				if (mob != target) {
 					mob.hurtServer(level, player.damageSources().indirectMagic(player, player), harm);
 				}
@@ -197,11 +209,11 @@ public final class DragonTools {
 		} finally {
 			bursting = false;
 		}
-		// A ring in both colors.
+		// A ring in all their colors.
 		for (int i = 0; i < 48; i++) {
 			double angle = i * Math.PI / 24;
-			DragonKind kind = kinds.get(i / 4 % 2);
-			level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(kind.color, 1.8f), target.getX() + Math.cos(angle) * BURST * 0.75, target.getY(0.4), target.getZ() + Math.sin(angle) * BURST * 0.75, 2, 0.15, 0.1, 0.15, 0);
+			DragonKind kind = kinds.get(i / 4 % kinds.size());
+			level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(kind.color, 1.8f), target.getX() + Math.cos(angle) * wide * 0.75, target.getY(0.4), target.getZ() + Math.sin(angle) * wide * 0.75, 2, 0.15, 0.1, 0.15, 0);
 		}
 		level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.5), target.getZ(), 16, 0.1, 0.1, 0.1, 0.25);
 		level.playSound(null, target.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7f, 0.7f);
@@ -260,6 +272,9 @@ public final class DragonTools {
 				level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 1.4f);
 			}
 		}
+		if (essence.elder() && !widening && !tool.is(ItemTags.AXES) && !player.isShiftKeyDown()) {
+			widen(player, level, pos, state, tool);
+		}
 		int soul = essence.level(DragonKind.SOUL);
 		if (soul > 0 && state.getBlock() instanceof DropExperienceBlock ore && player.hasCorrectToolForDrops(state) && !isSilky(player, tool)) {
 			int more = Math.round(((DropExperienceBlockAccessor) ore).livingseasons$xp().sample(level.getRandom()) * 0.5f * soul);
@@ -269,11 +284,33 @@ public final class DragonTools {
 		}
 	}
 
+	/** Digs the eight blocks around another one, across the way the player looks. Each is dug as if by hand, so whoever guards it can. */
+	private static void widen(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState dug, ItemStack tool) {
+		if (tool.getDestroySpeed(dug) <= 1) {
+			return; // a torch, or something else that needs no tool
+		}
+		float most = dug.getDestroySpeed(level, pos) + HARDER;
+		Direction.Axis way = Direction.getApproximateNearest(player.getLookAngle()).getAxis();
+		widening = true;
+		try {
+			for (BlockPos at : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+				BlockState state = level.getBlockState(at);
+				float hard = state.getDestroySpeed(level, at);
+				if (at.get(way) == pos.get(way) && !at.equals(pos) && hard >= 0 && hard <= most && !state.hasBlockEntity() && tool.getDestroySpeed(state) > 1
+					&& player.hasCorrectToolForDrops(state)) {
+					player.gameMode.destroyBlock(at.immutable());
+				}
+			}
+		} finally {
+			widening = false;
+		}
+	}
+
 	/** Every tick: what a tool in the hand gives its holder, and the slow healing of bloom. */
 	static void tick(ServerPlayer player) {
 		ItemStack held = player.getMainHandItem();
 		DragonEssence essence = isTool(held) ? DragonEssence.of(held) : DragonEssence.NONE;
-		DragonPowers.modify(player, Attributes.BLOCK_BREAK_SPEED, 0.15 * essence.level(DragonKind.SUN), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		DragonPowers.modify(player, Attributes.BLOCK_BREAK_SPEED, 0.15 * essence.level(DragonKind.SUN) + (essence.elder() ? 0.55 : 0), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		DragonPowers.modify(player, Attributes.SUBMERGED_MINING_SPEED, 0.27 * essence.level(DragonKind.TIDE), AttributeModifier.Operation.ADD_VALUE);
 		DragonPowers.modify(player, Attributes.BLOCK_INTERACTION_RANGE, Math.max(0, essence.level(DragonKind.VOID) - 1), AttributeModifier.Operation.ADD_VALUE);
 		if (player.tickCount % 60 == 0) {
@@ -295,5 +332,13 @@ public final class DragonTools {
 		}
 		String id = kind.getSerializedName();
 		return isWeapon(stack) && isTool(stack) ? List.of("weapon." + id, "tool." + id) : List.of((isTool(stack) ? "tool." : "weapon.") + id);
+	}
+
+	/** What the scales of the elder dragon do in this item, as the names of texts. */
+	public static List<String> elderUses(ItemStack stack) {
+		if (!isTool(stack)) {
+			return List.of("elder.weapon", "elder.forever");
+		}
+		return stack.is(ItemTags.AXES) ? List.of("elder.weapon", "elder.fast", "elder.forever") : List.of("elder.wide", "elder.fast", "elder.forever");
 	}
 }
