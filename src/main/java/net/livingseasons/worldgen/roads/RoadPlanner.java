@@ -748,7 +748,8 @@ final class RoadPlanner {
 			return course;
 		}
 		List<double[]> line = new ArrayList<>(course.line);
-		boolean changed = network.climbs() && spread(line, course);
+		boolean[] forecourt = network.climbs() ? forecourts(course) : new boolean[line.size()];
+		boolean changed = network.climbs() && spread(line, course, forecourt);
 		for (int round = 0; round < 60; round++) {
 			boolean[] tight = new boolean[line.size()];
 			boolean any = false;
@@ -766,7 +767,7 @@ final class RoadPlanner {
 			List<double[]> next = new ArrayList<>(line);
 			for (int i = FIRM; i < line.size() - FIRM; i++) {
 				// The blocks right in front of a bridge keep its direction.
-				if (tight[i] && !course.touches(i - 1, i + 1)) {
+				if (tight[i] && !forecourt[i] && !course.touches(i - 1, i + 1)) {
 					double[] p = line.get(i - 3);
 					double[] q = line.get(i);
 					double[] r = line.get(i + 3);
@@ -783,7 +784,7 @@ final class RoadPlanner {
 		for (int round = 0; network.climbs() && round < 6; round++) {
 			List<double[]> next = new ArrayList<>(line);
 			for (int i = FIRM; i < line.size() - FIRM; i++) {
-				if (!course.touches(i - 1, i + 1)) {
+				if (!forecourt[i] && !course.touches(i - 1, i + 1)) {
 					double[] p = line.get(i - 1);
 					double[] q = line.get(i);
 					double[] r = line.get(i + 1);
@@ -807,8 +808,28 @@ final class RoadPlanner {
 		return new Course(out, bridges);
 	}
 
+	/** The points in front of bridges where the road runs straight on, and has to. */
+	private static boolean[] forecourts(Course course) {
+		List<double[]> line = course.line;
+		boolean[] found = new boolean[line.size()];
+		for (Gap gap : course.bridges) {
+			if (gap.mine) {
+				continue;
+			}
+			int axis = Math.abs(line.get(gap.to)[0] - line.get(gap.from)[0]) > 0.5 ? 1 : 0;
+			double middle = line.get(gap.from)[axis];
+			for (int k = 1; k <= FORECOURT && gap.from - k >= 0 && Math.abs(line.get(gap.from - k)[axis] - middle) < 0.01; k++) {
+				found[gap.from - k] = true;
+			}
+			for (int k = 1; k <= FORECOURT && gap.to + k < found.length && Math.abs(line.get(gap.to + k)[axis] - middle) < 0.01; k++) {
+				found[gap.to + k] = true;
+			}
+		}
+		return found;
+	}
+
 	/** Pushes the legs of a winding road apart where they come so close that one would be built into the other. */
-	private static boolean spread(List<double[]> line, Course course) {
+	private static boolean spread(List<double[]> line, Course course, boolean[] forecourt) {
 		boolean changed = false;
 		for (int round = 0; round < 40; round++) {
 			double[][] push = new double[line.size()][];
@@ -843,7 +864,7 @@ final class RoadPlanner {
 			// Everything around a push gives way a little, so that the road stays a curve.
 			List<double[]> next = new ArrayList<>(line);
 			for (int i = FIRM; i < line.size() - FIRM; i++) {
-				if (course.touches(i - 3, i + 3)) {
+				if (forecourt[i] || course.touches(i - 3, i + 3)) {
 					continue;
 				}
 				double moveX = 0;

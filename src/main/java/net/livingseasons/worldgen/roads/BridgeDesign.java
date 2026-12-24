@@ -53,6 +53,7 @@ enum BridgeDesign {
 			wet += road.floor[i] < network.seaLevel() - 1 ? 1 : 0;
 		}
 		double roll = roll(network.seed(), road, start, 31);
+		boolean towers = !network.climbs() || towersFit(road, start, end);
 		if (length < 11) {
 			return SMALL;
 		}
@@ -64,7 +65,7 @@ enum BridgeDesign {
 
 		if (drop >= 13 && wet * 2 < length || drop >= 22) {
 			// Ravines and steep valleys.
-			boolean ropeFits = length >= 22 && length <= 90;
+			boolean ropeFits = towers && length >= 22 && length <= 90;
 			return ropeFits && roll < (wild ? 0.75 : 0.5) ? ROPE : AQUEDUCT;
 		}
 		if (length >= 60) {
@@ -73,7 +74,7 @@ enum BridgeDesign {
 		}
 		if (length >= 32) {
 			return dry ? pick(roll, 30, VIADUCT, 25, BATTLEMENT, 20, TIMBER, 25, ARCH)
-				: wild ? pick(roll, 35, OVERGROWN, 25, ROPE, 20, TIMBER, 20, FLOWERS)
+				: wild ? pick(roll, 35, OVERGROWN, 25, towers ? ROPE : FLOWERS, 20, TIMBER, 20, FLOWERS)
 				: cold ? pick(roll, 25, TIMBER, 25, BATTLEMENT, 20, GRAND, 15, VIADUCT, 15, ARCH)
 				: pick(roll, 18, GRAND, 18, VIADUCT, 16, ARCH, 16, OVERGROWN, 12, BATTLEMENT, 12, FLOWERS, 8, TIMBER);
 		}
@@ -81,6 +82,23 @@ enum BridgeDesign {
 			: wild ? pick(roll, 45, OVERGROWN, 40, FLOWERS, 15, COLUMNS)
 			: cold ? pick(roll, 35, level ? COVERED : COLUMNS, 25, ARCH, 20, BATTLEMENT, 20, COLUMNS)
 			: pick(roll, 24, FLOWERS, 20, level ? COVERED : FLOWERS, 22, ARCH, 20, OVERGROWN, 14, COLUMNS);
+	}
+
+	/** Whether the road leaves both ends so straight that it does not run into the struts of a {@link #ROPE} tower. */
+	private static boolean towersFit(Road road, int start, int end) {
+		boolean alongX = Math.abs(road.x[end] - road.x[start]) > Math.abs(road.z[end] - road.z[start]);
+		for (int away = 1; away <= 12; away++) {
+			for (int i : new int[] {start - away, end + away}) {
+				if (i < 0 || i >= road.length) {
+					continue;
+				}
+				double aside = alongX ? Math.abs(road.z[i] - road.z[start]) : Math.abs(road.x[i] - road.x[start]);
+				if (aside > 0.8) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/** Works out every block of the bridge that starts at a point of the road. */
