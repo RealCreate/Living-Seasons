@@ -255,6 +255,38 @@ public final class Site {
 		return new Site(start, minX, minZ, sizeX, sizeZ, heart.stone.getY(), VILLAGE, ground, edge);
 	}
 
+	/** YUNG's ocean monument. Its lowest layer is feet that go down into the ground, the one above is the sea floor between them. */
+	static @Nullable Site ofMonument(StructureStart start, StructureTemplateManager templates) {
+		if (!(start.getPieces().getFirst() instanceof PoolElementStructurePiece piece)) {
+			return null;
+		}
+		Part part = Part.of(piece, templates);
+		if (part == null) {
+			return null;
+		}
+		BoundingBox box = piece.getBoundingBox();
+		int minX = box.minX(), minZ = box.minZ(), sizeX = box.getXSpan(), sizeZ = box.getZSpan(), floor = box.minY() + 1;
+		int[] ground = new int[sizeX * sizeZ];
+		Arrays.fill(ground, NOTHING);
+		boolean[] filled = new boolean[ground.length];
+		for (int x = 0; x < part.columns.sizeX; x++) {
+			for (int z = 0; z < part.columns.sizeZ; z++) {
+				if (part.columns.isWritten(x, z)) {
+					int i = (part.x(x, z) - minX) * sizeZ + part.z(x, z) - minZ;
+					ground[i] = floor;
+					filled[i] = true;
+				}
+			}
+		}
+		List<int[]> edge = new ArrayList<>();
+		for (int i = 0; i < ground.length; i++) {
+			if (filled[i] && isEdge(filled, sizeX, sizeZ, i / sizeZ, i % sizeZ)) {
+				edge.add(new int[] {minX + i / sizeZ, minZ + i % sizeZ, floor});
+			}
+		}
+		return edge.isEmpty() ? null : new Site(start.getChunkPos(), minX, minZ, sizeX, sizeZ, floor, WIDEST, ground, edge);
+	}
+
 	/** All columns that hang together with one. */
 	private static IntArrayList building(boolean[] filled, boolean[] seen, int sizeX, int sizeZ, int from) {
 		IntArrayList columns = new IntArrayList();

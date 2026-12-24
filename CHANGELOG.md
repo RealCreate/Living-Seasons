@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.40.3
+## 1.40.4
 
 For Minecraft 26.4 and 26.4.1. This shows in villages in newly made land, in every world. Buildings that already stand stay as they are.
 
@@ -13,6 +13,15 @@ For Minecraft 26.4 and 26.4.1. This shows in villages in newly made land, in eve
 - Fixed: walls and foundations of plain stone had patches of dirt, gravel and ore in them, because the game puts those into the ground after the houses.
 - Fixed: wells were filled with dirt under the top layer of water.
 - Fixed: roofs with bamboo poles and holes in them, gaps between a wing and the main roof, and lanterns, carpets and wool blocks that hung in the air.
+
+## 1.40.3
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Ocean monuments no longer stand inside hills and islands.** They now need open, deep sea around them.
+- **They no longer stand right next to each other.** With the usual settings there are at least 350 blocks between two of them, where it could be less than 200 before. There are fewer of them, but still enough for guardian farms.
+- In new worlds the sea floor also slopes gently down to a monument, instead of ending at a wall.
+- In a world you already have, this counts for sea you have not explored yet. Monuments that are already there stay as they are.
 
 ## 1.40.2
 

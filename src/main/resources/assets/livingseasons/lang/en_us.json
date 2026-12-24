@@ -131,7 +131,7 @@
   "livingseasons.world.structures": "YUNG's Structures",
   "livingseasons.world.structures.tip": "Bigger dungeons and other places by YUNGNICKYOUNG.",
   "livingseasons.world.buildings": "Rare Buildings",
-  "livingseasons.world.buildings.tip": "How many outposts, temples, igloos, witch huts, ocean monuments and mansions there are, compared to Minecraft. Villages stay as they are.",
+  "livingseasons.world.buildings.tip": "How many outposts, temples, igloos, witch huts, ocean monuments and mansions there are, compared to Minecraft. Ocean monuments also need open sea and keep their distance, so there are fewer of those. Villages stay as they are.",
   "livingseasons.world.value.minecraft": "Vanilla",
   "livingseasons.world.season": "Season Length",
   "livingseasons.world.season.tip": "Minecraft days per season in this world.",

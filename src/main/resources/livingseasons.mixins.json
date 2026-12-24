@@ -54,6 +54,8 @@
 		"OreFeatureMixin",
 		"SinglePoolElementAccessor",
 		"StructureTemplateAccessor",
+		"StructureAccessor",
+		"StructureMixin",
 		"StructureManagerAccessor",
 		"BeardifierMixin",
 		"VillagerMixin",
