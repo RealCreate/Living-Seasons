@@ -53,7 +53,7 @@ import java.util.function.Function;
 /**
  * LS_PART=looks: pictures of everyone and of the book. LS_PART=band: companions and soldiers join, follow, hold, fight, fall and
  * are there again after the world was closed. LS_PART=army: an army comes in waves, harms no villagers, animals or fields, and is
- * beaten. LS_PART=dragon: a village gets the dragon it wishes for. LS_PART=story: the first chapter in a real village, up to the knight in the next one.
+ * beaten. LS_PART=photos: staged scenes in a real village, only on request. LS_PART=dragon: a village gets the dragon it wishes for. LS_PART=story: the first chapter in a real village, up to the knight in the next one.
  */
 public class BandTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -75,6 +75,9 @@ public class BandTest implements FabricClientGameTest {
 		}
 		if ("dragon".matches(PART)) {
 			dragon(context);
+		}
+		if (PART.equals("photos")) {
+			photos(context);
 		}
 		if ("story".matches(PART)) {
 			story(context);
@@ -244,6 +247,7 @@ public class BandTest implements FabricClientGameTest {
 
 	private void band(ClientGameTestContext context) {
 		TestWorldSave save;
+		long soldiers;
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			save = sp.getWorldSave();
 			TestServerContext server = sp.getServer();
@@ -304,6 +308,7 @@ public class BandTest implements FabricClientGameTest {
 			check(on(server, p -> Bands.of(p).members().stream().anyMatch(m -> m.xp() > 0 || m.level() > 2)), "They must learn from a fight");
 
 			// A soldier who falls is gone, a companion comes back.
+			long before = on(server, p -> Bands.of(p).soldiers());
 			on(server, p -> {
 				Ally soldier = allies(p).stream().filter(a -> !a.role().companion).findFirst().orElseThrow();
 				soldier.hurtServer(p.level(), p.damageSources().genericKill(), 1e6f);
@@ -312,15 +317,17 @@ public class BandTest implements FabricClientGameTest {
 				return 0;
 			});
 			context.waitTicks(40);
-			check(on(server, p -> Bands.of(p).soldiers()) == 3, "A soldier must be gone");
+			check(on(server, p -> Bands.of(p).soldiers()) == before - 1, "A soldier must be gone");
+			soldiers = before - 1;
 			check(on(server, p -> Bands.of(p).companion(Role.ROWAN).isHurt(p.level().getGameTime()) && allies(p).stream().noneMatch(a -> a.role() == Role.ROWAN)), "Rowan must recover at home");
 			context.waitTicks(20);
 		}
 		try (TestSingleplayerContext sp = save.open()) {
 			TestServerContext server = sp.getServer();
 			context.waitTicks(80);
-			check(on(server, p -> allies(p).size()) == 5, "Two companions and three soldiers after the world was closed, not " + on(server, p -> allies(p).size()));
-			check(on(server, p -> Bands.of(p).members().size()) == 7, "The band must be the same");
+			long all = 2 + soldiers;
+			check(on(server, p -> allies(p).size()) == all, "Two companions and every soldier after the world was closed, not " + on(server, p -> allies(p).size()));
+			check(on(server, p -> Bands.of(p).members().size()) == all + 2, "The band must be the same");
 		}
 	}
 
@@ -644,6 +651,154 @@ public class BandTest implements FabricClientGameTest {
 			server.runCommand("execute as @p at @s run dragonwish heal");
 			until(context, server, 100, p -> dragon(p) != null, "It must come back");
 		}
+	}
+
+	/** People, an army and a dragon in a village, for the guide. */
+	private void photos(ClientGameTestContext context) {
+		WorldSettings settings = new WorldSettings();
+		settings.villageRoads = true;
+		WorldSettings.pick(settings);
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			TestServerContext server = sp.getServer();
+			rules(server);
+			server.runCommand("season set autumn 2");
+			server.runCommand("gamemode spectator @p");
+			context.runOnClient(mc -> mc.options.renderDistance().set(10));
+			Trip trip = CaravanTest.trip(context, server);
+			server.runCommand("gamemode creative @p");
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+			on(server, p -> {
+				stand(p, trip.from().x(), trip.from().z());
+				return 0;
+			});
+			context.waitTicks(300);
+			on(server, p -> {
+				p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(100), m -> m instanceof net.minecraft.world.entity.animal.Animal).forEach(Entity::discard);
+				return 0;
+			});
+			BlockPos square = on(server, p -> flat(p.level(), Towns.at(p.level(), p.blockPosition()).center(), 60));
+			System.out.println("[BandTest] scene at " + square);
+			on(server, p -> {
+				for (BlockPos at : BlockPos.betweenClosed(square.offset(-11, -4, -11), square.offset(11, 5, 11))) {
+					if (p.level().getBlockState(at).canBeReplaced() && p.level().getFluidState(at).isEmpty()) {
+						p.level().setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+					}
+				}
+				return 0;
+			});
+			for (int side = 0; side < 4; side++) {
+				double yaw = side * Math.PI / 2;
+				int turn = side;
+				on(server, p -> {
+					for (int i = 0; i < 6; i++) {
+						Ally ally = null;
+						for (int tries = 0; ally == null && tries < 50; tries++) {
+							ally = Bands.place(p, Role.values()[i], square);
+						}
+						scene(p, ally, square, yaw, (i - 2.5) * 1.5, 1.5 - Math.abs(i - 2.5) * 0.4, true);
+					}
+					camera(p, square, yaw, 0, 6.6, 1.7, 7);
+					return 0;
+				});
+				scenePhoto(context, server, "scene_band_" + side);
+				on(server, p -> {
+					Clan clan = Clan.values()[turn];
+					Marauder.Rank[] ranks = {Marauder.Rank.WARLORD, Marauder.Rank.CAPTAIN, Marauder.Rank.BRUTE, Marauder.Rank.BRUTE, Marauder.Rank.BLADE, Marauder.Rank.ARCHER, Marauder.Rank.BLADE, Marauder.Rank.ARCHER, Marauder.Rank.BLADE};
+					double[][] at = {{0, 0}, {-1.8, 0.6}, {2.2, 0.8}, {-3.6, -0.6}, {1, 2}, {3.8, -0.4}, {-1, 2.2}, {-5, 0.4}, {-2.8, 1.8}};
+					for (int i = 0; i < ranks.length; i++) {
+						Marauder m = Marauder.TYPE.create(p.level(), EntitySpawnReason.EVENT);
+						m.enlist(null, clan, ranks[i]);
+						p.level().addFreshEntity(m);
+						scene(p, m, square, yaw, at[i][0], at[i][1], true);
+					}
+					camera(p, square, yaw, 0, 7.2, 1.3, 0);
+					return 0;
+				});
+				scenePhoto(context, server, "scene_army_" + side);
+				on(server, p -> {
+					Dragon d = (Dragon) VillageDragons.breed("livingseasons:" + new String[]{"frost", "ember", "bloom", "sun"}[turn]).make(p.level());
+					p.level().addFreshEntity(d);
+					scene(p, d, square, yaw, -0.6, 0, true);
+					d.setYRot(d.getYRot() + 35);
+					d.setYBodyRot(d.getYRot());
+					d.setYHeadRot(d.getYRot() - 25);
+					for (int i = 0; i < 3; i++) {
+						var v = EntityTypes.VILLAGER.create(p.level(), EntitySpawnReason.EVENT);
+						p.level().addFreshEntity(v);
+						scene(p, v, square, yaw, 3 + i * 1.1, 1.5 - i, false);
+						v.setYHeadRot(v.getYRot() + 50);
+					}
+					camera(p, square, yaw, 1, 6.4, 1.6, 5);
+					return 0;
+				});
+				scenePhoto(context, server, "scene_dragon_" + side);
+			}
+		}
+	}
+
+	/** The most even spot around the middle of a village. */
+	private static BlockPos flat(net.minecraft.server.level.ServerLevel level, BlockPos center, int reach) {
+		BlockPos best = center;
+		int least = Integer.MAX_VALUE;
+		for (int dx = -reach; dx <= reach; dx += 3) {
+			for (int dz = -reach; dz <= reach; dz += 3) {
+				BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, center.offset(dx, 0, dz));
+				int rough = (Math.abs(dx) + Math.abs(dz)) / 12;
+				for (int x = -10; x <= 10; x += 2) {
+					for (int z = -10; z <= 10; z += 2) {
+						rough += Math.min(6, 2 * Math.abs(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at.getX() + x, at.getZ() + z) - at.getY())) * (Math.abs(x) + Math.abs(z) < 9 ? 3 : 1);
+					}
+				}
+				if (rough < least) {
+					least = rough;
+					best = at;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Puts someone into a picture: right of the middle, and nearer to the camera. */
+	private static void scene(ServerPlayer p, Mob mob, BlockPos middle, double yaw, double right, double near, boolean still) {
+		double x = middle.getX() + 0.5 + Math.cos(yaw) * right - Math.sin(yaw) * near;
+		double z = middle.getZ() + 0.5 + Math.sin(yaw) * right + Math.cos(yaw) * near;
+		int y = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+		if (y > middle.getY() + 2) {
+			y = middle.getY(); // not on top of a lantern
+		}
+		float turn = (float) Math.toDegrees(yaw);
+		mob.setNoAi(true);
+		mob.snapTo(x, y, z, turn, 0);
+		mob.setYHeadRot(turn);
+		mob.setYBodyRot(turn);
+	}
+
+	private static void camera(ServerPlayer p, BlockPos middle, double yaw, double right, double far, double up, float down) {
+		double x = middle.getX() + 0.5 + Math.cos(yaw) * right - Math.sin(yaw) * far;
+		double z = middle.getZ() + 0.5 + Math.sin(yaw) * right + Math.cos(yaw) * far;
+		int y = Math.max(middle.getY(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)));
+		p.getAbilities().flying = true;
+		p.onUpdateAbilities();
+		p.teleportTo(p.level(), x, y + up - 1.2, z, java.util.Set.of(), (float) Math.toDegrees(yaw) + 180, down, true);
+	}
+
+	private static void scenePhoto(ClientGameTestContext context, TestServerContext server, String name) {
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+		TestCompat.clearToasts(context);
+		context.getInput().resizeWindow(1920, 1080);
+		on(server, p -> {
+			p.getInventory().clearContent();
+			return 0;
+		});
+		context.waitTicks(25);
+		TestCompat.clearToasts(context);
+		context.takeScreenshot(name);
+		context.getInput().resizeWindow(427, 240);
+		on(server, p -> {
+			p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(30), m -> m.isNoAi()).forEach(Entity::discard);
+			return 0;
+		});
+		context.waitTicks(3);
 	}
 
 	private static void big(ClientGameTestContext context, String name) {
