@@ -78,6 +78,8 @@ final class ElderStory {
 	private static final AttachmentType<Boolean> LEARNED = AttachmentRegistry.<Boolean>create(LivingSeasons.id("elder_recipe"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 	/** Whether whoever last worked at a brewing stand knows how to brew the potion. */
 	private static final AttachmentType<Boolean> SKILLED = AttachmentRegistry.<Boolean>create(LivingSeasons.id("elder_brewer"), b -> b.persistent(Codec.BOOL));
+	/** The time from which a friend can brush it again. */
+	static final AttachmentType<Long> BRUSHED = AttachmentRegistry.<Long>create(LivingSeasons.id("elder_brushed"), b -> b.persistent(Codec.LONG).copyOnDeath());
 	private static final float CHEST_CHANCE = 0.12f;
 
 	private ElderStory() {

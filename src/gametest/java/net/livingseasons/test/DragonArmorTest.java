@@ -9,7 +9,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.dragonarmor.DragonForgeScreen;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.Dragons;
 import net.livingseasons.dragonarmor.DragonArmor;
+import net.livingseasons.dragonarmor.DragonElements;
+import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonPayloads;
 import net.livingseasons.dragonarmor.DragonSpoils;
@@ -48,7 +53,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Dragon armor in a real world. LS_DRAGON picks a part: forge, powers, wings, spoils, photos for pictures of the armor, the wings and the forge, film for the
+ * Dragon armor in a real world. LS_DRAGON picks a part: forge, powers, wings, spoils, elements, looks for pictures of the seven kinds, photos for pictures of the armor, the wings and the forge, film for the
  * frames of a flight.
  */
 public class DragonArmorTest implements FabricClientGameTest {
@@ -85,6 +90,17 @@ public class DragonArmorTest implements FabricClientGameTest {
 			}
 			if (part.isEmpty() || part.equals("spoils")) {
 				spoils(context, server);
+			}
+			if (part.isEmpty() || part.equals("elements")) {
+				climbing(context, server);
+				dusting(context, server);
+				elements(context, server);
+				weapons(context, server);
+				digging(context, server);
+				brushing(context, server);
+			}
+			if (part.equals("looks")) {
+				looks(context, server);
 			}
 			if (part.equals("photos")) {
 				photos(context, server);
@@ -152,11 +168,11 @@ public class DragonArmorTest implements FabricClientGameTest {
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DragonForgeScreen), "A click must open the book of the forge");
-		click(context, 217 + 80, 189);
+		click(context, 300, 197);
 		check(gear(server, 0).scales() == 0, "Without scales nothing may happen");
 		on(server, p -> p.addItem(new ItemStack(DragonArmor.SCALE, 64)) & p.addItem(new ItemStack(DragonArmor.glue(), 16)));
 		context.waitTicks(5);
-		click(context, 217 + 80, 189);
+		click(context, 300, 197);
 		context.waitTicks(5);
 		check(gear(server, 0).scales() == 1, "The button must add the first scales");
 		check(have(server, DragonArmor.SCALE) == 62 && have(server, DragonArmor.glue()) == 15 && on(server, p -> p.experienceLevel) < 98, "Scales I must take 2 scales, 1 glue and 5 levels");
@@ -497,6 +513,404 @@ public class DragonArmorTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=item]");
 	}
 
+	// --- The seven kinds and the elder dragon ---
+
+	private static DragonEssence essence(TestServerContext server, int slot) {
+		return on(server, p -> DragonEssence.of(p.getInventory().getItem(slot)));
+	}
+
+	/** Scales of the Ender Dragon first, then the seven kinds, each harder than the last, then the elder dragon. */
+	private static void climbing(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("setblock 0 " + Y + " 2 livingseasons:dragon_forge");
+		server.runCommand("tp @p 0.5 " + Y + " 0.0 0 35");
+		on(server, p -> {
+			p.getInventory().clearContent();
+			Skills.set(p, craft(75));
+			p.setExperienceLevels(1000);
+			p.getInventory().setItem(0, made(Items.DIAMOND_HELMET, 2, false, 0));
+			for (DragonKind kind : DragonKind.values()) {
+				p.addItem(new ItemStack(DragonArmor.SCALES.get(kind), 64));
+			}
+			p.addItem(new ItemStack(DragonArmor.ELDER_SCALE, 20));
+			p.addItem(new ItemStack(DragonArmor.glue(), 64));
+			return null;
+		});
+		context.waitTicks(3);
+		ask(context, Work.ELEMENT, DragonKind.EMBER, 0, 1);
+		check(essence(server, 0).isEmpty(), "Scales of the kinds need dragon scales III first");
+		on(server, p -> {
+			p.getInventory().setItem(0, made(Items.DIAMOND_HELMET, 3, false, 0));
+			return null;
+		});
+		ask(context, Work.ELDER, null, 0, 1);
+		check(essence(server, 0).isEmpty(), "Elder scales need all seven kinds first");
+		int spent = 0;
+		for (DragonKind kind : DragonKind.values()) {
+			ask(context, Work.ELEMENT, kind, 0, kind.ordinal() + 1);
+			check(essence(server, 0).size() == kind.ordinal() + 1, kind + " must go on");
+			int took = 64 - have(server, DragonArmor.SCALES.get(kind));
+			check(took >= spent, "Each kind must take at least as much as the one before");
+			spent = took;
+		}
+		ask(context, Work.ELEMENT, DragonKind.VOID, 0, 1);
+		check(have(server, DragonArmor.SCALES.get(DragonKind.VOID)) == 62, "The same kind does not go on twice");
+		ask(context, Work.ELDER, null, 0, 1);
+		check(!essence(server, 0).elder(), "Elder scales need Dragoncraft 90");
+		on(server, p -> {
+			Skills.set(p, craft(90));
+			return null;
+		});
+		ask(context, Work.ELDER, null, 0, 1);
+		check(essence(server, 0).elder() && have(server, DragonArmor.ELDER_SCALE) == 4, "16 elder scales must go on");
+		check(on(server, p -> p.getInventory().getItem(0).has(DataComponents.UNBREAKABLE)), "Elder armor must not break");
+	}
+
+	/** Scales to shards to dust, and dust into tools, two kinds at most. */
+	private static void dusting(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			p.getInventory().clearContent();
+			Skills.set(p, craft(40));
+			p.getInventory().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+			p.getInventory().setItem(1, new ItemStack(DragonArmor.SCALES.get(DragonKind.EMBER), 10));
+			p.getInventory().setItem(2, new ItemStack(DragonArmor.DUSTS.get(DragonKind.FROST), 64));
+			p.getInventory().setItem(3, new ItemStack(DragonArmor.DUSTS.get(DragonKind.TIDE), 64));
+			p.getInventory().setItem(4, new ItemStack(DragonArmor.glue(), 64));
+			return null;
+		});
+		ask(context, Work.SPLIT, DragonKind.EMBER, 0, 1);
+		check(have(server, DragonArmor.SHARDS.get(DragonKind.EMBER)) == 3 && have(server, DragonArmor.SCALES.get(DragonKind.EMBER)) == 9, "One scale must give three shards of its kind");
+		ask(context, Work.SPLIT, DragonKind.EMBER, 0, 64);
+		ask(context, Work.GRIND, DragonKind.EMBER, 0, 64);
+		check(have(server, DragonArmor.DUSTS.get(DragonKind.EMBER)) == 60 && have(server, DragonArmor.SHARDS.get(DragonKind.EMBER)) == 0, "Ten scales must give 60 dust");
+		ask(context, Work.INFUSE, DragonKind.EMBER, 0, 1);
+		ask(context, Work.INFUSE, DragonKind.EMBER, 0, 2);
+		check(essence(server, 0).level(DragonKind.EMBER) == 2, "Dust must go in up to II");
+		ask(context, Work.INFUSE, DragonKind.EMBER, 0, 3);
+		check(essence(server, 0).level(DragonKind.EMBER) == 2, "Dust III needs level 60");
+		ask(context, Work.INFUSE, DragonKind.FROST, 0, 1);
+		check(!essence(server, 0).has(DragonKind.FROST), "A second kind needs level 50");
+		on(server, p -> {
+			Skills.set(p, craft(60));
+			return null;
+		});
+		ask(context, Work.INFUSE, DragonKind.FROST, 0, 1);
+		check("ember_frost".equals(essence(server, 0).fusion()), "Two kinds must fuse");
+		ask(context, Work.INFUSE, DragonKind.TIDE, 0, 1);
+		check(essence(server, 0).size() == 2, "Only two kinds fit");
+		ask(context, Work.SCRAPE, DragonKind.FROST, 0, 1);
+		check(essence(server, 0).size() == 1 && essence(server, 0).level(DragonKind.EMBER) == 2, "Scraping must take off one kind");
+	}
+
+	private static void wear(ServerPlayer p, boolean elder, DragonKind... kinds) {
+		for (Item item : new Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}) {
+			ItemStack s = with(made(item, 3, false, 0), elder, kinds);
+			p.setItemSlot(DragonGear.slot(s), s);
+		}
+	}
+
+	private static ItemStack with(ItemStack s, boolean elder, DragonKind... kinds) {
+		for (DragonKind kind : kinds) {
+			DragonArmor.apply(s, Work.ELEMENT, kind);
+		}
+		if (elder) {
+			DragonArmor.apply(s, Work.ELDER, null);
+		}
+		return s;
+	}
+
+	private static float hit(ClientGameTestContext context, TestServerContext server, Function<ServerPlayer, net.minecraft.world.damagesource.DamageSource> source, float amount) {
+		context.waitTicks(22);
+		return on(server, p -> {
+			p.setHealth(p.getMaxHealth());
+			p.setInvulnerableTime(0);
+			float before = p.getHealth();
+			p.hurtServer(p.level(), source.apply(p), amount);
+			float lost = before - p.getHealth();
+			p.setHealth(p.getMaxHealth());
+			return lost;
+		});
+	}
+
+	private static void elements(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			p.getInventory().clearContent();
+			Skills.set(p, SkillData.EMPTY);
+			wear(p, false);
+			return null;
+		});
+		context.waitTicks(20);
+		float[] ender = {hit(context, server, p -> p.damageSources().magic(), 8), hit(context, server, p -> p.damageSources().generic(), 10)};
+		on(server, p -> {
+			wear(p, false, DragonKind.values());
+			return null;
+		});
+		context.waitTicks(20);
+		float[] seven = {hit(context, server, p -> p.damageSources().magic(), 8), hit(context, server, p -> p.damageSources().generic(), 10), hit(context, server, p -> p.damageSources().wither(), 8),
+			hit(context, server, p -> p.damageSources().drown(), 8)};
+		check(seven[0] < ender[0] * 0.3f && seven[1] < ender[1] * 0.8f && seven[2] == 0 && seven[3] == 0, "Seven kinds must guard: " + java.util.Arrays.toString(ender) + " to " + java.util.Arrays.toString(seven));
+		check(on(server, DragonElements::full).size() == 7, "All seven must be whole");
+		float hearts = on(server, p -> p.getMaxHealth());
+		on(server, p -> {
+			p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 200));
+			p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.BLINDNESS, 200));
+			p.igniteForSeconds(8);
+			return null;
+		});
+		context.waitTicks(3);
+		check(on(server, p -> !p.hasEffect(MobEffects.POISON) && !p.hasEffect(MobEffects.BLINDNESS) && !p.isOnFire()), "Poison, blindness and fire must not stay");
+		on(server, p -> {
+			wear(p, true, DragonKind.values());
+			return null;
+		});
+		context.waitTicks(20);
+		float elder = hit(context, server, p -> p.damageSources().generic(), 10);
+		check(elder < seven[1] * 0.7f && near(on(server, p -> p.getMaxHealth()), hearts + 8), "Elder armor must beat all others: " + seven[1] + " to " + elder + ", most health " + on(server, p -> p.getMaxHealth()));
+		// A blow that would kill.
+		for (int i = 0; i < 2; i++) {
+			context.waitTicks(22);
+			boolean alive = on(server, p -> {
+				p.setHealth(1);
+				p.setInvulnerableTime(0);
+				p.removeAllEffects();
+				p.hurtServer(p.level(), p.damageSources().generic(), 500);
+				return p.isAlive();
+			});
+			check(alive == (i == 0), i == 0 ? "Elder armor must save its wearer" : "But only once in a while");
+		}
+		context.waitTicks(20);
+		context.runOnClient(mc -> mc.player.respawn());
+		context.waitTicks(20);
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+		server.runCommand("kill @e[type=item]");
+		server.runCommand("tp @p 0.5 " + Y + " 0.0 0 35");
+		context.waitTicks(40);
+	}
+
+	private static ItemStack dusted(Item item, int level, DragonKind... kinds) {
+		ItemStack s = new ItemStack(item);
+		for (DragonKind kind : kinds) {
+			for (int i = 0; i < level; i++) {
+				DragonArmor.apply(s, Work.INFUSE, kind);
+			}
+		}
+		return s;
+	}
+
+	private static void weapons(ClientGameTestContext context, TestServerContext server) {
+		float[] lost = new float[2];
+		for (int i = 0; i < 2; i++) {
+			int which = i;
+			server.runCommand("kill @e[type=!player]");
+			server.runCommand("summon zombie 0.5 " + Y + " -3 {NoAI:1b,Silent:1b,IsBaby:0b,attributes:[{id:max_health,base:400}],Health:400f}");
+			server.runCommand("summon zombie 2.0 " + Y + " -3 {NoAI:1b,Silent:1b,IsBaby:0b,attributes:[{id:max_health,base:400}],Health:400f}");
+			on(server, p -> {
+				p.getInventory().clearContent();
+				Skills.set(p, SkillData.EMPTY);
+				p.setItemSlot(EquipmentSlot.MAINHAND, which == 0 ? new ItemStack(Items.DIAMOND_SWORD) : dusted(Items.DIAMOND_SWORD, 3, DragonKind.VOID, DragonKind.EMBER));
+				return null;
+			});
+			context.waitTicks(20);
+			for (int k = 0; k < 5; k++) {
+				context.waitTicks(12);
+				float took = on(server, p -> {
+					LivingEntity z = near(p);
+					float before = z.getHealth();
+					z.setInvulnerableTime(0);
+					z.hurtServer(p.level(), p.damageSources().playerAttack(p), 7);
+					return before - z.getHealth();
+				});
+				lost[which] = k == 0 ? took : lost[which];
+			}
+		}
+		check(lost[1] > lost[0] * 1.5f, "Dust must make a sword stronger: " + lost[0] + " to " + lost[1]);
+		check(on(server, p -> near(p).isOnFire()), "Ember must burn");
+		check(on(server, p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, p.getBoundingBox().inflate(16)).stream().allMatch(z -> z.getHealth() < 395)), "The fifth hit of a fusion must burst over the others");
+		server.runCommand("kill @e[type=!player]");
+	}
+
+	private static LivingEntity near(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, p.getBoundingBox().inflate(16)).stream().min(java.util.Comparator.comparingDouble(z -> Math.abs(z.getX() - 0.5))).orElseThrow();
+	}
+
+	private static void digging(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("setblock 1 " + Y + " 1 iron_ore");
+		server.runCommand("setblock 1 " + (Y - 1) + " 1 lava");
+		String got = on(server, p -> {
+			p.getInventory().clearContent();
+			p.setItemSlot(EquipmentSlot.MAINHAND, dusted(Items.DIAMOND_PICKAXE, 3, DragonKind.EMBER, DragonKind.VOID));
+			p.gameMode.destroyBlock(new BlockPos(1, Y, 1));
+			return p.getInventory().countItem(Items.IRON_INGOT) + " " + p.getInventory().countItem(Items.RAW_IRON);
+		});
+		check(got.equals("1 0"), "Ember must smelt and void must gather, got " + got);
+		server.runCommand("setblock 1 " + Y + " 1 stone");
+		check(on(server, p -> {
+			p.setItemSlot(EquipmentSlot.MAINHAND, dusted(Items.DIAMOND_PICKAXE, 1, DragonKind.FROST));
+			p.gameMode.destroyBlock(new BlockPos(1, Y, 1));
+			return p.level().getBlockState(new BlockPos(1, Y - 1, 1)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN);
+		}), "Frost must harden lava");
+		server.runCommand("setblock 1 " + (Y - 1) + " 1 end_stone_bricks");
+		on(server, p -> {
+			ItemStack s = dusted(Items.DIAMOND_PICKAXE, 3, DragonKind.BLOOM);
+			s.setDamageValue(100);
+			p.setItemSlot(EquipmentSlot.MAINHAND, s);
+			return null;
+		});
+		context.waitTicks(125);
+		check(on(server, p -> p.getMainHandItem().getDamageValue()) < 100, "Bloom must mend");
+	}
+
+	private static void brushing(ClientGameTestContext context, TestServerContext server) {
+		int[] got = on(server, p -> {
+			p.getInventory().clearContent();
+			Dragon d = (Dragon) Dragons.DRAGON.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			d.setPos(p.position().add(0, 0, -6));
+			d.setKind(DragonKind.TIDE);
+			d.setGrowth(1);
+			d.tame(p);
+			p.level().addFreshEntity(d);
+			p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BRUSH));
+			int[] out = new int[3];
+			var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+			d.mobInteract(p, hand);
+			out[0] = p.getInventory().countItem(DragonArmor.SCALES.get(DragonKind.TIDE));
+			d.setMolt(0);
+			d.mobInteract(p, hand);
+			out[1] = p.getInventory().countItem(DragonArmor.SCALES.get(DragonKind.TIDE));
+			d.mobInteract(p, hand);
+			out[2] = p.getInventory().countItem(DragonArmor.SCALES.get(DragonKind.TIDE));
+			d.discard();
+			return out;
+		});
+		check(got[0] == 0 && got[1] >= 1 && got[1] <= 2 && got[2] == got[1], "A brush must take loose scales once: " + java.util.Arrays.toString(got));
+	}
+
+	/** Pictures: the ladder of armor, glowing tools, and both pages of the forge. */
+	private static void looks(ClientGameTestContext context, TestServerContext server) {
+		context.getInput().resizeWindow(1600, 900);
+		context.runOnClient(mc -> mc.options.gamma().set(0.7));
+		server.runCommand("setblock 0 " + Y + " 2 air");
+		server.runCommand("tp @p 0.5 " + Y + " 1.8 0 10");
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(20);
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		DragonKind[] all = DragonKind.values();
+		DragonKind[][] rows = {{DragonKind.EMBER}, {DragonKind.FROST}, {DragonKind.BLOOM}, {DragonKind.SUN}, {DragonKind.SOUL}, {DragonKind.TIDE}, {DragonKind.VOID}};
+		stands(server, rows, 0);
+		context.waitTicks(20);
+		shot(context, "looks_kinds");
+		server.runCommand("kill @e[type=armor_stand]");
+		stands(server, new DragonKind[][]{{}, {DragonKind.EMBER}, {DragonKind.EMBER, DragonKind.FROST, DragonKind.SUN}, all, all}, 1);
+		context.waitTicks(20);
+		shot(context, "looks_ladder");
+		server.runCommand("kill @e[type=armor_stand]");
+		on(server, p -> {
+			wear(p, true, all);
+			ItemStack chest = with(made(Items.NETHERITE_CHESTPLATE, 3, true, 3), true, all);
+			p.setItemSlot(EquipmentSlot.CHEST, chest);
+			p.setItemSlot(EquipmentSlot.MAINHAND, dusted(Items.NETHERITE_SWORD, 3, DragonKind.EMBER, DragonKind.FROST));
+			return null;
+		});
+		server.runCommand("tp @p 0.5 " + Y + " 4 0 0");
+		context.waitTicks(20);
+		for (int yaw : new int[]{180, 215, 30}) {
+			FilmCamera.set(context, yaw, 8, 2.8f);
+			context.waitTicks(2);
+			shot(context, "looks_elder_" + yaw);
+		}
+		FilmCamera.off(context);
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		DragonKind[][] pairs = {{DragonKind.EMBER, DragonKind.FROST}, {DragonKind.SOUL, DragonKind.VOID}, {DragonKind.SUN}, {DragonKind.BLOOM, DragonKind.TIDE}};
+		Item[] tools = {Items.DIAMOND_SWORD, Items.NETHERITE_AXE, Items.IRON_PICKAXE, Items.TRIDENT};
+		for (int i = 0; i < 4; i++) {
+			int k = i;
+			on(server, p -> {
+				p.setItemSlot(EquipmentSlot.MAINHAND, dusted(tools[k], 3, pairs[k]));
+				return null;
+			});
+			context.waitTicks(20);
+			shot(context, "looks_tool_" + i);
+		}
+
+		server.runCommand("setblock 0 " + Y + " 2 livingseasons:dragon_forge");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("tp @p 0.5 " + Y + " 0.0 0 35");
+		on(server, p -> {
+			Skills.set(p, craft(72));
+			p.setExperienceLevels(64);
+			p.getInventory().clearContent();
+			p.setItemSlot(EquipmentSlot.HEAD, with(made(Items.NETHERITE_HELMET, 3, false, 0), true, all));
+			p.setItemSlot(EquipmentSlot.CHEST, with(made(Items.NETHERITE_CHESTPLATE, 3, true, 2), false, DragonKind.EMBER, DragonKind.FROST, DragonKind.SOUL));
+			p.setItemSlot(EquipmentSlot.LEGS, with(made(Items.DIAMOND_LEGGINGS, 3, false, 0), false, all));
+			p.setItemSlot(EquipmentSlot.FEET, made(Items.DIAMOND_BOOTS, 2, false, 0));
+			var inv = p.getInventory();
+			inv.setItem(0, inv.getItem(0));
+			inv.setItem(0, dusted(Items.NETHERITE_SWORD, 2, DragonKind.EMBER, DragonKind.FROST));
+			inv.setItem(1, dusted(Items.DIAMOND_PICKAXE, 1, DragonKind.SUN));
+			inv.setItem(2, new ItemStack(Items.NETHERITE_AXE));
+			inv.setItem(3, new ItemStack(Items.BOW));
+			int at = 9;
+			for (DragonKind kind : all) {
+				inv.setItem(at++, new ItemStack(DragonArmor.SCALES.get(kind), 3 + kind.ordinal() * 2));
+				inv.setItem(at++, new ItemStack(DragonArmor.SHARDS.get(kind), 30 - kind.ordinal() * 4));
+				if (kind != DragonKind.TIDE) {
+					inv.setItem(at++, new ItemStack(DragonArmor.DUSTS.get(kind), 24 + kind.ordinal()));
+				}
+			}
+			inv.setItem(at++, new ItemStack(DragonArmor.SCALE, 14));
+			inv.setItem(at++, new ItemStack(DragonArmor.SHARD, 9));
+			inv.setItem(at++, new ItemStack(DragonArmor.ELDER_SCALE, 10));
+			inv.setItem(at, new ItemStack(DragonArmor.glue(), 12));
+			inv.setSelectedSlot(0);
+			p.inventoryMenu.broadcastChanges();
+			return null;
+		});
+		context.waitTicks(20);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DragonForgeScreen), "The forge must open");
+		hover(context, 200, 3);
+		shot(context, "looks_forge_sword");
+		click(context, 28 + 27, 51);
+		hover(context, 200, 3);
+		shot(context, "looks_forge_chest");
+		click(context, 218, 196);
+		hover(context, 200, 3);
+		shot(context, "looks_forge_shards");
+		click(context, 28 + 54, 51);
+		hover(context, 200, 3);
+		shot(context, "looks_forge_elder");
+		click(context, 28, 51);
+		hover(context, 200, 3);
+		shot(context, "looks_forge_elder_done");
+		hover(context, 28 + 54, 51);
+		shot(context, "looks_forge_tooltip");
+		click(context, 55, 193);
+		hover(context, 200, 3);
+		shot(context, "looks_forge_mill");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		context.waitTicks(5);
+		shot(context, "looks_inventory");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+	}
+
+	/** Armor stands next to each other, with these kinds on their armor. The last few also wear the scales of the elder dragon. */
+	private static void stands(TestServerContext server, DragonKind[][] rows, int elders) {
+		for (int i = 0; i < rows.length; i++) {
+			int k = i;
+			String tag = "look" + i;
+			server.runCommand("summon armor_stand " + (0.5 - (i - (rows.length - 1) / 2.0) * 1.7) + " " + Y + " 6 {ShowArms:1b,NoBasePlate:1b,Rotation:[" + (180 + (i - rows.length / 2) * -8) + "f,0f],Tags:[\"" + tag + "\"]}");
+			on(server, p -> {
+				p.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, p.getBoundingBox().inflate(20), a -> a.entityTags().contains(tag)).forEach(a -> {
+					for (Item item : new Item[]{Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}) {
+						ItemStack s = with(made(item, 3, false, 0), k >= rows.length - elders, rows[k]);
+						a.setItemSlot(DragonGear.slot(s), s);
+					}
+				});
+				return null;
+			});
+		}
+	}
+
 	private static DragonGear gear(TestServerContext server, int slot) {
 		return on(server, p -> DragonGear.of(p.getInventory().getItem(slot)));
 	}
@@ -507,7 +921,11 @@ public class DragonArmorTest implements FabricClientGameTest {
 
 	/** Asks for a piece of work the way the button does, without the checks that the button makes. */
 	private static void ask(ClientGameTestContext context, Work work, int slot, int level) {
-		context.runOnClient(mc -> ClientPlayNetworking.send(new DragonPayloads.Graft(FORGE, work, slot, level)));
+		ask(context, work, null, slot, level);
+	}
+
+	private static void ask(ClientGameTestContext context, Work work, DragonKind kind, int slot, int level) {
+		context.runOnClient(mc -> ClientPlayNetworking.send(new DragonPayloads.Graft(FORGE, work, kind, slot, level)));
 		context.waitTicks(4);
 	}
 
@@ -598,14 +1016,13 @@ public class DragonArmorTest implements FabricClientGameTest {
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DragonForgeScreen), "The forge must open its book");
-		hover(context, 200, 5);
+		hover(context, 200, 3);
 		shot(context, "dragon_forge_scales");
-		click(context, 217 + 80, 50);
-		hover(context, 200, 5);
+		click(context, 174, 196);
+		hover(context, 200, 3);
 		shot(context, "dragon_forge_wings");
-		click(context, 20 + 40, 57);
-		click(context, 217 + 135, 50);
-		hover(context, 200, 5);
+		click(context, 218, 196);
+		hover(context, 200, 3);
 		shot(context, "dragon_forge_shards");
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
 		context.waitTicks(5);
@@ -703,12 +1120,12 @@ public class DragonArmorTest implements FabricClientGameTest {
 	static ItemStack made(Item item, int scales, boolean wings, int shards) {
 		ItemStack s = new ItemStack(item);
 		for (int i = 0; i < scales; i++) {
-			DragonArmor.apply(s, Work.SCALES);
+			DragonArmor.apply(s, Work.SCALES, null);
 		}
 		if (wings && DragonGear.slot(s) == EquipmentSlot.CHEST) {
-			DragonArmor.apply(s, Work.WINGS);
+			DragonArmor.apply(s, Work.WINGS, null);
 			for (int i = 0; i < shards; i++) {
-				DragonArmor.apply(s, Work.SHARDS);
+				DragonArmor.apply(s, Work.SHARDS, null);
 			}
 		}
 		return s;

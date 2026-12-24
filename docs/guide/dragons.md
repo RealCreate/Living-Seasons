@@ -50,7 +50,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 
 ![Dragon armor at level III, with its wings](../dragon-armor.png)
 
-Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now and then its **wings** (at the latest from every fourth dragon). Living dragons lose a scale about once in an hour of flying. A **dragon forge** ([recipe](recipes.md#dragon-forge)) puts them on the armor you already have. It keeps its runes and its name, and diamond can still become netherite.
+Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now and then its **wings** (at the latest from every fourth dragon). A **dragon forge** ([recipe](recipes.md#dragon-forge)) puts them on the armor you already have. It keeps its runes and its name, and diamond can still become netherite.
 
 1. **Learn it.** Dragoncraft is a skill of its own, and it starts with a **Dragonsmith's Scroll**, which can be read only in the End. End city chests hold one now and then.
 2. **Scales onto armor**, in three levels (Dragoncraft 1, 15 and 40). Every level makes the armor stronger, and each piece can do something:
@@ -67,5 +67,56 @@ Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now an
 3. **Shards.** From level 10 a scale splits into three shards.
 4. **Wings onto armor** (level 20). They go on a chestplate with scales, and on nothing else. They are folded on your back and open when you fly. Jump in flight to beat them, three times before they need a rest. Look up, sneak and jump to take off from the ground, and keep jump held to go straight into a glide. Folded they stop arrows from behind, and while you sneak they wrap around you and stop them from every side. In flight they guard nothing.
 5. **Shards onto wings**, in three levels (30, 45 and 60): they stop 5, 8 and 12 arrows in a row instead of 3, and soften blows. At III the arrows fly back.
+
+![The dragon forge, with a chestplate that has three of the seven kinds](../pictures/dragon-forge.png)
+
+### Scales of the dragons you raise
+
+Every dragon you raise has scales of its own, in its own color and with its own power. It drops the first three when it is grown. After that they come loose every 20 minutes: when it glitters, take them off with a **brush**. It also loses one now and then in flight, and the wild dragons that nest in the End drop some when they are defeated.
+
+On a piece of armor with dragon scales III you can add **scales of each kind**, one kind after another. The first takes 2 scales and Dragoncraft 40, the seventh 5 scales and Dragoncraft 70. Each one takes a little off all harm, more off the harm of its own element, and gives an ability once it is on all four pieces:
+
+| Kind | Each piece | All four pieces |
+|---|---|---|
+| Void | -10% harm from arrows and other missiles | One blow in eight goes right through you |
+| Ember | -20% harm from fire and lava | You never burn for long |
+| Frost | -25% harm from cold | No cold can touch you |
+| Bloom | -20% harm from magic, thorns and poison | No poison, and you heal out of a fight |
+| Sun | -15% harm from explosions, less heat | No heatstroke, blindness or darkness |
+| Soul | -25% harm from wither and sonic booms | No wither, and kills heal you |
+| Tide | -25% harm from drowning and lightning | Breathe under water and swim freely |
+
+![From plain dragon scales on the left to elder armor on the right](../pictures/dragon-armor-ladder.jpg)
+
+Whoever strikes you while you wear all four of a kind meets the breath of that dragon, and your roar carries it too. The plates and the light of your armor take the color of every kind on it.
+
+### Elder armor
+
+![Elder armor, front and back](../pictures/elder-armor.jpg)
+
+The best armor there is. It goes only on a piece that has all seven kinds, and takes **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 8 of its scales to everyone who beats it, and gives 2 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
+
+- Each piece: another -10% harm from anything, +1 heart, +1 armor, +1 toughness, much less knockback, and it never breaks.
+- All four pieces: a blow that would kill you doesn't. You rise with half your health and a roar of all seven dragons, once in 10 minutes.
+
+### Dragon dust
+
+![Tools with dragon dust in them](../pictures/dragon-dust.jpg)
+
+The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grinds shards into 2 dust (Dragoncraft 15). Dust goes into **any tool or weapon**, up to level III (Dragoncraft 20, 35 and 60), and makes its edge glow. From Dragoncraft 50 on you can put **two kinds** into the same one. You can scrape a kind off again, but its dust is gone.
+
+| Kind | In a weapon | In a tool |
+|---|---|---|
+| Void | The most extra harm | Drops go straight into your bags, and you reach 1 or 2 blocks further from II on |
+| Ember | Sets enemies on fire | Smelts ores and sand, always at III |
+| Frost | Slows enemies down | Turns lava around what you dig to stone |
+| Bloom | Poisons enemies, and mends itself | Mends itself |
+| Sun | Weakens enemies, twice as strong on the undead | Digs 15% faster with each level |
+| Soul | Withers enemies, more experience from kills | More experience from ores |
+| Tide | Throws enemies back, twice as strong in water and rain | Digs well under water |
+
+Two kinds in a weapon make one of 21 blends with a name of its own, such as Frostfire or Nightshade. Every fifth hit with it bursts over all monsters around.
+
+### Good to know
 
 What holds it all together is **Ender Amber** from the End. In worlds with Minecraft's own End it lies in some chests of end cities. All numbers are in `config/livingseasons-dragonarmor.json`.

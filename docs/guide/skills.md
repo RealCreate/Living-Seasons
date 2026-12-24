@@ -115,7 +115,7 @@ Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP 
 
 ## Runes
 
-![The book of the rune table](../rune-table.png)
+![The rune table](../rune-table.png)
 
 Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck.
 

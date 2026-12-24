@@ -618,6 +618,7 @@ final class ElderFight {
 		player.getInventory().placeItemBackInInventory(new ItemStack(ElderItems.HORN), Prediction.SERVER_ONLY);
 		player.sendSystemMessage(Component.translatable("livingseasons.elder.friend").withStyle(ChatFormatting.LIGHT_PURPLE));
 		DragonSpoils.reward(player, 3);
+		DragonSpoils.rewardElder(player);
 		if (RuneConfig.INSTANCE.runes) {
 			for (int i = 0; i < 4; i++) {
 				Holder<Enchantment> rune = RuneDrops.random(player.level(), true, player.getRandom());
