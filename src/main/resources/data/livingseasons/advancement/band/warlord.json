@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/army","display":{"icon":{"id":"minecraft:netherite_axe"},"title":"The Biggest One First","description":"Beat a warlord and their army","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

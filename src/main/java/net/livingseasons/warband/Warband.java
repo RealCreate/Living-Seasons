@@ -49,6 +49,7 @@ public final class Warband {
 	private final @Nullable Town town;
 	final boolean story;
 	private final Clan clan;
+	private final boolean warlord;
 	private final int danger;
 	private final double from;
 	private final List<List<Rank>> waves = new ArrayList<>();
@@ -72,19 +73,20 @@ public final class Warband {
 		this.town = town;
 		this.clan = clan;
 		this.story = story;
+		this.warlord = warlord;
 		danger = Danger.level(level, player.blockPosition());
 		from = player.getRandom().nextDouble() * Math.PI * 2;
 		goal = player.position();
 		warning = wait = BandConfig.INSTANCE.armyWarning * 20;
 		helpers.add(this.player);
-		plan(player, warlord);
+		plan(player);
 		bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("livingseasons.army.coming", clan.title()), clan.bar, BossEvent.BossBarOverlay.NOTCHED_10);
 		bar.addPlayer(player);
 		Stories.news(player, "livingseasons.army.warning", "livingseasons.army.from." + compass(), Component.translatable("livingseasons.army." + clan.id).getString(), Sign.ARMY);
 		horn(player, 0.7f);
 	}
 
-	private void plan(ServerPlayer player, boolean warlord) {
+	private void plan(ServerPlayer player) {
 		int n = 2 + (danger >= 5 ? 1 : 0) + (danger >= 12 ? 1 : 0) + (warlord ? 1 : 0);
 		int friends = level.getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(FIELD), p -> p != player && !p.isSpectator()).size();
 		float size = (6 + danger * 0.5f + Math.min(8, Stories.chaptersDone(player)) * 0.4f + Bands.around(player).size() * 0.5f + friends * 4) * BandConfig.INSTANCE.armySize;
@@ -108,7 +110,7 @@ public final class Warband {
 
 	private String compass() {
 		// 0 is east and it goes round by south.
-		return List.of("east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east").get(Math.floorMod((int) Math.round(from / (Math.PI / 4)), 8));
+		return List.of("east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast").get(Math.floorMod((int) Math.round(from / (Math.PI / 4)), 8));
 	}
 
 	private void horn(ServerPlayer to, float pitch) {
@@ -305,6 +307,9 @@ public final class Warband {
 			p.giveExperiencePoints(60 + 25 * danger);
 			Bands.teach(p, m -> 15 + danger);
 			Deeds.event(p, "army", clan.id, 1);
+			if (warlord) {
+				Deeds.event(p, "warlord", clan.id, 1);
+			}
 			if (town != null) {
 				Villages.thank(p, town, 150, "army");
 			}

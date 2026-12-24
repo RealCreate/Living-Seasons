@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bone",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "  B",
+    " BC",
+    "CS "
+  ],
+  "result": {
+    "id": "livingseasons:war_horn"
+  }
+}

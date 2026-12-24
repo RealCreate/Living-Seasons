@@ -1,0 +1,136 @@
+package net.livingseasons.client.band;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.Ally;
+import net.livingseasons.band.Role;
+import net.livingseasons.client.band.FighterModel.Gear;
+import net.livingseasons.client.band.FighterModel.State;
+import net.livingseasons.warband.Clan;
+import net.livingseasons.warband.Marauder;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Items;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+/** Companions, soldiers and marauders. */
+abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
+	static final Identifier PLAIN = texture("band/footman_0");
+	private static final Identifier EMBER_GLOW = texture("band/ember_glow");
+
+	private FighterRenderer(EntityRendererProvider.Context context) {
+		super(context, new FighterModel(), 0.5f);
+		addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new), context.getEquipmentRenderer()));
+		addLayer(new RenderLayer<State, FighterModel>(this) {
+			@Override
+			public void submit(PoseStack pose, SubmitNodeCollector out, int light, State state, float yRot, float xRot) {
+				if (state.glow != null && !state.isInvisible) {
+					out.order(1).submitModel(getParentModel(), state, pose, RenderTypes.eyes(state.glow), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+				}
+			}
+		});
+	}
+
+	@SuppressWarnings("unchecked")
+	static void init() {
+		var registry = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
+		EntityRenderers.register(registry, Ally.TYPE, Allies::new);
+		EntityRenderers.register(registry, Marauder.TYPE, Marauders::new);
+	}
+
+	static Identifier texture(String name) {
+		return LivingSeasons.id("textures/entity/" + name + ".png");
+	}
+
+	/** The sheet of someone in a band, 128x64 with the face at 8,8 and what is over it at 40,8. */
+	static Identifier texture(Role role, int look) {
+		return texture("band/" + role.getSerializedName() + (role.companion ? "" : "_" + Math.floorMod(look, Ally.LOOKS)));
+	}
+
+	static Set<Gear> gear(Role role) {
+		return switch (role) {
+			case ROWAN -> EnumSet.of(Gear.CAPE, Gear.PADS);
+			case TOLK -> EnumSet.of(Gear.CAPE);
+			case WREN -> EnumSet.of(Gear.HAT, Gear.QUIVER);
+			case MAREN, EMBER -> EnumSet.of(Gear.CAPE, Gear.ROBE);
+			case BJORN -> EnumSet.of(Gear.CAPE, Gear.PADS, Gear.BEARD);
+			case FOOTMAN -> EnumSet.noneOf(Gear.class);
+			case ARCHER -> EnumSet.of(Gear.QUIVER);
+		};
+	}
+
+	static Set<Gear> gear(Clan clan, Marauder.Rank rank) {
+		Set<Gear> gear = switch (rank) {
+			case BLADE -> EnumSet.noneOf(Gear.class);
+			case ARCHER -> EnumSet.of(Gear.QUIVER);
+			case BRUTE -> EnumSet.of(Gear.PADS);
+			case CAPTAIN -> EnumSet.of(Gear.PADS, Gear.HORNS, Gear.BANNER);
+			case WARLORD -> EnumSet.of(Gear.PADS, Gear.HORNS, Gear.CAPE, Gear.BEARD);
+		};
+		if (clan == Clan.FROST && rank == Marauder.Rank.BRUTE) {
+			gear.add(Gear.BEARD);
+		} else if (clan == Clan.THORN && rank == Marauder.Rank.BRUTE) {
+			gear.add(Gear.HORNS);
+		}
+		return gear;
+	}
+
+	@Override
+	public State createRenderState() {
+		return new State();
+	}
+
+	@Override
+	public Identifier getTextureLocation(State state) {
+		return state.texture;
+	}
+
+	@Override
+	protected HumanoidModel.ArmPose getArmPose(T mob, HumanoidArm arm) {
+		return arm == mob.getMainArm() && mob.isAggressive() && mob.getMainHandItem().is(Items.BOW) ? HumanoidModel.ArmPose.BOW_AND_ARROW : super.getArmPose(mob, arm);
+	}
+
+	private static final class Allies extends FighterRenderer<Ally> {
+		Allies(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void extractRenderState(Ally ally, State state, float partial) {
+			super.extractRenderState(ally, state, partial);
+			state.texture = texture(ally.role(), ally.look());
+			state.glow = ally.role() == Role.EMBER ? EMBER_GLOW : null;
+			state.gear = gear(ally.role());
+		}
+	}
+
+	private static final class Marauders extends FighterRenderer<Marauder> {
+		Marauders(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void extractRenderState(Marauder marauder, State state, float partial) {
+			super.extractRenderState(marauder, state, partial);
+			state.texture = texture("marauder/" + marauder.clan().id);
+			state.glow = texture("marauder/" + marauder.clan().id + "_glow");
+			state.gear = gear(marauder.clan(), marauder.rank());
+		}
+	}
+}

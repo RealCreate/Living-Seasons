@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/first_friend","display":{"icon":{"id":"minecraft:bow"},"title":"Feathers and Aim","description":"Have Wren join you","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

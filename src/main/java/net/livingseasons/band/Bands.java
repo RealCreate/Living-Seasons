@@ -286,6 +286,7 @@ public final class Bands {
 		set(player, band.plus(m));
 		say(player, Component.translatable("livingseasons.band.sworn", role.title(), band.soldiers() + 1, mostSoldiers(player)), true);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1, 0.9f);
+		net.livingseasons.deeds.Deeds.event(player, "soldier", role.getSerializedName(), 1);
 		Stories.recruited(player);
 		return true;
 	}

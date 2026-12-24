@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/root","display":{"icon":{"id":"minecraft:crossbow"},"title":"Hold the Line","description":"Beat an army","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

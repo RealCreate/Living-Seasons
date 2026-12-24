@@ -22,6 +22,7 @@
 			"net.livingseasons.test.CartTest",
 			"net.livingseasons.caravans.CaravanTest",
 			"net.livingseasons.guards.HiringTest",
+			"net.livingseasons.warband.BandTest",
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.dragon.ElderDragonTest",
 			"net.livingseasons.test.CarvingTest",

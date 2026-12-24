@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/healer","display":{"icon":{"id":"minecraft:blaze_powder"},"title":"Handle With Care","description":"Have Ember join you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

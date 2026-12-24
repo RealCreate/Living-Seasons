@@ -658,6 +658,42 @@ bgbbbbbgb
 ..k...k.."""
 
 
+# The signs of the quest line: a road to a star, a laurel, two who shake hands, and an army.
+SIGNS = (("""
+....l....
+...lll...
+....l....
+....m....
+...mm....
+...mm....
+..mmmm...
+.mmmmmm..""", BLUE, (36, 64, 120), GOLD_D, GOLD), ("""
+.........
+.l..d..l.
+ll.dd..ll
+l..ddd..l
+ll.ddd.ll
+.l..d..l.
+.ll...ll.
+...lll...""", (92, 132, 52), (76, 112, 42), GOLD_D, GOLD), ("""
+..l...m..
+.lll.mmm.
+..l...m..
+.lll.mmm.
+lllllmmmm
+llllmmmmm
+.lll.mmm.
+.........""", (116, 66, 38), (98, 54, 32), GOLD_D, GOLD), ("""
+..lllll..
+.lllllll.
+.l##l##l.
+.l##l##l.
+.lll#lll.
+..lllll..
+..l.l.l..
+.........""", (58, 30, 30), (44, 22, 24), RED_D, RED))
+
+
 def village():
     """village.png: coats of arms, 26x30, and the ribbon that leads to a master's quests. Positions must match VillageArt.java."""
     im = Image.new("RGBA", (256, 64))
@@ -693,6 +729,13 @@ def village():
             if key != ".":
                 c.putpixel((x + 2, y + 3), (*{"w": PAPER[0], "r": RED_L, "b": LEATHER[3], "k": INK, "g": GOLD_L}[key], 255))
     im.paste(big(c), (176, 0))
+    for i, (art, fill, fill2, border, rim) in enumerate(SIGNS):
+        c = framed(shield_mask(13, 15), border, tuple(min(255, a + 60) for a in rim), fill, fill2, rim)
+        for y, row in enumerate(art.split()):
+            for x, key in enumerate(row):
+                if key != ".":
+                    c.putpixel((x + 2, y + 3), (*{"l": GOLD_L if i < 2 else PAPER[0], "m": PAPER[2], "d": PAPER[0], "#": INK}[key], 255))
+        im.paste(big(c), (202 + i // 2 * 26, i % 2 * 32))
     folder = ASSETS / "textures/gui/villages"
     folder.mkdir(parents=True, exist_ok=True)
     im.save(folder / "village.png")

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/root","display":{"icon":{"id":"minecraft:writable_book"},"title":"Once Upon a Village","description":"Finish the first chapter of the quest line","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
