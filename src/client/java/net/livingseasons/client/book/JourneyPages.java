@@ -100,7 +100,7 @@ final class JourneyPages {
 
 		private int roadX(int chapter) {
 			// The lower row goes on where the upper one ends, like a road that turns.
-			return chapter < UPPER ? X + chapter * 34 : X + 17 + (StoryBook.CHAPTERS.size() - 1 - chapter) * 34;
+			return chapter < UPPER ? X + 2 + chapter * 33 : X + 18 + (StoryBook.CHAPTERS.size() - 1 - chapter) * 33;
 		}
 
 		private int roadY(int chapter) {
@@ -242,10 +242,12 @@ final class JourneyPages {
 				boolean met = done || story.step() > findStep(chapter);
 				portrait(g, chapter, met);
 				Component who = met ? chapter.who().title() : Component.translatable("livingseasons.band.unknown");
-				g.text(font, cut(who.copy(), W - 46), X + 46, 44, Seals.INK, false);
-				if (met) {
+				if (!met) {
+					write(g, who, X + 46, 46, W - 50, Seals.INK);
+				} else {
+					g.text(font, cut(who.copy(), W - 50), X + 46, 44, Seals.INK, false);
 					int line = 55;
-					for (var part : font.split(chapter.who().about(), W - 48).stream().limit(2).toList()) {
+					for (var part : font.split(chapter.who().about(), W - 50).stream().limit(2).toList()) {
 						g.text(font, part, X + 46, line, Seals.FADED, false);
 						line += 9;
 					}

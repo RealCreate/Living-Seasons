@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_part": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "livingseasons:void_memory",
+              "livingseasons:ember_memory",
+              "livingseasons:frost_memory",
+              "livingseasons:bloom_memory",
+              "livingseasons:sun_memory",
+              "livingseasons:soul_memory",
+              "livingseasons:tide_memory"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "livingseasons:elder_chart"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_part"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "livingseasons:elder_chart"
+    ]
+  }
+}

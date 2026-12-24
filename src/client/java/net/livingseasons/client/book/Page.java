@@ -74,7 +74,14 @@ abstract class Page {
 	// --- Writing ---
 
 	void title(GuiGraphicsExtractor g, Component text) {
-		Seals.centered(g, font, Seals.heading(font, text, W - 6), MIDDLE, 13, Seals.RED);
+		// A long title is written smaller.
+		Component heading = Seals.heading(font, text, W * 2);
+		float size = Math.min(1f, (W - 8) / (float) font.width(heading));
+		g.pose().pushMatrix();
+		g.pose().translate(MIDDLE, 17 - 4 * size);
+		g.pose().scale(size, size);
+		Seals.centered(g, font, heading, 0, 0, Seals.RED);
+		g.pose().popMatrix();
 		Art.divider(g, X + 1, 25);
 	}
 

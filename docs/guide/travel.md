@@ -61,3 +61,9 @@ Carts, caravans and runestones.
 - The travel map shows only land you have been near. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
 
 ![Travel map](../travel-map.png)
+
+### Travel with the book
+
+![The map in the book](../pictures/book-map.jpg)
+
+The book (**B**) has the same map. From **Exploration 40** on it takes you to every runestone you have woken, from anywhere, with no stone and nothing in your hand. That costs twice as much as from a runestone, and then the book rests for 5 minutes together with the rune tablet. So the stones stay the cheap way, and the only one until your skill is high enough. A blue flag shows where the quest line leads.

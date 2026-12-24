@@ -19,6 +19,8 @@ import java.util.UUID;
 public final class RunePayloads {
 	/** Stands for a rune tablet where the id of a stone is asked for. */
 	public static final UUID TABLET = new UUID(0, 0);
+	/** Stands for the book behind the B key. */
+	public static final UUID BOOK = new UUID(0, 1);
 
 	private RunePayloads() {
 	}

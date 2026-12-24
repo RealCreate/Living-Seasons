@@ -70,6 +70,8 @@ public final class SeasonsConfig {
 
 	/** What travel between runestones costs: 1 is normal, 2 twice as many levels, 0 free. */
 	public float runestoneCost = 1f;
+	/** From which level of Exploration on the book (B) can take you to your runestones from anywhere. 0 lets everyone, 101 nobody. */
+	public int bookTravelLevel = 40;
 
 	// --- Your own dragon ---
 	/** How many minutes a dragon egg has to lie warm until it hatches. A fallen dragon comes back in a quarter of that. */
@@ -159,6 +161,7 @@ public final class SeasonsConfig {
 		dangerDistance = Math.clamp(dangerDistance, 0.05f, 100f);
 		dangerStrength = Math.clamp(dangerStrength, 0f, 10f);
 		runestoneCost = Math.clamp(runestoneCost, 0f, 10f);
+		bookTravelLevel = Math.clamp(bookTravelLevel, 0, 101);
 		leafParticleMultiplier = Math.clamp(leafParticleMultiplier, 0f, 50f);
 		if (difficulty == null || !(difficulty.equals("cozy") || difficulty.equals("normal") || difficulty.equals("survival"))) {
 			difficulty = "normal";

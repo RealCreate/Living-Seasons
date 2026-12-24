@@ -7,7 +7,7 @@ import net.livingseasons.season.SeasonClock;
 import static net.livingseasons.runes.LandSketch.*;
 
 /** Turns the land the server sends into an old map: flat inks, a dark coast, and small drawings of trees and mountains. */
-final class LandPainter {
+public final class LandPainter {
 	/** One color for each kind of land, in the order of {@link LandSketch}. Blank parchment is see-through. */
 	private static final int[] INK = {0, 0xFF8FA79C, 0xFFA3B8A8, 0xFF8AA6A4, 0xFFE8D8A8, 0xFFDCCF9A, 0xFFC4C48A, 0xFFB2BC8C, 0xFFAFC078, 0xFFCDBB98, 0xFFEBD292, 0xFFDBA573,
 		0xFFDCC884, 0xFFB4B486, 0xFFEFE9D6};
@@ -38,7 +38,7 @@ final class LandPainter {
 	private LandPainter() {
 	}
 
-	static int[] paint(RunePayloads.Land land) {
+	public static int[] paint(RunePayloads.Land land) {
 		byte[] cells = land.cells().clone();
 		boolean[] road = new boolean[cells.length];
 		for (int i = 0; i < cells.length; i++) {

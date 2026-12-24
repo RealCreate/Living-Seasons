@@ -5,6 +5,10 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 ## Unreleased
 
+- **A real book.** Press **B** and it opens in front of you like one you hold in your hands, and its pages turn. Bookmarks at its sides lead to the quest line, the story, a guide, your band, a map and the recipes.
+- **A guide** of 14 topics, from your first skill to the elder dragon, that shows what you have done and what comes next.
+- **Recipes to discover.** Find the right thing and a recipe of the mod appears in the book. Until then it tells you what to look for.
+- **Travel with the book.** Its map shows your runestones and where the quest line leads. From Exploration 40 on it takes you to every runestone you have woken, from anywhere. It costs twice as much as from a stone, and then it rests for 5 minutes. `bookTravelLevel` in the settings changes the level.
 - **The world has a story.** Your book is almost empty at first, and 28 torn pages come back as you play. They tell why there are seasons, who built the roads and the runestones, what the four clans want and where the elder dragon went. What you did before counts too.
 - **A hint for what comes next**, also after the last chapter of the quest line, all the way to the elder dragon.
 - Your companions have something to say when a chapter ends.

@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.book.OpenBooks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.paths.PathGoals;
@@ -247,7 +248,7 @@ public final class Runestones {
 		List<RunePayloads.Entry> entries = new ArrayList<>();
 		for (StoneBook.Stone stone : known(player)) {
 			entries.add(new RunePayloads.Entry(stone.id(), stone.name(), stone.dimension(), stone.pos(), stone.kind(), stone.rock(),
-				cost(player, at == null ? null : at.kind(), stone), mayName(player, stone)));
+				at == null ? priceAnywhere(player, from, stone) : cost(player, at.kind(), stone), mayName(player, stone)));
 		}
 		ServerPlayNetworking.send(player, new RunePayloads.OpenMap(from, entries));
 	}
@@ -259,6 +260,11 @@ public final class Runestones {
 		}
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.8f, 0.8f);
 		open(player, RunePayloads.TABLET);
+	}
+
+	/** Sends the stones to the book behind the B key, also when there are none. */
+	public static void openBook(ServerPlayer player) {
+		open(player, RunePayloads.BOOK);
 	}
 
 	private static boolean mayName(ServerPlayer player, StoneBook.Stone stone) {
@@ -288,7 +294,18 @@ public final class Runestones {
 		if (from != null && from.range != Integer.MAX_VALUE && (!near || distance > from.range)) {
 			return -1;
 		}
-		float factor = SeasonsConfig.INSTANCE.runestoneCost * (from == null ? RuneKind.TABLET_PRICE : from.price);
+		return price(player, to, from == null ? RuneKind.TABLET_PRICE : from.price);
+	}
+
+	/** What a trip without a stone costs, with a tablet or the book. */
+	private static int priceAnywhere(ServerPlayer player, UUID from, StoneBook.Stone to) {
+		return price(player, to, from.equals(RunePayloads.BOOK) ? RuneKind.BOOK_PRICE : RuneKind.TABLET_PRICE);
+	}
+
+	private static int price(ServerPlayer player, StoneBook.Stone to, float times) {
+		boolean near = to.dimension() == player.level().dimension();
+		double distance = Math.sqrt(player.blockPosition().distToLowCornerSqr(to.pos().getX(), player.getBlockY(), to.pos().getZ()));
+		float factor = SeasonsConfig.INSTANCE.runestoneCost * times;
 		if (player.isCreative() || factor <= 0) {
 			return 0;
 		}
@@ -300,14 +317,22 @@ public final class Runestones {
 		return Math.max(1, (int) Math.ceil(levels * factor * skilled));
 	}
 
-	/** Whether the player stands at this stone, or holds a tablet. */
+	/** Whether the player stands at this stone, holds a tablet, or may travel with the book. */
 	private static boolean isAt(ServerPlayer player, UUID from) {
 		if (from.equals(RunePayloads.TABLET)) {
 			return tablet(player) != null;
 		}
+		if (from.equals(RunePayloads.BOOK)) {
+			return OpenBooks.mayTravel(player);
+		}
 		StoneBook.Stone stone = book(player.level().getServer()).get(from);
 		return stone != null && stone.dimension() == player.level().dimension() && player.position().closerThan(Vec3.atCenterOf(stone.pos()), REACH)
 			&& woken(player).contains(from);
+	}
+
+	/** Travel that starts at no stone. */
+	private static boolean isAnywhere(UUID from) {
+		return from.equals(RunePayloads.TABLET) || from.equals(RunePayloads.BOOK);
 	}
 
 	private static @Nullable ItemStack tablet(ServerPlayer player) {
@@ -324,12 +349,13 @@ public final class Runestones {
 			player.sendSystemMessage(Component.translatable("livingseasons.runes.gone"), true);
 			return;
 		}
-		ItemStack tablet = from.equals(RunePayloads.TABLET) ? tablet(player) : null;
-		if (tablet != null && player.getCooldowns().isOnCooldown(tablet)) {
-			player.sendSystemMessage(Component.translatable("livingseasons.runes.resting"), true);
+		boolean anywhere = isAnywhere(from);
+		// The book rests together with the tablet, or one would do while the other rests.
+		if (anywhere && player.getCooldowns().isOnCooldown(new ItemStack(TABLET))) {
+			player.sendSystemMessage(Component.translatable(from.equals(RunePayloads.BOOK) ? "livingseasons.runes.book_resting" : "livingseasons.runes.resting"), true);
 			return;
 		}
-		int cost = cost(player, tablet != null ? null : book.get(from).kind(), target);
+		int cost = anywhere ? priceAnywhere(player, from, target) : cost(player, book.get(from).kind(), target);
 		if (cost < 0 || cost > player.experienceLevel && cost > 0) {
 			player.sendSystemMessage(Component.translatable(cost < 0 ? "livingseasons.runes.far" : "livingseasons.runes.poor"), true);
 			return;
@@ -370,7 +396,7 @@ public final class Runestones {
 		StoneBook book = book(server);
 		StoneBook.Stone target = book.get(journey.to);
 		StoneBook.Stone from = book.get(journey.from);
-		boolean byTablet = journey.from.equals(RunePayloads.TABLET);
+		boolean anywhere = isAnywhere(journey.from);
 		ServerLevel level = target == null ? null : server.getLevel(target.dimension());
 		// Asking for the block entity loads the chunk.
 		if (level == null || !(level.getBlockEntity(target.pos()) instanceof RunestoneBlockEntity stone) || !target.id().equals(stone.stone())) {
@@ -380,11 +406,11 @@ public final class Runestones {
 			fail(player, "livingseasons.runes.gone");
 			return;
 		}
-		if (!byTablet && from == null || byTablet && tablet(player) == null) {
+		if (anywhere ? !isAt(player, journey.from) : from == null) {
 			fail(player, "livingseasons.runes.moved");
 			return;
 		}
-		int cost = cost(player, byTablet ? null : from.kind(), target);
+		int cost = anywhere ? priceAnywhere(player, journey.from, target) : cost(player, from.kind(), target);
 		if (cost < 0 || cost > 0 && cost > player.experienceLevel) {
 			fail(player, "livingseasons.runes.poor");
 			return;
@@ -399,8 +425,8 @@ public final class Runestones {
 		if (cost > 0) {
 			player.giveExperienceLevels(-cost);
 		}
-		if (byTablet && !player.isCreative()) {
-			player.getCooldowns().addCooldown(tablet(player), RuneTabletItem.REST_TICKS);
+		if (anywhere && !player.isCreative()) {
+			player.getCooldowns().addCooldown(new ItemStack(TABLET), RuneTabletItem.REST_TICKS);
 		}
 		ServerLevel old = player.level();
 		double distance = old == level ? player.position().distanceTo(spot) : 0;

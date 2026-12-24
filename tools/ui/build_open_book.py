@@ -44,15 +44,15 @@ def torn(left, seed):
     own = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:PH, 0:PW]
     stain = np.zeros((PH, PW))
-    for _ in range(7):
-        cx, cy, r = own.uniform(0, PW), own.uniform(0, PH), own.uniform(8, 22)
+    for _ in range(5):
+        cx, cy, r = own.uniform(12, PW - 12), own.uniform(6, 54), own.uniform(5, 11)
         far = np.hypot(xx - cx, yy - cy)
-        stain += 0.10 * (far < r) + 0.13 * (np.abs(far - r) < 0.8)
+        stain += 0.05 * (far < r) + 0.09 * (np.abs(far - r) < 0.7)
     base *= (1 - np.clip(stain, 0, 0.34))[..., None] * np.array((0.93, 0.89, 0.82))
     im = Image.fromarray(base.astype(np.uint8)).convert("RGBA")
     d = ImageDraw.Draw(im)
-    # Lines of writing that ran and can no longer be read.
-    for y in range(18, PH - 14, 5):
+    # Lines of writing that ran and can no longer be read. Below them is room for where to look for the page.
+    for y in range(12, 60, 5):
         x = 9
         while x < PW - 12:
             n = int(own.integers(2, 9))

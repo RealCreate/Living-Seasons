@@ -1,10 +1,13 @@
 package net.livingseasons.client.book;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.book.OpenBooks;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.compat.DrawnScreen;
 import net.livingseasons.client.deeds.Seals;
+import net.livingseasons.config.SeasonsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -52,6 +55,12 @@ public final class OpenBook extends DrawnScreen {
 	record Spread(Part part, Page left, Page right) {
 	}
 
+	/** What the server told about it the last time, and how often. */
+	private static OpenBooks.@Nullable Contents contents;
+	private static int age;
+	private boolean asked;
+	private int found;
+
 	/** Where it was open the last time. */
 	private static Part lastPart = Part.JOURNEY;
 	private static int lastPage;
@@ -86,6 +95,31 @@ public final class OpenBook extends DrawnScreen {
 		}
 	}
 
+	static void contents(OpenBooks.@Nullable Contents newer) {
+		contents = newer;
+		age++;
+	}
+
+	/** Asks the server for the recipes and the runestones. They arrive a moment later. */
+	void ask() {
+		if (ClientPlayNetworking.canSend(OpenBooks.Ask.TYPE)) {
+			ClientPlayNetworking.send(new OpenBooks.Ask());
+		}
+	}
+
+	List<OpenBooks.Entry> recipes() {
+		return contents == null ? List.of() : contents.recipes();
+	}
+
+	/** The level of the skill that lets the book travel. */
+	int travelLevel() {
+		return contents == null ? SeasonsConfig.INSTANCE.bookTravelLevel : contents.travelLevel();
+	}
+
+	int contentsAge() {
+		return age;
+	}
+
 	Font font() {
 		return Minecraft.getInstance().font;
 	}
@@ -103,9 +137,11 @@ public final class OpenBook extends DrawnScreen {
 			pages.clear();
 			switch (part) {
 				case JOURNEY -> JourneyPages.add(this, pages);
+				case STORY -> StoryPages.add(this, pages);
+				case GUIDE -> GuidePages.add(this, pages);
 				case BAND -> BandPages.add(this, pages);
-				default -> {
-				}
+				case MAP -> MapPages.add(this, pages);
+				case RECIPES -> RecipePages.add(this, pages);
 			}
 			for (int i = 0; i < pages.size(); i += 2) {
 				Page left = pages.get(i);
@@ -114,10 +150,10 @@ public final class OpenBook extends DrawnScreen {
 				spreads.add(new Spread(part, left, right));
 			}
 		}
+		found = StoryPages.found(this);
 		at = first(lastPart);
-		while (lastPage > 0 && at + 1 < spreads.size() && spreads.get(at + 1).part == lastPart) {
+		for (int more = lastPage; more > 0 && at + 1 < spreads.size() && spreads.get(at + 1).part == lastPart; more--) {
 			at++;
-			lastPage--;
 		}
 		lastPage = at - first(lastPart);
 	}
@@ -153,6 +189,10 @@ public final class OpenBook extends DrawnScreen {
 		if (minecraft == null || minecraft.player == null) {
 			return;
 		}
+		if (!asked) {
+			asked = true;
+			ask();
+		}
 		if (spreads.isEmpty()) {
 			bind();
 			spreads.get(at).left.shown();
@@ -167,8 +207,8 @@ public final class OpenBook extends DrawnScreen {
 		for (Spread s : spreads) {
 			for (Page page : List.of(s.left, s.right)) {
 				page.spots.clear();
+				page.build();
 				if (s == spreads.get(at)) {
-					page.build();
 					page.spots.forEach(this::addRenderableWidget);
 				}
 			}
@@ -184,6 +224,11 @@ public final class OpenBook extends DrawnScreen {
 		if (at + 1 < spreads.size()) {
 			addRenderableWidget(new Corner(false));
 		}
+	}
+
+	/** Otherwise whoever turns pages with the arrow keys would always see the name of the first bookmark. */
+	@Override
+	protected void setInitialFocus() {
 	}
 
 	void rebuild() {
@@ -616,9 +661,20 @@ public final class OpenBook extends DrawnScreen {
 	@Override
 	public void tick() {
 		super.tick();
-		if (minecraft != null && minecraft.player != null && !spreads.isEmpty() && state() != seen) {
+		if (minecraft == null || minecraft.player == null || spreads.isEmpty()) {
+			return;
+		}
+		if (StoryPages.found(this) != found) {
+			bindAgain();
+		} else if (state() != seen) {
 			rebuildWidgets();
 		}
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		MapPages.closed();
 	}
 
 	@Override
