@@ -1,7 +1,7 @@
 package net.livingseasons.worldgen.nether;
 
 /** Smooth noise that only depends on a key and a position, about -1 to 1. Plain arithmetic, so any chunk can ask about any place. */
-final class NetherNoise {
+public final class NetherNoise {
 	private NetherNoise() {
 	}
 
@@ -11,7 +11,7 @@ final class NetherNoise {
 		return h ^ h >>> 32;
 	}
 
-	static long hash(long key, int x, int z) {
+	public static long hash(long key, int x, int z) {
 		return mix(key ^ x * 0x632BE59BD9B4E019L ^ z * 0xE220A8397B1DCDAFL);
 	}
 
@@ -20,7 +20,7 @@ final class NetherNoise {
 	}
 
 	/** A number from 0 to 1 for one spot. */
-	static double roll(long key, int x, int z) {
+	public static double roll(long key, int x, int z) {
 		return (hash(key, x, z) >>> 11) * 0x1.0p-53;
 	}
 
@@ -63,7 +63,7 @@ final class NetherNoise {
 		};
 	}
 
-	static double at(long key, double x, double z) {
+	public static double at(long key, double x, double z) {
 		int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
 		double fx = x - ix, fz = z - iz, u = fade(fx), v = fade(fz);
 		double a = lean(hash(key, ix, iz), fx, fz), b = lean(hash(key, ix + 1, iz), fx - 1, fz);
@@ -89,7 +89,7 @@ final class NetherNoise {
 	}
 
 	/** Several sizes on top of each other. The first repeats about every {@code size} blocks. */
-	static double sum(long key, double x, double z, double size, int octaves) {
+	public static double sum(long key, double x, double z, double size, int octaves) {
 		double out = 0, part = 1, all = 0;
 		for (int i = 0; i < octaves; i++) {
 			out += part * at(key + i * 7919L, x / size, z / size);
@@ -101,7 +101,7 @@ final class NetherNoise {
 	}
 
 	/** 0 below {@code from}, 1 above {@code to}, smooth in between. */
-	static double step(double from, double to, double value) {
+	public static double step(double from, double to, double value) {
 		double t = Math.clamp((value - from) / (to - from), 0, 1);
 		return t * t * (3 - 2 * t);
 	}

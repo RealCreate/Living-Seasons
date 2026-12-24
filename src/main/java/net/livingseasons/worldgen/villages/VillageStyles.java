@@ -102,7 +102,7 @@ final class VillageStyles {
 			DyeColor.CYAN, DyeColor.WHITE, WARM, Touch.VINEYARD),
 		row("steppe", "golden_steppe|prairie|dryland", Form.ROUND, "acacia", "acacia", "mud", "felt", "felt", "white_wool light_gray_wool|white_concrete white_wool",
 			DyeColor.ORANGE, DyeColor.BLUE, DRY, Touch.BONFIRE),
-		row("savanna", ".*savanna.*", Form.ROUND, "acacia", "dark_oak", "mud", "clay|mud|rust", "clay", "straw|straw",
+		row("savanna", ".*savanna.*|dragon_blood_hills", Form.ROUND, "acacia", "dark_oak", "mud", "clay|mud|rust", "clay", "straw|straw",
 			DyeColor.ORANGE, DyeColor.YELLOW, DRY, Touch.BONFIRE),
 		row("canyon", ".*badlands|red_canyons", Form.PUEBLO, "acacia", "spruce", "mud", "rust|clay|mudbrick", "clay|rust", "mud_brick",
 			DyeColor.ORANGE, DyeColor.WHITE, DRY, Touch.KILN),

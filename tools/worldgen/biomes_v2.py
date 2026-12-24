@@ -54,6 +54,7 @@ TREES = {
     "cloud_giants": (0.25, {"cloud_tree": 1}, dict(spacing=9)),
     "blossom_giants": (0.2, {"blossom_cloud_tree": 1}, dict(spacing=9, bees=0.1)),
     "moon_giants": (0.2, {"moon_tree": 1}, dict(spacing=9, extras=["lights", "glow_berries"])),
+    "dragon_blood_giants": (0.2, {"great_dragon_blood": 1}, dict(spacing=9, dry=True)),
     "storey_giants": (0.25, {"storey_tree": 1}, dict(spacing=9)),
     # Forests.
     "cloudwood_trees": (0.5, {"small_cloud_tree": 1}, dict(spacing=5)),
@@ -87,6 +88,7 @@ TREES = {
     "snowy_few": (0.12, {"alpine_fir": 3, "young_spruce": 2, "snag": 1}, {}),
     # Warm and hot lands.
     "savanna_trees": (0.8, {"acacia": 8, "great_acacia": 1}, dict(spacing=4)),
+    "dragon_blood_trees": (1.5, {"dragon_blood": 5, "young_dragon_blood": 3}, dict(spacing=6, dry=True)),
     "baobab_trees": (1, {"acacia": 4, "baobab": 2, "great_acacia": 2}, dict(spacing=5, dry=True)),
     "mesquite_trees": (0.4, {"mesquite": 5, "acacia": 2, "juniper": 1}, dict(dry=True)),
     "badlands_trees": (3, {"juniper": 4, "mesquite": 2, "young_oak": 1}, dict(spacing=3, dry=True)),
@@ -455,6 +457,11 @@ def _(b):
 def _(b):
     v1.tint(b, grass="#6cc454", fog="#cfe6dc")
 
+@biome("dragon_blood_hills", "savanna", ["dragon_blood_giants", "dragon_blood_trees", "dry_bushes"], ["moor_rocks"])
+def _(b):
+    b["temperature"], b["downfall"] = 1.1, 0.25
+    v1.tint(b, grass="#a9a862", foliage="#8a9350", fog="#e3d5c3", sky="#8fb6e0")
+
 @biome("salt_flats", "desert", [], ["chalk_rocks"])
 def _(b):
     v1.tint(b, sky="#8fbfe8", fog="#e6e8e4")
@@ -573,7 +580,7 @@ HILLY_A = """
 snowy_plains   frozen_spires    snowy_taiga       frost_fir_forest  frost_fir_forest
 heather_moor   heather_moor     maple_woods       highland_taiga    redwood_forest
 flower_forest  lavender_fields  beech_forest      forest            elder_grove
-golden_steppe  savanna          stone_pine_hills  karst_jungle      kapok_jungle
+golden_steppe  dragon_blood_hills          stone_pine_hills  karst_jungle      kapok_jungle
 desert         painted_dunes    red_canyons       baobab_savanna    karst_jungle
 """
 HILLY_B = """
@@ -602,7 +609,7 @@ FAR_HILLY_A = """
 snowy_plains     frozen_spires  snowy_taiga       frost_fir_forest  highland_taiga
 heather_moor     red_tundra     granite_shield    granite_shield    cloud_forest
 amethyst_vale    poppy_meadows  aspen_glade       bluebell_wood     cloudwood
-cypress_hills    cypress_hills  stone_pine_hills  bamboo_highlands  karst_jungle
+dragon_blood_hills  cypress_hills  stone_pine_hills  bamboo_highlands  karst_jungle
 volcanic_fields  painted_dunes  volcanic_fields   baobab_savanna    karst_jungle
 """
 FAR_HILLY_B = """
@@ -786,6 +793,8 @@ def cliffs():
         on(["chalk_downs"], when(steep, {"type": "minecraft:sequence", "sequence": [patch("minecraft:surface", 0.2, 9.0, "diorite"), state("calcite")]})),
         on(["granite_shield"], when(steep, state("granite")), patch("minecraft:gravel", 0.14, 0.2, "stone"), patch("minecraft:surface", 0.28, 9.0, "granite")),
         on(["red_tundra"], patch("minecraft:gravel", 0.1, 0.2, "coarse_dirt")),
+        on(["dragon_blood_hills"], when(steep, state("granite")), patch("minecraft:gravel", 0.1, 0.2, "coarse_dirt"),
+           patch("minecraft:surface", 0.3, 9.0, "granite")),
         on(["peat_bog"], patch("minecraft:gravel", 0.12, 0.2, "mud"), patch("minecraft:gravel", -0.2, -0.12, "podzol")),
     ]
     return own + [when({"type": "minecraft:biome", "biome_is": grassy}, when({"type": "minecraft:steep"}, {"type": "minecraft:sequence", "sequence": [

@@ -55,6 +55,10 @@ def crest(name, sharpness, scale=1.0):
     """1 on the lines where a noise crosses zero, falling to 0 away from them: long mountain crests."""
     return add(1.0, mul(-1.0, low(1.0, mul(sharpness, absolute(noise(name, scale))))))
 
+def river_channel(valley):
+    """River bed (as wide as the river biome, which ends at 0.05), bank, flood plain, then the valley wall. Far from the line this is out of the way."""
+    return spline(valley, (0.0, -0.6), (0.03, -0.545), (0.044, -0.515), (0.053, y(65)), (0.075, y(68)), (0.13, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
+
 # name -> (first octave, amplitudes). Wavelength of the first octave is 2^-octave blocks.
 NOISES = {
     "river_width": (-10, [1.0, 1.0, 0.5]),
@@ -76,6 +80,7 @@ SETTINGS = {
     "height_scale": 1.0,        # squeezes or stretches all land above y 90 to fit the build limit
     "cave_bias": 0.2,           # vanilla 0.27, lower is bigger
     "gentle_river": 0.1,        # gentle slopes only: how much steeper the valley noise is made at rivers
+    "coast_rise": 5.5,          # pointed peaks only: how quickly they rise from the coast
 }
 # These are noise scales:
 CONTINENT_SCALE = 0.13
@@ -132,10 +137,8 @@ def functions(vanilla_offset):
     flat = add(1.0, mul(-1.0, r("mountain_mask")))
     f["highland"] = cache(mul(dry, add(mul(open_land, hills), mul(mul(rim, flat), mul(tiers, spline(e, (0.42, 1.0), (0.6, 0.0)))))))
 
-    # River bed (as wide as the river biome, which ends at 0.05), bank, flood plain, then the valley wall. Far from the line this is out of the way.
-    channel = spline(r("valley"), (0.0, -0.6), (0.03, -0.545), (0.044, -0.515), (0.053, y(65)), (0.075, y(68)), (0.13, y(90)), (0.25, y(180)), (0.45, y(340)), (0.8, y(620)))
     f["natural_land"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
-                                   (y(420), y(400)), (y(560), y(440)), (y(760), y(455))), channel))
+                                   (y(420), y(400)), (y(560), y(440)), (y(760), y(455))), river_channel(r("valley"))))
 
     # Volcanoes stand on that land. In worlds from before they existed these functions are the same as their input.
     f["volcano"] = volcano("height", r("natural_land"))
@@ -212,4 +215,43 @@ def gentle_functions(continents, ridges):
 
     # The ground follows the land closely, which leaves fewer bumps and overhangs.
     f["factor"] = cache(volcano("firmness", high(r("factor_vanilla"), spline(r("valley"), (0.0, 7.5), (0.3, 7.5)))))
+    return f
+
+def river_functions():
+    """
+    The valley lines of a world whose rivers are connected (RiverNetwork.java), for livingseasons:overworld/v2/rivers/<name>.
+    All valleys of the noise stay, but dry; the rivers come on top of them. SettingsPack.java sets the numbers.
+    """
+    def r(name): return ref("overworld/v2/" + name)
+    side = clamp(mul(1000000.0, r("ridges_raw")), -1.0, 1.0)
+    return {
+        "valley": cache({"type": ref("rivers"), "continents": "minecraft:overworld/continents", "spacing": 500.0, "reach": 330.0,
+                         "width": 1.0, "springs": 0.17}),
+        "ridges": cache(mul(side, low(add(absolute(r("ridges_raw")), 0.2), r("rivers/valley")))),
+    }
+
+def peak_functions():
+    """
+    Gentle slopes with pointed tops (PeakNetwork.java): {name: function} for livingseasons:overworld/v2/peaks/<name>. The rest
+    comes from gentle_functions. SettingsPack.java sets the numbers.
+    """
+    f = {}
+    def r(name): return ref("overworld/v2/" + name)
+    c, e = r("gentle/continents"), r("gentle/massifs")
+    # Where there are mountains. Only read where a summit could stand.
+    inland = spline(c, (-0.13, 0.0), (-0.04, 0.55), (0.1, 1.0))
+    chain = mul(spline(absolute(noise("mountain_chain")), (0.07, 1.0), (0.16, 0.6), (0.27, 0.0)),
+                spline(e, (0.1, 1.0), (0.6, 0.35)))
+    massif = spline(e, (-0.2, 1.0), (0.0, 0.75), (0.3, 0.0))
+    f["summits"] = mul(inland, high(chain, massif))
+    f["mountain_mask"] = cache({"type": ref("peaks"), "mask": r("peaks/summits"), "spacing": 700.0, "foot": 1000.0})
+
+    # The higher the mountains, the further from the coast they reach their full height.
+    shore = spline(mul(r("setting/coast_rise"), add(c, 0.2)), (0.0, 0.0), (0.5, 0.42), (1.0, 1.0))
+    # Beside a river they are only as high as an even slope up from its bank.
+    bank = spline(r("rivers/valley"), (0.05, 0.0), (0.2, 0.3), (0.5, 1.3), (1.0, 3.3), (1.3, 4.6))
+    f["mountains"] = cache(mul(shore, low(mul(r("setting/mountain_height"), r("mountain_mask")), bank)))
+    # The land of functions(), but with less pressing down near the top, which rounds the peaks.
+    f["natural_land"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
+                                   (y(440), y(438)), (y(520), y(460)), (y(760), y(466))), river_channel(r("rivers/valley"))))
     return f

@@ -245,6 +245,9 @@ public final class TreePlacer {
 			if (kind == TreeGrower.WOOD) {
 				return species.block("_wood");
 			}
+			if (kind == TreeGrower.BRANCH) {
+				return WorldgenBlocks.block(species.branches + "_wood");
+			}
 			Direction.Axis axis = kind == TreeGrower.LOG_X ? Direction.Axis.X : kind == TreeGrower.LOG_Z ? Direction.Axis.Z : Direction.Axis.Y;
 			return species.block("_log").setValue(RotatedPillarBlock.AXIS, axis);
 		}
