@@ -25,7 +25,7 @@ import java.util.Locale;
 /**
  * Measures how ocean monuments lie in the sea: how far apart they are and how much land reaches into them. Runs only with
  * LS_ONLY=OceanMonumentTest. LS_SEED picks the seed, LS_RADIUS how many chunks to look each way, LS_VISITS how many of those with the
- * most land to take pictures of, LS_AT=x,z a place to take pictures of instead, LS_SHAPES=2 how new land looks in worlds from before 1.40.2,
+ * most land to take pictures of, LS_AT=x,z a place to take pictures of instead, LS_SHAPES=2 how new land looks in worlds from before 1.40.3,
  * LS_GAME=1 the game's own monuments instead of YUNG's.
  */
 public class OceanMonumentTest implements FabricClientGameTest {
