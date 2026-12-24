@@ -1,9 +1,5 @@
 package net.livingseasons.client.skills;
 
-import net.livingseasons.LivingSeasons;
-import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.DrawnButton;
-import net.livingseasons.client.compat.DrawnScreen;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Perk;
@@ -18,14 +14,9 @@ import net.livingseasons.skills.Upgrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
@@ -42,33 +33,7 @@ import java.util.Map;
  * <p>Colors mean the same everywhere: gold is earned, green is progress, red is a trial, blue is a choice waiting for
  * you, and faded is still locked. The art comes from tools/ui/build_ui.py, which knows the same positions in parts.png.
  */
-public class SkillsScreen extends DrawnScreen {
-	private static final Identifier BOOK = LivingSeasons.id("textures/gui/skills/book.png");
-	private static final Identifier PARTS = LivingSeasons.id("textures/gui/skills/parts.png");
-	private static final Identifier TOOLTIP = LivingSeasons.id("skills");
-	private static final Style HEADING = Style.EMPTY.withFont(new FontDescription.Resource(LivingSeasons.id("heading")));
-	private static final Style INITIAL = Style.EMPTY.withFont(new FontDescription.Resource(LivingSeasons.id("initial")));
-
-	private static final int INK = 0xFF3B2716;
-	private static final int FADED = 0xFF7A6040;
-	private static final int RED = 0xFF9E2A1E;
-	private static final int BLUE = 0xFF2C4E8E;
-	private static final int GREEN = 0xFF5C8434;
-	private static final int GREEN_LIGHT = 0xFF8EB254;
-	private static final int GOLD = 0xFFCE982C;
-	private static final int GOLD_LIGHT = 0xFFF6D676;
-	private static final int GOLD_INK = 0xFF7A4E10;
-	private static final int TROUGH = 0xFFB89C6C;
-	private static final int TROUGH_EDGE = 0xFF80643C;
-	private static final int TOOLTIP_BLUE = 0x8FB4F0;
-	/** Laid over an item to fade it into the page. */
-	private static final int VEIL = 0xA8D4BC90;
-
-	private static final int BOOK_W = 400;
-	private static final int BOOK_H = 228;
-	private static final int LEFT = 20;
-	private static final int RIGHT = 217;
-	private static final int PAGE_W = 162;
+public class SkillsScreen extends BookScreen {
 	private static final int TABS_Y = 40;
 	private static final int ROWS_Y = 59;
 	private static final int ROW_STEP = 24;
@@ -81,25 +46,15 @@ public class SkillsScreen extends DrawnScreen {
 	/** The skill last looked at in each chapter, to come back to. */
 	private static final Map<Skill.Chapter, Skill> LAST = new EnumMap<>(Skill.Chapter.class);
 
-	private final @Nullable Screen parent;
-	private final List<Hint> hints = new ArrayList<>();
 	private SkillData data = SkillData.EMPTY;
 	/** The perk clicked once. A perk is for good, so it takes a second click. */
 	private @Nullable Perk picked;
 	/** The same for an upgrade, and for starting a prestige. */
 	private @Nullable Upgrade pickedUpgrade;
 	private boolean prestigePicked;
-	private float scale = 1f;
-	private int originX;
-	private int originY;
-
-	/** An area of the book, in book coordinates, that explains itself when you point at it. */
-	private record Hint(int x, int y, int w, int h, List<Component> lines) {
-	}
 
 	public SkillsScreen(@Nullable Screen parent) {
-		super(Component.literal("Skills"));
-		this.parent = parent;
+		super(Component.literal("Skills"), parent);
 	}
 
 	// --- Building ---
@@ -110,11 +65,7 @@ public class SkillsScreen extends DrawnScreen {
 			return;
 		}
 		data = Skills.data(minecraft.player);
-		// Drawn at its own size, and shrunk only when the window is too small for the whole book.
-		scale = Math.min(1f, Math.min((width - 4) / (float) BOOK_W, (height - 4) / (float) BOOK_H));
-		originX = Math.round((width - BOOK_W * scale) / 2f);
-		originY = Math.round((height - BOOK_H * scale) / 2f);
-
+		open();
 		for (Skill.Chapter chapter : Skill.Chapter.values()) {
 			addRenderableWidget(new ChapterTab(chapter));
 		}
@@ -138,7 +89,6 @@ public class SkillsScreen extends DrawnScreen {
 		if (Prestige.ready(data, selected)) {
 			addRenderableWidget(new PrestigeButton());
 		}
-		addRenderableWidget(new CloseRibbon());
 		addHints();
 	}
 
@@ -230,7 +180,7 @@ public class SkillsScreen extends DrawnScreen {
 	}
 
 	/** Whether the skill has a perk to choose or points to spend. */
-	private static boolean waiting(SkillData data, Skill skill) {
+	static boolean waiting(SkillData data, Skill skill) {
 		return Skills.openPerkTier(data, skill) >= 0 || Prestige.hasChoice(data, skill);
 	}
 
@@ -258,16 +208,10 @@ public class SkillsScreen extends DrawnScreen {
 
 	// --- Drawing ---
 
-	private void push(GuiGraphicsExtractor g) {
-		g.pose().pushMatrix();
-		g.pose().translate(originX, originY);
-		g.pose().scale(scale, scale);
-	}
-
 	@Override
 	protected void drawBehind(GuiGraphicsExtractor g) {
 		push(g);
-		ClientCompat.blit(g, BOOK, 0, 0, 0, 0, BOOK_W, BOOK_H, 512, 256);
+		pages(g);
 		drawContents(g);
 		drawHeader(g);
 		drawEffect(g);
@@ -278,7 +222,6 @@ public class SkillsScreen extends DrawnScreen {
 	}
 
 	private void drawContents(GuiGraphicsExtractor g) {
-		centered(g, Component.literal("Skills").withStyle(HEADING), LEFT + PAGE_W / 2, 23, RED);
 		part(g, LEFT + 1, 33, 0, 160, 160, 7);
 		part(g, LEFT + 2, 20, 36, 134, 13, 13);
 		g.text(font, "?", LEFT + 6, 23, INK, false);
@@ -394,97 +337,7 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
-	@Override
-	protected void drawFront(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-		float x = (mouseX - originX) / scale;
-		float y = (mouseY - originY) / scale;
-		for (Hint h : hints) {
-			if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) {
-				tooltip(g, h.lines, mouseX, mouseY);
-				return;
-			}
-		}
-		for (var child : children()) {
-			if (child instanceof ExplainedButton b && (b.isHovered() || b.isFocused())) {
-				tooltip(g, b.lines(), b.isHovered() ? mouseX : b.getX(), b.isHovered() ? mouseY : b.getY());
-				return;
-			}
-		}
-	}
-
-	private void tooltip(GuiGraphicsExtractor g, List<Component> lines, int x, int y) {
-		List<FormattedCharSequence> wrapped = new ArrayList<>();
-		for (Component line : lines) {
-			wrapped.addAll(font.split(line, 180));
-		}
-		g.setTooltipForNextFrame(font, wrapped, x, y, TOOLTIP);
-	}
-
-	private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
-		ClientCompat.blit(g, PARTS, x, y, u, v, w, h, 256, 256);
-	}
-
-	private void centered(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
-		g.text(font, text, x - font.width(text) / 2, y, color, false);
-	}
-
-	/** A sunken trough with a two-tone fill. Any progress at all shows at least a sliver. */
-	private static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float frac, int color, int light) {
-		g.fill(x, y, x + w, y + h, TROUGH_EDGE);
-		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, TROUGH);
-		int fill = frac <= 0f ? 0 : Math.max(1, Math.round((w - 2) * Math.min(1f, frac)));
-		if (fill > 0) {
-			g.fill(x + 1, y + 1, x + 1 + fill, y + h - 1, color);
-			g.fill(x + 1, y + 1, x + 1 + fill, y + 2, light);
-		}
-	}
-
-	private static MutableComponent gold(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GOLD);
-	}
-
-	private static MutableComponent text(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.WHITE);
-	}
-
-	private static MutableComponent plain(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GRAY);
-	}
-
 	// --- Buttons ---
-
-	/** A button placed in book coordinates, which draws itself in book coordinates too. */
-	private abstract class BookButton extends DrawnButton {
-		final int bookX;
-		final int bookY;
-		final int bookW;
-
-		BookButton(int x, int y, int w, int h, Component message) {
-			super(originX + Math.round(x * scale), originY + Math.round(y * scale), Math.round(w * scale), Math.round(h * scale), message);
-			bookX = x;
-			bookY = y;
-			bookW = w;
-		}
-
-		abstract void drawInBook(GuiGraphicsExtractor g);
-
-		/** Pointed at, or reached with the Tab key. */
-		boolean lit() {
-			return isHovered() || isFocused();
-		}
-
-		@Override
-		protected void draw(GuiGraphicsExtractor g) {
-			push(g);
-			drawInBook(g);
-			g.pose().popMatrix();
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			defaultButtonNarrationText(output);
-		}
-	}
 
 	/** Each tab is as wide as its name. */
 	private static int tabWidth(Font font, Skill.Chapter chapter) {
@@ -589,15 +442,6 @@ public class SkillsScreen extends DrawnScreen {
 				part(g, x + 148, y + 6, 62, 54, 11, 11);
 			}
 		}
-	}
-
-	/** A button with a tooltip. */
-	private abstract class ExplainedButton extends BookButton {
-		ExplainedButton(int x, int y, int w, int h, Component message) {
-			super(x, y, w, h, message);
-		}
-
-		abstract List<Component> lines();
 	}
 
 	/** Takes the place of the XP bar at level 100. */
@@ -758,22 +602,6 @@ public class SkillsScreen extends DrawnScreen {
 		}
 	}
 
-	private final class CloseRibbon extends BookButton {
-		CloseRibbon() {
-			super(RIGHT + 150, 5, 15, 24, Component.literal("Close"));
-		}
-
-		@Override
-		public void onPress(InputWithModifiers input) {
-			onClose();
-		}
-
-		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			part(g, bookX, bookY, lit() ? 17 : 0, 134, 15, 24);
-		}
-	}
-
 	// --- Screen ---
 
 	@Override
@@ -782,17 +610,5 @@ public class SkillsScreen extends DrawnScreen {
 		if (minecraft != null && minecraft.player != null && !Skills.data(minecraft.player).equals(data)) {
 			rebuildWidgets();
 		}
-	}
-
-	@Override
-	public void onClose() {
-		if (minecraft != null) {
-			ClientCompat.setScreen(minecraft, parent);
-		}
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
 	}
 }

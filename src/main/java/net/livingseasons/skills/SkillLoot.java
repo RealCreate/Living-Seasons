@@ -2,6 +2,8 @@ package net.livingseasons.skills;
 
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.livingseasons.compat.Compat;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.mixin.LootContextAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -113,6 +115,9 @@ public final class SkillLoot {
 		SkillData data = Skills.data(player);
 		List<ItemStack> found = new ArrayList<>();
 		if (context.getRandom().nextFloat() < Leveling.bonus(data, Skill.LUCK, SkillsConfig.INSTANCE.luckyFindChanceAtMax)) {
+			found.add(bestOf(table, context, 2));
+		}
+		if (Paths.has(player, PathPerk.KEEN_EYE) && context.getRandom().nextFloat() < 0.2f) {
 			found.add(bestOf(table, context, 2));
 		}
 		if (data.has(Perk.JACKPOT) && context.getRandom().nextFloat() < 0.1f) {

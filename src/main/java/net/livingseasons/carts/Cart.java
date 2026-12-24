@@ -2,6 +2,9 @@ package net.livingseasons.carts;
 
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Riding;
 import net.livingseasons.skills.Skill;
@@ -484,7 +487,10 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 			top *= 0.75;
 		}
 		if (SkillsConfig.INSTANCE.skills && getControllingPassenger() instanceof Player player) {
-			top *= 1 + Leveling.bonus(Skills.data(player), Skill.RIDING, SkillsConfig.INSTANCE.mountSpeedAtMax);
+			top *= 1 + Leveling.bonus(Skills.data(player), Skill.RIDING, SkillsConfig.INSTANCE.mountSpeedAtMax) + Paths.bonus(player, Path.RIDER);
+			if (Paths.has(player, PathPerk.SWIFT_WHEELS)) {
+				top *= 1.15;
+			}
 		}
 		return isInWater() ? Math.min(top * 0.5, 0.12) : Math.min(top, 0.75);
 	}

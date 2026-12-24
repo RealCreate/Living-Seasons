@@ -1,5 +1,7 @@
 package net.livingseasons.villagers;
 
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -199,6 +201,9 @@ public final class Villages {
 
 	/** Changes what a village thinks of a player, and by a part of it what those nearby do. */
 	static void change(ServerPlayer player, Town town, int points, String why) {
+		if (points > 0 && Paths.has(player, PathPerk.GOOD_NEIGHBOR)) {
+			points = Math.round(points * 1.25f);
+		}
 		Renown.Entry before = entry(player, town);
 		Renown renown = renown(player).with(town.id(), before.withPoints(before.points() + points));
 		int share = Math.round(points * VillagerConfig.INSTANCE.newsShare);

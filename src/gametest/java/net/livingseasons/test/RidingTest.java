@@ -42,6 +42,8 @@ public class RidingTest implements FabricClientGameTest {
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 			TestServerContext server = sp.getServer();
 			SeasonsConfig.INSTANCE.difficulty = "cozy";
+			// The rider's path adds to speed and protection, PathsTest checks that.
+			SkillsConfig.INSTANCE.paths = false;
 			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
 				"time set noon", "weather clear", "season set summer", "difficulty normal", "forceload add -16 -16 16 200",
 				"fill -10 " + (Y - 1) + " -10 10 " + (Y - 1) + " 200 grass_block", "tp @p 0.5 " + Y + " 0.5 0 0", "gamemode survival @p"}) {
@@ -54,6 +56,7 @@ public class RidingTest implements FabricClientGameTest {
 			whistle(context, server);
 		} finally {
 			SeasonsConfig.INSTANCE.difficulty = difficulty;
+			SkillsConfig.INSTANCE.paths = true;
 		}
 	}
 
