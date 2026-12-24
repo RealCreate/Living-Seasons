@@ -340,7 +340,7 @@ final class JourneyPages {
 			}
 			boolean known = wish.certain() || wish.isFound();
 			title(g, Component.translatable("livingseasons.wish"));
-			Component who = known ? breed.title() : Component.translatable("livingseasons.wish.any_kind");
+			Component who = known ? Component.literal(breed.title().getString()) : Component.translatable("livingseasons.wish.any_kind");
 			int y = writeCentered(g, Component.translatable("livingseasons.wish.for", who, wish.townName()), 40, W - 24, Seals.GOLD_INK) + 8;
 			int at = wish.isLed() ? 2 : wish.isFound() ? 1 : 0;
 			for (int i = 0; i < 3; i++) {
