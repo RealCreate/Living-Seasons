@@ -578,8 +578,11 @@ public class BandTest implements FabricClientGameTest {
 			server.runCommand("execute as @p at @s run army call");
 			int bitten = 0;
 			int fallen = 0;
+			boolean bob = false;
 			for (int t = 0; t < 240 && fallen < 2; t++) {
 				context.waitTicks(5);
+				// The golem of the village may well go for it.
+				bob |= on(server, p -> p.level().getEntitiesOfClass(Husk.class, p.getBoundingBox().inflate(80), Entity::hasCustomName).stream().anyMatch(h -> h.getLastHurtByMob() instanceof Dragon));
 				bitten = Math.max(bitten, on(server, p -> (int) marauders(p).stream().filter(m -> m.getLastHurtByMob() instanceof Dragon).count()));
 				fallen = on(server, p -> (int) p.level().getEntitiesOfClass(Marauder.class, p.getBoundingBox().inflate(100), m -> !m.isAlive() && m.getLastHurtByMob() instanceof Dragon).size()) > 0 ? fallen + 1 : fallen;
 				if (bitten == 1 && fallen == 0 && t % 4 == 0) {
@@ -591,7 +594,7 @@ public class BandTest implements FabricClientGameTest {
 			server.runCommand("army stop");
 			context.waitTicks(30);
 			check(bitten > 0, "The dragon must fight an army");
-			check(on(server, p -> !p.level().getEntitiesOfClass(Husk.class, p.getBoundingBox().inflate(80), h -> h.isAlive() && h.hasCustomName()).isEmpty()), "The husk with a name must stay");
+			check(!bob, "The dragon must leave a monster with a name alone");
 
 			// Beaten, it goes away to heal, and comes back.
 			on(server, p -> dragon(p).hurtServer(p.level(), p.damageSources().genericKill(), 1e6f));
