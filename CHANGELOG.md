@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.46.0
+## 1.47.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have dragon dust in them get the new look.
 
@@ -11,6 +11,16 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have
 - **Tools climb to all seven dragons.** They no longer stop at two kinds. Each one after the second needs 5 more levels of Dragoncraft, up to 75 for the seventh.
 - **Elder tools and weapons** are the last step. They take all seven kinds at III and 16 elder scales, and never break. A weapon strikes a quarter harder, and every third hit bursts far around. A pickaxe, shovel or hoe digs much faster and three blocks wide and high. Sneak to dig one block.
 - 2 new advancements.
+
+## 1.46.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Carry animals and dragons on your cart.** Lead an animal to a cart and click the cart to put it on the bed. Everything that fits can come along, young dragons too. Nothing hurts them there. A click with a lead, or the new button in the cart's book, lets them off again.
+- **The Dragon Wagon**, a sixth level: a long, low wagon with carved heads and shields, 216 slots and up to six animals to pull it. Heavy loads need more animals. With too few it still moves, only slower.
+- **Cages.** Craft one from iron bars, a lead and planks. Shut in an animal, a tame dragon or a weakened monster, pull the cage on a lead, or put it on a cart.
+- **Dragons carry cages in flight.** Ride a grown dragon and click the cage, and it hangs below you on ropes until you bring it down gently.
+- Fixed: a trader caravan could stand still for a long time at a high corner in the road. It now steers around it.
 
 ## 1.45.0
 
