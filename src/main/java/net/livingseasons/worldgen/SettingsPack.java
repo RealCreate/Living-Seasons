@@ -85,6 +85,9 @@ final class SettingsPack implements PackResources {
 				put(id, json);
 			}
 		}
+		if (s.reliefShapes >= 1) {
+			hillsides(s);
+		}
 		Identifier dimensionId = vanilla("dimension_type/overworld.json");
 		JsonObject dimension = read(dimensionId).getAsJsonObject();
 		dimension.addProperty("height", top - MIN_Y);
@@ -151,6 +154,90 @@ final class SettingsPack implements PackResources {
 		rivers.addProperty("width", s.riverWidth);
 		put(id, json);
 		put(LivingSeasons.id(DENSITY + "v2/ridges.json"), read(LivingSeasons.id(DENSITY + "v2/rivers/ridges.json")));
+	}
+
+	/** Gullies, ledges, uneven steps and bare rock on hillsides, see Relief. */
+	private void hillsides(WorldSettings s) throws IOException {
+		JsonObject offset = read(LivingSeasons.id(DENSITY + "v2/relief/offset.json")).getAsJsonObject();
+		// Under a low build limit mountains are squeezed, and so is this. Slopes that are not gentle have less need of it.
+		offset.getAsJsonObject("input").addProperty("strength", Math.min(1, heightScale(s.worldTop)) * (s.mountainSteepness < 1 ? 1 : 0.7));
+		put(LivingSeasons.id(DENSITY + "v2/offset.json"), offset);
+		Identifier id = vanilla(DENSITY + "final_density.json");
+		// Not read(): the build limit has already changed it.
+		JsonElement density = JsonParser.parseString(new String(files.get(id), StandardCharsets.UTF_8));
+		if (!roughen(density)) {
+			throw new IOException("No place for uneven steps in " + id);
+		}
+		put(id, density);
+		for (String name : new String[] {"biome_surface", "under_biome_surface"}) {
+			Identifier rule = vanilla("worldgen/material_rule/overworld/" + name + ".json");
+			JsonElement ground = read(rule);
+			bareRock(ground);
+			put(rule, ground);
+		}
+	}
+
+	/** Adds the bumps after the game has worked out the density between the corners of its cells, which would smooth them away. */
+	private static boolean roughen(JsonElement json) {
+		if (!(json instanceof JsonObject o)) {
+			return false;
+		}
+		if (is(o, "minecraft:squeeze")) {
+			JsonObject sum = new JsonObject();
+			sum.addProperty("type", "minecraft:add");
+			sum.add("left", o.get("input"));
+			sum.addProperty("right", LivingSeasons.id("overworld/v2/relief/bumps").toString());
+			o.add("input", sum);
+			return true;
+		}
+		for (JsonElement inner : o.asMap().values()) {
+			if (roughen(inner)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Rock shows in patches instead of on north and east sides, and the granite of the Dragon Blood Hills is mixed with other ground. */
+	private static void bareRock(JsonElement json) {
+		if (json instanceof JsonArray a) {
+			a.forEach(SettingsPack::bareRock);
+		} else if (json instanceof JsonObject o) {
+			if (o.get("if_true") instanceof JsonObject when && is(when, "minecraft:steep") && o.get("then_run") instanceof JsonObject rock
+					&& rock.get("result_state") instanceof JsonPrimitive block && block.getAsString().equals("minecraft:granite")) {
+				JsonArray mix = new JsonArray();
+				mix.add(patch(-9, -0.22, "minecraft:stone"));
+				mix.add(patch(0.12, 0.3, "minecraft:coarse_dirt"));
+				mix.add(rock);
+				JsonObject all = new JsonObject();
+				all.addProperty("type", "minecraft:sequence");
+				all.add("sequence", mix);
+				o.add("then_run", all);
+			}
+			if (is(o, "minecraft:steep")) {
+				o.addProperty("type", LivingSeasons.id("hillside").toString());
+			}
+			o.asMap().values().forEach(SettingsPack::bareRock);
+		}
+	}
+
+	/** A block where a noise has values between these. */
+	private static JsonObject patch(double from, double to, String block) {
+		JsonObject noise = new JsonObject(), then = new JsonObject(), rule = new JsonObject();
+		noise.addProperty("type", "minecraft:noise_threshold");
+		noise.addProperty("noise", "minecraft:surface");
+		noise.addProperty("min_threshold", from);
+		noise.addProperty("max_threshold", to);
+		then.addProperty("type", "minecraft:block");
+		then.addProperty("result_state", block);
+		rule.addProperty("type", "minecraft:condition");
+		rule.add("if_true", noise);
+		rule.add("then_run", then);
+		return rule;
+	}
+
+	private static boolean is(JsonObject o, String type) {
+		return o.get("type") instanceof JsonPrimitive p && p.getAsString().equals(type);
 	}
 
 	private void plentyFlowers() throws IOException {

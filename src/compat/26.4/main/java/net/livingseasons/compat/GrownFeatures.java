@@ -28,6 +28,8 @@ public final class GrownFeatures {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("volcano"), VolcanoFunction.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("rivers"), RiverFunction.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("peaks"), PeakFunction.CODEC);
+		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("relief"), ReliefFunction.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_CONDITION_TYPE, LivingSeasons.id("hillside"), HillsideCondition.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_ground"), EndGround.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, LivingSeasons.id("end_garden"), EndPlants.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, LivingSeasons.id("end_land"), EndLandFunction.CODEC);
