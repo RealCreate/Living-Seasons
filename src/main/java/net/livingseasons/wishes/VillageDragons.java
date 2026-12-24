@@ -407,15 +407,20 @@ public final class VillageDragons {
 			player.setAttached(WISH, wish = wish.at(dragon.blockPosition()));
 		}
 		if (dragon.distanceToSqr(player) > 48 * 48 && !breed.isSitting(dragon) && !dragon.isLeashed() && !dragon.isPassenger() && player.onGround()) {
-			Vec3 beside = spot(level, player.blockPosition());
-			if (beside != null) {
-				dragon.teleportTo(beside.x, beside.y, beside.z);
-				dragon.getNavigation().stop();
-			}
+			toFriend(dragon, player);
 		}
 		Town there = Towns.at(level, dragon.blockPosition());
 		if (there != null && there.id().equals(wish.town()) && player.distanceToSqr(dragon) < 48 * 48) {
 			arrive(player, level, there, dragon, breed);
+		}
+	}
+
+	/** Puts a dragon that cannot get there beside its friend. */
+	static void toFriend(TamableAnimal dragon, ServerPlayer friend) {
+		Vec3 beside = spot(friend.level(), friend.blockPosition());
+		if (beside != null) {
+			dragon.teleportTo(beside.x, beside.y, beside.z);
+			dragon.getNavigation().stop();
 		}
 	}
 
