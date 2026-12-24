@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.41.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.
+
+- **Gentle slopes are really gentle.** With Slopes on gentle, mountains now rise slowly from wide foothills to round tops. The higher your mountains and your build limit, the wider the mountains get. With the highest mountains, slopes are less than half as steep as before, and walls that shot up 800 blocks are gone.
+- Such wide mountains leave room for fewer rivers. Normal and steep slopes have not changed.
+
 ## 1.40.5
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, in sea you have not explored yet.

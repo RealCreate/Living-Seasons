@@ -48,6 +48,7 @@
 			"net.livingseasons.test.TreePhotoTest",
 			"net.livingseasons.test.FallenPetalsTest",
 			"net.livingseasons.test.SeaStackTest",
+			"net.livingseasons.test.SlopeTest",
 			"net.livingseasons.test.YungsStructuresTest",
 			"net.livingseasons.test.OurEndTest",
 			"net.livingseasons.test.EndPlacesTest",

@@ -1,0 +1,75 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:mul",
+  "left": {
+   "type": "minecraft:add",
+   "left": 1.0,
+   "right": {
+    "type": "minecraft:mul",
+    "left": -0.45,
+    "right": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "left": 1.6,
+      "right": "livingseasons:overworld/v2/river_noise"
+     },
+     "min": 0.0,
+     "max": 1.0
+    }
+   }
+  },
+  "right": {
+   "type": "minecraft:add",
+   "left": {
+    "type": "minecraft:add",
+    "left": {
+     "type": "minecraft:clamp",
+     "input": {
+      "type": "minecraft:mul",
+      "left": "livingseasons:overworld/v2/setting/gentle_river",
+      "right": "livingseasons:overworld/v2/ridges_raw"
+     },
+     "min": -0.1,
+     "max": 0.1
+    },
+    "right": {
+     "type": "minecraft:mul",
+     "left": 0.9,
+     "right": "livingseasons:overworld/v2/ridges_raw"
+    }
+   },
+   "right": {
+    "type": "minecraft:mul",
+    "left": -1.0,
+    "right": {
+     "type": "minecraft:min",
+     "left": {
+      "type": "minecraft:max",
+      "left": {
+       "type": "minecraft:add",
+       "left": {
+        "type": "minecraft:clamp",
+        "input": {
+         "type": "minecraft:mul",
+         "left": "livingseasons:overworld/v2/setting/gentle_river",
+         "right": "livingseasons:overworld/v2/ridges_raw"
+        },
+        "min": -0.1,
+        "max": 0.1
+       },
+       "right": {
+        "type": "minecraft:mul",
+        "left": 0.9,
+        "right": "livingseasons:overworld/v2/ridges_raw"
+       }
+      },
+      "right": "livingseasons:overworld/v2/setting/river_band_low"
+     },
+     "right": "livingseasons:overworld/v2/setting/river_band"
+    }
+   }
+  }
+ }
+}

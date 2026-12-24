@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:add",
+  "left": {
+   "type": "minecraft:mul",
+   "left": {
+    "type": "minecraft:add",
+    "left": 1.0,
+    "right": {
+     "type": "minecraft:mul",
+     "left": -1.0,
+     "right": "livingseasons:overworld/v2/peak"
+    }
+   },
+   "right": "livingseasons:overworld/v2/gentle/massifs"
+  },
+  "right": {
+   "type": "minecraft:mul",
+   "left": -0.85,
+   "right": "livingseasons:overworld/v2/peak"
+  }
+ }
+}

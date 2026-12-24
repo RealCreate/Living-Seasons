@@ -43,6 +43,7 @@ def terrain(vanilla):
         v1.write_noise(f"{NS}/worldgen/noise/{name}.json", octave, amplitudes)
 
     # Vanilla's continents, erosion and valley lines, stretched so continents, ranges and valleys are larger.
+    stretched = {}
     for name in ("continents", "erosion", "ridges"):
         df = load(vanilla, WG + name + ".json")
         inner = arg(df, "input", "argument")
@@ -52,6 +53,7 @@ def terrain(vanilla):
         for shift in ("shift_x", "shift_z"):
             wobble = t2.mul(round(inner["xz_scale"] / vanilla_scale, 3), inner[shift])
             inner[shift] = v1.old_df(wobble) if v1.OLD else wobble
+        stretched[name] = df
         if name == "ridges":
             v1.write(V2 + "ridges_raw.json", df)
         else:
@@ -78,6 +80,8 @@ def terrain(vanilla):
         write(V2 + f"setting/{name}.json", value)
     for name, df in fns.items():
         write_df(V2 + name + ".json", df)
+    for name, df in t2.gentle_functions(stretched["continents"], stretched["ridges"]).items():
+        write_df(V2 + f"gentle/{name}.json", df)
     write_df(f"minecraft/{WG}ridges.json", {"type": "minecraft:cache", "input": ref("overworld/v2/ridges")})
 
     # Biomes read the altitude-aware climate; terrain keeps reading the plain noises.

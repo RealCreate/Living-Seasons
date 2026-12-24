@@ -35,6 +35,8 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
+	/** What gentle slopes are: 1 is that of 1.2.1 to 1.40.5, wider valleys only; 2 also has wide, round mountains with foothills. */
+	public static final int SLOPE_SHAPES = 2;
 	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages, 3 also to ocean monuments. */
 	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
@@ -88,6 +90,8 @@ public final class WorldSettings {
 	public int rockShapes = ROCK_SHAPES;
 	/** How the land lies around large structures. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
 	public int groundShapes = GROUND_SHAPES;
+	/** Which gentle slopes this world has. Like rockShapes, a world keeps what it was made with; files without it mean 1. */
+	public int slopeShapes = SLOPE_SHAPES;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/**
@@ -133,6 +137,7 @@ public final class WorldSettings {
 			}
 		}
 		settings.rockShapes = ROCK_SHAPES;
+		settings.slopeShapes = SLOPE_SHAPES;
 		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
 		settings.setYungsStructures(!settings.yungsStructures.isEmpty());
@@ -166,6 +171,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("rockShapes")) {
 				json.addProperty("rockShapes", 1);
+			}
+			if (!json.has("slopeShapes")) {
+				json.addProperty("slopeShapes", 1);
 			}
 			if (!json.has("groundShapes")) {
 				json.addProperty("groundShapes", 0);
@@ -230,6 +238,7 @@ public final class WorldSettings {
 		end = Math.clamp(end, END_GAME, END_OURS);
 		nether = Math.clamp(nether, NETHER_GAME, NETHER_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
+		slopeShapes = Math.max(1, Math.min(SLOPE_SHAPES, slopeShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();
 		}
