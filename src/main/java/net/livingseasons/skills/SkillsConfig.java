@@ -38,6 +38,11 @@ public final class SkillsConfig {
 	/** Show "+XP" above the hotbar while you work. */
 	public boolean xpPopups = true;
 
+	/** Paths: five ways to play that grow with your skills and never end. */
+	public boolean paths = true;
+	/** How much faster your main path grows (0.5 = +50%). */
+	public float mainPathBonus = 0.5f;
+
 	/** How often a skill at level 100 can start again. 0 turns prestige off. */
 	public int maxPrestige = 5;
 	/** How much more XP each prestige asks for: 0.5 = 1.5 times as much in Prestige I, twice as much in Prestige II. */
@@ -111,6 +116,7 @@ public final class SkillsConfig {
 		fellingTimeAtLevel1 = Math.clamp(fellingTimeAtLevel1, 0.01f, 20f);
 		fellingTimeAtLevel100 = Math.clamp(fellingTimeAtLevel100, 0.01f, 20f);
 		xpCurveMultiplier = Math.clamp(xpCurveMultiplier, 0.01f, 100f);
+		mainPathBonus = Math.clamp(mainPathBonus, 0f, 10f);
 		maxPrestige = Math.clamp(maxPrestige, 0, 10);
 		prestigeXpStep = Math.clamp(prestigeXpStep, 0f, 10f);
 		pointsPerPrestige = Math.clamp(pointsPerPrestige, 0, 12);

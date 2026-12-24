@@ -109,6 +109,7 @@ public final class Deeds {
 
 	/** Something happened n times: counts it as "kind", by season, by key and by both, and counts how many different keys there were. */
 	public static void event(ServerPlayer player, String kind, String key, int n) {
+		net.livingseasons.paths.Paths.deed(player, kind, key);
 		String season = seasonSuffix();
 		String byKey = kind + "/" + key;
 		Tally tally = tally(player);

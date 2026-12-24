@@ -62,6 +62,9 @@ final class SettingsPack implements PackResources {
 		} else {
 			scale(LivingSeasons.id(DENSITY + "v2/ridges_raw.json"), s.mountainSteepness);
 		}
+		if (s.riverShapes >= 2) {
+			rivers(s);
+		}
 		scale(LivingSeasons.id(DENSITY + "v2/temperature_raw.json"), 1 / s.biomeSize);
 		scale(vanilla(DENSITY + "vegetation.json"), 1 / s.biomeSize);
 		// 26.1 and 26.2 keep these inside the noise settings, later versions in their own files.
@@ -105,7 +108,7 @@ final class SettingsPack implements PackResources {
 		put(vanilla(DENSITY + "jaggedness.json"), new JsonPrimitive(0.0));
 		scale(LivingSeasons.id(DENSITY + "v2/gentle/continents.json"), 1 / s.continentSize);
 		// Their edges get wider too.
-		scale(LivingSeasons.id(DENSITY + "v2/gentle/massifs.json"), 1 / high);
+		scale(LivingSeasons.id(DENSITY + "v2/gentle/massifs.json"), 1 / (s.slopeShapes >= 3 ? Math.pow(high, 0.6) : high));
 		for (String name : new String[] {"ridges_raw", "ridges_banded", "mountain_mask", "mountains", "highland", "erosion", "factor"}) {
 			JsonElement json = read(LivingSeasons.id(DENSITY + "v2/gentle/" + name + ".json"));
 			if (name.equals("ridges_raw")) {
@@ -115,6 +118,39 @@ final class SettingsPack implements PackResources {
 			}
 			put(name.equals("factor") ? vanilla(DENSITY + "factor.json") : LivingSeasons.id(DENSITY + "v2/" + name + ".json"), json);
 		}
+		if (s.slopeShapes >= 3) {
+			pointedPeaks(s);
+		}
+	}
+
+	/** Summits with a tip on top of soft foothills, see PeakNetwork. Their feet are as wide as the summits are high. */
+	private void pointedPeaks(WorldSettings s) throws IOException {
+		double height = Math.min(3, 2.7 * s.mountainHeight);
+		number("mountain_height", height);
+		number("coast_rise", 5.5 / Math.pow(Math.max(1, height / 2.7 * heightScale(s.worldTop)), 0.8));
+		double foot = 4.0 * 128 * height * Math.max(0.5, heightScale(s.worldTop)) * 0.7 / s.mountainSteepness;
+		for (String name : new String[] {"mountain_mask", "mountains", "natural_land"}) {
+			JsonObject json = read(LivingSeasons.id(DENSITY + "v2/peaks/" + name + ".json")).getAsJsonObject();
+			if (name.equals("mountain_mask")) {
+				JsonObject peaks = json.getAsJsonObject("input");
+				peaks.addProperty("foot", foot);
+				peaks.addProperty("spacing", Math.max(500, 0.58 * foot));
+			}
+			put(LivingSeasons.id(DENSITY + "v2/" + name + ".json"), json);
+		}
+	}
+
+	/** Rivers that join each other and reach the sea, in valleys as wide as the slopes ask for. */
+	private void rivers(WorldSettings s) throws IOException {
+		// Gentle slopes rise by about 0.6 blocks a block beside a river.
+		double reach = s.mountainSteepness < 1 ? 720 * Math.max(0.6, heightScale(s.worldTop)) * 0.7 / s.mountainSteepness : 330 / s.mountainSteepness;
+		Identifier id = LivingSeasons.id(DENSITY + "v2/rivers/valley.json");
+		JsonObject json = read(id).getAsJsonObject(), rivers = json.getAsJsonObject("input");
+		rivers.addProperty("spacing", 500 * Math.pow(s.continentSize, 0.7));
+		rivers.addProperty("reach", reach);
+		rivers.addProperty("width", s.riverWidth);
+		put(id, json);
+		put(LivingSeasons.id(DENSITY + "v2/ridges.json"), read(LivingSeasons.id(DENSITY + "v2/rivers/ridges.json")));
 	}
 
 	private void plentyFlowers() throws IOException {

@@ -3,6 +3,25 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.43.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Five paths that never end:** Fighter, Explorer, Settler, Rider and Trader. Whatever you do moves the path it belongs to, and there is always a next level. Find them under **Paths** at the top of the K book.
+- **Pick a main path.** It grows 50% faster and shows its title behind your name in the player list. You still walk all the others, and you can switch whenever you like without losing anything.
+- **Quests of its own for every path.** Three are always open, from small to big, and a new one comes as soon as you collect one.
+- **A gift for every level,** made for the path, and a big one with diamonds and a rune every 10 levels.
+- **15 perks,** three on each path. Once you have one it works for good, whichever path is your main one.
+- Skills you already have give your paths a head start, with a few gifts waiting on each. Skills, perks and prestiges stay as they are.
+
+## 1.42.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.
+
+- **Rivers belong together.** Every river now runs to the sea. Rivers join on the way and get wider, and some cut right through the mountains. The sea can also be a large inland one. There are fewer rivers than before, but no more that begin and end nowhere.
+- **Pointed peaks with gentle slopes.** With Slopes on gentle, wide foothills now rise slowly to pointed peaks with ridges between them, instead of round tops. With the highest mountains, peaks are often lower than in 1.41.0 (about 530 to 730 blocks high on the seeds we measured), because there are more of them and each needs room for its slopes.
+- **Dragon blood trees.** Wide green umbrellas on red branches, like those on the island of Socotra. They have their own biome, the Dragon Blood Hills: dry, rocky hills in warm lands.
+
 ## 1.41.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.

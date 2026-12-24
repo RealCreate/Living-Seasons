@@ -49,6 +49,7 @@ public class LivingSeasons implements ModInitializer {
 		SeasonServer.init();
 		MapSketches.init();
 		net.livingseasons.skills.Skills.init();
+		net.livingseasons.paths.Paths.init();
 		// After Skills, whose perks double what a mob drops: that is for its usual drops only.
 		net.livingseasons.danger.DangerZones.init();
 		// Last, so that nothing above doubles the runes that a mob drops.

@@ -54,7 +54,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 </tr>
 </table>
 
-47 new biomes join Minecraft's own, and every tree is grown from rules for its species, so no two are alike. Giant ones reach 120 blocks. Mountains rise to about y 450, and you set their height, the rivers, the trees and much more when you create the world.
+48 new biomes join Minecraft's own, and every tree is grown from rules for its species, so no two are alike. Giant ones reach 120 blocks. Mountains rise to about y 450, and you set their height, the rivers, the trees and much more when you create the world.
 
 **[Read more about the world →](docs/guide/world.md)**
 
@@ -100,6 +100,7 @@ Roads link the villages, cross rivers on bridges and go through mountains in min
 </table>
 
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
+- **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.

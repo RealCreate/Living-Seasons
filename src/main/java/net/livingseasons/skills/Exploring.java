@@ -1,5 +1,7 @@
 package net.livingseasons.skills;
 
+import net.livingseasons.paths.PathGoals;
+import net.livingseasons.paths.PathQuests;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -125,6 +127,7 @@ public final class Exploring {
 		long dimension = dimension(level.dimension());
 		if (seen.land.add(stretch(level.dimension(), pos.getX(), pos.getZ()))) {
 			xp += LAND_XP;
+			PathQuests.happened(player, PathGoals.Event.LAND, "", 1);
 		}
 		ResourceKey<Biome> biome = level.getBiome(pos).unwrapKey().orElse(null);
 		if (biome != null && seen.biomes.add((abroad ? "*" : "") + biome.identifier())) {

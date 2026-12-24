@@ -11,6 +11,8 @@ import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneDrops;
 import net.livingseasons.danger.Danger;
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -249,7 +251,7 @@ public final class Quests {
 		if (quest.isAmends()) {
 			return new Offer(key, quest.id(), state, shown, 0, 0, cfg.amends, ItemStack.EMPTY);
 		}
-		return new Offer(key, quest.id(), state, shown, Math.round(EMERALDS[quest.tier()] * cfg.questRewards), xp(player, quest), cfg.quest[quest.tier()], extra(player.level(), town, key, quest));
+		return new Offer(key, quest.id(), state, shown, Math.round(EMERALDS[quest.tier()] * cfg.questRewards * (Paths.has(player, PathPerk.GOLDEN_TONGUE) ? 1.5f : 1f)), xp(player, quest), cfg.quest[quest.tier()], extra(player.level(), town, key, quest));
 	}
 
 	private static int xp(ServerPlayer player, Quest quest) {

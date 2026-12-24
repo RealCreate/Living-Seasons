@@ -35,8 +35,13 @@ public final class WorldSettings {
 	public static final int TOP_STEP = 16;
 	/** The newest look of our rocks: 1 is that of 1.2.1 to 1.3.1, 2 has low reefs in the sea, bare stacks on rocky shores and no grass under water. */
 	public static final int ROCK_SHAPES = 2;
-	/** What gentle slopes are: 1 is that of 1.2.1 to 1.40.5, wider valleys only; 2 also has wide, round mountains with foothills. */
-	public static final int SLOPE_SHAPES = 2;
+	/**
+	 * What gentle slopes are: 1 is that of 1.2.1 to 1.40.5, wider valleys only; 2 also has wide, round mountains with foothills, as in 1.41.0;
+	 * 3 has pointed tops on them.
+	 */
+	public static final int SLOPE_SHAPES = 3;
+	/** What rivers are: 1 follows the valleys of a noise, as up to 1.41.0; 2 joins them and leads all of them to the sea. */
+	public static final int RIVER_SHAPES = 2;
 	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages, 3 also to ocean monuments. */
 	public static final int GROUND_SHAPES = 3;
 	/** Nothing of Biomes O' Plenty, its biomes on our map, or only its woods and plants in our own biomes. */
@@ -92,6 +97,8 @@ public final class WorldSettings {
 	public int groundShapes = GROUND_SHAPES;
 	/** Which gentle slopes this world has. Like rockShapes, a world keeps what it was made with; files without it mean 1. */
 	public int slopeShapes = SLOPE_SHAPES;
+	/** Which rivers this world has. Like rockShapes, a world keeps what it was made with; files without it mean 1. */
+	public int riverShapes = RIVER_SHAPES;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/**
@@ -138,6 +145,7 @@ public final class WorldSettings {
 		}
 		settings.rockShapes = ROCK_SHAPES;
 		settings.slopeShapes = SLOPE_SHAPES;
+		settings.riverShapes = RIVER_SHAPES;
 		settings.groundShapes = GROUND_SHAPES;
 		settings.fallenPetals = true;
 		settings.setYungsStructures(!settings.yungsStructures.isEmpty());
@@ -174,6 +182,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("slopeShapes")) {
 				json.addProperty("slopeShapes", 1);
+			}
+			if (!json.has("riverShapes")) {
+				json.addProperty("riverShapes", 1);
 			}
 			if (!json.has("groundShapes")) {
 				json.addProperty("groundShapes", 0);
@@ -239,6 +250,7 @@ public final class WorldSettings {
 		nether = Math.clamp(nether, NETHER_GAME, NETHER_OURS);
 		rockShapes = Math.max(1, Math.min(ROCK_SHAPES, rockShapes));
 		slopeShapes = Math.max(1, Math.min(SLOPE_SHAPES, slopeShapes));
+		riverShapes = Math.max(1, Math.min(RIVER_SHAPES, riverShapes));
 		if (yungsStructures == null) {
 			yungsStructures = List.of();
 		}
@@ -259,7 +271,7 @@ public final class WorldSettings {
 
 	/** True when the terrain files need no changes, only the parts that Java reads differ at most. */
 	boolean hasDefaultTerrain() {
-		return worldTop == DEFAULT_TOP && mountainHeight == 1 && mountainSteepness == 1 && riverWidth == 1
+		return riverShapes == 1 && worldTop == DEFAULT_TOP && mountainHeight == 1 && mountainSteepness == 1 && riverWidth == 1
 				&& continentSize == 1 && biomeSize == 1 && caveSize == 1;
 	}
 
