@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.40.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The elder dragon.** One in every world, larger than the Ender Dragon, nearly black, with a crown of seven crystals and the powers of all seven varieties. It sleeps far out in the End, and nobody can see it.
+- **Seven clues.** Every variety of dragon remembers a piece of the way. Give your own grown dragon a star shard, defeat wild ones, or search the chests of the End. All seven memories make the Elder Chart, which leads to the lair.
+- **The Potion of Elder Sight** shows it to you. Its recipe takes Alchemy level 60 to read and level 75 to brew, with ender amber.
+- **A fight in eight stages**, one for each power and then all at once.
+- **Ride it.** Whoever beats it becomes its friend and gets a horn that calls it from anywhere. It races faster than any other dragon with the sprint key, breathes all seven elements with `R`, and fires seven bolts with `G`. On a server everyone can earn the same dragon.
+- Wild dragons of all seven varieties now nest in the End.
+- Five new advancements, and new settings in `config/livingseasons-elder.json`.
+
 ## 1.38.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
