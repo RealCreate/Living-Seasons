@@ -99,6 +99,8 @@ final class RoadPlanner {
 	private static final int SLOPES = 32;
 	/** A road with more faults than this is not built. */
 	private static final double UNFIT = 60;
+	/** Where the best road so far has more faults than this, other manners do not help either. */
+	private static final double HOPELESS = 200;
 	/** A road cuts this deep into the land where it runs through no mine. */
 	private static final int MAX_CUTTING = 12;
 	/** Limits for the depth of a cutting and the height of a bank where there is no gentler way. */
@@ -141,6 +143,8 @@ final class RoadPlanner {
 	/** How often the route is rounded off. A road that winds up a mountain needs its bends. */
 	private Manner manner = Manner.PLAIN;
 	private boolean reachable;
+	/** The faults of the best road that the last tries found. */
+	private double least;
 	/** Where the last road that was tried lies so deep in a slope that it should rather be a mine. */
 	private final List<Gap> cuts = new ArrayList<>();
 	private int rounds = 8;
@@ -178,6 +182,7 @@ final class RoadPlanner {
 		if (!network.climbs()) {
 			return attempts();
 		}
+		double nearest = Double.MAX_VALUE;
 		// In steep land each manner finds ways that the others miss.
 		for (Manner way : Manner.values()) {
 			manner = way;
@@ -189,6 +194,12 @@ final class RoadPlanner {
 			if (road != null || !reachable) {
 				return road;
 			}
+			nearest = Math.min(nearest, least);
+			boolean untold = way == Manner.PLAIN && nearest == Double.MAX_VALUE;
+			if (nearest > HOPELESS && !untold) {
+				// No try came close, such as between high peaks. The search is slow, and new land waits for it.
+				return null;
+			}
 		}
 		return null;
 	}
@@ -198,7 +209,7 @@ final class RoadPlanner {
 		villages.add(a);
 		villages.add(b);
 		Road best = null;
-		double least = Double.MAX_VALUE;
+		least = Double.MAX_VALUE;
 		int stuck = 0;
 		reachable = true;
 		for (int attempt = 0; attempt < (manner == Manner.PLAIN ? ATTEMPTS : MORE_ATTEMPTS); attempt++) {
@@ -302,6 +313,11 @@ final class RoadPlanner {
 			if (road.wide() && home > FIRM + TURN && road.kind[i] == Road.GROUND && turn(road, i) > MAX_TURN * 1.4) {
 				fault = Math.max(fault, 4);
 			}
+			if (network.climbs() && road.kind[i] == Road.BRIDGE && (i + 3 >= road.length || i < 3 || road.kind[i + 3] != Road.BRIDGE || road.kind[i - 3] != Road.BRIDGE)
+					&& corner(road, i)) {
+				// The parapet of a bridge leaves no room to turn.
+				fault = Math.max(fault, UNFIT / 4);
+			}
 			if (fault > 0) {
 				score += fault;
 				if (i - last >= 24) {
@@ -311,6 +327,20 @@ final class RoadPlanner {
 			}
 		}
 		return score;
+	}
+
+	/** Whether the road goes round a corner right at the end of a bridge that is close to one of its points. */
+	private static boolean corner(Road road, int i) {
+		for (int k = Math.max(5, i - 4); k <= Math.min(road.length - 6, i + 4); k++) {
+			double x1 = road.x[k] - road.x[k - 5];
+			double z1 = road.z[k] - road.z[k - 5];
+			double x2 = road.x[k + 5] - road.x[k];
+			double z2 = road.z[k + 5] - road.z[k];
+			if (x1 * x2 + z1 * z2 < Math.cos(MAX_TURN) * Math.hypot(x1, z1) * Math.hypot(x2, z2)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** By how much, in radians, the road turns around one of its points. */
