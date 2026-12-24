@@ -461,6 +461,25 @@ final class RoadBuilder {
 		return false;
 	}
 
+	/** Whether the road lies a block lower right next to a column, also across its corners, without a slab to climb up on. */
+	private boolean dropsNext(List<Road> roads, int x, int z, int height) {
+		int cx = chunk.getPos().x();
+		int cz = chunk.getPos().z();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				Spot next = dx == 0 && dz == 0 ? null : nearest(roads, cx, cz, x + dx, z + dz);
+				if (next == null || next.distance >= next.road.half || next.road.kind[next.index] != Road.GROUND) {
+					continue;
+				}
+				int there = height(network, roads, cx, cz, next, x + dx, z + dz);
+				if (there < height && !stepsUp(roads, x + dx, z + dz, there)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** Whether the road goes up or down so close by that columns off its middle may need a slab of their own. */
 	private static boolean bends(Road road, int index) {
 		for (int i = Math.max(1, index - road.half); i <= Math.min(road.length - 1, index + road.half); i++) {
@@ -514,6 +533,10 @@ final class RoadBuilder {
 					// Slabs only where a block follows: the road's own steps may have moved.
 					boolean moved = joined || network.climbs() && slopesTogether(roads, chunk.getPos().x(), chunk.getPos().z(), spot, x, z, 6);
 					step = moved ? up : step || up;
+				}
+				if (step && network.climbs() && dropsNext(roads, x, z, planned)) {
+					// A slab here would make one step too high for a cart. Without it there are two that are not.
+					step = false;
 				}
 				ground(spot, x, z, target, ground, step);
 			}
