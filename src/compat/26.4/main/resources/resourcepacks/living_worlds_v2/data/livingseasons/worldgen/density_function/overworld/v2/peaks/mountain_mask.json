@@ -1,0 +1,9 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "livingseasons:peaks",
+  "mask": "livingseasons:overworld/v2/peaks/summits",
+  "spacing": 700.0,
+  "foot": 1000.0
+ }
+}

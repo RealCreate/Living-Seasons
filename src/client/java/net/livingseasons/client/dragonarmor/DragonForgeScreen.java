@@ -4,616 +4,725 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.Runes;
 import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.DrawnButton;
-import net.livingseasons.client.compat.DrawnScreen;
+import net.livingseasons.client.workshop.WorkshopScreen;
+import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.dragonarmor.DragonConfig;
+import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonPayloads;
+import net.livingseasons.dragonarmor.DragonTools;
 import net.livingseasons.dragonarmor.Dragoncraft;
 import net.livingseasons.dragonarmor.Work;
-import net.livingseasons.skills.Skill;
-import net.livingseasons.skills.SkillData;
-import net.livingseasons.skills.Skills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * The book of the dragon forge. The left page holds your armor and the four things the craft teaches, the right page what
- * the chosen work does for the chosen piece and what it takes. The colors are those of the skills book: gold is done, blue is
- * your choice, green is there, red is missing and faded is still locked.
+ * The dragon forge. The gear lies on the anvil in the middle, and the seven kinds of dragons are sockets in an arch above it:
+ * scales for armor, dust for tools and weapons. What has been forged in shines over to the gear. The elder dragon waits in the
+ * fire below, and opens once all seven are there. A second page is the mill, which splits scales and grinds shards.
  */
-public class DragonForgeScreen extends DrawnScreen {
-	private static final Identifier BOOK = LivingSeasons.id("textures/gui/skills/book.png");
-	private static final Identifier PARTS = LivingSeasons.id("textures/gui/skills/parts.png");
-	private static final Identifier TOOLTIP = LivingSeasons.id("skills");
-	private static final Style HEADING = Style.EMPTY.withFont(new FontDescription.Resource(LivingSeasons.id("heading")));
-
-	private static final int INK = 0xFF3B2716;
-	private static final int FADED = 0xFF7A6040;
-	private static final int RED = 0xFF9E2A1E;
-	private static final int BLUE = 0xFF2C4E8E;
-	private static final int GREEN = 0xFF4C7428;
-	private static final int GOLD = 0xFFCE982C;
-	private static final int GOLD_LIGHT = 0xFFF6D676;
-	private static final int GOLD_INK = 0xFF7A4E10;
-	private static final int TROUGH = 0xFFB89C6C;
-	private static final int TROUGH_EDGE = 0xFF80643C;
-	private static final int VEIL = 0xA8D4BC90;
-
-	private static final int BOOK_W = 400;
-	private static final int BOOK_H = 228;
-	private static final int LEFT = 20;
-	private static final int RIGHT = 217;
-	private static final int PAGE_W = 162;
-	private static final int GEAR_Y = 44;
-	private static final int GEAR_COLUMNS = 6;
-	private static final int GEAR_SHOWN = 12;
-	private static final int CRAFT_Y = 106;
-	private static final int WORKS_Y = 38;
-	private static final int LINES_Y = 72;
-	private static final int PRICE_Y = 152;
-	private static final int BUTTON_Y = 180;
+public class DragonForgeScreen extends WorkshopScreen {
+	private static final Identifier FIRE = LivingSeasons.id("textures/gui/workshop/fire.png");
+	private static final int EMBER = 0xFFE8C468;
+	private static final int ANVIL_Y = 100;
+	private static final int ARCH_Y = 104;
+	private static final int ARCH = 57;
+	private static final int ELDER_Y = 160;
+	private static final int TABS_Y = 187;
+	private static final int MILL_Y = 38;
+	private static final int MILL_ROW = 20;
 
 	private final DragonPayloads.Open forge;
-	private final List<Hint> hints = new ArrayList<>();
-	private int slot = -1;
 	private Work work = Work.SCALES;
-	private int seen;
+	private @Nullable DragonKind kind;
+	private boolean mill;
+	private boolean scraping;
 	private long flashed;
-	private float scale = 1f;
-	private int originX;
-	private int originY;
-
-	private record Hint(int x, int y, int w, int h, List<Component> lines) {
-	}
+	private List<Price> prices = List.of();
 
 	public DragonForgeScreen(DragonPayloads.Open forge) {
-		super(Component.translatable("block.livingseasons.dragon_forge"));
+		super(Component.translatable("block.livingseasons.dragon_forge"), "forge", false);
 		this.forge = forge;
 	}
 
 	void flash(Work done) {
-		if (done != Work.SPLIT) {
+		if (!done.isMill() && done != Work.SCRAPE) {
 			flashed = Util.getMillis();
 		}
 	}
 
 	// --- State ---
 
-	private Inventory inventory() {
-		return minecraft.player.getInventory();
+	@Override
+	protected BlockPos block() {
+		return forge.forge();
 	}
-
-	private SkillData data() {
-		return Skills.data(minecraft.player);
-	}
-
-	private boolean creative() {
-		return minecraft.player.isCreative();
-	}
-
-	private ItemStack gear() {
-		return slot < 0 ? ItemStack.EMPTY : inventory().getItem(slot);
-	}
-
-	private boolean isChest() {
-		return DragonGear.slot(gear()) == EquipmentSlot.CHEST;
-	}
-
-	private int count(net.minecraft.world.item.Item item) {
-		return Runes.count(inventory(), DragonArmor.plain(item));
-	}
-
-	private boolean open(Work work, int level) {
-		return creative() || Dragoncraft.open(data(), forge.step(work, level));
-	}
-
-	private boolean affordable(DragonConfig.Step price, Work work) {
-		return creative() || count(DragonArmor.part(work)) >= price.parts() && count(DragonArmor.glue()) >= price.glue() && minecraft.player.experienceLevel >= price.xp();
-	}
-
-	/** How far the chosen kind of work has come on the chosen piece. */
-	private int done() {
-		DragonGear g = DragonGear.of(gear());
-		return switch (work) {
-			case SCALES -> g.scales();
-			case WINGS -> g.wings() ? 1 : 0;
-			case SHARDS -> g.shards();
-			case SPLIT -> 0;
-		};
-	}
-
-	private int state() {
-		int hash = data().hashCode() * 31 + minecraft.player.experienceLevel;
-		for (int i = 0; i < inventory().getContainerSize(); i++) {
-			ItemStack s = inventory().getItem(i);
-			hash = hash * 31 + (s.isEmpty() ? 0 : ItemStack.hashItemAndComponents(s) * 31 + s.getCount());
-		}
-		return hash;
-	}
-
-	// --- Building ---
 
 	@Override
-	protected void init() {
-		if (minecraft == null || minecraft.player == null) {
-			return;
-		}
-		seen = state();
-		scale = Math.min(1f, Math.min((width - 4) / (float) BOOK_W, (height - 4) / (float) BOOK_H));
-		originX = Math.round((width - BOOK_W * scale) / 2f);
-		originY = Math.round((height - BOOK_H * scale) / 2f);
-		hints.clear();
+	protected int rackRows() {
+		return 5;
+	}
 
+	@Override
+	protected List<Integer> gearSlots() {
 		List<Integer> slots = new ArrayList<>();
 		// What is worn first, from head to feet, then the rest.
-		for (int i = inventory().getContainerSize() - 1; i >= 0; i--) {
-			if (i >= Inventory.INVENTORY_SIZE && DragonGear.slot(inventory().getItem(i)) != null) {
-				slots.add(i);
-			}
-		}
-		slots.sort(java.util.Comparator.comparing((Integer i) -> DragonGear.slot(inventory().getItem(i))).reversed());
-		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+		for (int i = Inventory.INVENTORY_SIZE; i < inventory().getContainerSize(); i++) {
 			if (DragonGear.slot(inventory().getItem(i)) != null) {
 				slots.add(i);
 			}
 		}
-		if (!slots.contains(slot)) {
-			int hand = inventory().getSelectedSlot();
-			slot = slots.contains(hand) ? hand : slots.isEmpty() ? -1 : slots.getFirst();
-			work = Work.SCALES;
-		}
-		for (int i = 0; i < Math.min(slots.size(), GEAR_SHOWN); i++) {
-			addRenderableWidget(new GearButton(slots.get(i), LEFT + 1 + i % GEAR_COLUMNS * 27, GEAR_Y + i / GEAR_COLUMNS * 27));
-		}
-		Work[] craft = {Work.SCALES, Work.SPLIT, Work.WINGS, Work.SHARDS};
-		for (int i = 0; i < craft.length; i++) {
-			hints.add(new Hint(LEFT, CRAFT_Y + i * 22, craft[i] == Work.SPLIT ? 116 : PAGE_W, 21, List.of(
-				Component.translatable("livingseasons.dragon_forge." + key(craft[i])).withStyle(ChatFormatting.GOLD),
-				Component.translatable("livingseasons.dragon_forge." + key(craft[i]) + ".about", forge.shardsPerScale()).withStyle(ChatFormatting.WHITE))));
-		}
-		addRenderableWidget(new SplitButton());
-		hints.add(new Hint(LEFT + 2, 21, 13, 13, List.of(gold("How dragon armor works"),
-			text("Defeat the Ender Dragon for scales. Now and then it leaves its wings. Living dragons lose a scale once in a while."),
-			text("Your armor keeps its runes and its name, and diamond can still become netherite."),
-			text("Everything is held by " + new ItemStack(DragonArmor.glue()).getHoverName().getString() + ", which you find by exploring the End."),
-			plain("All four pieces with scales shrug off dragon's breath, and roar when you are in danger."))));
-		if (slot >= 0) {
-			if (!isChest()) {
-				work = Work.SCALES;
-			}
-			Work[] works = isChest() ? new Work[]{Work.SCALES, Work.WINGS, Work.SHARDS} : new Work[]{Work.SCALES};
-			for (int i = 0; i < works.length; i++) {
-				addRenderableWidget(new WorkButton(works[i], RIGHT + i * 55));
-			}
-			int next = work.next(gear());
-			if (next > 0) {
-				DragonConfig.Step price = Dragoncraft.price(forge.step(work, next), work, data());
-				addPriceHints(price);
-				addRenderableWidget(new GraftButton(next, price));
+		slots.sort(Comparator.comparing((Integer i) -> DragonGear.slot(inventory().getItem(i))).reversed());
+		for (int i = 0; i < inventory().getContainerSize(); i++) {
+			ItemStack s = inventory().getItem(i);
+			if (!slots.contains(i) && (DragonGear.slot(s) != null || DragonTools.fits(s))) {
+				slots.add(i);
 			}
 		}
-		addRenderableWidget(new CloseRibbon());
+		return slots;
 	}
 
-	private static String key(Work work) {
-		return work.name().toLowerCase(java.util.Locale.ROOT);
+	private boolean isArmor() {
+		return DragonGear.slot(gear()) != null;
 	}
 
-	private void addPriceHints(DragonConfig.Step price) {
-		int i = 0;
-		for (Object[] p : new Object[][]{{DragonArmor.part(work), price.parts()}, {DragonArmor.glue(), price.glue()}}) {
-			net.minecraft.world.item.Item item = (net.minecraft.world.item.Item) p[0];
-			if ((int) p[1] > 0) {
-				hints.add(new Hint(RIGHT + i++ * 41, PRICE_Y, 40, 20, List.of(gold(new ItemStack(item).getHoverName().getString()), text("Takes " + p[1] + ", you have " + count(item) + "."))));
+	/** Goes to the next step that the chosen gear is ready for. */
+	@Override
+	protected void chosen() {
+		mill = false;
+		scraping = false;
+		kind = null;
+		ItemStack gear = gear();
+		DragonEssence essence = DragonEssence.of(gear);
+		if (isArmor()) {
+			work = DragonGear.of(gear).scales() < DragonGear.MAX ? Work.SCALES : essence.whole() ? Work.ELDER : Work.ELEMENT;
+			if (work == Work.ELEMENT) {
+				kind = likely(essence, false);
+			}
+		} else {
+			work = Work.INFUSE;
+			kind = essence.isEmpty() ? likely(essence, true) : essence.kinds().getFirst();
+		}
+	}
+
+	/** A kind that is not on the gear yet, one the player has something of if there is any. */
+	private DragonKind likely(DragonEssence essence, boolean dust) {
+		DragonKind first = null;
+		for (DragonKind k : DragonKind.values()) {
+			if (!essence.has(k)) {
+				if (count((dust ? DragonArmor.DUSTS : DragonArmor.SCALES).get(k)) > 0) {
+					return k;
+				}
+				first = first == null ? k : first;
 			}
 		}
+		return first == null ? DragonKind.VOID : first;
+	}
+
+	private int count(Item item) {
+		return Runes.count(inventory(), DragonArmor.plain(item));
+	}
+
+	private DragonConfig.Step step(int level) {
+		return forge.step(work, level, work == Work.INFUSE && DragonArmor.second(gear(), kind));
+	}
+
+	private boolean open(DragonConfig.Step step) {
+		return creative() || Dragoncraft.open(data(), step);
+	}
+
+	/** Why the chosen work can't be done yet, whatever the player has with them, or null. */
+	private @Nullable String missing(int next) {
+		ItemStack gear = gear();
+		if (!work.ready(gear, kind)) {
+			return switch (work) {
+				case WINGS -> "Needs dragon scales first";
+				case SHARDS -> "Needs dragon wings first";
+				case ELEMENT -> "Needs dragon scales III first";
+				case ELDER -> "Needs all seven kinds first";
+				default -> "Holds two kinds already";
+			};
+		}
+		DragonConfig.Step step = step(next);
+		return open(step) ? null : "Needs Dragoncraft " + step.level();
+	}
+
+	@Override
+	protected List<Component> about(ItemStack stack) {
+		List<Component> lines = new ArrayList<>();
+		DragonGear gear = DragonGear.of(stack);
+		DragonEssence essence = DragonEssence.of(stack);
+		if (gear.scales() > 0) {
+			lines.add(Component.translatable("livingseasons.dragon_armor.scales", DragonArmorClient.roman(gear.scales())).withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
+		if (gear.wings()) {
+			lines.add(Component.translatable(gear.shards() > 0 ? "livingseasons.dragon_armor.wings.shards" : "livingseasons.dragon_armor.wings", DragonArmorClient.roman(gear.shards())).withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
+		boolean armor = DragonGear.slot(stack) != null;
+		for (DragonKind k : essence.kinds()) {
+			lines.add(DragonArmorClient.name(k).append(armor ? "" : " " + DragonArmorClient.roman(essence.level(k))).withColor(EssenceLook.color(k)));
+		}
+		if (essence.elder()) {
+			lines.add(Component.translatable("livingseasons.essence.elder").withStyle(ChatFormatting.GOLD));
+		}
+		if (lines.isEmpty()) {
+			lines.add(plain("Nothing from dragons on it yet"));
+		}
+		return lines;
+	}
+
+	// --- Building ---
+
+	private static int socketX(DragonKind kind) {
+		return MIDDLE - 1 + Math.round(ARCH * Mth.cos((180 + 30 * kind.ordinal()) * Mth.DEG_TO_RAD));
+	}
+
+	private static int socketY(DragonKind kind) {
+		return ARCH_Y + Math.round(ARCH * Mth.sin((180 + 30 * kind.ordinal()) * Mth.DEG_TO_RAD));
+	}
+
+	@Override
+	protected void build() {
+		help(82, 18, gold("How the dragon forge works"),
+			text("Armor climbs step by step: scales of the Ender Dragon I to III, then a scale of each of the seven kinds, then those of the elder dragon."),
+			text("The dragons you raise give scales when they are grown. Brush yours now and then for more."),
+			text("Split scales into shards and grind them to dust at the mill. Dust goes into tools and weapons, two kinds in each."),
+			plain("Everything is held by " + new ItemStack(DragonArmor.glue()).getHoverName().getString() + ", which you find by exploring the End."));
+		addRenderableWidget(new MillButton());
+		prices = List.of();
+		if (mill) {
+			buildMill();
+			return;
+		}
+		if (slot < 0) {
+			return;
+		}
+		for (DragonKind k : DragonKind.values()) {
+			addRenderableWidget(new Socket(k));
+		}
+		if (isArmor()) {
+			addRenderableWidget(new ElderSocket());
+			boolean chest = DragonGear.slot(gear()) == EquipmentSlot.CHEST;
+			Work[] tabs = chest ? new Work[]{Work.SCALES, Work.WINGS, Work.SHARDS} : new Work[]{Work.SCALES};
+			for (int i = 0; i < tabs.length; i++) {
+				addRenderableWidget(new TabButton(tabs[i], MIDDLE - 1 - tabs.length * 22 + i * 44));
+			}
+		}
+		int next = work.next(gear(), kind);
+		boolean dusted = work == Work.INFUSE && DragonEssence.of(gear()).has(kind);
+		if (next > 0) {
+			boolean possible = missing(next) == null;
+			if (possible) {
+				prices = prices(Dragoncraft.price(step(next), work, data()));
+				priceHints(prices);
+			}
+			boolean affordable = creative() || prices.stream().allMatch(p -> p.color() == GREEN);
+			addRenderableWidget(new ForgeButton(next, dusted ? 74 : SHEET_W, possible && affordable));
+		}
+		if (dusted) {
+			addRenderableWidget(new ScrapeButton(next > 0 ? SHEET + 77 : SHEET + 38));
+		}
+	}
+
+	private List<Price> prices(DragonConfig.Step price) {
+		List<Price> out = new ArrayList<>();
+		add(out, DragonArmor.part(work, kind), price.parts());
+		add(out, DragonArmor.glue(), price.glue());
 		if (price.xp() > 0) {
-			hints.add(new Hint(RIGHT + i * 41, PRICE_Y, 40, 20, List.of(gold("Experience levels"), text("Takes " + price.xp() + ", you have " + minecraft.player.experienceLevel + "."),
-				plain("Your Dragoncraft level makes this cheaper."))));
+			int have = minecraft.player.experienceLevel;
+			out.add(new Price(new ItemStack(Items.EXPERIENCE_BOTTLE), price.xp(), have >= price.xp() || creative() ? GREEN : RED, List.of(gold("Experience levels"),
+				text("Takes " + price.xp() + ", you have " + have + "."), plain("Your Dragoncraft level makes this cheaper."))));
+		}
+		return out;
+	}
+
+	private void add(List<Price> out, Item item, int n) {
+		if (n > 0) {
+			int have = count(item);
+			out.add(new Price(new ItemStack(item), n, have >= n || creative() ? GREEN : RED, List.of(gold(new ItemStack(item).getHoverName().getString()), text("Takes " + n + ", you have " + have + "."))));
+		}
+	}
+
+	/** The mill has a row for the Ender Dragon and one for each kind: scales on the left, then shards, then dust. */
+	private void buildMill() {
+		for (int i = 0; i <= DragonKind.values().length; i++) {
+			DragonKind k = i == 0 ? null : DragonKind.of(i - 1);
+			int y = MILL_Y + i * MILL_ROW;
+			addRenderableWidget(new ArrowButton(Work.SPLIT, k, 140, y + 3));
+			if (k != null) {
+				addRenderableWidget(new ArrowButton(Work.GRIND, k, 191, y + 3));
+			}
 		}
 	}
 
 	// --- Drawing ---
 
-	private void push(GuiGraphicsExtractor g) {
-		g.pose().pushMatrix();
-		g.pose().translate(originX, originY);
-		g.pose().scale(scale, scale);
-	}
-
 	@Override
-	protected void drawBehind(GuiGraphicsExtractor g) {
-		if (minecraft == null || minecraft.player == null) {
+	protected void paint(GuiGraphicsExtractor g) {
+		if (mill) {
+			paintMill(g);
 			return;
 		}
-		push(g);
-		ClientCompat.blit(g, BOOK, 0, 0, 0, 0, BOOK_W, BOOK_H, 512, 256);
-		centered(g, Component.literal("Dragon Forge").withStyle(HEADING), LEFT + PAGE_W / 2, 23, RED);
-		part(g, LEFT + 1, 33, 0, 160, 160, 7);
-		part(g, LEFT + 2, 20, 36, 134, 13, 13);
-		g.text(font, "?", LEFT + 6, 23, INK, false);
-		drawCraft(g);
+		int frame = (int) (Util.getMillis() / 110 % 8);
+		ClientCompat.blit(g, FIRE, 107, 168, 0, frame * 40, 134, 40, 256, 320);
+		centered(g, Component.literal("Dragon Forge").withStyle(HEADING), MIDDLE, 20, EMBER);
 		if (slot < 0) {
-			wrapped(g, Component.literal("Bring armor to put dragon scales on."), LEFT + PAGE_W / 2, 60, PAGE_W - 20, FADED);
-		} else {
-			drawRight(g);
+			wrapped(g, Component.literal("Bring armor, a tool or a weapon to the anvil."), MIDDLE, 70, 92, PALE);
+			return;
 		}
-		g.pose().popMatrix();
-	}
-
-	/** The four things the craft teaches, in the order they are learned. */
-	private void drawCraft(GuiGraphicsExtractor g) {
-		Work[] craft = {Work.SCALES, Work.SPLIT, Work.WINGS, Work.SHARDS};
-		for (int i = 0; i < craft.length; i++) {
-			int y = CRAFT_Y + i * 22;
-			boolean open = open(craft[i], 1);
-			g.fill(LEFT, y, LEFT + (craft[i] == Work.SPLIT ? 116 : PAGE_W), y + 20, 0x24785020);
-			g.item(new ItemStack(craft[i] == Work.SPLIT ? DragonArmor.SHARD : craft[i] == Work.SHARDS ? DragonArmor.SHARD : DragonArmor.part(craft[i])), LEFT + 3, y + 2);
-			if (!open) {
-				g.fill(LEFT + 3, y + 2, LEFT + 19, y + 18, VEIL);
-			}
-			g.text(font, Component.translatable("livingseasons.dragon_forge." + key(craft[i])), LEFT + 24, y + 6, open ? INK : FADED, false);
-			int right = LEFT + (craft[i] == Work.SPLIT ? 116 : PAGE_W) - 4;
-			if (!open) {
-				String level = String.valueOf(forge.step(craft[i], 1).level());
-				g.text(font, level, right - font.width(level), y + 6, RED, false);
-				part(g, right - font.width(level) - 12, y + 5, 74, 54, 9, 10);
-			} else if (craft[i] != Work.SPLIT) {
-				part(g, right - 9, y + 5, 84, 54, 9, 9);
+		DragonEssence essence = DragonEssence.of(gear());
+		for (DragonKind k : DragonKind.values()) {
+			if (essence.has(k)) {
+				beam(g, socketX(k), socketY(k), EssenceLook.color(k), k.ordinal());
 			}
 		}
+		if (essence.elder()) {
+			beam(g, MIDDLE - 1, ELDER_Y - 8, EssenceLook.elder(0), 3);
+		}
+		large(g, gear(), MIDDLE - 1, ANVIL_Y);
+		if (essence.fusion() != null) {
+			centered(g, Component.translatable("livingseasons.essence.fusion." + essence.fusion()).withStyle(HEADING), MIDDLE, 152, EMBER);
+		}
+		paintSheet(g);
 	}
 
-	private void drawRight(GuiGraphicsExtractor g) {
-		ItemStack gear = gear();
-		String name = gear.getHoverName().getString();
-		Component fancy = Component.literal(name).withStyle(HEADING);
-		boolean fits = font.width(fancy) <= 144 && name.chars().allMatch(c -> c < 127);
-		g.text(font, fits ? fancy : Component.literal(font.plainSubstrByWidth(name, 144)), RIGHT, 21, INK, false);
+	/** Sparks that run from a socket to the gear. */
+	private static void beam(GuiGraphicsExtractor g, int x, int y, int color, int late) {
+		float run = (Util.getMillis() + late * 170) % 900 / 900f;
+		for (int i = 0; i < 6; i++) {
+			float t = (i + run) / 6f;
+			int px = Math.round(Mth.lerp(0.2f + t * 0.55f, x, MIDDLE - 1));
+			int py = Math.round(Mth.lerp(0.2f + t * 0.55f, y, ANVIL_Y));
+			int alpha = Math.round(255 * Mth.sin(t * Mth.PI));
+			g.fill(px - 1, py - 1, px + 1, py + 1, ARGB.color(alpha, ARGB.linearLerp(0.25f, color, 0xFFFFFFFF)));
+		}
+	}
 
-		int done = done();
+	private void paintSheet(GuiGraphicsExtractor g) {
+		int next = work.next(gear(), kind);
+		int end = switch (work) {
+			case ELEMENT -> paintElement(g);
+			case ELDER -> paintElder(g);
+			case INFUSE, SCRAPE -> paintDust(g, next);
+			default -> paintLevels(g);
+		};
+		if (next == 0) {
+			String done = switch (work) {
+				case WINGS -> "The wings are part of it";
+				case ELEMENT -> "Its scale is on here";
+				case ELDER -> "Nothing beats this";
+				default -> "Nothing left to add";
+			};
+			centered(g, Component.literal(done), SHEET + SHEET_W / 2, PRICE_Y + 22, GOLD_INK);
+			return;
+		}
+		String no = missing(next);
+		if (no != null) {
+			wrapped(g, Component.literal(no), SHEET + SHEET_W / 2, PRICE_Y + 18, SHEET_W, RED);
+			return;
+		}
+		prices(g, prices);
+	}
+
+	/** The three levels of what comes from the Ender Dragon. */
+	private int paintLevels(GuiGraphicsExtractor g) {
+		title(g, Component.translatable("livingseasons.dragon_forge.tab." + key(work)).getString());
+		DragonGear gear = DragonGear.of(gear());
 		int most = work == Work.WINGS ? 1 : DragonGear.MAX;
-		int next = work.next(gear);
-		int y = LINES_Y;
+		int done = work == Work.SCALES ? gear.scales() : work == Work.WINGS ? gear.wings() ? 1 : 0 : gear.shards();
+		int y = 46;
 		for (int i = 1; i <= DragonGear.MAX; i++) {
 			// Wings come in one step but can do three things.
 			int step = Math.min(i, most);
 			boolean has = step <= done;
 			boolean chosen = step == done + 1;
+			List<FormattedCharSequence> lines = font.split(line(i), SHEET_W - 18);
+			int h = Math.max(1, lines.size()) * 10 + 4;
 			if (chosen) {
-				g.fill(RIGHT, y - 2, RIGHT + PAGE_W, y + 21, 0x40F6D676);
+				g.fill(SHEET - 2, y - 2, SHEET + SHEET_W + 2, y + h - 2, 0x40F6D676);
 			}
-			g.fill(RIGHT + 2, y + 4, RIGHT + 13, y + 15, has ? 0xFF805416 : chosen ? BLUE : TROUGH_EDGE);
-			g.fill(RIGHT + 3, y + 5, RIGHT + 12, y + 14, has ? GOLD : chosen ? 0xFFC8D4E4 : TROUGH);
-			if (has) {
-				g.fill(RIGHT + 3, y + 5, RIGHT + 12, y + 6, GOLD_LIGHT);
-			}
+			step(g, SHEET, y, 13, 11, has, chosen);
 			if (most > 1) {
-				centered(g, Component.literal(DragonArmorClient.roman(i)), RIGHT + 8, y + 6, has ? INK : chosen ? BLUE : FADED);
+				centered(g, Component.literal(DragonArmorClient.roman(i)), SHEET + 7, y + 2, has ? INK : chosen ? BLUE : FADED);
 			}
-			List<FormattedCharSequence> lines = font.split(line(i), PAGE_W - 20);
-			int ty = lines.size() > 1 ? y : y + 5;
-			for (FormattedCharSequence line : lines.subList(0, Math.min(2, lines.size()))) {
-				g.text(font, line, RIGHT + 18, ty, has ? GOLD_INK : chosen ? INK : FADED, false);
-				ty += 10;
+			for (int l = 0; l < lines.size(); l++) {
+				g.text(font, lines.get(l), SHEET + 18, y + 2 + l * 10, has ? GOLD_INK : chosen ? INK : FADED, false);
 			}
-			y += 25;
+			y += h + 2;
 		}
-		if (next == 0) {
-			centered(g, Component.literal(work == Work.WINGS ? "The wings are part of it" : "Nothing left to add"), RIGHT + PAGE_W / 2, PRICE_Y + 6, GOLD_INK);
-			return;
-		}
-		String no = !work.ready(gear) ? work == Work.WINGS ? "Needs dragon scales first" : "Needs dragon wings first"
-			: !open(work, next) ? "Needs Dragoncraft level " + forge.step(work, next).level() : null;
-		if (no != null) {
-			centered(g, Component.literal(no), RIGHT + PAGE_W / 2, PRICE_Y + 6, RED);
-			return;
-		}
-		DragonConfig.Step price = Dragoncraft.price(forge.step(work, next), work, data());
-		int i = 0;
-		price(g, i++, new ItemStack(DragonArmor.part(work)), price.parts(), count(DragonArmor.part(work)));
-		if (price.glue() > 0) {
-			price(g, i++, new ItemStack(DragonArmor.glue()), price.glue(), count(DragonArmor.glue()));
-		}
-		if (price.xp() > 0) {
-			price(g, i, new ItemStack(Items.EXPERIENCE_BOTTLE), price.xp(), minecraft.player.experienceLevel);
-		}
+		return y;
 	}
 
 	private Component line(int i) {
 		return switch (work) {
-			case WINGS, SPLIT -> Component.translatable("livingseasons.dragon_armor.wings." + i);
+			case WINGS -> Component.translatable("livingseasons.dragon_armor.wings." + i);
 			case SHARDS -> Component.translatable("livingseasons.dragon_armor.shards." + i, DragonConfig.INSTANCE.guard[i]);
-			case SCALES -> DragonArmorClient.perk(DragonGear.slot(gear()), i);
+			default -> DragonArmorClient.perk(DragonGear.slot(gear()), i);
 		};
 	}
 
-	private void price(GuiGraphicsExtractor g, int i, ItemStack icon, int n, int have) {
-		int x = RIGHT + i * 41;
-		g.fill(x, PRICE_Y, x + 39, PRICE_Y + 20, 0x24785020);
-		g.item(icon, x + 2, PRICE_Y + 2);
-		g.text(font, String.valueOf(n), x + 21, PRICE_Y + 6, have >= n || creative() ? GREEN : RED, false);
+	private int paintElement(GuiGraphicsExtractor g) {
+		title(g, new ItemStack(DragonArmor.SCALES.get(kind)).getHoverName().getString());
+		boolean has = DragonEssence.of(gear()).has(kind);
+		int y = lines(g, Component.translatable("livingseasons.essence.guard." + kind.getSerializedName(), percent(kind)), SHEET, 47, has ? GOLD_INK : INK);
+		y = lines(g, Component.literal("1% less from anything else"), SHEET, y + 2, has ? GOLD_INK : INK);
+		int worn = DragonEssence.worn(minecraft.player, kind);
+		y += 5;
+		// Four marks: on how many pieces that are worn it is.
+		for (int i = 0; i < 4; i++) {
+			step(g, SHEET + i * 11, y, 9, 9, i < worn, false);
+		}
+		g.text(font, "all four:", SHEET + 48, y + 1, FADED, false);
+		return lines(g, Component.translatable("livingseasons.essence.whole." + kind.getSerializedName()), SHEET, y + 13, worn == 4 ? GOLD_INK : INK);
+	}
+
+	/** How much less harm a piece lets through of what its kind guards against, as in DragonElements. */
+	private static int percent(DragonKind kind) {
+		return switch (kind) {
+			case VOID -> 10;
+			case SUN -> 15;
+			case EMBER, BLOOM -> 20;
+			case FROST, SOUL, TIDE -> 25;
+		};
+	}
+
+	private int paintElder(GuiGraphicsExtractor g) {
+		title(g, "Elder Scales");
+		DragonEssence essence = DragonEssence.of(gear());
+		int color = essence.elder() ? GOLD_INK : INK;
+		int y = lines(g, Component.translatable("livingseasons.essence.elder.1"), SHEET, 47, color);
+		y = lines(g, Component.translatable("livingseasons.essence.elder.2"), SHEET, y + 4, color) + 5;
+		for (DragonKind k : DragonKind.values()) {
+			step(g, SHEET + 21 + k.ordinal() * 11, y, 9, 9, essence.has(k), false);
+			if (essence.has(k)) {
+				g.fill(SHEET + 23 + k.ordinal() * 11, y + 2, SHEET + 28 + k.ordinal() * 11, y + 7, EssenceLook.color(k));
+			}
+		}
+		return y + 12;
+	}
+
+	private int paintDust(GuiGraphicsExtractor g, int next) {
+		title(g, new ItemStack(DragonArmor.DUSTS.get(kind)).getHoverName().getString());
+		int level = DragonEssence.of(gear()).level(kind);
+		for (int i = 1; i <= DragonEssence.MAX; i++) {
+			int x = SHEET + 32 + (i - 1) * 19;
+			step(g, x, 46, 16, 12, i <= level, i == next);
+			centered(g, Component.literal(DragonArmorClient.roman(i)), x + 8, 48, i <= level ? INK : i == next ? BLUE : FADED);
+		}
+		int y = 64;
+		for (String use : DragonTools.uses(gear(), kind)) {
+			y = lines(g, Component.translatable("livingseasons.essence." + use), SHEET, y, level > 0 ? GOLD_INK : INK) + 3;
+		}
+		if (DragonTools.isWeapon(gear()) && DragonEssence.of(gear()).fusion() != null) {
+			y = lines(g, Component.translatable("livingseasons.essence.burst"), SHEET, y, GOLD_INK);
+		} else if (level == 0 && DragonArmor.second(gear(), kind) && DragonEssence.of(gear()).size() < DragonEssence.KINDS) {
+			y = lines(g, Component.translatable("livingseasons.essence.fusion", Component.translatable("livingseasons.essence.fusion." + DragonEssence.of(gear()).with(kind, 1).fusion())), SHEET, y, BLUE);
+		}
+		return y;
+	}
+
+	private void paintMill(GuiGraphicsExtractor g) {
+		centered(g, Component.literal("Dragon Mill").withStyle(HEADING), MIDDLE, 20, EMBER);
+		for (int i = 0; i <= DragonKind.values().length; i++) {
+			DragonKind k = i == 0 ? null : DragonKind.of(i - 1);
+			int y = MILL_Y + i * MILL_ROW;
+			g.fill(108, y, 241, y + 18, 0xC8120E18);
+			g.fill(108, y, 110, y + 18, k == null ? 0xFFB060E8 : EssenceLook.color(k));
+			heap(g, k == null ? DragonArmor.SCALE : DragonArmor.SCALES.get(k), 114, y + 1);
+			heap(g, k == null ? DragonArmor.SHARD : DragonArmor.SHARDS.get(k), 167, y + 1);
+			if (k != null) {
+				heap(g, DragonArmor.DUSTS.get(k), 218, y + 1);
+			}
+		}
+		title(g, "Mill");
+		int y = lines(g, Component.literal("A scale gives " + forge.shardsPerScale() + " shards."), SHEET, 47, INK);
+		y = lines(g, Component.literal("A shard gives " + forge.dustPerShard() + " dust."), SHEET, y, INK);
+		y = lines(g, Component.literal("Hold shift to turn all of it."), SHEET, y + 6, FADED) + 8;
+		for (Work w : new Work[]{Work.SPLIT, Work.GRIND}) {
+			DragonConfig.Step step = forge.step(w, 1, false);
+			if (!open(step)) {
+				y = lines(g, Component.literal((w == Work.SPLIT ? "Splitting" : "Grinding") + " needs Dragoncraft " + step.level()), SHEET, y, RED) + 4;
+			}
+		}
+		lines(g, Component.literal("Shards of the Ender Dragon go on wings. Dust goes into tools and weapons."), SHEET, y, FADED);
+	}
+
+	private void heap(GuiGraphicsExtractor g, Item item, int x, int y) {
+		int have = count(item);
+		ItemStack one = new ItemStack(item);
+		g.item(one, x, y);
+		if (have == 0) {
+			g.fill(x, y, x + 16, y + 16, 0xB0120E18);
+		} else {
+			g.itemDecorations(font, one, x, y, String.valueOf(have));
+		}
 	}
 
 	@Override
 	protected void drawFront(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		long since = Util.getMillis() - flashed;
-		int done = work == Work.WINGS ? 1 : done();
-		if (since < 700 && slot >= 0 && done > 0) {
+		if (since < 800 && !mill) {
+			// The hearth flares up.
 			push(g);
-			int alpha = (int) (200 * (1 - since / 700f));
-			g.fill(RIGHT, LINES_Y - 2 + (done - 1) * 25, RIGHT + PAGE_W, LINES_Y + 21 + (work == Work.WINGS ? 2 : done - 1) * 25, alpha << 24 | 0xFFF0C0);
+			float left = 1 - since / 800f;
+			g.fill(108, 32, 241, 207, ARGB.color((int) (150 * left * left), 0xFFFFD890));
+			for (int i = 0; i < 26; i++) {
+				float a = i * 2.4f;
+				float far = (0.35f + i % 5 * 0.16f) * since / 9f;
+				int x = MIDDLE - 1 + Math.round(Mth.cos(a) * Math.min(far, 62));
+				int y = ANVIL_Y + Math.round(Mth.sin(a) * Math.min(far, 62));
+				g.fill(x, y, x + 2, y + 2, ARGB.color((int) (255 * left), kind == null ? 0xFFE0A0FF : EssenceLook.color(kind)));
+			}
 			g.pose().popMatrix();
 		}
-		float x = (mouseX - originX) / scale;
-		float y = (mouseY - originY) / scale;
-		for (Hint h : hints) {
-			if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) {
-				tooltip(g, h.lines, mouseX, mouseY);
-				return;
-			}
-		}
-		for (var child : children()) {
-			if (child instanceof BookButton b && (b.isHovered() || b.isFocused())) {
-				if (!b.lines().isEmpty()) {
-					tooltip(g, b.lines(), b.isHovered() ? mouseX : b.getX(), b.isHovered() ? mouseY : b.getY());
-				}
-				return;
-			}
-		}
+		super.drawFront(g, mouseX, mouseY);
 	}
 
-	private void tooltip(GuiGraphicsExtractor g, List<Component> lines, int x, int y) {
-		List<FormattedCharSequence> wrapped = new ArrayList<>();
-		for (Component line : lines) {
-			wrapped.addAll(font.split(line, 180));
-		}
-		g.setTooltipForNextFrame(font, wrapped, x, y, TOOLTIP);
-	}
-
-	private void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int w, int color) {
-		for (FormattedCharSequence line : font.split(text, w)) {
-			g.text(font, line, x - font.width(line) / 2, y, color, false);
-			y += 11;
-		}
-	}
-
-	private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
-		ClientCompat.blit(g, PARTS, x, y, u, v, w, h, 256, 256);
-	}
-
-	private void centered(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
-		g.text(font, text, x - font.width(text) / 2, y, color, false);
-	}
-
-	private static MutableComponent gold(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GOLD);
-	}
-
-	private static MutableComponent text(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.WHITE);
-	}
-
-	private static MutableComponent plain(String s) {
-		return Component.literal(s).withStyle(ChatFormatting.GRAY);
+	private static String key(Work work) {
+		return work.name().toLowerCase(Locale.ROOT);
 	}
 
 	// --- Buttons ---
 
-	/** A button placed and drawn in book coordinates. */
-	private abstract class BookButton extends DrawnButton {
-		final int bookX;
-		final int bookY;
-		final int bookW;
-
-		BookButton(int x, int y, int w, int h, Component message) {
-			super(originX + Math.round(x * scale), originY + Math.round(y * scale), Math.round(w * scale), Math.round(h * scale), message);
-			bookX = x;
-			bookY = y;
-			bookW = w;
-		}
-
-		abstract void drawInBook(GuiGraphicsExtractor g);
-
-		List<Component> lines() {
-			return List.of();
-		}
-
-		boolean lit() {
-			return isHovered() || isFocused();
-		}
-
-		/** A flat button with its name in the middle. */
-		void plate(GuiGraphicsExtractor g) {
-			g.fill(bookX, bookY, bookX + bookW, bookY + 18, !active ? 0x24785020 : lit() ? 0xB0F6D676 : 0x302C4E8E);
-			g.outline(bookX, bookY, bookW, 18, active ? BLUE : TROUGH_EDGE);
-			centered(g, getMessage(), bookX + bookW / 2, bookY + 5, active ? BLUE : FADED);
-		}
-
-		@Override
-		protected void draw(GuiGraphicsExtractor g) {
-			push(g);
-			drawInBook(g);
-			g.pose().popMatrix();
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			defaultButtonNarrationText(output);
-		}
+	private void choose(Work work, @Nullable DragonKind kind) {
+		this.work = work;
+		this.kind = kind;
+		scraping = false;
+		rebuildWidgets();
 	}
 
-	private final class GearButton extends BookButton {
-		private final int at;
+	/** One of the seven kinds, as a scale for armor or as dust for tools. */
+	private final class Socket extends WorkButton {
+		private final DragonKind which;
+		private final Item item;
+		private final int level;
+		private final boolean ready;
 
-		GearButton(int at, int x, int y) {
-			super(x, y, 26, 26, inventory().getItem(at).getHoverName());
-			this.at = at;
+		Socket(DragonKind which) {
+			super(socketX(which) - 12, socketY(which) - 12, 24, 24, DragonArmorClient.name(which));
+			this.which = which;
+			this.item = (isArmor() ? DragonArmor.SCALES : DragonArmor.DUSTS).get(which);
+			this.level = DragonEssence.of(gear()).level(which);
+			this.ready = level > 0 || (isArmor() ? Work.ELEMENT : Work.INFUSE).ready(gear(), which);
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			if (slot != at) {
-				slot = at;
-				rebuildWidgets();
-			}
+			choose(isArmor() ? Work.ELEMENT : Work.INFUSE, which);
 		}
 
 		@Override
-		List<Component> lines() {
-			ItemStack s = inventory().getItem(at);
-			DragonGear gear = DragonGear.of(s);
+		protected List<Component> lines() {
+			int have = count(item);
 			List<Component> lines = new ArrayList<>();
-			lines.add(gold(s.getHoverName().getString()));
-			lines.add(gear.scales() == 0 ? plain("No scales yet") : Component.translatable("livingseasons.dragon_armor.scales", DragonArmorClient.roman(gear.scales())).withStyle(ChatFormatting.LIGHT_PURPLE));
-			if (gear.wings()) {
-				lines.add(Component.translatable(gear.shards() > 0 ? "livingseasons.dragon_armor.wings.shards" : "livingseasons.dragon_armor.wings", DragonArmorClient.roman(gear.shards())).withStyle(ChatFormatting.LIGHT_PURPLE));
-			}
-			if (at >= Inventory.INVENTORY_SIZE) {
-				lines.add(plain("You are wearing it"));
-			}
+			lines.add(new ItemStack(item).getHoverName().copy().append(level > 0 && !isArmor() ? " " + DragonArmorClient.roman(level) : "").withColor(EssenceLook.color(which)));
+			lines.add(level > 0 ? gold(isArmor() ? "It is on here" : "It is in here") : have > 0 ? text("You have " + have) : plain("You have none"));
 			return lines;
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			part(g, bookX, bookY, slot == at ? 28 : 84, 26, 26, 26);
-			if (slot == at || lit()) {
-				g.fill(bookX + 3, bookY + 3, bookX + 23, bookY + 23, slot == at ? 0x80F6D676 : 0x50F6D676);
+		protected void paint(GuiGraphicsExtractor g) {
+			boolean chosen = which == kind;
+			part(g, left, top, level > 0 ? 26 : 0, 28, 24, 24);
+			g.item(new ItemStack(item), left + 4, top + 4);
+			if (level == 0) {
+				// Asleep until it is forged in.
+				g.fill(left + 4, top + 4, left + 20, top + 20, ready ? 0x70181320 : 0xB8181320);
+				if (count(item) > 0 && ready) {
+					g.fill(left + 17, top + 2, left + 22, top + 7, 0xFF2C4418);
+					g.fill(left + 18, top + 3, left + 21, top + 6, 0xFF8CC84C);
+				}
 			}
-			ItemStack s = inventory().getItem(at);
-			g.item(s, bookX + 5, bookY + 5);
-			g.itemDecorations(font, s, bookX + 5, bookY + 5);
+			if (chosen || lit()) {
+				part(g, left - 2, top - 2, 52, 28, 28, 28, chosen ? 0xFF000000 | EssenceLook.color(which) : 0x90FFFFFF);
+			}
+			if (!isArmor() && level > 0) {
+				for (int i = 0; i < DragonEssence.MAX; i++) {
+					g.fill(left + 5 + i * 5, top + 21, left + 9 + i * 5, top + 25, 0xFF140C1C);
+					g.fill(left + 6 + i * 5, top + 22, left + 8 + i * 5, top + 24, i < level ? EssenceLook.color(which) : 0xFF4A4458);
+				}
+			}
 		}
 	}
 
-	private final class WorkButton extends BookButton {
+	private final class ElderSocket extends WorkButton {
+		private final boolean has;
+		private final boolean ready;
+
+		ElderSocket() {
+			super(MIDDLE - 17, ELDER_Y - 16, 32, 32, Component.literal("Elder Scales"));
+			this.has = DragonEssence.of(gear()).elder();
+			this.ready = has || Work.ELDER.ready(gear(), null);
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			choose(Work.ELDER, null);
+		}
+
+		@Override
+		protected List<Component> lines() {
+			int have = count(DragonArmor.ELDER_SCALE);
+			return List.of(gold("Elder Scales"), has ? gold("They are on here") : have > 0 ? text("You have " + have) : plain("From the elder dragon, for its friends"));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			part(g, left, top, has ? 34 : 0, 58, 32, 32);
+			g.item(new ItemStack(DragonArmor.ELDER_SCALE), left + 8, top + 8);
+			if (!ready) {
+				g.fill(left + 8, top + 8, left + 24, top + 24, 0x90140F1A);
+				bookPart(g, left + 12, top + 11, 74, 54, 9, 10);
+			} else if (!has) {
+				g.fill(left + 8, top + 8, left + 24, top + 24, 0x20140F1A);
+			}
+			if (work == Work.ELDER || lit()) {
+				part(g, left - 2, top - 2, 68, 58, 36, 36, work == Work.ELDER ? EssenceLook.elder(0) : 0x90FFFFFF);
+			}
+		}
+	}
+
+	/** What comes from the Ender Dragon: scales, wings and shards. */
+	private final class TabButton extends WorkButton {
 		private final Work which;
 
-		WorkButton(Work which, int x) {
-			super(x, WORKS_Y, 52, 26, Component.translatable("livingseasons.dragon_forge.tab." + key(which)));
+		TabButton(Work which, int x) {
+			super(x, TABS_Y, 43, 18, Component.translatable("livingseasons.dragon_forge.tab." + key(which)));
 			this.which = which;
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			if (work != which) {
-				work = which;
-				rebuildWidgets();
-			}
+			choose(which, null);
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			boolean chosen = work == which;
-			g.fill(bookX, bookY, bookX + bookW, bookY + 26, chosen ? 0x90F6D676 : lit() ? 0x60F6D676 : 0x24785020);
-			if (chosen) {
-				g.outline(bookX, bookY, bookW, 26, BLUE);
-			}
-			g.item(new ItemStack(DragonArmor.part(which)), bookX + 18, bookY + 1);
-			if (!which.ready(gear())) {
-				g.fill(bookX + 18, bookY + 1, bookX + 34, bookY + 17, VEIL);
-			}
-			centered(g, getMessage(), bookX + bookW / 2, bookY + 17, chosen ? BLUE : which.ready(gear()) ? INK : FADED);
+		protected List<Component> lines() {
+			return List.of(Component.translatable("livingseasons.dragon_forge." + key(which)).withStyle(ChatFormatting.GOLD),
+				Component.translatable("livingseasons.dragon_forge." + key(which) + ".about").withStyle(ChatFormatting.WHITE));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			plate(g, work == which);
 		}
 	}
 
-	private final class GraftButton extends BookButton {
-		private final int level;
-
-		GraftButton(int level, DragonConfig.Step price) {
-			super(RIGHT, BUTTON_Y, PAGE_W, 18, Component.translatable("livingseasons.dragon_forge.do." + key(work), DragonArmorClient.roman(level)));
-			this.level = level;
-			this.active = work.ready(gear()) && open(work, level) && affordable(price, work);
+	private final class MillButton extends WorkButton {
+		MillButton() {
+			super(15, 184, 80, 18, Component.literal("Mill"));
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			ClientPlayNetworking.send(new DragonPayloads.Graft(forge.forge(), work, slot, level));
+			mill = !mill;
+			rebuildWidgets();
+		}
+
+		@Override
+		protected List<Component> lines() {
+			return List.of(gold("The mill"), text("Splits scales into shards, and grinds shards to dust."));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			plate(g, mill);
+		}
+	}
+
+	private final class ArrowButton extends WorkButton {
+		private final Work which;
+		private final @Nullable DragonKind of;
+
+		ArrowButton(Work which, @Nullable DragonKind of, int x, int y) {
+			super(x, y, 20, 14, Component.translatable("livingseasons.dragon_forge.do." + key(which)));
+			this.which = which;
+			this.of = of;
+			this.active = open(forge.step(which, 1, false)) && (creative() || count(DragonArmor.part(which, of)) > 0);
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			ClientPlayNetworking.send(new DragonPayloads.Graft(forge.forge(), which, of, 0, input.hasShiftDown() ? 64 : 1));
+		}
+
+		@Override
+		protected List<Component> lines() {
+			Item from = DragonArmor.part(which, of);
+			return List.of(getMessage().copy().withStyle(ChatFormatting.GOLD), text(which == Work.SPLIT ? "1 scale gives " + forge.shardsPerScale() + " shards." : "1 shard gives " + forge.dustPerShard() + " dust."),
+				plain("You have " + count(from) + ". Hold shift for all of it."));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			part(g, left, top, !active ? 44 : lit() ? 22 : 0, 138, 20, 14);
+		}
+	}
+
+	private final class ForgeButton extends WorkButton {
+		private final int level;
+
+		ForgeButton(int level, int w, boolean possible) {
+			super(SHEET, BUTTON_Y, w, 18, Component.translatable("livingseasons.dragon_forge.do." + key(work), work == Work.ELEMENT ? DragonArmorClient.name(kind) : DragonArmorClient.roman(level)));
+			this.level = level;
+			this.active = possible;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			ClientPlayNetworking.send(new DragonPayloads.Graft(forge.forge(), work, kind, slot, level));
 			active = false; // until the server answers
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			plate(g);
+		protected void paint(GuiGraphicsExtractor g) {
+			flat(g);
 		}
 	}
 
-	private final class SplitButton extends BookButton {
-		SplitButton() {
-			super(LEFT + 119, CRAFT_Y + 23, 43, 18, Component.literal("Split"));
-			this.active = open(Work.SPLIT, 1) && affordable(forge.step(Work.SPLIT, 1), Work.SPLIT);
+	/** Takes a second click, because the dust is gone then. */
+	private final class ScrapeButton extends WorkButton {
+		ScrapeButton(int x) {
+			super(x, BUTTON_Y, 41, 18, Component.literal(scraping ? "Sure?" : "Scrape"));
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			ClientPlayNetworking.send(new DragonPayloads.Graft(forge.forge(), Work.SPLIT, 0, 1));
-			active = false;
-		}
-
-		@Override
-		List<Component> lines() {
-			return Arrays.asList(gold("Split a dragon scale"), text("1 scale gives " + forge.shardsPerScale() + " shards. You have " + count(DragonArmor.SCALE) + " scales and " + count(DragonArmor.SHARD) + " shards."));
-		}
-
-		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			plate(g);
-		}
-	}
-
-	private final class CloseRibbon extends BookButton {
-		CloseRibbon() {
-			super(RIGHT + 150, 5, 15, 24, Component.literal("Close"));
-		}
-
-		@Override
-		public void onPress(InputWithModifiers input) {
-			onClose();
-		}
-
-		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			part(g, bookX, bookY, lit() ? 17 : 0, 134, 15, 24);
-		}
-	}
-
-	// --- Screen ---
-
-	@Override
-	public void tick() {
-		super.tick();
-		if (minecraft == null || minecraft.player == null) {
-			return;
-		}
-		if (minecraft.player.distanceToSqr(forge.forge().getX() + 0.5, forge.forge().getY() + 0.5, forge.forge().getZ() + 0.5) > 64) {
-			onClose();
-		} else if (state() != seen) {
+			if (scraping) {
+				ClientPlayNetworking.send(new DragonPayloads.Graft(forge.forge(), Work.SCRAPE, kind, slot, DragonEssence.of(gear()).level(kind)));
+			}
+			scraping = !scraping;
 			rebuildWidgets();
 		}
-	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+		@Override
+		protected List<Component> lines() {
+			return List.of(gold("Scrape it off"), text("Makes room for the dust of another dragon."), Component.literal(scraping ? "Click again. Nothing comes back." : "Nothing comes back.").withStyle(ChatFormatting.RED));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			danger(g, scraping);
+		}
 	}
 }

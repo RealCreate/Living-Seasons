@@ -120,13 +120,13 @@ public class CarvingTest implements FabricClientGameTest {
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof CarvingScreen), "The enchanting table must open the book of runes");
-		click(context, 230, 187);
+		click(context, 285, 197);
 		check(level(server, 0, "sharpness") == 0, "Without iron no rune can be carved");
 		server.runCommand("give @p iron_ingot 20");
 		context.waitTicks(5);
 		tidy(context);
 		context.takeScreenshot("carving_first");
-		click(context, 230, 187);
+		click(context, 285, 197);
 		context.waitTicks(10);
 		check(level(server, 0, "sharpness") == 1, "The rune must be carved");
 		check(on(server, p -> p.getInventory().countItem(Items.IRON_INGOT)) == 16 && on(server, p -> p.experienceLevel) == 28
@@ -513,22 +513,22 @@ public class CarvingTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
-		hover(context, 200, 5);
+		hover(context, 200, 3);
 		tidy(context);
 		context.takeScreenshot("carving_screen");
-		hover(context, 217 + 11, 160);
+		hover(context, 285, 154);
 		context.takeScreenshot("carving_screen_price");
-		hover(context, 217 + 23 + 11, 65);
+		hover(context, 174, 55);
 		context.takeScreenshot("carving_screen_rune");
-		click(context, 217 + 11, 187);
+		click(context, 285, 197);
 		context.waitTicks(4);
-		hover(context, 200, 5);
+		hover(context, 200, 3);
 		context.takeScreenshot("carving_screen_done");
 		check(level(server, 0, "sharpness") == 8, "The button must carve step VIII");
 		// Boots, with a rune that is still locked, in a small window.
 		context.getInput().resizeWindow(640, 480);
 		context.waitTicks(5);
-		hover(context, 200, 5);
+		hover(context, 200, 3);
 		tidy(context);
 		context.takeScreenshot("carving_screen_small");
 		context.getInput().resizeWindow(854, 480);

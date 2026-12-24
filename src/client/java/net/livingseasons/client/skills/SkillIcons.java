@@ -2,6 +2,8 @@ package net.livingseasons.client.skills;
 
 import net.livingseasons.carving.Carving;
 import net.livingseasons.dragonarmor.DragonArmor;
+import net.livingseasons.paths.Path;
+import net.livingseasons.paths.PathPerk;
 import net.livingseasons.season.Season;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
@@ -21,8 +23,41 @@ public final class SkillIcons {
 	private SkillIcons() {
 	}
 
-	private static ItemStack stack(Item item) {
+	static ItemStack stack(Item item) {
 		return STACKS.computeIfAbsent(item, ItemStack::new);
+	}
+
+	/** For the gifts of the paths. A bundle, because chests look like presents only in December. */
+	static final ItemStack GIFT = new ItemStack(Items.BUNDLE);
+
+	static ItemStack of(Path path) {
+		return stack(switch (path) {
+			case FIGHTER -> Items.DIAMOND_SWORD;
+			case EXPLORER -> Items.SPYGLASS;
+			case SETTLER -> Items.HAY_BLOCK;
+			case RIDER -> Items.SADDLE;
+			case TRADER -> Items.EMERALD;
+		});
+	}
+
+	static ItemStack of(PathPerk perk) {
+		return stack(switch (perk) {
+			case BATTLE_RUSH -> Items.BLAZE_POWDER;
+			case LAST_STAND -> Items.TOTEM_OF_UNDYING;
+			case CHAMPIONS_HEART -> Items.GOLDEN_APPLE;
+			case LIGHT_PACK -> Items.BREAD;
+			case STONE_FRIEND -> Items.AMETHYST_CLUSTER;
+			case KEEN_EYE -> Items.ENDER_EYE;
+			case LONG_REACH -> Items.SCAFFOLDING;
+			case GOOD_NEIGHBOR -> Items.CAKE;
+			case BOUNTIFUL_LAND -> Items.WHEAT;
+			case STEADY_SEAT -> Items.DIAMOND_HORSE_ARMOR;
+			case KIND_HAND -> Items.GOLDEN_CARROT;
+			case AS_ONE -> Items.IRON_SPEAR;
+			case HAGGLER -> Items.GOLD_NUGGET;
+			case SWIFT_WHEELS -> Items.CHEST_MINECART;
+			case GOLDEN_TONGUE -> Items.WRITTEN_BOOK;
+		});
 	}
 
 	public static ItemStack of(Skill skill) {

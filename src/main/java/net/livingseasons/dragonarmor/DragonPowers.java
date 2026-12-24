@@ -62,6 +62,7 @@ public final class DragonPowers {
 			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> ROARED.clear());
+		DragonElements.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				tick(player);
@@ -90,6 +91,8 @@ public final class DragonPowers {
 			land(player);
 		}
 		FALLING.put(player, falling);
+		DragonElements.tick(player);
+		DragonTools.tick(player);
 		if ((player.tickCount + player.getId()) % 10 != 0) {
 			return;
 		}
@@ -105,25 +108,31 @@ public final class DragonPowers {
 		}
 	}
 
-	private static List<LivingEntity> monsters(ServerPlayer player, double radius) {
+	static List<LivingEntity> monsters(ServerPlayer player, double radius) {
 		return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius), e -> e instanceof Enemy && e.isAlive() && e.distanceToSqr(player) <= radius * radius);
 	}
 
 	/** Armor, toughness and hearts are modifiers on the player, not on the item, so that they never get in the way of what the armor itself gives. */
 	static void refresh(ServerPlayer player) {
 		int all = 0;
-		for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+		for (EquipmentSlot slot : DragonGear.SLOTS) {
 			all += scales(player, slot);
 		}
-		modify(player, Attributes.ARMOR, all * 0.5 + DragonWings.worn(player).shards());
-		modify(player, Attributes.ARMOR_TOUGHNESS, all * 0.5);
-		modify(player, Attributes.MAX_HEALTH, scales(player, EquipmentSlot.CHEST) * 2);
+		int elders = DragonEssence.elders(player);
+		modify(player, Attributes.ARMOR, all * 0.5 + elders + DragonWings.worn(player).shards());
+		modify(player, Attributes.ARMOR_TOUGHNESS, all * 0.5 + elders);
+		modify(player, Attributes.MAX_HEALTH, scales(player, EquipmentSlot.CHEST) * 2 + elders * 2);
+		DragonElements.refresh(player);
 		if (player.getHealth() > player.getMaxHealth()) {
 			player.setHealth(player.getMaxHealth());
 		}
 	}
 
-	private static void modify(ServerPlayer player, Holder<Attribute> attribute, double amount) {
+	static void modify(ServerPlayer player, Holder<Attribute> attribute, double amount) {
+		modify(player, attribute, amount, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	static void modify(ServerPlayer player, Holder<Attribute> attribute, double amount, AttributeModifier.Operation how) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance == null) {
 			return;
@@ -136,7 +145,7 @@ public final class DragonPowers {
 		if (amount == 0) {
 			instance.removeModifier(id);
 		} else {
-			instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+			instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, how));
 		}
 	}
 
@@ -151,7 +160,7 @@ public final class DragonPowers {
 		if (source.is(DamageTypeTags.IS_FALL)) {
 			damage *= 1f - FALL[scales(player, EquipmentSlot.FEET)];
 		}
-		return DragonWings.soften(player, source, damage);
+		return DragonWings.soften(player, source, DragonElements.soften(player, source, damage));
 	}
 
 	/** The best boots land like a dragon: monsters around are thrown back. */
@@ -185,6 +194,7 @@ public final class DragonPowers {
 			if (damage > 0) {
 				mob.hurtServer(level, player.damageSources().indirectMagic(player, player), damage);
 			}
+			DragonElements.roar(player, mob);
 			mob.knockback(0.8 + 0.4 * set, player.getX() - mob.getX(), player.getZ() - mob.getZ(), player.damageSources().playerAttack(player), 0f, true);
 		}
 		player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 80 + 40 * set, set >= 3 ? 1 : 0, true, false, true));

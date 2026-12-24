@@ -827,27 +827,16 @@ def trading():
         c.save(folder / f"{name}.png")
 
 
-book()
-parts()
-chronicle()
-travel_map()
-cart_book()
-cart_item()
-cage_item()
-village()
-trading()
-font("heading", "jacquard-12.ttf", 21, 10)
-font("initial", "jacquard-24.ttf", 43, 20)
-tooltip()
-licence = ASSETS.parents[1] / "META-INF/licenses/jacquard-font-OFL.txt"
-licence.parent.mkdir(parents=True, exist_ok=True)
-licence.write_text((HERE / "fonts/OFL.txt").read_text())
-
-
 if __name__ == "__main__":
     book()
     parts()
     chronicle()
+    travel_map()
+    cart_book()
+    cart_item()
+    cage_item()
+    village()
+    trading()
     font("heading", "jacquard-12.ttf", 21, 10)
     font("initial", "jacquard-24.ttf", 43, 20)
     tooltip()

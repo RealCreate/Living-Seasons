@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beyond/dragon_scales","display":{"icon":{"id":"livingseasons:ember_scale"},"title":"One of the Family","description":"Add the scales of a dragon you raised to your armor","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

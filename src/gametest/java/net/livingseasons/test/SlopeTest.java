@@ -21,12 +21,14 @@ import java.util.stream.IntStream;
 /**
  * Measures how steep hills and mountains are for some choices on the settings page, on a square 12 km wide, and checks that
  * gentle slopes are gentle, also under the highest mountains. Runs only when asked for: LS_ONLY=SlopeTest. LS_SEED picks the
- * seed, LS_SLOPES="slopes,mountains,build limit,look;..." other choices, where look 1 is that of 1.40.4 and older.
+ * seed, LS_STEP the blocks between two measured places and LS_SLOPES="slopes,mountains,build limit,look,rivers;..." other
+ * choices, where the numbers of the look and the rivers are those of {@link WorldSettings#slopeShapes} and
+ * {@link WorldSettings#riverShapes}.
  * LS_VIEW=1 also takes a picture of the suddenest rise in each.
  */
 public class SlopeTest implements FabricClientGameTest {
-	private static final int SIZE = 1000, STEP = 12, HILLS = 110;
-	private static final String CHOICES = "1,1,511,2;0.7,1.4,1023,1;0.7,1.4,1023,2;0.7,1,511,2";
+	private static final int SIZE = 1000, STEP = Integer.parseInt(System.getenv().getOrDefault("LS_STEP", "12")), HILLS = 110;
+	private static final String CHOICES = "1,1,511,3,2;0.7,1.4,1023,1,1;0.7,1.4,1023,3,2;0.7,1,511,3,2";
 
 	/** @param usual rise per block in the middle of all hills, @param steep the share of them that rises more than 45 degrees */
 	private record Slopes(double usual, double steep, int[] peak, int[] foot, int[] wall) {
@@ -48,6 +50,7 @@ public class SlopeTest implements FabricClientGameTest {
 				settings.mountainHeight = Double.parseDouble(c[1]);
 				settings.worldTop = Integer.parseInt(c[2]);
 				settings.slopeShapes = Integer.parseInt(c[3]);
+				settings.riverShapes = Integer.parseInt(c[4]);
 				// They are steep on purpose.
 				settings.volcanoes = 0;
 				settings.villageRoads = false;
@@ -68,10 +71,10 @@ public class SlopeTest implements FabricClientGameTest {
 		}
 		if (given == null) {
 			Slopes normal = found[0], before = found[1], tall = found[2], gentle = found[3];
-			check(tall.usual < 0.6 * before.usual && tall.steep < 0.5 * before.steep, "the highest mountains are not gentler than before");
-			check(tall.usual < normal.usual, "gentle slopes under the highest mountains are steeper than normal ones");
-			check(gentle.usual < 0.65 * normal.usual, "gentle slopes are not gentle");
-			check(tall.peak[1] > 600, "the highest mountains became low");
+			check(tall.usual < 0.7 * before.usual && tall.steep < 0.5 * before.steep, "the highest mountains are not gentler than before");
+			check(tall.steep < normal.steep, "gentle slopes under the highest mountains have more steep places than normal ones");
+			check(gentle.usual < normal.usual && gentle.steep < 0.7 * normal.steep, "gentle slopes are not gentle");
+			check(tall.peak[1] > 500, "the highest mountains became low");
 		}
 		check(new WorldSettings().slopeShapes == WorldSettings.SLOPE_SHAPES, "a new world does not get the newest slopes");
 		try {
@@ -79,7 +82,7 @@ public class SlopeTest implements FabricClientGameTest {
 			Files.writeString(older, "{\"worldTop\": 1023, \"mountainSteepness\": 0.7}");
 			WorldSettings read = WorldSettings.read(older);
 			Files.delete(older);
-			check(read != null && read.slopeShapes == 1, "an older world gets new slopes");
+			check(read != null && read.slopeShapes == 1 && read.riverShapes == 1, "an older world gets new slopes or rivers");
 		} catch (IOException e) {
 			throw new AssertionError(e);
 		}

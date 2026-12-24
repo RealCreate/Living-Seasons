@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record DragonGear(int scales, boolean wings, int shards) {
 	public static final int MAX = 3;
+	public static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	public static final DragonGear NONE = new DragonGear(0, false, 0);
 	public static final Codec<DragonGear> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.intRange(0, MAX).fieldOf("scales").forGetter(DragonGear::scales),
@@ -32,6 +33,12 @@ public record DragonGear(int scales, boolean wings, int shards) {
 
 	public static DragonGear of(ItemStack stack) {
 		return stack.getOrDefault(DragonArmor.GEAR, NONE);
+	}
+
+	/** The tier of a piece of armor: 1 to 3 for scales of the Ender Dragon, 4 with all seven kinds, 5 with those of the elder dragon. */
+	public static int tier(ItemStack stack) {
+		DragonEssence essence = DragonEssence.of(stack);
+		return essence.elder() ? 5 : essence.whole() ? 4 : of(stack).scales();
 	}
 
 	/** Where a piece of armor is worn, or null if scales can't go on this item. Wings of their own, such as the elytra, take none. */

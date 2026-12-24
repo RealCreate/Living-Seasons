@@ -1,0 +1,15 @@
+{
+ "type": "livingseasons:tree",
+ "trees": [
+  {
+   "tree": "dragon_blood",
+   "weight": 5
+  },
+  {
+   "tree": "young_dragon_blood",
+   "weight": 3
+  }
+ ],
+ "spacing": 6,
+ "dry": true
+}

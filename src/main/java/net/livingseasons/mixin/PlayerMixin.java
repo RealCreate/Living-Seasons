@@ -1,5 +1,7 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.paths.PathPerk;
+import net.livingseasons.paths.Paths;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
@@ -27,6 +29,9 @@ public abstract class PlayerMixin {
 				amount *= 1f - Leveling.reduction(data, Skill.EXPLORATION, SkillsConfig.INSTANCE.hungerSavingAtMax);
 				if (player.isSprinting() && data.has(Perk.MARATHON)) {
 					amount *= 0.5f;
+				}
+				if (Paths.has(player, PathPerk.LIGHT_PACK)) {
+					amount *= 0.7f;
 				}
 			}
 		}

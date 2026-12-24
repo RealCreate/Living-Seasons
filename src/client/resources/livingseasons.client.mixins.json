@@ -26,7 +26,10 @@
 		"DragonWingsPoseMixin",
 		"DragonArmorIconMixin",
 		"CapeLayerMixin",
-		"CarriedPoseMixin"
+		"CarriedPoseMixin",
+		"LayerRenderStateAccessor",
+		"ItemStackRenderStateAccessor",
+		"ItemModelResolverMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

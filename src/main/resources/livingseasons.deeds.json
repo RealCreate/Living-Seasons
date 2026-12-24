@@ -9403,6 +9403,322 @@
     ]
    },
    {
+    "id": "kind_scales",
+    "parent": "dragon_scales",
+    "icon": "livingseasons:ember_scale",
+    "frame": "goal",
+    "title": "One of the Family",
+    "description": "Add the scales of a dragon you raised to your armor",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/element"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seven_scales",
+    "parent": "kind_scales",
+    "icon": "livingseasons:bloom_scale",
+    "frame": "challenge",
+    "title": "Seven Coats Deep",
+    "description": "Put the scales of all seven kinds on one piece of armor",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/dragon_kinds"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_scales",
+    "parent": "seven_scales",
+    "icon": "livingseasons:elder_scale",
+    "frame": "challenge",
+    "title": "Older Than Iron",
+    "description": "Put elder scales on a piece of armor",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/elder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_set",
+    "parent": "elder_scales",
+    "icon": "minecraft:netherite_chestplate",
+    "frame": "challenge",
+    "title": "Nothing Left to Fear",
+    "description": "Put elder scales on armor 4 times, enough for a whole set",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/elder"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_rise",
+    "parent": "elder_set",
+    "icon": "minecraft:totem_of_undying",
+    "frame": "challenge",
+    "title": "Not Today Either",
+    "description": "Let elder armor save your life",
+    "reward": [
+     {
+      "item": "minecraft:totem_of_undying",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/rise"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_brush",
+    "parent": "dragon_scroll",
+    "icon": "minecraft:brush",
+    "frame": "goal",
+    "title": "Behind the Ears",
+    "description": "Brush loose scales off a dragon you raised",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_brush"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_brush_all",
+    "parent": "dragon_brush",
+    "icon": "livingseasons:tide_scale",
+    "frame": "challenge",
+    "title": "Groom to the Seven Courts",
+    "description": "Brush all seven kinds of dragon",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_brush/void"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "dragon_brush/ember"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "dragon_brush/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "dragon_brush/bloom"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "dragon_brush/sun"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "dragon_brush/soul"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "dragon_brush/tide"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_dust",
+    "parent": "dragon_scroll",
+    "icon": "livingseasons:sun_dust",
+    "frame": "goal",
+    "title": "A Pinch of Dragon",
+    "description": "Forge dragon dust into a tool or a weapon",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragoncraft/infuse"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_dust_full",
+    "parent": "dragon_dust",
+    "icon": "livingseasons:void_dust",
+    "frame": "challenge",
+    "title": "Down to the Last Grain",
+    "description": "Bring the dust in a tool or a weapon to III",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/dragon_dust"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_fusion",
+    "parent": "dragon_dust",
+    "icon": "livingseasons:frost_dust",
+    "frame": "goal",
+    "title": "Two Tempers",
+    "description": "Forge the dust of two dragons into the same tool",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_fusion"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_fusions",
+    "parent": "dragon_fusion",
+    "icon": "livingseasons:soul_dust",
+    "frame": "challenge",
+    "title": "Every Which Blend",
+    "description": "Forge 7 different pairs",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/dragon_fusion"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "elder_memory",
     "parent": "end",
     "icon": "livingseasons:soul_memory",
