@@ -337,9 +337,42 @@ class HouseArchitect {
 						}
 					}
 				}
+				// Under the overhang of a higher roof the lower one goes on up to the wall.
+				if (!from.walls.has(x, z)) {
+					Row next = null;
+					Roof lower = null;
+					for (Roof roof : roofs) {
+						Row row = roof == from ? null : row(roof, x, z);
+						int bottom = Math.min(best.below, best.y);
+						if (row != null && row.y < bottom && (next == null || row.y > next.y)) {
+							next = row;
+							lower = roof;
+						} else if (row != null && row.y >= bottom && !style.tiles().turf()) {
+							// They touch here, so only what is under the higher one is missing.
+							for (int y = row.below; y < bottom; y++) {
+								plan.set(x, y, z, style.roof().at(plan.roll(x, y, z, 7)));
+							}
+						}
+					}
+					if (next != null) {
+						tile(x, z, next, lower);
+					}
+				}
 				tile(x, z, best, from);
 				if (from.shape == Shape.STEPPED && best.end) {
 					step(x, z, best, from);
+				}
+			}
+		}
+	}
+
+	/** Closes a wall between the attic of a house and a roof that leans on it from outside. */
+	void close(int x0, int z0, int x1, int z1, int y0) {
+		for (int x = x0; x <= x1; x++) {
+			for (int z = z0; z <= z1; z++) {
+				int top = roofTop(x, z);
+				for (int y = y0; y < top && plan.open(x, y, z); y++) {
+					plan.set(x, y, z, wall(style.upper(), x, y, z, x0 == x1 ? Direction.Axis.Z : Direction.Axis.X));
 				}
 			}
 		}
@@ -649,7 +682,7 @@ class HouseArchitect {
 		for (int x = x0 - 1; x <= x1; x++) {
 			Block cloth = (x - x0 & 1) == 0 ? one : two;
 			plan.set(x, y, z, cloth);
-			plan.set(x, y, z - 1, cloth == one ? Blocks.CARPET.pick(style.color()) : Blocks.CARPET.pick(DyeColor.WHITE));
+			plan.set(x, y, z - 1, HousePlan.slab(Blocks.WOOL_SLAB.pick(cloth == one ? style.color() : DyeColor.WHITE), false));
 		}
 		for (int x : new int[] {x0 - 1, x1}) {
 			plan.set(x, y - 1, z - 1, style.fence());
@@ -663,7 +696,8 @@ class HouseArchitect {
 	void lampBy(int x, int y, int z, Direction out) {
 		int ox = x + out.getStepX(), oz = z + out.getStepZ();
 		if (plan.open(ox, y, oz)) {
-			plan.set(ox, y + 1, oz, HousePlan.stair(style.vergeStairs(), out.getOpposite(), true));
+			// A lantern needs something above that reaches down to it, which steps don't.
+			plan.set(ox, y + 1, oz, style.fence());
 			plan.set(ox, y, oz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		}
 	}

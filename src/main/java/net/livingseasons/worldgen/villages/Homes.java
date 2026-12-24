@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -158,7 +159,11 @@ class Homes extends HouseArchitect {
 			roofs.add(new Roof(new Box(gx - 2, z, gx + 2, z + 3), eave, false, true, false));
 		}
 		roof();
+		if (shed) {
+			close(left ? 0 : w - 1, extra.z0(), left ? 0 : w - 1, extra.z1(), 5);
+		}
 		if (porch) {
+			close(dx - 2, 0, dx + 2, 0, 5);
 			porch(dx - 1, dx + 1, -2, 3);
 		}
 		if (balcony) {
@@ -336,7 +341,9 @@ class Homes extends HouseArchitect {
 			int at = x + i * step;
 			plan.set(at, y0 + i, z, HousePlan.stair(style.plankStairs(), up, false));
 			for (int y = y0; y < y0 + i; y++) {
-				plan.set(at, y, z, y == y0 + i - 1 ? HousePlan.stair(style.plankStairs(), up.getOpposite(), true) : style.planks().defaultBlockState());
+				// A slope below the steps, with free room under it. Furniture stays out of there, it would only be half visible.
+				plan.set(at, y, z, style.planks());
+				plan.setLast(at, y, z, y == y0 + i - 1 ? HousePlan.stair(style.plankStairs(), up.getOpposite(), true) : Blocks.AIR.defaultBlockState());
 			}
 			for (int y = y0 + i + 1; y <= next + 1; y++) {
 				plan.set(at, y, z, Blocks.AIR);
@@ -428,7 +435,7 @@ class Homes extends HouseArchitect {
 		plan.set(main.x0(), 1, -1, HousePlan.stair(style.plankStairs(), Direction.SOUTH, false));
 		plan.add(main.x1(), 1, -1, style.pots()[0].defaultBlockState());
 		plan.set(door, 2, front + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-		plan.set(door, 3, front + 1, HousePlan.slab(style.vergeSlab(), true));
+		plan.set(door, 3, front + 1, style.planks());
 		plan.raise(high);
 		plan.feet.clear();
 		for (Box box : extra == null ? new Box[] {main} : new Box[] {main, extra}) {
@@ -662,7 +669,7 @@ class Homes extends HouseArchitect {
 
 	/** A ladder on the outside of the east wall, x being the column it hangs in. */
 	private void ladderUp(int x, int z, int y0, int y1) {
-		for (int y = y0; y <= y1; y++) {
+		for (int y = y0; y < y1; y++) {
 			plan.set(x, y, z, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST));
 		}
 		plan.foot(x, z);
@@ -828,7 +835,7 @@ class Homes extends HouseArchitect {
 		buttresses(first);
 		// Up the outside, as it was done to be able to pull the ladder in.
 		int lx = left ? w : -1;
-		for (int y = 1; y <= 6; y++) {
+		for (int y = 1; y <= 5; y++) {
 			plan.set(lx, y, 2, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, left ? Direction.EAST : Direction.WEST));
 		}
 		plan.set(left ? w - 1 : 0, 6, 2, Blocks.AIR);
@@ -847,7 +854,7 @@ class Homes extends HouseArchitect {
 			if (third != null) {
 				int tx = left ? 3 : w - 4;
 				// A ladder from the terrace to the topmost one.
-				for (int y = 6; y <= 10; y++) {
+				for (int y = 6; y <= 9; y++) {
 					plan.set(left ? second.x1() + 1 : second.x0() - 1, y, second.z1() - 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, left ? Direction.EAST : Direction.WEST));
 				}
 				plan.set(left ? second.x1() : second.x0(), 10, second.z1() - 1, Blocks.AIR);
@@ -1184,6 +1191,21 @@ class Homes extends HouseArchitect {
 		return null;
 	}
 
+	/** Stacks what a trade works with as close to its workplace as there is room, and never beside a fire. */
+	private void stock(Room room, @Nullable BlockPos job, BlockState below, @Nullable BlockState above) {
+		List<Spot> spots = spots(room);
+		spots.removeIf(spot -> BlockPos.betweenClosedStream(spot.pos.offset(-2, 0, -2), spot.pos.offset(2, 0, 2))
+			.anyMatch(pos -> pos.distManhattan(spot.pos) <= 2 && plan.blocks().getOrDefault(pos, below).getBlock() instanceof CampfireBlock));
+		if (job != null) {
+			spots.sort(java.util.Comparator.comparingInt(spot -> spot.pos.distManhattan(job)));
+		}
+		for (Spot spot : spots) {
+			if (put(room, above == null ? Map.of(spot.pos, below) : Map.of(spot.pos, below, spot.pos.above(), above))) {
+				return;
+			}
+		}
+	}
+
 	@Nullable BlockPos put(@Nullable Room room, Block block) {
 		return put(room, in -> facing(block, in), null);
 	}
@@ -1196,21 +1218,66 @@ class Homes extends HouseArchitect {
 		return block == Blocks.BARREL ? state.setValue(BarrelBlock.FACING, Direction.UP) : state;
 	}
 
+	/** A bed that stands somewhere: its pillow, and which way its foot points. */
+	private record Placed(BlockPos head, Direction foot) {
+	}
+
+	private final List<Placed> beds = new ArrayList<>();
+
+	/** A bed in line with the others in the room, or nothing if it would only fit in a muddle. */
 	boolean bed(@Nullable Room room) {
 		if (room == null) {
 			return false;
 		}
+		record Choice(Placed bed, double cost) {
+		}
+		List<Choice> choices = new ArrayList<>();
 		for (Spot spot : spots(room)) {
-			// Along the wall if that fits, otherwise into the room.
-			for (Direction foot : new Direction[] {spot.in.getClockWise(), spot.in.getCounterClockWise(), spot.in}) {
-				BlockState bed = style.bed().defaultBlockState().setValue(BedBlock.FACING, foot.getOpposite());
-				if (put(room, Map.of(spot.pos, bed.setValue(BedBlock.PART, BedPart.HEAD), spot.pos.relative(foot), bed.setValue(BedBlock.PART, BedPart.FOOT)))) {
-					needed.add(spot.pos);
-					return true;
+			for (Direction foot : new Direction[] {spot.in, spot.in.getClockWise(), spot.in.getCounterClockWise()}) {
+				Placed bed = new Placed(spot.pos, foot);
+				// Best with the pillow against the wall and in a corner.
+				double cost = (foot == spot.in ? 0 : 3) + (corner(room, spot.pos) ? 0 : 1);
+				for (Placed other : beds) {
+					if (other.head.getY() == room.y) {
+						cost += beside(bed, other);
+					}
+				}
+				if (cost < 100) {
+					choices.add(new Choice(bed, cost));
 				}
 			}
 		}
+		choices.sort(java.util.Comparator.comparingDouble(Choice::cost));
+		for (Choice choice : choices) {
+			BlockPos head = choice.bed.head;
+			Direction foot = choice.bed.foot;
+			BlockState bed = style.bed().defaultBlockState().setValue(BedBlock.FACING, foot.getOpposite());
+			if (put(room, Map.of(head, bed.setValue(BedBlock.PART, BedPart.HEAD), head.relative(foot), bed.setValue(BedBlock.PART, BedPart.FOOT)))) {
+				needed.add(head);
+				beds.add(choice.bed);
+				return true;
+			}
+		}
 		return false;
+	}
+
+	private static boolean corner(Room room, BlockPos pos) {
+		return (pos.getX() == room.x0 || pos.getX() == room.x1) && (pos.getZ() == room.z0 || pos.getZ() == room.z1);
+	}
+
+	/** How untidy two beds look together: 0 for a row with a step between them, 100 and more where they run into each other. */
+	private static double beside(Placed one, Placed two) {
+		int near = 99;
+		for (BlockPos a : List.of(one.head, one.head.relative(one.foot))) {
+			for (BlockPos b : List.of(two.head, two.head.relative(two.foot))) {
+				near = Math.min(near, a.distManhattan(b));
+			}
+		}
+		boolean row = one.foot == two.foot && one.head.get(one.foot.getAxis()) == two.head.get(one.foot.getAxis());
+		if (row) {
+			return near == 1 ? 1.5 : (near - 2) * 0.2;
+		}
+		return near == 1 ? 100 : one.foot.getAxis() == two.foot.getAxis() ? 2 : 4;
 	}
 
 	/** Those who live here stand in the room when the village appears. */
@@ -1257,11 +1324,14 @@ class Homes extends HouseArchitect {
 				}
 			}
 			case SHEPHERD -> {
-				put(room, in -> style.wool().defaultBlockState(), Blocks.WOOL.pick(style.color2()).defaultBlockState());
-				put(room, in -> Blocks.WOOL.pick(style.color2()).defaultBlockState(), style.carpet().defaultBlockState());
+				stock(room, job, style.wool().defaultBlockState(), Blocks.WOOL.pick(style.color2()).defaultBlockState());
+				stock(room, job, Blocks.WOOL.pick(style.color2()).defaultBlockState(), style.carpet().defaultBlockState());
 			}
 			case BUTCHER, FARMER, FISHER -> {
-				put(room, in -> Blocks.HAY_BLOCK.defaultBlockState(), null);
+				BlockPos hay = put(room, in -> Blocks.HAY_BLOCK.defaultBlockState(), Blocks.HAY_BLOCK.defaultBlockState());
+				if (hay != null) {
+					stock(room, hay, Blocks.HAY_BLOCK.defaultBlockState(), null);
+				}
 				put(room, in -> Blocks.DECORATED_POT.defaultBlockState(), null);
 			}
 			default -> {
@@ -1318,7 +1388,9 @@ class Homes extends HouseArchitect {
 				plan.set(out, 1, z - 2, Blocks.DRIED_KELP_BLOCK);
 			}
 			default -> {
-				plan.set(out + 2 * step, 1, z, style.wool());
+				// Bark, which hides are tanned with.
+				plan.set(out + 2 * step, 1, z, log(style.wood().log(), Direction.Axis.Z));
+				plan.set(out + 2 * step, 2, z, log(style.wood().log(), Direction.Axis.Z));
 				plan.set(out, 1, z - 1, style.fence());
 				plan.set(out, 2, z - 1, Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN));
 				plan.set(out, 1, z - 2, Blocks.HAY_BLOCK);
@@ -1391,9 +1463,15 @@ class Homes extends HouseArchitect {
 
 	void lamp(Room room) {
 		int cx = (room.x0 + room.x1) / 2, cz = (room.z0 + room.z1) / 2;
+		for (int y = room.y + 2; y <= room.y + 8; y++) {
+			BlockState there = plan.get(cx, y, cz);
+			if (there != null && there.getBlock() instanceof LanternBlock) {
+				return;
+			}
+		}
 		for (int y = room.y + 2; y <= room.y + 3; y++) {
 			BlockState over = plan.get(cx, y + 1, cz);
-			if (over != null && !over.isAir() && plan.open(cx, y, cz)) {
+			if (over != null && !over.isAir() && !(over.getBlock() instanceof SlabBlock) && !(over.getBlock() instanceof StairBlock) && plan.open(cx, y, cz)) {
 				hang(cx, y, cz);
 				return;
 			}

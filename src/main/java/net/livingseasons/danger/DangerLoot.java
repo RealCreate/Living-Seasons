@@ -17,6 +17,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,6 +38,18 @@ final class DangerLoot {
 			if (path.startsWith("entities/")) {
 				if (Compat.lootEntity(context, LootContextParams.THIS_ENTITY) instanceof Mob mob && context.hasParameter(LootContextParams.LAST_DAMAGE_PLAYER)) {
 					onWin(mob, context, drops);
+				}
+			} else if (path.equals("pots/village")) {
+				// A pot holds one kind of thing, so further out it is sometimes something better instead of something more.
+				Vec3 at = context.getOptional(LootContextParams.ORIGIN);
+				if (at != null && Danger.level(context.getLevel(), BlockPos.containing(at)) > 0 && context.getRandom().nextFloat() < 0.2f) {
+					List<ItemStack> better = new ArrayList<>();
+					onChest(path, Danger.level(context.getLevel(), BlockPos.containing(at)), context, better);
+					better.removeIf(ItemStack::isEmpty);
+					if (!better.isEmpty()) {
+						drops.clear();
+						drops.add(better.getFirst());
+					}
 				}
 			} else if (SkillLoot.isTreasure(path)) {
 				Vec3 at = context.getOptional(LootContextParams.ORIGIN);
