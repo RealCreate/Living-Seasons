@@ -163,7 +163,14 @@ public enum Skill {
 			Trial.count("dc2", "Fly 10000 blocks on your own wings", 10000, Trial.Kind.WINGS, Trial.Event::amount),
 			Trial.count("dc3", "Stop 50 arrows with your wings", 50, Trial.Kind.WING_GUARD, Trial.Event::amount),
 			Trial.count("dc4", "Defeat the Ender Dragon 8 times", 8, Trial.Kind.DRAGON, Trial.Event::amount)),
-		Perk.SCALE_SAVER, Perk.DEEP_LUNGS, Perk.STRONG_PINIONS, Perk.UNBROKEN_GUARD);
+		Perk.SCALE_SAVER, Perk.DEEP_LUNGS, Perk.STRONG_PINIONS, Perk.UNBROKEN_GUARD),
+	ALCHEMY("alchemy", "Alchemy", null, Season.FALL, 1.25f, "season of roots and berries",
+		List.of(
+			Trial.distinct("al1", "Brew 4 different potions", 4, Trial.Kind.BREW, e -> e.distance() == 1 ? e.key() : null),
+			Trial.count("al2", "Make 12 potions stronger or longer", 12, Trial.Kind.BREW, e -> e.distance() == 2 ? 1 : 0),
+			Trial.distinct("al3", "Brew 8 different potions", 8, Trial.Kind.BREW, e -> e.distance() == 1 ? e.key() : null),
+			Trial.count("al4", "Brew 12 lingering potions", 12, Trial.Kind.BREW, e -> any(e.key(), "lingering"))),
+		Perk.QUICK_BOIL, Perk.BOTTOMLESS_FLASK, Perk.FRUGAL_BREWER, Perk.IRON_STOMACH);
 
 	/** The chapters of the skills book. */
 	public enum Chapter {
@@ -181,7 +188,7 @@ public enum Skill {
 				case CRAFTS -> List.of(WOODCUTTING, MINING, DIGGING, FARMING, FISHING, HUSBANDRY);
 				case COMBAT -> List.of(SWORDS, AXES, SPEARS, MACES, TRIDENTS, ARCHERY);
 				case ADVENTURE -> List.of(AGILITY, TOUGHNESS, SHIELDS, RIDING);
-				case LORE -> List.of(ENCHANTING, EXPLORATION, LUCK, DRAGONCRAFT);
+				case LORE -> List.of(ENCHANTING, ALCHEMY, EXPLORATION, LUCK, DRAGONCRAFT);
 			};
 		}
 	}

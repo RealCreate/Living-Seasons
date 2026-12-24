@@ -187,18 +187,19 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 ![Skills screen](docs/skills-screen.png)
 
-- 20 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Exploration, Luck and Dragoncraft. They belong to you, not to an item, and stay when a tool breaks or you die.
+- 21 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Alchemy, Exploration, Luck and Dragoncraft. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
-- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), and faster mounts (up to +30%).
+- Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), faster mounts (up to +30%), and longer good effects from the potions you drink (up to +50%).
 - **Luck** gives you a chance of an extra find in every treasure chest, barrel, chest minecart and vault: the best of what that chest could have held, so the loot still fits the place. It works with chests from data packs and other mods too. Only the player who opens the chest first counts.
 - **Exploration** pays for seeing new things: a biome you have not been in, a village, temple or other structure, and every new stretch of land. Each pays once, and the chat says what you discovered.
+- **Alchemy** grows with every bottle you brew: awkward potions a little, potions with an effect more, lingering ones most. A brew counts for whoever put the ingredient in by hand. What hoppers bring in counts for nobody, so automatic brewers work exactly as in Minecraft.
 - **Riding** grows with every block you ride, on any animal you steer: horses, camels, pigs, striders, happy ghasts, and mounts of other mods.
 - **Proud mounts.** Dragons and other great beasts can ask for skills before they let you tame or ride them: Riding, Strength (your best weapon skill), Toughness and Luck. If you are not ready, a parchment slides in from the right edge and shows what you have and what is missing. Vanilla animals ask for nothing. Mods and data packs decide, see [For mods and data packs](#for-mods-and-data-packs).
 - **Luck** also saves food: at level 100, half of what you feed a wild horse or proud mount is not used up.
 
 ![A mount that asks for more](docs/mount-card.png)
 
-- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery and Exploration in fall (harvest, hunting and clear skies), Digging, Fishing and Agility in summer, Husbandry, Luck and Riding in spring, Toughness and Enchanting in winter.
+- Each skill earns bonus XP in its season: Woodcutting in winter (firewood), Farming, Archery, Exploration and Alchemy in fall (harvest, hunting, clear skies, roots and berries), Digging, Fishing and Agility in summer, Husbandry, Luck and Riding in spring, Toughness and Enchanting in winter.
 - **Trials.** Every 20 levels a skill stops until you pass its trial, which gives you the next title: Apprentice, Journeyman, Expert, Master, and Grandmaster at level 100.
 
 | Skill | Trials (levels 20, 40, 60, 80) |
@@ -223,6 +224,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Riding | Ride 3000 blocks · Slay 10 monsters while riding · Ride 5 kinds of animal · Ride 3000 blocks in the Nether or the End |
 | Enchanting | Carve 5 different runes · Carve a rune in every season · Carve 3 runes that are worth step V or more · Carve 5 times with greater runes |
 | Dragoncraft | Graft scales onto 4 kinds of armor · Fly 10000 blocks on your own wings · Stop 50 arrows with your wings · Defeat the Ender Dragon 8 times |
+| Alchemy | Brew 4 different potions · Make 12 potions stronger or longer · Brew 8 different potions · Brew 12 lingering potions |
 
 - **Perks.** At Journeyman and at Master you choose one of two perks:
 
@@ -248,6 +250,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Riding | Horse Whisperer (wild horses, donkeys and mules trust you at once) or War Mount (your mount takes 40% less damage) | Whistle (press H to call your last mount from anywhere in the dimension, once a minute) or Good Care (your mount heals while you ride) |
 | Enchanting | Fine Grinder (a missing rune takes 1 rune dust less) or Thrifty Carver (a third less iron, gold and other material) | Deep Carver (everything holds one more rune) or Rune Finder (find runes half again as often) |
 | Dragoncraft | Scale Saver (a quarter fewer scales and shards) or Deep Lungs (the roar rests half as long) | Strong Pinions (one more wingbeat) or Unbroken Guard (your wings stop 4 more arrows) |
+| Alchemy | Quick Boil (what you put in yourself brews twice as fast) or Bottomless Flask (1 in 4 potions you drink stays full) | Frugal Brewer (30% chance to keep the ingredient) or Iron Stomach (harmful effects wear off in half the time) |
 
 - **Prestige.** A skill at level 100 can start again at level 1, up to Prestige V. You keep the bonus, the perks and the trials you passed. Levels take 1.5 times the XP in Prestige I, up to 3.5 times in Prestige V.
 
@@ -277,6 +280,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | Riding | **High Leap**: Your mount jumps 8 / 16 / 24% stronger. **Barding**: 2 / 4 / 6 more armor for the animal you ride. |
 | Enchanting | **Steady Hand**: 8 / 16 / 24% chance that carving does not use up the runes. **Keen Eye**: 5 / 10 / 15% more chance that a rune you find is a greater one. |
 | Dragoncraft | **Tailwind**: Every wingbeat is 10 / 20 / 30% stronger. **Wrath**: The roar deals 2 / 4 / 6 hearts of damage. |
+| Alchemy | **Vigor**: Every potion you drink also heals 1 / 2 / 3 hearts. **Spare Bottle**: 10 / 20 / 30% chance that a brew you started gives one more potion. |
 
 - Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
@@ -514,7 +518,7 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 `config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `mountDemands` (off = everyone may ride everything). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## For mods and data packs
 

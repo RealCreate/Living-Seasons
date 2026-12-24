@@ -75,6 +75,8 @@ public final class SkillsConfig {
 	public float carvingSavingAtMax = 0.3f;
 	/** At level 100: how many fewer experience levels it costs to work with dragon scales. */
 	public float graftingSavingAtMax = 0.5f;
+	/** At level 100 Alchemy: how much longer the good effects of a potion you drink last. */
+	public float potionTimeAtMax = 0.5f;
 	/** Mounts that a data pack or mod gives demands, such as dragons, only let you ride them once your skills are high enough. */
 	public boolean mountDemands = true;
 
@@ -127,5 +129,6 @@ public final class SkillsConfig {
 		mountSpeedAtMax = Math.clamp(mountSpeedAtMax, 0f, 2f);
 		carvingSavingAtMax = Math.clamp(carvingSavingAtMax, 0f, 0.9f);
 		graftingSavingAtMax = Math.clamp(graftingSavingAtMax, 0f, 0.9f);
+		potionTimeAtMax = Math.clamp(potionTimeAtMax, 0f, 5f);
 	}
 }
