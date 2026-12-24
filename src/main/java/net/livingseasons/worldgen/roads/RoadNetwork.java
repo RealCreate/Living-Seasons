@@ -118,6 +118,8 @@ final class RoadNetwork {
 	private static final int VILLAGE_LAND = 230;
 	private final ConcurrentHashMap<Long, CompletableFuture<Optional<GroundShape>>> shapes = new ConcurrentHashMap<>();
 
+	/** Heights of the land in each chunk, one for every 4 by 4 blocks, see {@link #quickLand}. */
+	private final ConcurrentHashMap<Long, short[]> lands = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, Boolean> treeStarts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, Holder<Biome>> biomes = new ConcurrentHashMap<>();
 
@@ -197,6 +199,11 @@ final class RoadNetwork {
 			case LOCAL_MODIFICATIONS, FLUID_SPRINGS, VEGETAL_DECORATION, TOP_LAYER_MODIFICATION -> seesEveryBuilding();
 			default -> false;
 		};
+	}
+
+	/** Whether routes wind up steep slopes instead of trying to go straight, so that more villages get a road. */
+	boolean climbs() {
+		return layout >= 9;
 	}
 
 	/** Free blocks to each side of the middle of a road: two carts can pass each other since layout 8. */
@@ -286,6 +293,24 @@ final class RoadNetwork {
 	/** The height from {@link #ground}, as the land lies once it is shaped to the houses of the villages around. */
 	int land(int x, int z, int near) {
 		return shaped(x, z, ground(x, z, near));
+	}
+
+	/**
+	 * The height of the land for the 4 by 4 blocks around a position, remembered for all roads. It is always looked up in the
+	 * same way, so it does not matter which road asks first.
+	 */
+	int quickLand(int x, int z) {
+		short[] chunk = lands.computeIfAbsent(ChunkPos.pack(x >> 4, z >> 4), key -> {
+			short[] fresh = new short[16];
+			Arrays.fill(fresh, NO_ROAD);
+			return fresh;
+		});
+		int cell = (x >> 2 & 3) << 2 | z >> 2 & 3;
+		if (chunk[cell] == NO_ROAD) {
+			int near = cell == 0 ? maxY() : quickLand(x & ~15, z & ~15);
+			chunk[cell] = (short) land(x & ~3, z & ~3, near);
+		}
+		return chunk[cell];
 	}
 
 	/** The same, from the exact height. */

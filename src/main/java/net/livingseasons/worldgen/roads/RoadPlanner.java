@@ -26,6 +26,10 @@ final class RoadPlanner {
 	private static final int GRID = 16;
 	/** Above 1 the search heads for the goal more directly. Curves cost at least 1 and about 1.2 a block, so this loses little. */
 	private static final double HURRY = 1.2;
+	/** Since layout 9: straighter to the goal, for more tries in the same time. */
+	private static final double MORE_HURRY = 1.7;
+	/** Blocks that a road runs straight on in front of a bridge. */
+	private static final int FORECOURT = 6;
 	/** Gives up when the search has looked at this many grid points. */
 	private static final int MAX_NODES = 14000;
 	/** Widest water a road crosses, in blocks. */
@@ -47,6 +51,10 @@ final class RoadPlanner {
 	 * leaves room for a slab before each step even on a diagonal, so nobody has to jump. Do not go steeper.
 	 */
 	private static final float[] GRADES = {0.17f, 0.25f};
+	/** The steepest that the land may rise between two points of a route, a little less than the steepest road. */
+	private static final double STEEP = 0.21;
+	/** Blocks of ordinary road between two bridges over a valley or two mines. */
+	private static final int BETWEEN_LEAPS = 40;
 	/** Banks this high or low are fine. Beyond that the road becomes a bridge or a tunnel. */
 	private static final int MAX_FILL = 4;
 	private static final int MAX_CUT = 7;
@@ -56,11 +64,31 @@ final class RoadPlanner {
 	private static final int MAX_CAUSEWAY = 24;
 	private static final int SHORE = 8;
 	private static final int ATTEMPTS = 10;
+	/** For each further {@link Manner}. */
+	private static final int MORE_ATTEMPTS = 7;
+	/** A mine that takes the place of a deep cutting starts where it is this deep, and is at least this long. */
+	private static final int SHALLOW = 7;
+	private static final int SHORTEST_MINE = 28;
+
+	/** How a route deals with steep land. */
+	private enum Manner {
+		/** Goes round steep land. */
+		PLAIN,
+		/** Goes no steeper than the road can climb, with few bends. */
+		LEVEL,
+		/** Goes round steep land even more, with few bends. */
+		WINDING
+	}
+
 	/** A cart can turn by this much, in radians, over so many blocks. */
 	private static final double MAX_TURN = 1.05;
 	private static final int TURN = 8;
 	/** The first and last blocks of a road, which stay in line with the street or the other road. */
 	private static final int FIRM = 6;
+	/** Between legs this far apart one cart still gets through, but two do not pass each other. */
+	private static final double NARROW_LEGS = 6;
+	/** Distance between the legs of a road that winds up a slope. */
+	private static final double LEGS = 11;
 	/** A road that goes wrong this close to a village tries another street end. */
 	private static final int DOORSTEP = 72;
 	/** This much of a road may touch the village it starts in. */
@@ -71,8 +99,13 @@ final class RoadPlanner {
 	private static final int SLOPES = 32;
 	/** A road with more faults than this is not built. */
 	private static final double UNFIT = 60;
+	/** Where the best road so far has more faults than this, other manners do not help either. */
+	private static final double HOPELESS = 200;
 	/** A road cuts this deep into the land where it runs through no mine. */
 	private static final int MAX_CUTTING = 12;
+	/** Limits for the depth of a cutting and the height of a bank where there is no gentler way. */
+	private static final int MAX_GORGE = 24;
+	private static final int MAX_DAM = 20;
 	/** What a block along an existing road costs, against 1 or more for a new one, and what it costs to join one. */
 	private static final double SHARED = 0.7;
 	private static final double JOINING = 25;
@@ -93,6 +126,9 @@ final class RoadPlanner {
 	private final List<Village.Exit> shut = new ArrayList<>();
 	private double @Nullable [] trouble;
 	private final Long2IntOpenHashMap heights = new Long2IntOpenHashMap();
+	private final Map<Long, Integer> exact = new HashMap<>();
+	private final Map<Long, Boolean> trunks = new HashMap<>();
+	private final Map<Long, Double> rough = new HashMap<>();
 
 	/** Roads that were planned before this one, which it may join. */
 	private final List<RoadNetwork.Way> ways;
@@ -105,6 +141,12 @@ final class RoadPlanner {
 	/** Where an earlier attempt wanted to join another road and could not. */
 	private final List<double[]> missed = new ArrayList<>();
 	/** How often the route is rounded off. A road that winds up a mountain needs its bends. */
+	private Manner manner = Manner.PLAIN;
+	private boolean reachable;
+	/** The faults of the best road that the last tries found. */
+	private double least;
+	/** Where the last road that was tried lies so deep in a slope that it should rather be a mine. */
+	private final List<Gap> cuts = new ArrayList<>();
 	private int rounds = 8;
 
 	RoadPlanner(RoadNetwork network, Village a, Village b) {
@@ -135,13 +177,42 @@ final class RoadPlanner {
 		return network.sharesRoads() ? best() : first();
 	}
 
-	/** Tries different ways until one has nothing wrong with it, or takes the one with the least. */
+	/** Tries everything that suits the layout of the world. */
 	private @Nullable Road best() {
+		if (!network.climbs()) {
+			return attempts();
+		}
+		double nearest = Double.MAX_VALUE;
+		// In steep land each manner finds ways that the others miss.
+		for (Manner way : Manner.values()) {
+			manner = way;
+			avoid.clear();
+			shut.clear();
+			sites.clear();
+			villages.clear();
+			Road road = attempts();
+			if (road != null || !reachable) {
+				return road;
+			}
+			nearest = Math.min(nearest, least);
+			boolean untold = way == Manner.PLAIN && nearest == Double.MAX_VALUE;
+			if (nearest > HOPELESS && !untold) {
+				// No try came close, such as between high peaks. The search is slow, and new land waits for it.
+				return null;
+			}
+		}
+		return null;
+	}
+
+	/** Tries different ways until one has nothing wrong with it, or takes the one with the least. */
+	private @Nullable Road attempts() {
 		villages.add(a);
 		villages.add(b);
 		Road best = null;
-		double least = Double.MAX_VALUE;
-		for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
+		least = Double.MAX_VALUE;
+		int stuck = 0;
+		reachable = true;
+		for (int attempt = 0; attempt < (manner == Manner.PLAIN ? ATTEMPTS : MORE_ATTEMPTS); attempt++) {
 			Village.Exit from = a.exitTowards(b.x, b.z, this::hardship);
 			Village.Exit to = b.exitTowards(a.x, a.z, this::hardship);
 			leaps.clear();
@@ -165,6 +236,12 @@ final class RoadPlanner {
 				wrong.add(trouble);
 			}
 			if (wrong.isEmpty()) {
+				// Not even a route, such as over a wide sea. Another manner will not find one either.
+				reachable = attempt > 0;
+				break;
+			}
+			if (network.climbs() && road == null && avoid.stream().anyMatch(spot -> Math.hypot(spot[0] - trouble[0], spot[1] - trouble[1]) < 4) && ++stuck == 2) {
+				// The same dead end again and again.
 				break;
 			}
 			// Try another way that stays clear of the spots where this one went wrong.
@@ -186,7 +263,8 @@ final class RoadPlanner {
 		int tangle = tangle(road);
 		if (tangle >= 0) {
 			// Where a road is built into itself, a cart is stuck. Then rather no road.
-			score += road.wide() ? UNFIT + 1 : UNFIT / 2;
+			boolean narrow = network.climbs() && tangle(road, NARROW_LEGS) < 0;
+			score += narrow ? UNFIT / 4 : road.wide() ? UNFIT + 1 : UNFIT / 2;
 			where.add(new double[] {road.x[tangle], road.z[tangle]});
 		}
 		List<Road> others = ways.stream().map(RoadNetwork.Way::road).toList();
@@ -222,14 +300,23 @@ final class RoadPlanner {
 					fault = Math.max(fault, 0.2);
 				}
 			}
+			if (network.climbs() && road.kind[i] == Road.GROUND) {
+				// Deep cuttings and high banks only where nothing gentler works.
+				fault = Math.max(fault, Math.max(road.floor[i] - road.y[i] - MAX_CUTTING, road.y[i] - road.floor[i] - MAX_BANK) * 0.2);
+			}
 			if (road.floor[i] >= sea && network.giantTreeNear(road.x[i], road.z[i], 10)) {
-				fault = Math.max(fault, 6);
+				fault = Math.max(fault, network.climbs() ? UNFIT / 2 : 6);
 			}
 			if (road.kind[i] == Road.GROUND && home > LEAVING && hole(road, i)) {
 				fault = Math.max(fault, 1.5);
 			}
 			if (road.wide() && home > FIRM + TURN && road.kind[i] == Road.GROUND && turn(road, i) > MAX_TURN * 1.4) {
 				fault = Math.max(fault, 4);
+			}
+			if (network.climbs() && road.kind[i] == Road.BRIDGE && (i + 3 >= road.length || i < 3 || road.kind[i + 3] != Road.BRIDGE || road.kind[i - 3] != Road.BRIDGE)
+					&& corner(road, i)) {
+				// The parapet of a bridge leaves no room to turn.
+				fault = Math.max(fault, UNFIT / 4);
 			}
 			if (fault > 0) {
 				score += fault;
@@ -240,6 +327,20 @@ final class RoadPlanner {
 			}
 		}
 		return score;
+	}
+
+	/** Whether the road goes round a corner right at the end of a bridge that is close to one of its points. */
+	private static boolean corner(Road road, int i) {
+		for (int k = Math.max(5, i - 4); k <= Math.min(road.length - 6, i + 4); k++) {
+			double x1 = road.x[k] - road.x[k - 5];
+			double z1 = road.z[k] - road.z[k - 5];
+			double x2 = road.x[k + 5] - road.x[k];
+			double z2 = road.z[k + 5] - road.z[k];
+			if (x1 * x2 + z1 * z2 < Math.cos(MAX_TURN) * Math.hypot(x1, z1) * Math.hypot(x2, z2)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** By how much, in radians, the road turns around one of its points. */
@@ -344,13 +445,17 @@ final class RoadPlanner {
 
 	/** Where a road doubles back so close to itself that one part would be built into the other, or -1. */
 	private static int tangle(Road road) {
+		return tangle(road, road.wide() ? 2 * road.half + 1.5 : 4.5);
+	}
+
+	private static int tangle(Road road, double legs) {
 		for (int i = 0; i < road.length; i++) {
 			// Distance along the road is at least the distance across, so whole stretches can be passed over.
 			for (int j = i + 14; j < road.length; j++) {
 				double apart = Math.hypot(road.x[i] - road.x[j], road.z[i] - road.z[j]);
 				boolean mine = road.wide() && road.mine(i) != road.mine(j) && Math.abs(road.y[i] - road.y[j]) < 9;
 				boolean bridge = mine || road.kind[i] == Road.BRIDGE || road.kind[j] == Road.BRIDGE;
-				if (apart < (bridge ? 2 * road.half + 3 : road.wide() ? 2 * road.half + 1.5 : 4.5) && (bridge || Math.abs(road.y[i] - road.y[j]) > 1)
+				if (apart < (bridge ? 2 * road.half + 3 : legs) && (bridge || Math.abs(road.y[i] - road.y[j]) > 1)
 						&& (!bridge || road.bridgeStart[i] != road.bridgeStart[j] || road.kind[i] != road.kind[j])) {
 					return road.kind[j] == Road.BRIDGE ? j : i;
 				}
@@ -398,6 +503,13 @@ final class RoadPlanner {
 				if (road != null) {
 					return road;
 				}
+				if (!cuts.isEmpty()) {
+					Course dug = dig(course);
+					if (dug != null) {
+						course = dug;
+						continue;
+					}
+				}
 				if (dips.isEmpty()) {
 					break;
 				}
@@ -429,6 +541,32 @@ final class RoadPlanner {
 		return null;
 	}
 
+	/** Takes the road through a mine where it would lie too deep in a slope, or null when that does not work out. */
+	private @Nullable Course dig(Course course) {
+		Course next = course;
+		for (int k = cuts.size() - 1; k >= 0; k--) {
+			Gap cut = cuts.get(k);
+			double[] from = course.line.get(cut.from);
+			double[] to = course.line.get(cut.to);
+			double dx = to[0] - from[0];
+			double dz = to[1] - from[1];
+			boolean alongX = Math.abs(dx) > Math.abs(dz);
+			double length = Math.max(Math.abs(dx), Math.abs(dz));
+			double aside = Math.min(Math.abs(dx), Math.abs(dz));
+			if (length < SHORTEST_MINE || length > MAX_MINE || aside > length * 0.6) {
+				return null;
+			}
+			double x = (from[0] + to[0]) / 2;
+			double z = (from[1] + to[1]) / 2;
+			// The bends at both ends take up what the road moves to the side.
+			double trim = Math.min(aside / 2, (length - SHORTEST_MINE) / 2);
+			double sx = Math.signum(dx) * trim;
+			double sz = Math.signum(dz) * trim;
+			next = next == null ? null : cross(next, cut, alongX ? new Leap(from[0] + sx, z, to[0] - sx, z, true) : new Leap(x, from[1] + sz, x, to[1] - sz, true), 0);
+		}
+		return next == null ? null : eased(crossWater(next));
+	}
+
 	/** About where the road will run at a point next to a dip: the height of the land on that side. */
 	private int heightAt(Course course, short[] floor, int at) {
 		int highest = sea;
@@ -452,7 +590,13 @@ final class RoadPlanner {
 		}
 
 		boolean touches(int from, int to) {
-			return bridges.stream().anyMatch(g -> g.from <= to && g.to >= from);
+			// A plain loop: this is asked for every point of every road, over and over.
+			for (Gap gap : bridges) {
+				if (gap.from <= to && gap.to >= from) {
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 
@@ -507,7 +651,7 @@ final class RoadPlanner {
 			return false;
 		}
 		for (int i = from; i <= to; i += 2) {
-			if (water(network.exactLand((int) Math.floor(course.line.get(i)[0]), (int) Math.floor(course.line.get(i)[1])))) {
+			if (water(exactLand((int) Math.floor(course.line.get(i)[0]), (int) Math.floor(course.line.get(i)[1])))) {
 				return false;
 			}
 		}
@@ -577,15 +721,38 @@ final class RoadPlanner {
 		double[] q = {site[2] + 0.5, site[3] + 0.5};
 		int from = joint(line, p, dx, dz, first, gap.from, -1);
 		int to = joint(line, q, dx, dz, last, gap.to, 1);
+		// Straight on for a few blocks in front of a bridge: its beams and towers reach out there.
+		int before = 0;
+		int behind = 0;
+		if (network.climbs() && !gap.mine) {
+			double[] sooner = {p[0] - dx * FORECOURT, p[1] - dz * FORECOURT};
+			int joint = joint(line, sooner, dx, dz, first, gap.from, -1);
+			if ((sooner[0] - line.get(joint)[0]) * dx + (sooner[1] - line.get(joint)[1]) * dz >= 4) {
+				from = joint;
+				before = FORECOURT;
+			}
+			double[] later = {q[0] + dx * FORECOURT, q[1] + dz * FORECOURT};
+			joint = joint(line, later, dx, dz, last, gap.to, 1);
+			if ((line.get(joint)[0] - later[0]) * dx + (line.get(joint)[1] - later[1]) * dz >= 4) {
+				to = joint;
+				behind = FORECOURT;
+			}
+		}
 
 		List<double[]> out = new ArrayList<>(line.subList(0, from + 1));
-		bend(out, direction(line, from), p, new double[] {dx, dz});
+		bend(out, direction(line, from), new double[] {p[0] - dx * before, p[1] - dz * before}, new double[] {dx, dz});
+		for (int k = before; k > 0; k--) {
+			out.add(new double[] {p[0] - dx * k, p[1] - dz * k});
+		}
 		int start = out.size();
 		int length = Math.abs(site[2] - site[0]) + Math.abs(site[3] - site[1]) + 1;
 		for (int k = 0; k < length; k++) {
 			out.add(new double[] {p[0] + dx * k, p[1] + dz * k});
 		}
 		int end = out.size() - 1;
+		for (int k = 1; k <= behind; k++) {
+			out.add(new double[] {q[0] + dx * k, q[1] + dz * k});
+		}
 		bend(out, new double[] {dx, dz}, line.get(to), direction(line, to));
 		int shift = out.size() - to;
 		out.addAll(line.subList(to, n));
@@ -611,7 +778,8 @@ final class RoadPlanner {
 			return course;
 		}
 		List<double[]> line = new ArrayList<>(course.line);
-		boolean changed = false;
+		boolean[] forecourt = network.climbs() ? forecourts(course) : new boolean[line.size()];
+		boolean changed = network.climbs() && spread(line, course, forecourt);
 		for (int round = 0; round < 60; round++) {
 			boolean[] tight = new boolean[line.size()];
 			boolean any = false;
@@ -629,7 +797,7 @@ final class RoadPlanner {
 			List<double[]> next = new ArrayList<>(line);
 			for (int i = FIRM; i < line.size() - FIRM; i++) {
 				// The blocks right in front of a bridge keep its direction.
-				if (tight[i] && !course.touches(i - 1, i + 1)) {
+				if (tight[i] && !forecourt[i] && !course.touches(i - 1, i + 1)) {
 					double[] p = line.get(i - 3);
 					double[] q = line.get(i);
 					double[] r = line.get(i + 3);
@@ -641,6 +809,19 @@ final class RoadPlanner {
 		}
 		if (!changed) {
 			return course;
+		}
+		// The rounds above look three points ahead, which leaves small zigzags behind.
+		for (int round = 0; network.climbs() && round < 6; round++) {
+			List<double[]> next = new ArrayList<>(line);
+			for (int i = FIRM; i < line.size() - FIRM; i++) {
+				if (!forecourt[i] && !course.touches(i - 1, i + 1)) {
+					double[] p = line.get(i - 1);
+					double[] q = line.get(i);
+					double[] r = line.get(i + 1);
+					next.set(i, new double[] {(p[0] + 2 * q[0] + r[0]) / 4, (p[1] + 2 * q[1] + r[1]) / 4});
+				}
+			}
+			line = next;
 		}
 		// The points moved together. Spread them out again.
 		List<double[]> out = new ArrayList<>();
@@ -655,6 +836,90 @@ final class RoadPlanner {
 		}
 		out.addAll(resample(line.subList(from, line.size()), 1));
 		return new Course(out, bridges);
+	}
+
+	/** The points in front of bridges where the road runs straight on, and has to. */
+	private static boolean[] forecourts(Course course) {
+		List<double[]> line = course.line;
+		boolean[] found = new boolean[line.size()];
+		for (Gap gap : course.bridges) {
+			if (gap.mine) {
+				continue;
+			}
+			int axis = Math.abs(line.get(gap.to)[0] - line.get(gap.from)[0]) > 0.5 ? 1 : 0;
+			double middle = line.get(gap.from)[axis];
+			for (int k = 1; k <= FORECOURT && gap.from - k >= 0 && Math.abs(line.get(gap.from - k)[axis] - middle) < 0.01; k++) {
+				found[gap.from - k] = true;
+			}
+			for (int k = 1; k <= FORECOURT && gap.to + k < found.length && Math.abs(line.get(gap.to + k)[axis] - middle) < 0.01; k++) {
+				found[gap.to + k] = true;
+			}
+		}
+		return found;
+	}
+
+	/** Pushes the legs of a winding road apart where they come so close that one would be built into the other. */
+	private static boolean spread(List<double[]> line, Course course, boolean[] forecourt) {
+		boolean changed = false;
+		for (int round = 0; round < 40; round++) {
+			double[][] push = new double[line.size()][];
+			boolean any = false;
+			double[] x = new double[line.size()];
+			double[] z = new double[line.size()];
+			for (int i = 0; i < x.length; i++) {
+				x[i] = line.get(i)[0];
+				z[i] = line.get(i)[1];
+			}
+			for (int i = 0; i < line.size(); i++) {
+				double nearest = Double.MAX_VALUE;
+				for (int j = i + 18; j < line.size(); j++) {
+					double dx = x[i] - x[j];
+					double dz = z[i] - z[j];
+					double apart = Math.sqrt(dx * dx + dz * dz);
+					if (apart < LEGS && apart > 0.5) {
+						double by = Math.min(0.5, (LEGS - apart) * 0.25) / apart;
+						push[i] = pushed(push[i], dx * by, dz * by);
+						push[j] = pushed(push[j], -dx * by, -dz * by);
+						any = true;
+					}
+					nearest = Math.min(nearest, apart);
+					// Distance along the road is at least the distance across, so whole stretches can be passed over.
+					j += Math.max(0, (int) (apart / 1.5) - (int) LEGS);
+				}
+				i += Math.max(0, (int) (Math.min(nearest, 200) / 3) - (int) LEGS);
+			}
+			if (!any) {
+				break;
+			}
+			// Everything around a push gives way a little, so that the road stays a curve.
+			List<double[]> next = new ArrayList<>(line);
+			for (int i = FIRM; i < line.size() - FIRM; i++) {
+				if (forecourt[i] || course.touches(i - 3, i + 3)) {
+					continue;
+				}
+				double moveX = 0;
+				double moveZ = 0;
+				for (int k = -5; k <= 5; k++) {
+					double[] here = i + k < 0 || i + k >= push.length ? null : push[i + k];
+					if (here != null) {
+						double share = (6 - Math.abs(k)) / 36.0 / here[2];
+						moveX += here[0] * share;
+						moveZ += here[1] * share;
+					}
+				}
+				if (moveX != 0 || moveZ != 0) {
+					next.set(i, new double[] {x[i] + moveX, z[i] + moveZ});
+					changed = true;
+				}
+			}
+			line.clear();
+			line.addAll(next);
+		}
+		return changed;
+	}
+
+	private static double[] pushed(double @Nullable [] before, double x, double z) {
+		return before == null ? new double[] {x, z, 1} : new double[] {before[0] + x, before[1] + z, before[2] + 1};
 	}
 
 	/** Which way the line runs at a point. */
@@ -826,7 +1091,19 @@ final class RoadPlanner {
 		return new int[] {x1 + dx * from, z1 + dz * from, x1 + dx * to, z1 + dz * to};
 	}
 
+	/** Routes come by the same points of the grid again and again. */
+	private boolean trunkNear(double x, double z) {
+		return trunks.computeIfAbsent((long) x << 32 | (long) z & 0xffffffffL, key -> network.giantTreeNear(x, z, TRUNK));
+	}
+
+	private int exactLand(int x, int z) {
+		return exact.computeIfAbsent((long) x << 32 | z & 0xffffffffL, key -> network.exactLand(x, z));
+	}
+
 	private int ground(int x, int z, int near) {
+		if (network.climbs()) {
+			return network.quickLand(x, z);
+		}
 		// Heights are worked out for cells of 4 by 4 blocks anyway.
 		x &= ~3;
 		z &= ~3;
@@ -850,6 +1127,10 @@ final class RoadPlanner {
 		final int gz;
 		double cost = Double.MAX_VALUE;
 		double waterRun;
+		/** Blocks since the last leap. */
+		double sinceLeap = BETWEEN_LEAPS;
+		/** About how high the road is here. It may not have caught up with the land yet. */
+		double level;
 		@Nullable Node parent;
 		boolean done;
 		/** Reached in one go, across a valley or through a mountain. */
@@ -1046,6 +1327,8 @@ final class RoadPlanner {
 		open.add(new Open(start, 0, 0, order++));
 		int visited = 0;
 		boolean shares = network.sharesRoads();
+		boolean climbs = network.climbs();
+		double hurry = climbs ? MORE_HURRY : HURRY;
 		leaves = null;
 		joins = null;
 		Map<Long, Joint> ends = shares ? joints(b) : Map.of();
@@ -1058,7 +1341,7 @@ final class RoadPlanner {
 				if (cost < branch.cost) {
 					branch.cost = cost;
 					branch.joint = joint;
-					open.add(new Open(branch, cost, cost + Math.hypot(branch.gx - goalX, branch.gz - goalZ) * GRID * HURRY, order++));
+					open.add(new Open(branch, cost, cost + Math.hypot(branch.gx - goalX, branch.gz - goalZ) * GRID * hurry, order++));
 				}
 			}
 		}
@@ -1131,6 +1414,24 @@ final class RoadPlanner {
 				double cost = length * (1 + 0.45 * meander(x, z));
 				double rise = Math.abs(Math.max(there, sea) - Math.max(here, sea)) / length;
 				cost += length * (60 * rise * rise + (rise > 0.4 ? 40 * (rise - 0.4) : 0));
+				double level = 0;
+				if (climbs) {
+					// The road follows the land only as fast as it can climb. Rather a longer way up than a deep cutting.
+					double most = length * STEEP;
+					double land = Math.max(there, sea);
+					double before = node.parent == null ? Math.max(here, sea) : node.level;
+					level = Math.clamp(land, before - most, before + most);
+					double off = Math.abs(land - level);
+					cost += manner == Manner.LEVEL ? length * (0.25 * Math.max(0, off - 4) + 2.5 * Math.max(0, off - 16))
+						: length * (manner == Manner.WINDING ? 90 : 60) * Math.max(0, rise - STEEP);
+				}
+				if (climbs && manner != Manner.PLAIN && node.parent != null && !node.leap) {
+					// Few, wide bends: a road that turns back every few blocks has no room to climb in between.
+					double px = node.gx - node.parent.gx;
+					double pz = node.gz - node.parent.gz;
+					double straight = (px * move[0] + pz * move[1]) / Math.max(0.1, Math.hypot(px, pz) * Math.hypot(move[0], move[1]));
+					cost += straight < -0.5 ? 140 : straight < 0.1 ? 40 : straight < 0.75 ? 8 : 0;
+				}
 				if (water(there)) {
 					run = node.waterRun + length;
 					if (run > MAX_BRIDGE) {
@@ -1148,7 +1449,7 @@ final class RoadPlanner {
 					cost += length * 12;
 				}
 				// Around giant trees, not through their trunks. A move can be 36 blocks long, so look halfway too.
-				if (network.giantTreeNear(x, z, TRUNK) || network.giantTreeNear((x + node.gx * GRID) / 2, (z + node.gz * GRID) / 2, TRUNK)) {
+				if (trunkNear(x, z) || trunkNear((x + node.gx * GRID) / 2, (z + node.gz * GRID) / 2)) {
 					cost += length * 12;
 				}
 				double total = node.cost + cost;
@@ -1158,8 +1459,14 @@ final class RoadPlanner {
 					to2.parent = node;
 					to2.leap = false;
 					to2.waterRun = run;
-					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * HURRY, order++));
+					to2.level = level;
+					to2.sinceLeap = node.sinceLeap + length;
+					open.add(new Open(to2, total, total + Math.hypot(gx - goalX, gz - goalZ) * GRID * hurry, order++));
 				}
+			}
+			if (climbs && node.sinceLeap < BETWEEN_LEAPS) {
+				// The road needs room to turn after a long bridge or a mine, and must not run straight back through it.
+				continue;
 			}
 			// Along x or z only, like every bridge.
 			for (int k = 0; k < 4; k++) {
@@ -1173,6 +1480,10 @@ final class RoadPlanner {
 				}
 				double length = Math.hypot(far.gx - node.gx, far.gz - node.gz) * GRID;
 				double total = node.cost + (shares ? 80 : 50) + length * (mine ? 1.5 : 1.7);
+				if (climbs && manner == Manner.LEVEL && node.parent != null) {
+					// A bridge or a mine starts level with the land.
+					total += 20 * Math.max(0, Math.abs(Math.max(here, sea) - node.level) - 3);
+				}
 				if (mine) {
 					// Not where an earlier attempt went wrong.
 					for (double[] spot : avoid) {
@@ -1188,15 +1499,17 @@ final class RoadPlanner {
 					far.leap = true;
 					far.mine = mine;
 					far.waterRun = 0;
-					open.add(new Open(far, total, total + Math.hypot(far.gx - goalX, far.gz - goalZ) * GRID * HURRY, order++));
+					far.sinceLeap = 0;
+					far.level = Math.max(ground(far.gx * GRID, far.gz * GRID, here), sea);
+					open.add(new Open(far, total, total + Math.hypot(far.gx - goalX, far.gz - goalZ) * GRID * hurry, order++));
 				}
 			}
 		}
 		return null;
 	}
 
-	/** What it is worth to go round: houses, the shore, and water, holes and rocks that lie between two grid points. */
-	private double detours(int x, int z, int fromX, int fromZ, int here, int there, double length) {
+	/** The part of {@link #detours} that comes from the land alone. */
+	private double rough(int x, int z, int fromX, int fromZ, int here, int there, double length) {
 		double cost = 0;
 		boolean wet = water(here) || water(there);
 		for (int k = 1; k <= 3; k++) {
@@ -1216,6 +1529,14 @@ final class RoadPlanner {
 				}
 			}
 		}
+		return cost;
+	}
+
+	/** What it is worth to go round: houses, the shore, and water, holes and rocks that lie between two grid points. */
+	private double detours(int x, int z, int fromX, int fromZ, int here, int there, double length) {
+		// Nothing about the land itself changes from one attempt to the next.
+		long edge = ((x / GRID & 0x3fffffL) << 22 | z / GRID & 0x3fffffL) * 81 + ((fromX - x) / GRID + 4) * 9L + (fromZ - z) / GRID + 4;
+		double cost = rough.computeIfAbsent(edge, key -> rough(x, z, fromX, fromZ, here, there, length));
 		for (RoadNetwork.Site site : sites) {
 			cost += site.covers(x, z, 14) || site.covers((x + fromX) / 2.0, (z + fromZ) / 2.0, 10) ? length * 12 : 0;
 			cost += site.wide() && site.covers(x, z, SLOPES + 8) ? length * 1.5 : 0;
@@ -1486,11 +1807,25 @@ final class RoadPlanner {
 				Arrays.fill(bridge, gap.from, gap.to + 1, false);
 				Arrays.fill(deep, gap.from, gap.to + 1, false);
 				for (int i = gap.from; i <= gap.to; i++) {
-					floor[i] = (short) network.exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
+					floor[i] = (short) exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
 				}
 			}
 		}
 
+		cuts.clear();
+		if (network.climbs() && dips != null) {
+			for (int i = 0; i < n; i++) {
+				int from = i;
+				int deepest = 0;
+				while (i < n && !bridge[i] && !mine[i] && floor[i] - y[i] > SHALLOW) {
+					deepest = Math.max(deepest, floor[i] - y[i]);
+					i++;
+				}
+				if (deepest > MAX_GORGE) {
+					cuts.add(new Gap(from, i - 1, true));
+				}
+			}
+		}
 		byte[] kind = new byte[n];
 		int worst = 0;
 		int dip = -1;
@@ -1500,7 +1835,7 @@ final class RoadPlanner {
 				kind[i] = Road.BRIDGE;
 				continue;
 			}
-			if (-over > (network.sharesRoads() ? MAX_CUTTING : MAX_CUT)) {
+			if (-over > (network.climbs() ? MAX_GORGE : network.sharesRoads() ? MAX_CUTTING : MAX_CUT)) {
 				if (network.sharesRoads() && !mine[i]) {
 					// Rather another way than a low tunnel.
 					if (dips != null) {
@@ -1532,7 +1867,7 @@ final class RoadPlanner {
 				dip = i;
 			}
 			worst = Math.max(worst, Math.abs(over));
-			if (dips == null && over > MAX_BANK) {
+			if (dips == null && over > (network.climbs() ? MAX_DAM : MAX_BANK)) {
 				trouble = line.get(i);
 				return null;
 			}
@@ -1570,7 +1905,7 @@ final class RoadPlanner {
 			if (tunnel == MAX_TUNNEL / 2) {
 				trouble = line.get(i);
 			}
-			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (deep[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP && !mine[i] || y[i] + 8 > network.maxY()) {
+			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (deep[i] || network.climbs() && bridge[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP && !mine[i] || y[i] + 8 > network.maxY()) {
 				trouble = line.get(i);
 				return null;
 			}
@@ -1610,7 +1945,7 @@ final class RoadPlanner {
 			return false;
 		}
 		for (int i = gap.from; i <= gap.to; i += 2) {
-			int ground = network.exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
+			int ground = exactLand((int) Math.floor(line.get(i)[0]), (int) Math.floor(line.get(i)[1]));
 			if (water(ground) || y[i] - ground > 6) {
 				return false;
 			}
