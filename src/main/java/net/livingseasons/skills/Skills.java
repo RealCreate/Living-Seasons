@@ -125,6 +125,7 @@ public final class Skills {
 		SkillLoot.init();
 		Adventuring.init();
 		Riding.init();
+		net.livingseasons.alchemy.Alchemy.init();
 	}
 
 	public static SkillData data(Player player) {
@@ -320,6 +321,7 @@ public final class Skills {
 			case RIDING -> "Mount speed";
 			case ENCHANTING -> "Carving cost";
 			case DRAGONCRAFT -> "Grafting cost";
+			case ALCHEMY -> "Potion time";
 		};
 	}
 
@@ -341,6 +343,7 @@ public final class Skills {
 			case RIDING -> "+" + percent(power, cfg.mountSpeedAtMax);
 			case ENCHANTING -> "-" + percent(power, cfg.carvingSavingAtMax);
 			case DRAGONCRAFT -> "-" + percent(power, cfg.graftingSavingAtMax);
+			case ALCHEMY -> "+" + percent(power, cfg.potionTimeAtMax);
 		};
 	}
 
@@ -367,6 +370,7 @@ public final class Skills {
 			case RIDING -> "How much faster the animals you ride are. The proudest mounts only let a skilled rider near them.";
 			case ENCHANTING -> "How many fewer experience levels it costs to carve a rune. Every step of a rune also needs its own Enchanting level.";
 			case DRAGONCRAFT -> "How many fewer experience levels it costs to work with dragon scales. Your level also opens the craft step by step: see the dragon forge.";
+			case ALCHEMY -> "How much longer the good effects of a potion you drink last. Brewing gives XP if you put the ingredient in yourself. A stand fed by hoppers works as always, but teaches nothing.";
 		};
 	}
 

@@ -47,6 +47,7 @@ public final class SkillIcons {
 			case RIDING -> Items.SADDLE;
 			case ENCHANTING -> Items.ENCHANTING_TABLE;
 			case DRAGONCRAFT -> DragonArmor.SCALE;
+			case ALCHEMY -> Items.BREWING_STAND;
 		});
 	}
 
@@ -55,6 +56,8 @@ public final class SkillIcons {
 			case "mastery" -> Items.NETHER_STAR;
 			case "tailwind" -> Items.FEATHER;
 			case "wrath" -> Items.DRAGON_HEAD;
+			case "vigor" -> Items.GLISTERING_MELON_SLICE;
+			case "spare_bottle" -> Items.GLASS_BOTTLE;
 			case "long_arms" -> Items.STICK;
 			case "golden_bough" -> Items.GOLDEN_APPLE;
 			case "long_haft" -> Items.STICK;
@@ -188,6 +191,10 @@ public final class SkillIcons {
 			case "dc2" -> DragonArmor.WINGS;
 			case "dc3" -> Items.ARROW;
 			case "dc4" -> Items.DRAGON_HEAD;
+			case "al1" -> Items.NETHER_WART;
+			case "al2" -> Items.GLOWSTONE_DUST;
+			case "al3" -> Items.GHAST_TEAR;
+			case "al4" -> Items.DRAGON_BREATH;
 			default -> Items.PAPER;
 		});
 	}
@@ -274,6 +281,10 @@ public final class SkillIcons {
 			case DEEP_LUNGS -> Items.DRAGON_BREATH;
 			case STRONG_PINIONS -> DragonArmor.WINGS;
 			case UNBROKEN_GUARD -> DragonArmor.SHARD;
+			case QUICK_BOIL -> Items.BLAZE_POWDER;
+			case BOTTOMLESS_FLASK -> Items.HONEY_BOTTLE;
+			case FRUGAL_BREWER -> Items.NETHER_WART;
+			case IRON_STOMACH -> Items.MILK_BUCKET;
 		});
 	}
 }
