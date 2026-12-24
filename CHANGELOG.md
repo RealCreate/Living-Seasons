@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.47.0
+## 1.49.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have dragon dust in them get the new look.
 
@@ -12,6 +12,14 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have
 - **Tools climb to all seven dragons.** They no longer stop at two kinds. Each one after the second needs 5 more levels of Dragoncraft, up to 75 for the seventh.
 - **Elder tools and weapons** are the last step. They take all seven kinds at III and 16 elder scales, and never break. A weapon strikes a quarter harder, and every third hit bursts far around. A pickaxe, shovel or hoe digs much faster and three blocks wide and high. Sneak to dig one block.
 - 2 new advancements.
+
+## 1.48.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.
+
+- **Mountains look natural, not layered.** Slopes used to be so even that their steps ran round the hill in long stripes. Now gullies run downhill and branch, with ribs between them, rocky ledges come and go, and the ground is uneven everywhere on a slope.
+- **Bare rock shows in patches** on steep ground, on every side of a hill. Before, it showed only on the north and east sides.
+- Slopes are a bit rougher and steeper in places, but gentle ones still have ways to walk up.
 
 ## 1.46.0
 

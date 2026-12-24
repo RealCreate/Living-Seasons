@@ -1,0 +1,19 @@
+{
+ "type": "livingseasons:relief",
+ "bumps": true,
+ "strength": 1.0,
+ "land": "livingseasons:overworld/v2/offset",
+ "valley": "livingseasons:overworld/v2/rivers/valley",
+ "built": {
+  "type": "minecraft:cache",
+  "input": {
+   "type": "minecraft:add",
+   "left": "livingseasons:overworld/v2/natural_offset",
+   "right": {
+    "type": "minecraft:mul",
+    "left": -1.0,
+    "right": "livingseasons:overworld/v2/natural_land"
+   }
+  }
+ }
+}
