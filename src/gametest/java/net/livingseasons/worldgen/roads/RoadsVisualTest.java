@@ -57,6 +57,14 @@ public class RoadsVisualTest implements FabricClientGameTest {
 		}
 		pickRoads(true);
 		VillageRoads.newLayout = number("LS_LAYOUT", VillageRoads.newLayout);
+		if (System.getenv("LS_GENTLE") != null) {
+			// The gentlest and highest mountains that the settings page offers.
+			WorldSettings gentle = new WorldSettings();
+			gentle.mountainSteepness = 0.7;
+			gentle.mountainHeight = 1.4;
+			gentle.worldTop = 1023;
+			context.runOnClient(client -> WorldSettings.pick(gentle));
+		}
 		try (TestSingleplayerContext sp = context.worldBuilder()
 			.setUseConsistentSettings(false)
 			.adjustSettings(s -> s.setSeed(seed))
