@@ -263,6 +263,56 @@
    "if_true": {
     "type": "minecraft:biome",
     "biome_is": [
+     "livingseasons:dragon_blood_hills"
+    ]
+   },
+   "then_run": {
+    "type": "minecraft:sequence",
+    "sequence": [
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:steep"
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:granite"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:gravel",
+       "min_threshold": 0.1,
+       "max_threshold": 0.2
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:coarse_dirt"
+      }
+     },
+     {
+      "type": "minecraft:condition",
+      "if_true": {
+       "type": "minecraft:noise_threshold",
+       "noise": "minecraft:surface",
+       "min_threshold": 0.3,
+       "max_threshold": 9.0
+      },
+      "then_run": {
+       "type": "minecraft:block",
+       "result_state": "minecraft:granite"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "minecraft:condition",
+   "if_true": {
+    "type": "minecraft:biome",
+    "biome_is": [
      "livingseasons:peat_bog"
     ]
    },
@@ -357,6 +407,7 @@
      "livingseasons:olive_grove",
      "livingseasons:palm_grove",
      "livingseasons:bamboo_highlands",
+     "livingseasons:dragon_blood_hills",
      "livingseasons:volcanic_fields",
      "livingseasons:cloudwood",
      "livingseasons:blossom_heights",

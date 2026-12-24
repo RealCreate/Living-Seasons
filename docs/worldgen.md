@@ -202,8 +202,15 @@ keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset
 - Gentle slopes (`mountainSteepness` below 1) use their own density functions, in `overworld/v2/gentle` (`gentle_functions` in
   `terrain_v2.py`). `SettingsPack.gentleSlopes` puts them in the place of the normal ones and widens them by how high the mountains
   of the world are. `WorldSettings.slopeShapes` keeps older worlds as they were (no such line in the file means 1, up to 1.40.5).
+  2 is the round mountains of 1.41.0. 3 adds pointed tops: `PeakNetwork.java` puts summits on a jittered grid and joins each to its
+  nearest higher neighbour with a ridge, and `overworld/v2/peaks` (`peak_functions`) builds the mountains from it.
   Once released these functions and numbers are frozen too: raise `SLOPE_SHAPES` for a change. Check with `LS_ONLY=SlopeTest`,
   which measures the slopes of a 12 km square; `LS_VIEW=1` takes pictures of the suddenest rise.
+- Rivers come from `RiverNetwork.java` in worlds with `riverShapes` 2 (no such line in the file means 1, up to 1.41.0, where they
+  followed the valleys of a noise). Springs lie on a jittered grid. Each river goes from spot to spot towards lower continentalness
+  until it is in the sea, and a spring that finds no way there gets no river. Rivers that meet share the rest of the way and get
+  wider. The sea can be an inland one. `overworld/v2/rivers` (`river_functions`) cuts the valleys, also through mountains.
+  `RIVER_SHAPES` works like `SLOPE_SHAPES`, and these files are frozen too.
 - New biomes can join version 2, because each world saves its own biome map (the list in `world_preset/normal.json`) when it is made.
   Add a biome, its trees and rocks and its places in the climate tables, but do not touch the files of a biome that is already
   released, nor the order of the features they share. `git diff` must show changes only in the preset, tags and ground rules.
