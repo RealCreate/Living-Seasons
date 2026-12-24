@@ -41,7 +41,7 @@ public final class GrownTree {
 	}
 
 	public static boolean isWood(byte kind) {
-		return kind <= TreeGrower.WOOD;
+		return kind <= TreeGrower.BRANCH;
 	}
 
 	static long pack(int x, int y, int z) {

@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.42.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.
+
+- **Rivers belong together.** Every river now runs to the sea. Rivers join on the way and get wider, and some cut right through the mountains. The sea can also be a large inland one. There are fewer rivers than before, but no more that begin and end nowhere.
+- **Pointed peaks with gentle slopes.** With Slopes on gentle, wide foothills now rise slowly to pointed peaks with ridges between them, instead of round tops. With the highest mountains, peaks are often lower than in 1.41.0 (about 530 to 730 blocks high on the seeds we measured), because there are more of them and each needs room for its slopes.
+- **Dragon blood trees.** Wide green umbrellas on red branches, like those on the island of Socotra. They have their own biome, the Dragon Blood Hills: dry, rocky hills in warm lands.
+
 ## 1.41.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their land exactly as it is.

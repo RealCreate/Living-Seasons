@@ -16,7 +16,7 @@ import java.util.SplittableRandom;
  */
 public final class TreeGrower {
 	/** Block kinds in a grown tree. Leaves are LEAF + distance to wood (1 to 6), or LEAF_2 + distance. */
-	public static final byte LOG_X = 1, LOG_Y = 2, LOG_Z = 3, WOOD = 4, LEAF = 10, LEAF_2 = 20;
+	public static final byte LOG_X = 1, LOG_Y = 2, LOG_Z = 3, WOOD = 4, BRANCH = 5, LEAF = 10, LEAF_2 = 20;
 	private static final byte RAW_LEAF = 9;
 	private static final int REACH = 6;
 
@@ -43,6 +43,7 @@ public final class TreeGrower {
 			case CONIFER -> g.conifer();
 			case SPREADING, UMBRELLA -> g.branching();
 			case CLOUD -> g.cloud();
+			case PARASOL -> g.parasol();
 			case PALM -> g.palm();
 			case BUSH -> g.bush();
 		}
@@ -325,6 +326,62 @@ public final class TreeGrower {
 		}
 	}
 
+	/** A trunk with a waist, and branches that fork from it like the ribs of an umbrella, up to every part of a domed roof. */
+	private void parasol() {
+		double r = Math.max(0.5, s.trunk * scale), crown = s.crownRadius * scale;
+		double lean = s.bend * height * between(0.3, 1), leanYaw = yaw(), phase = yaw();
+		double neck = height * s.crownBase, rim = height * 0.72;
+		double[] at = new double[3];
+		for (double y = 0; y <= neck; y += 0.5) {
+			bendTrunk(at, y, lean, leanYaw, phase);
+			// Stout below, narrow under the branches.
+			trunkDisc(at[0], y, at[2], trunkRadius(y, r, 0.3) * (1 - 0.25 * y / neck));
+		}
+		roots(r);
+		double x = at[0], z = at[2];
+		ball(x, neck + 0.5, z, r);
+		int ribs = Math.max(5, (int) Math.round(3 + crown * 0.55)), tips = (int) Math.round(crown * crown * 0.3);
+		double turn = yaw(), waveA = yaw(), waveB = yaw();
+		for (int i = 0; i < tips; i++) {
+			double out = crown * 0.95 * Math.sqrt((i + 0.6) / tips), a = turn + i * 2.399963;
+			// Branches to neighbouring tips share a rib near the trunk.
+			double rib = turn + Math.round((a - turn) * ribs / (2 * Math.PI)) * 2 * Math.PI / ribs;
+			double end = roof(out / crown, rim) - 1.8;
+			double px = x, py = neck, pz = z;
+			int steps = (int) Math.ceil((out + end - neck) * 1.7);
+			for (int k = 1; k <= steps; k++) {
+				double t = (double) k / steps, side = rib + (a - rib) * t * t * (3 - 2 * t), d = out * t;
+				double nx = x + Math.cos(side) * d, ny = neck + (end - neck) * Math.pow(t, 0.85), nz = z + Math.sin(side) * d;
+				if (floor(nx) != floor(px) || floor(ny) != floor(py) || floor(nz) != floor(pz)) {
+					set(floor(nx), floor(ny), floor(nz), BRANCH);
+				}
+				px = nx;
+				py = ny;
+				pz = nz;
+			}
+		}
+		int n = (int) Math.ceil(crown + 1);
+		for (int dx = -n; dx <= n; dx++) {
+			for (int dz = -n; dz <= n; dz++) {
+				double cx = floor(x) + dx + 0.5 - x, cz = floor(z) + dz + 0.5 - z, a = Math.atan2(cz, cx);
+				double edge = crown * (1 + 0.05 * Math.sin(a * 3 + waveA) + 0.04 * Math.sin(a * 7 + waveB)) + between(-0.5, 0.4);
+				double part = Math.sqrt(cx * cx + cz * cz) / edge;
+				if (part > 1) {
+					continue;
+				}
+				double top = roof(part, rim), thick = 1.6 + 1.2 * (1 - part) + between(-0.3, 0.5);
+				for (int y = floor(top - thick); y <= floor(top); y++) {
+					leaf(floor(x) + dx, y, floor(z) + dz);
+				}
+			}
+		}
+	}
+
+	/** How high the roof of a parasol is, from its middle (0) to its rim (1). */
+	private double roof(double part, double rim) {
+		return rim + (height - rim) * Math.sqrt(Math.max(0, 1 - part * part * 0.96));
+	}
+
 	private void palm() {
 		double r = Math.max(0.5, s.trunk * scale);
 		double lean = s.bend * height * between(0.4, 1.2), a = yaw();
@@ -526,7 +583,7 @@ public final class TreeGrower {
 		}
 		LongArrayList edge = new LongArrayList();
 		for (Long2ByteMap.Entry e : blocks.long2ByteEntrySet()) {
-			if (e.getByteValue() <= WOOD) {
+			if (e.getByteValue() <= BRANCH) {
 				edge.add(e.getLongKey());
 			}
 		}

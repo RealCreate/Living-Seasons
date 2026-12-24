@@ -11,12 +11,17 @@ The land, the villages and the roads that new worlds are made with, and how to c
 <td width="50%"><img src="../pictures/river.jpg" alt="A river between mountains in fall"></td>
 <td width="50%"><img src="../pictures/amethyst-vale.jpg" alt="The violet trees of the Amethyst Vale"></td>
 </tr>
+<tr>
+<td><img src="../pictures/river-mountains.jpg" alt="A river along a mountain with cherry trees"></td>
+<td><img src="../pictures/dragon-blood-hills.jpg" alt="Dragon blood trees with red branches on dry hills"></td>
+</tr>
 </table>
 
-- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that cut right through them, tablelands and canyons, and 47 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
+- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that join on their way to the sea and cut right through some of the mountains, tablelands and canyons, and 48 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
 - Biomes O' Plenty is supported, not required: with it installed, a new world mixes its overworld biomes with ours on one climate map. Make the world with it from the start. Added to a world that already exists, it places its biomes its own way, in patches.
 - Towns and Towers is supported, not required: with it installed, a new world also puts its villages and outposts in our biomes, and our roads link its villages and go round its towers.
-- Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are about 50 kinds, from krummholz to redwoods. Saplings grow into them too.
+- Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are more than 50 kinds, from krummholz to redwoods. Saplings grow into them too.
+- Dragon blood trees, wide green umbrellas on red branches, stand on their own dry and rocky hills in warm lands.
 - Four kinds of giant tree stand in elder groves, sakura valleys, willow marshes and kapok jungles, up to 120 blocks tall.
 - Boulders, stone arches, spires and hoodoos, and volcanoes with a crater full of lava, on land and as islands in the sea.
 - Four magical biomes lie far inland: Cloudwood in white mist, Blossom Heights with giant pink trees, Moonglow Grove with lights that glow at night, and the violet Amethyst Vale.
@@ -78,7 +83,7 @@ The new End has [its own chapter](danger.md#the-end).
 | Option | Default | |
 |---|---|---|
 | `worldTop` | 511 | The build limit, from 319 (vanilla) to 2031, rounded to a step of 16 (319, 335, 351 and so on). Mountains are scaled to fit, and stop growing at a limit of 1023. Higher limits need a stronger computer. |
-| `mountainHeight`, `mountainSteepness` | 1 | How high the ranges rise and how steep their slopes are. Below 1, slopes are gentle: the higher the mountains, the wider they get. |
+| `mountainHeight`, `mountainSteepness` | 1 | How high the ranges rise and how steep their slopes are. Below 1, slopes are gentle: wide foothills rise slowly to pointed peaks. |
 | `riverWidth`, `continentSize`, `biomeSize`, `caveSize` | 1 | 2 is twice as large, 0.5 half as large. |
 | `treeSize` | 1 | The size of every tree. |
 | `giantTrees`, `boulders`, `volcanoes` | 1 | How many there are. 0 is none. |
