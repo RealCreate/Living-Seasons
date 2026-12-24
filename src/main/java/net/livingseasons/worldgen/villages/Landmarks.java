@@ -74,6 +74,7 @@ class Landmarks extends Homes {
 		roofs.add(new Roof(new Box(2, 0, 16, 8), 8, true, false, true));
 		roofs.add(new Roof(front, 8, false, true, false));
 		roof();
+		close(3, 1, 3, 7, 9);
 		spire(tower, 12);
 		// Between the front wing and the hall there is no wall.
 		for (int x = 8; x <= 10; x++) {
@@ -82,6 +83,9 @@ class Landmarks extends Homes {
 					plan.air(x, y, 0, x, y, 2);
 				}
 			}
+		}
+		for (int x = 8; x <= 10; x++) {
+			plan.set(x, 5, -1, style.planks());
 		}
 		opening(2, 1, 2, 3);
 		door(9, -2, Direction.NORTH);
@@ -281,7 +285,7 @@ class Landmarks extends Homes {
 				int o = out, rise = 2 - out;
 				around(ring.grow(o), (x, z, i, length, side) -> {
 					boolean corner = i == 0 || i == length - 1;
-					plan.set(x, at + rise, z, o == 2 ? HousePlan.slab(style.roofSlabs()[0], corner || i == 1 || i == length - 2) : HousePlan.stair(style.roofStairs()[0], side.getOpposite(), false));
+					plan.set(x, at + rise, z, o == 2 && corner ? style.roof().at(0.3) : o == 2 ? HousePlan.slab(style.roofSlabs()[0], i == 1 || i == length - 2) : HousePlan.stair(style.roofStairs()[0], side.getOpposite(), false));
 					if (corner && o == 2) {
 						plan.set(x, at + rise + 1, z, HousePlan.slab(style.roofSlabs()[0], false));
 					}
@@ -623,6 +627,10 @@ class Landmarks extends Homes {
 			} else {
 				pyramid(deck, top + 4);
 			}
+			// A beam from side to side carries the lamp.
+			for (int x = deck.x0(); x <= deck.x1(); x++) {
+				plan.set(x, top + 4, 2, log(style.beam(), Direction.Axis.X));
+			}
 			hang(2, top + 3, 2);
 		} else {
 			for (int x = 1; x <= 3; x++) {
@@ -707,7 +715,7 @@ class Landmarks extends Homes {
 		for (int x = 0; x <= 4; x++) {
 			Block cloth = Blocks.WOOL.pick(x % 2 == 0 ? one : DyeColor.WHITE);
 			plan.set(x, 3, 0, cloth);
-			plan.set(x, 3, -1, Blocks.CARPET.pick(x % 2 == 0 ? one : DyeColor.WHITE));
+			plan.set(x, 3, -1, HousePlan.slab(Blocks.WOOL_SLAB.pick(x % 2 == 0 ? one : DyeColor.WHITE), false));
 			plan.set(x, 4, 1, cloth);
 			plan.set(x, 4, 2, cloth);
 			if (x > 0 && x < 4) {

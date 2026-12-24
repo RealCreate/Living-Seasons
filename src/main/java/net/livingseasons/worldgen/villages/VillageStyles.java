@@ -178,7 +178,7 @@ final class VillageStyles {
 		Wood wood = Wood.of(wood(row.wood, guest)), trim = Wood.of(wood(row.trim, guest));
 		Rock rock = HouseStyle.ROCKS.get(row.rock);
 		List<Mix> lowers = walls(row.lowers, wood, trim), uppers = walls(row.uppers, wood, trim);
-		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r.replace("straw", "bamboo oak birch"), guest), trim, row.form.flat())).toList();
+		List<Tiles> roofs = Arrays.stream(row.roofs.split("\\|")).map(r -> Tiles.of(firstThatExists(r.replace("straw", row.form == Form.TIMBER ? "birch oak" : "bamboo oak birch"), guest), trim, row.form.flat())).toList();
 		Pitch pitch = switch (row.form) {
 			case TURF -> Pitch.TURF;
 			case STONE, TIMBER, LOG -> Pitch.STEEP;

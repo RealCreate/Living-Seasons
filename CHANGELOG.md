@@ -3,6 +3,17 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.40.3
+
+For Minecraft 26.4 and 26.4.1. This shows in villages in newly made land, in every world. Buildings that already stand stay as they are.
+
+- **Tidier houses in our villages.** Stairs are a clean slope with room to walk under, without planks packed around them. Beds stand in rows with their heads against the wall. Hay, wool and logs are stacked by the workplace instead of lying around, and never next to a fire.
+- **Loot in barrels and pots.** Every barrel and decorated pot in a village now holds something small, and better things further out.
+- **Better mills.** The ladder has a wall behind it, the millstone stands in the middle on its shaft, and the straw is piled up on one side.
+- Fixed: walls and foundations of plain stone had patches of dirt, gravel and ore in them, because the game puts those into the ground after the houses.
+- Fixed: wells were filled with dirt under the top layer of water.
+- Fixed: roofs with bamboo poles and holes in them, gaps between a wing and the main roof, and lanterns, carpets and wool blocks that hung in the air.
+
 ## 1.40.2
 
 For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.

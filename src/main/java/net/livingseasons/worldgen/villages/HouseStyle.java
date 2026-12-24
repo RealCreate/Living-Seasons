@@ -155,7 +155,8 @@ record HouseStyle(String name, Form form, Pitch pitch, int over, Mix foot, Mix l
 		}
 
 		private static String full(String kind) {
-			return exists(kind) ? kind : exists(kind + "s") ? kind + "s" : exists(kind + "_block") && !exists(kind + "_planks") ? kind + "_block" : kind + "_planks";
+			// Planks first: bamboo is also the name of a plant.
+			return exists(kind + "_planks") ? kind + "_planks" : exists(kind) ? kind : exists(kind + "s") ? kind + "s" : kind + "_block";
 		}
 	}
 

@@ -141,6 +141,7 @@ public class VillageTest implements FabricClientGameTest {
 			return true;
 		}, 20 * 240);
 		System.out.println("[Village] " + server.computeOnServer(s -> count(s.overworld(), village)));
+		server.runOnServer(s -> changed(s.overworld(), village));
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(10);
 			client.options.broadcastOptions();
@@ -164,6 +165,35 @@ public class VillageTest implements FabricClientGameTest {
 			client.options.renderDistance().set(3);
 			client.options.broadcastOptions();
 		});
+	}
+
+	/** Compares every building with its plan, to find what else was put into it, and looks into its barrels and pots. */
+	private static void changed(ServerLevel level, Found village) {
+		Map<String, Integer> found = new TreeMap<>();
+		Map<String, String> where = new TreeMap<>();
+		Map<String, Integer> loot = new TreeMap<>();
+		for (StructurePiece piece : village.pieces) {
+			if (piece instanceof VillagePieces.House house) {
+				house.expected((pos, state) -> {
+					BlockState there = level.getBlockState(pos);
+					if (there.getBlock() != state.getBlock() && !(there.isAir() && state.isAir())) {
+						String key = house.kind() + ": " + id(state) + " became " + id(there);
+						found.merge(key, 1, Integer::sum);
+						where.putIfAbsent(key, pos.toShortString());
+					}
+					if (there.is(net.minecraft.world.level.block.Blocks.BARREL) || there.is(net.minecraft.world.level.block.Blocks.DECORATED_POT)) {
+						var table = level.getBlockEntity(pos) instanceof net.minecraft.world.RandomizableContainer c ? c.getLootTable() : null;
+						loot.merge(id(there) + " " + (table == null ? "without loot" : table.identifier().getPath()), 1, Integer::sum);
+					}
+				});
+			}
+		}
+		System.out.println("[Changed] " + village.style + " at " + village.centre.toShortString() + ", loot " + loot);
+		found.forEach((what, n) -> System.out.println("[Changed]   " + n + "x " + what + " at " + where.get(what)));
+	}
+
+	private static String id(BlockState state) {
+		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
 	}
 
 	private static String count(ServerLevel level, Found village) {

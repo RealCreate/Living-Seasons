@@ -51,6 +51,7 @@
 		"MaterialRuleContextMixin",
 		"NoiseBasedChunkGeneratorMixin",
 		"NoiseColumnAccessor",
+		"OreFeatureMixin",
 		"SinglePoolElementAccessor",
 		"StructureTemplateAccessor",
 		"StructureManagerAccessor",
