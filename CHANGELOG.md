@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.45.0
+## 1.46.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
@@ -12,6 +12,17 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - **Cages.** Craft one from iron bars, a lead and planks. Shut in an animal, a tame dragon or a weakened monster, pull the cage on a lead, or put it on a cart.
 - **Dragons carry cages in flight.** Ride a grown dragon and click the cage, and it hangs below you on ropes until you bring it down gently.
 - Fixed: a trader caravan could stand still for a long time at a high corner in the road. It now steers around it.
+
+## 1.45.0
+
+For Minecraft 26.4 and 26.4.1. The new sizes are for new worlds. The tidier houses show in villages in newly made land, in every world.
+
+- **Smaller and larger villages.** Besides hamlets, villages and towns there are now lone farmsteads of three or four houses, and cities of 35 houses or more with side streets, several towers and barns.
+- **Every kind of village comes in every size.** Ice, turf, stilt and round hut villages could never be a town before.
+- Cities and towns need gentle land, so a steep mountainside gets something smaller, and roads no longer start where a village street ends at a cliff.
+- **Tidier houses in all 33 styles.** Street lanterns in Japanese and Chinese villages have no loose slab above them, single logs no longer stand around in rooms, and the black blocks in Asian halls are now candles.
+- The tower of the great hall is a proper room again: the roof no longer came through its wall, and there are books, a desk and a lamp in it.
+- Fields of sugar cane grow wheat where there is no water next to them, instead of lying half empty.
 
 ## 1.44.0
 

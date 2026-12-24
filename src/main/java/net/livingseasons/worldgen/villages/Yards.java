@@ -53,8 +53,8 @@ final class Yards extends Landmarks {
 		switch (style.form()) {
 			case JAPAN, CHINA -> {
 				plan.set(0, 1, 0, style.chimneyWall());
-				plan.set(0, 2, 0, style.form() == Form.CHINA ? style.chimneyWall() : Blocks.LANTERN);
-				plan.set(0, 3, 0, style.form() == Form.CHINA ? Blocks.LANTERN.defaultBlockState() : HousePlan.slab(style.lintelSlab(), false));
+				plan.set(0, 2, 0, style.chimneyWall());
+				plan.set(0, 3, 0, Blocks.LANTERN);
 			}
 			case ICE -> {
 				plan.set(0, 1, 0, Blocks.PACKED_ICE);
@@ -102,10 +102,14 @@ final class Yards extends Landmarks {
 					continue;
 				}
 				Block crop = x < w / 2 ? one : two;
+				if (crop == Blocks.SUGAR_CANE && Math.abs(x - w / 2) > 1) {
+					// Cane only grows right by the water.
+					crop = Blocks.WHEAT;
+				}
 				if (crop == Blocks.SUGAR_CANE) {
 					// Cane needs earth by the water, and there is none where the scarecrow stands.
 					plan.set(x, 0, z, Blocks.GRASS_BLOCK);
-					if (Math.abs(x - w / 2) == 1 && z != d / 2) {
+					if (z != d / 2) {
 						for (int y = 1; y <= 1 + pick(z * 20 + x, 3); y++) {
 							plan.set(x, y, z, crop);
 						}

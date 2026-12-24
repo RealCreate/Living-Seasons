@@ -515,7 +515,6 @@ class Homes extends HouseArchitect {
 		plan.set(x, y, z, style.foot().at(0.5));
 		plan.set(x, y + 1, z, style.chimneyWall());
 		plan.set(x, y + 2, z, Blocks.LANTERN);
-		plan.set(x, y + 3, z, HousePlan.slab(style.lintelSlab(), false));
 	}
 
 	/** A walled yard before the house, with a round gate. */
@@ -1336,7 +1335,11 @@ class Homes extends HouseArchitect {
 			}
 			default -> {
 				put(room, in -> Blocks.CRAFTING_TABLE.defaultBlockState(), null);
-				put(room, in -> style.wood().log().defaultBlockState(), style.wood().log().defaultBlockState());
+				// What the work is made of, lying by the wall.
+				BlockPos pile = trade == Trade.FLETCHER ? put(room, in -> log(style.wood().log(), in.getAxis()), null) : trade == Trade.MASON ? put(room, in -> style.foot().at(0.2), null) : null;
+				if (pile != null) {
+					stock(room, pile, plan.get(pile.getX(), pile.getY(), pile.getZ()), null);
+				}
 			}
 		}
 	}

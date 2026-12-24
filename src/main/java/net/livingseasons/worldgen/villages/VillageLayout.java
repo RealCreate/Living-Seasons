@@ -28,14 +28,14 @@ import java.util.function.IntBinaryOperator;
  */
 final class VillageLayout {
 	/** No building reaches further from the square than this. Chunks only see structures that start 8 chunks away or nearer. */
-	static final int RADIUS = 76;
-	private static final int HALF = 100, WIDE = 2 * HALF + 1;
+	private static final int RADIUS = 76, CITY_RADIUS = 100;
+	private static final int HALF = 124, WIDE = 2 * HALF + 1;
 	/** The generator is only asked for the height of every fourth column, because that is slow. */
 	private static final int STEP = 4;
 	private static final byte STREET = 1, HOUSE = 2, THING = 3;
 
 	enum Size {
-		HAMLET(7, 2, 34, 2.5), VILLAGE(9, 3, 50, 2.6), TOWN(12, 4, 64, 3.5);
+		FARMSTEAD(7, 1, 20, 2.5), HAMLET(7, 2, 34, 2.5), VILLAGE(9, 3, 50, 2.6), TOWN(12, 4, 64, 3.5), CITY(14, 4, 90, 3.5);
 
 		final int square, streets, length;
 		final double half;
@@ -45,6 +45,10 @@ final class VillageLayout {
 			this.streets = streets;
 			this.length = length;
 			this.half = half;
+		}
+
+		boolean over(Size other) {
+			return compareTo(other) > 0;
 		}
 	}
 
@@ -94,13 +98,18 @@ final class VillageLayout {
 	private final Long2IntOpenHashMap known = new Long2IntOpenHashMap();
 	private final byte[] used = new byte[WIDE * WIDE];
 	private final List<Street> streets = new ArrayList<>();
+	/** No building reaches further from the square than a little more than this. */
+	private final int radius;
+	/** Whether to look at the slopes for the size and the street ends, as since 1.45. */
+	private final boolean choosy;
 	private int drawn;
 
 	/**
 	 * @param height highest block of the ground in a column
 	 * @param size   or null to let the dice decide
+	 * @param every  whether every style comes in every size, or only as up to 1.44
 	 */
-	VillageLayout(String style, long seed, int x, int z, int sea, IntBinaryOperator height, @Nullable Size size) {
+	VillageLayout(String style, long seed, int x, int z, int sea, IntBinaryOperator height, @Nullable Size size, boolean every) {
 		this.style = style;
 		this.seed = seed;
 		this.sea = sea;
@@ -109,7 +118,20 @@ final class VillageLayout {
 		random = new Random(seed);
 		int dice = random.nextInt(100);
 		boolean small = form == Form.ICE || form == Form.TURF || form == Form.STILT || form == Form.ROUND;
-		this.size = size != null ? size : dice < 32 ? Size.HAMLET : dice < 76 || small ? Size.VILLAGE : Size.TOWN;
+		Size drawn = size != null ? size : every ? dice < 12 ? Size.FARMSTEAD : dice < 35 ? Size.HAMLET : dice < 67 ? Size.VILLAGE : dice < 88 ? Size.TOWN : Size.CITY
+			: dice < 32 ? Size.HAMLET : dice < 76 || small ? Size.VILLAGE : Size.TOWN;
+		choosy = every;
+		if (size == null && every) {
+			// Many streets need a lot of gentle land, so on a mountainside there is something smaller.
+			if (drawn == Size.CITY && !room(x, z, 90)) {
+				drawn = Size.TOWN;
+			}
+			if (drawn == Size.TOWN && !room(x, z, 66)) {
+				drawn = Size.VILLAGE;
+			}
+		}
+		this.size = drawn;
+		radius = this.size == Size.CITY ? CITY_RADIUS : RADIUS;
 		centre = new BlockPos(x, square(x, z), z);
 		int s = this.size.square / 2 + 1;
 		stone = centre.offset(s, 0, s - 1);
@@ -130,6 +152,23 @@ final class VillageLayout {
 			known.put(key, height.applyAsInt(gx * STEP, gz * STEP));
 		}
 		return known.get(key);
+	}
+
+	/** Whether the land is dry and gentle nearly all around, out to a distance. */
+	private boolean room(int x, int z, int out) {
+		double middle = land(x, z);
+		int bad = 0;
+		for (int i = 0; i < 12; i++) {
+			double angle = i * Math.PI / 6, before = middle;
+			for (int far = out / 3; far <= out; far += out / 3) {
+				double land = land(x + Math.cos(angle) * far, z + Math.sin(angle) * far);
+				if (wet(land) || Math.abs(land - before) > out * 0.13) {
+					bad++;
+				}
+				before = land;
+			}
+		}
+		return bad <= 6;
 	}
 
 	private double land(double x, double z) {
@@ -237,7 +276,21 @@ final class VillageLayout {
 					}
 				}
 			}
+		} else if (size == Size.CITY) {
+			// Side streets to both sides, and again further out.
+			for (Street main : List.copyOf(streets)) {
+				for (int at = 26 + random.nextInt(5); at < main.points.size() - 8; at += 30 + random.nextInt(5)) {
+					Point from = main.points.get(at);
+					for (Direction to : new Direction[] {main.out.getClockWise(), main.out.getCounterClockWise()}) {
+						Street side = walk(from.x, from.z, from.y, to, 40, 2.5);
+						if (side != null) {
+							streets.add(side);
+						}
+					}
+				}
+			}
 		}
+		List<End> steep = new ArrayList<>();
 		for (Street street : streets) {
 			Point last = street.points.getLast();
 			if (street.water) {
@@ -249,8 +302,13 @@ final class VillageLayout {
 					add(design, origin, rotation, false, rect, HOUSE);
 				}
 			} else {
-				ends.add(new End((int) Math.floor(last.x), (int) Math.floor(last.z), street.out));
+				// Where roads have a choice of streets, none has to start at the foot of a cliff.
+				boolean cliff = choosy && Math.abs(land(last.x + street.out.getStepX() * 14, last.z + street.out.getStepZ() * 14) - last.y) > 8;
+				(cliff ? steep : ends).add(new End((int) Math.floor(last.x), (int) Math.floor(last.z), street.out));
 			}
+		}
+		if (ends.isEmpty()) {
+			ends.addAll(steep);
 		}
 	}
 
@@ -278,7 +336,7 @@ final class VillageLayout {
 			}
 			ground = Math.max(sea, ground);
 			y += Math.clamp(ground - y, -0.5, 0.5);
-			if (Math.abs(ground - y) > 5 || Math.hypot(x - centre.getX(), z - centre.getZ()) > RADIUS - 4) {
+			if (Math.abs(ground - y) > 5 || Math.hypot(x - centre.getX(), z - centre.getZ()) > radius - 4) {
 				break;
 			}
 			if (i > start + 4) {
@@ -352,7 +410,7 @@ final class VillageLayout {
 
 	private boolean inside(Rect r) {
 		int dx = Math.max(Math.abs(r.x0 - centre.getX()), Math.abs(r.x1 - centre.getX())), dz = Math.max(Math.abs(r.z0 - centre.getZ()), Math.abs(r.z1 - centre.getZ()));
-		return Math.max(dx, dz) <= RADIUS + 14 && Math.hypot(dx, dz) <= RADIUS + 22;
+		return Math.max(dx, dz) <= radius + 14 && Math.hypot(dx, dz) <= radius + 22;
 	}
 
 	private void add(Design design, BlockPos origin, Rotation rotation, boolean mirrored, Rect r, byte use) {
@@ -399,7 +457,7 @@ final class VillageLayout {
 	private void houses() {
 		List<Trade> trades = new ArrayList<>(EnumSet.complementOf(EnumSet.of(Trade.NONE, Trade.CLERIC, Trade.FARMER)));
 		Collections.shuffle(trades, random);
-		if (size != Size.HAMLET) {
+		if (size.over(Size.HAMLET)) {
 			// Every larger place has someone who reads and someone who forges.
 			Trade forge = trades.stream().filter(t -> t == Trade.SMITH || t == Trade.TOOLS || t == Trade.WEAPONS).findFirst().orElseThrow();
 			trades.remove(forge);
@@ -408,11 +466,13 @@ final class VillageLayout {
 		}
 		trades.addFirst(Trade.FARMER);
 		int count = switch (size) {
+			case FARMSTEAD -> 2 + random.nextInt(2);
 			case HAMLET -> 5 + random.nextInt(2);
 			case VILLAGE -> 9 + random.nextInt(4);
 			case TOWN -> 17 + random.nextInt(6);
+			case CITY -> 32 + random.nextInt(9);
 		};
-		if (size == Size.HAMLET) {
+		if (!size.over(Size.HAMLET)) {
 			onSquare(Kind.LARGE, trades.remove(1));
 		} else {
 			onSquare(Kind.HALL, Trade.MAPS);
@@ -423,7 +483,7 @@ final class VillageLayout {
 		for (int i = 0, trade = 0; i < count; i++) {
 			// One in four only lives here.
 			Trade work = i % 4 == 2 ? Trade.NONE : trades.get(trade++ % trades.size());
-			int dice = random.nextInt(100), small = size == Size.HAMLET ? 55 : size == Size.VILLAGE ? 38 : 26;
+			int dice = random.nextInt(100), small = !size.over(Size.HAMLET) ? 55 : size == Size.VILLAGE ? 38 : 26;
 			Kind kind = dice < small ? Kind.SMALL : dice < 84 ? Kind.HOME : Kind.LARGE;
 			Design design = design(kind, work);
 			boolean mirrored = random.nextBoolean();
@@ -439,7 +499,8 @@ final class VillageLayout {
 			}
 		}
 		// On a steep coast or a peak nothing may have found room: then dig in deep, right at the square.
-		for (int i = 0; i < 8 && parts.stream().filter(p -> LIVED_IN.contains(p.design().kind())).count() < 5; i++) {
+		int fewest = size == Size.FARMSTEAD ? 3 : 5;
+		for (int i = 0; i < 8 && parts.stream().filter(p -> LIVED_IN.contains(p.design().kind())).count() < fewest; i++) {
 			onSquare(design(Kind.SMALL, i % 3 == 2 ? Trade.NONE : trades.get(i % trades.size())), random.nextBoolean(), 26);
 		}
 	}
@@ -563,8 +624,8 @@ final class VillageLayout {
 			}
 		}
 		int s = size.square / 2 - 1;
-		onPaving(Kind.WELL, size == Size.TOWN ? centre : centre.offset(-s, 0, -s + 1), Direction.NORTH);
-		int stalls = size == Size.HAMLET ? 0 : size == Size.VILLAGE ? 1 + random.nextInt(2) : 3 + random.nextInt(2);
+		onPaving(Kind.WELL, size.over(Size.VILLAGE) ? centre : centre.offset(-s, 0, -s + 1), Direction.NORTH);
+		int stalls = !size.over(Size.HAMLET) ? 0 : size == Size.VILLAGE ? 1 + random.nextInt(2) : 3 + random.nextInt(2);
 		double turn = random.nextDouble() * 6.3;
 		for (int i = 0; i < 12 && stalls > 0; i++) {
 			double angle = turn + i * Math.PI / 6;
@@ -598,17 +659,23 @@ final class VillageLayout {
 	// ---------------------------------------------------------------- around the houses
 
 	private void surroundings() {
-		if (size != Size.HAMLET || form == Form.JAPAN || form == Form.CHINA) {
-			for (Street street : streets.subList(0, Math.min(streets.size(), size == Size.TOWN ? 4 : 1))) {
+		if (size.over(Size.HAMLET) || form == Form.JAPAN || form == Form.CHINA) {
+			for (Street street : streets.subList(0, Math.min(streets.size(), size.over(Size.VILLAGE) ? 4 : 1))) {
 				gate(street);
 			}
 		}
-		scatter(Kind.TOUCH, 5);
-		if (size == Size.TOWN || size == Size.VILLAGE && random.nextInt(10) < 5) {
+		if (size != Size.FARMSTEAD || random.nextBoolean()) {
+			scatter(Kind.TOUCH, 5);
+		}
+		if (size == Size.CITY) {
+			scatter(Kind.TOUCH, 5);
 			scatter(Kind.TOWER, 6);
 		}
-		int fields = size == Size.HAMLET ? 1 + random.nextInt(2) : size == Size.VILLAGE ? 2 + random.nextInt(2) : 3 + random.nextInt(3);
-		int pens = size == Size.HAMLET ? 1 : 1 + random.nextInt(2);
+		if (size.over(Size.VILLAGE) || size == Size.VILLAGE && random.nextInt(10) < 5) {
+			scatter(Kind.TOWER, 6);
+		}
+		int fields = size == Size.FARMSTEAD ? 2 : size == Size.CITY ? 5 + random.nextInt(3) : size == Size.HAMLET ? 1 + random.nextInt(2) : size == Size.VILLAGE ? 2 + random.nextInt(2) : 3 + random.nextInt(3);
+		int pens = !size.over(Size.HAMLET) ? 1 : 1 + random.nextInt(2);
 		for (int i = 0; i < Math.max(fields, pens); i++) {
 			if (i < fields) {
 				scatter(Kind.FIELD, 4);
@@ -616,7 +683,7 @@ final class VillageLayout {
 			if (i < pens) {
 				scatter(Kind.PEN, 4);
 			}
-			if (i == 0 && size != Size.HAMLET) {
+			if (i == 0 && size.over(Size.HAMLET) || i == 2 && size == Size.CITY) {
 				scatter(Kind.BARN, 5);
 			}
 		}
@@ -651,7 +718,7 @@ final class VillageLayout {
 		Design design = design(kind, Trade.NONE);
 		boolean piles = !Buildings.get(design).piles.isEmpty();
 		for (int tries = 0; tries < 90; tries++) {
-			double angle = random.nextDouble() * 2 * Math.PI, far = size.square + 10 + random.nextDouble() * (Math.min(RADIUS, size.square + size.length + 6) - size.square - 10) * (0.4 + tries / 90.0 * 0.6);
+			double angle = random.nextDouble() * 2 * Math.PI, far = size.square + 10 + random.nextDouble() * (Math.min(radius, size.square + size.length + 6) - size.square - 10) * (0.4 + tries / 90.0 * 0.6);
 			Rotation rotation = Rotation.values()[random.nextInt(4)];
 			BlockPos origin = centre.offset((int) (Math.cos(angle) * far), 0, (int) (Math.sin(angle) * far)).atY(0);
 			Rect box = rect(design, origin, rotation, false);
