@@ -652,6 +652,11 @@ public class ElderDragon extends Dragon {
 	}
 
 	@Override
+	public boolean breathe() {
+		return !isAsleep() && super.breathe();
+	}
+
+	@Override
 	protected float getSoundVolume() {
 		return 3;
 	}
