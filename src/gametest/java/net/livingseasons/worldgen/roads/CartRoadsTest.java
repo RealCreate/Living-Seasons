@@ -29,7 +29,9 @@ import java.util.Locale;
  */
 public class CartRoadsTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
-	private static final CartLook LOOK = new CartLook(CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, CartLook.Metal.GOLD);
+	/** LS_LONG=1 drives the long wagon with three pairs of horses. */
+	private static final boolean LONG = System.getenv("LS_LONG") != null;
+	private static final CartLook LOOK = new CartLook(LONG ? CartTier.DRAGON_WAGON : CartTier.GRAND_WAGON, Blocks.SPRUCE_PLANKS, CartLook.Roof.CLOTH, CartLook.Pattern.BANDS, DyeColor.RED, DyeColor.WHITE, CartLook.Lamp.LANTERN, CartLook.Metal.GOLD);
 
 	private final List<String> failures = new ArrayList<>();
 
@@ -58,7 +60,7 @@ public class CartRoadsTest implements FabricClientGameTest {
 
 	private static Cart wagon(ServerLevel level, Vec3 at, float yaw) {
 		Cart cart = Carts.spawn(level, at, yaw, LOOK);
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < LOOK.tier().animals; i++) {
 			Mob horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
 			horse.snapTo(at);
 			level.addFreshEntity(horse);

@@ -22,6 +22,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +43,7 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(Cart cart, float partial) {
-		return super.getBoundingBoxForCulling(cart, partial).inflate(2.6, 1.2, 2.6);
+		return super.getBoundingBoxForCulling(cart, partial).inflate(cart.tier().length + 1, 1.4, cart.tier().length + 1);
 	}
 
 	@Override
@@ -57,11 +58,13 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 		state.load = cart.load();
 		List<Mob> animals = cart.animals();
 		state.team = animals.stream().map(CartRenderState.Girth::of).toList();
-		double ground = 0;
-		for (Mob mob : animals) {
-			ground += mob.getPosition(partial).y - state.y;
+		state.carrying = !cart.cargo().isEmpty();
+		state.ahead = ground(animals, 0, state, partial);
+		state.pairs = new ArrayList<>(2);
+		for (int row = 1; row * 2 < animals.size(); row++) {
+			Vec3 at = cart.pairAhead(row, partial);
+			state.pairs.add(new CartRenderState.Pair((float) at.x, ground(animals, row, state, partial), (float) at.z, cart.pairTurn(row, partial)));
 		}
-		state.ahead = animals.isEmpty() ? 0 : (float) ground / animals.size();
 		state.reins = !animals.isEmpty() && !cart.riders().isEmpty();
 		state.hurtTime = cart.getHurtTime() - partial;
 		state.hurtDir = cart.getHurtDir();
@@ -70,7 +73,12 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 		rope(cart, state, partial);
 	}
 
-	private static TextureAtlasSprite sprite(String name) {
+	/** How high a pair of animals stands above the cart. */
+	private static float ground(List<Mob> animals, int row, CartRenderState state, float partial) {
+		return (float) animals.stream().skip(row * 2L).limit(2).mapToDouble(m -> m.getPosition(partial).y - state.y).average().orElse(0);
+	}
+
+	static TextureAtlasSprite sprite(String name) {
 		return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.withDefaultNamespace("block/" + name));
 	}
 
@@ -91,6 +99,7 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 		state.cloth = sprite(Blocks.WOOL.pick(look.cloth()));
 		state.stripes = sprite(Blocks.WOOL.pick(look.stripes()));
 		state.leather = sprite("brown_wool");
+		state.fur = sprite("white_wool");
 		state.sack = sprite("white_wool");
 		state.lamp = sprite(look.lamp() == CartLook.Lamp.SOUL ? "soul_lantern" : "lantern");
 		state.barrelSide = sprite("barrel_side");

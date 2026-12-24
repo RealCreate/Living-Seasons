@@ -20,6 +20,7 @@
 			"net.livingseasons.test.PrestigeTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
+			"net.livingseasons.test.CargoTest",
 			"net.livingseasons.caravans.CaravanTest",
 			"net.livingseasons.guards.HiringTest",
 			"net.livingseasons.test.DragonTest",

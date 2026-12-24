@@ -21,6 +21,8 @@
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
 		"LivingEntityWalkMixin",
+		"LivingEntityCarriedMixin",
+		"MobCarriedMixin",
 		"MobInteractMixin",
 		"AnvilRunesMixin",
 		"EntityRidingMixin",

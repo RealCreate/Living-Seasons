@@ -25,7 +25,8 @@
 		"TradeOfferButtonMixin",
 		"DragonWingsPoseMixin",
 		"DragonArmorIconMixin",
-		"CapeLayerMixin"
+		"CapeLayerMixin",
+		"CarriedPoseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,5 +1,6 @@
 package net.livingseasons.dragon;
 
+import net.livingseasons.carts.Cage;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.end.EndItems;
 import net.livingseasons.mixin.MobLootAccessor;
@@ -706,7 +707,7 @@ public class Dragon extends TamableAnimal {
 
 	/** Blocks per tick in level flight. */
 	public double topSpeed() {
-		return getAttributeValue(Attributes.FLYING_SPEED) * (0.75 + 0.25 * Math.min(size(), 1.5));
+		return getAttributeValue(Attributes.FLYING_SPEED) * (0.75 + 0.25 * Math.min(size(), 1.5)) * Cage.drag(this);
 	}
 
 	/** Sends it to a place for the next moments, taking off if needed. Goals call this every tick. Pace 1 is its full speed. */
@@ -836,7 +837,7 @@ public class Dragon extends TamableAnimal {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return isGrown() && !isWild() && getPassengers().size() < 2;
+		return isGrown() && !isWild() && Cage.riders(this) < 2;
 	}
 
 	@Override

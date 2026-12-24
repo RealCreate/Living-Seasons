@@ -71,5 +71,6 @@ public class CartItem extends Item {
 		lines.accept(Component.translatable("livingseasons.cart.tip.level", tier.level(), tier.slots).withStyle(ChatFormatting.GOLD));
 		lines.accept(Component.translatable("livingseasons.cart.tip.harness").withStyle(ChatFormatting.GRAY));
 		lines.accept(Component.translatable("livingseasons.cart.tip.open").withStyle(ChatFormatting.GRAY));
+		lines.accept(Component.translatable("livingseasons.cart.tip.cargo").withStyle(ChatFormatting.GRAY));
 	}
 }

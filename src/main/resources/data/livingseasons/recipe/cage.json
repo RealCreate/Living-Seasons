@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:iron_bars",
+    "L": "minecraft:lead"
+  },
+  "pattern": [
+    "BLB",
+    "B B",
+    "PPP"
+  ],
+  "result": {
+    "id": "livingseasons:cage"
+  }
+}

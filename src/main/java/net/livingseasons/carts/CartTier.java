@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The five levels of a cart. Sizes are in blocks. With its load, its wheels and its roof no cart is wider than 2.4 or
+ * The six levels of a cart. Sizes are in blocks. With its load, its wheels and its roof no cart is wider than 2.4 or
  * higher than 3.3 blocks, because that is what the roads, bridges and mines between villages leave free.
  */
 public enum CartTier {
@@ -21,7 +21,9 @@ public enum CartTier {
 	FARM_CART(6, 1, 2, 1f, 2.1f, 1.2f, 0.80f, 1.7f, 1.7f, List.of(planks(32), of(Items.IRON_INGOT, 8), of(Items.LEATHER, 4), of(Items.CHEST, 1))),
 	WAGON(9, 2, 2, 1.05f, 2.8f, 1.3f, 0.85f, 2.0f, 1.9f, List.of(planks(48), of(Items.IRON_INGOT, 24), of(Items.LEATHER, 8), of(Items.CHEST, 1))),
 	MERCHANT_WAGON(12, 2, 3, 1.1f, 3.0f, 1.4f, 0.90f, 2.0f, 1.9f, List.of(planks(64), of(Items.IRON_BLOCK, 4), of(Items.GOLD_INGOT, 12), of(Items.LEATHER, 16), of(Items.CHEST, 2))),
-	GRAND_WAGON(18, 2, 4, 1.15f, 3.2f, 1.45f, 0.95f, 2.0f, 1.9f, List.of(planks(96), of(Items.IRON_BLOCK, 8), of(Items.GOLD_BLOCK, 4), of(Items.DIAMOND, 6), of(Items.CHEST, 2)));
+	GRAND_WAGON(18, 2, 4, 1.15f, 3.2f, 1.45f, 0.95f, 2.0f, 1.9f, List.of(planks(96), of(Items.IRON_BLOCK, 8), of(Items.GOLD_BLOCK, 4), of(Items.DIAMOND, 6), of(Items.CHEST, 2))),
+	/** Long and open, for large animals and small dragons, with three pairs of animals in front. */
+	DRAGON_WAGON(24, 6, 4, 1.15f, 5.2f, 1.8f, 0.92f, 2.1f, 1.9f, List.of(planks(128), of(Items.IRON_BLOCK, 12), of(Items.GOLD_BLOCK, 4), of(Items.SHIELD, 4), of(Items.LEATHER, 32)));
 
 	/** Something that the step up to a level takes: any item of a tag, or this item. */
 	public record Cost(@Nullable TagKey<Item> tag, Item item, int count) {
@@ -54,10 +56,10 @@ public enum CartTier {
 	}
 
 	/** The most slots any level has. A cart always has room for this many in its save, so that nothing can get lost. */
-	public static final int MOST_SLOTS = 18 * 9;
+	public static final int MOST_SLOTS = 24 * 9;
 
 	public final int slots;
-	/** How many animals fit in front, side by side. */
+	/** How many animals fit in front, in pairs. */
 	public final int animals;
 	/** How many can sit on it, the driver included. */
 	public final int seats;
@@ -108,6 +110,11 @@ public enum CartTier {
 	/** How far in front of the middle of the cart the middle of its animals is. */
 	public float reach() {
 		return length / 2 + 1.35f;
+	}
+
+	/** How high someone on its bed may be. */
+	public float head() {
+		return this == DRAGON_WAGON ? 2.6f : 2.3f;
 	}
 
 	/** Height of the driver's bench. */
