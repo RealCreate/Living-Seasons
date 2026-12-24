@@ -10,7 +10,9 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
@@ -34,10 +36,18 @@ final class Village {
 	private @Nullable Site site;
 	private final List<BoundingBox> pieces = new ArrayList<>();
 	private final List<Exit> exits = new ArrayList<>();
+	private final List<Paved> paved = new ArrayList<>();
 	private BoundingBox box;
+	/** Whether streets count only where they are paved. Else the whole box around them counts, which can be a chunk. */
+	private final boolean exact;
 
-	Village(ChunkPos chunk, Structure.GenerationStub plan, Function<List<StructurePiece>, @Nullable Site> shaping) {
+	/** The streets inside one chunk, in small parts. */
+	private record Paved(BoundingBox all, List<BoundingBox> parts) {
+	}
+
+	Village(ChunkPos chunk, Structure.GenerationStub plan, boolean exact, Function<List<StructurePiece>, @Nullable Site> shaping) {
 		this.shaping = shaping;
+		this.exact = exact;
 		chunkX = chunk.x();
 		chunkZ = chunk.z();
 		x = plan.position().getX() + 0.5;
@@ -55,7 +65,11 @@ final class Village {
 		List<StructurePiece> built = plan.getPiecesBuilder().build().pieces();
 		for (StructurePiece piece : built) {
 			BoundingBox b = piece.getBoundingBox();
-			pieces.add(b);
+			if (exact && piece instanceof VillagePieces.Ground ground) {
+				paved.add(new Paved(b, parts(ground)));
+			} else {
+				pieces.add(b);
+			}
 			all = BoundingBox.encapsulating(all, b);
 			// Pool elements print the template they place, for example minecraft:village/plains/streets/corner_01.
 			if (piece instanceof PoolElementStructurePiece pool) {
@@ -101,11 +115,37 @@ final class Village {
 
 	private boolean blocked(double px, double pz, int margin) {
 		for (BoundingBox b : pieces) {
-			if (px >= b.minX() - margin && px < b.maxX() + 1 + margin && pz >= b.minZ() - margin && pz < b.maxZ() + 1 + margin) {
+			if (near(b, px, pz, margin)) {
 				return true;
 			}
 		}
+		for (Paved street : paved) {
+			if (near(street.all, px, pz, margin)) {
+				for (BoundingBox part : street.parts) {
+					if (near(part, px, pz, margin)) {
+						return true;
+					}
+				}
+			}
+		}
 		return false;
+	}
+
+	/** Whether a building or anything else but a street is this close. */
+	boolean stands(double px, double pz, int margin) {
+		return pieces.stream().anyMatch(b -> near(b, px, pz, margin));
+	}
+
+	private static boolean near(BoundingBox b, double px, double pz, int margin) {
+		return px >= b.minX() - margin && px < b.maxX() + 1 + margin && pz >= b.minZ() - margin && pz < b.maxZ() + 1 + margin;
+	}
+
+	/** Boxes around the pavement in every 4 by 4 blocks. */
+	private static List<BoundingBox> parts(VillagePieces.Ground ground) {
+		Map<Long, BoundingBox> found = new LinkedHashMap<>();
+		ground.columns((px, pz, y, house) -> found.merge((long) (px >> 2) << 32 | pz >> 2 & 0xffffffffL,
+			new BoundingBox(px, y, pz, px, y, pz), (p, q) -> BoundingBox.encapsulating(p, q)));
+		return List.copyOf(found.values());
 	}
 
 	/** Whether a building or street of this village is within some blocks of a position. */
@@ -116,6 +156,44 @@ final class Village {
 
 	double distanceTo(double px, double pz) {
 		return Math.hypot(px - x, pz - z);
+	}
+
+	/** All street ends with room for a road, and places at the side of a street where one can leave the village. */
+	List<Exit> openExits() {
+		List<Exit> found = new ArrayList<>();
+		for (Exit exit : exits) {
+			if (clear(exit, 0)) {
+				found.add(exit);
+			}
+		}
+		for (Paved street : paved) {
+			for (BoundingBox b : street.parts) {
+				double cx = (b.minX() + b.maxX() + 1) / 2.0;
+				double cz = (b.minZ() + b.maxZ() + 1) / 2.0;
+				for (Exit exit : new Exit[] {new Exit(b.maxX() + 1, cz, 1, 0), new Exit(b.minX(), cz, -1, 0), new Exit(cx, b.maxZ() + 1, 0, 1), new Exit(cx, b.minZ(), 0, -1)}) {
+					if (clear(exit, 5)) {
+						found.add(exit);
+					}
+				}
+			}
+		}
+		return found;
+	}
+
+	boolean isStreetEnd(Exit exit) {
+		return exits.contains(exit);
+	}
+
+	/** Whether nothing is built in front of a place, for a road that is this wide to each side. */
+	private boolean clear(Exit exit, int half) {
+		for (int step = 6; step <= CLEARANCE; step += 3) {
+			for (int side = -half; side <= half; side += Math.max(1, half)) {
+				if (blocked(exit.x + exit.dx * step + exit.dz * side, exit.z + exit.dz * step + exit.dx * side, 2)) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/**

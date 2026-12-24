@@ -40,6 +40,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +52,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -67,6 +69,10 @@ final class RoadNetwork {
 	/** Longest straight distance between two villages that a road will bridge, and the shorter one of the first layout. */
 	private static final int MAX_DISTANCE = 2000;
 	private static final int FIRST_MAX_DISTANCE = 1400;
+	/** Every village gets this many roads where the land allows it at all. */
+	private static final int LEAST_ROADS = 2;
+	/** How the files of roads end that were planned after the others. */
+	private static final String LATE = "_late.road";
 	/** A road between two villages is left out if going through a third one is at most this much longer. */
 	private static final double WAY_ROUND = 1.25;
 	/** How much longer than the straight line a road may run, as an ellipse around both villages. */
@@ -108,6 +114,7 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Village>>> villages = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Link>>> links = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> roads = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> lateRoads = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> drafts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Road>>> tiles = new ConcurrentHashMap<>();
 
@@ -140,6 +147,13 @@ final class RoadNetwork {
 		Thread thread = new Thread(task, "Living Seasons road planner");
 		thread.setDaemon(true);
 		thread.setPriority(Thread.MIN_PRIORITY);
+		return thread;
+	});
+
+	/** Search for difficult roads side by side. What runs here never waits for another road, so the threads cannot block each other. */
+	private final ExecutorService searchers = Executors.newFixedThreadPool(Math.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 4), task -> {
+		Thread thread = new Thread(task, "Living Seasons road search");
+		thread.setDaemon(true);
 		return thread;
 	});
 
@@ -204,6 +218,11 @@ final class RoadNetwork {
 	/** Whether routes wind up steep slopes instead of trying to go straight, so that more villages get a road. */
 	boolean climbs() {
 		return layout >= 9;
+	}
+
+	/** Whether a village that has too few roads gets long bridges over the sea and long mines. */
+	boolean persists() {
+		return layout >= 10;
 	}
 
 	/** Free blocks to each side of the middle of a road: two carts can pass each other since layout 8. */
@@ -429,6 +448,39 @@ final class RoadNetwork {
 	void close() {
 		closed = true;
 		planner.shutdown();
+		searchers.shutdown();
+	}
+
+	/** The road of the first search in line that is done. Those behind it do not count, and are left out if they have not started. */
+	@Nullable Road firstDone(List<Supplier<RoadPlanner.Try>> searches) {
+		AtomicInteger first = new AtomicInteger(searches.size());
+		List<CompletableFuture<RoadPlanner.Try>> results = new ArrayList<>();
+		for (int i = 0; i < searches.size(); i++) {
+			int number = i;
+			Supplier<RoadPlanner.Try> search = () -> {
+				if (first.get() < number) {
+					return null;
+				}
+				RoadPlanner.Try found = searches.get(number).get();
+				if (found.done()) {
+					first.accumulateAndGet(number, Math::min);
+				}
+				return found;
+			};
+			try {
+				results.add(CompletableFuture.supplyAsync(search, searchers));
+			} catch (RejectedExecutionException e) {
+				// The world is closing, so finish this road here.
+				results.add(CompletableFuture.completedFuture(search.get()));
+			}
+		}
+		for (CompletableFuture<RoadPlanner.Try> result : results) {
+			RoadPlanner.Try found = result.join();
+			if (found != null && found.done()) {
+				return found.road();
+			}
+		}
+		return null;
 	}
 
 	/** Works something out on the background thread. If the world closes first, it is cancelled. */
@@ -448,10 +500,15 @@ final class RoadNetwork {
 	/** The road for a link if it was planned before, by whoever made the land around it. Plans nothing. */
 	@Nullable Road ready(Link link) {
 		CompletableFuture<Optional<Road>> known = roads.get(link.name());
-		if (known != null ? !known.isDone() || known.isCompletedExceptionally() : !Files.exists(folder.resolve(link.name() + ".road"))) {
+		if (known != null ? !known.isDone() || known.isCompletedExceptionally() : !isSaved(link)) {
 			return null;
 		}
 		return road(link).orElse(null);
+	}
+
+	private boolean isSaved(Link link) {
+		Optional<Road> saved = load(folder.resolve(link.name() + ".road"));
+		return saved != null && (saved.isPresent() || !persists() || Files.exists(folder.resolve(link.name() + LATE)));
 	}
 
 	/** The connected villages whose road may come near a place, each once. */
@@ -571,7 +628,7 @@ final class RoadNetwork {
 			return Optional.empty();
 		}
 		boolean shaped = layout >= 7 && WorldSettings.active().groundShapes >= GroundShape.FIRST_WITH_VILLAGES && GroundShape.standsOnLand(picked.structure.value());
-		return Optional.of(new Village(chunk, picked.point, pieces -> shaped ? GroundShape.village(level, generator, random, chunk, pieces) : null));
+		return Optional.of(new Village(chunk, picked.point, persists(), pieces -> shaped ? GroundShape.village(level, generator, random, chunk, pieces) : null));
 	}
 
 	private record Picked(Holder<Structure> structure, Structure.GenerationStub point) {
@@ -674,26 +731,60 @@ final class RoadNetwork {
 
 	/** The road for a link, or empty if the land between the two villages allows none. */
 	Optional<Road> road(Link link) {
-		return once(roads, link.name(), () -> {
-			Path file = folder.resolve(link.name() + ".road");
-			Optional<Road> saved = load(file);
-			if (saved != null) {
-				return saved;
-			}
-			long start = System.nanoTime();
-			Optional<Road> planned;
-			try {
-				planned = sharesRoads() ? joined(link) : joinsRoads() ? settled(link) : draft(link);
-			} catch (RuntimeException e) {
-				// A missing road is better than a chunk that cannot generate.
-				LivingSeasons.LOGGER.error("Could not plan road {}, leaving it out", link.name(), e);
+		Optional<Road> early = early(link);
+		return early.isPresent() || !persists() ? early : late(link);
+	}
+
+	/** The road for a link, planned without a look at how many roads its villages have. */
+	private Optional<Road> early(Link link) {
+		return once(roads, link.name(), () -> planned(link, ".road", () -> sharesRoads() ? joined(link) : joinsRoads() ? settled(link) : draft(link)));
+	}
+
+	/**
+	 * A second try for a link without a road, if one of its villages has fewer than two. It knows all early roads around it,
+	 * so it can branch off from them, and it goes further: over the sea on long bridges, or through wide mountains.
+	 */
+	private Optional<Road> late(Link link) {
+		return once(lateRoads, link.name(), () -> planned(link, LATE, () -> {
+			if (hasEnough(link.a, link) && hasEnough(link.b, link)) {
 				return Optional.empty();
 			}
-			LivingSeasons.LOGGER.debug("Road {}: {} blocks, planned in {} ms", link.name(),
-				planned.map(r -> r.length).orElse(0), (System.nanoTime() - start) / 1_000_000);
-			save(file, planned);
-			return planned;
-		});
+			return Optional.ofNullable(new RoadPlanner(this, link.a, link.b, waysNear(link, true)).planAnyhow());
+		}));
+	}
+
+	/** Whether a village has its roads without this link, counting the late ones that come before it. */
+	private boolean hasEnough(Village village, Link without) {
+		// Those that are known or short first: then few others have to be planned.
+		return linksOf(village).stream().sorted(Comparator.comparing((Link link) -> !isKnown(link)).thenComparing(link -> link.a.distanceTo(link.b.x, link.b.z)))
+			.filter(link -> early(link).isPresent() || before(link, without) && late(link).isPresent()).limit(LEAST_ROADS).count() == LEAST_ROADS;
+	}
+
+	private boolean isKnown(Link link) {
+		CompletableFuture<Optional<Road>> known = roads.get(link.name());
+		return known != null && known.isDone();
+	}
+
+	/** The saved result, or a new one that is saved then. */
+	private Optional<Road> planned(Link link, String ending, Supplier<Optional<Road>> plan) {
+		Path file = folder.resolve(link.name() + ending);
+		Optional<Road> saved = load(file);
+		if (saved != null) {
+			return saved;
+		}
+		long start = System.nanoTime();
+		Optional<Road> planned;
+		try {
+			planned = plan.get();
+		} catch (RuntimeException e) {
+			// A missing road is better than a chunk that cannot generate.
+			LivingSeasons.LOGGER.error("Could not plan road {}, leaving it out", link.name(), e);
+			return Optional.empty();
+		}
+		LivingSeasons.LOGGER.debug("Road {}: {} blocks, planned in {} ms", link.name(),
+			planned.map(r -> r.length).orElse(0), (System.nanoTime() - start) / 1_000_000);
+		save(file, planned);
+		return planned;
 	}
 
 	/** A road and the villages it leads to. */
@@ -709,15 +800,22 @@ final class RoadNetwork {
 	 * drawn from the seed: that keeps the chain of roads that must be known first short, wherever someone starts.
 	 */
 	private Optional<Road> joined(Link link) {
+		return Optional.ofNullable(new RoadPlanner(this, link.a, link.b, waysNear(link, false)).plan());
+	}
+
+	/** The roads that a new one may join: those that come before it. Late roads come after all early ones. */
+	private List<Way> waysNear(Link link, boolean late) {
 		List<Way> ways = new ArrayList<>();
 		for (Village village : villagesWithin((link.a.x + link.b.x) / 2, (link.a.z + link.b.z) / 2, link.a.distanceTo(link.b.x, link.b.z) / 2 + maxDistance / 2)) {
 			for (Link other : linksOf(village)) {
-				if (other.a == village && before(other, link) && close(link, other)) {
-					road(other).ifPresent(road -> ways.add(new Way(other, road)));
+				if (other.a != village || !close(link, other)) {
+					continue;
 				}
+				boolean sooner = before(other, link);
+				(late && sooner ? road(other) : late || sooner ? early(other) : Optional.<Road>empty()).ifPresent(road -> ways.add(new Way(other, road)));
 			}
 		}
-		return Optional.ofNullable(new RoadPlanner(this, link.a, link.b, ways).plan());
+		return ways;
 	}
 
 	private boolean before(Link one, Link other) {
@@ -843,9 +941,9 @@ final class RoadNetwork {
 	}
 
 	/** Whether the roads of two links may meet: they share a village, or pass within a few hundred blocks. */
-	private static boolean close(Link link, Link other) {
+	private boolean close(Link link, Link other) {
 		return same(link.a, other.a) || same(link.a, other.b) || same(link.b, other.a) || same(link.b, other.b)
-			|| Math.min(Math.min(apart(other.a, link), apart(other.b, link)), Math.min(apart(link.a, other), apart(link.b, other))) < 250;
+			|| Math.min(Math.min(apart(other.a, link), apart(other.b, link)), Math.min(apart(link.a, other), apart(link.b, other))) < (persists() ? 450 : 250);
 	}
 
 	/** How far a village is from the straight line of a link. */
