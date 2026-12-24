@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.40.2
+
+For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.
+
+- **Smoother arches under stone bridges.** The curved sides of an arch now sit lower and run into the middle in one curve. Before, the flat middle hung below them like an extra layer. This changes six bridge designs.
+
 ## 1.40.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

@@ -278,8 +278,11 @@ final class BridgeArchitect {
 		return out;
 	}
 
-	/** Which way an arch falls at one of its blocks: -1, 1 or 0 where it is level. */
+	/** Which way an arch falls at one of its blocks: -1, 1 or 0 where it is level or at a single highest block. */
 	private static int falls(int[] under, int k) {
+		if (peak(under, k)) {
+			return 0;
+		}
 		int toPier = 2 * k < under.length - 1 ? -1 : 1;
 		for (int side : new int[] {toPier, -toPier}) {
 			int next = k + side;
@@ -288,6 +291,18 @@ final class BridgeArchitect {
 			}
 		}
 		return 0;
+	}
+
+	private static boolean peak(int[] under, int k) {
+		return k > 0 && k < under.length - 1 && under[k - 1] < under[k] && under[k + 1] < under[k];
+	}
+
+	/**
+	 * Lowest block of an arch. Its stairs sit one block lower than its level parts: a stair is cut out by half a block on
+	 * the side of the crown, so next to a level part of the same height that part would hang below it like an extra layer.
+	 */
+	private static int lowest(int[] under, int k) {
+		return falls(under, k) != 0 || peak(under, k) ? under[k] - 1 : under[k];
 	}
 
 	private interface Fill {
@@ -300,7 +315,7 @@ final class BridgeArchitect {
 		int from = opening[0];
 		int to = opening[1];
 		for (int a = from; a <= to; a++) {
-			int here = under[a - from];
+			int here = lowest(under, a - from);
 			int falls = falls(under, a - from);
 			for (int c = -railing; c <= railing; c++) {
 				for (int y = here; y < base(a); y++) {
@@ -717,9 +732,10 @@ final class BridgeArchitect {
 			// A lamp hangs under the crown of each arch.
 			int middle = (opening[0] + opening[1]) / 2;
 			int[] under = underside(opening, 0.9, 1);
-			if (under[middle - opening[0]] - b.below(middle) > 5) {
-				b.put(middle, 0, under[middle - opening[0]] - 1, Blocks.IRON_CHAIN.defaultBlockState());
-				b.put(middle, 0, under[middle - opening[0]] - 2, Blueprint.lantern(true));
+			int crown = lowest(under, middle - opening[0]);
+			if (crown - b.below(middle) > 5) {
+				b.put(middle, 0, crown - 1, Blocks.IRON_CHAIN.defaultBlockState());
+				b.put(middle, 0, crown - 2, Blueprint.lantern(true));
 			}
 		}
 		piers(openings, 0, null);
