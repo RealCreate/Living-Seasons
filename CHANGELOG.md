@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## Unreleased
+
+- **The world has a story.** Your book is almost empty at first, and 28 torn pages come back as you play. They tell why there are seasons, who built the roads and the runestones, what the four clans want and where the elder dragon went. What you did before counts too.
+- **A hint for what comes next**, also after the last chapter of the quest line, all the way to the elder dragon.
+- Your companions have something to say when a chapter ends.
+
 ## 1.50.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

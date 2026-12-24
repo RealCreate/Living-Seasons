@@ -26,6 +26,15 @@ Nine chapters lead you further out, step by step. The book shows the next step a
 
 Every chapter pays emeralds, diamonds or runes, and lets you lead two more soldiers.
 
+## The torn pages
+
+Your book also tells the story of the world: why there are seasons, who built the roads and the runestones, what the four clans want, and why monsters grow stronger far from home. At first almost every page is torn out.
+
+- **28 pages come back** as you play: with each chapter of the quest line, and with what you find and do besides, from waking a runestone to hatching a dragon. What you did before counts too.
+- A missing page tells you in one line where to look for it.
+- **A hint** always says what comes next. It goes on after the last chapter, all the way to the [elder dragon](dragons.md#the-elder-dragon).
+- When a chapter ends, one of your companions has something to say about it.
+
 ## Companions
 
 ![Rowan, Tolk, Wren, Maren, Bjorn and Ember in a village](../pictures/companions.jpg)
