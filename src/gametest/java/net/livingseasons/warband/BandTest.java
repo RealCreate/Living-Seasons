@@ -158,6 +158,9 @@ public class BandTest implements FabricClientGameTest {
 				return 0;
 			});
 			context.waitTicks(20);
+			TestCompat.clearToasts(context);
+			context.waitTicks(40);
+			TestCompat.clearToasts(context);
 			book(context, "book_middle");
 			shot(context, server, "card_story", 0, 1.5, 0, 10);
 			put(server, 0.5, 150, 0.5, 0, 10);

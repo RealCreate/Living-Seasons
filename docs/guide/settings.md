@@ -27,6 +27,9 @@ Everyone can use `/season`, `/skills`, `/paths` and `/village`. The other comman
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
 | `/village` | Shows what the village you are in thinks of you. |
 | `/village reputation <player> <points>` | Sets it, from 0 to 1000. |
+| `/story chapter <player> <1-10>` | Puts a player at the start of a chapter. `/story next <player>` finishes the current step. |
+| `/army call [warlord]` | Sends an army at you. `/army stop` ends it, `/army off` and `/army on` switch armies for everyone. |
+| `/dragonwish ask [kind]` | Has the village you are in ask for a dragon. `/dragonwish stop` ends the wish, `/dragonwish heal` brings a beaten dragon back. |
 | `/danger` | Shows how dangerous the place is where you stand. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
 
@@ -57,6 +60,8 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 `config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
 
 `config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
+
+`config/livingseasons-quests.json` holds the [quest line, companions, soldiers and armies](quests.md): `story`, `soldiers`, `armies` and `villageDragons` switch each part off, `armyDays` (6), `armyWarning` (90 seconds) and `armySize` (1) shape the armies, and the rest are prices and how many can come with you.
 
 `config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
 

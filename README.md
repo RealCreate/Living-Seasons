@@ -75,6 +75,19 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 **[Read more about villagers →](docs/guide/villagers.md)**
 
+## ⚔️ Friends, armies and a story
+
+<table>
+<tr>
+<td width="50%"><img src="docs/pictures/companions.jpg" alt="Six companions in a village"></td>
+<td width="50%"><img src="docs/pictures/enemy-army.jpg" alt="An army of marauders with a banner and a warlord"></td>
+</tr>
+</table>
+
+A quest line in nine chapters leads from your first village to the End. On the way you find **six companions** in villages near and far, swear in soldiers and lead them with a war horn, because **armies** march on you in every season. Some villages ask for a **dragon**: win its trust, bring it home, and it guards them.
+
+**[Read more about the quest line →](docs/guide/quests.md)**
+
 ## 🛤️ Roads worth travelling
 
 <table>
@@ -113,7 +126,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.
-- **447 advancements** wait in a book of their own, each with a reward.
+- **466 advancements** wait in a book of their own, each with a reward.
 
 **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -201,6 +214,7 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 |:---:|---|
 | <kbd>K</kbd> | Skills |
 | <kbd>L</kbd> | The Chronicle, with all advancements |
+| <kbd>B</kbd> | The quest line and your band |
 | <kbd>V</kbd> | Your quests and the villages you know |
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, with the perk for it |

@@ -28,6 +28,8 @@ Every village has its own opinion of you. When you enter one, a parchment with i
 
 ### Quests
 
+These are small jobs for a village. The long story from your first village to the End has [its own guide](quests.md).
+
 Every villager with a job is a master of it. Click the scroll at the top of the trading page to see their quests, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and all villages you know.
 
 ![The quests of a master](../village-quests.png)

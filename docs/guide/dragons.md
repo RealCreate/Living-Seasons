@@ -31,6 +31,8 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - On its own it follows you, also through the air, and fights what you fight. Its breath spares animals, villagers, pets and friends. Click it with sneak to let it sit.
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
+Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a-village).
+
 ## The elder dragon
 
 ![The elder dragon in flight, with its crown of seven crystals](../elder-dragon.png)
