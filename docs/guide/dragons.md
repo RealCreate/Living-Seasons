@@ -108,7 +108,11 @@ The best armor there is. It goes only on a piece that has all seven kinds, and t
 
 ![Tools with dragon dust in them](../pictures/dragon-dust.jpg)
 
-The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grinds shards into 2 dust (Dragoncraft 15). Dust goes into **any tool or weapon**, up to level III (Dragoncraft 20, 35 and 60), and makes its edge glow. From Dragoncraft 50 on you can put **two kinds** into the same one. You can scrape a kind off again, but its dust is gone.
+The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grinds shards into 2 dust (Dragoncraft 15). Dust goes into **any tool or weapon**, up to level III (Dragoncraft 20, 35 and 60). From Dragoncraft 50 on you can add **a second kind** to the same one, and 5 levels later each more, up to all seven. You can scrape a kind off again, but its dust is gone.
+
+![Swords of every kind and level, with more and more dragons, and other tools](../pictures/dragon-tools.png)
+
+**Every sword looks different.** Flames, ice, flowers, rays, wisps, waves or splinters grow out of the edge, longer with each level. Two kinds share the blade, one edge each, and more follow each other along it. Every other tool changes in the same way.
 
 | Kind | In a weapon | In a tool |
 |---|---|---|
@@ -120,7 +124,15 @@ The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grind
 | Soul | Withers enemies, more experience from kills | More experience from ores |
 | Tide | Throws enemies back, twice as strong in water and rain | Digs well under water |
 
-Two kinds in a weapon make one of 21 blends with a name of its own, such as Frostfire or Nightshade. Every fifth hit with it bursts over all monsters around.
+Two kinds in a weapon make one of 21 blends with a name of its own, such as Frostfire or Nightshade. From two kinds on, every fifth hit bursts over all monsters around.
+
+### Elder tools and weapons
+
+The last step for a tool. It takes all seven kinds at III, 16 elder scales, 6 Ender Amber, Dragoncraft 90 and 50 experience levels. The tool turns black, and light of all colors flows around it. It never breaks, and:
+
+- **A weapon** strikes a quarter harder, and every third hit bursts, further than before.
+- **A pickaxe, shovel or hoe** digs much faster and three blocks wide and high. Sneak to dig one block.
+- **An axe** is a weapon that also chops much faster.
 
 ### Good to know
 

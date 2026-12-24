@@ -173,6 +173,18 @@ public final class DragonArmorClient {
 		return Component.translatable("livingseasons.essence.kind." + kind.getSerializedName());
 	}
 
+	/** The name of a tool with several dragons in it, or null. */
+	static @Nullable Component blend(DragonEssence essence) {
+		if (essence.elder()) {
+			return Component.translatable("livingseasons.essence.elder.tool");
+		}
+		return switch (essence.size()) {
+			case 0, 1 -> null;
+			case 2 -> Component.translatable("livingseasons.essence.fusion." + essence.fusion());
+			default -> Component.translatable("livingseasons.essence.many." + essence.size());
+		};
+	}
+
 	/** What the scales or the dust of other dragons than the Ender Dragon do on this. */
 	private static void essence(ItemStack stack, List<Component> lines) {
 		DragonEssence essence = DragonEssence.of(stack);
@@ -194,16 +206,30 @@ public final class DragonArmorClient {
 			}
 			return;
 		}
-		if (essence.fusion() != null) {
-			lines.add(at++, Component.translatable("livingseasons.essence.fusion." + essence.fusion()).withStyle(ChatFormatting.GOLD));
+		Component blend = blend(essence);
+		if (blend != null) {
+			lines.add(at++, blend.copy().withStyle(ChatFormatting.GOLD));
 		}
-		for (DragonKind kind : essence.kinds()) {
-			lines.add(at++, Component.translatable(DragonArmor.DUSTS.get(kind).getDescriptionId()).append(" " + roman(essence.level(kind))).withColor(EssenceLook.color(kind)));
-			for (String use : DragonTools.uses(stack, kind)) {
+		if (essence.elder()) {
+			for (String use : DragonTools.elderUses(stack)) {
 				lines.add(at++, Component.literal(" ").append(Component.translatable("livingseasons.essence." + use)).withStyle(ChatFormatting.GRAY));
 			}
+			return;
 		}
-		if (essence.fusion() != null && DragonTools.isWeapon(stack)) {
+		if (essence.size() > 2) {
+			// Too many for all that they do. The forge tells it.
+			for (DragonKind kind : essence.kinds()) {
+				lines.add(at++, Component.literal(" ").append(name(kind)).append(" " + roman(essence.level(kind))).withColor(EssenceLook.color(kind)));
+			}
+		} else {
+			for (DragonKind kind : essence.kinds()) {
+				lines.add(at++, Component.translatable(DragonArmor.DUSTS.get(kind).getDescriptionId()).append(" " + roman(essence.level(kind))).withColor(EssenceLook.color(kind)));
+				for (String use : DragonTools.uses(stack, kind)) {
+					lines.add(at++, Component.literal(" ").append(Component.translatable("livingseasons.essence." + use)).withStyle(ChatFormatting.GRAY));
+				}
+			}
+		}
+		if (essence.size() > 1 && DragonTools.isWeapon(stack)) {
 			lines.add(at, Component.literal(" ").append(Component.translatable("livingseasons.essence.burst")).withStyle(ChatFormatting.GRAY));
 		}
 	}

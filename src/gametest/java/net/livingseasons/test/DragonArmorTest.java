@@ -49,6 +49,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -596,9 +597,31 @@ public class DragonArmorTest implements FabricClientGameTest {
 		ask(context, Work.INFUSE, DragonKind.FROST, 0, 1);
 		check("ember_frost".equals(essence(server, 0).fusion()), "Two kinds must fuse");
 		ask(context, Work.INFUSE, DragonKind.TIDE, 0, 1);
-		check(essence(server, 0).size() == 2, "Only two kinds fit");
+		check(essence(server, 0).size() == 3, "A third kind needs level 55 and has it");
+		ask(context, Work.ELDER, null, 0, 1);
+		check(!essence(server, 0).elder(), "Elder scales need all seven kinds first");
+		ask(context, Work.SCRAPE, DragonKind.TIDE, 0, 1);
 		ask(context, Work.SCRAPE, DragonKind.FROST, 0, 1);
 		check(essence(server, 0).size() == 1 && essence(server, 0).level(DragonKind.EMBER) == 2, "Scraping must take off one kind");
+		on(server, p -> {
+			p.getInventory().clearContent();
+			Skills.set(p, craft(89));
+			p.setExperienceLevels(100);
+			p.getInventory().setItem(0, dusted(Items.DIAMOND_SWORD, 3, DragonKind.values()));
+			p.getInventory().setItem(1, new ItemStack(DragonArmor.ELDER_SCALE, 32));
+			p.getInventory().setItem(2, new ItemStack(DragonArmor.glue(), 64));
+			return null;
+		});
+		ask(context, Work.ELDER, null, 0, 1);
+		check(!essence(server, 0).elder(), "An elder sword needs level 90");
+		on(server, p -> {
+			Skills.set(p, craft(90));
+			return null;
+		});
+		ask(context, Work.ELDER, null, 0, 1);
+		check(essence(server, 0).elder() && have(server, DragonArmor.ELDER_SCALE) == 16, "Elder scales must go on a sword with all seven kinds");
+		ask(context, Work.SCRAPE, DragonKind.TIDE, 0, 3);
+		check(essence(server, 0).whole(), "Nothing comes off an elder sword");
 	}
 
 	private static void wear(ServerPlayer p, boolean elder, DragonKind... kinds) {
@@ -696,6 +719,12 @@ public class DragonArmorTest implements FabricClientGameTest {
 		return s;
 	}
 
+	private static ItemStack elder(Item item) {
+		ItemStack s = dusted(item, 3, DragonKind.values());
+		DragonArmor.apply(s, Work.ELDER, null);
+		return s;
+	}
+
 	private static void weapons(ClientGameTestContext context, TestServerContext server) {
 		float[] lost = new float[2];
 		for (int i = 0; i < 2; i++) {
@@ -757,6 +786,27 @@ public class DragonArmorTest implements FabricClientGameTest {
 		});
 		context.waitTicks(125);
 		check(on(server, p -> p.getMainHandItem().getDamageValue()) < 100, "Bloom must mend");
+		// An elder pickaxe takes a wall of nine, but not what is much harder or holds something.
+		for (boolean sneak : new boolean[]{false, true}) {
+			server.runCommand("fill -1 " + Y + " 3 1 " + (Y + 2) + " 4 stone");
+			server.runCommand("setblock 1 " + (Y + 2) + " 3 obsidian");
+			server.runCommand("setblock -1 " + Y + " 3 chest");
+			int left = on(server, p -> {
+				p.setItemSlot(EquipmentSlot.MAINHAND, elder(Items.DIAMOND_PICKAXE));
+				p.setYRot(0);
+				p.setXRot(0);
+				p.setShiftKeyDown(sneak);
+				p.gameMode.destroyBlock(new BlockPos(0, Y + 1, 3));
+				p.setShiftKeyDown(false);
+				int n = 0;
+				for (BlockPos at : BlockPos.betweenClosed(-1, Y, 3, 1, Y + 2, 4)) {
+					n += p.level().getBlockState(at).isAir() ? 0 : 1;
+				}
+				return n;
+			});
+			check(left == (sneak ? 17 : 11), "An elder pickaxe must dig " + (sneak ? "one block" : "seven of nine blocks") + ", left " + left + " of 18");
+		}
+		server.runCommand("fill -1 " + Y + " 3 1 " + (Y + 2) + " 4 air");
 	}
 
 	private static void brushing(ClientGameTestContext context, TestServerContext server) {
@@ -823,8 +873,69 @@ public class DragonArmorTest implements FabricClientGameTest {
 		}
 		FilmCamera.off(context);
 		context.runOnClient(mc -> mc.gui.hud.toggle());
+		// Swords of every level and with one dragon more each, then other tools, side by side.
+		DragonKind[] all7 = DragonKind.values();
+		List<List<ItemStack>> walls = new ArrayList<>();
+		List<ItemStack> swords = new ArrayList<>();
+		for (int l = 1; l <= 3; l++) {
+			for (DragonKind kind : all7) {
+				swords.add(dusted(Items.DIAMOND_SWORD, l, kind));
+			}
+		}
+		for (int n = 2; n <= 7; n++) {
+			swords.add(dusted(Items.DIAMOND_SWORD, 3, java.util.Arrays.copyOf(all7, n)));
+		}
+		swords.add(elder(Items.NETHERITE_SWORD));
+		walls.add(swords);
+		List<ItemStack> tools7 = new ArrayList<>();
+		for (Item item : new Item[]{Items.NETHERITE_AXE, Items.DIAMOND_PICKAXE, Items.IRON_SHOVEL, Items.DIAMOND_HOE, Items.MACE, Items.TRIDENT, Items.BOW}) {
+			tools7.add(dusted(item, 3, DragonKind.EMBER));
+		}
+		for (Item item : new Item[]{Items.NETHERITE_AXE, Items.DIAMOND_PICKAXE, Items.IRON_SHOVEL, Items.NETHERITE_SPEAR, Items.MACE, Items.CROSSBOW, Items.BOW}) {
+			tools7.add(dusted(item, 3, DragonKind.FROST, DragonKind.BLOOM));
+		}
+		for (Item item : new Item[]{Items.NETHERITE_AXE, Items.NETHERITE_PICKAXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_SPEAR, Items.MACE, Items.TRIDENT, Items.BOW}) {
+			tools7.add(elder(item));
+		}
+		walls.add(tools7);
+		for (int w = 0; w < walls.size(); w++) {
+			List<ItemStack> wall = walls.get(w);
+			server.runCommand("fill -5 " + Y + " 6 5 " + (Y + 7) + " 6 black_concrete");
+			on(server, p -> {
+				for (int i = 0; i < wall.size(); i++) {
+					var frame = new net.minecraft.world.entity.decoration.GlowItemFrame(p.level(), new BlockPos(3 - i % 7, Y + 4 - i / 7, 5), net.minecraft.core.Direction.NORTH);
+					frame.setInvisible(true);
+					frame.setItem(wall.get(i), false);
+					p.level().addFreshEntity(frame);
+				}
+				p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				return null;
+			});
+			server.runCommand("tp @p 0.5 " + (Y + 1) + " 1.4 0 0");
+			server.runCommand("setblock 0 " + Y + " 1 barrier");
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+			context.waitTicks(20);
+			shot(context, "looks_wall_" + w);
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+			server.runCommand("kill @e[type=glow_item_frame]");
+			server.runCommand("kill @e[type=item]");
+		}
+		server.runCommand("setblock 0 " + Y + " 1 air");
+		server.runCommand("fill -5 " + Y + " 6 5 " + (Y + 7) + " 6 air");
+		server.runCommand("tp @p 0.5 " + Y + " 4 0 0");
+		on(server, p -> {
+			p.setItemSlot(EquipmentSlot.MAINHAND, elder(Items.NETHERITE_SWORD));
+			return null;
+		});
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		context.waitTicks(20);
+		FilmCamera.set(context, 215, 8, 2.6f);
+		context.waitTicks(2);
+		shot(context, "looks_elder_sword");
+		FilmCamera.off(context);
+		context.runOnClient(mc -> mc.gui.hud.toggle());
 		DragonKind[][] pairs = {{DragonKind.EMBER, DragonKind.FROST}, {DragonKind.SOUL, DragonKind.VOID}, {DragonKind.SUN}, {DragonKind.BLOOM, DragonKind.TIDE}};
-		Item[] tools = {Items.DIAMOND_SWORD, Items.NETHERITE_AXE, Items.IRON_PICKAXE, Items.TRIDENT};
+		Item[] tools = {Items.DIAMOND_SWORD, Items.NETHERITE_AXE, Items.IRON_PICKAXE, Items.BOW};
 		for (int i = 0; i < 4; i++) {
 			int k = i;
 			on(server, p -> {
@@ -852,6 +963,8 @@ public class DragonArmorTest implements FabricClientGameTest {
 			inv.setItem(1, dusted(Items.DIAMOND_PICKAXE, 1, DragonKind.SUN));
 			inv.setItem(2, new ItemStack(Items.NETHERITE_AXE));
 			inv.setItem(3, new ItemStack(Items.BOW));
+			inv.setItem(4, dusted(Items.DIAMOND_SWORD, 3, all));
+			inv.setItem(5, elder(Items.NETHERITE_SWORD));
 			int at = 9;
 			for (DragonKind kind : all) {
 				inv.setItem(at++, new ItemStack(DragonArmor.SCALES.get(kind), 3 + kind.ordinal() * 2));
@@ -891,6 +1004,12 @@ public class DragonArmorTest implements FabricClientGameTest {
 		click(context, 55, 193);
 		hover(context, 200, 3);
 		shot(context, "looks_forge_mill");
+		click(context, 28 + 54, 105);
+		context.waitTicks(5);
+		shot(context, "looks_forge_seven");
+		click(context, 28, 132);
+		context.waitTicks(5);
+		shot(context, "looks_forge_elder_sword");
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
 		context.waitTicks(5);
 		shot(context, "looks_inventory");

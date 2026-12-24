@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.46.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Tools that have dragon dust in them get the new look.
+
+- **Every dragon sword looks different.** Flames, ice crystals, flowers, sun rays, wisps, waves or void splinters grow out of the blade, and more of them with each level. Two dragons share the blade, one edge each. Axes, pickaxes, shovels, hoes, spears, maces, bows and crossbows change in the same way, whatever they are made of. A trident shows it only as an icon, not in the hand.
+- **Tools climb to all seven dragons.** They no longer stop at two kinds. Each one after the second needs 5 more levels of Dragoncraft, up to 75 for the seventh.
+- **Elder tools and weapons** are the last step. They take all seven kinds at III and 16 elder scales, and never break. A weapon strikes a quarter harder, and every third hit bursts far around. A pickaxe, shovel or hoe digs much faster and three blocks wide and high. Sneak to dig one block.
+- 2 new advancements.
+
 ## 1.45.0
 
 For Minecraft 26.4 and 26.4.1. The new sizes are for new worlds. The tidier houses show in villages in newly made land, in every world.
