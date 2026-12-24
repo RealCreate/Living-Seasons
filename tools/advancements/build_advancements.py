@@ -19,8 +19,9 @@ RES = HERE.parents[1] / "src/main/resources"
 OUT = RES / "data/livingseasons/advancement"
 XP = {"task": 10, "goal": 50, "challenge": 200}
 SKILLS = "woodcutting mining digging farming swords archery toughness fishing husbandry agility luck axes spears maces tridents shields exploration riding enchanting dragoncraft alchemy".split()
-OURS = {"livingseasons:leaf_pile", "livingseasons:scorched_earth", "livingseasons:dragon_scale", "livingseasons:dragon_wings", "livingseasons:dragon_shard", "livingseasons:dragon_scroll", "livingseasons:star_shard", "livingseasons:void_memory", "livingseasons:soul_memory", "livingseasons:elder_chart",
-        "livingseasons:elder_horn"}
+OURS = {"livingseasons:leaf_pile", "livingseasons:scorched_earth", "livingseasons:dragon_scale", "livingseasons:dragon_wings", "livingseasons:dragon_shard", "livingseasons:dragon_scroll", "livingseasons:elder_scale", "livingseasons:ender_amber", "livingseasons:star_shard", "livingseasons:void_memory", "livingseasons:soul_memory", "livingseasons:elder_chart",
+        "livingseasons:elder_horn"} \
+    | {f"livingseasons:{kind}_{what}" for kind in "void ember frost bloom sun soul tide".split() for what in ("scale", "shard", "dust")}
 MAX_STEPS = 100
 
 

@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.44.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have. Dragon armor you already have keeps its powers and gets the new look.
+
+- **Every dragon you raise has its own scales.** Seven kinds, each in its color. They come when a dragon grows up, and after that with a brush, whenever it glitters.
+- **Armor climbs step by step.** Above dragon scales III you can add scales of each kind, one kind after another. Every kind guards you against its own element, and gives an ability once it is on all four pieces: breathing under water, no burning, no cold, no poison and more.
+- **A new look for dragon armor, with far fewer horns.** Plates lie over each other like real scales, and light runs along their edges. Each kind has an ornament of its own: flames, ice, flowers, a halo, wisps, a sail or a broken ring.
+- **Elder armor** is the last step and the best armor there is. It takes all seven kinds and 16 scales of the elder dragon for every piece, and seven shards circle over it as a crown. A whole set brings you back from a deadly blow, once in 10 minutes. Friends of the elder dragon can brush it for scales.
+- **Dragon dust for tools and weapons.** Split scales into shards, grind the shards to dust, and forge the dust into anything you hold. Two kinds go into one tool, and make one of 21 blends whose every fifth hit bursts over all monsters around. The edge glows in the colors of the dragons.
+- **The dragon forge has a screen of its own**, with an anvil over the fire, a socket for each kind of dragon, and a mill.
+- **So does the rune table**, with your gear in the middle of a circle of runes.
+- 11 new advancements.
+
 ## 1.43.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

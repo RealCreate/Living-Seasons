@@ -1,5 +1,6 @@
 package net.livingseasons.dragon;
 
+import net.livingseasons.dragonarmor.DragonSpoils;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.end.EndItems;
 import net.livingseasons.mixin.MobLootAccessor;
@@ -99,6 +100,8 @@ public class Dragon extends TamableAnimal {
 
 	private final int[] tastes = new int[DragonKind.values().length];
 	private int full;
+	/** Ticks until its scales are loose and a brush takes some off. */
+	private int molt = DragonSpoils.moltTicks(this);
 	int breath;
 	int breathRest;
 	/** Growth in the full number of digits. The one that the client knows moves in steps. */
@@ -196,6 +199,7 @@ public class Dragon extends TamableAnimal {
 		output.putFloat("growth", growth);
 		output.putIntArray("tastes", tastes);
 		output.putInt("full", full);
+		output.putInt("molt", molt);
 		output.putBoolean("flying", isFlying());
 		output.storeNullable("home", BlockPos.CODEC, home);
 		output.putInt("home_radius", homeRadius);
@@ -209,6 +213,7 @@ public class Dragon extends TamableAnimal {
 		setKind(input.read("kind", DragonKind.CODEC).orElse(DragonKind.VOID));
 		readTastes(input.getIntArray("tastes").map(a -> Arrays.stream(a).boxed().toList()).orElse(List.of()));
 		full = input.getIntOr("full", 0);
+		molt = input.getIntOr("molt", 0);
 		setFlying(input.getBooleanOr("flying", false));
 		home = input.read("home", BlockPos.CODEC).orElse(null);
 		homeRadius = input.getIntOr("home_radius", 32);
@@ -392,6 +397,9 @@ public class Dragon extends TamableAnimal {
 			}
 			return eat((ServerPlayer) player, hand, stack);
 		}
+		if (stack.is(Items.BRUSH)) {
+			return brush(player, hand, stack);
+		}
 		if (stack.is(Items.SADDLE) || stack.is(Items.SHEARS) || stack.is(Items.NAME_TAG) || stack.is(Items.LEAD) || hand != InteractionHand.MAIN_HAND) {
 			if (stack.is(Items.SADDLE) && !isGrown()) {
 				return say(player, "too_small");
@@ -423,6 +431,56 @@ public class Dragon extends TamableAnimal {
 			hint = 12;
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Takes off loose scales, now and then. Only its owner may. */
+	protected InteractionResult brush(Player player, InteractionHand hand, ItemStack brush) {
+		if (!(player instanceof ServerPlayer server)) {
+			return InteractionResult.SUCCESS;
+		}
+		if (!isGrown()) {
+			return say(player, "brush.small");
+		}
+		if (!isOwnedBy(player)) {
+			return say(player, "not_yours");
+		}
+		int left = moltLeft(server);
+		if (left > 0) {
+			int minutes = (left + 1199) / 1200;
+			server.sendSystemMessage(Component.translatable("livingseasons.dragon.brush.wait", getDisplayName(), minutes), true);
+			return InteractionResult.SUCCESS;
+		}
+		brushed(server);
+		DragonSpoils.brush(server, this);
+		brush.hurtAndBreak(4, player, hand.asEquipmentSlot());
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Ticks until this player can brush it again. */
+	protected int moltLeft(ServerPlayer player) {
+		return molt;
+	}
+
+	protected void brushed(ServerPlayer player) {
+		molt = DragonSpoils.moltTicks(this);
+	}
+
+	/** Its scales come loose with time. Then some of them glitter as they fall. */
+	private void molt(ServerLevel level) {
+		if (!isTame() || !isGrown()) {
+			return;
+		}
+		if (molt > 0) {
+			molt--;
+		} else if (tickCount % 15 == 0) {
+			level.sendParticles(new DustParticleOptions(kind().color, 1.4f), getX(), getY(0.6), getZ(), 3, getBbWidth() * 0.4, getBbHeight() * 0.25, getBbWidth() * 0.4, 0);
+			level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.7), getZ(), 1, getBbWidth() * 0.4, getBbHeight() * 0.2, getBbWidth() * 0.4, 0.01);
+		}
+	}
+
+	/** Ticks until it can be brushed. */
+	public void setMolt(int ticks) {
+		molt = ticks;
 	}
 
 	private InteractionResult say(Player player, String key) {
@@ -512,6 +570,7 @@ public class Dragon extends TamableAnimal {
 		if (news != null) {
 			if (growth >= GROWN && before < GROWN) {
 				Arrays.fill(tastes, 0);
+				DragonSpoils.molt(this);
 			}
 			playSound(SoundEvents.ENDER_DRAGON_GROWL, 1, 1.5f - 0.5f * Math.min(size(), 1));
 			if (getOwner() instanceof ServerPlayer owner) {
@@ -562,6 +621,7 @@ public class Dragon extends TamableAnimal {
 		if (!isWild() && growth < ANCIENT) {
 			growBy(1f / (Math.max(1, SeasonsConfig.INSTANCE.dragonGrowMinutes) * 1200f));
 		}
+		molt(level);
 		if (tickCount % 100 == 0 && getHealth() < getMaxHealth()) {
 			heal(isOrderedToSit() ? 3 : 1);
 		}

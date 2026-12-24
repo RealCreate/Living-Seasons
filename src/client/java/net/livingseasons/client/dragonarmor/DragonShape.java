@@ -18,7 +18,8 @@ abstract class DragonShape {
 	record Skin(int u, int v, int w, int h) {
 	}
 
-	static final int TEXTURE = 64;
+	private static final float WIDTH = 64;
+	private static final float HEIGHT = 128;
 	static final Skin SCALES = new Skin(0, 0, 32, 32);
 	static final Skin HORN = new Skin(32, 0, 16, 16);
 	static final Skin SHARD = new Skin(48, 0, 16, 16);
@@ -26,6 +27,10 @@ abstract class DragonShape {
 	static final Skin SEAM = new Skin(48, 16, 16, 16);
 	static final Skin MEMBRANE = new Skin(0, 32, 32, 32);
 	static final Skin INNER = new Skin(32, 32, 32, 32);
+	/** The same without a color of their own, for those of the seven kinds. */
+	static final Skin PALE_SCALES = new Skin(0, 64, 32, 32);
+	static final Skin PALE_HORN = new Skin(32, 64, 16, 16);
+	static final Skin PALE_LIGHT = new Skin(48, 64, 16, 16);
 
 	static final int WHITE = 0xFFFFFFFF;
 
@@ -35,6 +40,8 @@ abstract class DragonShape {
 	private final int overlay;
 	private final Deque<Matrix4f> stack = new ArrayDeque<>();
 	Matrix4f at = new Matrix4f();
+	/** What everything that is drawn in white is drawn in instead. */
+	int wash = WHITE;
 
 	DragonShape(PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
 		this.pose = pose;
@@ -140,6 +147,6 @@ abstract class DragonShape {
 	}
 
 	private void vertex(Vector3f p, Vector3f n, int color, float u, float v) {
-		out.addVertex(pose, p.x / 16, p.y / 16, p.z / 16).setColor(color).setUv(u / TEXTURE, v / TEXTURE).setOverlay(overlay).setLight(light).setNormal(pose, n.x, n.y, n.z);
+		out.addVertex(pose, p.x / 16, p.y / 16, p.z / 16).setColor(color == WHITE ? wash : color).setUv(u / WIDTH, v / HEIGHT).setOverlay(overlay).setLight(light).setNormal(pose, n.x, n.y, n.z);
 	}
 }

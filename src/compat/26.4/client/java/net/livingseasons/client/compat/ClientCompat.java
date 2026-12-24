@@ -73,4 +73,9 @@ public final class ClientCompat {
 	public static void blit(GuiGraphicsExtractor g, net.minecraft.resources.Identifier texture, int x, int y, int u, int v, int w, int h, int textureW, int textureH) {
 		g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, textureW, textureH);
 	}
+
+	/** The same, washed with a color. */
+	public static void blit(GuiGraphicsExtractor g, net.minecraft.resources.Identifier texture, int x, int y, int u, int v, int w, int h, int textureW, int textureH, int color) {
+		g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, textureW, textureH, color);
+	}
 }

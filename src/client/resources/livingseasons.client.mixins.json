@@ -25,7 +25,10 @@
 		"TradeOfferButtonMixin",
 		"DragonWingsPoseMixin",
 		"DragonArmorIconMixin",
-		"CapeLayerMixin"
+		"CapeLayerMixin",
+		"LayerRenderStateAccessor",
+		"ItemStackRenderStateAccessor",
+		"ItemModelResolverMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -6,9 +6,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragonarmor.DragonArmor;
+import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonPayloads;
+import net.livingseasons.dragonarmor.DragonTools;
 import net.livingseasons.dragonarmor.DragonWings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -19,16 +22,20 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /** Dragon armor on the client: its looks, its tooltips, the book of the forge, and the keys that beat the wings. */
@@ -152,12 +159,60 @@ public final class DragonArmorClient {
 		return Component.translatable("livingseasons.dragon_armor." + slot.getName().toLowerCase(Locale.ROOT) + "." + level);
 	}
 
-	private static void tooltip(ItemStack stack, List<Component> lines) {
-		for (var item : List.of(DragonArmor.SCALE, DragonArmor.SHARD, DragonArmor.WINGS, DragonArmor.SCROLL, DragonArmor.FORGE.asItem())) {
-			if (stack.is(item)) {
-				lines.add(Component.translatable(item.getDescriptionId() + ".about").withStyle(ChatFormatting.GRAY));
+	private static final Set<Item> ABOUT = about();
+
+	private static Set<Item> about() {
+		Set<Item> out = new HashSet<>(List.of(DragonArmor.SCALE, DragonArmor.SHARD, DragonArmor.WINGS, DragonArmor.SCROLL, DragonArmor.ELDER_SCALE, DragonArmor.FORGE.asItem()));
+		out.addAll(DragonArmor.SCALES.values());
+		out.addAll(DragonArmor.SHARDS.values());
+		out.addAll(DragonArmor.DUSTS.values());
+		return out;
+	}
+
+	static MutableComponent name(DragonKind kind) {
+		return Component.translatable("livingseasons.essence.kind." + kind.getSerializedName());
+	}
+
+	/** What the scales or the dust of other dragons than the Ender Dragon do on this. */
+	private static void essence(ItemStack stack, List<Component> lines) {
+		DragonEssence essence = DragonEssence.of(stack);
+		if (essence.isEmpty()) {
+			return;
+		}
+		int at = Math.min(1, lines.size());
+		if (DragonGear.slot(stack) != null) {
+			if (essence.elder()) {
+				lines.add(at++, Component.translatable("livingseasons.essence.elder").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+				lines.add(at++, Component.literal(" ").append(Component.translatable("livingseasons.essence.elder.1")).withStyle(ChatFormatting.GRAY));
+			}
+			MutableComponent row = Component.empty();
+			for (DragonKind kind : essence.kinds()) {
+				row.append(row.getSiblings().isEmpty() ? "" : " ").append(name(kind).withColor(EssenceLook.color(kind)));
+			}
+			if (!row.getSiblings().isEmpty()) {
+				lines.add(at, essence.whole() ? Component.translatable("livingseasons.essence.all").withStyle(ChatFormatting.LIGHT_PURPLE) : row);
+			}
+			return;
+		}
+		if (essence.fusion() != null) {
+			lines.add(at++, Component.translatable("livingseasons.essence.fusion." + essence.fusion()).withStyle(ChatFormatting.GOLD));
+		}
+		for (DragonKind kind : essence.kinds()) {
+			lines.add(at++, Component.translatable(DragonArmor.DUSTS.get(kind).getDescriptionId()).append(" " + roman(essence.level(kind))).withColor(EssenceLook.color(kind)));
+			for (String use : DragonTools.uses(stack, kind)) {
+				lines.add(at++, Component.literal(" ").append(Component.translatable("livingseasons.essence." + use)).withStyle(ChatFormatting.GRAY));
 			}
 		}
+		if (essence.fusion() != null && DragonTools.isWeapon(stack)) {
+			lines.add(at, Component.literal(" ").append(Component.translatable("livingseasons.essence.burst")).withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	private static void tooltip(ItemStack stack, List<Component> lines) {
+		if (ABOUT.contains(stack.getItem())) {
+			lines.add(Component.translatable(stack.getItem().getDescriptionId() + ".about").withStyle(ChatFormatting.GRAY));
+		}
+		essence(stack, lines);
 		DragonGear gear = DragonGear.of(stack);
 		EquipmentSlot slot = DragonGear.slot(stack);
 		if (gear.scales() == 0 || slot == null) {

@@ -48,6 +48,31 @@ public final class DragonConfig {
 	public int splitLevel = 10;
 	public int shardsPerScale = 3;
 
+	/** Scales of the seven kinds on one piece of armor: what the first of them takes, the second, and so on. */
+	public Step[] elements = {new Step(40, 2, 1, 10), new Step(45, 2, 1, 12), new Step(50, 3, 1, 14), new Step(55, 3, 1, 17), new Step(60, 4, 2, 20), new Step(65, 4, 2, 24), new Step(70, 5, 2, 28)};
+	/** Scales of the elder dragon on a piece of armor that has all seven kinds. */
+	public Step elder = new Step(90, 16, 6, 50);
+	/** Dust in a tool or a weapon, in three levels. */
+	public Step[] dust = {new Step(20, 6, 1, 8), new Step(35, 12, 1, 16), new Step(60, 24, 2, 30)};
+	/** Dragoncraft level from which a second kind of dust goes into the same tool. */
+	public int fusionLevel = 50;
+	/** Dragoncraft level from which shards can be ground, and how much dust each one gives. */
+	public int grindLevel = 15;
+	public int dustPerShard = 2;
+
+	/** Minutes until a dragon that you raised has loose scales again, which a brush takes off, and the same for the elder dragon. */
+	public int minutesPerBrush = 20;
+	public int minutesPerElderBrush = 30;
+	/** Scales of the elder dragon for each time you beat it, and for each time you brush it. */
+	public int elderScalesForWin = 8;
+	public int elderScalesPerBrush = 2;
+
+	/** How much less harm each scale of the seven kinds lets through, whatever it is from, and each piece with elder scales. */
+	public float guardPerElement = 0.01f;
+	public float guardPerElder = 0.1f;
+	/** Minutes until a whole set of elder armor can save its wearer from death again. */
+	public int elderRiseMinutes = 10;
+
 	/** Scales for a player's first dragon, and the least and the most for every later one. */
 	public int scalesFirstDragon = 8;
 	public int scalesMin = 6;
@@ -103,6 +128,19 @@ public final class DragonConfig {
 		scales = sane(scales, d.scales);
 		shards = sane(shards, d.shards);
 		wings = wings == null ? d.wings : wings.sane();
+		elements = sane(elements, d.elements);
+		elder = elder == null ? d.elder : elder.sane();
+		dust = sane(dust, d.dust);
+		fusionLevel = Math.clamp(fusionLevel, 1, 100);
+		grindLevel = Math.clamp(grindLevel, 1, 100);
+		dustPerShard = Math.clamp(dustPerShard, 1, 64);
+		minutesPerBrush = Math.clamp(minutesPerBrush, 1, 10000);
+		minutesPerElderBrush = Math.clamp(minutesPerElderBrush, 1, 10000);
+		elderScalesForWin = Math.clamp(elderScalesForWin, 0, 640);
+		elderScalesPerBrush = Math.clamp(elderScalesPerBrush, 1, 64);
+		guardPerElement = Math.clamp(guardPerElement, 0f, 0.03f);
+		guardPerElder = Math.clamp(guardPerElder, 0f, 0.2f);
+		elderRiseMinutes = Math.clamp(elderRiseMinutes, 0, 10000);
 		splitLevel = Math.clamp(splitLevel, 1, 100);
 		shardsPerScale = Math.clamp(shardsPerScale, 1, 64);
 		scalesFirstDragon = Math.clamp(scalesFirstDragon, 0, 640);
