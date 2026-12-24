@@ -86,6 +86,8 @@ def terrain(vanilla):
         write_df(V2 + f"rivers/{name}.json", df)
     for name, df in t2.peak_functions().items():
         write_df(V2 + f"peaks/{name}.json", df)
+    for name, df in t2.relief_functions().items():
+        write_df(V2 + f"relief/{name}.json", df)
     write_df(f"minecraft/{WG}ridges.json", {"type": "minecraft:cache", "input": ref("overworld/v2/ridges")})
 
     # Biomes read the altitude-aware climate; terrain keeps reading the plain noises.

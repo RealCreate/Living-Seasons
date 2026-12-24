@@ -1,0 +1,44 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "livingseasons:relief",
+  "strength": 1.0,
+  "land": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "minecraft:add",
+    "left": {
+     "type": "minecraft:min",
+     "left": "livingseasons:overworld/v2/natural_offset",
+     "right": -0.296875
+    },
+    "right": {
+     "type": "minecraft:mul",
+     "left": "livingseasons:overworld/v2/setting/height_scale",
+     "right": {
+      "type": "minecraft:max",
+      "left": 0.0,
+      "right": {
+       "type": "minecraft:add",
+       "left": "livingseasons:overworld/v2/natural_offset",
+       "right": 0.296875
+      }
+     }
+    }
+   }
+  },
+  "valley": "livingseasons:overworld/v2/rivers/valley",
+  "built": {
+   "type": "minecraft:cache",
+   "input": {
+    "type": "minecraft:add",
+    "left": "livingseasons:overworld/v2/natural_offset",
+    "right": {
+     "type": "minecraft:mul",
+     "left": -1.0,
+     "right": "livingseasons:overworld/v2/natural_land"
+    }
+   }
+  }
+ }
+}

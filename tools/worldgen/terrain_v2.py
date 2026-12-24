@@ -255,3 +255,13 @@ def peak_functions():
     f["natural_land"] = cache(low(spline(add(r("land"), r("highland"), r("mountains")), (-1.6, -1.6), (y(64), y(64)), (y(300), y(300)),
                                    (y(440), y(438)), (y(520), y(460)), (y(760), y(466))), river_channel(r("rivers/valley"))))
     return f
+
+def relief_functions():
+    """Hillsides with gullies and ledges (Relief.java): {name: function} for livingseasons:overworld/v2/relief/<name>."""
+    def r(name): return ref("overworld/v2/" + name)
+    rest = {"valley": r("rivers/valley"), "built": cache(add(r("natural_offset"), mul(-1.0, r("natural_land"))))}
+    return {
+        "offset": cache({"type": ref("relief"), "strength": 1.0, "land": functions(None)["offset"], **rest}),
+        # Goes into final_density, where it moves the ground of single blocks.
+        "bumps": {"type": ref("relief"), "bumps": True, "strength": 1.0, "land": r("offset"), **rest},
+    }
