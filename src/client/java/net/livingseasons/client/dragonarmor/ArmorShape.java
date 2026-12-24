@@ -159,6 +159,9 @@ final class ArmorShape extends ArmorOrnament {
 	}
 
 	private void body() {
+		if (!essence.isEmpty()) {
+			orbit(essence.kinds(), essence.elder());
+		}
 		// The heart of the elder dragon.
 		crystal(1, 0, 4.4f, -4.4f, 0, 0, 3.2f, 2.2f);
 		crystal(1, 2.4f, 2.6f, -4f, 0, 24, 1.8f, 1.1f);

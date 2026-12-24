@@ -856,6 +856,9 @@ public class DragonArmorTest implements FabricClientGameTest {
 		stands(server, new DragonKind[][]{{}, {DragonKind.EMBER}, {DragonKind.EMBER, DragonKind.FROST, DragonKind.SUN}, all, all}, 1, 0);
 		context.waitTicks(20);
 		shot(context, "looks_ladder");
+		server.runCommand("time set midnight");
+		context.waitTicks(20);
+		shot(context, "looks_ladder_night");
 		server.runCommand("kill @e[type=armor_stand]");
 		on(server, p -> {
 			wear(p, true, all);
@@ -871,6 +874,26 @@ public class DragonArmorTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			shot(context, "looks_elder_" + yaw);
 		}
+		// Flames that move, with the time in the name, for a clip.
+		on(server, p -> {
+			wear(p, false, DragonKind.EMBER);
+			p.setItemSlot(EquipmentSlot.MAINHAND, dusted(Items.NETHERITE_SWORD, 3, DragonKind.EMBER));
+			return null;
+		});
+		context.getInput().resizeWindow(800, 800);
+		context.waitTicks(20);
+		FilmCamera.set(context, 215, 8, 2.6f);
+		context.waitTicks(2);
+		for (int i = 0; i < 30; i++) {
+			shot(context, "film_" + net.minecraft.util.Util.getMillis());
+		}
+		context.getInput().resizeWindow(1600, 900);
+		server.runCommand("time set noon");
+		on(server, p -> {
+			wear(p, true, all);
+			p.setItemSlot(EquipmentSlot.CHEST, with(made(Items.NETHERITE_CHESTPLATE, 3, true, 3), true, all));
+			return null;
+		});
 		FilmCamera.off(context);
 		context.runOnClient(mc -> mc.gui.hud.toggle());
 		// Swords of every level and with one dragon more each, then other tools, side by side.

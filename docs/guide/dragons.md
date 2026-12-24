@@ -90,6 +90,10 @@ On a piece of armor with dragon scales III you can add **scales of each kind**, 
 
 Every kind has an ornament of light on the helmet and the shoulders: flames, ice, flowers, a halo, wisps, a sail or a broken ring. From three kinds on, a shard of each floats above your head.
 
+![Armor in flames: each kind, and from plain dragon scales to elder armor at night](../pictures/dragon-flames.png)
+
+Flames of the kinds on it burn around the armor, higher with every kind, and small crystals float around your chest. The flames of elder armor are dark, with a rim of light.
+
 ![From plain dragon scales on the left to elder armor on the right](../pictures/dragon-armor-ladder.jpg)
 
 Whoever strikes you while you wear all four of a kind meets the breath of that dragon, and your roar carries it too. The plates and the light of your armor take the color of every kind on it.
@@ -112,7 +116,7 @@ The **mill** at the forge splits scales into 3 shards (Dragoncraft 10) and grind
 
 ![Swords of every kind and level, with more and more dragons, and other tools](../pictures/dragon-tools.png)
 
-**Every sword looks different.** Flames, ice, flowers, rays, wisps, waves or splinters grow out of the edge, longer with each level. Two kinds share the blade, one edge each, and more follow each other along it. Every other tool changes in the same way.
+**Every sword looks different.** The blade keeps its shape, and flames in the colors of the dragon burn around it, higher with each level, while small pieces float beside it: embers, crystals, blossoms and more. Two kinds share the blade, one edge each, and more follow each other along it. Every other tool changes in the same way.
 
 | Kind | In a weapon | In a tool |
 |---|---|---|

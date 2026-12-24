@@ -21,6 +21,7 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 	static final RenderStateDataKey<WingMotion.Pose> WINGS = RenderStateDataKey.create(() -> "Living Seasons dragon wings");
 	private static final Identifier SKIN = LivingSeasons.id("textures/entity/dragon_armor.png");
 	private static final Identifier GLOW = LivingSeasons.id("textures/entity/dragon_armor_glow.png");
+	private static final Identifier FLAMES = LivingSeasons.id("textures/entity/dragon_flames.png");
 	private static final int BRIGHT = 0xF000F0;
 
 	DragonArmorLayer(RenderLayerParent<S, M> renderer) {
@@ -66,6 +67,9 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 		out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> ArmorShape.draw(part, side, level, essence, false, pose, buffer, light, overlay));
 		if (level >= DragonGear.MAX) {
 			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> ArmorShape.draw(part, side, level, essence, true, pose, buffer, BRIGHT, overlay));
+		}
+		if (!essence.isEmpty()) {
+			out.order(2).submitCustomGeometry(stack, RenderTypes.eyes(FLAMES), (pose, buffer) -> ArmorFlames.draw(part, side, essence, pose, buffer, BRIGHT, overlay));
 		}
 		stack.popPose();
 	}
