@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.40.3
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Ocean monuments no longer stand inside hills and islands.** They now need open, deep sea around them.
+- **They no longer stand right next to each other.** With the usual settings there are at least 350 blocks between two of them, where it could be less than 200 before. There are fewer of them, but still enough for guardian farms.
+- In new worlds the sea floor also slopes gently down to a monument, instead of ending at a wall.
+- In a world you already have, this counts for sea you have not explored yet. Monuments that are already there stay as they are.
+
 ## 1.40.2
 
 For Minecraft 26.4 and 26.4.1. This shows on bridges in newly made land, in every world.

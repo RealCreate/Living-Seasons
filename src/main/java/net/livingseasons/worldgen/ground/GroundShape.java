@@ -3,6 +3,7 @@ package net.livingseasons.worldgen.ground;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import net.livingseasons.mixin.NoiseColumnAccessor;
+import net.livingseasons.worldgen.Monuments;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -64,6 +66,8 @@ public final class GroundShape {
 
 	private final List<Near> sites;
 	private final long seed;
+	/** From this height up no tunnel may be dug in the column that was moved last. */
+	private int whole = Integer.MAX_VALUE;
 
 	private GroundShape(List<Near> sites, long seed) {
 		this.sites = sites;
@@ -97,8 +101,8 @@ public final class GroundShape {
 		return near.isEmpty() ? null : new GroundShape(near, level.getSeed());
 	}
 
-	/** Land shapes from this number on include villages. */
-	public static final int FIRST_WITH_VILLAGES = 2;
+	/** Land shapes from this number on include villages, and the sea floor under monuments. */
+	public static final int FIRST_WITH_VILLAGES = 2, FIRST_WITH_MONUMENTS = 3;
 
 	/** The shape of a chunk's ground around some villages, for those who need to know it before the chunk is made. */
 	public static @Nullable GroundShape of(List<Site> villages, long seed, ChunkPos chunk) {
@@ -139,6 +143,8 @@ public final class GroundShape {
 		try {
 			return SITES.get(start, () -> Optional.ofNullable(isVillage(level, start.getStructure())
 				? village(level, generator, random, start.getChunkPos(), start.getPieces())
+				: WorldSettings.active().groundShapes >= FIRST_WITH_MONUMENTS && start.getStructure() == Monuments.yungs(level.registryAccess())
+				? Site.ofMonument(start, level.getStructureTemplateManager())
 				: Site.of(start, level.getStructureTemplateManager(), generator.getSeaLevel(), land(level, generator, random)))).orElse(null);
 		} catch (ExecutionException e) {
 			throw new IllegalStateException("Could not read a structure", e);
@@ -151,6 +157,7 @@ public final class GroundShape {
 	 * @return the height below which nothing of the column is surface, or Integer.MAX_VALUE if it was left alone
 	 */
 	public int apply(ChunkAccess chunk, NoiseColumn column, int x, int z) {
+		whole = Integer.MAX_VALUE;
 		int top = column.findTopSolidBlockY();
 		if (top < column.minBlockY()) {
 			return Integer.MAX_VALUE;
@@ -161,9 +168,15 @@ public final class GroundShape {
 		}
 
 		BlockState[] blocks = ((NoiseColumnAccessor) column).livingseasons$blocks();
+		BlockState above = column.getBlock(top + 1);
+		boolean sea = WorldSettings.active().groundShapes >= FIRST_WITH_MONUMENTS && above != null && above.is(Blocks.WATER);
+		if (sea) {
+			whole = target - CRUST;
+		}
 		if (target < top) {
-			for (int i = Math.max(0, target + 1 - column.minBlockY()); i <= column.topIndexY(); i++) {
-				blocks[i] = NoiseColumn.AIR;
+			// Where the sea floor goes down, the sea follows.
+			for (int i = Math.max(0, target + 1 - column.minBlockY()); i <= (sea ? top - column.minBlockY() : column.topIndexY()); i++) {
+				blocks[i] = sea ? above : NoiseColumn.AIR;
 			}
 			surfaceBiome(chunk, x, z, target - BIOME_DEPTH, top, top + 1);
 		} else if (WorldSettings.active().groundShapes >= 2) {
@@ -177,6 +190,11 @@ public final class GroundShape {
 		((NoiseColumnAccessor) column).livingseasons$surfaceGradientX(gradient(column.surfaceGradientX(), height(x + 1, z, top) - height(x - 1, z, top)));
 		((NoiseColumnAccessor) column).livingseasons$surfaceGradientZ(gradient(column.surfaceGradientZ(), height(x, z + 1, top) - height(x, z - 1, top)));
 		return target - 8;
+	}
+
+	/** Whether a tunnel may go through the column that was moved last at this height. Under the sea it would let air into the water. */
+	public boolean canDig(int y) {
+		return y < whole;
 	}
 
 	/** Gives a column the biome that it has further up. Otherwise cave biomes would come to light where much land goes. */
