@@ -18,7 +18,7 @@ import net.livingseasons.carts.Cart;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
-import net.livingseasons.client.band.BandScreen;
+import net.livingseasons.client.book.OpenBook;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonTrust;
@@ -196,9 +196,9 @@ public class BandTest implements FabricClientGameTest {
 	}
 
 	private static void book(ClientGameTestContext context, String name) {
-		context.runOnClient(mc -> ClientCompat.setScreen(mc, new BandScreen()));
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new OpenBook(OpenBook.Part.BAND)));
 		context.getInput().resizeWindow(1280, 720);
-		context.waitTicks(4);
+		context.waitTicks(30);
 		context.takeScreenshot(name);
 		context.getInput().resizeWindow(427, 240);
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
@@ -815,9 +815,9 @@ public class BandTest implements FabricClientGameTest {
 
 	private static void wishBook(ClientGameTestContext context, String name) {
 		context.waitTicks(3);
-		context.runOnClient(mc -> ClientCompat.setScreen(mc, new BandScreen()));
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new OpenBook(OpenBook.Part.JOURNEY)));
 		context.getInput().resizeWindow(1280, 720);
-		context.waitTicks(4);
+		context.waitTicks(30);
 		context.runOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton b && b.getMessage().getString().equals("A dragon wish"))
 			.findFirst().ifPresent(b -> ((net.minecraft.client.gui.components.AbstractButton) b).onPress(null)));
 		context.waitTicks(4);

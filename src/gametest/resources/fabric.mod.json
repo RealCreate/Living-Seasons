@@ -37,6 +37,7 @@
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",
 			"net.livingseasons.test.RunestoneMapTest",
+			"net.livingseasons.test.BookTest",
 			"net.livingseasons.test.FeaturesTest",
 			"net.livingseasons.test.FloodTest",
 			"net.livingseasons.test.TemperatureTest",
