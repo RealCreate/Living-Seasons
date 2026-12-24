@@ -113,6 +113,37 @@ Every prestige gives 2 points for that skill's three upgrades, for good. Each ha
 
 Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
+## Paths
+
+![The paths, open at the Explorer](../pictures/paths.png)
+
+Skills end at some point. Paths never do. There are five, and you walk all of them at once: whatever you do moves the path it belongs to. Open them with **Paths** at the top of the K book.
+
+| Path | Grows with | Every level gives | At most |
+|---|---|---|---|
+| Fighter | Weapons, shields, armor | Damage to monsters | +25% |
+| Explorer | Exploration, Agility, Luck | Walking speed | +10% |
+| Settler | Woodcutting, Mining, Digging, Farming, Fishing, Husbandry | Speed with tools | +30% |
+| Rider | Riding, carts, Dragoncraft | Speed of mounts and carts | +20% |
+| Trader | Trades, village quests, caravans, Enchanting, Alchemy | Chance of an emerald on top of a trade | 25% |
+
+- **Levels never end.** Each one asks for a little more than the last and always brings the bonus a bit closer to its most. Skills that are full still move their path.
+- **Choose a main path** and it grows 50% faster and puts its title behind your name in the player list. You can change it whenever you like and lose nothing. The other paths keep growing.
+- **Titles** come every 10 levels, from Recruit to Legend for a fighter, and then count on: Legend II, Legend III and so on.
+- **Three quests** are always open on every path, a small, a medium and a big one. They ask for things that belong to the path and grow with your level. Collect one and the next one opens. Once a day you can swap a quest you do not like on each path.
+- **A gift for every level**, made for the path: arrows for fighters, rockets for explorers, emeralds for traders. Every 10th level gives a big one with diamonds and a rune, a greater rune from level 30, and every 50th adds netherite scrap.
+- **Perks** come at levels 5, 20 and 40. Once you have one it works for good, whichever path is your main one.
+
+| Path | Level 5 | Level 20 | Level 40 |
+|---|---|---|---|
+| Fighter | Battle Rush: every monster you slay makes you hit 2% harder for 10 seconds, up to 20% | Last Stand: 20% less damage below 4 hearts | Champion's Heart: 3 more hearts |
+| Explorer | Light Pack: you burn 30% less food | Friend of the Stones: runestone trips cost 40% fewer levels | Sharp Eyes: one treasure chest in five holds an extra find |
+| Settler | Long Reach: build and break one block further away | Good Neighbor: 25% more reputation for good deeds | Bountiful Land: one harvest in four gives an extra crop |
+| Rider | Steady Seat: your mount takes 25% less damage | Kind Hand: your mount heals half a heart every 2 seconds | As One: 20% more damage and 15% less taken in the saddle |
+| Trader | Haggler: villagers ask 10% less | Swift Wheels: your carts are 15% faster | Golden Tongue: village quests pay 50% more emeralds |
+
+- If you already have skills, your paths start further along, with the gifts of the last five levels waiting on each.
+
 ## Runes
 
 ![The book of the rune table](../rune-table.png)
