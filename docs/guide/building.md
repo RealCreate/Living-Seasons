@@ -1,0 +1,41 @@
+[← Back to the front page](../../README.md) · [All guides](README.md)
+
+# Building and releasing
+
+For developers.
+
+## Building
+
+```
+./gradlew build              # for the newest Minecraft (set by `mc` in gradle.properties)
+./gradlew build -Pmc=26.4    # for another version: any file in versions/
+```
+
+The jar ends up in `build/libs/`. You need JDK 25.
+
+The versions in `versions/paused/` are not built or released for now. Move a file back to `versions/` to pick it up again.
+
+Each file in `versions/` names a Minecraft version, the Fabric API to build against and its version group. Almost all code is shared. The few things Minecraft changed between versions (command arguments, block sounds, the falling-leaf and fog-color hooks, the HUD callback) live in `src/compat/<group>`, where every group has the same classes (`Compat`, `ClientCompat`, `LeafFallMixin`, `FogColorMixin`, `TestCompat`). Vanilla blocks and mobs that only exist in some versions are looked up by id.
+
+`./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`. With `LS_SMOKE=1` it only runs a quick check that every mixin applies and that fall and winter work, which is handy with `-Pmc=<version>`.
+
+## Releases
+
+Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.4.0 for Minecraft 26.4 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](../../CHANGELOG.md) as the description.
+
+To make a release:
+1. Bump `version` in `gradle.properties`.
+2. Add a `## <version>` section to `CHANGELOG.md` saying what changed.
+3. Push to `main`.
+
+## Performance
+
+The mod is built to be light on the game and on your PC:
+- It hooks into the game's own weather tick, so it only looks at a couple of random columns per loaded chunk each tick, the same budget vanilla uses for snow and ice.
+- Chunks you weren't near catch up on the seasons they missed when they load, a few chunks per tick.
+- Avalanches run from a queue with a fixed step budget per tick.
+- On the client, seasonal colors only rebuild chunk meshes when the color actually changes (96 steps per year).
+
+- Skills only count when something happens (a block breaks, a mob dies, a hit lands), plus one check every 10 seconds for blizzards and distance run. Treasure Sense looks for chests around players who chose it every 5 seconds. Tree felling scans a tree once when you start chopping it.
+
+All of these budgets can be tuned in the config.

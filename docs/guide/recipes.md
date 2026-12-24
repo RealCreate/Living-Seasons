@@ -1,0 +1,286 @@
+[← Back to the front page](../../README.md) · [All guides](README.md)
+
+# Crafting recipes
+
+Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
+
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Building blocks](#building-blocks)
+
+## Rune table and runes
+
+The **rune table** is Minecraft's enchanting table with a new name and a new book. You craft it exactly as always.
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_table.png" alt="Rune Table: Book, 2 × Diamond, 4 × Obsidian"><br><b>Rune Table</b><br>Book, 2 × Diamond, 4 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_dust.png" alt="Rune Dust: Rune"><br><b>Rune Dust</b><br>Rune</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/greater_rune_dust.png" alt="Greater Rune Dust: Greater Rune"><br><b>Greater Rune Dust</b><br>Greater Rune</td>
+</tr>
+</table>
+
+Any rune gives its dust. What you carve at the table, and what each step takes, is in [the guide about runes](skills.md#runes).
+
+## Cart
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart.png" alt="Cart" width="250"></td>
+<td><b>Cart</b><br>5 × any planks, Chest, 2 × Stick, Iron Ingot</td>
+</tr>
+</table>
+
+You improve a cart in its own book, not at a crafting table. Sneak and click it to open the book:
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart_farm_cart.png" alt="Farm Cart" width="300"></td>
+<td><b>Farm Cart</b><br>32 × any planks, 8 × Iron Ingot, 4 × Leather, Chest</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart_wagon.png" alt="Wagon" width="300"></td>
+<td><b>Wagon</b><br>48 × any planks, 24 × Iron Ingot, 8 × Leather, Chest</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart_merchants_wagon.png" alt="Merchant's Wagon" width="300"></td>
+<td><b>Merchant's Wagon</b><br>64 × any planks, 4 × Block of Iron, 12 × Gold Ingot, 16 × Leather, 2 × Chest</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/cart_grand_wagon.png" alt="Grand Wagon" width="300"></td>
+<td><b>Grand Wagon</b><br>96 × any planks, 8 × Block of Iron, 4 × Block of Gold, 6 × Diamond, 2 × Chest</td>
+</tr>
+</table>
+
+## Runestones
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/runestone.png" alt="Runestone: 5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Runestone</b><br>5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_runestone.png" alt="Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks"><br><b>Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wayshrine.png" alt="Wayshrine: 4 × Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Wayshrine</b><br>4 × Stone Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/rune_tablet.png" alt="Rune Tablet" width="250"></td>
+<td><b>Rune Tablet</b><br>4 × Gold Ingot, 2 × Amethyst Shard, 2 × Smooth Stone, Eye of Ender</td>
+</tr>
+</table>
+
+Use another stone in place of the stone bricks for eleven more looks. They all work the same. A great runestone needs a runestone of its own look.
+
+<details>
+<summary><b>Show all eleven looks</b></summary>
+<br>
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/mossy_runestone.png" alt="Mossy Runestone: 5 × Mossy Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Mossy Runestone</b><br>5 × Mossy Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/mossy_great_runestone.png" alt="Mossy Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Mossy Runestone, 3 × Mossy Stone Bricks"><br><b>Mossy Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Mossy Runestone, 3 × Mossy Stone Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/mossy_wayshrine.png" alt="Mossy Wayshrine: 4 × Mossy Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Mossy Wayshrine</b><br>4 × Mossy Stone Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/frosted_runestone.png" alt="Frosted Runestone: 5 × Packed Ice, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Frosted Runestone</b><br>5 × Packed Ice, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/frosted_great_runestone.png" alt="Frosted Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Frosted Runestone, 3 × Packed Ice"><br><b>Frosted Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Frosted Runestone, 3 × Packed Ice</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/frosted_wayshrine.png" alt="Frosted Wayshrine: 4 × Packed Ice, 2 × Amethyst Shard, Lantern"><br><b>Frosted Wayshrine</b><br>4 × Packed Ice, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/sandstone_runestone.png" alt="Sandstone Runestone: 5 × Cut Sandstone, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Sandstone Runestone</b><br>5 × Cut Sandstone, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/sandstone_great_runestone.png" alt="Sandstone Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Sandstone Runestone, 3 × Cut Sandstone"><br><b>Sandstone Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Sandstone Runestone, 3 × Cut Sandstone</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/sandstone_wayshrine.png" alt="Sandstone Wayshrine: 4 × Cut Sandstone, 2 × Amethyst Shard, Lantern"><br><b>Sandstone Wayshrine</b><br>4 × Cut Sandstone, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/red_sandstone_runestone.png" alt="Red Sandstone Runestone: 5 × Cut Red Sandstone, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Red Sandstone Runestone</b><br>5 × Cut Red Sandstone, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/red_sandstone_great_runestone.png" alt="Red Sandstone Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Red Sandstone Runestone, 3 × Cut Red Sandstone"><br><b>Red Sandstone Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Red Sandstone Runestone, 3 × Cut Red Sandstone</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/red_sandstone_wayshrine.png" alt="Red Sandstone Wayshrine: 4 × Cut Red Sandstone, 2 × Amethyst Shard, Lantern"><br><b>Red Sandstone Wayshrine</b><br>4 × Cut Red Sandstone, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/deepslate_runestone.png" alt="Deepslate Runestone: 5 × Deepslate Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Deepslate Runestone</b><br>5 × Deepslate Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/deepslate_great_runestone.png" alt="Deepslate Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Deepslate Runestone, 3 × Deepslate Bricks"><br><b>Deepslate Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Deepslate Runestone, 3 × Deepslate Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/deepslate_wayshrine.png" alt="Deepslate Wayshrine: 4 × Deepslate Bricks, 2 × Amethyst Shard, Lantern"><br><b>Deepslate Wayshrine</b><br>4 × Deepslate Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/blackstone_runestone.png" alt="Blackstone Runestone: 5 × Polished Blackstone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Blackstone Runestone</b><br>5 × Polished Blackstone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/blackstone_great_runestone.png" alt="Blackstone Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Blackstone Runestone, 3 × Polished Blackstone Bricks"><br><b>Blackstone Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Blackstone Runestone, 3 × Polished Blackstone Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/blackstone_wayshrine.png" alt="Blackstone Wayshrine: 4 × Polished Blackstone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Blackstone Wayshrine</b><br>4 × Polished Blackstone Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/basalt_runestone.png" alt="Basalt Runestone: 5 × Polished Basalt, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Basalt Runestone</b><br>5 × Polished Basalt, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/basalt_great_runestone.png" alt="Basalt Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Basalt Runestone, 3 × Polished Basalt"><br><b>Basalt Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Basalt Runestone, 3 × Polished Basalt</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/basalt_wayshrine.png" alt="Basalt Wayshrine: 4 × Polished Basalt, 2 × Amethyst Shard, Lantern"><br><b>Basalt Wayshrine</b><br>4 × Polished Basalt, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/crimson_runestone.png" alt="Crimson Runestone: 5 × Red Nether Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Crimson Runestone</b><br>5 × Red Nether Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/crimson_great_runestone.png" alt="Crimson Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Crimson Runestone, 3 × Red Nether Bricks"><br><b>Crimson Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Crimson Runestone, 3 × Red Nether Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/crimson_wayshrine.png" alt="Crimson Wayshrine: 4 × Red Nether Bricks, 2 × Amethyst Shard, Lantern"><br><b>Crimson Wayshrine</b><br>4 × Red Nether Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/warped_runestone.png" alt="Warped Runestone: 5 × Warped Planks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Warped Runestone</b><br>5 × Warped Planks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/warped_great_runestone.png" alt="Warped Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Warped Runestone, 3 × Warped Planks"><br><b>Warped Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Warped Runestone, 3 × Warped Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/warped_wayshrine.png" alt="Warped Wayshrine: 4 × Warped Planks, 2 × Amethyst Shard, Lantern"><br><b>Warped Wayshrine</b><br>4 × Warped Planks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/end_stone_runestone.png" alt="End Stone Runestone: 5 × End Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>End Stone Runestone</b><br>5 × End Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/end_stone_great_runestone.png" alt="End Stone Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, End Stone Runestone, 3 × End Stone Bricks"><br><b>End Stone Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, End Stone Runestone, 3 × End Stone Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/end_stone_wayshrine.png" alt="End Stone Wayshrine: 4 × End Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>End Stone Wayshrine</b><br>4 × End Stone Bricks, 2 × Amethyst Shard, Lantern</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/purpur_runestone.png" alt="Purpur Runestone: 5 × Purpur Block, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Purpur Runestone</b><br>5 × Purpur Block, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/purpur_great_runestone.png" alt="Purpur Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Purpur Runestone, 3 × Purpur Block"><br><b>Purpur Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Purpur Runestone, 3 × Purpur Block</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/purpur_wayshrine.png" alt="Purpur Wayshrine: 4 × Purpur Block, 2 × Amethyst Shard, Lantern"><br><b>Purpur Wayshrine</b><br>4 × Purpur Block, 2 × Amethyst Shard, Lantern</td>
+</tr>
+</table>
+
+</details>
+
+## Dragon forge
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/dragon_forge.png" alt="Dragon Forge" width="250"></td>
+<td><b>Dragon Forge</b><br>2 × End Rod, Dragon's Breath, 2 × End Stone Bricks, Anvil, 3 × Obsidian</td>
+</tr>
+</table>
+
+At the forge you put scales, wings and shards onto the armor you already have. Any armor will do; the pictures show netherite. Every step also takes experience levels and a [Dragoncraft](dragons.md#dragon-armor) level.
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_scales_1.png" alt="Dragon scales I, per piece of armor" width="300"></td>
+<td><b>Dragon scales I, per piece of armor</b><br>2 × Dragon Scale, Ender Amber<br>Dragoncraft 1, 5 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_scales_2.png" alt="Dragon scales II, per piece of armor" width="300"></td>
+<td><b>Dragon scales II, per piece of armor</b><br>4 × Dragon Scale, Ender Amber<br>Dragoncraft 15, 12 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_scales_3.png" alt="Dragon scales III, per piece of armor" width="300"></td>
+<td><b>Dragon scales III, per piece of armor</b><br>8 × Dragon Scale, 2 × Ender Amber<br>Dragoncraft 40, 25 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_wings.png" alt="Wings, on a chestplate with scales" width="300"></td>
+<td><b>Wings, on a chestplate with scales</b><br>Dragon Wings, 4 × Ender Amber<br>Dragoncraft 20, 20 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_shards_1.png" alt="Shards I, on wings" width="300"></td>
+<td><b>Shards I, on wings</b><br>6 × Dragon Shard, Ender Amber<br>Dragoncraft 30, 10 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_shards_2.png" alt="Shards II, on wings" width="300"></td>
+<td><b>Shards II, on wings</b><br>12 × Dragon Shard, Ender Amber<br>Dragoncraft 45, 18 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_shards_3.png" alt="Shards III, on wings" width="300"></td>
+<td><b>Shards III, on wings</b><br>18 × Dragon Shard, Ender Amber<br>Dragoncraft 60, 28 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/forge_split.png" alt="Splitting a scale" width="300"></td>
+<td><b>Splitting a scale</b><br>Dragon Scale<br>Dragoncraft 10</td>
+</tr>
+</table>
+
+## For the End
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/star_compass.png" alt="Star Compass: 4 × Star Shard, Compass"><br><b>Star Compass</b><br>4 × Star Shard, Compass</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/void_charm.png" alt="Void Charm: 4 × Lumen Fruit, 3 × Star Shard, Ender Pearl, Ender Amber"><br><b>Void Charm</b><br>4 × Lumen Fruit, 3 × Star Shard, Ender Pearl, Ender Amber</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/star_lamp.png" alt="Star Lamp × 4: 4 × Duskwood Planks, Star Shard"><br><b>Star Lamp × 4</b><br>4 × Duskwood Planks, Star Shard</td>
+</tr>
+</table>
+
+A **Star Compass** leads to the next place in the End you have not been shown. A **Void Charm** carries you back to firm ground when you fall into the void, and mends with star shards. More about [the End](danger.md#the-end).
+
+## The elder dragon
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/elder_chart.png" alt="Elder Chart" width="250"></td>
+<td><b>Elder Chart</b><br>Memory of the Void, Memory of Ember, Memory of Frost, Memory of Bloom, Memory of the Sun, Memory of the Soul, Memory of the Tide</td>
+</tr>
+</table>
+
+The order of the memories does not matter. The potion is made in a brewing stand and needs Alchemy level 75:
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/potion_elder_sight.png" alt="Potion of Elder Sight" width="300"></td>
+<td><b>Potion of Elder Sight</b><br>Awkward Potion with Ender Amber. Splash and lingering potions work the same way.</td>
+</tr>
+</table>
+
+[How to find the elder dragon](dragons.md#the-elder-dragon)
+
+## Building blocks
+
+Duskwood, amberwood, voidstone and crystals come from the End.
+
+### Duskwood
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_planks.png" alt="Duskwood Planks × 4: Any duskwood log"><br><b>Duskwood Planks × 4</b><br>Any duskwood log</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_wood.png" alt="Duskwood Wood × 3: 4 × Duskwood Log"><br><b>Duskwood Wood × 3</b><br>4 × Duskwood Log</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/stripped_duskwood_wood.png" alt="Stripped Duskwood Wood × 3: 4 × Stripped Duskwood Log"><br><b>Stripped Duskwood Wood × 3</b><br>4 × Stripped Duskwood Log</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_stairs.png" alt="Duskwood Stairs × 4: 6 × Duskwood Planks"><br><b>Duskwood Stairs × 4</b><br>6 × Duskwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_slab.png" alt="Duskwood Slab × 6: 3 × Duskwood Planks"><br><b>Duskwood Slab × 6</b><br>3 × Duskwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_fence.png" alt="Duskwood Fence × 3: 4 × Duskwood Planks, 2 × Stick"><br><b>Duskwood Fence × 3</b><br>4 × Duskwood Planks, 2 × Stick</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_fence_gate.png" alt="Duskwood Fence Gate: 4 × Stick, 2 × Duskwood Planks"><br><b>Duskwood Fence Gate</b><br>4 × Stick, 2 × Duskwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_door.png" alt="Duskwood Door × 3: 6 × Duskwood Planks"><br><b>Duskwood Door × 3</b><br>6 × Duskwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/duskwood_trapdoor.png" alt="Duskwood Trapdoor × 2: 6 × Duskwood Planks"><br><b>Duskwood Trapdoor × 2</b><br>6 × Duskwood Planks</td>
+</tr>
+</table>
+
+### Amberwood
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_planks.png" alt="Amberwood Planks × 4: Any amberwood log"><br><b>Amberwood Planks × 4</b><br>Any amberwood log</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_wood.png" alt="Amberwood Wood × 3: 4 × Amberwood Log"><br><b>Amberwood Wood × 3</b><br>4 × Amberwood Log</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/stripped_amberwood_wood.png" alt="Stripped Amberwood Wood × 3: 4 × Stripped Amberwood Log"><br><b>Stripped Amberwood Wood × 3</b><br>4 × Stripped Amberwood Log</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_stairs.png" alt="Amberwood Stairs × 4: 6 × Amberwood Planks"><br><b>Amberwood Stairs × 4</b><br>6 × Amberwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_slab.png" alt="Amberwood Slab × 6: 3 × Amberwood Planks"><br><b>Amberwood Slab × 6</b><br>3 × Amberwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_fence.png" alt="Amberwood Fence × 3: 4 × Amberwood Planks, 2 × Stick"><br><b>Amberwood Fence × 3</b><br>4 × Amberwood Planks, 2 × Stick</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_fence_gate.png" alt="Amberwood Fence Gate: 4 × Stick, 2 × Amberwood Planks"><br><b>Amberwood Fence Gate</b><br>4 × Stick, 2 × Amberwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_door.png" alt="Amberwood Door × 3: 6 × Amberwood Planks"><br><b>Amberwood Door × 3</b><br>6 × Amberwood Planks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amberwood_trapdoor.png" alt="Amberwood Trapdoor × 2: 6 × Amberwood Planks"><br><b>Amberwood Trapdoor × 2</b><br>6 × Amberwood Planks</td>
+</tr>
+</table>
+
+### Voidstone
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/voidstone_bricks.png" alt="Voidstone Bricks × 4: 4 × Voidstone"><br><b>Voidstone Bricks × 4</b><br>4 × Voidstone</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/voidstone_brick_stairs.png" alt="Voidstone Brick Stairs × 4: 6 × Voidstone Bricks"><br><b>Voidstone Brick Stairs × 4</b><br>6 × Voidstone Bricks</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/voidstone_brick_slab.png" alt="Voidstone Brick Slab × 6: 3 × Voidstone Bricks"><br><b>Voidstone Brick Slab × 6</b><br>3 × Voidstone Bricks</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/chiseled_voidstone.png" alt="Chiseled Voidstone: 2 × Voidstone Brick Slab"><br><b>Chiseled Voidstone</b><br>2 × Voidstone Brick Slab</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
+
+### Crystals and dyes
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rose_crystal.png" alt="Rose Crystal: 4 × Rose Crystal Cluster"><br><b>Rose Crystal</b><br>4 × Rose Crystal Cluster</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/azure_crystal.png" alt="Azure Crystal: 4 × Azure Crystal Cluster"><br><b>Azure Crystal</b><br>4 × Azure Crystal Cluster</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/cyan_dye_from_starbloom.png" alt="Cyan Dye: Starbloom"><br><b>Cyan Dye</b><br>Starbloom</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/magenta_dye_from_glowcap.png" alt="Magenta Dye: Glowcap"><br><b>Magenta Dye</b><br>Glowcap</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
