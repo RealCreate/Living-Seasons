@@ -17,7 +17,7 @@ public abstract class LivingEntityWalkMixin {
 	@Inject(method = "calculateEntityAnimation", at = @At("HEAD"), cancellable = true)
 	private void livingseasons$pull(boolean useY, CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (self.getVehicle() instanceof Cart cart && Cart.pulls(self) && self.isAlive()) {
+		if (self.getVehicle() instanceof Cart cart && Cart.isPulling(self) && self.isAlive()) {
 			updateWalkAnimation((float) cart.pace());
 			ci.cancel();
 		}

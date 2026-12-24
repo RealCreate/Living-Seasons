@@ -1,5 +1,6 @@
 package net.livingseasons.dragon;
 
+import net.livingseasons.carts.Cage;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragonarmor.DragonSpoils;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -286,7 +287,7 @@ public class ElderDragon extends Dragon {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return isTame() && getPassengers().size() < 2;
+		return isTame() && Cage.riders(this) < 2;
 	}
 
 	// --- Blows ---
@@ -386,7 +387,7 @@ public class ElderDragon extends Dragon {
 
 	@Override
 	public double topSpeed() {
-		return getAttributeValue(Attributes.FLYING_SPEED) * (isRacing() ? 2 : 1.1);
+		return getAttributeValue(Attributes.FLYING_SPEED) * (isRacing() ? 2 : 1.1) * Cage.drag(this);
 	}
 
 	// --- Breath ---

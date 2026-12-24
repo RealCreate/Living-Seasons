@@ -14,7 +14,7 @@ public final class CartPayloads {
 	}
 
 	public enum Ask {
-		UPGRADE, UNHARNESS
+		UPGRADE, UNHARNESS, UNLOAD
 	}
 
 	public record Work(int ask) implements CustomPacketPayload {

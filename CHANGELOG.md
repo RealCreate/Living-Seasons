@@ -3,12 +3,32 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.43.1
+## 1.46.1
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.
 
 - **More villages get their roads.** Villages high up or between steep mountains were often left with one road or none. Roads now wind up slopes in wide bends, and go through a mine where a slope is too steep. In one mountain area that we measured, 44 of 48 roads work now instead of 31. Wide seas still have no road across them.
 - **Better for carts.** Roads run straight for a few blocks in front of a bridge, bends are smoother, and there are no high steps where two roads meet. Branches of very big trees no longer hang into a road or a bridge.
+## 1.46.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Carry animals and dragons on your cart.** Lead an animal to a cart and click the cart to put it on the bed. Everything that fits can come along, young dragons too. Nothing hurts them there. A click with a lead, or the new button in the cart's book, lets them off again.
+- **The Dragon Wagon**, a sixth level: a long, low wagon with carved heads and shields, 216 slots and up to six animals to pull it. Heavy loads need more animals. With too few it still moves, only slower.
+- **Cages.** Craft one from iron bars, a lead and planks. Shut in an animal, a tame dragon or a weakened monster, pull the cage on a lead, or put it on a cart.
+- **Dragons carry cages in flight.** Ride a grown dragon and click the cage, and it hangs below you on ropes until you bring it down gently.
+- Fixed: a trader caravan could stand still for a long time at a high corner in the road. It now steers around it.
+
+## 1.45.0
+
+For Minecraft 26.4 and 26.4.1. The new sizes are for new worlds. The tidier houses show in villages in newly made land, in every world.
+
+- **Smaller and larger villages.** Besides hamlets, villages and towns there are now lone farmsteads of three or four houses, and cities of 35 houses or more with side streets, several towers and barns.
+- **Every kind of village comes in every size.** Ice, turf, stilt and round hut villages could never be a town before.
+- Cities and towns need gentle land, so a steep mountainside gets something smaller, and roads no longer start where a village street ends at a cliff.
+- **Tidier houses in all 33 styles.** Street lanterns in Japanese and Chinese villages have no loose slab above them, single logs no longer stand around in rooms, and the black blocks in Asian halls are now candles.
+- The tower of the great hall is a proper room again: the roof no longer came through its wall, and there are books, a desk and a lamp in it.
+- Fields of sugar cane grow wheat where there is no water next to them, instead of lying half empty.
 
 ## 1.44.0
 

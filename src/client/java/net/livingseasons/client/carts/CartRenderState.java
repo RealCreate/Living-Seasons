@@ -24,12 +24,17 @@ public class CartRenderState extends EntityRenderState {
 		}
 	}
 
+	/** A pair of animals in front of the first one, seen from the pivot of the shafts: to the left, the ground under it above the ground under the cart, ahead, and its turn in degrees. */
+	record Pair(float x, float y, float z, float turn) {
+	}
+
 	CartLook look = CartLook.DEFAULT;
 	TextureAtlasSprite wood;
 	TextureAtlasSprite metal;
 	TextureAtlasSprite cloth;
 	TextureAtlasSprite stripes;
 	TextureAtlasSprite leather;
+	TextureAtlasSprite fur;
 	TextureAtlasSprite lamp;
 	TextureAtlasSprite barrelSide;
 	TextureAtlasSprite barrelTop;
@@ -44,6 +49,9 @@ public class CartRenderState extends EntityRenderState {
 	int load;
 	/** The harnessed animals, the left one first. */
 	List<Girth> team = List.of();
+	List<Pair> pairs = List.of();
+	/** Animals or cages stand where the barrels would be. */
+	boolean carrying;
 	/** How high the ground under the animals is, seen from the ground under the cart. */
 	float ahead;
 	boolean reins;

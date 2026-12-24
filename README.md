@@ -71,7 +71,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 </tr>
 </table>
 
-Hamlets, villages and towns come in 33 styles that suit their climate, and no two houses are the same. Every village has its own opinion of you: do quests, trade and defend it to go from stranger to hero, then hire guides and guards.
+From lone farmsteads to cities of 35 houses and more, villages come in 33 styles that suit their climate, and no two houses are the same. Every village has its own opinion of you: do quests, trade and defend it to go from stranger to hero, then hire guides and guards.
 
 **[Read more about villagers →](docs/guide/villagers.md)**
 
@@ -84,9 +84,18 @@ Hamlets, villages and towns come in 33 styles that suit their climate, and no tw
 </tr>
 </table>
 
-Roads link the villages, cross rivers on bridges and go through mountains in mines. Drive your own **cart** along them, from a simple handcart to a grand wagon, and meet trader **caravans** on the way. **Runestones** carry you between places you have already found, and their runes glow in the color of the season.
+Roads link the villages, cross rivers on bridges and go through mountains in mines. Drive your own **cart** along them, from a simple handcart to a dragon wagon with six horses, and meet trader **caravans** on the way. **Runestones** carry you between places you have already found, and their runes glow in the color of the season.
 
-<p><img src="docs/pictures/carts.jpg" alt="Carts of all five levels, pulled by donkeys, horses and llamas" width="100%"></p>
+<p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas" width="100%"></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/pictures/dragon-wagon.jpg" alt="Six horses pull a long wagon with a young dragon on it"></td>
+<td width="50%"><img src="docs/pictures/dragon-cage.jpg" alt="A grown dragon in flight with a cage hanging below it"></td>
+</tr>
+</table>
+
+Take animals and young dragons along on the cart, or let a grown dragon carry them through the air in a **cage**.
 
 **[Read more about getting around →](docs/guide/travel.md)**
 
