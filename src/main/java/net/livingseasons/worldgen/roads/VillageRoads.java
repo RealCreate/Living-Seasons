@@ -40,8 +40,9 @@ public final class VillageRoads {
 	 * 6: roads also go round buildings that a mod places late, such as the outposts of Towns and Towers, and leave ship villages alone.
 	 * 7: roads know how the land is shaped around the houses of villages.
 	 * 8: roads, bridges and mines are wide and high enough for two carts to pass each other.
+	 * 9: more villages in steep land get their roads. Routes climb no faster than a road can, and go through a mine where a slope is too steep.
 	 */
-	private static final int LAYOUT = 8;
+	private static final int LAYOUT = 9;
 	private static final int FIRST_WITH_STONES = 5;
 	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
 	static int newLayout = LAYOUT;

@@ -181,6 +181,8 @@ final class RoadBuilder {
 
 	/** Clears leaves, branches and grass from just above every road that this chunk's trees can reach. */
 	void trim() {
+		// The widest trees reach further than half a chunk.
+		int reach = network.climbs() ? 16 : 8;
 		int cx = chunk.getPos().x();
 		int cz = chunk.getPos().z();
 		for (int dx = -1; dx <= 1; dx++) {
@@ -193,16 +195,26 @@ final class RoadBuilder {
 				int fromZ = cz + dz << 4;
 				for (Road road : roads) {
 					for (Blueprint bridge : bridges(road, cx + dx, cz + dz, network)) {
-						bridge.prune(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
+						bridge.prune(this, Math.max(fromX, minX - reach), Math.max(fromZ, minZ - reach), Math.min(fromX + 15, minX + 15 + reach), Math.min(fromZ + 15, minZ + 15 + reach));
 					}
 					for (Mine mine : mines(road, cx + dx, cz + dz, network)) {
-						mine.clear(this, Math.max(fromX, minX - 8), Math.max(fromZ, minZ - 8), Math.min(fromX + 15, minX + 23), Math.min(fromZ + 15, minZ + 23));
+						mine.clear(this, Math.max(fromX, minX - reach), Math.max(fromZ, minZ - reach), Math.min(fromX + 15, minX + 15 + reach), Math.min(fromZ + 15, minZ + 15 + reach));
 					}
 				}
-				for (int x = Math.max(fromX, minX - 8); x < Math.min(fromX + 16, minX + 24); x++) {
-					for (int z = Math.max(fromZ, minZ - 8); z < Math.min(fromZ + 16, minZ + 24); z++) {
+				for (int x = Math.max(fromX, minX - reach); x < Math.min(fromX + 16, minX + 16 + reach); x++) {
+					for (int z = Math.max(fromZ, minZ - reach); z < Math.min(fromZ + 16, minZ + 16 + reach); z++) {
 						Spot spot = nearest(roads, cx + dx, cz + dz, x, z);
-						if (spot == null || !trimmed(spot) || spot.road.kind[spot.index] == Road.BRIDGE) {
+						if (spot == null || !trimmed(spot)) {
+							continue;
+						}
+						if (spot.road.kind[spot.index] == Road.BRIDGE) {
+							// The bridge clears itself, but not the corners right in front of it.
+							for (int up = 1; network.climbs() && up <= spot.road.headroom(); up++) {
+								BlockState grown = get(x, spot.road.y[spot.index] + up, z);
+								if (grown.is(BlockTags.LEAVES) && !grown.getValueOrElse(LeavesBlock.PERSISTENT, true)) {
+									set(x, spot.road.y[spot.index] + up, z, AIR);
+								}
+							}
 							continue;
 						}
 						int y = height(network, roads, cx + dx, cz + dz, spot, x, z);
@@ -352,19 +364,20 @@ final class RoadBuilder {
 	 */
 	static int height(RoadNetwork network, List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
 		int height = eased(network, roads, chunkX, chunkZ, spot, x, z);
-		if (!spot.road.wide() || !slopesTogether(roads, chunkX, chunkZ, spot, x, z)) {
+		if (!spot.road.wide() || !slopesTogether(roads, chunkX, chunkZ, spot, x, z, network.climbs() ? 6 : 2)) {
 			return height;
 		}
 		// The road's own slope and the one towards the other road can add up to a step that no cart climbs.
-		for (int dx = -2; dx <= 2; dx++) {
-			for (int dz = -2; dz <= 2; dz++) {
+		int reach = network.climbs() ? 4 : 2;
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
 				int away = Math.max(Math.abs(dx), Math.abs(dz));
 				if (away == 0) {
 					continue;
 				}
 				Spot next = nearest(roads, chunkX, chunkZ, x + dx, z + dz);
 				if (next != null && next.road.kind[next.index] == Road.GROUND && next.distance < lane(next.road)) {
-					height = Math.min(height, eased(network, roads, chunkX, chunkZ, next, x + dx, z + dz) + away);
+					height = Math.min(height, eased(network, roads, chunkX, chunkZ, next, x + dx, z + dz) + (network.climbs() ? (away + 1) / 2 : away));
 				}
 			}
 		}
@@ -372,7 +385,7 @@ final class RoadBuilder {
 	}
 
 	/** Whether another road runs close by at a slightly different height. */
-	private static boolean slopesTogether(List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z) {
+	private static boolean slopesTogether(List<Road> roads, int chunkX, int chunkZ, Spot spot, int x, int z, int reach) {
 		if (roads.size() < 2 || spot.road.kind[spot.index] != Road.GROUND || spot.distance > lane(spot.road)) {
 			return false;
 		}
@@ -380,7 +393,7 @@ final class RoadBuilder {
 			IntArrayList points = other == spot.road ? null : other.pointsNear(chunkX, chunkZ);
 			for (int k = 0; points != null && k < points.size(); k++) {
 				int i = points.getInt(k);
-				if (Math.abs(other.y[i] - spot.road.y[spot.index]) <= JOIN_NONE && Math.hypot(x + 0.5 - other.x[i], z + 0.5 - other.z[i]) < JOIN + 2) {
+				if (Math.abs(other.y[i] - spot.road.y[spot.index]) <= JOIN_NONE + reach - 2 && Math.hypot(x + 0.5 - other.x[i], z + 0.5 - other.z[i]) < JOIN + reach) {
 					return true;
 				}
 			}
