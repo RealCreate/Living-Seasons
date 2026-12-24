@@ -103,9 +103,9 @@ final class Yards extends Landmarks {
 				}
 				Block crop = x < w / 2 ? one : two;
 				if (crop == Blocks.SUGAR_CANE) {
-					// Cane needs earth by the water.
+					// Cane needs earth by the water, and there is none where the scarecrow stands.
 					plan.set(x, 0, z, Blocks.GRASS_BLOCK);
-					if (Math.abs(x - w / 2) == 1) {
+					if (Math.abs(x - w / 2) == 1 && z != d / 2) {
 						for (int y = 1; y <= 1 + pick(z * 20 + x, 3); y++) {
 							plan.set(x, y, z, crop);
 						}
@@ -235,7 +235,7 @@ final class Yards extends Landmarks {
 					}
 				}
 			}
-			plan.set(side, 4, -1, HousePlan.stair(style.vergeStairs(), Direction.SOUTH, true));
+			plan.set(side, 4, -1, style.fence());
 			plan.set(side, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		}
 		for (int z = 0; z <= 1; z++) {
@@ -359,10 +359,24 @@ final class Yards extends Landmarks {
 		plan.set(c, 2, 2, Blocks.AIR);
 		lampBy(c + 1, 2, 1, Direction.NORTH);
 		ladder(c, 8, 1, 7);
-		plan.set(c + 1, 1, c, Blocks.HAY_BLOCK);
-		plan.set(c - 1, 1, c, style.foot().at(0.5));
-		plan.set(c - 1, 2, c, HousePlan.slab(style.lintelSlab(), false));
-		treasure(c + 2, 1, c + 1, Direction.WEST, "pantry");
+		// The wall leans in, so further up the ladder has a rib of its own to hang on.
+		for (int y = 1; y <= 7; y++) {
+			plan.set(c, y, 9, (y < 4 ? style.lower() : style.upper()).at(plan.patch(0, y, 4, 3)));
+		}
+		plan.set(c, 8, 9, HousePlan.stair(style.lintel(), Direction.NORTH, false));
+		// The millstone in the middle, on the shaft that the sails turn.
+		plan.set(c, 1, c, style.foot().at(0.5));
+		plan.set(c, 2, c, HousePlan.slab(style.lintelSlab(), false).setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.DOUBLE));
+		for (int y = 3; y <= 5; y++) {
+			plan.set(c, y, c, style.fence());
+		}
+		// Straw piled up on one side, what was ground on the other.
+		for (int[] bale : new int[][] {{-3, 1, 0}, {-3, 1, 1}, {-2, 1, 1}, {-2, 1, 2}, {-1, 1, 3}, {-3, 2, 1}, {-2, 2, 2}}) {
+			plan.set(c + bale[0], bale[1], c + bale[2], bale[2] == 1 && bale[1] == 1 ? log(Blocks.HAY_BLOCK, Direction.Axis.X) : Blocks.HAY_BLOCK.defaultBlockState());
+		}
+		treasure(c + 3, 1, c + 1, Direction.WEST, "pantry");
+		plan.set(c + 3, 1, c, Blocks.DECORATED_POT);
+		plan.set(c + 2, 1, c + 2, Blocks.DECORATED_POT);
 		for (int side : new int[] {1, 9}) {
 			plan.set(side, 5, c, style.glass());
 		}
@@ -542,7 +556,7 @@ final class Yards extends Landmarks {
 						}
 						plan.set(x, 3, z, HousePlan.slab(style.roofSlabs()[0], false));
 					}
-				} else if (!(japan && x < 5) && plan.roll(x, 1, z, 46) < 0.25) {
+				} else if (pond >= 1.25 && !(japan && x < 5) && plan.roll(x, 1, z, 46) < 0.25) {
 					plan.set(x, 1, z, plan.roll(x, 1, z, 47) < 0.4 ? Blocks.FERN : plan.roll(x, 1, z, 47) < 0.7 ? Blocks.AZALEA : Blocks.PINK_PETALS);
 				}
 			}
@@ -672,7 +686,7 @@ final class Yards extends Landmarks {
 		treasure(11, 1, 6, Direction.NORTH, "workshop");
 		for (int x = 2; x < w; x += 4) {
 			hang(x, 3, 4);
-			plan.set(x, 4, 4, HousePlan.slab(Blocks.WOOL_SLAB.pick(style.color()), true));
+			plan.set(x, 4, 4, Blocks.WOOL.pick(style.color()));
 		}
 		plan.dwellers.put(new BlockPos(6, 1, 3), EntityTypes.VILLAGER);
 	}
@@ -922,7 +936,7 @@ final class Yards extends Landmarks {
 			for (int z = 0; z <= 12; z++) {
 				double far = Math.hypot(x - c, z - c);
 				if (far < 6.3) {
-					ground(x, z, (far < 2.2 ? Blocks.TUFF : plan.patch(x, 0, z, 4) < 0.6 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState());
+					ground(x, z, (far < 2.2 ? Blocks.TUFF : plan.patch(x, 0, z, 4) < 0.6 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState());
 				}
 			}
 		}

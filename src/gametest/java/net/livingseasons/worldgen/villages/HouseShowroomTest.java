@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -45,6 +46,15 @@ public class HouseShowroomTest implements FabricClientGameTest {
 				server.runCommand(command);
 			}
 			context.runOnClient(client -> client.gui.hud.toggle());
+			// Where every building stands once, to look for what makes no sense.
+			server.runCommand("forceload add -40 -60 40 40");
+			context.waitTicks(40);
+			for (String style : VillageStyles.names()) {
+				if (style.matches(only)) {
+					server.runOnServer(s -> odd(s.overworld(), style));
+				}
+			}
+			System.out.println("[Odd] done");
 			int row = 0;
 			for (String style : VillageStyles.names()) {
 				if (!style.matches(only)) {
@@ -60,6 +70,9 @@ public class HouseShowroomTest implements FabricClientGameTest {
 						designs.add(new Design(kind, kind == Kind.HALL ? Trade.MAPS : kind == Kind.CHAPEL ? Trade.CLERIC : i % 2 == 0 ? Trade.NONE : trades[1 + (int) ((i + roll) % (trades.length - 1))],
 							style, roll * 7919 + i * 104729L + style.hashCode()));
 					}
+				}
+				if (designs.isEmpty()) {
+					continue;
 				}
 				// Two rows, the front ones low and the back ones tall.
 				server.runCommand("tp @a 40 -40 " + (z0 - 30));
@@ -80,6 +93,10 @@ public class HouseShowroomTest implements FabricClientGameTest {
 					return x;
 				});
 				context.waitTicks(20);
+				if (System.getenv("LS_INSIDE") != null) {
+					inside(context, sp, designs, style, z0);
+					continue;
+				}
 				double w = Math.min(end[1], 90);
 				shot(context, sp, style + "_1", w * 0.5, GROUND + 22, z0 - 26, w * 0.5, GROUND + 3, z0 + 10);
 				shot(context, sp, style + "_2", w * 0.12, GROUND + 9, z0 - 16, w * 0.4, GROUND + 4, z0 + 8);
@@ -139,6 +156,102 @@ public class HouseShowroomTest implements FabricClientGameTest {
 		}
 		System.out.printf("[Houses] %d drawn in %d ms, %d beds, widest %d, %d with something wrong%n", houses, (System.nanoTime() - start) / 1000000, beds, big, lost);
 		bad.stream().map(s -> s.replaceAll(" \\d+ ", " ")).collect(java.util.stream.Collectors.groupingBy(s -> s, java.util.TreeMap::new, java.util.stream.Collectors.counting())).forEach((k, n) -> System.out.println("[Houses]   " + n + "x " + k));
+	}
+
+	/** Builds a style's houses one after the other and reports blocks that hang in the air, would fall off, or let the rain in. */
+	private static void odd(ServerLevel level, String style) {
+		Map<String, Integer> count = new java.util.TreeMap<>();
+		Map<String, String> example = new java.util.TreeMap<>();
+		for (Kind kind : Kind.values()) {
+			for (int i = 0; i < 14; i++) {
+				int dice = i;
+				Trade trade = kind == Kind.SMALL || kind == Kind.HOME || kind == Kind.LARGE ? Trade.values()[i % Trade.values().length] : kind == Kind.HALL ? Trade.MAPS : kind == Kind.CHAPEL ? Trade.CLERIC : Trade.NONE;
+				HousePlan plan = Buildings.get(new Design(kind, trade, style, i * 7717L + 3));
+				BlockPos origin = new BlockPos(0, GROUND + 1, 0);
+				place(level, plan, origin, Rotation.NONE, false);
+				Set<String> once = new HashSet<>();
+				java.util.function.BiConsumer<String, BlockPos> report = (what, pos) -> {
+					String key = kind + " " + what;
+					if (once.add(key)) {
+						count.merge(key, 1, Integer::sum);
+						example.putIfAbsent(key, trade + " " + dice + " at " + pos.toShortString());
+					}
+				};
+				// Everything is joined to the ground somehow.
+				Set<BlockPos> solid = new HashSet<>(), joined = new HashSet<>();
+				List<BlockPos> next = new ArrayList<>();
+				plan.blocks().forEach((pos, state) -> {
+					BlockState there = level.getBlockState(origin.offset(pos));
+					if (!there.isAir()) {
+						solid.add(pos);
+						if (pos.getY() <= 0) {
+							joined.add(pos);
+							next.add(pos);
+						}
+						if (!there.canSurvive(level, origin.offset(pos))) {
+							report.accept("falls off: " + name(there), pos);
+						}
+					} else if (!state.isAir()) {
+						report.accept("gone: " + name(state), pos);
+					}
+				});
+				for (int n = 0; n < next.size(); n++) {
+					// Corners count too, roofs often only meet there.
+					for (BlockPos near : BlockPos.betweenClosed(next.get(n).offset(-1, -1, -1), next.get(n).offset(1, 1, 1))) {
+						if (solid.contains(near) && joined.add(near.immutable())) {
+							next.add(near.immutable());
+						}
+					}
+				}
+				for (BlockPos pos : solid) {
+					if (!joined.contains(pos)) {
+						report.accept("floats: " + name(plan.get(pos.getX(), pos.getY(), pos.getZ())), pos);
+					}
+				}
+				// Air from outside does not get in where people live, except through doors.
+				if (kind.ordinal() <= Kind.CHAPEL.ordinal()) {
+					int[] b = plan.bounds();
+					Map<BlockPos, BlockPos> from = new java.util.HashMap<>();
+					BlockPos start = new BlockPos(b[0] - 1, b[4] + 1, b[2] - 1);
+					from.put(start, start);
+					next.clear();
+					next.add(start);
+					for (int n = 0; n < next.size(); n++) {
+						for (Direction to : Direction.values()) {
+							BlockPos at = next.get(n).relative(to);
+							if (at.getX() < b[0] - 1 || at.getX() > b[3] + 1 || at.getY() < 1 || at.getY() > b[4] + 1 || at.getZ() < b[2] - 1 || at.getZ() > b[5] + 1 || from.containsKey(at)) {
+								continue;
+							}
+							BlockState state = plan.get(at.getX(), at.getY(), at.getZ());
+							if (state == null || state.isAir() || state.is(Blocks.BAMBOO) || state.is(net.minecraft.tags.BlockTags.FENCES)) {
+								from.put(at, next.get(n));
+								next.add(at);
+							}
+						}
+					}
+					for (BlockPos home : plan.dwellers.keySet()) {
+						if (from.containsKey(home)) {
+							// The way back out, up to where nothing is overhead any more.
+							StringBuilder way = new StringBuilder();
+							BlockPos at = home;
+							for (int steps = 0; steps < 60 && !from.get(at).equals(at); steps++, at = from.get(at)) {
+								way.append(at.toShortString().replace(" ", "")).append(' ');
+							}
+							if (once.add("sky")) {
+								count.merge(kind + " open to the sky", 1, Integer::sum);
+								example.putIfAbsent(kind + " open to the sky", trade + " " + dice + ": " + way);
+							}
+						}
+					}
+				}
+				plan.blocks().keySet().forEach(pos -> level.setBlock(origin.offset(pos), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+			}
+		}
+		count.forEach((what, n) -> System.out.println("[Odd] " + style + " " + n + "x " + what + " (" + example.get(what) + ")"));
+	}
+
+	private static String name(BlockState state) {
+		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
 	}
 
 	/** Floor plans in letters, to see what is in the way: a dot was reached, a G could not be. */
@@ -211,6 +324,50 @@ public class HouseShowroomTest implements FabricClientGameTest {
 			BlockState state = level.getBlockState(at);
 			if (!state.isAir()) {
 				level.setBlock(at, Block.updateFromNeighbourShapes(state, level, at), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+		}
+	}
+
+	/** From just inside the front door of each house, upstairs too, and of the special place. */
+	private static void inside(ClientGameTestContext context, TestSingleplayerContext sp, List<Design> designs, String style, int z0) {
+		int x = 0;
+		for (int i = 0; i < designs.size(); i++) {
+			int line = i < 5 ? 0 : i < 11 ? 1 : 2;
+			if (i == 5 || i == 11) {
+				x = 0;
+			}
+			Design design = designs.get(i);
+			HousePlan plan = Buildings.get(design);
+			int[] b = plan.bounds();
+			int ox = x - b[0], oz = z0 + line * 26 - b[2];
+			x += b[3] - b[0] + 4;
+			if (design.kind() == Kind.TOUCH) {
+				// The mill from behind, from its door and up its ladder.
+				shot(context, sp, style + "_mill_back", ox + 9, GROUND + 5, oz + 22, ox + 5, GROUND + 7, oz + 5);
+				shot(context, sp, style + "_mill_in", ox + 5.5, GROUND + 1, oz + 2.4, ox + 5.5, GROUND + 2, oz + 8);
+				shot(context, sp, style + "_mill_ladder", ox + 4, GROUND + 1, oz + 4, ox + 5.5, GROUND + 6, oz + 8.5);
+			}
+			if (design.kind().ordinal() > Kind.LARGE.ordinal()) {
+				continue;
+			}
+			String name = style + "_in_" + i + "_" + design.kind() + "_" + design.trade();
+			for (int floor : new int[] {1, 5}) {
+				List<BlockPos> free = new ArrayList<>();
+				for (int px = b[0]; px <= b[3]; px++) {
+					for (int pz = b[2]; pz <= b[5]; pz++) {
+						int gx = px, gz = pz;
+						boolean roofed = java.util.stream.IntStream.range(floor + 2, b[4]).anyMatch(y -> !plan.open(gx, y, gz));
+						if (roofed && plan.get(px, floor, pz) != null && plan.open(px, floor, pz) && plan.open(px, floor + 1, pz) && plan.get(px, floor - 1, pz) != null && !plan.open(px, floor - 1, pz)
+							&& px > 0 && pz > 0) {
+							free.add(new BlockPos(px, floor, pz));
+						}
+					}
+				}
+				if (free.size() < 4) {
+					continue;
+				}
+				BlockPos from = free.getFirst(), to = free.getLast();
+				shot(context, sp, name + "_" + floor, ox + from.getX() + 0.5, GROUND + 1 + floor, oz + from.getZ() + 0.5, ox + to.getX() + 0.5, GROUND + 1.6 + floor, oz + to.getZ() + 0.5);
 			}
 		}
 	}

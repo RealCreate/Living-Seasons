@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -35,6 +37,8 @@ final class HousePlan {
 	final Map<BlockPos, net.minecraft.world.entity.EntityType<?>> dwellers = new LinkedHashMap<>();
 	/** How many more of them stand in the same place. */
 	final Map<BlockPos, Integer> more = new LinkedHashMap<>();
+	/** Blocks that change once everything has found its place, so that no furniture ends up there. */
+	private final Map<BlockPos, BlockState> last = new LinkedHashMap<>();
 	final long seed;
 
 	HousePlan(long seed) {
@@ -76,6 +80,7 @@ final class HousePlan {
 		lift(loot, by);
 		lift(dwellers, by);
 		lift(more, by);
+		lift(last, by);
 	}
 
 	private static <T> void lift(Map<BlockPos, T> things, int by) {
@@ -107,6 +112,34 @@ final class HousePlan {
 
 	void set(int x, int y, int z, Block block) {
 		set(x, y, z, block.defaultBlockState());
+	}
+
+	/** Changes a block when the building is finished. Until then nothing can be put there. */
+	void setLast(int x, int y, int z, BlockState state) {
+		last.put(new BlockPos(x, y, z), state);
+	}
+
+	void finish() {
+		blocks.putAll(last);
+		last.clear();
+		blocks.forEach((pos, state) -> {
+			if (state.is(Blocks.DECORATED_POT)) {
+				loot.putIfAbsent(pos, "pot");
+			} else if (state.is(Blocks.BARREL)) {
+				loot.putIfAbsent(pos, "barrel");
+			}
+		});
+		// Lanterns under a high roof hang on a chain, not in the air.
+		List<BlockPos> lamps = blocks.entrySet().stream().filter(e -> e.getValue().getBlock() instanceof LanternBlock && e.getValue().getValue(LanternBlock.HANGING)).map(Map.Entry::getKey).toList();
+		for (BlockPos lamp : lamps) {
+			int up = 1;
+			while (up <= 8 && open(lamp.getX(), lamp.getY() + up, lamp.getZ())) {
+				up++;
+			}
+			for (int y = 1; y < up && up <= 8; y++) {
+				set(lamp.getX(), lamp.getY() + y, lamp.getZ(), Blocks.IRON_CHAIN);
+			}
+		}
 	}
 
 	/** Only where nothing is planned yet, or air. */

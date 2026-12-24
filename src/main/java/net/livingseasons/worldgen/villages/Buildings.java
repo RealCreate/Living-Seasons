@@ -60,6 +60,7 @@ final class Buildings {
 			case LAMP -> yards.lamp();
 			case TOUCH -> yards.touch();
 		}
+		plan.finish();
 		return plan;
 	}
 }

@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -32,12 +33,13 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
@@ -45,6 +47,8 @@ import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /** The parts of our own villages as the world saves them: the middle, the paving in squares of a chunk, and the buildings. */
 public final class VillagePieces {
@@ -278,6 +282,11 @@ public final class VillagePieces {
 			return part.design().kind().name();
 		}
 
+		/** For tests: every block as it was drawn. */
+		void expected(java.util.function.BiConsumer<BlockPos, BlockState> to) {
+			Buildings.get(part.design()).each(part.origin(), part.rotation(), part.mirrored(), to);
+		}
+
 		private BlockPos turned(BlockPos pos) {
 			return part.origin().offset(HousePlan.turn(pos, part.rotation(), part.mirrored()));
 		}
@@ -316,7 +325,12 @@ public final class VillagePieces {
 			for (BlockPos foot : plan.feet) {
 				BlockPos at = turned(foot);
 				if (box.isInside(at)) {
-					fill(level, at.getX(), at.getY(), at.getZ(), VillageLayout.raised(part.design().kind()) == 1 ? look.foot().at(plan.patch(foot.getX(), -1, foot.getZ(), 1)) : Blocks.DIRT.defaultBlockState());
+					// Under what was drawn below the floor, such as the water of a well.
+					int drawn = 0;
+					while (!plan.open(foot.getX(), foot.getY() - drawn - 1, foot.getZ())) {
+						drawn++;
+					}
+					fill(level, at.getX(), at.getY() - drawn, at.getZ(), VillageLayout.raised(part.design().kind()) == 1 ? look.foot().at(plan.patch(foot.getX(), -1, foot.getZ(), 1)) : Blocks.DIRT.defaultBlockState());
 				}
 			}
 			plan.piles.forEach((pile, state) -> {
@@ -334,8 +348,8 @@ public final class VillagePieces {
 			});
 			plan.loot.forEach((chest, table) -> {
 				BlockPos at = turned(chest);
-				if (box.isInside(at) && level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity container) {
-					container.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, LivingSeasons.id("chests/village/" + table)), part.design().seed() + chest.asLong());
+				if (box.isInside(at) && level.getBlockEntity(at) instanceof RandomizableContainer container) {
+					container.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, LivingSeasons.id(table.equals("pot") ? "pots/village" : "chests/village/" + table)), part.design().seed() + chest.asLong());
 				}
 			});
 			plan.dwellers.forEach((place, kind) -> {
@@ -361,6 +375,64 @@ public final class VillagePieces {
 				|| plan.roll(pos.getX(), pos.getY(), pos.getZ(), 71) < (block instanceof StairBlock ? 0.14 : state.isSolidRender() ? 0.02 : 0.1);
 			return cobweb ? Blocks.COBWEB.defaultBlockState() : gone && !state.is(net.minecraft.tags.BlockTags.BEDS) ? Blocks.AIR.defaultBlockState() : state;
 		}
+	}
+
+	// ---------------------------------------------------------------- keeping ore out
+
+	/** The houses around the chunk that is getting its ores on this thread. */
+	private static final ThreadLocal<List<BoundingBox>> NO_ORE = new ThreadLocal<>();
+
+	/**
+	 * Ores and patches of dirt or gravel come after the buildings and would grow into every wall and foundation of plain stone. They also reach
+	 * into the chunks next to their own, so those count as well.
+	 */
+	public static void keepOreOut(WorldGenLevel level, ChunkPos at) {
+		List<BoundingBox> boxes = new ArrayList<>();
+		Set<StructureStart> seen = new HashSet<>();
+		BoundingBox near = new BoundingBox(at.getMinBlockX() - 16, level.getMinY(), at.getMinBlockZ() - 16, at.getMaxBlockX() + 16, level.getMaxY(), at.getMaxBlockZ() + 16);
+		ChunkPos.rangeClosed(at, 1).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()).getAllReferences().forEach((structure, starts) -> {
+			if (!(structure instanceof VillageStructure)) {
+				return;
+			}
+			for (long key : starts) {
+				int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
+				// Further away than this can't be read while a chunk is decorated.
+				if (Math.max(Math.abs(x - at.x()), Math.abs(z - at.z())) > 8) {
+					continue;
+				}
+				StructureStart start = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+				if (start == null || !seen.add(start)) {
+					continue;
+				}
+				for (StructurePiece piece : start.getPieces()) {
+					BoundingBox box = piece.getBoundingBox();
+					if (piece instanceof House && box.intersects(near)) {
+						boxes.add(new BoundingBox(box.minX(), box.minY() - DEEPEST, box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
+					}
+				}
+			}
+		}));
+		if (boxes.isEmpty()) {
+			NO_ORE.remove();
+		} else {
+			NO_ORE.set(boxes);
+		}
+	}
+
+	public static void letOreIn() {
+		NO_ORE.remove();
+	}
+
+	public static boolean keepsOreOut(BlockPos pos) {
+		List<BoundingBox> boxes = NO_ORE.get();
+		if (boxes != null) {
+			for (BoundingBox box : boxes) {
+				if (box.isInside(pos)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	// ---------------------------------------------------------------- placing
