@@ -82,7 +82,7 @@ public class WakingEggBlockEntity extends BlockEntity {
 		BlockPos pos = worldPosition;
 		Vec3 at = Vec3.atBottomCenterOf(pos);
 		float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - at.z, player.getX() - at.x)) - 90;
-		Dragon dragon = Dragon.make(level, at, yaw);
+		Dragon dragon = soul == null || soul.wild().isEmpty() ? Dragon.make(level, at, yaw) : Drake.make(level, soul.wild(), at, yaw);
 		if (dragon == null) {
 			return;
 		}
@@ -106,7 +106,7 @@ public class WakingEggBlockEntity extends BlockEntity {
 		}
 		level.playSound(null, pos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 1.5f, 0.8f);
 		level.playSound(null, pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.NEUTRAL, 0.6f, 1.9f);
-		level.sendParticles(new DustParticleOptions(dragon.kind().color, 1.8f), at.x, at.y + 0.6, at.z, 70, 0.6, 0.6, 0.6, 0);
+		level.sendParticles(new DustParticleOptions(dragon.glow(), 1.8f), at.x, at.y + 0.6, at.z, 70, 0.6, 0.6, 0.6, 0);
 		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.6, at.z, 30, 0.2, 0.2, 0.2, 0.1);
 		if (back == null) {
 			net.livingseasons.deeds.Deeds.add(player, "dragon_hatched", 1);

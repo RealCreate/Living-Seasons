@@ -112,13 +112,13 @@ public class Dragon extends TamableAnimal {
 	private int homeRadius;
 
 	/** Where a goal wants it to fly this tick. */
-	private @Nullable Vec3 course;
-	private double pace;
-	private int courseAge;
+	@Nullable Vec3 course;
+	double pace;
+	int courseAge;
 
 	// The rider's own game: whether it is in the air, and the speed won by diving.
-	private boolean aloft;
-	private double rush;
+	boolean aloft;
+	double rush;
 	private int offGround;
 	private int hint;
 
@@ -242,10 +242,20 @@ public class Dragon extends TamableAnimal {
 	}
 
 	public void setGrowth(float to) {
-		growth = Math.clamp(to, 0, ANCIENT);
-		if (Math.abs(growth - entityData.get(GROWTH)) >= 0.004f || growth == ANCIENT || growth == 0) {
+		growth = Math.clamp(to, 0, most());
+		if (Math.abs(growth - entityData.get(GROWTH)) >= 0.004f || growth == most() || growth == 0) {
 			entityData.set(GROWTH, growth);
 		}
+		strengthen();
+	}
+
+	/** At which growth it is as large as it gets. */
+	protected float most() {
+		return ANCIENT;
+	}
+
+	/** Gives it the health and the bite for its size. */
+	protected void strengthen() {
 		double health = 20 + 100 * Math.min(growth, 1) + 40 * Math.max(0, growth - 1);
 		var most = getAttribute(Attributes.MAX_HEALTH);
 		if (Math.abs(most.getBaseValue() - health) >= 0.5) {
@@ -329,10 +339,10 @@ public class Dragon extends TamableAnimal {
 		}
 		String name = getOwner() instanceof Player player ? player.getPlainTextName() : "";
 		// Not isSaddled(), which says no for one that has just died.
-		return new DragonSoul(kind(), growth, Arrays.stream(tastes).boxed().toList(), Optional.ofNullable(getCustomName()), owner.getUUID(), name, !getItemBySlot(EquipmentSlot.SADDLE).isEmpty());
+		return new DragonSoul(kind(), growth, Arrays.stream(tastes).boxed().toList(), Optional.ofNullable(getCustomName()), owner.getUUID(), name, !getItemBySlot(EquipmentSlot.SADDLE).isEmpty(), "");
 	}
 
-	void take(DragonSoul soul) {
+	protected void take(DragonSoul soul) {
 		setKind(soul.kind());
 		setGrowth(soul.growth());
 		readTastes(soul.tastes());
@@ -356,7 +366,7 @@ public class Dragon extends TamableAnimal {
 			catchRider(rider);
 		}
 		ejectPassengers();
-		level.sendParticles(new DustParticleOptions(kind().color, 2.5f), getX(), getY(0.5), getZ(), 90, getBbWidth() * 0.7, getBbHeight() * 0.5, getBbWidth() * 0.7, 0);
+		level.sendParticles(new DustParticleOptions(glow(), 2.5f), getX(), getY(0.5), getZ(), 90, getBbWidth() * 0.7, getBbHeight() * 0.5, getBbWidth() * 0.7, 0);
 		level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 40, 0.4, 0.4, 0.4, 0.12);
 		playSound(SoundEvents.ENDER_DRAGON_DEATH, 0.5f, 1.8f);
 		Dragons.giveBack(level.getServer(), soul, getCombatTracker().getDeathMessage());
@@ -477,14 +487,14 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** Its scales come loose with time. Then some of them glitter as they fall. */
-	private void molt(ServerLevel level) {
+	protected void molt(ServerLevel level) {
 		if (!isTame() || !isGrown()) {
 			return;
 		}
 		if (molt > 0) {
 			molt--;
 		} else if (tickCount % 15 == 0) {
-			level.sendParticles(new DustParticleOptions(kind().color, 1.4f), getX(), getY(0.6), getZ(), 3, getBbWidth() * 0.4, getBbHeight() * 0.25, getBbWidth() * 0.4, 0);
+			level.sendParticles(new DustParticleOptions(glow(), 1.4f), getX(), getY(0.6), getZ(), 3, getBbWidth() * 0.4, getBbHeight() * 0.25, getBbWidth() * 0.4, 0);
 			level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.7), getZ(), 1, getBbWidth() * 0.4, getBbHeight() * 0.2, getBbWidth() * 0.4, 0.01);
 		}
 	}
@@ -494,7 +504,7 @@ public class Dragon extends TamableAnimal {
 		molt = ticks;
 	}
 
-	private InteractionResult say(Player player, String key) {
+	protected InteractionResult say(Player player, String key) {
 		if (player instanceof ServerPlayer server) {
 			server.sendSystemMessage(Component.translatable("livingseasons.dragon." + key, getDisplayName()), true);
 		}
@@ -574,19 +584,24 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** Grows, and tells the owner when it can do something new. */
-	private void growBy(float by) {
+	protected void growBy(float by) {
 		float before = growth;
 		setGrowth(growth + by);
 		String news = before < YOUNG && growth >= YOUNG ? "young" : before < GROWN && growth >= GROWN ? "grown" : before < ANCIENT && growth >= ANCIENT ? "ancient" : null;
 		if (news != null) {
-			if (growth >= GROWN && before < GROWN) {
-				Arrays.fill(tastes, 0);
-				DragonSpoils.molt(this);
-			}
-			playSound(SoundEvents.ENDER_DRAGON_GROWL, 1, 1.5f - 0.5f * Math.min(size(), 1));
-			if (getOwner() instanceof ServerPlayer owner) {
-				owner.sendSystemMessage(Component.translatable("livingseasons.dragon." + news, getDisplayName()).withStyle(ChatFormatting.GOLD));
-			}
+			news(news, before < GROWN);
+		}
+	}
+
+	/** Called when it can do something new: at "young", "grown" and "ancient". */
+	protected void news(String news, boolean first) {
+		if (growth >= GROWN && first) {
+			Arrays.fill(tastes, 0);
+			DragonSpoils.molt(this);
+		}
+		playSound(SoundEvents.ENDER_DRAGON_GROWL, 1, 1.5f - 0.5f * Math.min(size(), 1));
+		if (getOwner() instanceof ServerPlayer owner) {
+			owner.sendSystemMessage(Component.translatable("livingseasons.dragon." + news, getDisplayName()).withStyle(ChatFormatting.GOLD));
 		}
 	}
 
@@ -629,7 +644,7 @@ public class Dragon extends TamableAnimal {
 		if (full > 0) {
 			full--;
 		}
-		if (!isWild() && growth < ANCIENT && !VillageDragons.isBonded(this)) {
+		if (!isWild() && growth < most() && !VillageDragons.isBonded(this)) {
 			growBy(1f / (Math.max(1, SeasonsConfig.INSTANCE.dragonGrowMinutes) * 1200f));
 		}
 		molt(level);
@@ -715,7 +730,7 @@ public class Dragon extends TamableAnimal {
 		return 6 + 9 * size();
 	}
 
-	private void breatheOn(ServerLevel level) {
+	protected void breatheOn(ServerLevel level) {
 		Vec3 mouth = mouth();
 		Vec3 aim = aim();
 		entityData.set(AIM, aim.toVector3f());
@@ -809,13 +824,13 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** The one way it moves through the air: it turns towards the speed that is wanted, a little every tick. */
-	private void fly(Vec3 wanted, double grip) {
+	protected void fly(Vec3 wanted, double grip) {
 		Vec3 now = getDeltaMovement();
 		setDeltaMovement(now.add(wanted.subtract(now).scale(grip)));
 		move(MoverType.SELF, getDeltaMovement());
 	}
 
-	private void driftOrSteer() {
+	protected void driftOrSteer() {
 		if (course == null || courseAge++ > 3) {
 			course = null;
 			// Nobody steers: down to the ground.
@@ -846,7 +861,7 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** Moves it for a rider in the air. False when it walks. */
-	private boolean ridden(Player rider) {
+	protected boolean ridden(Player rider) {
 		if (!aloft) {
 			offGround = onGround() || isInWater() ? 0 : offGround + 1;
 			boolean leap = rider.isJumping() && (onGround() || isInWater() || offGround > 2);
@@ -995,7 +1010,7 @@ public class Dragon extends TamableAnimal {
 		float turns = Mth.lerp(air, 0, (0.034f + 0.011f * beat) / Mth.sqrt(Math.max(0.2f, size())));
 		wing += turns;
 		if (flying && Mth.floor(wing - 0.36f) != Mth.floor(wingO - 0.36f) && beat > 0.2f && !isSilent()) {
-			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), 0.4f + 1.6f * beat * size(), 1.5f - 0.6f * Math.min(size(), 1), false);
+			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), flapVolume() * (0.4f + 1.6f * beat * size()), 1.5f - 0.6f * Math.min(size(), 1), false);
 		}
 		// At low speed it sinks and rises with its body level, and does not stand on its head.
 		float lean = flying && along + Math.abs(dy) > 0.05 ? (float) (Mth.atan2(dy, Math.max(along, 0.5)) * Mth.RAD_TO_DEG) : 0;
@@ -1013,6 +1028,10 @@ public class Dragon extends TamableAnimal {
 		if (isYoung() && random.nextInt(flying && along > 0.5 ? 1 : 12) == 0) {
 			sparkle(flying && along > 0.5);
 		}
+	}
+
+	protected float flapVolume() {
+		return 1;
 	}
 
 	private float lastYaw;
@@ -1048,7 +1067,7 @@ public class Dragon extends TamableAnimal {
 			ahead += (on / way - ahead) * 0.3f;
 		}
 		// Standing still it only finishes the step.
-		stride += moves ? way * 16 / strideLength(haste) : gait > 0.05f ? 0.02f : 0;
+		stride += moves ? way * 16 / step(haste) : gait > 0.05f ? 0.02f : 0;
 		if (gait < 0.3f || flying) {
 			return;
 		}
@@ -1057,6 +1076,11 @@ public class Dragon extends TamableAnimal {
 				setDown(leg, s);
 			}
 		}
+	}
+
+	/** The same for this one: how long its legs are decides it. */
+	protected float step(float haste) {
+		return strideLength(haste);
 	}
 
 	/** The way from one print of a foot to its next, in pixels of the model. */
@@ -1075,7 +1099,7 @@ public class Dragon extends TamableAnimal {
 	}
 
 	/** A foot comes down: a thud, and some dust from under a large one. */
-	private void setDown(int leg, float s) {
+	protected void setDown(int leg, float s) {
 		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
 		Vec3 at = position().add(nose.scale((leg < 2 ? -0.35 : 1.2) * s)).add(new Vec3(nose.z, 0, -nose.x).scale((leg % 2 == 0 ? 0.5 : -0.5) * s));
 		BlockState ground = level().getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
@@ -1137,7 +1161,7 @@ public class Dragon extends TamableAnimal {
 		if (++blowing < 5) {
 			return;
 		}
-		DragonKind kind = kind();
+		Fire kind = fire();
 		RandomSource random = this.random;
 		Vec3 aim = shownAim();
 		Vec3 mouth = mouth();
@@ -1162,7 +1186,7 @@ public class Dragon extends TamableAnimal {
 			double far = reach() * (0.5 + 0.55 * random.nextDouble());
 			Vec3 at = mouth.add(aim.scale(far)).add(random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07);
 			level().addParticle(smoke, at.x, at.y, at.z, aim.x * 0.08 + along.x * 0.5, 0.05, aim.z * 0.08 + along.z * 0.5);
-			level().addParticle(kind.breath, at.x, at.y, at.z, aim.x * 0.15 + along.x * 0.5, 0.02, aim.z * 0.15 + along.z * 0.5);
+			level().addParticle(kind.dust, at.x, at.y, at.z, aim.x * 0.15 + along.x * 0.5, 0.02, aim.z * 0.15 + along.z * 0.5);
 		}
 		if (blowing % 5 == 0 && !isSilent()) {
 			level().playLocalSound(getX(), getY(), getZ(), kind.roar, getSoundSource(), 0.7f + s, 0.55f + 0.15f * random.nextFloat() + 0.3f / (1 + s), false);
@@ -1181,10 +1205,24 @@ public class Dragon extends TamableAnimal {
 
 	int blowing;
 
+	/** How its breath looks and sounds: the colors from the middle to the edge, its smoke, and what flies along in it. */
+	protected record Fire(int hot, int color, int deep, int smoke, net.minecraft.core.particles.ParticleOptions dust, SoundEvent roar) {
+	}
+
+	protected Fire fire() {
+		DragonKind kind = kind();
+		return new Fire(kind.hot, kind.color, kind.deep, kind.smoke, kind.breath, kind.roar);
+	}
+
+	/** The color of its glow. */
+	public int glow() {
+		return kind().color;
+	}
+
 	/** Sparks in the color of its glow: a few when it rests, and a trail from the wing tips at speed. */
 	protected void sparkle(boolean fast) {
 		float s = size();
-		DustParticleOptions dust = new DustParticleOptions(kind().color, fast ? 1.1f : 0.7f);
+		DustParticleOptions dust = new DustParticleOptions(glow(), fast ? 1.1f : 0.7f);
 		if (!fast) {
 			level().addParticle(dust, getRandomX(1.1), getRandomY(), getRandomZ(1.1), 0, 0.02, 0);
 			return;

@@ -13,8 +13,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** All that makes a dragon this dragon. It goes back into its egg when it falls in a fight, and out again when that hatches. */
-public record DragonSoul(DragonKind kind, float growth, List<Integer> tastes, Optional<Component> name, UUID owner, String ownerName, boolean saddled) {
+/**
+ * All that makes a dragon this dragon. It goes back into its egg when it falls in a fight, and out again when that hatches.
+ *
+ * @param wild its species and coat for one of the {@link Species}, such as "galewing/dawn", and empty for one from the dragon egg
+ */
+public record DragonSoul(DragonKind kind, float growth, List<Integer> tastes, Optional<Component> name, UUID owner, String ownerName, boolean saddled, String wild) {
 	public static final Codec<DragonSoul> CODEC = RecordCodecBuilder.create(i -> i.group(
 		DragonKind.CODEC.fieldOf("kind").forGetter(DragonSoul::kind),
 		Codec.FLOAT.fieldOf("growth").forGetter(DragonSoul::growth),
@@ -22,7 +26,8 @@ public record DragonSoul(DragonKind kind, float growth, List<Integer> tastes, Op
 		ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(DragonSoul::name),
 		UUIDUtil.CODEC.fieldOf("owner").forGetter(DragonSoul::owner),
 		Codec.STRING.optionalFieldOf("owner_name", "").forGetter(DragonSoul::ownerName),
-		Codec.BOOL.optionalFieldOf("saddled", false).forGetter(DragonSoul::saddled)
+		Codec.BOOL.optionalFieldOf("saddled", false).forGetter(DragonSoul::saddled),
+		Codec.STRING.optionalFieldOf("wild", "").forGetter(DragonSoul::wild)
 	).apply(i, DragonSoul::new));
 	public static final StreamCodec<RegistryFriendlyByteBuf, DragonSoul> STREAM_CODEC = StreamCodec.composite(
 		DragonKind.STREAM_CODEC, DragonSoul::kind,
@@ -32,9 +37,16 @@ public record DragonSoul(DragonKind kind, float growth, List<Integer> tastes, Op
 		UUIDUtil.STREAM_CODEC, DragonSoul::owner,
 		ByteBufCodecs.STRING_UTF8, DragonSoul::ownerName,
 		ByteBufCodecs.BOOL, DragonSoul::saddled,
+		ByteBufCodecs.STRING_UTF8, DragonSoul::wild,
 		DragonSoul::new);
 
 	public Component title() {
-		return name.orElseGet(kind::title);
+		return name.orElseGet(this::breed);
+	}
+
+	/** What sort of dragon it is. */
+	public Component breed() {
+		Species species = Species.byId(wild.split("/")[0]);
+		return species == null ? kind.title() : species.title();
 	}
 }

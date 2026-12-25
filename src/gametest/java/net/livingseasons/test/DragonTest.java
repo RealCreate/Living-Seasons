@@ -810,7 +810,7 @@ public class DragonTest implements FabricClientGameTest {
 				field.setAccessible(true);
 				@SuppressWarnings("unchecked")
 				var waiting = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<DragonSoul>>) field.get(null);
-				s.overworld().setAttached(waiting, List.of(new DragonSoul(DragonKind.BLOOM, 2, List.of(), java.util.Optional.empty(), s.getPlayerList().getPlayers().getFirst().getUUID(), "", true)));
+				s.overworld().setAttached(waiting, List.of(new DragonSoul(DragonKind.BLOOM, 2, List.of(), java.util.Optional.empty(), s.getPlayerList().getPlayers().getFirst().getUUID(), "", true, "")));
 			} catch (ReflectiveOperationException e) {
 				throw new AssertionError(e);
 			}

@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.Drake;
 import net.livingseasons.dragon.ElderDragon;
 import net.livingseasons.dragonfight.DragonFights;
 import net.livingseasons.skills.Skills;
@@ -62,7 +63,7 @@ public final class DragonSpoils {
 	private static void rewardFighters() {
 		// Wild dragons of the seven kinds leave some of their own.
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Dragon dragon && !(dragon instanceof ElderDragon) && dragon.isWild() && dragon.level() instanceof ServerLevel level && source.getEntity() instanceof ServerPlayer) {
+			if (entity instanceof Dragon dragon && !(dragon instanceof ElderDragon || dragon instanceof Drake) && dragon.isWild() && dragon.level() instanceof ServerLevel level && source.getEntity() instanceof ServerPlayer) {
 				dragon.spawnAtLocation(level, new ItemStack(DragonArmor.SCALES.get(dragon.kind()), 2 + level.getRandom().nextInt(3)));
 			}
 		});
@@ -153,7 +154,8 @@ public final class DragonSpoils {
 
 	/** Lets a living dragon lose a scale, but rarely. Call it once a tick while a grown dragon is in the air. */
 	public static void shed(LivingEntity dragon) {
-		if (dragon.level() instanceof ServerLevel level && level.getRandom().nextFloat() < 1f / (1200f * DragonConfig.INSTANCE.minutesPerShedScale)) {
+		// The wild kinds of the overworld have hide and feathers that no armor can be made of.
+		if (!(dragon instanceof Drake) && dragon.level() instanceof ServerLevel level && level.getRandom().nextFloat() < 1f / (1200f * DragonConfig.INSTANCE.minutesPerShedScale)) {
 			dragon.spawnAtLocation(level, new ItemStack(own(dragon)));
 			level.sendParticles(ParticleTypes.END_ROD, dragon.getX(), dragon.getY(), dragon.getZ(), 12, 0.3, 0.3, 0.3, 0.03);
 			level.playSound(null, dragon.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.5f, 0.6f);
