@@ -149,6 +149,8 @@ def used(c):
         return d + w, 0, w, d
     if c["faces"] == ["east"]:
         return d + w, d, d, h
+    if c["faces"] == ["north"]:
+        return d, d, w, h
     return 0, 0, 2 * (w + d), h + d
 
 
