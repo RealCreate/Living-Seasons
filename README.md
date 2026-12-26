@@ -9,13 +9,27 @@
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-c9b48a?style=for-the-badge)](https://fabricmc.net/use/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4a90b8?style=for-the-badge)](#credits-and-license)
 
-**[Install](#install)** · **[Crafting recipes](docs/guide/recipes.md)** · **[Guides](docs/guide/README.md)** · **[What's new](CHANGELOG.md)** · **[Report a bug](../../issues)**
+**[Start here](docs/guide/start.md)** · **[Install](#install)** · **[How progression works](docs/guide/progression.md)** · **[Crafting recipes](docs/guide/recipes.md)** · **[Guides](docs/guide/README.md)** · **[What's new](CHANGELOG.md)** · **[Report a bug](../../issues)**
 
 </div>
 
 Leaves turn on the mountain tops first and roll down into the valleys. Snow drifts against your walls and breaks flat roofs. Lakes freeze from the shore inward, spring floods the rivers, and summer lightning sets dry forests on fire.
 
-Around those seasons lies a whole new world: villages joined by real roads, 21 skills to grow, a new Nether and End, and dragons you hatch, raise and ride.
+Around those seasons lies a whole new world: villages joined by real roads, 21 skills to grow, a quest line with companions and armies, a new Nether and End, and dragons you hatch, raise and ride.
+
+## 👋 New here?
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><h3>1</h3><b><a href="docs/guide/start.md">Start here</a></b><br>Install it, make a world, and get through your first day and your first winter.</td>
+<td width="33%" align="center" valign="top"><h3>2</h3><b><a href="docs/guide/progression.md">How progression works</a></b><br>The road from your first village to the last dragon, and what each step asks of you.</td>
+<td width="33%" align="center" valign="top"><h3>3</h3><b><a href="docs/guide/recipes.md">Every recipe</a></b><br>All of them in pictures, and where to find what you can't craft.</td>
+</tr>
+</table>
+
+In the game, press <kbd>B</kbd>. Your book always knows what to do next.
+
+<p><img src="docs/pictures/book-journey.jpg" alt="The traveler's book, open at the quest line, with the next step and the way to it" width="100%"></p>
 
 ## 🍂 Four seasons that change everything
 
@@ -125,10 +139,10 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
-- **Danger grows with distance.** Mobs get stronger the further you go, and so does the loot. Farms keep working as always.
+- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. Farms keep working as always.
 - **468 advancements** wait in a book of their own, each with a reward.
 
-**[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
+**[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
 ## 🌋 A new Nether and a new End
 
@@ -171,9 +185,11 @@ Far out in the End sleeps the **elder dragon**. Every world has exactly one, and
 
 The rune table is Minecraft's enchanting table, so you craft it as always.
 
-**[See every recipe →](docs/guide/recipes.md)**
+**[See every recipe, and where to find the rest →](docs/guide/recipes.md)**
 
 ## Install
+
+Never installed a mod before? [Start here](docs/guide/start.md#1-install) explains every step.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft **26.4 or 26.4.1**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
@@ -212,9 +228,9 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 
 | Key | What it does |
 |:---:|---|
-| <kbd>K</kbd> | Skills |
+| <kbd>K</kbd> | Skills and paths |
 | <kbd>L</kbd> | The Chronicle, with all advancements |
-| <kbd>B</kbd> | The quest line and your band |
+| <kbd>B</kbd> | Your book: what to do next, the story, your companions, map and recipes |
 | <kbd>V</kbd> | Your quests and the villages you know |
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, with the perk for it |
