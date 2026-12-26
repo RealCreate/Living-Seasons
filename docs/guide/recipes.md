@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -254,6 +254,104 @@ The order of the memories does not matter. The potion is made in a brewing stand
 </table>
 
 [How to find the elder dragon](dragons.md#the-elder-dragon)
+
+## Things you can't craft
+
+These have no recipe. This is where they come from.
+
+### Runes
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/rune.png" alt="Rune" width="64"></td>
+<td><b>Rune</b><br>Treasure chests, monsters you fight yourself, trial chambers, village quests and the quest line. Nearly every second treasure chest close to the start holds one, and more further out.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/greater_rune.png" alt="Greater Rune" width="64"></td>
+<td><b>Greater Rune</b><br>The same places, but only from about 2,700 blocks out. Ominous vaults always hold one, also close to the start.</td>
+</tr>
+</table>
+
+### Villages
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/footman_oath.png" alt="Footman's Oath" width="64"></td>
+<td><b>Footman's Oath</b><br>Armorers and weaponsmiths sell it to a <b>Friend</b> of the village, for 14 emeralds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/archer_oath.png" alt="Archer's Oath" width="64"></td>
+<td><b>Archer's Oath</b><br>Fletchers sell it to a <b>Friend</b> of the village, for 14 emeralds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/guide_contract.png" alt="Guide Contract" width="64"></td>
+<td><b>Guide Contract</b><br>Cartographers sell it to a <b>Friend</b> of the village, for 6 emeralds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/guard_contract.png" alt="Guard Contract" width="64"></td>
+<td><b>Guard Contract</b><br>Weaponsmiths and armorers sell it to a <b>Hero</b> of the village, for 24 emeralds.</td>
+</tr>
+</table>
+
+### The End
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/star_shard.png" alt="Star Shard" width="64"></td>
+<td><b>Star Shard</b><br>Void stalkers and shardlings drop them, and chests hold them. Endlings pay with them for bread, golden carrots, amethyst, diamonds and more.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/lumen_fruit.png" alt="Lumen Fruit" width="64"></td>
+<td><b>Lumen Fruit</b><br>Grows on the lumen vines of the Drifting Isles. Endlings sell it too.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/ender_amber.png" alt="Ender Amber" width="64"></td>
+<td><b>Ender Amber</b><br>Break a weeping amberwood log on the oldest trees of the Amber Grove. Chests in nests, ruins and old bones hold one, the Crystal Colossus drops it, and an Endling elder sells you one for every fifteen trades.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/gale_heart.png" alt="Heart of the Gale" width="64"></td>
+<td><b>Heart of the Gale</b><br>The Crystal Colossus drops it. Use it to leap high into the air and float down.</td>
+</tr>
+</table>
+
+### Dragons
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/dragon_scroll.png" alt="Dragonsmith's Scroll" width="64"></td>
+<td><b>Dragonsmith's Scroll</b><br>An Endling dragonsmith sells it for 24 star shards and 8 lumen fruit. One in ten treasure chests in end cities holds one.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/dragon_scale.png" alt="Dragon Scale" width="64"></td>
+<td><b>Dragon Scale</b><br>Everyone who helps to beat the Ender Dragon gets some.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/dragon_wings.png" alt="Dragon Wings" width="64"></td>
+<td><b>Dragon Wings</b><br>From the Ender Dragon, one time in four, and at the latest from the fourth dragon.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/ember_scale.png" alt="Scales of the seven kinds" width="64"></td>
+<td><b>Scales of the seven kinds</b><br>From a dragon that you raised: three when it is grown, then with a <b>brush</b> whenever it glitters. Wild dragons in the End drop them too.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/ember_morsel.png" alt="Morsels" width="64"></td>
+<td><b>Morsels</b><br>Endling dragon keepers sell them for star shards. One is worth eight ordinary meals to a dragon.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/void_memory.png" alt="Memories" width="64"></td>
+<td><b>Memories</b><br>Give your own grown dragon a star shard, beat a wild one, or search the chests of the End. There is one for each kind.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/elder_scale.png" alt="Elder Scale" width="64"></td>
+<td><b>Elder Scale</b><br>Eight for everyone who beats the elder dragon. After that, brush it every 30 minutes for two more.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/elder_horn.png" alt="Horn of the Elder Dragon" width="64"></td>
+<td><b>Horn of the Elder Dragon</b><br>The elder dragon leaves it to whoever beats it.</td>
+</tr>
+</table>
+
+What a village thinks of you is in [the guide about villagers](villagers.md#reputation), and the people of the End are in [the guide about the End](danger.md#the-end).
 
 ## Building blocks
 

@@ -54,11 +54,11 @@ New worlds only.
 </tr>
 </table>
 
-- Every village is linked to its neighbours all around by worn paths, so the roads form a network across the land. No road runs past another village.
+- Every village has at least two roads, to two different villages, so the roads form a network across the land. An island far out at sea can be the exception. No road runs past another village.
 - Roads to the same village meet on the way and share one bridge. They keep clear of large buildings and houses, and wind up to villages high in the mountains.
 - Bridges cross rivers and valleys, and slab steps let you walk or ride without jumping. Roads, bridges and mines are wide and high enough for a cart from one village to the next.
 - Where a mountain stands in the way, a mine goes straight through it: timbered, cobbled, overgrown or vaulted, depending on the biome, with rails, lanterns and mine carts. Where it breaks into a cave it goes on over a boardwalk.
-- Where the land allows no sensible route, there is no road.
+- Long bridges cross the sea where a village has no other way to its second road.
 
 ## The Nether
 
