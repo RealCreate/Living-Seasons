@@ -21,9 +21,9 @@ Around those seasons lies a whole new world: villages joined by real roads, 21 s
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><h3>1</h3><b><a href="docs/guide/start.md">Start here</a></b><br>Install it, make a world, and get through your first day and your first winter.</td>
-<td width="33%" align="center" valign="top"><h3>2</h3><b><a href="docs/guide/progression.md">How progression works</a></b><br>The road from your first village to the last dragon, and what each step asks of you.</td>
-<td width="33%" align="center" valign="top"><h3>3</h3><b><a href="docs/guide/recipes.md">Every recipe</a></b><br>All of them in pictures, and where to find what you can't craft.</td>
+<td width="33%" align="center" valign="top"><b>1. <a href="docs/guide/start.md">Start here</a></b><br>Install it, make a world, and get through your first day and your first winter.</td>
+<td width="33%" align="center" valign="top"><b>2. <a href="docs/guide/progression.md">How progression works</a></b><br>The road from your first village to the last dragon, and what each step asks of you.</td>
+<td width="33%" align="center" valign="top"><b>3. <a href="docs/guide/recipes.md">Every recipe</a></b><br>All of them in pictures, and where to find what you can't craft.</td>
 </tr>
 </table>
 

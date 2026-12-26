@@ -18,23 +18,95 @@ What makes you stronger, in which order, and what stands in the way. New to the 
 
 Distances are blocks from the world's spawn point. The gear is a suggestion, not a rule.
 
-| | Where | What you do there | What you take along |
-|---|---|---|---|
-| **1. Settle** | Up to 600 | House, farm and iron. First village, first runestone, first quests. Rowan the knight joins you. | Iron gear, a [rune table](recipes.md#rune-table-and-runes), first runes |
-| **2. Travel** | 600 to 2,700 | Ride the roads with a [cart](travel.md#carts-and-caravans), wake runestones, open old chests. Tolk, Wren and Maren join you. | Diamond gear with runes up to III, friends in many villages |
-| **3. Defend** | Around your villages | Hire soldiers and beat the [armies](quests.md#armies) that come for you. | A war horn, a band of your own, runes IV and V |
-| **4. Far lands** | 2,700 and beyond | [Greater runes](skills.md#runes) begin here. Monsters wear iron, and past 6,450 blocks diamond. Bjorn and Ember join you. | Greater runes, a skill or two past level 50 |
-| **5. The Nether** | Fortresses and bastions | Blaze rods for eyes of ender, ancient debris for netherite, which holds seven runes. | Netherite, twelve eyes of ender |
-| **6. The dragon** | A stronghold | The portal [asks for skills](#what-asks-for-what). Then break the crystals and beat the [Ender Dragon](danger.md#the-ender-dragon). | Dragon scales and a living dragon egg |
-| **7. Beyond** | The End, from 850 blocks out | Trade with the Endlings, find ender amber, learn Dragoncraft from a scroll. | [Dragon armor](dragons.md#dragon-armor) and wings |
-| **8. Your dragon** | At home | Hatch the egg, feed it to choose its kind, and ride it. | A dragon, and scales of its kind for your gear |
-| **9. The elder dragon** | 5,000 blocks out in the End | Seven memories, a chart, a potion, and [the hardest fight there is](dragons.md#the-elder-dragon). | The oldest dragon to ride, and its scales for elder gear |
+### 1. Settle
+
+<img src="../pictures/village-spring.jpg" alt="A village in spring" width="420">
+
+**Where:** up to 600 blocks
+
+House, farm and iron. First village, first runestone, first quests. Rowan the knight joins you.
+
+**You leave with:** iron gear, a [rune table](recipes.md#rune-table-and-runes), first runes.
+
+### 2. Travel
+
+<img src="../pictures/carts.jpg" alt="Carts on the road" width="420">
+
+**Where:** 600 to 2,700 blocks
+
+Ride the roads with a [cart](travel.md#carts-and-caravans), wake runestones, open old chests. Tolk, Wren and Maren join you.
+
+**You leave with:** diamond gear with runes up to III, friends in many villages.
+
+### 3. Defend
+
+<img src="../pictures/enemy-army.jpg" alt="An army on the march" width="420">
+
+**Where:** around your villages
+
+Hire soldiers and beat the [armies](quests.md#armies) that come for you.
+
+**You leave with:** a war horn, a band of your own, runes IV and V.
+
+### 4. Far lands
+
+**Where:** 2,700 blocks and beyond
+
+[Greater runes](skills.md#runes) begin here. Monsters wear iron, and past 6,450 blocks diamond. Bjorn and Ember join you.
+
+**You leave with:** greater runes, a skill or two past level 50.
+
+### 5. The Nether
+
+<img src="../pictures/molten-sea.jpg" alt="The Molten Sea in the Nether" width="420">
+
+**Where:** fortresses and bastions
+
+Blaze rods for eyes of ender, ancient debris for netherite, which holds seven runes.
+
+**You leave with:** netherite, twelve eyes of ender.
+
+### 6. The dragon
+
+**Where:** a stronghold
+
+The portal [asks for skills](#what-asks-for-what). Then break the crystals and beat the [Ender Dragon](danger.md#the-ender-dragon).
+
+**You leave with:** dragon scales and a living dragon egg.
+
+### 7. Beyond
+
+<img src="../pictures/end-village.jpg" alt="A village of the End" width="420">
+
+**Where:** the End, from 850 blocks outward
+
+Trade with the Endlings, find ender amber, learn Dragoncraft from a scroll.
+
+**You leave with:** [Dragon armor](dragons.md#dragon-armor) and wings.
+
+### 8. Your dragon
+
+**Where:** at home
+
+Hatch the egg, feed it to choose its kind, and ride it.
+
+**You leave with:** a dragon, and scales of its kind for your gear.
+
+### 9. The elder dragon
+
+<img src="../pictures/elder-dragon.jpg" alt="The elder dragon" width="420">
+
+**Where:** 5,000 blocks out in the End
+
+Seven memories, a chart, a potion, and [the hardest fight there is](dragons.md#the-elder-dragon).
+
+**You leave with:** the oldest dragon to ride, and its scales for elder gear.
 
 The nine chapters of the [quest line](quests.md#the-quest-line) lead you through steps 1 to 6.
 
 ## What asks for what
 
-These are the only doors that skills open. **Strength** is not a skill of its own: it is your best weapon skill, whichever weapon that is.
+**Strength** is not a skill of its own: it is your best weapon skill, whichever weapon that is.
 
 | To do this | You need |
 |---|---|
@@ -94,7 +166,7 @@ There is a lot in the mod. This is what you use each part for:
 
 ## Your weapon, from iron to elder
 
-![Swords of every kind and level, and other tools](../pictures/dragon-tools.png)
+<img src="../pictures/dragon-tools.png" alt="Swords of every kind and level, and other tools" width="480">
 
 1. **Iron**, **diamond**, **netherite**. Pick one kind of weapon and stay with it, so its skill grows.
 2. **Runes.** Sharpness goes up to X at Enchanting 100, and up to XX with prestige.
