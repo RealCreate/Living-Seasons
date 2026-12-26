@@ -19,13 +19,9 @@ Around those seasons lies a whole new world: villages joined by real roads, 21 s
 
 ## 👋 New here?
 
-<table>
-<tr>
-<td width="33%" align="center" valign="top"><b>1. <a href="docs/guide/start.md">Start here</a></b><br>Install it, make a world, and get through your first day and your first winter.</td>
-<td width="33%" align="center" valign="top"><b>2. <a href="docs/guide/progression.md">How progression works</a></b><br>The road from your first village to the last dragon, and what each step asks of you.</td>
-<td width="33%" align="center" valign="top"><b>3. <a href="docs/guide/recipes.md">Every recipe</a></b><br>All of them in pictures, and where to find what you can't craft.</td>
-</tr>
-</table>
+1. **[Start here](docs/guide/start.md)**: install it, make a world, and get through your first day and your first winter.
+2. **[How progression works](docs/guide/progression.md)**: the road from your first village to the last dragon, and what each step asks of you.
+3. **[Every recipe](docs/guide/recipes.md)**: all of them in pictures, and where to find what you can't craft.
 
 In the game, press <kbd>B</kbd>. Your book always knows what to do next.
 
