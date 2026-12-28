@@ -119,6 +119,8 @@ public class Dragon extends TamableAnimal {
 	private int homeRadius;
 	/** Where it was told to stay. It goes back there after it has defended its owner. */
 	private @Nullable BlockPos post;
+	/** The last one that hurt its owner and that it went for. */
+	private java.util.@Nullable UUID avenging;
 	int resting;
 	/** For how long its owner has not gone anywhere, and where that is. */
 	private int calm;
@@ -488,6 +490,15 @@ public class Dragon extends TamableAnimal {
 		say(player, stay ? "stays" : "comes");
 	}
 
+	void avenge(@Nullable LivingEntity foe) {
+		avenging = foe == null ? null : foe.getUUID();
+	}
+
+	/** Whether it went for this one because it hurt its owner. */
+	public boolean isAvenging(LivingEntity foe) {
+		return foe.getUUID().equals(avenging);
+	}
+
 	@Nullable BlockPos post() {
 		return isOrderedToSit() ? post : null;
 	}
@@ -564,7 +575,11 @@ public class Dragon extends TamableAnimal {
 			return say(player, growth < ANCIENT ? "full" : "content");
 		}
 		usePlayerItem(player, hand, stack);
+		float before = getHealth();
 		heal(6 + getMaxHealth() * 0.05f);
+		if (hurt) {
+			net.livingseasons.deeds.Deeds.add(player, "dragon_healed", Math.max(1, Math.round(getHealth() - before)));
+		}
 		if (hungry || morsel) {
 			full = FULL_TICKS;
 			growBy(morsel ? 0.1f : 0.03f);
