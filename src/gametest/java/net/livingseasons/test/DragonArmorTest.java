@@ -476,7 +476,10 @@ public class DragonArmorTest implements FabricClientGameTest {
 				out.append("the first dragon gave ").append(first).append('\n');
 			}
 			int wings = p.getInventory().countItem(DragonArmor.WINGS);
-			int dry = wings > 0 ? 0 : 1;
+			if (wings != 1) {
+				out.append("the first dragon gave ").append(wings).append(" wings\n");
+			}
+			int dry = 0;
 			for (int i = 0; i < 60; i++) {
 				p.getInventory().clearContent();
 				DragonSpoils.reward(p, 1f);

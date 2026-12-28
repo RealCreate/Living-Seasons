@@ -17,13 +17,13 @@ import java.util.Locale;
  * higher than 3.3 blocks, because that is what the roads, bridges and mines between villages leave free.
  */
 public enum CartTier {
-	HANDCART(3, 1, 1, 1f, 1.5f, 1.0f, 0.70f, 1.4f, 1.4f, List.of()),
-	FARM_CART(6, 1, 2, 1f, 2.1f, 1.2f, 0.80f, 1.7f, 1.7f, List.of(planks(32), of(Items.IRON_INGOT, 8), of(Items.LEATHER, 4), of(Items.CHEST, 1))),
-	WAGON(9, 2, 2, 1.05f, 2.8f, 1.3f, 0.85f, 2.0f, 1.9f, List.of(planks(48), of(Items.IRON_INGOT, 24), of(Items.LEATHER, 8), of(Items.CHEST, 1))),
-	MERCHANT_WAGON(12, 2, 3, 1.1f, 3.0f, 1.4f, 0.90f, 2.0f, 1.9f, List.of(planks(64), of(Items.IRON_BLOCK, 4), of(Items.GOLD_INGOT, 12), of(Items.LEATHER, 16), of(Items.CHEST, 2))),
-	GRAND_WAGON(18, 2, 4, 1.15f, 3.2f, 1.45f, 0.95f, 2.0f, 1.9f, List.of(planks(96), of(Items.IRON_BLOCK, 8), of(Items.GOLD_BLOCK, 4), of(Items.DIAMOND, 6), of(Items.CHEST, 2))),
+	HANDCART(3, 1, 1, 0, 0, 1f, 1.5f, 1.0f, 0.70f, 1.4f, 1.4f, List.of()),
+	FARM_CART(6, 1, 2, 0, 0, 1f, 2.1f, 1.2f, 0.80f, 1.7f, 1.7f, List.of(planks(32), of(Items.IRON_INGOT, 8), of(Items.LEATHER, 4), of(Items.CHEST, 1))),
+	WAGON(9, 2, 2, 0, 2, 1.05f, 2.8f, 1.3f, 0.85f, 2.0f, 1.9f, List.of(planks(48), of(Items.IRON_INGOT, 24), of(Items.LEATHER, 8), of(Items.CHEST, 1))),
+	MERCHANT_WAGON(12, 2, 2, 1, 2, 1.1f, 3.0f, 1.4f, 0.90f, 2.0f, 1.9f, List.of(planks(64), of(Items.IRON_BLOCK, 4), of(Items.GOLD_INGOT, 12), of(Items.LEATHER, 16), of(Items.CHEST, 2))),
+	GRAND_WAGON(18, 2, 2, 2, 2, 1.15f, 3.2f, 1.45f, 0.95f, 2.0f, 1.9f, List.of(planks(96), of(Items.IRON_BLOCK, 8), of(Items.GOLD_BLOCK, 4), of(Items.DIAMOND, 6), of(Items.CHEST, 2))),
 	/** Long and open, for large animals and small dragons, with three pairs of animals in front. */
-	DRAGON_WAGON(24, 6, 4, 1.15f, 5.2f, 1.8f, 0.92f, 2.1f, 1.9f, List.of(planks(128), of(Items.IRON_BLOCK, 12), of(Items.GOLD_BLOCK, 4), of(Items.SHIELD, 4), of(Items.LEATHER, 32)));
+	DRAGON_WAGON(24, 6, 2, 2, 4, 1.15f, 5.2f, 1.8f, 0.92f, 2.1f, 1.9f, List.of(planks(128), of(Items.IRON_BLOCK, 12), of(Items.GOLD_BLOCK, 4), of(Items.SHIELD, 4), of(Items.LEATHER, 32)));
 
 	/** Something that the step up to a level takes: any item of a tag, or this item. */
 	public record Cost(@Nullable TagKey<Item> tag, Item item, int count) {
@@ -63,6 +63,10 @@ public enum CartTier {
 	public final int animals;
 	/** How many can sit on it, the driver included. */
 	public final int seats;
+	/** Seats at the back, that look at the road behind. */
+	public final int tail;
+	/** Places to sit between the load. Animals on the cart take them away. */
+	public final int bed;
 	public final float pace;
 	public final float length;
 	public final float width;
@@ -74,10 +78,12 @@ public enum CartTier {
 	/** What it takes to get to this level from the one before. */
 	public final List<Cost> costs;
 
-	CartTier(int rows, int animals, int seats, float pace, float length, float width, float floor, float boxWidth, float boxHeight, List<Cost> costs) {
+	CartTier(int rows, int animals, int bench, int tail, int bed, float pace, float length, float width, float floor, float boxWidth, float boxHeight, List<Cost> costs) {
 		this.slots = rows * 9;
 		this.animals = animals;
-		this.seats = seats;
+		this.seats = bench + tail + bed;
+		this.tail = tail;
+		this.bed = bed;
 		this.pace = pace;
 		this.length = length;
 		this.width = width;
@@ -93,6 +99,11 @@ public enum CartTier {
 
 	private static Cost of(Item item, int n) {
 		return new Cost(null, item, n);
+	}
+
+	/** The driver's bench. */
+	public int benchSeats() {
+		return seats - tail - bed;
 	}
 
 	public int level() {

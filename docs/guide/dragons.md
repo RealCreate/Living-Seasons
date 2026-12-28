@@ -52,7 +52,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 
 ![Dragon armor at level III, with its wings](../dragon-armor.png)
 
-Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and now and then its **wings** (at the latest from every fourth dragon). A **dragon forge** ([recipe](recipes.md#dragon-forge)) puts them on the armor you already have. It keeps its runes and its name, and diamond can still become netherite.
+Everyone who helps to defeat the Ender Dragon gets **dragon scales**, and the first one also gives you its **wings**. Later dragons do so now and then, at the latest every fourth. Minecraft's elytra no longer exist in new land: dragon wings take their place. A **dragon forge** ([recipe](recipes.md#dragon-forge)) puts them on the armor you already have. It keeps its runes and its name, and diamond can still become netherite.
 
 1. **Learn it.** Dragoncraft is a skill of its own, and it starts with a **Dragonsmith's Scroll**, which can be read only in the End. End city chests hold one now and then.
 2. **Scales onto armor**, in three levels (Dragoncraft 1, 15 and 40). Every level makes the armor stronger, and each piece can do something:
