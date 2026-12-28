@@ -124,7 +124,7 @@ public final class Runes {
 
 	/** How many different runes an item can hold: the better its material, the more. Told by what repairs it, so it works for other mods too. */
 	public static int slots(ItemStack stack, SkillData data) {
-		int extra = data.has(Perk.DEEP_CARVER) ? 1 : 0;
+		int extra = (data.has(Perk.DEEP_CARVER) ? 1 : 0) + (FireOpal.isSet(stack) ? 1 : 0);
 		Repairable repairable = stack.get(DataComponents.REPAIRABLE);
 		if (repairable == null || repairable.items().size() == 0) {
 			return 5 + extra;

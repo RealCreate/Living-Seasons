@@ -60,14 +60,30 @@ public final class RuneConfig {
 	/** Dust that stands in for a missing rune. A rune crushed in the crafting grid gives one dust of its kind. */
 	public int dustPerRune = 3;
 	/** Chance of a rune in a treasure chest near the start, and how much more with every danger level (0 to 20) further out. */
-	public float chestRuneChance = 0.45f;
-	public float chestRuneChancePerLevel = 0.05f;
+	public float chestRuneChance = 0.6f;
+	public float chestRuneChancePerLevel = 0.07f;
 	/** Chance of a rune from a monster you fought yourself, and how much more with every danger level. */
-	public float monsterRuneChance = 0.03f;
-	public float monsterRuneChancePerLevel = 0.004f;
-	/** The danger level where greater runes begin, and the chance there that a rune is greater. Three levels further out it is twice that, six levels three times. */
-	public int greaterRunesFromLevel = 5;
+	public float monsterRuneChance = 0.04f;
+	public float monsterRuneChancePerLevel = 0.006f;
+	/** The danger level where greater runes begin, and the chance there that a rune is greater. Two levels further out it is twice that, four levels three times. */
+	public int greaterRunesFromLevel = 3;
 	public float greaterRuneChance = 0.15f;
+
+	/** Which set of default numbers this file was written with. */
+	private int balance;
+
+	/** Numbers that nobody changed follow when the defaults do: a file remembers those of the version that wrote it. */
+	private void rebalance() {
+		if (balance < 1) {
+			RuneConfig now = new RuneConfig();
+			chestRuneChance = chestRuneChance == 0.45f ? now.chestRuneChance : chestRuneChance;
+			chestRuneChancePerLevel = chestRuneChancePerLevel == 0.05f ? now.chestRuneChancePerLevel : chestRuneChancePerLevel;
+			monsterRuneChance = monsterRuneChance == 0.03f ? now.monsterRuneChance : monsterRuneChance;
+			monsterRuneChancePerLevel = monsterRuneChancePerLevel == 0.004f ? now.monsterRuneChancePerLevel : monsterRuneChancePerLevel;
+			greaterRunesFromLevel = greaterRunesFromLevel == 5 ? now.greaterRunesFromLevel : greaterRunesFromLevel;
+		}
+		balance = 1;
+	}
 
 	private static List<Step> defaults() {
 		return new ArrayList<>(List.of(
@@ -108,6 +124,7 @@ public final class RuneConfig {
 					}
 				}
 			}
+			INSTANCE.rebalance();
 			INSTANCE.sanitize();
 			try (Writer writer = Files.newBufferedWriter(path)) {
 				GSON.toJson(INSTANCE, writer);
