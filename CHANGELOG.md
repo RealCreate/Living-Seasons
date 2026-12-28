@@ -3,6 +3,26 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.54.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The harness sits on the horses.** On a slope it used to float above them. Now every strap, bar and chain follows the animal that wears it, uphill, downhill and in a bend.
+- **Reins that move.** They run from the driver's hands over the backs to the mouths. They swing with every step, are cracked when you set off and go tight when you brake.
+- **Animals that walk.** Horses, donkeys, mules and llamas in front of a cart now move their legs. They lean into the harness when they pull, hold back when you brake, nod, look into the bend, and tilt with the slope. No two of them walk in step.
+- **More seats.** A Wagon takes 4 players, a Merchant's Wagon 5, a Grand Wagon 6 and a Dragon Wagon 8. The new seats are on boards between the load. When the driver gets off, the next player has the reins.
+- **Ride along with a trader caravan.** Click its cart with an empty hand. Two players fit, it costs nothing, and the caravan drives faster when nobody walks beside it. A trader from a village that distrusts you won't take you.
+
+## 1.52.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have. The changes to trees and elytra show in land that is not generated yet.
+
+- **No more trees hanging over runestones and roads.** Clearing the space for a runestone where roads join cut through the trunks around it. Trees now keep away from it, and the trees of Biomes O' Plenty also keep off the roads.
+- **Greenhouses work.** Crops, stems, berries, cocoa and saplings grow all winter under a glass roof. Snow slides off glass, so the roof stays bright and doesn't break.
+- **No more elytra.** End ships have a Dragonsmith's Scroll in the frame instead, and no chest holds elytra, also in the buildings of other mods. The advancements that gave or asked for elytra have dragon wings and other dragon things now. `elytraInWorld` in `config/livingseasons-dragonarmor.json` brings elytra back.
+- **Your first Ender Dragon always gives you its wings.** If you beat dragons before and got none, the next one gives them.
+- Fixed: whoever fought the Ender Dragon in creative mode got no scales, wings or runes at all.
+
 ## 1.52.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.

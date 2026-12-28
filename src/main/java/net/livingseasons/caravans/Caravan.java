@@ -2,11 +2,13 @@ package net.livingseasons.caravans;
 
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carts.Cart;
+import net.livingseasons.carts.Carts;
 import net.livingseasons.caravans.Journey.Part;
 import net.livingseasons.caravans.Journey.Place;
 import net.livingseasons.danger.Danger;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.guards.Guard;
+import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.VillagerConfig;
 import net.livingseasons.villagers.Villages;
@@ -53,6 +55,8 @@ import java.util.concurrent.CompletableFuture;
 final class Caravan {
 	/** Blocks per tick: a player on foot keeps up with it. */
 	private static final double PACE = 0.17;
+	/** With players on board and nobody who walks along. */
+	private static final double FAST_PACE = 0.25;
 	private static final int EVERY = 5;
 	/** Nobody has to see it for this long, in ticks, before it is gone. */
 	private static final int FORGET = 20 * 40;
@@ -77,6 +81,7 @@ final class Caravan {
 	private long alarm = -1000;
 	private long robbers = -1;
 	private boolean ours;
+	private boolean hurried;
 	private final Set<UUID> greeted = new HashSet<>();
 
 	Caravan(Cart cart, Journey journey) {
@@ -146,6 +151,7 @@ final class Caravan {
 			return false;
 		}
 		greet(level);
+		hurried = !cart.guests().isEmpty() && level.players().stream().noneMatch(p -> p.getVehicle() != cart && !p.isSpectator() && p.distanceToSqr(cart) < 24 * 24);
 		llamas(level);
 		if (robbers >= 0 && now >= robbers) {
 			robbers = -1;
@@ -218,7 +224,8 @@ final class Caravan {
 
 	private void go(double x, double z) {
 		double top = cart.topSpeed();
-		cart.driveTo(new Vec3(x, cart.getY(), z), top <= 0 ? 0 : Math.min(1, PACE / top));
+		double pace = journey.part() == Part.ROAD && hurried ? FAST_PACE : PACE;
+		cart.driveTo(new Vec3(x, cart.getY(), z), top <= 0 ? 0 : Math.min(1, pace / top));
 	}
 
 	/** Goes there, and if a corner of the road is in the way, tries it further left and further right. */
@@ -466,6 +473,25 @@ final class Caravan {
 		return town == null ? "" : town.name();
 	}
 
+	/** Whether a player may ride along, and why not. */
+	Component asks(ServerPlayer player) {
+		ServerLevel level = player.level();
+		for (Place place : List.of(journey.to(), journey.from())) {
+			Towns.Town town = Caravans.town(level, place, null);
+			if (town != null && !Villages.standing(player, town).atLeast(Standing.STRANGER)) {
+				return Component.translatable("livingseasons.caravan.no_guest").withStyle(ChatFormatting.RED);
+			}
+		}
+		return Carts.WELCOME;
+	}
+
+	/** Tells someone who just got on where they are going. In the chat, because the game says above the hotbar how to get off. */
+	void aboard(ServerPlayer player) {
+		String name = name(player.level(), journey.to());
+		player.sendSystemMessage(journey.part() == Part.RESTING ? Component.translatable("livingseasons.caravan.aboard.rests")
+			: Component.translatable("livingseasons.caravan.aboard", name.isEmpty() ? journey.to().land().title() : name));
+	}
+
 	void helped(ServerPlayer player) {
 		if (journey.part() == Part.RESTING) {
 			return;
@@ -584,6 +610,7 @@ final class Caravan {
 		if (cart.level() instanceof ServerLevel level) {
 			guards(level).forEach(Entity::discard);
 		}
+		cart.guests().forEach(Entity::stopRiding);
 		cart.clearContent();
 		List.copyOf(cart.getPassengers()).forEach(Entity::discard);
 		cart.discard();

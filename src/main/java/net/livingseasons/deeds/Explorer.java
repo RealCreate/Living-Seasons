@@ -33,7 +33,7 @@ final class Explorer {
 	private static final double SPOT_AIM = Math.cos(Math.toRadians(3));
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-	/** Items that some advancement asks you to have, as "have/elytra". */
+	/** Items that some advancement asks you to have, as "have/totem_of_undying". */
 	private static final Map<Item, String> WANTED = new HashMap<>();
 	/** Items you can collect the kinds of, as kind and key. */
 	private static final Map<Item, String[]> COLLECTIONS = new HashMap<>();

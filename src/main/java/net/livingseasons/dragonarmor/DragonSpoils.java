@@ -24,8 +24,10 @@ import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -55,7 +57,17 @@ public final class DragonSpoils {
 			if (table.unwrapKey().filter(k -> k.identifier().getPath().equals("chests/end_city_treasure")).isPresent() && context.getRandom().nextFloat() < DragonConfig.INSTANCE.scrollChance) {
 				drops.add(new ItemStack(DragonArmor.SCROLL));
 			}
+			if (!DragonConfig.INSTANCE.elytraInWorld && table.unwrapKey().filter(k -> !k.identifier().getPath().startsWith("blocks/") && !k.identifier().getPath().startsWith("entities/")).isPresent()) {
+				drops.removeIf(stack -> stack.is(Items.ELYTRA)); // chests of other mods too
+			}
 		});
+	}
+
+	/** What hangs in the frame of an end ship, or of any other building, when the land is made: no elytra, but what teaches you to make better wings. */
+	public static void frame(ItemFrame frame) {
+		if (!DragonConfig.INSTANCE.elytraInWorld && frame.getItem().is(Items.ELYTRA)) {
+			frame.setItem(new ItemStack(DragonArmor.SCROLL), false);
+		}
 	}
 
 	/** Pays everyone who hurt a dragon outside our dragon fight. The fight pays for its own dragon, see {@link DragonFights#onKilled}. */
@@ -97,7 +109,8 @@ public final class DragonSpoils {
 		RandomSource random = player.getRandom();
 		Slain before = player.getAttachedOrElse(SLAIN, new Slain(0, 0));
 		int scales = Math.round(factor * (before.kills == 0 ? c.scalesFirstDragon : c.scalesMin + random.nextInt(c.scalesMax - c.scalesMin + 1)));
-		boolean wings = random.nextFloat() < c.wingsChance || before.dry + 1 >= c.wingsAtLatest;
+		boolean never = before.dry == before.kills;
+		boolean wings = never && c.wingsFromFirstDragon || random.nextFloat() < c.wingsChance || before.dry + 1 >= c.wingsAtLatest;
 		player.setAttached(SLAIN, new Slain(before.kills + 1, wings ? 0 : before.dry + 1));
 		for (int left = scales; left > 0; left -= 64) {
 			player.getInventory().placeItemBackInInventory(new ItemStack(DragonArmor.SCALE, Math.min(64, left)), Prediction.SERVER_ONLY);

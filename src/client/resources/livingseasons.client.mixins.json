@@ -29,6 +29,7 @@
 		"DragonArmorIconMixin",
 		"CapeLayerMixin",
 		"CarriedPoseMixin",
+		"PullingPoseMixin",
 		"LayerRenderStateAccessor",
 		"ItemStackRenderStateAccessor",
 		"ItemModelResolverMixin"

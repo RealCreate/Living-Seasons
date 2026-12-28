@@ -12,10 +12,20 @@ import net.livingseasons.runes.RunestoneBlock;
 import net.livingseasons.runes.Runestones;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -29,6 +39,8 @@ import java.util.UUID;
 /**
  * Generates villages and road junctions of a new world and looks for the runestones that should stand there.
  * Runs only when asked for: LS_ONLY=OldStonesTest. LS_SEED picks the seed.
+ * LS_TREES=20 looks at that many junctions in woods instead, for trees that hang in the air above the stone.
+ * LS_BIOME=minecraft:taiga makes the whole world of one biome, one that villages like.
  */
 public class OldStonesTest implements FabricClientGameTest {
 	private static final int VILLAGES = 6;
@@ -44,11 +56,35 @@ public class OldStonesTest implements FabricClientGameTest {
 		}
 		String seed = System.getenv().getOrDefault("LS_SEED", "4242");
 		context.runOnClient(client -> WorldSettings.pick(new WorldSettings()));
-		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+			s.setSeed(seed);
+			String biome = System.getenv("LS_BIOME");
+			if (biome != null) {
+				s.updateDimensions((registries, dimensions) -> {
+					var only = registries.lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(biome)));
+					var ground = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+					return dimensions.replaceOverworldGenerator(registries, new NoiseBasedChunkGenerator(new FixedBiomeSource(only), ground));
+				});
+			}
+		}).create()) {
 			var server = sp.getServer();
 			for (String command : new String[]{"gamerule send_command_feedback false", "gamerule show_advancement_messages false", "gamemode spectator @a", "gamerule advance_time false",
 					"gamerule advance_weather false", "time set 3000", "weather clear", "season set summer 3"}) {
 				server.runCommand(command);
+			}
+			if (System.getenv("LS_TREES") != null) {
+				List<BlockPos> hanging = server.computeOnServer(s -> hanging(s.overworld(), Integer.parseInt(System.getenv("LS_TREES"))));
+				context.runOnClient(client -> client.options.renderDistance().set(5));
+				for (int i = 0; i < Math.min(3, hanging.size()); i++) {
+					BlockPos at = hanging.get(i);
+					server.runCommand(server.computeOnServer(one -> view(one.overworld(), at)));
+					context.waitTicks(i == 0 ? 160 : 100);
+					context.takeScreenshot(TestScreenshotOptions.of("hanging_tree_" + i).withSize(1280, 720));
+				}
+				if (!hanging.isEmpty()) {
+					throw new AssertionError("Trees hang in the air above " + hanging.size() + " runestones, e.g. at " + hanging.getFirst().toShortString());
+				}
+				return;
 			}
 			boolean dial = SeasonsConfig.INSTANCE.seasonDial;
 			SeasonsConfig.INSTANCE.seasonDial = false;
@@ -145,6 +181,81 @@ public class OldStonesTest implements FabricClientGameTest {
 			}
 		}
 		return new Found(villages.size(), junctions, great, shrines);
+	}
+
+	/** The wayshrines in woods with wood right above them that is held by nothing. */
+	private static List<BlockPos> hanging(ServerLevel level, int wanted) {
+		RoadNetwork network = VillageRoads.network(level);
+		List<Village> villages = new ArrayList<>(network.villagesWithin(0, 0, 4000));
+		villages.sort(Comparator.comparingDouble(v -> v.distanceTo(0, 0)));
+		Set<Road> seen = new HashSet<>();
+		List<BlockPos> out = new ArrayList<>();
+		int looked = 0;
+		int stones = 0;
+		for (Village village : villages) {
+			for (RoadNetwork.Link link : network.linksOf(village)) {
+				Road road = network.road(link).orElse(null);
+				if (road == null || !seen.add(road)) {
+					continue;
+				}
+				for (int end : new int[]{0, road.length - 1}) {
+					OldStones.Place place = looked >= wanted ? null : OldStones.junction(network, road, end);
+					if (place == null) {
+						continue;
+					}
+					Holder<Biome> biome = level.getUncachedBiome(place.x() >> 2, road.y[end] >> 2, place.z() >> 2);
+					if (!biome.is(BiomeTags.IS_FOREST) && !biome.is(BiomeTags.IS_TAIGA)) {
+						continue;
+					}
+					looked++;
+					for (int dx = -1; dx <= 1; dx++) {
+						for (int dz = -1; dz <= 1; dz++) {
+							level.getChunk((place.x() >> 4) + dx, (place.z() >> 4) + dz);
+						}
+					}
+					List<BlockPos> found = new ArrayList<>();
+					find(level, place.x(), place.z(), 0, RuneKind.WAYSHRINE, found);
+					stones += found.size();
+					BlockPos stone = found.isEmpty() ? new BlockPos(place.x(), road.y[end], place.z()) : found.getFirst();
+					boolean loose = false;
+					for (BlockPos at : BlockPos.betweenClosed(stone.offset(-1, 1, -1), stone.offset(1, 16, 1))) {
+						loose |= level.getBlockState(at).is(BlockTags.LOGS) && !held(level, at.immutable());
+					}
+					if (loose) {
+						System.out.println("[OldStones]   a tree hangs above " + stone.toShortString() + " in " + level.getBiome(stone).getRegisteredName());
+						out.add(stone);
+					}
+				}
+			}
+			if (looked >= wanted) {
+				break;
+			}
+		}
+		System.out.printf("[OldStones] %d junctions in woods, %d with a stone, %d trees hang over one%n", looked, stones, out.size());
+		if (stones == 0) {
+			throw new AssertionError("No runestone in the woods, nothing was tested");
+		}
+		return out;
+	}
+
+	/** Whether a piece of wood is joined to the ground by more wood. */
+	private static boolean held(ServerLevel level, BlockPos wood) {
+		Set<BlockPos> seen = new HashSet<>(Set.of(wood));
+		List<BlockPos> open = new ArrayList<>(List.of(wood));
+		while (!open.isEmpty()) {
+			BlockPos at = open.removeLast();
+			var below = level.getBlockState(at.below());
+			if (seen.size() > 4000 || below.isSolidRender() && !below.is(BlockTags.LOGS) && !below.is(BlockTags.LEAVES)) {
+				return true;
+			}
+			for (BlockPos next : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+				if (!seen.contains(next) && level.getBlockState(next).is(BlockTags.LOGS)) {
+					seen.add(next.immutable());
+					open.add(next.immutable());
+				}
+			}
+		}
+		return false;
 	}
 
 	private static void find(ServerLevel level, double x, double z, int reach, RuneKind kind, List<BlockPos> out) {

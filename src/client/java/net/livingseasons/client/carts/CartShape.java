@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
  * cart fits any resource pack, and any planks can be its wood. x is to the left, y up and z ahead, in blocks.
  */
 final class CartShape extends Timber {
-	private static final int LEATHER = 0xFF8A5A3A;
 	private static final int BRIGHT = 0xF000F0;
 
 	private final CartRenderState s;
@@ -44,8 +43,11 @@ final class CartShape extends Timber {
 		}
 		wheels();
 		bench();
-		if (tier.seats > 2) {
+		if (tier.tail > 0) {
 			tailgate();
+		}
+		for (int i = 0; i < s.bedRows; i++) {
+			board(len - 0.95f - 0.9f * i);
 		}
 		if (!s.carrying) {
 			cargo();
@@ -64,7 +66,6 @@ final class CartShape extends Timber {
 			}
 		}
 		lamps();
-		shafts();
 	}
 
 	// --- Parts ---
@@ -373,6 +374,15 @@ final class CartShape extends Timber {
 		pop();
 	}
 
+	/** A board across the cart to sit on, only there while someone does. */
+	private void board(float z) {
+		box(s.wood, WHITE, -half, floor + 0.27f, z - 0.19f, half, floor + 0.33f, z + 0.17f);
+		for (int e = -1; e <= 1; e += 2) {
+			float x = e * (half - 0.08f);
+			box(s.wood, DARK, x - 0.05f, floor, z - 0.14f, x + 0.05f, floor + 0.27f, z + 0.12f);
+		}
+	}
+
 	/** The seat at the back. */
 	private void tailgate() {
 		box(s.wood, WHITE, -half, floor + 0.04f, -len - 0.34f, half, floor + 0.1f, -len);
@@ -391,6 +401,10 @@ final class CartShape extends Timber {
 		int[] order = {0, 3, 5, 6, 1, 2, 4, 7};
 		for (int i = 0; i < Math.min(s.load, 8); i++) {
 			int cell = order[i];
+			if (cell / 2 >= 4 - Math.ceil((s.bedRows * 0.9f - 0.12f) / cellZ - 0.15f)) {
+				// Someone sits there.
+				continue;
+			}
 			push();
 			at.translate((cell % 2 == 0 ? 0.5f : -0.5f) * cellX, floor, -len + 0.08f + cellZ * (cell / 2 + 0.5f)).rotateY((cell * 37 % 11 - 5) * 0.035f);
 			float h = size / 2;
@@ -599,97 +613,5 @@ final class CartShape extends Timber {
 		region(s.lamp, -2 * p, -2 * p, -2 * p, 2 * p, 0, 2 * p, 1, 0, 5, 2, 1, 10, 5, 14);
 		light = before;
 		pop();
-	}
-
-	/** The pole or shafts between the cart and its animals, with traces and reins. */
-	private void shafts() {
-		float reach = tier.reach() - len;
-		push();
-		at.translate(0, floor - 0.14f, len).rotateY((float) Math.toRadians(-s.steer));
-		// The body tilts with the land, and the shafts end where the animals are.
-		float end = Math.clamp(s.ahead - s.lift + 0.72f - (floor - 0.14f) - (float) Math.sin(Math.toRadians(s.pitch)) * tier.reach(), -1.3f, 1.3f);
-		float tip = reach + 0.62f;
-		boolean pair = tier.animals > 1;
-		if (pair) {
-			beam(s.wood, DARK, 0, 0, 0, 0, end, tip, 0.09f);
-			beam(s.wood, WHITE, -0.72f, 0.06f, 0.42f, 0.72f, 0.06f, 0.42f, 0.08f);
-			beam(s.wood, WHITE, -0.6f, end + 0.05f, tip - 0.05f, 0.6f, end + 0.05f, tip - 0.05f, 0.07f);
-			box(s.metal, WHITE, -0.07f, 0, 0.36f, 0.07f, 0.12f, 0.48f);
-		} else {
-			for (int e = -1; e <= 1; e += 2) {
-				beam(s.wood, DARK, e * half * 0.8f, 0, -0.1f, e * 0.45f, end * 0.55f, reach * 0.5f, 0.07f);
-				beam(s.wood, DARK, e * 0.45f, end * 0.55f, reach * 0.5f, e * 0.42f, end, tip, 0.07f);
-			}
-			if (s.team.isEmpty()) {
-				beam(s.wood, WHITE, -0.42f, end, tip - 0.06f, 0.42f, end, tip - 0.06f, 0.06f);
-			}
-		}
-		int count = s.team.size();
-		for (int i = 0; i < Math.min(count, 2) && !s.far; i++) {
-			push();
-			at.translate(0, 0, reach);
-			harness(s.team.get(i), count == 1 ? 0 : i == 0 ? 0.52f : -0.52f, end - 0.72f, 0.06f, (pair ? 0.42f : 0.3f) - reach, true);
-			pop();
-		}
-		// The pairs in front pull on a chain.
-		float tipX = 0;
-		float tipY = end + 0.05f;
-		float tipZ = tip;
-		for (int row = 1; row < s.pairs.size() + 1; row++) {
-			CartRenderState.Pair p = s.pairs.get(row - 1);
-			float feet = p.y() - s.lift - (floor - 0.14f);
-			double a = Math.toRadians(-p.turn());
-			float sin = (float) Math.sin(a);
-			float cos = (float) Math.cos(a);
-			float tree = -1.2f;
-			beam(s.metal, DARK, tipX, tipY, tipZ, p.x() + sin * tree, feet + 0.62f, p.z() + cos * tree, 0.05f);
-			tipX = p.x() + sin * 0.62f;
-			tipY = feet + 0.77f;
-			tipZ = p.z() + cos * 0.62f;
-			push();
-			at.translate(p.x(), 0, p.z()).rotateY((float) a);
-			boolean two = row * 2 + 1 < count;
-			if (two) {
-				beam(s.wood, DARK, 0, feet + 0.62f, tree, 0, feet + 0.72f, 0.62f, 0.08f);
-				beam(s.wood, WHITE, -0.6f, feet + 0.77f, 0.57f, 0.6f, feet + 0.77f, 0.57f, 0.07f);
-			}
-			beam(s.wood, WHITE, two ? -0.72f : -0.36f, feet + 0.64f, tree, two ? 0.72f : 0.36f, feet + 0.64f, tree, 0.07f);
-			for (int i = row * 2; i < Math.min(count, row * 2 + 2) && !s.far; i++) {
-				harness(s.team.get(i), !two ? 0 : i % 2 == 0 ? 0.52f : -0.52f, feet, feet + 0.64f, tree, false);
-			}
-			pop();
-		}
-		pop();
-	}
-
-	/** The straps of one animal. z 0 is its middle. */
-	private void harness(CartRenderState.Girth girth, float x, float feet, float fromY, float fromZ, boolean first) {
-		float low = feet + girth.low();
-		float high = feet + girth.high();
-		float w = girth.half() + 0.02f;
-		float strap = low + (high - low) * 0.55f;
-		float front = girth.front() > 0 ? girth.front() : 0.5f;
-		float z = 0.16f;
-		for (int e = -1; e <= 1; e += 2) {
-			// The traces that pull run along the flanks to the chest.
-			beam(s.leather, LEATHER, x + e * 0.3f, fromY, fromZ, x + e * (w + 0.01f), strap, -0.5f, 0.045f);
-			beam(s.leather, LEATHER, x + e * (w + 0.01f), strap, -0.5f, x + e * (w + 0.01f), strap, front, 0.05f);
-			box(s.leather, LEATHER, x + e * w - 0.02f, low - 0.03f, z, x + e * w + 0.02f, high + 0.03f, z + 0.11f);
-			box(s.metal, WHITE, x + e * (w + 0.035f) - 0.01f, strap - 0.05f, z + 0.005f, x + e * (w + 0.035f) + 0.01f, strap + 0.05f, z + 0.105f);
-			if (s.reins && first) {
-				float hand = tier.bench() + 0.42f - (floor - 0.14f);
-				beam(s.leather, LEATHER, e * 0.08f, hand, 0.3f - (tier.reach() - len), x + e * 0.15f, high + 0.14f, front - 0.1f, 0.025f);
-			}
-		}
-		box(s.leather, LEATHER, x - w, low - 0.04f, z, x + w, low, z + 0.11f);
-		box(s.leather, LEATHER, x - w, high, z, x + w, high + 0.035f, z + 0.11f);
-		if (girth.front() > 0) {
-			box(s.leather, LEATHER, x - w - 0.02f, strap - 0.05f, front, x + w + 0.02f, strap + 0.05f, front + 0.035f);
-		}
-		if (tier.ordinal() >= CartTier.WAGON.ordinal()) {
-			// A rug in the colors of the cart.
-			box(s.cloth, WHITE, x - w - 0.03f, high - 0.24f, -0.34f, x + w + 0.03f, high + 0.03f, 0.12f);
-			box(s.stripes, WHITE, x - w - 0.04f, high - 0.3f, -0.35f, x + w + 0.04f, high - 0.24f, 0.13f);
-		}
 	}
 }
