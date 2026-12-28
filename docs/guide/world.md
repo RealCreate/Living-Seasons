@@ -34,7 +34,7 @@ A volcano stands in many a stretch of land and sea, never within 700 blocks of t
 
 Put a piece of gear and a fire opal into a smithing table. No template is needed. The gear keeps everything it has, and gets **room for one more [rune](skills.md#runes)**. Each piece takes one opal.
 
-Only volcanoes in land that was made with version 1.53.0 or later have them.
+Only volcanoes in land that was made with version 1.55.0 or later have them.
 
 ## Villages
 
