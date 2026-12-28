@@ -30,7 +30,9 @@
 		"PullingPoseMixin",
 		"LayerRenderStateAccessor",
 		"ItemStackRenderStateAccessor",
-		"ItemModelResolverMixin"
+		"ItemModelResolverMixin",
+		"UseDragonMixin",
+		"CameraShakeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

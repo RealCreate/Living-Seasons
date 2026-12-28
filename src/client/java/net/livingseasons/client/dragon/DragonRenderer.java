@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -16,6 +17,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import org.joml.Vector3f;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -44,7 +46,7 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 					return;
 				}
 				// It breathes slowly, and flares up with the fire in its throat.
-				float glow = Math.min(1, 0.82f + 0.18f * Mth.sin(state.ageInTicks * 0.06f) + state.jaw * 0.2f);
+				float glow = Math.min(1, 0.82f + 0.18f * Mth.sin(state.ageInTicks * 0.06f) + state.jaw * 0.2f) * (1 - 0.55f * state.doze);
 				out.order(1).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucentEmissive(GLOW.get(state.kind)), LightCoordsUtil.FULL_BRIGHT,
 					OverlayTexture.NO_OVERLAY, ARGB.white(glow), null, state.outlineColor);
 			}
@@ -54,6 +56,16 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 	/** For a dragon with looks of its own: without the marks of the others. */
 	protected DragonRenderer(EntityRendererProvider.Context context, DragonModel model) {
 		super(context, model, 1.4f);
+		addLayer(new RenderLayer<>(this) {
+			@Override
+			public void submit(PoseStack stack, SubmitNodeCollector out, int light, DragonRenderState state, float yRot, float xRot) {
+				// Nothing to draw: it tells the dragon where its mouth is, for its breath.
+				if (state.dragon != null && (state.jaw > 0 || state.dragon.isBreathing())) {
+					Vector3f at = getParentModel().mouth(stack);
+					state.dragon.drawMouth(Minecraft.getInstance().gameRenderer.mainCamera().position().add(at.x, at.y, at.z));
+				}
+			}
+		});
 	}
 
 	@Override
@@ -87,7 +99,23 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		state.pitch = Mth.lerp(partial, dragon.pitchO, dragon.pitch);
 		state.roll = Mth.lerp(partial, dragon.rollO, dragon.roll);
 		state.jaw = Mth.lerp(partial, dragon.jawO, dragon.jaw);
-		state.sit = Mth.lerp(partial, dragon.sitO, dragon.sit);
+		state.haunch = Mth.lerp(partial, dragon.haunchO, dragon.haunch);
+		state.lie = Mth.lerp(partial, dragon.lieO, dragon.lie);
+		state.doze = Mth.lerp(partial, dragon.dozeO, dragon.doze);
+		state.carry = Mth.lerp(partial, dragon.carryO, dragon.carry);
+		state.lids = Mth.lerp(partial, dragon.lidsO, dragon.lids);
+		state.slope = Mth.lerp(partial, dragon.slopeO, dragon.slope);
+		state.lean = Mth.lerp(partial, dragon.leanO, dragon.lean);
+		state.sink = Mth.lerp(partial, dragon.sinkO, dragon.sink);
+		for (int leg = 0; leg < 4; leg++) {
+			state.stand[leg] = Mth.lerp(partial, dragon.standO[leg], dragon.stand[leg]);
+		}
+		state.gesture = dragon.gesture;
+		state.gestureAt = Mth.lerp(partial, dragon.gestureAtO, dragon.gestureAt);
+		state.gestureSide = dragon.gestureSide;
+		Minecraft game = Minecraft.getInstance();
+		state.ridden = game.options.getCameraType().isFirstPerson() && game.getCameraEntity() != null && game.getCameraEntity().getVehicle() == dragon;
+		state.dragon = dragon;
 		state.saddled = dragon.isSaddled();
 	}
 

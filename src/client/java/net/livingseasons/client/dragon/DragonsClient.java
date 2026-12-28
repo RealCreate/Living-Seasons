@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.client.skills.SkillsClient;
 import net.livingseasons.dragon.Dragon;
@@ -52,6 +54,8 @@ public final class DragonsClient {
 		KeyMapping breath = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_breath", InputConstants.KEY_R, SkillsClient.CATEGORY));
 		KeyMapping bolts = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_bolts", InputConstants.KEY_G, SkillsClient.CATEGORY));
 		BreathParticle.init();
+		ClientTickEvents.END_CLIENT_TICK.register(DragonTouch::tick);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, LivingSeasons.id("dragon_card"), DragonTouch::draw);
 		BlockColorRegistry.register(List.<BlockTintSource>of(state -> 0xff000000 | state.getValue(WakingEggBlock.KIND).color), Dragons.EGG);
 		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, LivingSeasons.id("dragon"), EggColor.CODEC);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

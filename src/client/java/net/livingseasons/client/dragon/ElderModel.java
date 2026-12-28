@@ -20,12 +20,30 @@ public class ElderModel extends DragonModel {
 	private final ModelPart star;
 	private final ModelPart[] crystals = new ModelPart[14];
 	private final List<ModelPart[]> beard = new ArrayList<>();
+	/** What stands between the eyes of its rider and the world. */
+	private final List<ModelPart> blocking = new ArrayList<>();
 	private final ModelPart[][] whiskers = new ModelPart[2][3];
 
 	public ElderModel(ModelPart root) {
-		super(root);
-		lower = new Wing[]{new Wing(body, "b", "left", 1), new Wing(body, "b", "right", -1)};
+		this(root, skins("elder", 320, 224, "", "b"));
+	}
+
+	private ElderModel(ModelPart root, Membrane[] skins) {
+		super(root, skins);
+		lower = new Wing[]{new Wing(body, "b", "left", 1, skins[2]), new Wing(body, "b", "right", -1, skins[3])};
+		blocking.add(saddle);
+		for (int i = 0; i < 5; i++) {
+			blocking.add(body.getChild("blade_body" + i));
+		}
+		for (int i = 0; i < neck.length; i++) {
+			blocking.add(neck[i].getChild("blade_neck" + (i + 1)));
+		}
+		blocking.add(body.getChild("relic0"));
+		blocking.add(body.getChild("relic1"));
+		blocking.add(neck[2].getChild("relic3"));
 		ring = head.getChild("halo").getChild("ring");
+		// Its crystals would sweep through the middle of the view.
+		blocking.add(head.getChild("halo"));
 		heart = body.getChild("heart");
 		star = tail[tail.length - 1].getChild("star");
 		for (int i = 0; i < crystals.length; i++) {
@@ -53,30 +71,58 @@ public class ElderModel extends DragonModel {
 	}
 
 	@Override
-	public void setupAnim(DragonRenderState state) {
-		super.setupAnim(state);
+	protected void skins(DragonRenderState s) {
+		float air = Mth.smoothstep(s.air), beat = Dragon.swing(s.wing);
+		// The upper skin ends over the root of the lower wing.
+		stretch(upper(0), air, beat, s.beat, 0.62f, 1.3f);
+		stretch(upper(1), air, beat, s.beat, 0.62f, 1.3f);
+		for (Wing w : lower) {
+			stretch(w, air, beat - LATE, s.beat, 0.8f, 0.5f);
+		}
+	}
+
+	private static final float[] DUCKED = {0.4f, 0.24f, 0, -0.3f, -0.34f}, NO = new float[5];
+
+	@Override
+	protected float[] ducked(DragonRenderState s) {
+		return ((ElderState) s).ridden ? DUCKED : NO;
+	}
+
+	/** So much later the lower wings beat than the upper ones, in radians. */
+	private static final float LATE = 0.45f;
+
+	/** Keeps a lower wing under the upper one on its side, part by part, so that they never touch. */
+	private static void below(Wing low, Wing high, float air) {
+		float k = low.sign;
+		float one = high.wing.zRot * k, two = one + high.mid.zRot * k;
+		float a = Math.max(low.wing.zRot * k, one + 0.2f);
+		float b = Math.max(a + low.mid.zRot * k, Math.max(one, two) + 0.14f);
+		float c = Math.max(b + low.tip.zRot * k, two + 0.12f);
+		low.wing.zRot = Mth.lerp(air, low.wing.zRot, k * a);
+		low.mid.zRot = Mth.lerp(air, low.mid.zRot, k * (b - a));
+		low.tip.zRot = Mth.lerp(air, low.tip.zRot, k * (c - b));
+	}
+
+	@Override
+	protected void pose(DragonRenderState state) {
+		super.pose(state);
 		ElderState s = (ElderState) state;
 		float air = Mth.smoothstep(s.air);
 		float time = s.ageInTicks;
-		float sleep = Mth.smoothstep(s.sleep);
 
-		// Asleep it lies coiled, with its head by its side and the tail around it.
-		for (int i = 0; i < neck.length; i++) {
-			add(neck[i], sleep * (i < 3 ? 0.36f : i < 5 ? 0.02f : -0.24f), sleep * 0.3f, 0);
+		for (ModelPart part : blocking) {
+			part.visible = !s.ridden && (part != saddle || s.saddled);
 		}
-		for (int i = 0; i < tail.length; i++) {
-			add(tail[i], 0, sleep * 0.16f, 0);
-		}
-		head.xRot += sleep * 0.05f;
 
 		// The lower wings beat a little after the upper ones, and not as far.
-		float beat = Dragon.swing(s.wing) - 0.95f;
+		float beat = Dragon.swing(s.wing) - LATE;
 		float breath = Mth.sin(time * 0.05f);
 		for (Wing w : lower) {
-			wings(w, air, beat, s.beat * 0.8f, time + 40, breath, s.sit);
-			w.wing.zRot += w.sign * (air * 0.16f + (1 - air) * 0.22f);
+			lowerWings(w, air, beat, s.beat * 0.8f, time + 40, breath);
 			w.wing.yRot -= w.sign * air * 0.2f;
 		}
+		below(lower[0], upper(0), air);
+		below(lower[1], upper(1), air);
 		// Racing it folds them all back like a falcon.
 		if (s.dash > 0.01f) {
 			for (Wing w : lower) {

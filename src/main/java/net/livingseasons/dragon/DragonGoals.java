@@ -4,8 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -41,12 +46,12 @@ final class DragonGoals {
 
 		@Override
 		public boolean canUse() {
-			return ready() && (across() > 18 || Math.abs(owner.getY() - dragon.getY()) > 7 || dragon.isFlying() && across() > 6);
+			return ready() && (across() > dragon.followsFrom() + 7 || Math.abs(owner.getY() - dragon.getY()) > 7 || dragon.isFlying() && across() > dragon.followsTo());
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return ready() && (dragon.isFlying() || across() > 10);
+			return ready() && (dragon.isFlying() || across() > dragon.followsFrom());
 		}
 
 		@Override
@@ -68,23 +73,267 @@ final class DragonGoals {
 				dragon.tryToTeleportToOwner();
 				return;
 			}
-			double high = inTheAir ? 2 : far > 7 ? 5 : 0;
+			double beside = dragon.followsTo();
+			double high = inTheAir ? 2 : far > beside + 4 ? 5 : 0;
 			Vec3 to = owner.position();
-			if (far < 7 && !inTheAir) {
-				// Beside the owner, not on their head.
-				Vec3 away = dragon.position().subtract(to).multiply(1, 0, 1);
-				away = away.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : away.normalize();
-				to = to.add(away.scale(2 + 1.5 * dragon.size()));
-			}
+			// Beside the owner, not on their head.
+			Vec3 away = dragon.position().subtract(to).multiply(1, 0, 1);
+			to = to.add((away.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : away.normalize()).scale(beside));
 			dragon.steer(to.add(0, high, 0), far > 24 ? 1.25 : 0.8);
 			if (dragon.tickCount % 40 == 0) {
-				stuck = dragon.position().distanceToSqr(last) < 2 && far > 7 ? stuck + 1 : 0;
+				stuck = dragon.position().distanceToSqr(last) < 2 && far > beside + 4 ? stuck + 1 : 0;
 				last = dragon.position();
 				if (stuck >= 3) {
 					dragon.tryToTeleportToOwner();
 					stuck = 0;
 				}
 			}
+		}
+	}
+
+	/** Stays where it is as long as it was told to. If something attacks its owner it gets up, and lies down again afterwards. */
+	static final class Rest extends Goal {
+		private final Dragon dragon;
+
+		Rest(Dragon dragon) {
+			this.dragon = dragon;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return dragon.isTame() && dragon.isOrderedToSit() && !busy() && !dragon.isInWater() && dragon.onGround() && !dragon.isFlying() && !BackToPost.far(dragon);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return dragon.isOrderedToSit() && !busy();
+		}
+
+		private boolean busy() {
+			return dragon.getTarget() != null && dragon.getTarget().isAlive() && !dragon.isPassenger();
+		}
+
+		@Override
+		public void start() {
+			dragon.getNavigation().stop();
+			dragon.setInSittingPose(true);
+		}
+
+		@Override
+		public void stop() {
+			dragon.setInSittingPose(false);
+		}
+	}
+
+	/** After a fight it goes back to the place where it was told to stay. */
+	static final class BackToPost extends Goal {
+		private final Dragon dragon;
+		private int left;
+
+		BackToPost(Dragon dragon) {
+			this.dragon = dragon;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP, Flag.LOOK));
+		}
+
+		static boolean far(Dragon dragon) {
+			BlockPos post = dragon.post();
+			return post != null && Vec3.atBottomCenterOf(post).distanceToSqr(dragon.position()) > Mth.square(2 + dragon.size());
+		}
+
+		@Override
+		public boolean canUse() {
+			return dragon.isTame() && dragon.getTarget() == null && !dragon.isPassenger() && !dragon.isVehicle() && !dragon.isLeashed() && far(dragon);
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			left = 400;
+		}
+
+		@Override
+		public void tick() {
+			BlockPos post = dragon.post();
+			if (post == null) {
+				return;
+			}
+			Vec3 to = Vec3.atBottomCenterOf(post);
+			if (--left <= 0 || to.distanceToSqr(dragon.position()) > 100 * 100) {
+				dragon.settleHere();
+				return;
+			}
+			double across = Math.hypot(to.x - dragon.getX(), to.z - dragon.getZ());
+			if (dragon.isYoung()) {
+				dragon.steer(to.add(0, across > 4 + 2 * dragon.size() ? 4 : 0, 0), 0.7);
+			} else {
+				dragon.getNavigation().moveTo(to.x, to.y, to.z, 1);
+			}
+		}
+
+		@Override
+		public void stop() {
+			dragon.getNavigation().stop();
+		}
+	}
+
+	/** Goes for whoever hurt its owner, also when it was told to stay. */
+	static final class Defend extends TargetGoal {
+		private final Dragon dragon;
+		private @Nullable LivingEntity foe;
+		private int seen;
+
+		Defend(Dragon dragon) {
+			super(dragon, false);
+			this.dragon = dragon;
+			setFlags(EnumSet.of(Flag.TARGET));
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity owner = dragon.isTame() && !dragon.isPassenger() ? dragon.getOwner() : null;
+			if (owner == null || owner.getLastHurtByMobTimestamp() == seen || dragon.isOrderedToSit() && dragon.distanceToSqr(owner) > 40 * 40) {
+				return false;
+			}
+			foe = owner.getLastHurtByMob();
+			return canAttack(foe, TargetingConditions.DEFAULT) && dragon.wantsToAttack(foe, owner);
+		}
+
+		@Override
+		public void start() {
+			dragon.setTarget(foe);
+			LivingEntity owner = dragon.getOwner();
+			if (owner != null) {
+				seen = owner.getLastHurtByMobTimestamp();
+			}
+			super.start();
+		}
+	}
+
+	/** Walks after its owner, and leaves them some room. */
+	static final class Follow extends Goal {
+		private final Dragon dragon;
+		private @Nullable LivingEntity owner;
+		private int next;
+
+		Follow(Dragon dragon) {
+			this.dragon = dragon;
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			owner = dragon.getOwner();
+			return owner != null && !dragon.isWild() && !dragon.unableToMoveToOwner() && dragon.distanceToSqr(owner) > Mth.square(dragon.followsFrom());
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return owner != null && owner.isAlive() && !dragon.getNavigation().isDone() && !dragon.unableToMoveToOwner() && dragon.distanceToSqr(owner) > Mth.square(dragon.followsTo());
+		}
+
+		@Override
+		public void start() {
+			next = 0;
+		}
+
+		@Override
+		public void stop() {
+			owner = null;
+			dragon.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			dragon.getLookControl().setLookAt(owner, 10, dragon.getMaxHeadXRot());
+			if (--next <= 0) {
+				next = adjustedTickDelay(10);
+				if (dragon.shouldTryTeleportToOwner()) {
+					dragon.tryToTeleportToOwner();
+				} else {
+					dragon.getNavigation().moveTo(owner, 1.15);
+				}
+			}
+		}
+	}
+
+	/** Wanders about, but not while its owner is busy in one place: then it settles down. */
+	static final class Stroll extends WaterAvoidingRandomStrollGoal {
+		private final Dragon dragon;
+
+		Stroll(Dragon dragon) {
+			super(dragon, 0.68);
+			this.dragon = dragon;
+		}
+
+		@Override
+		public boolean canUse() {
+			return !dragon.isCalm() && super.canUse();
+		}
+
+		@Override
+		protected @Nullable Vec3 getPosition() {
+			Vec3 to = super.getPosition();
+			LivingEntity owner = dragon.getOwner();
+			// Not onto its owner's toes.
+			return to != null && owner != null && !dragon.isYoung() && owner.position().distanceTo(to) < dragon.followsTo() ? null : to;
+		}
+	}
+
+	/** On its feet it turns in a bow, too. The game's own way would spin it round in a tick or two. */
+	static final class Walk extends MoveControl {
+		private final Dragon dragon;
+
+		Walk(Dragon dragon) {
+			super(dragon);
+			this.dragon = dragon;
+		}
+
+		@Override
+		public void tick() {
+			float before = dragon.getYRot();
+			boolean goes = operation == Operation.MOVE_TO;
+			super.tick();
+			if (goes) {
+				float want = dragon.getYRot();
+				dragon.setYRot(before);
+				dragon.turnFeet(want);
+				// It slows down for a sharp turn, or it would never get round.
+				float off = Mth.wrapDegrees(want - dragon.getYRot()) * Mth.DEG_TO_RAD;
+				dragon.setSpeed(dragon.getSpeed() * Math.max(0.12f, Mth.cos(off)));
+			}
+		}
+	}
+
+	/** The body follows the head as slowly as it follows the feet. */
+	static final class Body extends BodyRotationControl {
+		private final Dragon dragon;
+		private float spin;
+
+		Body(Dragon dragon) {
+			super(dragon);
+			this.dragon = dragon;
+		}
+
+		@Override
+		public void clientTick() {
+			float before = dragon.yBodyRot;
+			if (dragon.resting() != Dragon.UP && dragon.tickCount > 5) {
+				// It lies there and only its head turns.
+				spin = 0;
+				return;
+			}
+			super.clientTick();
+			float left = Mth.wrapDegrees(dragon.yBodyRot - before);
+			if (dragon.tickCount < 5) {
+				return;
+			}
+			spin = Dragon.ease(spin, left, dragon.agility() * 1.3f);
+			dragon.yBodyRot = before + (Math.abs(left) <= Math.abs(spin) || Math.abs(left) < 0.4f ? left : spin);
 		}
 	}
 
@@ -102,7 +351,7 @@ final class DragonGoals {
 		@Override
 		public boolean canUse() {
 			LivingEntity target = dragon.getTarget();
-			return target != null && target.isAlive() && dragon.canAttack(target) && !dragon.isVehicle() && !dragon.isOrderedToSit() && inBounds(target);
+			return target != null && target.isAlive() && dragon.canAttack(target) && !dragon.isVehicle() && !dragon.isPassenger() && inBounds(target);
 		}
 
 		/** A wild one does not leave its home, and a tame one does not leave its owner. */
