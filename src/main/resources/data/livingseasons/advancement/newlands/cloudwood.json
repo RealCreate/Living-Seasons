@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/moonglow","display":{"icon":{"id":"minecraft:white_wool"},"title":"Trees That Forgot to Land","description":"Find the Cloudwood","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

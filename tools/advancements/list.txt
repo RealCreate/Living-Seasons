@@ -120,6 +120,41 @@ all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 
 all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
 lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16
 
+@ newlands | Lands off the Map | The old maps end here. | livingseasons:mossy_wayshrine | moss_block
+aspen | - | yellow_dye | task | Leaves Like Coins | Find an Aspen Glade | biome/aspen_glade | birch_sapling x 8
+bluebell | aspen | blue_orchid | task | Do Not Pick Them All | Find a Bluebell Wood | biome/bluebell_wood | blue_dye x 16
+poppies | bluebell | poppy | task | Red to the Horizon | Find the Poppy Meadows | biome/poppy_meadows | red_dye x 16
+chalk | bluebell | calcite | task | White Under the Grass | Find the Chalk Downs | biome/chalk_downs | calcite x 32
+birch_taiga | aspen | birch_log | task | Where Two Forests Shake Hands | Find a Birch Taiga | biome/birch_taiga | sweet_berries x 16
+tundra | birch_taiga | red_carpet | goal | The Ground Is Blushing | Find the Red Tundra | biome/red_tundra | leather_boots + rabbit_stew x 2
+bog | birch_taiga | brown_dye | task | One Step at a Time | Find a Peat Bog | biome/peat_bog | coal x 32
+granite | tundra | granite | goal | The World's Oldest Floor | Find the Granite Shield | biome/granite_shield | polished_granite x 32
+olives | - | green_dye | task | Oil and Sunshine | Find an Olive Grove | biome/olive_grove | bread x 16
+cypress | olives | green_candle | task | Straight as Spears | Find the Cypress Hills | biome/cypress_hills | spruce_sapling x 8
+cypress_swamp | cypress | lily_pad | goal | Knees in the Water | Find a Cypress Swamp | biome/cypress_swamp | oak_boat + slime_ball x 8
+palm_grove | olives | sand | task | Shade at Last | Find a Palm Grove | biome/palm_grove | melon_slice x 16
+salt | palm_grove | quartz_block | goal | Mirror of the Sky | Find the Salt Flats | biome/salt_flats | glass x 32
+dragon_blood | palm_grove | red_mushroom | goal | It Bleeds Red Sap | Find the Dragon Blood Hills | biome/dragon_blood_hills | redstone x 32
+blossom | - | cherry_sapling | goal | Pink Above the Clouds | Find the Blossom Heights | biome/blossom_heights | pink_petals x 32
+bamboo_high | blossom | bamboo | goal | The Whispering Slopes | Find the Bamboo Highlands | biome/bamboo_highlands | scaffolding x 32
+cloud_forest | bamboo_high | vine | goal | Moss Made of Rain | Find a Cloud Forest | biome/cloud_forest | glow_berries x 16
+dappled | blossom | leaf_litter | task | Light Through the Leaves | Find a Dappled Forest | biome/dappled_forest | honey_bottle x 2
+moonglow | - | glowstone | goal | Night Never Quite Falls | Find a Moonglow Grove | biome/moonglow_grove | glowstone x 16
+amethyst_vale | moonglow | amethyst_cluster | goal | Purple Teeth in the Grass | Find the Amethyst Vale | biome/amethyst_vale | amethyst_shard x 32
+cloudwood | moonglow | white_wool | goal | Trees That Forgot to Land | Find the Cloudwood | biome/cloudwood | feather x 16 + white_wool x 16
+mushroom_woods | moonglow | red_mushroom_block | goal | Mind the Spores | Find the Mushroom Woods | biome/mushroom_woods | mushroom_stew x 2
+volcanic | - | basalt | goal | The Grass Gave Up | Find the Volcanic Fields | biome/volcanic_fields | blackstone x 32
+volcano | volcanic | lava_bucket | challenge | It Is Only Sleeping | Climb onto a volcano | biome/volcano | potion{fire_resistance} x 2 + obsidian x 8
+opal | volcano | livingseasons:fire_opal | challenge | A Coal That Never Cools | Bring a fire opal out of a crater | have/fire_opal | diamond x 6
+opal_set | opal | livingseasons:fire_opal_ore | challenge | Room for One More Rune | Set a fire opal into a piece of gear | opal_set | experience_bottle x 32
+lands_spring | - | pink_tulip | goal | Spring in Ten Lands | See 10 kinds of land in spring | kinds/land@spring x 10 | bone_meal x 32
+lands_summer | lands_spring | sunflower | goal | Summer in Ten Lands | See 10 kinds of land in summer | kinds/land@summer x 10 | golden_carrot x 8
+lands_fall | lands_summer | livingseasons:leaf_pile | goal | Fall in Ten Lands | See 10 kinds of land in fall | kinds/land@fall x 10 | pumpkin_pie x 16
+lands_winter | lands_fall | snow_block | goal | Winter in Ten Lands | See 10 kinds of land in winter | kinds/land@winter x 10 | rabbit_stew x 2 + leather_boots
+lands_year | lands_winter | clock | challenge | The Whole Painting | See 25 kinds of land in every season | kinds/land@spring x 25, kinds/land@summer x 25, kinds/land@fall x 25, kinds/land@winter x 25 | netherite_scrap x 4 + spyglass
+own_forty | volcano | filled_map | challenge | They Will Name One After You | Find 45 lands that only exist in Living Seasons | own_biomes x 45 | diamond_block x 2
+newlands_done | own_forty | recovery_compass | challenge | The Edge of Every Page | Finish every other page of this chapter | chapter | netherite_ingot x 2
+
 @ world | The Wide World | Go and see for yourself. | map | dirt_path_top
 far | - | leather_boots | task | Out of Earshot | Go 1,000 blocks from the center of the world | max/far x 1000 | bread x 16
 far_more | far | iron_boots | goal | Past the Edge of the Map | Go 5,000 blocks from the center of the world | max/far x 5000 | compass + golden_carrot x 8
@@ -162,7 +197,7 @@ village_many | village_five | emerald_block | challenge | Friend of the Realm | 
 quest | village | writable_book | task | Odd Jobs | Finish a quest for a villager | quest | emerald x 4
 quest_many | quest | paper | goal | The Name on Every Door | Finish 25 quests for villagers | quest x 25 | golden_apple x 2
 quest_masters | quest | lectern | challenge | Student of All Trades | Finish quests for 13 different masters | kinds/quest x 13 | diamond x 6 + experience_bottle x 16
-village_all | village_five | emerald_ore | challenge | Five Ways to Build a House | Visit a plains, desert, savanna, taiga and snowy village | place/village_plains, place/village_desert, place/village_savanna, place/village_taiga, place/village_snowy | bell + emerald x 24
+village_all | village_five | emerald_ore | challenge | Five Ways to Build a House | Visit villages built in 5 styles, from birch forest to desert | kinds/village_style x 5 | bell + emerald x 24
 road | village | coarse_dirt | task | It Must Lead Somewhere | Walk 100 blocks along a road between villages | road x 100 | cooked_beef x 4
 caravan | road | white_banner | task | Safe Travels | Fight for a trader caravan, and see it arrive at the next village | caravan | emerald x 6
 caravan_many | caravan | golden_horse_armor | goal | Friend of the Long Road | Help 8 trader caravans to the next village | caravan x 8 | emerald_block x 3 + golden_carrot x 8
@@ -201,6 +236,38 @@ sites_many | - | writable_book | goal | Travel Journal | Find 25 different place
 sites_most | sites_many | bookshelf | challenge | I Could Write a Book | Find 100 different places that someone left behind | sites x 100 | netherite_scrap x 4
 kinds_places | sites_many | lectern | challenge | Seen It All | Find 20 kinds of places | kinds/place x 20 | diamond x 12
 places_done | kinds_places | recovery_compass | challenge | The Last Explorer | Finish every other page of this chapter | chapter | livingseasons:ender_amber x 4 + firework_rocket x 64
+
+@ paths | Ink and Footprints | Your story, in your own hand. | livingseasons:rune_tablet | bookshelf
+choose | - | compass | task | The Road You Pick | Choose your main path in the book on K | path_chosen | bread x 16
+path_five | choose | iron_nugget | task | First Miles | Reach level 5 on any path | max/path x 5 | iron_ingot x 8
+path_ten | path_five | gold_nugget | goal | They Have a Word for You | Reach level 10 on any path | max/path x 10 | emerald x 16
+path_thirty | path_ten | diamond | challenge | The Long Way Is the Way | Reach level 30 on any path | max/path x 30 | netherite_scrap x 4
+path_fifty | path_thirty | netherite_ingot | challenge | A Legend, Walking | Reach level 50 on any path | max/path x 50 | netherite_ingot x 4
+path_all | path_ten | crossbow | goal | Five Pairs of Boots | Reach level 5 on all five paths | max/all_paths x 5 | experience_bottle x 24
+path_all_more | path_all | nether_star | challenge | All Roads Are Yours | Reach level 20 on all five paths | max/all_paths x 20 | netherite_ingot x 2
+quest | choose | paper | task | Something to Do Today | Finish a quest on a path | path_quest | experience_bottle x 8
+quest_many | quest | writable_book | goal | One Thing After Another | Finish 25 quests on paths | path_quest x 25 | diamond x 4
+quest_most | quest_many | lectern | challenge | Never a Dull Day | Finish 150 quests on paths | path_quest x 150 | netherite_ingot x 2
+quest_all | quest | book | goal | A Little of Everything, Twice | Finish a quest on each of the five paths | kinds/path_quest x 5 | emerald x 24
+pages | - | feather | task | Torn at the Edges | Find 5 pages of the story | max/pages x 5 | paper x 16
+pages_half | pages | ink_sac | goal | It Starts to Make Sense | Find 14 pages of the story | max/pages x 14 | experience_bottle x 24
+pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 28 pages of the story | max/pages x 28 | netherite_ingot x 2
+map | - | map | task | White Spots, Watch Out | Uncover as much of your map as 1,000 by 1,000 blocks | max/map x 977 | map x 4
+map_more | map | filled_map | goal | The Table Is Too Small for It | Uncover as much of your map as 3,000 by 3,000 blocks | max/map x 8789 | spyglass + golden_carrot x 16
+map_most | map_more | globe_banner_pattern | challenge | Ink Down to the Elbows | Uncover as much of your map as 8,000 by 8,000 blocks | max/map x 62500 | diamond_block x 2
+waypoint | map | red_banner | task | Remember This Place | Mark a place of your own on the map | max/waypoints | red_dye x 8
+waypoints | waypoint | blue_banner | goal | Pins and Promises | Have 10 places of your own on the map | max/waypoints x 10 | ender_pearl x 4
+arrive | waypoint | recovery_compass | goal | Just Follow the Ring | Let the ring around the season dial lead you to a place you marked | waypoint_reached | compass + cooked_beef x 16
+trip | map | leather_boots | task | A Good Day's Walk | Get 1,000 blocks away from where the day began, without magic | max/day_trip x 1000 | cooked_chicken x 16
+trip_far | trip | iron_boots | goal | Breakfast Here, Supper There | Get 3,000 blocks away from where the day began, without magic | max/day_trip x 3000 | saddle + golden_carrot x 16
+trip_most | trip_far | diamond_boots | challenge | Outrunning the Sun | Get 8,000 blocks away from where the day began, without magic | max/day_trip x 8000 | diamond x 8
+friend | - | emerald | task | The Good Chair by the Fire | Become the friend of a village | max/friends | emerald x 8
+friends | friend | bell | goal | Welcome in Five Villages | Be the friend of 5 villages | max/friends x 5 | emerald_block x 3
+hero | friend | golden_helmet | goal | They Named a Pig After You | Become the hero of a village | max/heroes | emerald_block x 4
+heroes | hero | totem_of_undying | challenge | Three Pigs, Three Villages | Be the hero of 3 villages | max/heroes x 3 | diamond_block x 2
+styles_ten | friend | bricks | goal | Ten Kinds of Roof | Visit villages built in 10 styles | kinds/village_style x 10 | brick x 64 + emerald x 16
+styles_most | styles_ten | cut_copper | challenge | The Builder's Pilgrimage | Visit villages built in 20 styles | kinds/village_style x 20 | netherite_scrap x 4
+paths_done | path_all_more | nether_star | challenge | Signed, Sealed, Walked | Finish every other page of this chapter | chapter | netherite_block
 
 @ beasts | Fur and Feather | Look, don't touch. | spyglass | moss_block
 spot | - | spyglass | task | Did You See That? | Watch an animal or a monster through a spyglass | spot | sweet_berries x 8
@@ -326,9 +393,13 @@ exploration | agility | compass | goal | Itchy Feet | Reach Exploration level 40
 riding | husbandry | saddle | goal | Back in the Saddle | Reach Riding level 40 | skill/riding x 40 | diamond_horse_armor
 enchanting | exploration | enchanting_table | goal | Set in Stone | Reach Enchanting level 40 | skill/enchanting x 40 | lapis_block x 8 + diamond x 2
 carve_first | level_10 | amethyst_shard | task | First Marks | Carve a rune at a rune table | kinds/rune | experience_bottle x 8
+carve_kinds | carve_first | book | goal | A Hand for Every Letter | Carve 12 kinds of runes | kinds/rune x 12 | experience_bottle x 32
+carve_full | carve_kinds | diamond_chestplate | challenge | Not a Blank Spot Left | Have 7 runes on one piece of gear | max/runes x 7 | netherite_ingot
 carve_ten | enchanting | gold_block | challenge | Ten Deep | Carve a rune up to step X | max/rune x 10 | diamond_block x 2
 carve_twenty | carve_ten | netherite_sword | challenge | The Twentieth Mark | Carve a rune up to step XX | max/rune x 20 | netherite_ingot x 4
 alchemy | enchanting | brewing_stand | goal | Bubble and Trouble | Reach Alchemy level 40 | skill/alchemy x 40 | ghast_tear x 4 + blaze_powder x 8
+brew_kinds | alchemy | glass_bottle | goal | Labels, for the Love of Labels | Brew 8 kinds of potions | kinds/brew x 8 | nether_wart x 32
+brew_many | brew_kinds | dragon_breath | challenge | The Kitchen Is Closed | Brew 200 bottles of potions with an effect | brew x 200 | blaze_rod x 16 + ghast_tear x 8
 dragoncraft | enchanting | dragon_breath | goal | Hammer and Fang | Reach Dragoncraft level 40 | skill/dragoncraft x 40 | livingseasons:dragon_scale x 4
 exploration_master | exploration | filled_map | challenge | No Blank Spaces | Reach Exploration level 80 | skill/exploration x 80 | diamond x 6
 all_weapons | all_apprentice | iron_sword | challenge | The Whole Armory | Reach level 20 in all six weapon skills | skill/swords x 20, skill/axes x 20, skill/spears x 20, skill/maces x 20, skill/tridents x 20, skill/archery x 20 | netherite_scrap x 4
@@ -365,6 +436,31 @@ raid | hunt_summer | crossbow | goal | Not This Village | Defend a village from 
 villager | chest | emerald | task | A Fair Price | Trade with villagers 25 times | mc/custom/traded_with_villager x 25 | emerald x 8
 no_sleep | hunt_winter | phantom_membrane | goal | Burning the Candle | Stay awake for five nights | mc/custom/time_since_rest x 120000 | phantom_membrane x 4
 deeds_done | hunt_all | dragon_head | challenge | Sing My Name | Finish every other page of this chapter | chapter | netherite_sword
+
+@ faraway | The Far Dark | The further out, the bigger the teeth. | soul_lantern | deepslate_bricks
+danger_one | - | wooden_sword | task | Past the Last Fence | Go where the danger is I | max/danger x 1 | torch x 32
+danger_three | danger_one | stone_sword | task | It Smells of Wolves Here | Go where the danger is III | max/danger x 3 | shield
+danger_five | danger_three | iron_sword | goal | No One Sings Out Here | Go where the danger is V | max/danger x 5 | golden_apple x 2
+danger_ten | danger_five | diamond_sword | challenge | Ten Deep in Trouble | Go where the danger is X | max/danger x 10 | diamond x 8
+danger_fifteen | danger_ten | netherite_sword | challenge | Even the Moon Looks Away | Go where the danger is XV | max/danger x 15 | netherite_ingot
+danger_twenty | danger_fifteen | wither_skeleton_skull | challenge | The Worst of It | Go where the danger is XX | max/danger x 20 | netherite_ingot x 3
+kill_five | danger_five | iron_axe | goal | They Wear Armor Now | Beat a monster at danger V | max/kill_danger x 5 | iron_ingot x 16
+kill_ten | kill_five | diamond_axe | challenge | Taller Tales | Beat a monster at danger X | max/kill_danger x 10 | diamond x 6 + golden_apple x 2
+kill_twenty | kill_ten | netherite_axe | challenge | Nothing Bigger Came | Beat a monster at danger XX | max/kill_danger x 20 | netherite_ingot x 3
+far_kills | kill_five | bone | goal | Keep Them Coming | Beat 50 monsters at danger V or worse | kill_far x 50 | experience_bottle x 24
+far_kills_many | far_kills | skeleton_skull | challenge | They Tell Stories About You | Beat 500 monsters at danger V or worse | kill_far x 500 | enchanted_golden_apple
+far_night | danger_five | campfire | goal | Sleep Is for the Inn | Spend 3 minutes outdoors at night at danger V or worse | far_night x 180 | lantern x 16
+far_night_long | far_night | soul_campfire | challenge | Until the Birds Return | Spend 20 minutes outdoors at night at danger V or worse | far_night x 1200 | golden_apple x 4
+crypt | - | mossy_cobblestone | task | Something Scratched Back | Find a small dungeon | sites/small_dungeon | iron_sword
+bones | crypt | skeleton_skull | goal | Halls of Rattling | Find the great dungeon of the skeletons | sites/skeleton_dungeon | arrow x 64
+webs | crypt | cobweb | goal | Do Not Pull the Thread | Find the great dungeon of the spiders | sites/spider_dungeon | string x 32
+graves | crypt | rotten_flesh | goal | The Late Residents | Find the great dungeon of the zombies | sites/zombie_dungeon | golden_apple
+all_dungeons | webs | spawner | challenge | Three Locks, Three Horrors | Find a great dungeon of skeletons, spiders and zombies | sites/skeleton_dungeon, sites/spider_dungeon, sites/zombie_dungeon | diamond x 8
+dungeons_many | crypt | iron_bars | goal | The Cellar Inspector | Find 8 small dungeons | sites/small_dungeon x 8 | experience_bottle x 16
+circle | crypt | cauldron | goal | You Were Not Invited | Find a circle of witches | sites/witch_circle | potion{healing} x 3
+camp | danger_one | campfire | task | The Kettle Is Still Warm | Find an abandoned camp | sites/abandoned_camp | cooked_beef x 8
+camps | camp | oak_sign | goal | Always One Day Behind | Find 5 abandoned camps | sites/abandoned_camp x 5 | map x 4 + golden_carrot x 8
+faraway_done | danger_twenty | totem_of_undying | challenge | Lamp of the Far Dark | Finish every other page of this chapter | chapter | netherite_block + totem_of_undying
 
 @ beyond | Strange Shores | No calendar works here. | ender_eye | blackstone
 warm_nether | - | netherrack | task | Gone South for the Winter | Step into the Nether in winter | nether@winter | obsidian x 4
@@ -421,6 +517,72 @@ elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds
 elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
 elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | livingseasons:dragon_wings
+
+@ embers | Below the Ash | It glows, and it bites. | magma_block | nether_bricks
+ash | - | gray_dye | task | Snow That Isn't | Find the Ash Waste | biome/ash_waste | gray_dye x 16
+dusk | ash | livingseasons:dusk_sprouts | goal | Evening Without a Sun | Find a Dusk Forest | biome/dusk_forest | livingseasons:duskwood_log x 32
+molten | ash | lava_bucket | goal | A Tide of Fire | Find the Molten Sea | biome/molten_sea | potion{fire_resistance} x 2
+crags | molten | obsidian | goal | Black Glass Mountains | Find the Obsidian Crags | biome/obsidian_crags | obsidian x 16
+crystals | dusk | amethyst_block | goal | The Cavern Hums | Find a Crystal Grove | biome/crystal_grove | amethyst_shard x 32
+hollow | crystals | soul_campfire | goal | Cold Flames | Find the Frostfire Hollow | biome/frostfire_hollow | blue_ice x 8 + magma_cream x 8
+all_nether | hollow | netherrack | challenge | Eleven Shades of Red | Find all eleven lands of the Nether | biome/ash_waste, biome/dusk_forest, biome/molten_sea, biome/obsidian_crags, biome/crystal_grove, biome/frostfire_hollow, biome/nether_wastes, biome/soul_sand_valley, biome/crimson_forest, biome/warped_forest, biome/basalt_deltas | netherite_scrap x 4
+nether_dungeon | ash | nether_brick_fence | goal | Even Hell Has Cellars | Find a dungeon in the Nether | sites/small_nether_dungeon | gold_ingot x 16
+nether_far | ash | blackstone | goal | Eight Times Further | Go 1,000 blocks from the middle of the Nether | max/nether_far x 1000 | golden_carrot x 16
+nether_most | nether_far | gilded_blackstone | challenge | Past the Last Lava Lake | Go 4,000 blocks from the middle of the Nether | max/nether_far x 4000 | netherite_ingot
+nether_long | ash | clock | goal | You Get Used to the Heat | Spend 30 minutes in the Nether | nether x 1800 | potion{fire_resistance} x 3
+hoglins | dusk | cooked_porkchop | goal | Bacon, Eventually | Slay 20 hoglins | kill/hoglin x 20 | cooked_porkchop x 32
+ghasts | molten | ghast_tear | goal | Crying Over the Sea | Slay 15 ghasts | kill/ghast x 15 | ghast_tear x 4
+wither_skeletons | crags | coal | goal | Tall, Dark and Rusty | Slay 30 wither skeletons | kill/wither_skeleton x 30 | wither_skeleton_skull
+embers_done | all_nether | netherite_ingot | challenge | The Fire Bowed First | Finish every other page of this chapter | chapter | netherite_block
+
+@ isles | Islands in the Night | Someone lived here, once. | livingseasons:star_lamp | end_stone_bricks
+meadows | - | livingseasons:starbloom | goal | Grass That Remembers Stars | Find the Starlit Meadows | biome/starlit_meadows | livingseasons:star_shard x 4
+wilds | meadows | livingseasons:chorus_moss | goal | Everything Here Is Purple | Find the Chorus Wilds | biome/chorus_wilds | chorus_fruit x 32
+crystal | wilds | livingseasons:azure_crystal_cluster | goal | Blue Light, Sharp Edges | Find the Crystal Crags | biome/crystal_crags | livingseasons:star_shard x 8
+amber | meadows | livingseasons:amberwood_log | goal | Autumn Got This Far | Find an Amber Grove | biome/amber_grove | livingseasons:amberwood_log x 32
+spires | crystal | dragon_head | goal | Their Old Perches | Find the Dragon Spires | biome/dragon_spires | dragon_breath x 8
+drifting | amber | feather | goal | Do Not Look for the Bottom | Find the Drifting Isles | biome/drifting_isles | ender_pearl x 16
+all_end | drifting | livingseasons:star_compass | challenge | Six Islands, One Night | Find all six new lands of the End | biome/starlit_meadows, biome/chorus_wilds, biome/crystal_crags, biome/amber_grove, biome/dragon_spires, biome/drifting_isles | netherite_ingot
+shrine | - | livingseasons:end_stone_wayshrine | task | A Prayer by the Wayside | Find a wayside shrine in the End | sites/wayside_shrine | ender_pearl x 8
+ruins | shrine | livingseasons:voidstone_bricks | goal | They Built Higher | Find the sky ruins | sites/sky_ruins | livingseasons:star_shard x 8
+village | shrine | livingseasons:lumen_fruit | goal | Somebody Waved Back | Find an End village | sites/end_village | livingseasons:lumen_fruit x 16
+observatory | village | spyglass | goal | What Were They Watching For? | Find a star observatory | sites/star_observatory | spyglass + livingseasons:star_shard x 8
+sanctum | ruins | livingseasons:rose_crystal_cluster | challenge | The Singing Room | Find a crystal sanctum | sites/crystal_sanctum | diamond x 8
+dragon_bones | ruins | bone_block | goal | Too Large to Bury | Find the bones of a dragon | sites/dragon_bones | bone_block x 16
+nest | dragon_bones | livingseasons:dragon_scale | challenge | Mother Will Be Back Soon | Find a dragon nest | sites/dragon_nest | livingseasons:dragon_scale x 6
+skyray | meadows | livingseasons:skyray_spawn_egg | goal | It Swims in Nothing | Watch a skyray through a spyglass | spot/skyray | phantom_membrane x 8
+endling | village | livingseasons:ender_amber | goal | The Ones Who Stayed | Watch an Endling through a spyglass | spot/endling | livingseasons:ender_amber x 2
+shardlings | crystal | livingseasons:azure_crystal | goal | Sweep Up Afterwards | Slay 20 shardlings | kill/shardling x 20 | livingseasons:star_shard x 8
+stalkers | wilds | livingseasons:void_charm | goal | It Stopped When You Turned | Slay 10 void stalkers | kill/void_stalker x 10 | ender_pearl x 16
+colossus | sanctum | livingseasons:gale_heart | challenge | A Mountain Stood Up | Slay a crystal colossus | kill/crystal_colossus | netherite_ingot x 2
+star_shard | shrine | livingseasons:star_shard | task | Still Warm from Falling | Hold a star shard | have/star_shard | glowstone_dust x 16
+gale_heart | colossus | wind_charge | challenge | The Wind, in Your Pocket | Hold a gale heart | have/gale_heart | diamond_block x 2
+end_far | meadows | ender_eye | goal | Further Than the Gateways | Go 3,000 blocks from the middle of the End | max/end_far x 3000 | ender_pearl x 16
+end_most | end_far | end_crystal | challenge | The Quiet at the End | Go 12,000 blocks from the middle of the End | max/end_far x 12000 | netherite_ingot x 2
+isles_done | colossus | livingseasons:star_lamp | challenge | Lights On Again | Finish every other page of this chapter | chapter | netherite_block
+
+@ wings | Egg and Wing | Raise it well and it will carry you. | livingseasons:waking_dragon_egg | purpur_block
+hatch | - | livingseasons:waking_dragon_egg | goal | It Hiccuped Smoke | Hatch a dragon | dragon_hatched | cooked_beef x 32
+young | hatch | cooked_beef | goal | Already Too Big for the Bed | Raise your dragon until it can fight beside you | max/dragon x 25 | cooked_beef x 32
+grown | young | saddle | challenge | Look How You've Grown | Raise a dragon until it can carry you | max/dragon x 100 | saddle + diamond x 4
+ancient | grown | dragon_head | challenge | The Barn Will Not Do | Raise a dragon until it is as large as the Ender Dragon | max/dragon x 300 | netherite_ingot x 2
+fly | grown | feather | goal | Hold On, Hold On, Hold On | Fly 500 blocks on your dragon | dragon_flight x 500 | golden_apple x 2
+fly_far | fly | livingseasons:dragon_wings | goal | The Land Is a Map | Fly 10,000 blocks on your dragon | dragon_flight x 10000 | golden_carrot x 32
+fly_most | fly_far | firework_rocket | challenge | Born for This | Fly 100,000 blocks on your dragon | dragon_flight x 100000 | netherite_ingot x 3
+fly_high | fly | goat_horn | goal | Colder Than You'd Think | Fly your dragon at y 350 | max/dragon_high x 350 | leather_helmet + firework_rocket x 32
+storm | fly | powder_snow_bucket | challenge | Into the White | Fly your dragon through a blizzard for a minute | dragon_storm x 60 | diamond x 6
+seasons | fly_far | clock | challenge | The Year from Above | Fly 1,000 blocks on your dragon in every season | dragon_flight@spring x 1000, dragon_flight@summer x 1000, dragon_flight@fall x 1000, dragon_flight@winter x 1000 | livingseasons:dragon_scale x 8
+void | grown | livingseasons:void_scale | goal | Child of the Dark | Raise a dragon of the void | dragon_raised/void | livingseasons:void_morsel x 2
+ember | grown | livingseasons:ember_scale | goal | Warm to Sleep Beside | Raise a dragon of embers | dragon_raised/ember | livingseasons:ember_morsel x 2
+frost | grown | livingseasons:frost_scale | goal | Winter with a Heartbeat | Raise a dragon of frost | dragon_raised/frost | livingseasons:frost_morsel x 2
+bloom | grown | livingseasons:bloom_scale | goal | Petals in Its Wake | Raise a dragon of blossoms | dragon_raised/bloom | livingseasons:bloom_morsel x 2
+sun | grown | livingseasons:sun_scale | goal | Hard to Look at Directly | Raise a dragon of the sun | dragon_raised/sun | livingseasons:sun_morsel x 2
+soul | grown | livingseasons:soul_scale | goal | It Hears Them Whisper | Raise a dragon of souls | dragon_raised/soul | livingseasons:soul_morsel x 2
+tide | grown | livingseasons:tide_scale | goal | Splashes Everywhere | Raise a dragon of the tide | dragon_raised/tide | livingseasons:tide_morsel x 2
+three_kinds | ember | livingseasons:bloom_morsel | challenge | The Feeding Takes All Morning | Raise 3 kinds of dragon | kinds/dragon_raised x 3 | diamond_block x 2
+seven_kinds | three_kinds | livingseasons:sun_morsel | challenge | A Sky Full of Colors | Raise all seven kinds of dragon | kinds/dragon_raised x 7 | netherite_block
+seven_flown | seven_kinds | livingseasons:dragon_wings | challenge | Seven Saddles | Fly all seven kinds of dragon | kinds/dragon_flown x 7 | netherite_ingot x 4
+wings_done | seven_flown | dragon_egg | challenge | The Dragons Know Your Name | Finish every other page of this chapter | chapter | netherite_block x 2
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
 disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox
@@ -485,6 +647,27 @@ pots | bricks | flower_pot | task | A Bit of Green | Plant 10 flower pots | mc/c
 ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an ender chest | mc/crafted/ender_chest | ender_eye x 4
 fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
 workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2
+
+@ wheels | Wheel and Rein | Slow is a fine way to go far. | livingseasons:cart | spruce_planks
+drive | - | lead | task | Hold the Reins | Drive a cart for 100 blocks | cart x 100 | hay_block x 4
+drive_far | drive | hay_block | goal | Are We There Yet? | Drive a cart for 3,000 blocks | cart x 3000 | golden_carrot x 16
+drive_most | drive_far | golden_carrot | challenge | A Thousand Creaks | Drive a cart for 20,000 blocks | cart x 20000 | diamond_horse_armor + diamond x 6
+farm_cart | drive | oak_planks | task | Room for Turnips | Drive a Farm Cart or better | max/cart x 2 | chest x 4
+wagon | farm_cart | iron_ingot | goal | Bring the Family | Drive a Wagon or better | max/cart x 3 | leather x 16
+merchant | wagon | gold_ingot | goal | Open for Business | Drive a Merchant's Wagon or better | max/cart x 4 | emerald x 16
+grand | merchant | diamond | challenge | Make Way! | Drive a Grand Wagon or better | max/cart x 5 | diamond x 8
+dragon_wagon | grand | livingseasons:dragon_scale | challenge | You Could Fit a Dragon in There | Drive a Dragon Wagon | max/cart x 6 | diamond_block x 2
+team | wagon | saddle | goal | Two by Two | Have 2 animals pull your cart | max/cart_team x 2 | hay_block x 16
+team_six | dragon_wagon | golden_horse_armor | challenge | Six Tails Ahead | Have 6 animals pull your cart | max/cart_team x 6 | saddle x 2 + golden_carrot x 32
+full | farm_cart | barrel | goal | One More Sack | Drive a full cart for 500 blocks | cart_full x 500 | barrel x 8
+winter_drive | drive | snowball | goal | Bells in the Snow | Drive a cart for 1,000 blocks in winter | cart@winter x 1000 | leather x 16 + rabbit_stew
+haul | drive | livingseasons:cage | task | A Passenger with Opinions | Drive a cart with an animal or a monster on it | haul | wheat x 32
+haul_many | haul | iron_bars | goal | The Traveling Menagerie | Carry 6 kinds of animals and monsters by cart | kinds/haul x 6 | name_tag x 4
+haul_most | haul_many | bundle | challenge | Two of Every Kind, Nearly | Carry 15 kinds of animals and monsters by cart | kinds/haul x 15 | diamond x 8
+haul_dragon | haul_many | livingseasons:dragon_scroll | challenge | Handle with Even More Care | Carry a dragon by cart | haul/dragon | livingseasons:dragon_scale x 4
+caravan | - | white_banner | task | Feet Up | Ride along with a trader caravan for 200 blocks | caravan_ride x 200 | cookie x 16
+caravan_far | caravan | emerald | goal | The Trader Knows a Shortcut | Ride along with trader caravans for 3,000 blocks | caravan_ride x 3000 | emerald x 24
+wheels_done | drive_most | livingseasons:cart | challenge | The Road Goes On and On | Finish every other page of this chapter | chapter | netherite_ingot x 2 + golden_carrot x 64
 
 @ band | Banner and Horn | Nobody goes alone. | livingseasons:war_horn | red_wool
 first_friend | - | shield | task | A Knight at Your Side | Have Rowan join you | companion/rowan | iron_ingot x 8

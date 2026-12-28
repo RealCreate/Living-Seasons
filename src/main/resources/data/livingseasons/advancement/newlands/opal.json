@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/volcano","display":{"icon":{"id":"livingseasons:fire_opal"},"title":"A Coal That Never Cools","description":"Bring a fire opal out of a crater","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

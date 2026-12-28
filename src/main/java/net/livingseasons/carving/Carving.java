@@ -44,7 +44,7 @@ import java.util.function.Predicate;
 
 /**
  * Rune carving, which takes the place of random enchanting: find runes, pick one at a rune table (the enchanting table)
- * and carve it into your gear, one step at a time from I up to XX.
+ * and carve it into your gear, one step or several at a time, from I up to XX.
  */
 public final class Carving {
 	/** The enchantment that a rune stands for. */
@@ -71,7 +71,7 @@ public final class Carving {
 		PayloadTypeRegistry.clientboundPlay().register(CarvingPayloads.Done.TYPE, CarvingPayloads.Done.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CarvingPayloads.Carve.TYPE, CarvingPayloads.Carve.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CarvingPayloads.Carve.TYPE, (payload, context) -> {
-			if (payload.scrape()) {
+			if (payload.to() == 0) {
 				scrape(context.player(), payload);
 			} else {
 				carve(context.player(), payload);
@@ -127,54 +127,85 @@ public final class Carving {
 		return Runes.carvable(stack) && EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(ask.rune()) == ask.level() ? stack : null;
 	}
 
-	/** Carves the next step if everything it takes is there. */
+	/** Carves one step or several in one go, if everything they take is there. */
 	private static void carve(ServerPlayer player, CarvingPayloads.Carve ask) {
 		ItemStack gear = gear(player, ask);
 		Holder<Enchantment> rune = ask.rune();
-		int next = ask.level() + 1;
-		if (gear == null || next > Runes.top(rune) || !Runes.fits(rune, gear)) {
+		if (gear == null || ask.to() <= ask.level() || ask.to() > Runes.top(rune) || !Runes.fits(rune, gear)) {
 			return;
 		}
 		ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(gear);
 		SkillData data = Skills.data(player);
-		RuneConfig.Step step = RuneConfig.INSTANCE.steps.get(Runes.step(rune, next) - 1);
-		if (!Runes.compatible(rune, on) || ask.level() == 0 && Runes.used(gear) >= Runes.slots(gear, data) || !player.isCreative() && !Runes.unlocked(data, step)) {
+		if (!Runes.compatible(rune, on) || ask.level() == 0 && Runes.used(gear) >= Runes.slots(gear, data)) {
 			return;
 		}
 		if (!player.isCreative()) {
-			Inventory inventory = player.getInventory();
-			Predicate<ItemStack> runes = isRune(rune, step.greater());
-			Predicate<ItemStack> dust = s -> s.is(dust(step.greater()));
-			// Only plain material: a renamed or otherwise special item is not taken.
-			Predicate<ItemStack> material = s -> s.is(step.item()) && s.getComponentsPatch().isEmpty();
-			Runes.Price price = Runes.price(step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
-			if (ask.level() == 0 && price.runes() == 0 && Runes.fromChambers(rune) || Runes.count(inventory, dust) < price.dust() || Runes.count(inventory, material) < price.amount() || player.experienceLevel < price.xp()) {
+			for (int level = ask.level() + 1; level <= ask.to(); level++) {
+				if (!Runes.unlocked(data, step(rune, level))) {
+					return;
+				}
+			}
+			if (!canPay(player, data, ask)) {
 				return;
 			}
-			boolean keeps = player.getRandom().nextFloat() < data.value(Upgrade.STEADY_HAND);
-			if (keeps) {
-				player.sendSystemMessage(Component.literal("Steady hand: your runes are still good.").withStyle(ChatFormatting.AQUA));
-			} else {
-				take(inventory, runes, price.runes());
-				take(inventory, dust, price.dust());
-			}
-			take(inventory, material, price.amount());
-			player.giveExperienceLevels(-price.xp());
 		}
-		EnchantmentHelper.updateEnchantments(gear, e -> e.set(rune, next));
+		int kept = 0;
+		for (int level = ask.level() + 1; level <= ask.to(); level++) {
+			if (!player.isCreative() && pay(player, data, rune, step(rune, level))) {
+				kept++;
+			}
+		}
+		if (kept > 0) {
+			player.sendSystemMessage(Component.literal("Steady hand: your runes are still good" + (kept > 1 ? " from " + kept + " steps." : ".")).withStyle(ChatFormatting.AQUA));
+		}
+		EnchantmentHelper.updateEnchantments(gear, e -> e.set(rune, ask.to()));
 		player.getInventory().setChanged();
 		player.inventoryMenu.broadcastChanges();
 
-		int worth = Runes.step(rune, next);
-		Skills.addXp(player, Skill.ENCHANTING, carvingXp(worth));
 		String key = rune.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
-		Skills.trialEvent(player, Skill.ENCHANTING, Trial.Kind.CARVE, key, worth, step.greater() ? 1 : 0);
-		Deeds.event(player, "rune", key, 1);
-		Deeds.max(player, "max/rune", next);
-		show(player, ask.table(), worth);
-		if (ServerPlayNetworking.canSend(player, CarvingPayloads.Done.TYPE)) {
-			ServerPlayNetworking.send(player, new CarvingPayloads.Done(next));
+		for (int level = ask.level() + 1; level <= ask.to(); level++) {
+			// Every step counts, as if they were carved one by one.
+			int worth = Runes.step(rune, level);
+			Skills.addXp(player, Skill.ENCHANTING, carvingXp(worth));
+			Skills.trialEvent(player, Skill.ENCHANTING, Trial.Kind.CARVE, key, worth, step(rune, level).greater() ? 1 : 0);
+			Deeds.event(player, "rune", key, 1);
 		}
+		Deeds.max(player, "max/rune", ask.to());
+		show(player, ask.table(), Runes.step(rune, ask.to()));
+		if (ServerPlayNetworking.canSend(player, CarvingPayloads.Done.TYPE)) {
+			ServerPlayNetworking.send(player, new CarvingPayloads.Done(ask.to()));
+		}
+	}
+
+	private static RuneConfig.Step step(Holder<Enchantment> rune, int level) {
+		return RuneConfig.INSTANCE.steps.get(Runes.step(rune, level) - 1);
+	}
+
+	private static boolean canPay(ServerPlayer player, SkillData data, CarvingPayloads.Carve ask) {
+		Inventory inventory = player.getInventory();
+		Holder<Enchantment> rune = ask.rune();
+		Runes.Bill bill = Runes.bill(RuneConfig.INSTANCE.steps, RuneConfig.INSTANCE.dustPerRune, data, rune, ask.level(), ask.to(),
+			Runes.count(inventory, isRune(rune, false)), Runes.count(inventory, isRune(rune, true)));
+		// The first one of these has to be a real rune, for which dust can't stand in.
+		return (ask.level() > 0 || !Runes.fromChambers(rune) || (step(rune, 1).greater() ? bill.greater() : bill.runes()).used() > 0)
+			&& Runes.count(inventory, s -> s.is(DUST)) >= bill.runes().dust() && Runes.count(inventory, s -> s.is(GREATER_DUST)) >= bill.greater().dust()
+			&& bill.materials().entrySet().stream().allMatch(e -> Runes.count(inventory, Runes.material(e.getKey())) >= e.getValue())
+			&& player.experienceLevel >= bill.xp();
+	}
+
+	/** Takes what a step costs. Returns whether a steady hand kept the runes. */
+	private static boolean pay(ServerPlayer player, SkillData data, Holder<Enchantment> rune, RuneConfig.Step step) {
+		Inventory inventory = player.getInventory();
+		Predicate<ItemStack> runes = isRune(rune, step.greater());
+		Runes.Price price = Runes.price(step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
+		take(inventory, Runes.material(price.material()), price.amount());
+		player.giveExperienceLevels(-price.xp());
+		if (player.getRandom().nextFloat() < data.value(Upgrade.STEADY_HAND)) {
+			return true;
+		}
+		take(inventory, runes, price.runes());
+		take(inventory, s -> s.is(dust(step.greater())), price.dust());
+		return false;
 	}
 
 	/** Enchanting XP for a step. */

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/grown","display":{"icon":{"id":"livingseasons:frost_scale"},"title":"Winter with a Heartbeat","description":"Raise a dragon of frost","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

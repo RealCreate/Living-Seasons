@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/root","display":{"icon":{"id":"minecraft:green_dye"},"title":"Oil and Sunshine","description":"Find an Olive Grove","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

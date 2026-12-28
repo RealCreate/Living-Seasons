@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/wilds","display":{"icon":{"id":"livingseasons:azure_crystal_cluster"},"title":"Blue Light, Sharp Edges","description":"Find the Crystal Crags","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

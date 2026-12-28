@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/meadows","display":{"icon":{"id":"livingseasons:skyray_spawn_egg"},"title":"It Swims in Nothing","description":"Watch a skyray through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/dragon_bones","display":{"icon":{"id":"livingseasons:dragon_scale"},"title":"Mother Will Be Back Soon","description":"Find a dragon nest","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

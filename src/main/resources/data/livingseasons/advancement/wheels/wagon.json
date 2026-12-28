@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wheels/farm_cart","display":{"icon":{"id":"minecraft:iron_ingot"},"title":"Bring the Family","description":"Drive a Wagon or better","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"},"0_2":{"trigger":"minecraft:impossible"},"0_3":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"],["0_2"],["0_3"]],"rewards":{"experience":50}}

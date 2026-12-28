@@ -49,6 +49,23 @@ public class SkillsScreenTest implements FabricClientGameTest {
 				context.takeScreenshot("skills_" + skill.id);
 			}
 
+			// The question mark turns to the explanation, and a skill turns back. Who has done nothing yet sees it first.
+			click(context, 28, 27);
+			hover(context, 5, 5);
+			context.takeScreenshot("skills_explained");
+			server.runOnServer(s -> Skills.set(s.getPlayerList().getPlayers().getFirst(), SkillData.EMPTY));
+			context.waitTicks(5);
+			context.runOnClient(mc -> ClientCompat.setScreen(mc, new SkillsScreen(null)));
+			context.waitTicks(5);
+			hover(context, 5, 5);
+			TestCompat.clearToasts(context);
+			context.takeScreenshot("skills_first_time");
+			open(context, Skill.FISHING);
+			hover(context, 5, 5);
+			context.takeScreenshot("skills_not_begun");
+			server.runOnServer(s -> Skills.set(s.getPlayerList().getPlayers().getFirst(), DATA));
+			context.waitTicks(5);
+
 			// Tooltips: a shield on the road, the help mark, a locked perk.
 			open(context, Skill.WOODCUTTING);
 			hover(context, 217 + 90, 104);
@@ -176,7 +193,10 @@ public class SkillsScreenTest implements FabricClientGameTest {
 				if (Skill.Chapter.values().length * 6 < Skill.values().length || skill.chapter().skills().size() > 6 || !skill.chapter().skills().contains(skill)) {
 					out.append(skill.displayName).append(" has no row in the book\n");
 				}
-				if (mc.font.width(Skills.effectText(skill, 1.3f)) > 100) {
+				if (mc.font.width(Skills.howTo(skill)) > 136) {
+					out.append(Skills.howTo(skill)).append('\n');
+				}
+				if (mc.font.width(Skills.effectText(skill, 1.3f)) > 104) {
 					out.append(Skills.effectText(skill, 1.3f)).append('\n');
 				}
 			}

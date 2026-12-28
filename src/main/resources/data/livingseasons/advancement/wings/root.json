@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:waking_dragon_egg"
+		},
+		"title": "Egg and Wing",
+		"description": "Raise it well and it will carry you.",
+		"background": "minecraft:block/purpur_block",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/birch_taiga","display":{"icon":{"id":"minecraft:red_carpet"},"title":"The Ground Is Blushing","description":"Find the Red Tundra","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

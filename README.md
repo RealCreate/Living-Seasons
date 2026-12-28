@@ -127,7 +127,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 <table>
 <tr>
 <td width="50%"><img src="docs/pictures/skills-book.png" alt="The skills book, open at Woodcutting"></td>
-<td width="50%"><img src="docs/rune-table.png" alt="The rune table, with a sword that has Sharpness VIII"></td>
+<td width="50%"><img src="docs/rune-table.png" alt="The rune table, about to carve three steps of Sharpness at once"></td>
 </tr>
 </table>
 
@@ -136,7 +136,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **468 advancements** wait in a book of their own, each with a reward.
+- **637 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -225,7 +225,7 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 | Key | What it does |
 |:---:|---|
 | <kbd>K</kbd> | Skills and paths |
-| <kbd>L</kbd> | The Chronicle, with all advancements |
+| <kbd>L</kbd> | The trophy hall, with all advancements |
 | <kbd>B</kbd> | Your book: what to do next, the story, your companions, map and recipes |
 | <kbd>V</kbd> | Your quests and the villages you know |
 | <kbd>J</kbd> | Keep the season dial down |

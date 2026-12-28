@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.deeds.Deeds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -216,6 +217,7 @@ public final class Waypoints {
 			ON_THE_WAY.add(player.getUUID());
 		} else if (distance < ARRIVED && ON_THE_WAY.remove(player.getUUID())) {
 			change(player, marks -> new Marks(marks.points, Optional.empty()));
+			Deeds.add(player, "waypoint_reached", 1);
 			player.sendSystemMessage(Component.translatable("livingseasons.waypoint.arrived", goal.name).withStyle(ChatFormatting.GOLD), true);
 			player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2f, 1f);
 		}

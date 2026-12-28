@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/shrine","display":{"icon":{"id":"livingseasons:lumen_fruit"},"title":"Somebody Waved Back","description":"Find an End village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

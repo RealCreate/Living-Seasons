@@ -78,6 +78,7 @@ final class Watcher {
 
 	static void forget(ServerPlayer player) {
 		MEMORY.remove(player);
+		Ventures.forget(player);
 	}
 
 	static void look(ServerPlayer player) {
@@ -109,6 +110,9 @@ final class Watcher {
 		}
 		biome.unwrapKey().ifPresent(key -> {
 			String name = key.identifier().getPath();
+			if (level.dimension() == Level.OVERWORLD) {
+				Explorer.once(player, "land", name);
+			}
 			if (Deeds.tally(player).get("biome/" + name) == 0) {
 				Deeds.event(player, "biome", name, 1);
 				if (biome.is(BiomeTags.IS_OCEAN)) {
@@ -121,6 +125,7 @@ final class Watcher {
 		});
 		statistics(player, memory, level, pos, biome);
 		Explorer.look(player, level, pos, memory.position);
+		Ventures.look(player, level, pos, memory.position);
 		if (player.tickCount / 20 % 5 == 0) {
 			skills(player);
 		}

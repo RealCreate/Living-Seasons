@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:soul_lantern"
+		},
+		"title": "The Far Dark",
+		"description": "The further out, the bigger the teeth.",
+		"background": "minecraft:block/deepslate_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

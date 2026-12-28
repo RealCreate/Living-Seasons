@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:rune_tablet"
+		},
+		"title": "Ink and Footprints",
+		"description": "Your story, in your own hand.",
+		"background": "minecraft:block/bookshelf",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

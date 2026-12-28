@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/blossom","display":{"icon":{"id":"minecraft:bamboo"},"title":"The Whispering Slopes","description":"Find the Bamboo Highlands","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:faraway/danger_one","display":{"icon":{"id":"minecraft:campfire"},"title":"The Kettle Is Still Warm","description":"Find an abandoned camp","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wheels/haul_many","display":{"icon":{"id":"livingseasons:dragon_scroll"},"title":"Handle with Even More Care","description":"Carry a dragon by cart","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -178,6 +179,9 @@ public final class Alchemy {
 	}
 
 	private static void event(ServerPlayer player, String key, int what) {
+		if (what == NEW_EFFECT) {
+			Deeds.event(player, "brew", key, 1);
+		}
 		Skills.trialEvent(player, Skill.ALCHEMY, Trial.Kind.BREW, key, 1, what);
 	}
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/grown","display":{"icon":{"id":"livingseasons:ember_scale"},"title":"Warm to Sleep Beside","description":"Raise a dragon of embers","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

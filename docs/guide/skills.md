@@ -8,6 +8,10 @@ Everything that makes you stronger.
 
 ![Skills screen](../skills-screen.png)
 
+New to it? The first page shows how skills work, and the question mark brings it back:
+
+<img src="../pictures/skills-explained.png" alt="How skills work, in five pictures: do the work, get better, pass a trial, choose a perk, start again" width="480">
+
 - 21 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Alchemy, Exploration, Luck and Dragoncraft. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
 - Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), faster mounts (up to +30%), and longer good effects from the potions you drink (up to +50%).
@@ -111,7 +115,7 @@ Every prestige gives 2 points for that skill's three upgrades, for good. Each ha
 | Dragoncraft | **Tailwind**: Every wingbeat is 10 / 20 / 30% stronger. **Wrath**: The roar deals 2 / 4 / 6 hearts of damage. |
 | Alchemy | **Vigor**: Every potion you drink also heals 1 / 2 / 3 hearts. **Spare Bottle**: 10 / 20 / 30% chance that a brew you started gives one more potion. |
 
-Press **K** for the skills screen: levels, XP bars, trials and perk choices. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
+Press **K** for the skills screen: what to do for each skill, levels, trials and perk choices. The question mark explains skills in five pictures, which a new player sees first. XP shows above the hotbar as you work, and tool and armor tooltips show your level.
 
 ## Paths
 
@@ -148,10 +152,12 @@ Skills end at some point. Paths never do. There are five, and you walk all of th
 
 ![The rune table](../rune-table.png)
 
-Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck.
+Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck. The question mark on it explains runes in five pictures:
+
+<img src="../pictures/runes-explained.png" alt="How runes work, in five pictures: find them, carve them, more of the same raise them, greater runes go on, dust stands in" width="480">
 
 - **Find runes** in treasure chests, from monsters you fight yourself, and in trial chambers. Wherever loot would hold an enchanted book, of Minecraft, a data pack or another mod, you find its runes instead. Enchanted books you already have can be right-clicked to take the runes out. Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2,700 blocks out, 400 in the Nether, and lie everywhere in the End.
-- **Carve them** into gear at the rune table, one step at a time. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
+- **Carve them** into gear at the rune table, one step or several in one go: click a step in the bar, or + and -. Several steps cost the same together as one by one, and nothing is taken if something is missing. More runes of the same kind raise a rune that is already there. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.
 - **Up to XX.** Sharpness, Smite, Bane of Arthropods, Power, Impaling and Density go up to XX. Protection and Efficiency go up to X: they stay as strong as before at IV and V, and then give more health (6 hearts for a full set at X) and reach (2 blocks at X). Unbreaking, Sweeping Edge and Respiration also go up to X, Fortune, Looting and some others up to V. The rest ends where it always did.
 - **Better gear holds more runes**: leather, wood and stone 2, copper and iron 3, gold 4, diamond 5, netherite 7, everything else 5. Scrape a rune off to make room. It does not come back. A [fire opal](world.md#volcanoes-and-fire-opals) makes room for one more.
 - **More runes together.** Protection, Fire, Blast and Projectile Protection can share a piece of armor, and Sharpness, Smite and Bane of Arthropods a sword or axe. Each takes its own place. Protection of all kinds together still keeps off 80% of a hit at most, as in Minecraft.
@@ -166,7 +172,7 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | VI to X | Enchanting 50, 62, 75, 88, 100 | 1 to 5 greater runes, 8 to 16 blocks, diamond blocks for X |
 | XI to XX | two steps for every prestige | 5 to 10 greater runes, 24 to 64 blocks, netherite for XX |
 
-- Gear that is already enchanted keeps everything and can be carved further. Anvils still repair and rename, but put no books on gear and no longer make V out of two times IV.
+- Gear that is already enchanted keeps everything and can be carved further. Anvils still repair and rename. A repair never makes the next one dearer, it costs 30 levels at most, and nothing is "Too Expensive!" any more. Anvils put no books on gear, though, and no longer make V out of two times IV.
 
 ## Tree felling
 
