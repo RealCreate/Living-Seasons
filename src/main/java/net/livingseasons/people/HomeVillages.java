@@ -109,6 +109,8 @@ public final class HomeVillages {
 	/** After someone has moved in, all who live there join the list as they come into view. */
 	private static final int WELCOME = 2400;
 	private static final int AROUND = 10;
+	/** How far from its houses its people still belong to it, on a stroll or in the fields. */
+	private static final int STROLL = 32;
 
 	private HomeVillages() {
 	}
@@ -192,8 +194,8 @@ public final class HomeVillages {
 		Home home = homes(level.getServer()).get(person.home());
 		Town town = home == null ? null : Towns.get(level.getServer(), person.home());
 		BlockPos at = villager.blockPosition();
-		return town != null && town.dimension() == level.dimension() && at.getX() >= home.land().minX() - AROUND && at.getX() <= home.land().maxX() + AROUND
-			&& at.getZ() >= home.land().minZ() - AROUND && at.getZ() <= home.land().maxZ() + AROUND;
+		return town != null && town.dimension() == level.dimension() && at.getX() >= home.land().minX() - STROLL && at.getX() <= home.land().maxX() + STROLL
+			&& at.getZ() >= home.land().minZ() - STROLL && at.getZ() <= home.land().maxZ() + STROLL;
 	}
 
 	/** Those who live in a village when a player moves in become its people. Whoever comes later has to be asked. */
@@ -210,7 +212,7 @@ public final class HomeVillages {
 	}
 
 	private static List<Villager> people(ServerLevel level, Home home) {
-		return level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(AROUND, 24, AROUND), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
+		return level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(STROLL, 24, STROLL), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
 	}
 
 	/** A player who lives here asks someone to belong to the village, or lets them go. */

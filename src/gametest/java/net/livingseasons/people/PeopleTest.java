@@ -41,7 +41,8 @@ public class PeopleTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
-		String part = System.getenv("LS_PART"); // looks, talk, home, camp or companion
+		String part = System.getenv("LS_PART"); // looks, talk, home, farms, camp or companion
+		net.livingseasons.worldgen.villages.VillageStructure.only(System.getenv("LS_SIZE"));
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
 			TestServerContext server = sp.getServer();
 			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set summer", "difficulty normal",
@@ -49,6 +50,9 @@ public class PeopleTest implements FabricClientGameTest {
 				server.runCommand(c);
 			}
 			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			if (System.getenv("LS_BIG") != null) {
+				context.getInput().resizeWindow(1280, 720);
+			}
 			if (part == null || part.equals("looks")) {
 				looks(context, server);
 			}
@@ -67,6 +71,9 @@ public class PeopleTest implements FabricClientGameTest {
 			}
 			if (part == null || part.equals("farms")) {
 				farms(context, server);
+			}
+			if ("photo".equals(part)) {
+				photo(context, server);
 			}
 			if (part == null || part.equals("camp")) {
 				camp(context, server);
@@ -298,6 +305,7 @@ public class PeopleTest implements FabricClientGameTest {
 		int people = on(server, p -> {
 			long listed = all(p).stream().filter(HomeVillages::isCitizen).count();
 			log(listed + " of " + all(p).size() + " belong to the village");
+			all(p).stream().filter(v -> !HomeVillages.isCitizen(v)).forEach(v -> log("  not " + People.of(v) + " at " + v.blockPosition() + " in " + Towns.at(p.level(), v.blockPosition()) + ", the village is at " + town.center() + " " + Towns.land(p.level(), town)));
 			check(listed == all(p).size(), "All who live there are on the list");
 			return (int) listed;
 		});
@@ -352,13 +360,72 @@ public class PeopleTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		context.waitTicks(300);
 		check(!on(server, p -> p.level().isPositionEntityTicking(town.center())), "Nobody's village sleeps again");
+		log("Without a home: " + on(server, p -> p.level().getChunkSource().getLoadedChunksCount() + " chunks loaded, server tick " + p.level().getServer().getAverageTickTimeNanos() / 1e6 + " ms"));
+	}
+
+	/** Only on request: the pictures of the guide. */
+	private void photo(ClientGameTestContext context, TestServerContext server) {
+		Town town = town(server);
+		server.runCommand("time set 3500");
+		server.runCommand("gamemode spectator @p");
+		context.runOnClient(mc -> mc.options.renderDistance().set(14));
+		for (int side = 0; side < 4; side++) {
+			double turn = side * Math.PI / 2;
+			on(server, p -> {
+				ServerLevel level = p.level();
+				all(p).forEach(net.minecraft.world.entity.Entity::discard);
+				String[] jobs = {"farmer", "none", "librarian", "weaponsmith", "fisherman", "shepherd", "cleric", "none"};
+				double cos = Math.cos(turn), sin = Math.sin(turn);
+				java.util.function.BiFunction<Double, Double, net.minecraft.world.phys.Vec3> at = (right, ahead) -> {
+					double x = town.center().getX() + 0.5 + right * cos - ahead * sin, z = town.center().getZ() + 0.5 + right * sin + ahead * cos;
+					return new net.minecraft.world.phys.Vec3(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)), z);
+				};
+				float yaw = (float) Math.toDegrees(turn);
+				for (int i = 0; i < 4; i++) {
+					List<Villager> house = new java.util.ArrayList<>();
+					for (int n = 0; n < 2 + i % 2; n++) {
+						house.add((Villager) net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT));
+					}
+					People.settle(house, i % 2, Folk.NORTH, net.minecraft.util.RandomSource.create(31 + i * 7L));
+					for (int n = 0; n < house.size(); n++) {
+						Villager v = house.get(n);
+						net.minecraft.world.phys.Vec3 spot = at.apply(-4.5 + i * 2.8 + (n == 1 ? 1.1 : n == 2 ? 0.5 : 0), 9 + (i % 2) * 1.2 - (n == 2 ? 1.1 : 0));
+						v.snapTo(spot.x, spot.y, spot.z, yaw + 180 + (n == 0 ? -20 : 20), 0);
+						v.setYHeadRot(yaw + 180 + (n == 0 ? -8 : 8));
+						v.setYBodyRot(v.getYRot());
+						v.setNoAi(true);
+						if (n < 2) {
+							v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION, net.minecraft.resources.Identifier.withDefaultNamespace(jobs[i * 2 + n]))));
+						}
+						level.addFreshEntity(v);
+					}
+				}
+				net.minecraft.world.phys.Vec3 eye = at.apply(0.0, 3.5);
+				p.teleportTo(level, eye.x, at.apply(0.0, 9.0).y + 0.6, eye.z, java.util.Set.of(), yaw, 4, true);
+				return 0;
+			});
+			context.waitTicks(side == 0 ? 200 : 60);
+			shot(context, "photo_people_" + side, true);
+		}
+		server.runCommand("kill @e[type=villager]");
+		server.runCommand("gamemode survival @p");
+		int x = town.center().getX(), y = town.center().getY() + 20, z = town.center().getZ();
+		server.runCommand("fill " + (x - 9) + " " + (y - 1) + " " + (z - 9) + " " + (x + 9) + " " + (y - 1) + " " + (z + 9) + " grass_block");
+		server.runCommand("tp @p " + (x + 0.5) + " " + y + " " + (z + 0.5) + " 0 10");
+		context.waitTicks(20);
+		stand(context, server, "farmer", false);
+		sneakClick(context);
+		context.waitTicks(10);
+		say(context, 0);
+		shot(context, "photo_talk", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 	}
 
 	/** A breeder, a trading hall and an iron farm: out in the wild, and in the middle of the home village. */
 	private void farms(ClientGameTestContext context, TestServerContext server) {
 		Town town = town(server);
 		server.runCommand("gamerule spawn_mobs false");
-		for (boolean home : new boolean[]{false, true}) {
+		for (boolean home : new boolean[]{true, false}) {
 			if (home) {
 				on(server, p -> {
 					Villages.founder(p, town, 950);

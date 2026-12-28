@@ -36,6 +36,11 @@ public final class VillageStructure extends Structure {
 	/** For tests: every village gets this size, a number of VillageLayout.Size. */
 	static volatile VillageLayout.@Nullable Size onlySize;
 
+	/** For tests: all villages have this size, or any if it is null. */
+	public static void only(@Nullable String size) {
+		onlySize = size == null ? null : VillageLayout.Size.valueOf(size.toUpperCase(java.util.Locale.ROOT));
+	}
+
 	private VillageStructure(StructureSettings settings) {
 		super(settings);
 	}

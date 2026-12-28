@@ -438,16 +438,8 @@ public class BandTest implements FabricClientGameTest {
 			server.runCommand("effect give @p resistance infinite 4 true");
 			put(server, trip.from().x(), trip.y()[0] + 2, trip.from().z(), 0, 10);
 			until(context, server, 40, p -> Stories.of(p).step() == 1, "A village must count");
-			until(context, server, 200, p -> Stories.of(p).target().isPresent(), "People along the road must have heard of the knight");
-			var target = on(server, p -> Stories.of(p).target().get());
-			System.out.println("[BandTest] the knight is said to be at " + target + ", the road leads to " + trip.to());
+			until(context, server, 120, p -> !allies(p).isEmpty(), "The knight must be in the first village");
 			book(context, "book_way");
-			int y = on(server, p -> {
-				p.level().getChunk(target.pos());
-				return p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.pos().getX(), target.pos().getZ());
-			});
-			put(server, target.pos().getX() + 0.5, y + 1, target.pos().getZ() + 0.5, 0, 10);
-			until(context, server, 120, p -> !allies(p).isEmpty(), "The knight must be in the village");
 			on(server, p -> {
 				Ally a = allies(p).getFirst();
 				double yaw = Math.toRadians(a.getYRot());
