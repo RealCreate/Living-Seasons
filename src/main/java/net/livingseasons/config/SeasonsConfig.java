@@ -122,15 +122,52 @@ public final class SeasonsConfig {
 	/** The season length in the file. The one in use can come from the world or the server, and must not be saved. */
 	private static int ownDaysPerSeason = 7;
 
+	/** Those settings of a server that a player's own game shows. They go the same way. */
+	public record Rules(float runestoneCost, int bookTravelLevel, int waypointTravelLevel, boolean biomeEvents) {
+	}
+
+	private static @org.jspecify.annotations.Nullable Rules ownRules;
+
+	public Rules rules() {
+		return new Rules(runestoneCost, bookTravelLevel, waypointTravelLevel, biomeEvents);
+	}
+
+	private void use(Rules rules) {
+		runestoneCost = rules.runestoneCost;
+		bookTravelLevel = rules.bookTravelLevel;
+		waypointTravelLevel = rules.waypointTravelLevel;
+		biomeEvents = rules.biomeEvents;
+	}
+
+	/** Uses the rules of a server, or with null one's own again. */
+	public void follow(@org.jspecify.annotations.Nullable Rules theirs) {
+		if (theirs == null) {
+			if (ownRules != null) {
+				use(ownRules);
+			}
+			ownRules = null;
+			return;
+		}
+		if (ownRules == null) {
+			ownRules = rules();
+		}
+		use(theirs);
+	}
+
 	public void save() {
 		int inUse = daysPerSeason;
+		Rules rulesInUse = rules();
 		daysPerSeason = ownDaysPerSeason;
+		if (ownRules != null) {
+			use(ownRules);
+		}
 		try (Writer writer = Files.newBufferedWriter(FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + ".json"))) {
 			GSON.toJson(this, writer);
 		} catch (java.io.IOException e) {
 			LivingSeasons.LOGGER.error("Could not save the settings", e);
 		} finally {
 			daysPerSeason = inUse;
+			use(rulesInUse);
 		}
 	}
 

@@ -383,6 +383,7 @@ public final class VillageDragons {
 			return;
 		}
 		if (keeper(level.getServer(), wish.town()) != null) {
+			player.sendSystemMessage(Component.translatable("livingseasons.wish.too_late", wish.townName()).withStyle(ChatFormatting.GRAY));
 			giveUp(player); // someone else was faster
 			return;
 		}

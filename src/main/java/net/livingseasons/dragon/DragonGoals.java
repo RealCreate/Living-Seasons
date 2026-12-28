@@ -206,6 +206,7 @@ final class DragonGoals {
 		@Override
 		public void start() {
 			dragon.setTarget(foe);
+			dragon.avenge(foe);
 			LivingEntity owner = dragon.getOwner();
 			if (owner != null) {
 				seen = owner.getLastHurtByMobTimestamp();

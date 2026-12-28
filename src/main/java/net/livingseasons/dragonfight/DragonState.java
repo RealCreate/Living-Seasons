@@ -39,6 +39,8 @@ final class DragonState {
 	final Map<UUID, Long> seen = new HashMap<>();
 	/** When each player last hurt the dragon. */
 	final Map<UUID, Long> struck = new HashMap<>();
+	/** Who already has the credit of the game itself for this dragon: whoever struck last. */
+	@org.jspecify.annotations.Nullable UUID slayer;
 	int group = 1;
 	int nextStrike = 200;
 	int nextVolley = 160;

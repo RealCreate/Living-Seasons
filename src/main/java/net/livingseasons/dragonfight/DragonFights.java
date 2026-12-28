@@ -3,6 +3,7 @@ package net.livingseasons.dragonfight;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.dragonarmor.DragonSpoils;
@@ -11,6 +12,8 @@ import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneDrops;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.danger.Danger;
+import net.livingseasons.deeds.Deeds;
+import net.livingseasons.together.Owed;
 import net.livingseasons.mixin.EnderDragonFightAccessor;
 import net.livingseasons.skills.MountDemand;
 import net.livingseasons.skills.Skill;
@@ -21,12 +24,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stats;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Prediction;
@@ -35,6 +40,8 @@ import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -81,6 +88,22 @@ public final class DragonFights {
 	public static void init() {
 		DragonFightConfig.load();
 		PortalGate.init();
+		Owed.register("ender_dragon", (player, about, late) -> {
+			if (late) {
+				player.sendSystemMessage(Component.translatable("livingseasons.owed.ender_dragon").withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
+			if (about.getBooleanOr("credit", false)) {
+				credit(player);
+			}
+			reward(player, about.getIntOr("rank", 0));
+			net.livingseasons.together.Company.paid(player, about, "ender_dragon");
+			net.livingseasons.story.Stories.slewDragon(player);
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof EnderDragon dragon && source.getEntity() instanceof ServerPlayer player && state(dragon) instanceof DragonState state) {
+				state.slayer = player.getUUID();
+			}
+		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			// Worlds from before this count start with one if their dragon is dead.
 			for (ServerLevel level : server.getAllLevels()) {
@@ -358,11 +381,14 @@ public final class DragonFights {
 		}
 		List<ServerPlayer> winners = new ArrayList<>();
 		for (UUID id : state.fighters) {
+			CompoundTag about = new CompoundTag();
+			about.putInt("rank", state.rank);
+			about.putBoolean("credit", !id.equals(state.slayer));
+			net.livingseasons.together.Company.won(about, state.fighters.size());
+			Owed.pay(level.getServer(), id, "ender_dragon", about);
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
 			if (player != null) {
 				winners.add(player);
-				reward(player, state.rank);
-				net.livingseasons.story.Stories.slewDragon(player);
 			}
 		}
 		if (!winners.isEmpty()) {
@@ -372,6 +398,17 @@ public final class DragonFights {
 			}
 			level.getServer().getPlayerList().broadcastSystemMessage(
 				Component.translatable("livingseasons.dragon.slain", name(dragon, state), names).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		}
+	}
+
+	/** The game counts a dragon only for whoever struck last. Here everyone who fought gets the statistic and the advancement. */
+	private static void credit(ServerPlayer player) {
+		EnderDragon dragon = EntityTypes.ENDER_DRAGON.create(player.level(), EntitySpawnReason.TRIGGERED); // never put into the world
+		if (dragon != null) {
+			DamageSource blow = player.damageSources().playerAttack(player);
+			player.awardKillScore(dragon, blow);
+			player.awardStat(Stats.ENTITY_KILLED.get(EntityTypes.ENDER_DRAGON));
+			Deeds.event(player, "kill", "ender_dragon", 1);
 		}
 	}
 

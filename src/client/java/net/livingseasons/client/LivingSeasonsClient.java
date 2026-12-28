@@ -8,7 +8,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorResolverRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.net.RulesPayload;
 import net.livingseasons.net.SeasonSyncPayload;
+import net.livingseasons.together.ServerRules;
 import net.livingseasons.world.Climate;
 import net.minecraft.core.registries.Registries;
 
@@ -26,6 +28,13 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ColorResolverRegistry.register(SeasonalColors.CLIMATE_RESOLVER);
 		ClientPlayNetworking.registerGlobalReceiver(SeasonSyncPayload.TYPE, (payload, context) -> ClientSeasons.onSync(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientSeasons.onDisconnect());
+		ClientPlayNetworking.registerGlobalReceiver(RulesPayload.TYPE, (payload, context) -> {
+			// In one's own world both sides already share them.
+			if (!context.client().hasSingleplayerServer()) {
+				ServerRules.follow(payload.json());
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ServerRules::leave));
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
 			if (client) {
 				registries.lookup(Registries.BIOME).ifPresent(biomes -> Climate.assignZones(biomes));

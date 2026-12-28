@@ -74,7 +74,9 @@
 		"DragonWingsWearMixin",
 		"BrewingStandMixin",
 		"BrewingStandClickMixin",
-		"PlayerEffectMixin"
+		"PlayerEffectMixin",
+		"PlayerLeavesMixin",
+		"FastMountMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

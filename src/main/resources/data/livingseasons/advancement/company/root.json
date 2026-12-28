@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:cake"
+		},
+		"title": "Side by Side",
+		"description": "Bring a friend. Bring two.",
+		"background": "minecraft:block/cherry_planks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

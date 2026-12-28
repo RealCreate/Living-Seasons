@@ -2,10 +2,13 @@ package net.livingseasons.dragon;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.together.Owed;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -46,6 +49,13 @@ public final class Elder {
 		ElderItems.init();
 		ElderLair.init();
 		ElderStory.init();
+		Owed.register("elder_dragon", (player, about, late) -> {
+			if (late) {
+				player.sendSystemMessage(Component.translatable("livingseasons.owed.elder_dragon").withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
+			ElderFight.reward(player);
+			net.livingseasons.together.Company.paid(player, about, "elder_dragon");
+		});
 	}
 
 	/** Whether a player can read the recipe on the back of the chart. */

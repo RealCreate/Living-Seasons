@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.58.0
+## 1.61.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.
 
@@ -12,9 +12,37 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and
 - **A home village.** Friends of a village can move in, heroes also into towns and cities: press V, then Home village. It lives on while you play, wherever you are, and its people never die for good. Whoever is beaten rests in bed for a day. Friends can share a village.
 - **Your own camp.** Craft a Settlers' Banner and plant it on flat ground: a fire, two tents and a first couple.
 - **Companions are easy to find.** Rowan waits in the first village you come to. The companion you are looking for has a golden mark over their head and on the compass ring, and every villager can tell you where they are.
-- **16 new advancements** in a chapter of their own, Hearth and Home.
+- **16 new advancements**, 15 of them in a chapter of their own: Hearth and Home.
 - Villager breeders, trading halls and iron farms work as before, inside a home village too.
 - For servers: 8 home villages run at the same time at most, one for each player in the game. `homeRuns`, `mostHomesRunning`, `homeReach` and `homeSafe` in `config/livingseasons-villagers.json`.
+
+## 1.60.0
+
+For Minecraft 26.4 and 26.4.1. This is for new worlds.
+
+- **An elder dragon for everyone who beats it.** There is one wild elder dragon in a world. Whoever beats it gets one of their own, and if you win together, each of you gets one. Ten minutes later another wild one sleeps in the lair.
+- **Two on a dragon.** Only its owner steers, no matter who got on first. If the owner gets off or loses the connection in the air, both come down safely.
+- **Everyone who fought the Ender Dragon has beaten it.** The advancement and the quest line used to count only for the player who struck last.
+- **No lost rewards.** If you are dead or lost the connection when the Ender Dragon, the elder dragon or an army is beaten, you get your part when you are back.
+- **Armies for a group.** Beating one counts for the quest line of everyone who helped and is at that step. Friends who play together no longer get one army right after the other, and an army goes on against the others when the player it came for is gone.
+- **Carts stay on the server** with everything on them when the last player on one leaves the game. So does the dragon of a friend.
+- Fixed: a server pulled fast dragons back in flight.
+- Fixed: on a server the book and the screens showed costs and levels from your own settings instead of those of the server.
+- Someone who comes too late for the dragon that a village wished for is told so.
+- **Twelve new advancements** for playing together, in a chapter of their own: Side by Side.
+- A new page in the guide: [playing together](https://github.com/realcreate/living-seasons/blob/main/docs/guide/together.md).
+
+## 1.59.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Fixed: a trader caravan that wanted to leave a narrow village could stand with its llamas at a wall for half a minute, and was then put on the road. Caravans now turn on the spot, and back up when there is no room.
+
+## 1.58.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Seven new advancements for the dragons of 1.56.0**, 644 in all: be there when your dragon falls asleep, sleep beside it, have three of them lie around you, let it defeat what hurt you, feed it back to health, and use the breath of the elder dragon.
 
 ## 1.57.0
 

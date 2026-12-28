@@ -70,6 +70,10 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.warband.Warbands.init();
 		net.livingseasons.wishes.VillageDragons.init();
 
+		net.livingseasons.together.Owed.init();
+		net.livingseasons.together.Seats.init();
+		net.livingseasons.together.ServerRules.init();
+
 		PayloadTypeRegistry.clientboundPlay().register(SeasonSyncPayload.TYPE, SeasonSyncPayload.CODEC);
 		BodyTemperature.init();
 		PayloadTypeRegistry.clientboundPlay().register(BodyTemperaturePayload.TYPE, BodyTemperaturePayload.CODEC);

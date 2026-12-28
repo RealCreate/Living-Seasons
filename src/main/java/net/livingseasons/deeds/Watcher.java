@@ -1,6 +1,7 @@
 package net.livingseasons.deeds;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.block.LeafPileBlock;
 import net.livingseasons.block.ModBlocks;
@@ -125,6 +126,7 @@ final class Watcher {
 		});
 		statistics(player, memory, level, pos, biome);
 		Explorer.look(player, level, pos, memory.position);
+		net.livingseasons.together.Company.look(player);
 		Ventures.look(player, level, pos, memory.position);
 		if (player.tickCount / 20 % 5 == 0) {
 			skills(player);
@@ -270,6 +272,9 @@ final class Watcher {
 		}
 		if (change(memory, "sleep", stats.getValue(Stats.CUSTOM.get(Stats.SLEEP_IN_BED))) > 0) {
 			Deeds.add(player, "slept", 1);
+			if (Ventures.resting(player, 16, Dragon.LYING) > 0) {
+				Deeds.add(player, "slept_dragon", 1);
+			}
 			if (SeasonClock.season() == Season.WINTER && level.isRaining() && Climate.precipitation(level, pos) == Biome.Precipitation.SNOW) {
 				Deeds.add(player, "slept_snow", 1);
 			}

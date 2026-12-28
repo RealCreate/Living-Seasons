@@ -23,7 +23,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,11 +42,12 @@ import net.minecraft.ChatFormatting;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
- * The elder dragon, the alpha of the seven. There is only one in a world. It is twice the size of the Ender Dragon, has
- * four wings and all the powers of the seven kinds, and until it has accepted someone, only those who drank the potion
- * of elder sight can see it.
+ * The elder dragon, the alpha of the seven. There is only one wild one in a world. It is twice the size of the Ender Dragon,
+ * has four wings and all the powers of the seven kinds, and only those who drank the potion of elder sight can see it.
+ * Whoever beats it gets one of their own, which everyone can see.
  *
  * <p>How it is found and who may ride it is in {@link Elder}, and how it fights in {@link ElderFight}.
  */
@@ -70,7 +70,7 @@ public class ElderDragon extends Dragon {
 	int volleyRest;
 	/** The fight that it is in. On the server only, and not saved: a fight ends with the game. */
 	@Nullable ElderFight fight;
-	/** Whether this is the one that the world remembers, and not one from a command. */
+	/** Whether this is one that the world remembers, and not one from a command. */
 	private boolean unique;
 
 	// What the eye sees. Client only.
@@ -202,30 +202,22 @@ public class ElderDragon extends Dragon {
 
 	// --- Its friends ---
 
-	/** Follows this player from now on. It has many friends, but follows one at a time. */
+	/** Follows this player from now on. */
 	void belongTo(Player player) {
 		setAsleep(false);
 		setTame(true, true);
 		setOwner(player);
 	}
 
-	/** After a fight that it won: back to sleep, or, if it has friends, it waits for the next one who calls it. */
+	/** After a fight that it won: back to sleep. */
 	void goHome() {
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
-		ElderStory.State state = ElderStory.state(level.getServer());
-		if (state.friends().isEmpty()) {
-			discard();
-			ElderStory.remember(level.getServer(), state.with(null));
-			ServerLevel end = level.getServer().getLevel(Level.END);
-			if (end != null && end == level) {
-				ElderLair.sleep(end);
-			}
-		} else {
-			setTame(true, true);
-			setOwnerReference(EntityReference.of(state.friends().getFirst()));
-			setOrderedToSit(true);
+		discard();
+		ElderStory.remember(level.getServer(), ElderStory.state(level.getServer()).wild(null));
+		if (level.dimension() == Level.END) {
+			ElderLair.sleep(level);
 		}
 	}
 
@@ -241,15 +233,12 @@ public class ElderDragon extends Dragon {
 			friend.sendSystemMessage(Component.translatable("livingseasons.elder.asleep"), true);
 			return InteractionResult.SUCCESS;
 		}
-		if (unique && !isVehicle() && !ElderStory.isFriend(friend)) {
-			friend.sendSystemMessage(Component.translatable("livingseasons.elder.stranger"), true);
-			return InteractionResult.SUCCESS;
+		if (!unique && !isVehicle() && !isOwnedBy(player)) {
+			belongTo(player); // one from a command is for everyone
 		}
+		boolean mine = isOwnedBy(player);
 		ItemStack stack = player.getItemInHand(hand);
 		if (stack.is(Items.BRUSH)) {
-			if (!isVehicle()) {
-				belongTo(player);
-			}
 			return brush(player, hand, stack);
 		}
 		if (isFood(stack) && getHealth() < getMaxHealth()) {
@@ -259,27 +248,30 @@ public class ElderDragon extends Dragon {
 			playSound(SoundEvents.GENERIC_EAT.value(), 2, 0.5f);
 			return InteractionResult.SUCCESS;
 		}
+		// Others may only come along while its owner flies.
+		if (!mine && (getControllingPassenger() == null || player.isSecondaryUseActive())) {
+			friend.sendSystemMessage(getOwner() instanceof Player owner ? Component.translatable("livingseasons.elder.stranger", owner.getDisplayName()) : Component.translatable("livingseasons.elder.stranger.away"), true);
+			return InteractionResult.SUCCESS;
+		}
 		if (player.isSecondaryUseActive()) {
 			if (!isVehicle()) {
-				belongTo(player);
 				order(player);
 			}
 			return InteractionResult.SUCCESS;
 		}
-		boolean first = !isVehicle();
 		if (player.startRiding(this)) {
-			if (first) {
-				belongTo(player);
-			}
 			setOrderedToSit(false);
 			setInSittingPose(false);
+			if (!mine) {
+				return InteractionResult.SUCCESS;
+			}
 			friend.sendSystemMessage(Component.translatable("livingseasons.elder.controls", Component.keybind("key.sprint"), Component.keybind("key.livingseasons.dragon_breath"), Component.keybind("key.livingseasons.dragon_bolts")), true);
 			Deeds.event(friend, "elder", "ridden", 1);
 		}
 		return InteractionResult.SUCCESS;
 	}
 
-	/** Its horn makes it anew out of the sky and it has many friends, so each of them has a time of their own. */
+	/** Its horn makes it anew out of the sky, so the player remembers the time. */
 	@Override
 	protected int moltLeft(ServerPlayer player) {
 		return (int) Math.clamp(player.getAttachedOrElse(ElderStory.BRUSHED, 0L) - player.level().getServer().overworld().getGameTime(), 0L, (long) DragonSpoils.moltTicks(this));
@@ -309,7 +301,7 @@ public class ElderDragon extends Dragon {
 			damage = fight.through(source, damage);
 			return damage > 0 && super.hurtServer(level, source, damage);
 		}
-		if (isTame() && source.getEntity() instanceof ServerPlayer player && (!unique || ElderStory.isFriend(player))) {
+		if (isTame() && source.getEntity() instanceof ServerPlayer player && (!unique || ElderStory.isFriend(player) || hasPassenger(player))) {
 			return false;
 		}
 		return super.hurtServer(level, source, Math.min(damage, 40));
@@ -331,16 +323,14 @@ public class ElderDragon extends Dragon {
 		ejectPassengers();
 		playSound(SoundEvents.ENDER_DRAGON_DEATH, 4, 0.7f);
 		level.sendParticles(ParticleTypes.END_ROD, true, true, getX(), getY(0.5), getZ(), 200, 3, 2, 3, 0.3);
-		if (unique) {
-			ElderStory.State state = ElderStory.state(level.getServer());
-			boolean known = !state.friends().isEmpty();
-			ElderStory.remember(level.getServer(), state.fallen(known ? level.getServer().overworld().getGameTime() + ElderConfig.INSTANCE.healMinutes * 1200L : 0));
-			if (known) {
-				Component text = Component.translatable("livingseasons.elder.fell", ElderConfig.INSTANCE.healMinutes).withStyle(ChatFormatting.GOLD);
-				for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-					if (state.friends().contains(player.getUUID())) {
-						player.sendSystemMessage(text);
-					}
+		if (unique && ElderStory.counts(level.getServer(), this)) {
+			if (!isTame()) {
+				ElderStory.remember(level.getServer(), ElderStory.state(level.getServer()).wild(null));
+			} else {
+				UUID owner = getOwnerReference().getUUID();
+				ElderStory.fell(level.getServer(), owner, level.getServer().overworld().getGameTime() + ElderConfig.INSTANCE.healMinutes * 1200L);
+				if (level.getServer().getPlayerList().getPlayer(owner) instanceof ServerPlayer player) {
+					player.sendSystemMessage(Component.translatable("livingseasons.elder.fell", ElderConfig.INSTANCE.healMinutes).withStyle(ChatFormatting.GOLD));
 				}
 			}
 		}
@@ -475,7 +465,7 @@ public class ElderDragon extends Dragon {
 		if (volleyRest > 0) {
 			volleyRest--;
 		}
-		if (unique && tickCount % 20 == 1 && !ElderStory.state(level.getServer()).dragon().map(getUUID()::equals).orElse(false)) {
+		if (unique && tickCount % 20 == 1 && !ElderStory.counts(level.getServer(), this)) {
 			// Another one took its place while this one was in a part of the world that nobody saw.
 			ejectPassengers();
 			discard();

@@ -113,7 +113,7 @@ A quest line in nine chapters leads from your first village to the End. On the w
 
 Roads link the villages, cross rivers on bridges and go through mountains in mines. Drive your own **cart** along them, from a simple handcart to a dragon wagon with six horses, and meet trader **caravans** on the way. **Runestones** carry you between places you have already found, and their runes glow in the color of the season.
 
-<p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas" width="100%"></p>
+<p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas, and one with friends on board" width="100%"></p>
 
 <table>
 <tr>
@@ -140,7 +140,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **653 advancements** wait in a trophy hall of their own, each with a reward.
+- **672 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -169,7 +169,7 @@ The dragon egg hatches. What you feed your dragon decides which of **seven varie
 
 <p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathes a beam in the colors of all seven dragons over a snowy forest at sunset" width="100%"></p>
 
-Far out in the End sleeps the **elder dragon**. Every world has exactly one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to earn the right to ride it.
+Far out in the End sleeps the **elder dragon**. There is only one wild one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to get an elder dragon of your own.
 
 **[Read more about dragons →](docs/guide/dragons.md)**
 

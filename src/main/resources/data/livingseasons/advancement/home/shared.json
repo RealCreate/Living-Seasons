@@ -1,1 +1,0 @@
-{"parent":"livingseasons:home/move_in","display":{"icon":{"id":"minecraft:oak_door"},"title":"Good Neighbors","description":"Live in the same village as another player","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

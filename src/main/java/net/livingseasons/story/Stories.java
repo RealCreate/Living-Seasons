@@ -525,9 +525,10 @@ public final class Stories {
 		}
 	}
 
-	/** An army was beaten. */
-	public static void won(ServerPlayer player, boolean forStory) {
-		if (forStory && step(player, Kind.ARMY) != null) {
+	/** An army was beaten, no matter whose it was: friends who are at the same place in the story get on together. */
+	public static void won(ServerPlayer player, boolean warlord) {
+		Step step = step(player, Kind.ARMY);
+		if (step != null && (warlord || step.danger() == 0)) {
 			count(player, 1);
 		}
 	}

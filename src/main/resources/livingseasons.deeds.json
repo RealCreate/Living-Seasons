@@ -12107,6 +12107,30 @@
     ]
    },
    {
+    "id": "elder_breath",
+    "parent": "elder_ride",
+    "icon": "minecraft:end_rod",
+    "frame": "challenge",
+    "title": "Seven Colors, One Answer",
+    "description": "Defeat 50 monsters with the breath of the elder dragon while you ride it",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder_breath"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "beyond_done",
     "parent": "debris",
     "icon": "minecraft:end_crystal",
@@ -13698,6 +13722,150 @@
       ],
       "need": 7,
       "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tended",
+    "parent": "hatch",
+    "icon": "minecraft:cooked_mutton",
+    "frame": "goal",
+    "title": "A Steak a Day",
+    "description": "Feed hurt dragons until you have given back 500 health",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_healed"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nap",
+    "parent": "young",
+    "icon": "minecraft:white_wool",
+    "frame": "goal",
+    "title": "Let Sleeping Dragons Lie",
+    "description": "Be near when your dragon falls asleep",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_asleep"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bedtime",
+    "parent": "nap",
+    "icon": "minecraft:red_bed",
+    "frame": "goal",
+    "title": "Warmer Than Any Blanket",
+    "description": "Go to bed with your dragon lying beside you",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "slept_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pile",
+    "parent": "nap",
+    "icon": "minecraft:red_carpet",
+    "frame": "challenge",
+    "title": "No Room on the Rug",
+    "description": "Have 3 of your dragons lie down around you at once",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/dragons_resting"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guarded",
+    "parent": "young",
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "You Should Not Have Done That",
+    "description": "Let your dragon defeat a monster that hurt you",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_guarded"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guarded_most",
+    "parent": "guarded",
+    "icon": "minecraft:iron_sword",
+    "frame": "challenge",
+    "title": "It Never Really Sleeps",
+    "description": "Let your dragons defeat 50 monsters that hurt you",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_guarded"
+      ],
+      "need": 50,
+      "steps": 50,
       "name": "0_"
      }
     ]
@@ -16525,8 +16693,306 @@
     ]
    },
    {
-    "id": "shared",
-    "parent": "move_in",
+    "id": "home_done",
+    "parent": "happy",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Heart of the Village",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "company",
+  "title": "Side by Side",
+  "description": "Bring a friend. Bring two.",
+  "icon": "minecraft:cake",
+  "deeds": [
+   {
+    "id": "second_seat",
+    "parent": null,
+    "icon": "minecraft:saddle",
+    "frame": "task",
+    "title": "The Best Seat Is Behind",
+    "description": "Fly along on the dragon of another player",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/guest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "first_guest",
+    "parent": null,
+    "icon": "minecraft:lead",
+    "frame": "task",
+    "title": "Mind the Tail",
+    "description": "Take another player up on your dragon",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/pilot"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "long_flight",
+    "parent": "first_guest",
+    "icon": "minecraft:elytra",
+    "frame": "goal",
+    "title": "Wake Me When We Land",
+    "description": "Spend 20 minutes in the air on a dragon together",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     },
+     {
+      "skill": "riding",
+      "amount": 300
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together_aloft"
+      ],
+      "need": 1200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cart_two",
+    "parent": null,
+    "icon": "livingseasons:cart",
+    "frame": "task",
+    "title": "Shotgun!",
+    "description": "Ride a rolling cart with another player",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/cart_crew"
+      ],
+      "need": 2,
+      "steps": 2,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cart_four",
+    "parent": "cart_two",
+    "icon": "livingseasons:cart",
+    "frame": "goal",
+    "title": "The Whole Gang",
+    "description": "Have four players on one rolling cart",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 2
+     },
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/cart_crew"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cart_long",
+    "parent": "cart_two",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "Songs for the Road",
+    "description": "Roll along for 20 minutes together",
+    "reward": [
+     {
+      "item": "minecraft:pumpkin_pie",
+      "amount": 16
+     },
+     {
+      "skill": "exploration",
+      "amount": 300
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together_cart"
+      ],
+      "need": 1200,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "army_friends",
+    "parent": null,
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "Shoulder to Shoulder",
+    "description": "Beat an army side by side with another player",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/army"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "army_friends_five",
+    "parent": "army_friends",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "challenge",
+    "title": "They Brought Friends. So Did We",
+    "description": "Beat 5 armies side by side with other players",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/army"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_friends",
+    "parent": "army_friends",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "One Tale, Many Tellers",
+    "description": "Beat the Ender Dragon together with another player",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/ender_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_friends",
+    "parent": "dragon_friends",
+    "icon": "livingseasons:elder_horn",
+    "frame": "challenge",
+    "title": "Two Horns in the Dark",
+    "description": "Beat the elder dragon together with another player",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/elder_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_wings",
+    "parent": "elder_friends",
+    "icon": "livingseasons:elder_scale",
+    "frame": "challenge",
+    "title": "Wing to Wing",
+    "description": "Fly your elder dragon beside the one of another player",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/elders"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "neighbors",
+    "parent": null,
     "icon": "minecraft:oak_door",
     "frame": "goal",
     "title": "Good Neighbors",
@@ -16549,16 +17015,16 @@
     ]
    },
    {
-    "id": "home_done",
-    "parent": "happy",
+    "id": "company_done",
+    "parent": "elder_wings",
     "icon": "minecraft:nether_star",
     "frame": "challenge",
-    "title": "Heart of the Village",
+    "title": "Never Alone",
     "description": "Finish every other page of this chapter",
     "reward": [
      {
       "item": "minecraft:enchanted_golden_apple",
-      "amount": 1
+      "amount": 2
      }
     ]
    }

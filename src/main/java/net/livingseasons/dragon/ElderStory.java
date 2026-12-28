@@ -29,45 +29,77 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * What a world remembers about its one elder dragon, and what each player knows about it.
+ * What a world remembers about its elder dragons, and what each player knows about them.
  *
- * <p>There is never more than one: the world knows the id of the dragon that counts, and any other one that turns up,
- * because it was left in a place that nobody visits, vanishes. Everyone who has beaten it is its friend and can call it,
- * so on a server nobody is too late: whoever comes after the first finds the way to the same dragon and earns it too.
+ * <p>There is never more than one wild one: it sleeps in its lair, and after it was beaten it is back there a while later.
+ * Everyone who has beaten it has one of their own, which only they can call and steer, so that on a server nobody is too
+ * late and nobody has to share. The world knows the ids of the dragons that count, and any other one that turns up,
+ * because it was left in a place that nobody visits, vanishes.
  */
 final class ElderStory {
-	/** What the world remembers. It is saved with the End. */
-	record State(Optional<UUID> dragon, List<UUID> friends, long healedAt, float health, boolean lair) {
+	/** The elder dragon of one player. No id while it is healing or was never called. */
+	record Mount(Optional<UUID> dragon, long healedAt) {
+		static final Codec<Mount> CODEC = RecordCodecBuilder.create(i -> i.group(
+			UUIDUtil.CODEC.optionalFieldOf("dragon").forGetter(Mount::dragon),
+			Codec.LONG.optionalFieldOf("healed_at", 0L).forGetter(Mount::healedAt)
+		).apply(i, Mount::new));
+		static final Mount NEW = new Mount(Optional.empty(), 0);
+	}
+
+	/**
+	 * What the world remembers. It is saved with the End.
+	 *
+	 * @param dragon  the wild one
+	 * @param friends everyone who has beaten it
+	 * @param backAt  when the wild one is back in its lair after it was beaten
+	 * @param mounts  the dragons of the friends
+	 */
+	record State(Optional<UUID> dragon, List<UUID> friends, long backAt, boolean lair, Map<UUID, Mount> mounts) {
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.optionalFieldOf("dragon").forGetter(State::dragon),
 			UUIDUtil.CODEC.listOf().optionalFieldOf("friends", List.of()).forGetter(State::friends),
-			Codec.LONG.optionalFieldOf("healed_at", 0L).forGetter(State::healedAt),
-			Codec.FLOAT.optionalFieldOf("health", 0f).forGetter(State::health),
-			Codec.BOOL.optionalFieldOf("lair", false).forGetter(State::lair)
+			Codec.LONG.optionalFieldOf("back_at", 0L).forGetter(State::backAt),
+			Codec.BOOL.optionalFieldOf("lair", false).forGetter(State::lair),
+			Codec.unboundedMap(UUIDUtil.STRING_CODEC, Mount.CODEC).optionalFieldOf("mounts", Map.of()).forGetter(State::mounts)
 		).apply(i, State::new));
-		static final State NEW = new State(Optional.empty(), List.of(), 0, 0, false);
+		static final State NEW = new State(Optional.empty(), List.of(), 0, false, Map.of());
 
-		State with(@Nullable UUID dragon) {
-			return new State(Optional.ofNullable(dragon), friends, healedAt, health, lair);
+		State wild(@Nullable UUID dragon) {
+			return new State(Optional.ofNullable(dragon), friends, backAt, lair, mounts);
 		}
 
-		State fallen(long healedAt) {
-			return new State(Optional.empty(), friends, healedAt, 0, lair);
+		State beaten(long backAt) {
+			return new State(Optional.empty(), friends, backAt, lair, mounts);
 		}
 
 		State friend(UUID player) {
+			if (friends.contains(player)) {
+				return this;
+			}
 			List<UUID> all = new ArrayList<>(friends);
 			all.add(player);
-			return new State(dragon, List.copyOf(all), healedAt, health, lair);
+			return new State(dragon, List.copyOf(all), backAt, lair, mounts);
 		}
 
 		State built() {
-			return new State(dragon, friends, healedAt, health, true);
+			return new State(dragon, friends, backAt, true, mounts);
+		}
+
+		Mount mount(UUID player) {
+			return mounts.getOrDefault(player, Mount.NEW);
+		}
+
+		State mount(UUID player, Mount mount) {
+			Map<UUID, Mount> all = new HashMap<>(mounts);
+			all.put(player, mount);
+			return new State(dragon, friends, backAt, lair, Map.copyOf(all));
 		}
 	}
 
@@ -123,15 +155,29 @@ final class ElderStory {
 		return state(player.level().getServer()).friends.contains(player.getUUID());
 	}
 
-	/** The dragon that counts, if it is loaded. */
-	static @Nullable ElderDragon dragon(MinecraftServer server) {
-		return state(server).dragon.map(id -> server.overworld().getEntityInAnyDimension(id)).orElse(null) instanceof ElderDragon elder && !elder.isRemoved() ? elder : null;
+	private static @Nullable ElderDragon find(MinecraftServer server, Optional<UUID> id) {
+		return id.map(uuid -> server.overworld().getEntityInAnyDimension(uuid)).orElse(null) instanceof ElderDragon elder && !elder.isRemoved() ? elder : null;
 	}
 
-	/** Puts the one dragon into the world at this place, and lets the one from elsewhere vanish. */
-	static @Nullable ElderDragon bring(ServerLevel level, Vec3 at, float yaw) {
-		MinecraftServer server = level.getServer();
-		ElderDragon before = dragon(server);
+	/** The wild one, if it is loaded. */
+	static @Nullable ElderDragon dragon(MinecraftServer server) {
+		return find(server, state(server).dragon);
+	}
+
+	/** The one of this player, if it is loaded. */
+	static @Nullable ElderDragon own(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		return find(server, state(server).mount(player.getUUID()).dragon);
+	}
+
+	/** Whether the world counts on this dragon: as the wild one, or as the one of its owner. */
+	static boolean counts(MinecraftServer server, ElderDragon elder) {
+		State state = state(server);
+		Optional<UUID> id = !elder.isTame() ? state.dragon : elder.getOwnerReference() == null ? Optional.empty() : state.mount(elder.getOwnerReference().getUUID()).dragon;
+		return id.map(elder.getUUID()::equals).orElse(false);
+	}
+
+	private static @Nullable ElderDragon make(ServerLevel level, Vec3 at, float yaw, @Nullable ElderDragon before) {
 		ElderDragon elder = Elder.DRAGON.create(level, EntitySpawnReason.TRIGGERED);
 		if (elder == null) {
 			return null;
@@ -142,35 +188,67 @@ final class ElderStory {
 		elder.setUnique();
 		if (before != null) {
 			elder.setHealth(before.getHealth());
+			elder.setCustomName(before.getCustomName());
 			before.ejectPassengers();
 			before.discard();
 		}
-		remember(server, state(server).with(elder.getUUID()));
-		level.addFreshEntity(elder);
 		return elder;
 	}
 
-	/** Brings it to a friend who blows the horn. */
-	static boolean call(ServerPlayer player) {
+	/** Puts the wild one into the world at this place, and lets the one from elsewhere vanish. */
+	static @Nullable ElderDragon bring(ServerLevel level, Vec3 at, float yaw) {
+		MinecraftServer server = level.getServer();
+		ElderDragon elder = make(level, at, yaw, dragon(server));
+		if (elder != null) {
+			remember(server, state(server).wild(elder.getUUID()));
+			level.addFreshEntity(elder);
+		}
+		return elder;
+	}
+
+	/** The dragon that was wild until now belongs to this player from here on. */
+	static void give(ElderDragon elder, ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		State state = state(server);
-		if (!state.friends.contains(player.getUUID())) {
-			return say(player, "stranger");
+		if (state.dragon.map(elder.getUUID()::equals).orElse(false)) {
+			state = state.wild(null);
 		}
-		long left = state.healedAt - server.overworld().getGameTime();
+		remember(server, state.mount(player.getUUID(), new Mount(Optional.of(elder.getUUID()), 0)));
+		elder.belongTo(player);
+	}
+
+	/** Puts a player's own one into the world at this place, in the air, and lets the one from elsewhere vanish. */
+	static @Nullable ElderDragon bringOwn(ServerPlayer player, Vec3 at, float yaw) {
+		ElderDragon elder = make(player.level(), at, yaw, own(player));
+		if (elder != null) {
+			give(elder, player);
+			elder.setFlying(true);
+			player.level().addFreshEntity(elder);
+		}
+		return elder;
+	}
+
+	/** A player's own one fell, and needs time to heal. */
+	static void fell(MinecraftServer server, UUID owner, long healedAt) {
+		remember(server, state(server).mount(owner, new Mount(Optional.empty(), healedAt)));
+	}
+
+	/** Brings their dragon to a friend who blows the horn. */
+	static boolean call(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		if (!isFriend(player)) {
+			return say(player, "unknown");
+		}
+		long left = state(server).mount(player.getUUID()).healedAt - server.overworld().getGameTime();
 		if (left > 0) {
 			player.sendSystemMessage(Component.translatable("livingseasons.elder.heals", (left + 1199) / 1200), true);
 			return false;
 		}
-		ElderDragon now = dragon(server);
-		if (now != null && now.fight != null) {
-			return say(player, "fights");
-		}
-		if (now != null && now.isVehicle()) {
-			return say(player, now.hasPassenger(player) ? "here" : "taken");
+		ElderDragon now = own(player);
+		if (now != null && now.hasPassenger(player)) {
+			return say(player, "here");
 		}
 		if (now != null && now.level() == player.level() && now.distanceTo(player) < 24) {
-			now.belongTo(player);
 			now.setOrderedToSit(false);
 			return say(player, "here");
 		}
@@ -180,10 +258,8 @@ final class ElderStory {
 			for (double far : new double[]{1, 0.5, 0, -0.6}) {
 				Vec3 at = player.position().add(back.scale(far)).add(0, up, 0);
 				if (at.y + 8 < player.level().getMaxY() + 200 && player.level().noCollision(Elder.DRAGON.getDimensions().makeBoundingBox(at))) {
-					ElderDragon elder = bring(player.level(), at, player.getYRot());
+					ElderDragon elder = bringOwn(player, at, player.getYRot());
 					if (elder != null) {
-						elder.belongTo(player);
-						elder.setFlying(true);
 						elder.playSound(SoundEvents.ENDER_DRAGON_GROWL, 8, 0.6f);
 						player.sendSystemMessage(Component.translatable("livingseasons.elder.comes").withStyle(ChatFormatting.GOLD), true);
 						return true;
