@@ -42,8 +42,8 @@ public final class Paths {
 	public static final AttachmentType<PathData> DATA = AttachmentRegistry.<PathData>create(LivingSeasons.id("paths"), b -> b
 		.persistent(PathData.CODEC).copyOnDeath().initializer(() -> PathData.EMPTY).syncWith(PathData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** The danger level where the far lands begin for quests, at 2100 blocks from the start. */
-	static final int FAR = 4;
+	/** The danger level where the far lands begin for quests, at 2700 blocks from the start. */
+	static final int FAR = 3;
 	/** Those who played before paths existed find this many of the gifts they would have had. */
 	private static final int GIFTS_AT_START = 5;
 

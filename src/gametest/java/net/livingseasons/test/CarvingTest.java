@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.CarvingPayloads;
+import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneItem;
 import net.livingseasons.carving.Runes;
@@ -66,6 +67,7 @@ public class CarvingTest implements FabricClientGameTest {
 			}
 			context.waitTicks(120);
 			rules(server);
+			opal(server);
 			carving(context, server);
 			severalSteps(context, server);
 			noWayAround(server);
@@ -106,6 +108,34 @@ public class CarvingTest implements FabricClientGameTest {
 			return out.toString();
 		});
 		check(wrong.isEmpty(), wrong);
+	}
+
+	/** A fire opal at a smithing table: no template, everything kept, one more rune, and never two in one piece. */
+	private static void opal(TestServerContext server) {
+		on(server, p -> {
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			sword.setDamageValue(7);
+			sword.enchant(rune(p, "sharpness"), 3);
+			var menu = new net.minecraft.world.inventory.SmithingMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(p.level(), p.blockPosition()));
+			menu.getSlot(1).set(sword);
+			menu.getSlot(2).set(new ItemStack(FireOpal.OPAL, 2));
+			ItemStack out = menu.getSlot(3).getItem().copy();
+			check(FireOpal.isSet(out) && out.getDamageValue() == 7 && EnchantmentHelper.getEnchantmentsForCrafting(out).getLevel(rune(p, "sharpness")) == 3, "The sword must keep what it had, got " + out);
+			check(Runes.slots(out, SkillData.EMPTY) == 6, "Room for six runes, not " + Runes.slots(out, SkillData.EMPTY));
+			menu.getSlot(1).set(out);
+			check(menu.getSlot(3).getItem().isEmpty(), "One opal for each piece");
+			for (Item plain : new Item[]{Items.STICK, Items.DIAMOND}) {
+				menu.getSlot(1).set(new ItemStack(plain));
+				check(menu.getSlot(3).getItem().isEmpty(), "Only gear takes an opal");
+			}
+			menu.getSlot(1).set(ItemStack.EMPTY);
+			menu.getSlot(2).set(ItemStack.EMPTY);
+			ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE), iron = new ItemStack(Items.IRON_PICKAXE);
+			check(pick.isCorrectToolForDrops(FireOpal.ORE.defaultBlockState()) && !iron.isCorrectToolForDrops(FireOpal.ORE.defaultBlockState()), "Takes a diamond pickaxe");
+			var drops = net.minecraft.world.level.block.Block.getDrops(FireOpal.ORE.defaultBlockState(), p.level(), p.blockPosition(), null, p, pick);
+			check(drops.size() == 1 && drops.getFirst().is(FireOpal.OPAL), "The ore drops " + drops);
+			return 0;
+		});
 	}
 
 	private static void carving(ClientGameTestContext context, TestServerContext server) {
@@ -449,7 +479,7 @@ public class CarvingTest implements FabricClientGameTest {
 			return 0;
 		});
 		log("400 dungeon chests: " + near[0] + " runes and " + near[1] + " greater ones near the start, " + far[0] + " and " + far[1] + " far away");
-		check(near[0] > 200 && near[0] < 340 && near[1] == 0, "Near the start 45% of chests hold a loose rune and one in six a book's, never a greater one");
+		check(near[0] > 260 && near[0] < 400 && near[1] == 0, "Near the start 60% of chests hold a loose rune and one in six a book's, never a greater one");
 		check(far[0] + far[1] > 500 && far[1] > far[0], "Far away most runes are greater ones");
 	}
 

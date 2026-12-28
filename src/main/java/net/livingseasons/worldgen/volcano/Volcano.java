@@ -26,6 +26,8 @@ public final class Volcano {
 	private final long seed;
 	private final double radius, foot, rise, crater, floor, depth, notch;
 	private final Stream[] streams;
+	/** Where fire opals lie in the floor of the crater, as x and z in turn. */
+	private final int[] opals;
 
 	/** @param ground height of the land, or of the sea floor, where it stands */
 	Volcano(int x, int z, long seed, double ground) {
@@ -47,6 +49,13 @@ public final class Volcano {
 		for (int i = 1; i < streams.length; i++) {
 			double turn = Math.PI * 2 * (i + 0.5 * random.nextDouble() - 0.25) / streams.length;
 			streams[i] = new Stream(notch + turn, 0.4 + 0.35 * random.nextDouble(), 2.4 + 1.2 * random.nextDouble());
+		}
+		// One in each slice around the middle, so they are never side by side.
+		opals = new int[2 * (4 + random.nextInt(3))];
+		for (int i = 0; i < opals.length; i += 2) {
+			double a = Math.PI * 2 * (i / 2 + 0.6 * random.nextDouble()) / (opals.length / 2), far = floor * (0.3 + 0.5 * random.nextDouble());
+			opals[i] = x + (int) Math.round(Math.cos(a) * far);
+			opals[i + 1] = z + (int) Math.round(Math.sin(a) * far);
 		}
 	}
 
@@ -85,6 +94,16 @@ public final class Volcano {
 
 	public boolean inCrater(double px, double pz) {
 		return far(px, pz) < crater;
+	}
+
+	/** Whether a fire opal lies here, under the lava. */
+	public boolean hasOpal(int px, int pz) {
+		for (int i = 0; i < opals.length; i += 2) {
+			if (opals[i] == px && opals[i + 1] == pz) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** What the height of the land becomes here. */

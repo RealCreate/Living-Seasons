@@ -52,7 +52,7 @@ You have two books with you from the start. They take no room in your bags:
 4. **Press <kbd>B</kbd>.** The first step is to find a village. Follow a road if you see one: roads lead to villages.
 5. **Touch the standing stone on the village square.** It is a runestone. Now it is awake, and you can travel back to it from any other runestone.
 6. **Click a villager with a job, then the scroll at the top of the trading page.** That is where their quests are. They pay emeralds and make the village like you.
-7. **Stay within 600 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
+7. **Stay within 800 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
 
 ## 5. Your first year
 

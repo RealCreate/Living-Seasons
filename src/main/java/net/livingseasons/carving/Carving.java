@@ -95,6 +95,7 @@ public final class Carving {
 			output.accept(GREATER_DUST);
 		});
 		RuneDrops.init();
+		FireOpal.init();
 	}
 
 	public static ItemStack stack(Holder<Enchantment> rune, boolean greater, int count) {

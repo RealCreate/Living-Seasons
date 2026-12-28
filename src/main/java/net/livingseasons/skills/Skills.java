@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.livingseasons.carving.FireOpal;
+import net.livingseasons.danger.Fights;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.deeds.Deeds;
@@ -450,6 +452,7 @@ public final class Skills {
 		if (state.is(ConventionalBlockTags.EMERALD_ORES)) return "emerald";
 		if (state.is(ConventionalBlockTags.QUARTZ_ORES)) return "quartz";
 		if (state.is(ConventionalBlockTags.NETHERITE_SCRAP_ORES)) return "netherite";
+		if (state.is(FireOpal.ORE)) return "fire_opal";
 		return state.is(ConventionalBlockTags.ORES) ? "other" : null;
 	}
 
@@ -462,6 +465,7 @@ public final class Skills {
 			case "gold" -> 14;
 			case "diamond", "emerald" -> 40;
 			case "netherite" -> 60;
+			case "fire_opal" -> 120;
 			default -> 6;
 		};
 	}
@@ -685,7 +689,7 @@ public final class Skills {
 				trialEvent(player, Skill.AGILITY, Trial.Kind.FALL, "", 1, player.fallDistance);
 			}
 			if (armorPieces(player) >= 2) {
-				addXp(player, Skill.TOUGHNESS, Math.max(1, Math.round(damageTaken * 2)));
+				addXp(player, Skill.TOUGHNESS, toughnessXp(source, damageTaken));
 				trialEvent(player, Skill.TOUGHNESS, Trial.Kind.DAMAGE_TAKEN, "", Math.max(1, Math.round(damageTaken)), player.isAlive() ? damageTaken : 0);
 			}
 			if (player.isAlive() && player.getHealth() < 6f && data(player).has(Perk.SECOND_WIND)) {
@@ -698,6 +702,12 @@ public final class Skills {
 				}
 			}
 		}
+	}
+
+	/** What a hit teaches: most from a monster that is free to fight, little from a farm, a fall or a cactus. */
+	private static int toughnessXp(DamageSource source, float damage) {
+		return source.getEntity() instanceof Enemy ? Math.max(1, Math.round(damage * 3 * Fights.lesson(source.getEntity())))
+			: Math.round(damage * (source.getEntity() != null ? 2 : 1));
 	}
 
 	private static void tick(MinecraftServer server) {
