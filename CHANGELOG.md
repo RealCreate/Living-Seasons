@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.59.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- Fixed: a trader caravan that wanted to leave a narrow village could stand with its llamas at a wall for half a minute, and was then put on the road. Caravans now turn on the spot, and back up when there is no room.
+
 ## 1.58.0
 
 For Minecraft 26.4 and 26.4.1.
