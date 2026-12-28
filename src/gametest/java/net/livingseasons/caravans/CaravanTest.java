@@ -35,7 +35,7 @@ import java.util.function.Function;
 /**
  * A trader caravan on a real road: it comes when called, drives into the village, rests at the square, goes on to the next one,
  * is robbed and defended, is there again after the world was closed, and falls apart without its trader.
- * LS_PART picks parts by name: village, robbers, call, end; photo, only by its name, takes pictures of four caravans on a meadow. LS_SEED picks the world.
+ * Players ride along with it. LS_PART picks parts by name: village, robbers, guests, call, end; photo, only by its name, takes pictures of four caravans on a meadow. LS_SEED picks the world.
  */
 public class CaravanTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -72,6 +72,9 @@ public class CaravanTest implements FabricClientGameTest {
 			}
 			if ("robbers".matches(PART)) {
 				robbers(context, server, trip);
+			}
+			if ("guests".matches(PART)) {
+				guests(context, server, trip);
 			}
 			if ("call".matches(PART)) {
 				call(context, server, trip);
@@ -371,6 +374,84 @@ public class CaravanTest implements FabricClientGameTest {
 			return 0;
 		});
 		server.runCommand("gamemode spectator @p");
+	}
+
+	/** Two players ride along to the next village, a third finds no room, and nobody drives but the trader. */
+	private void guests(ClientGameTestContext context, TestServerContext server, Trip trip) {
+		context.getInput().resizeWindow(427, 240);
+		Caravan caravan = meet(context, server, trip, trip.length() - 70);
+		server.runCommand("gamemode survival @p");
+		Cart cart = caravan.cart;
+		List<ServerPlayer> others = server.computeOnServer(s -> List.of(net.livingseasons.test.CartTeamTest.join(s, "Guest1", cart.position()), net.livingseasons.test.CartTeamTest.join(s, "Guest2", cart.position())));
+		on(server, p -> {
+			// The village knows this one for bad deeds.
+			Towns.Town town = Towns.at(p.level(), new BlockPos(trip.to().x(), 80, trip.to().z()));
+			check(town != null, "There must be a village at the end");
+			net.livingseasons.villagers.Villages.caravanHarmed(others.getFirst(), town, -900);
+			click(others.getFirst(), cart);
+			check(others.getFirst().getVehicle() == null, "A trader takes no outlaw along");
+			net.livingseasons.villagers.Villages.caravanSafe(others.getFirst(), town, 900);
+			click(p, cart);
+			check(p.getVehicle() == cart && cart.guests().equals(List.of(p)), "The player must ride along");
+			click(others.getFirst(), cart.animals().getFirst());
+			click(others.get(1), cart);
+			check(cart.guests().size() == 2 && others.get(1).getVehicle() == null, "There is room for two guests, not " + cart.guests().size());
+			check(cart.getControllingPassenger() == null && p.containerMenu == p.inventoryMenu, "Guests neither drive nor see the load");
+			check(cart.riders().getFirst() instanceof WanderingTrader, "The trader keeps the reins");
+			others.get(1).teleportTo(cart.getX(), cart.getY() + 80, cart.getZ());
+			return 0;
+		});
+		context.getInput().holdKey(o -> o.keyDown);
+		context.waitTicks(40);
+		context.getInput().releaseKey(o -> o.keyDown);
+		context.runOnClient(mc -> check(((Cart) mc.player.getVehicle()).guests().size() == 2, "The client must know both guests"));
+		var from = on(server, p -> cart.position());
+		context.waitTicks(100);
+		double far = on(server, p -> cart.position().distanceTo(from));
+		System.out.printf("[CaravanTest] with guests %.1f blocks in 100 ticks%n", far);
+		check(far > 12, "It must drive on, and faster than on foot");
+		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+		photo(context, "caravan_guests");
+		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		context.runOnClient(mc -> mc.player.setYRot(mc.player.getVehicle().getYRot()));
+		photo(context, "caravan_guest_eyes");
+		// Whoever leaves the game does not take the caravan along.
+		server.computeOnServer(s -> {
+			others.getFirst().connection.onDisconnect(new net.minecraft.network.DisconnectionDetails(net.minecraft.network.chat.Component.literal("bye")));
+			return 0;
+		});
+		check(on(server, p -> !cart.isRemoved() && cart.guests().size() == 1), "The caravan must stay when a guest leaves the game");
+		int t = 0;
+		for (; t < 200 && on(server, p -> caravan.journey().part()) != Part.RESTING; t++) {
+			context.waitTicks(10);
+		}
+		System.out.printf("[CaravanTest] arrived with a guest after %d ticks%n", t * 10);
+		check(on(server, p -> caravan.journey().part() == Part.RESTING && p.getVehicle() == cart), "It must arrive with its guest: " + on(server, p -> cart.position() + " " + caravan.journey()));
+		context.getInput().holdKeyFor(o -> o.keyShift, 5);
+		context.waitTicks(5);
+		check(on(server, p -> p.getVehicle() == null), "Sneaking must get a guest off");
+		on(server, p -> {
+			click(p, cart);
+			check(p.getVehicle() == cart, "And on again");
+			caravan.vanish();
+			check(!p.isRemoved() && p.getVehicle() == null, "A caravan that goes leaves its guests behind");
+			return 0;
+		});
+		server.computeOnServer(s -> {
+			s.getPlayerList().remove(others.get(1));
+			return 0;
+		});
+		server.runCommand("gamemode spectator @p");
+	}
+
+	/** As the server handles a click with an empty hand. */
+	private static void click(ServerPlayer p, Entity entity) {
+		p.setShiftKeyDown(false);
+		var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+		p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+		if (net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, p.level(), hand, entity, null) == net.minecraft.world.InteractionResult.PASS) {
+			entity.interact(p, hand, entity.position());
+		}
 	}
 
 	/** One that comes by itself, out of sight, and the game's own trader, who has nothing to do with it. */

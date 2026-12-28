@@ -358,11 +358,9 @@ public class CartScreen extends AbstractContainerScreen<CartMenu> {
 		state.pitch = 0;
 		state.lift = 0;
 		state.steer = 0;
-		state.ahead = 0;
 		state.team = List.of();
-		state.pairs = List.of();
 		state.carrying = false;
-		state.reins = false;
+		state.bedRows = 0;
 		state.far = false;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-16)).rotateY((float) Math.toRadians(turn));
 		float scale = shown.tier() == CartTier.DRAGON_WAGON ? h * 0.215f : h * 0.3f - shown.tier().ordinal() * 0.6f;
