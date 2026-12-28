@@ -17,9 +17,9 @@ public final class ElderConfig {
 	public static ElderConfig INSTANCE = new ElderConfig();
 
 	/** The Alchemy level from which someone can read the recipe on the elder chart. */
-	public int learnAlchemy = 60;
+	public int learnAlchemy = 40;
 	/** The Alchemy level that brewing the potion takes. */
-	public int brewAlchemy = 75;
+	public int brewAlchemy = 60;
 	/** The level of your best weapon skill from which your blows go all the way through its hide. 0 = always. */
 	public int hideStrength = 60;
 	/** How much harder it is to beat. Its health is 600 times this for one player. */
@@ -30,6 +30,19 @@ public final class ElderConfig {
 	public float power = 1f;
 	/** How long it rests after it fell in battle at your side, in minutes. */
 	public int healMinutes = 10;
+
+	/** Which set of default numbers this file was written with. */
+	private int balance;
+
+	/** Numbers that nobody changed follow when the defaults do: a file remembers those of the version that wrote it. */
+	private void rebalance() {
+		if (balance < 1) {
+			ElderConfig now = new ElderConfig();
+			learnAlchemy = learnAlchemy == 60 ? now.learnAlchemy : learnAlchemy;
+			brewAlchemy = brewAlchemy == 75 ? now.brewAlchemy : brewAlchemy;
+		}
+		balance = 1;
+	}
 
 	static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-elder.json");
@@ -42,6 +55,7 @@ public final class ElderConfig {
 					}
 				}
 			}
+			INSTANCE.rebalance();
 			INSTANCE.sanitize();
 			try (Writer writer = Files.newBufferedWriter(path)) {
 				GSON.toJson(INSTANCE, writer);

@@ -1,5 +1,6 @@
 package net.livingseasons.worldgen.volcano;
 
+import net.livingseasons.carving.FireOpal;
 import net.livingseasons.worldgen.LivingWorlds;
 import net.livingseasons.worldgen.WorldgenBlocks;
 import net.livingseasons.worldgen.rocks.RockGrower;
@@ -74,7 +75,7 @@ public final class VolcanoPlacer {
 					&& !there.is(Blocks.SMOOTH_BASALT)) {
 				continue;
 			} else if (crater) {
-				now = craterWall(v, x, y, z, lake);
+				now = i == 0 && y < lake && v.hasOpal(x, z) ? FireOpal.ORE.defaultBlockState() : craterWall(v, x, y, z, lake);
 			} else if (bed > 0) {
 				now = i == 0 ? Blocks.LAVA.defaultBlockState() : i == 1 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
 			} else if (bank > 0 && noise(v, 20, x, y, z, 2.2) > -0.25) {

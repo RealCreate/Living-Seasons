@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:alternatives",
+					"children": [
+						{
+							"type": "minecraft:item",
+							"condition": "minecraft:tool/can_silk_touch",
+							"name": "livingseasons:fire_opal_ore"
+						},
+						{
+							"type": "minecraft:item",
+							"name": "livingseasons:fire_opal"
+						}
+					]
+				}
+			]
+		}
+	],
+	"random_sequence": "livingseasons:blocks/fire_opal_ore"
+}

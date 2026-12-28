@@ -12,14 +12,22 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 
 | Danger | Blocks from spawn | A mob takes | It hits | Its armor |
 |---|---|---|---|---|
-| none | up to 600 | as many hits as always | as hard as always | as always |
-| I | 600 | 1.1 times | 1.1 times | some copper |
-| V | 2,700 | 1.6 times | 1.35 times | iron |
-| X | 6,450 | 2.3 times | 1.7 times | diamond |
-| XV | 11,450 | 2.9 times | 2.05 times | netherite |
-| XX | 17,700 and beyond | 3.5 times | 2.4 times | full diamond and netherite |
+| none | up to 800 | as many hits as always | as hard as always | as always |
+| I | 800 | 1.1 times | 1.1 times | some copper |
+| V | 5,000 | 1.6 times | 1.35 times | iron |
+| X | 12,500 | 2.3 times | 1.7 times | diamond |
+| XV | 22,500 | 2.9 times | 2.05 times | netherite |
+| XX | 35,000 and beyond | 3.5 times | 2.4 times | full diamond and netherite |
 
-- A line above the hotbar tells you when the danger changes, and `/danger` shows it at any time. In the Nether a block counts for eight, and danger starts at II. In the End it starts at V.
+- A line above the hotbar tells you when the danger changes, and `/danger` shows it at any time. The Nether and the End have steps of their own:
+
+  | | At the start | Then |
+  |---|---|---|
+  | The Nether | II | III at 400 blocks, V at 1,350, X at 4,600, XX at 14,850 |
+  | The End | V | VI at 800 blocks, X at 5,000, XX at 22,500 |
+
+  A block in the Nether is still eight in the Overworld. So a portal far out in the Nether is a shortcut to more danger, and to better runes.
+- **Fights teach.** Every danger level adds a tenth to what your weapon, shield and Toughness learn from a fight. Mobs in a farm teach a tenth of the usual.
 - **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.

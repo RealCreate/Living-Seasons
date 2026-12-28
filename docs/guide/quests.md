@@ -16,7 +16,7 @@ It lies open in front of you like a real one, and its pages turn: click a corner
 |---|---|
 | Compass | The quest line, what to do now, and a hint for what lies ahead |
 | Feather | [The torn pages](#the-torn-pages) |
-| Lantern | A guide of 14 topics, from your first skill to the elder dragon. What you have done is gold, the next step is blue |
+| Lantern | A guide of 15 topics, from your first skill to the elder dragon. What you have done is gold, the next step is blue |
 | Shield | Your companions and soldiers, and their orders |
 | Map | The land you know with your runestones, and [travel to them](travel.md#travel-with-the-book) |
 | Crafting table | Every recipe of the mod. A recipe shows itself once you find the right thing, and until then the book tells you what to look for |

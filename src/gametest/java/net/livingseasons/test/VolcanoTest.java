@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.livingseasons.carving.FireOpal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Blocks;
@@ -63,6 +64,16 @@ public class VolcanoTest implements FabricClientGameTest {
 			look(context, sp, view, x - 215, ground + 6, z - 150, -55, -8, 14, "slope");
 			int[] blocks = server.computeOnServer(s -> lava(s, x, z));
 			System.out.printf("[Volcano] %d lava blocks in the crater, %d of them could run out%n", blocks[0], blocks[1]);
+			List<BlockPos> opals = server.computeOnServer(s -> opals(s, x, z, rim));
+			System.out.println("[Volcano] fire opals at " + opals);
+			if (opals.size() < 4 || opals.size() > 6) {
+				throw new AssertionError("a crater must hold four to six fire opals, all under lava: " + opals);
+			}
+			if (view == null) {
+				BlockPos opal = opals.getFirst();
+				server.runCommand("fill " + (opal.getX() - 9) + " " + (opal.getY() - 4) + " " + (opal.getZ() - 9) + " " + (opal.getX() + 9) + " " + (opal.getY() + 16) + " " + (opal.getZ() + 9) + " air replace lava");
+				look(context, sp, view, opal.getX(), opal.getY() + 3, opal.getZ() - 5, 0, 40, 6, "opal");
+			}
 		}
 		try (TestSingleplayerContext sp = save.open()) {
 			if (!before.equals(sp.getServer().computeOnServer(s -> heights(s, at)))) {
@@ -70,6 +81,17 @@ public class VolcanoTest implements FabricClientGameTest {
 			}
 			System.out.println("[Volcano] the same after opening the world again");
 		}
+	}
+
+	/** Fire opals in the crater that lava covers. */
+	private static List<BlockPos> opals(MinecraftServer server, int x, int z, int rim) {
+		List<BlockPos> out = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(x - 60, rim - 70, z - 60, x + 60, rim + 5, z + 60)) {
+			if (server.overworld().getBlockState(p).is(FireOpal.ORE) && server.overworld().getBlockState(p.above()).is(Blocks.LAVA)) {
+				out.add(p.immutable());
+			}
+		}
+		return out;
 	}
 
 	/** Ground heights on a grid over the volcano, straight from the terrain functions. */

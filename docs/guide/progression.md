@@ -22,7 +22,7 @@ Distances are blocks from the world's spawn point. The gear is a suggestion, not
 
 <img src="../pictures/village-spring.jpg" alt="A village in spring" width="420">
 
-**Where:** up to 600 blocks
+**Where:** up to 800 blocks
 
 House, farm and iron. First village, first runestone, first quests. Rowan the knight joins you.
 
@@ -32,7 +32,7 @@ House, farm and iron. First village, first runestone, first quests. Rowan the kn
 
 <img src="../pictures/carts.jpg" alt="Carts on the road" width="420">
 
-**Where:** 600 to 2,700 blocks
+**Where:** 800 to 2,700 blocks
 
 Ride the roads with a [cart](travel.md#carts-and-caravans), wake runestones, open old chests. Tolk, Wren and Maren join you.
 
@@ -52,7 +52,7 @@ Hire soldiers and beat the [armies](quests.md#armies) that come for you.
 
 **Where:** 2,700 blocks and beyond
 
-[Greater runes](skills.md#runes) begin here. Monsters wear iron, and past 6,450 blocks diamond. Bjorn and Ember join you.
+[Greater runes](skills.md#runes) begin here. From 5,000 blocks monsters wear iron, from 10,800 diamond. A [volcano](world.md#volcanoes-and-fire-opals) hides fire opals. Bjorn and Ember join you.
 
 **You leave with:** greater runes, a skill or two past level 50.
 
@@ -113,7 +113,7 @@ The nine chapters of the [quest line](quests.md#the-quest-line) lead you through
 | Set the last eye in an End portal | Strength 30, Toughness 30, Exploration 25, Enchanting 20 |
 | Ride your own grown dragon | Riding 35, Strength 30, Toughness 30, Luck 15 |
 | Ride the elder dragon | Riding 50, Strength 45, Toughness 45, Luck 25 |
-| Read and brew the Potion of Elder Sight | Alchemy 60 to read it, 75 to brew it |
+| Read and brew the Potion of Elder Sight | Alchemy 40 to read it, 60 to brew it |
 | Travel to runestones with the book | Exploration 40 |
 | Travel to your own waypoints | Exploration 60 |
 | Carve runes to III, V and X | Enchanting 12, 40 and 100. [Every step](skills.md#runes) |
@@ -129,8 +129,8 @@ The nine chapters of the [quest line](quests.md#the-quest-line) lead you through
 
 **How to raise the ones for the End:**
 
-- **Strength:** fight, and stay with one kind of weapon.
-- **Toughness:** wear at least two pieces of armor and take hits. Hard hits count more than soft ones.
+- **Strength:** fight, and stay with one kind of weapon. Far from home every fight teaches more, up to three times as much. Monsters in a farm teach a tenth.
+- **Toughness:** wear at least two pieces of armor and take hits. Hard hits count more than soft ones, and a fall or a cactus counts little.
 - **Exploration:** see new biomes, villages, temples and new land. Every place counts once.
 - **Enchanting:** carve runes, higher steps count more. Finding runes in fights and chests helps too.
 
@@ -158,7 +158,7 @@ There is a lot in the mod. This is what you use each part for:
 
 1. **Iron**, then **diamond**, as in Minecraft.
 2. **Runes** at the rune table. Protection goes up to X, and all four kinds of Protection fit together.
-3. **Netherite**, which holds seven runes. Diamond holds five.
+3. **Netherite**, which holds seven runes. Diamond holds five. A [fire opal](world.md#volcanoes-and-fire-opals) adds one more.
 4. **Dragon scales** I, II and III from the Ender Dragon, at a [dragon forge](recipes.md#dragon-forge). Your runes stay on.
 5. **Wings** on the chestplate, and shards on the wings.
 6. **Scales of the seven kinds** of dragon that you raise. Each kind guards against its own element.
