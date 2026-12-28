@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:star_lamp"
+		},
+		"title": "Islands in the Night",
+		"description": "Someone lived here, once.",
+		"background": "minecraft:block/end_stone_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

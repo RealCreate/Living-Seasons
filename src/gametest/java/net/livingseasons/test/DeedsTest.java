@@ -48,6 +48,7 @@ public class DeedsTest implements FabricClientGameTest {
 			catchingUp(context, server);
 			pictures(context, server);
 			exploring(context, server);
+			ventures(context, server);
 			everythingCanBeEarned(context, server);
 		} finally {
 			SeasonsConfig.INSTANCE.difficulty = difficulty;
@@ -99,7 +100,8 @@ public class DeedsTest implements FabricClientGameTest {
 				case "mined" -> BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 				default -> BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 			};
-			case "kill", "breed", "tame", "spot" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			case "kill", "breed", "tame", "spot" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent()
+				|| BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath("livingseasons", name)).isPresent();
 			case "eat", "have" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent()
 				|| BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("livingseasons", name)).isPresent();
 			default -> true;
@@ -206,6 +208,91 @@ public class DeedsTest implements FabricClientGameTest {
 		server.runCommand("clear @p");
 	}
 
+	/** Carts, dragons, danger and the rest that only Living Seasons has. */
+	private static void ventures(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("season set summer");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("tp @p 0.5 " + Y + " 0.5 0 0");
+		context.waitTicks(25);
+		check(tally(server, "kinds/land@summer") == 1 && tally(server, "max/map") > 50 && tally(server, "max/pages") > 0, "Land, map and pages must count: " + tally(server, "kinds/land@summer") + " " + tally(server, "max/map") + " " + tally(server, "max/pages"));
+
+		on(server, p -> {
+			var cart = net.livingseasons.carts.Carts.spawn(p.level(), new net.minecraft.world.phys.Vec3(0.5, Y, 0.5), 0, net.livingseasons.carts.CartLook.DEFAULT.withTier(net.livingseasons.carts.CartTier.WAGON));
+			p.startRiding(cart, true, true);
+			return 0;
+		});
+		for (int i = 1; i <= 6; i++) {
+			int z = i * 5;
+			on(server, p -> {
+				p.getVehicle().setPos(0.5, Y, z);
+				return 0;
+			});
+			context.waitTicks(20);
+		}
+		check(tally(server, "cart") >= 15 && tally(server, "max/cart") == 3 && tally(server, "caravan_ride") == 0, "Driving a cart must count: " + tally(server, "cart") + " blocks, level " + tally(server, "max/cart"));
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("clear @p");
+
+		server.runCommand("tp @p 0.5 " + Y + " 0.5 0 0");
+		on(server, p -> {
+			var dragon = net.livingseasons.dragon.Dragons.DRAGON.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			dragon.snapTo(3.5, Y, 3.5, 0, 0);
+			dragon.tame(p);
+			dragon.setKind(net.livingseasons.dragon.DragonKind.FROST);
+			dragon.setGrowth(1);
+			dragon.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+			p.level().addFreshEntity(dragon);
+			return 0;
+		});
+		context.waitTicks(120);
+		check(tally(server, "dragon_raised/frost") == 1 && tally(server, "max/dragon") >= 100, "A grown dragon of your own must count");
+		on(server, p -> {
+			var dragon = p.level().getEntitiesOfClass(net.livingseasons.dragon.Dragon.class, p.getBoundingBox().inflate(40)).getFirst();
+			dragon.setPos(0.5, Y + 30, 0.5);
+			p.startRiding(dragon, true, true);
+			return 0;
+		});
+		for (int i = 1; i <= 6; i++) {
+			int z = i * 5;
+			on(server, p -> {
+				if (p.getVehicle() instanceof net.livingseasons.dragon.Dragon dragon) {
+					dragon.setFlying(true);
+					dragon.setPos(0.5, Y + 30, z);
+				}
+				return 0;
+			});
+			context.waitTicks(20);
+		}
+		check(tally(server, "dragon_flight") > 0 && tally(server, "dragon_flown/frost") == 1, "Flying it must count: " + tally(server, "dragon_flight"));
+		server.runCommand("ride @p dismount");
+		server.runCommand("kill @e[type=!player]");
+
+		// Far out. Nobody walked there, so it is no day trip.
+		int trip = tally(server, "max/day_trip");
+		server.runCommand("forceload add 6000 0");
+		server.runCommand("fill 5996 " + (Y - 1) + " -4 6004 " + (Y - 1) + " 4 stone");
+		server.runCommand("tp @p 6000.5 " + Y + " 0.5 0 0");
+		server.runCommand("give @p iron_sword[livingseasons:fire_opal={}]");
+		context.waitTicks(120);
+		check(tally(server, "max/danger") == net.livingseasons.danger.Danger.levelAt(6000 / SeasonsConfig.INSTANCE.dangerDistance), "Danger must count: " + tally(server, "max/danger"));
+		check(tally(server, "max/day_trip") < trip + 50, "Magic is no day trip: " + tally(server, "max/day_trip"));
+		check(tally(server, "opal_set") == 1, "A set opal must count");
+		server.runCommand("summon zombie 6002 " + Y + " 2 {NoAI:1b}");
+		context.waitTicks(2);
+		on(server, p -> {
+			var zombie = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, p.getBoundingBox().inflate(8)).getFirst();
+			net.livingseasons.danger.Fights.setFought(zombie, 5);
+			zombie.hurtServer(p.level(), p.damageSources().playerAttack(p), 10000);
+			return 0;
+		});
+		check(tally(server, "kill_far") == 1 && tally(server, "max/kill_danger") == 5, "A fight far out must count: " + tally(server, "max/kill_danger"));
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("clear @p");
+		server.runCommand("tp @p 0.5 " + Y + " 0.5 0 0");
+		context.waitTicks(20);
+	}
+
 	/** Our own terrain: a village, a road with a bridge, and whether every place we ask for is there to be found. */
 	private static void realWorld(ClientGameTestContext context) {
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
@@ -233,7 +320,7 @@ public class DeedsTest implements FabricClientGameTest {
 			}
 			context.waitTicks(60);
 			context.takeScreenshot("deeds_in_a_village");
-			check(tally(server, "sites/village") == 1 && tally(server, "sites") == 1 && tally(server, "kinds/place") == 1 && done(server, "places/village"), "A village must count once: " + tally(server, "sites/village") + " of " + tally(server, "sites"));
+			check(tally(server, "sites/village") == 1 && tally(server, "sites") == 1 && tally(server, "kinds/place") == 1 && tally(server, "kinds/village_style") == 1 && done(server, "places/village"), "A village must count once: " + tally(server, "sites/village") + " of " + tally(server, "sites"));
 		}
 	}
 
@@ -246,8 +333,13 @@ public class DeedsTest implements FabricClientGameTest {
 		}
 		biomes.forEach(b -> found.add("biome/" + b.unwrapKey().orElseThrow().identifier().getPath()));
 		var structures = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+		// Only what is really placed. A structure can also stay in the game while another one takes its place in every world.
+		java.util.Set<net.minecraft.world.level.levelgen.structure.Structure> placed = new java.util.HashSet<>();
+		for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+			level.getChunkSource().getGeneratorState().possibleStructureSets().forEach(set -> set.value().structures().forEach(e -> placed.add(e.structure().value())));
+		}
 		structures.forEach(s -> {
-			if (s.biomes().stream().anyMatch(biomes::contains)) {
+			if (placed.contains(s) && s.biomes().stream().anyMatch(biomes::contains)) {
 				String name = structures.getKey(s).getPath();
 				found.add("place/" + name);
 				found.add("sites/" + Deeds.placeGroup(name));
@@ -368,17 +460,20 @@ public class DeedsTest implements FabricClientGameTest {
 		pennant(context, 1);
 		hover(context, 25 + 13, 114 + 13);
 		context.takeScreenshot("deeds_book_winter");
-		for (int i = 4; i < 7; i++) {
+		for (int i = 4; i < 9; i++) {
 			pennant(context, i);
 			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(i).id());
 		}
 		click(context, 377, 55);
 		context.takeScreenshot("deeds_book_second_page");
-		for (int i = 11; i < DeedBook.CHAPTERS.size(); i++) {
+		for (int i = 11; i < Math.min(22, DeedBook.CHAPTERS.size()); i++) {
 			pennant(context, i - 11);
 			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(i).id());
 		}
-		pennant(context, DeedBook.CHAPTERS.size() + 1 - 11);
+		if (DeedBook.CHAPTERS.size() + 1 >= 22) {
+			click(context, 377, 55);
+		}
+		pennant(context, (DeedBook.CHAPTERS.size() + 1) % 11);
 		context.takeScreenshot("deeds_book_vanilla");
 		click(context, 48, 12);
 		hover(context, 5, 224);
@@ -425,6 +520,7 @@ public class DeedsTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
+		click(context, 23, 55);
 		click(context, 23, 55);
 		pennant(context, 1);
 		hover(context, 5, 224);

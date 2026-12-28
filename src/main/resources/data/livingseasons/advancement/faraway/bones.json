@@ -1,0 +1,1 @@
+{"parent":"livingseasons:faraway/crypt","display":{"icon":{"id":"minecraft:skeleton_skull"},"title":"Halls of Rattling","description":"Find the great dungeon of the skeletons","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

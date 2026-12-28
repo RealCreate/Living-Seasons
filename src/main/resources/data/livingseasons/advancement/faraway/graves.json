@@ -1,0 +1,1 @@
+{"parent":"livingseasons:faraway/crypt","display":{"icon":{"id":"minecraft:rotten_flesh"},"title":"The Late Residents","description":"Find the great dungeon of the zombies","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

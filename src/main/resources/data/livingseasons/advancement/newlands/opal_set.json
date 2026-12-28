@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/opal","display":{"icon":{"id":"livingseasons:fire_opal_ore"},"title":"Room for One More Rune","description":"Set a fire opal into a piece of gear","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

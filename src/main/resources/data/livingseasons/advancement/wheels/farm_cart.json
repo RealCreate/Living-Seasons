@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wheels/drive","display":{"icon":{"id":"minecraft:oak_planks"},"title":"Room for Turnips","description":"Drive a Farm Cart or better","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"},"0_2":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"],["0_2"]],"rewards":{"experience":10}}

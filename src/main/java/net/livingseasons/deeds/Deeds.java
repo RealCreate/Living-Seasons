@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.danger.Fights;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.Skills;
@@ -95,6 +96,11 @@ public final class Deeds {
 				if (SeasonServer.isInBlizzard(player)) {
 					add(player, "kill_blizzard", 1);
 				}
+				int danger = Fights.rewardLevel(killed);
+				if (danger >= Ventures.FAR) {
+					add(player, "kill_far", 1);
+				}
+				max(player, "max/kill_danger", danger);
 			}
 		});
 		// Nobody is told who built a golem, so it goes to whoever stands next to a new one.

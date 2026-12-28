@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/shrine","display":{"icon":{"id":"livingseasons:voidstone_bricks"},"title":"They Built Higher","description":"Find the sky ruins","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

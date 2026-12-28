@@ -1,0 +1,1 @@
+{"parent":"livingseasons:embers/root","display":{"icon":{"id":"minecraft:gray_dye"},"title":"Snow That Isn't","description":"Find the Ash Waste","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

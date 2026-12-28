@@ -1,0 +1,1 @@
+{"parent":"livingseasons:faraway/crypt","display":{"icon":{"id":"minecraft:cauldron"},"title":"You Were Not Invited","description":"Find a circle of witches","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

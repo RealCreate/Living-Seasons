@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:mossy_wayshrine"
+		},
+		"title": "Lands off the Map",
+		"description": "The old maps end here.",
+		"background": "minecraft:block/moss_block",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

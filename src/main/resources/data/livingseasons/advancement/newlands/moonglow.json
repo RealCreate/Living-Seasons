@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/root","display":{"icon":{"id":"minecraft:glowstone"},"title":"Night Never Quite Falls","description":"Find a Moonglow Grove","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

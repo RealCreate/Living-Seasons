@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/amber","display":{"icon":{"id":"minecraft:feather"},"title":"Do Not Look for the Bottom","description":"Find the Drifting Isles","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

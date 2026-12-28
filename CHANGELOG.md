@@ -8,6 +8,8 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
 - **Advancements have a look of their own.** Press **L** for the trophy hall: dark wood, green velvet, a pennant for every chapter, and your trophies on the shelves. The parchment book on **K** is for skills only, so the two are easy to tell apart.
+- **169 new advancements in seven new chapters**, 637 in all: the newest lands and volcanoes, danger and dungeons, carts, your own dragons, paths and the map, and our Nether and End. More for runes, potions and villages too.
+- Fixed: the desert temple, jungle temple, witch's hut, ocean monument and five village styles could not be earned in our own worlds, and so neither could the last page of Ruins and Roads.
 - **Skills say what to do.** Every skill tells in a few words how it grows, such as "Catch fish" or "Open treasure chests", in the list too until you have begun it. The bar says how much XP is missing. The names of some bonuses are clearer.
 - **Skills explained in five pictures**, on the first page a new player sees. Later the question mark brings them back.
 - **Runes explained in five pictures** at the rune table, the first time you use it and behind its question mark. Every rune also says where it goes and which steps it is for.

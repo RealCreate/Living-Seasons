@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/birch_taiga","display":{"icon":{"id":"minecraft:brown_dye"},"title":"One Step at a Time","description":"Find a Peat Bog","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

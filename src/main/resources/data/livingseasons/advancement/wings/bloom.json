@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/grown","display":{"icon":{"id":"livingseasons:bloom_scale"},"title":"Petals in Its Wake","description":"Raise a dragon of blossoms","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

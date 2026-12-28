@@ -1,6 +1,7 @@
 package net.livingseasons.deeds;
 
 import net.livingseasons.worldgen.roads.VillageRoads;
+import net.livingseasons.worldgen.villages.VillagePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -83,7 +84,7 @@ final class Explorer {
 	}
 
 	/** Counts a kind of thing the first time, and the first time in each season. */
-	private static void once(ServerPlayer player, String kind, String key) {
+	static void once(ServerPlayer player, String kind, String key) {
 		if (Deeds.tally(player).get(kind + "/" + key + Deeds.seasonSuffix()) == 0) {
 			Deeds.event(player, kind, key, 1);
 		}
@@ -102,6 +103,7 @@ final class Explorer {
 				structures.fillStartsForStructure(structure, references, start -> {
 					if (isIn(start, pos)) {
 						found(player, id.getPath(), start);
+						style(player, id.getPath(), start);
 					}
 				});
 			}
@@ -127,14 +129,32 @@ final class Explorer {
 		}
 	}
 
-	/** The same kind of place has a name for every land it can be in. */
+	/** What a village is built like. Ours remember it, and the game's have it in their name. */
+	private static void style(ServerPlayer player, String name, StructureStart start) {
+		if (!group(name).equals("village")) {
+			return;
+		}
+		String style = start.getPieces().stream().filter(VillagePieces.Heart.class::isInstance).map(p -> ((VillagePieces.Heart) p).style().replace("+", "")).findFirst()
+			.orElse(name.replace("village_", ""));
+		if (Deeds.tally(player).get("village_style/" + style) == 0) {
+			Deeds.event(player, "village_style", style, 1);
+		}
+	}
+
+	/** The same kind of place has a name for every land it can be in, and another one if YUNG's builds it. */
 	static String group(String name) {
-		for (String group : List.of("village", "mineshaft", "ruined_portal", "shipwreck", "ocean_ruin", "giant")) {
+		for (String group : List.of("village", "mineshaft", "ruined_portal", "shipwreck", "ocean_ruin", "giant", "abandoned_camp")) {
 			if (name.equals(group) || name.startsWith(group + "_")) {
 				return group;
 			}
 		}
-		return name;
+		return switch (name) {
+			case "desert_temple" -> "desert_pyramid";
+			case "jungle_temple" -> "jungle_pyramid";
+			case "ocean_monument" -> "monument";
+			case "witch_hut" -> "swamp_hut";
+			default -> name;
+		};
 	}
 
 	private static void distance(ServerPlayer player, BlockPos pos) {

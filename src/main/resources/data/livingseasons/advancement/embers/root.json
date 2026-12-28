@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:magma_block"
+		},
+		"title": "Below the Ash",
+		"description": "It glows, and it bites.",
+		"background": "minecraft:block/nether_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/palm_grove","display":{"icon":{"id":"minecraft:quartz_block"},"title":"Mirror of the Sky","description":"Find the Salt Flats","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
