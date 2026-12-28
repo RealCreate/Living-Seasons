@@ -67,7 +67,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -85,7 +88,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	private static final EntityDataAccessor<Integer> LEADER = SynchedEntityData.defineId(Cart.class, EntityDataSerializers.INT);
 	/** How full it is, from 0 to 8, for the load that you can see. */
 	private static final EntityDataAccessor<Integer> LOAD = SynchedEntityData.defineId(Cart.class, EntityDataSerializers.INT);
-	/** Driven by other code: players can't get on, open it or break it. */
+	/** Driven by other code: players can't open it or break it, and get on only as guests, see {@link Carts#GUESTS}. */
 	private static final EntityDataAccessor<Boolean> GUIDED = SynchedEntityData.defineId(Cart.class, EntityDataSerializers.BOOLEAN);
 
 	/** Blocks per tick on open ground, for every unit of an animal's speed. */
@@ -126,6 +129,13 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	public double rolledO;
 	private double nextStep;
 	private double nextCreak;
+	/** Only where someone sees it, by the ids of the animals. */
+	private final Map<Integer, Gait> gaits = new HashMap<>();
+	private double rolling;
+	private double haste;
+	/** The reins are cracked when it sets off: 1 at that moment, then less and less. */
+	private float crack;
+	private float crackO;
 
 	public Cart(EntityType<? extends Cart> type, Level level) {
 		super(type, level);
@@ -178,7 +188,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		return entityData.get(GUIDED);
 	}
 
-	/** Keeps players off the bench and out of the load, for carts that belong to someone else. */
+	/** Keeps players off the bench and out of the load, for carts that belong to someone else. They can still be its guests. */
 	public void setGuided(boolean guided) {
 		entityData.set(GUIDED, guided);
 	}
@@ -224,15 +234,60 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		return list;
 	}
 
-	/** Everyone who sits on it, the driver first. */
+	/** Everyone who sits on it, the driver first. Players come first on a cart that they can drive, and last on one of someone else. */
 	public List<Entity> riders() {
-		List<Entity> list = new ArrayList<>(4);
+		List<Entity> list = new ArrayList<>(8);
 		for (Entity e : getPassengers()) {
 			if (!isPulling(e) && !Cargo.isStowed(e)) {
 				list.add(e);
 			}
 		}
+		boolean guided = isGuided();
+		list.sort(Comparator.comparing(e -> e instanceof Player == guided));
 		return list;
+	}
+
+	/** The players who ride along on a cart that someone else drives. */
+	public List<Player> guests() {
+		return isGuided() ? riders().stream().filter(Player.class::isInstance).map(Player.class::cast).toList() : List.of();
+	}
+
+	/** Which seat someone has: the bench first, then the back, then between the load. */
+	private int seatOf(Entity rider) {
+		List<Entity> riders = riders();
+		int i = Math.max(0, riders.indexOf(rider));
+		if (isGuided() && rider instanceof Player) {
+			// The other seats stay free for those who belong to it, even while they are off to fight.
+			i += tier().seats - tier().bed - (riders.size() - guests().size());
+		}
+		return i;
+	}
+
+	/** How many rows of seats between the load are taken. */
+	public int bedRows() {
+		int first = tier().seats - tier().bed;
+		int last = -1;
+		for (Entity rider : riders()) {
+			last = Math.max(last, seatOf(rider));
+		}
+		return last < first ? 0 : (last - first) / 2 + 1;
+	}
+
+	/** Where the rows of seats between the load end, from the middle of the cart. */
+	private double bedEnd() {
+		return tier().length / 2 - 0.25 - bedRows() * BED;
+	}
+
+	/** Whether one more fits between the load. */
+	private boolean bedFree() {
+		CartTier tier = tier();
+		int taken = (int) riders().stream().filter(e -> seatOf(e) >= tier.seats - tier.bed).count();
+		return taken < tier.bed && (taken % 2 == 1 || sum(rows(cargo())) + (taken / 2 + 1) * BED <= tier.length + 0.35);
+	}
+
+	/** Whether there is a seat for one more. */
+	private boolean seatFree() {
+		return riders().size() < tier().seats - tier().bed || bedFree();
 	}
 
 	/** The animals, monsters, dragons and cages on the bed. */
@@ -263,7 +318,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		if (pulls(passenger)) {
 			return animals().size() < tier().animals;
 		}
-		return riders().size() < tier().seats && !(isGuided() && passenger instanceof Player);
+		return !(isGuided() && passenger instanceof Player) && seatFree();
 	}
 
 	/** From behind, a player on the bench sees the whole cart and not only the inside of its roof. */
@@ -333,6 +388,9 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 
 	// --- On the bed ---
 
+	/** From one row of seats between the load to the next. */
+	private static final double BED = 0.9;
+
 	/** Room for two next to each other. */
 	private record Row(Entity left, @Nullable Entity right, double length) {
 	}
@@ -364,7 +422,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	/** The place of one of the cargo, from the middle of the cart. */
 	private Vec3 stand(Entity who) {
 		List<Row> rows = rows(cargo());
-		double z = Math.min(sum(rows) / 2, tier().length / 2 - 0.25);
+		double z = Math.min(sum(rows) / 2, bedEnd());
 		for (Row row : rows) {
 			if (row.left == who || row.right == who) {
 				double side = row.right == null ? 0 : Math.min(tier().width / 4, row.right.getBbWidth() / 2 + 0.05) * (row.left == who ? 1 : -1);
@@ -387,7 +445,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		List<Entity> all = cargo();
 		all.add(who);
 		who.setAttached(Cargo.STOWED, Cargo.length(who));
-		boolean full = sum(rows(all)) > tier.length + 0.35;
+		boolean full = sum(rows(all)) + bedRows() * BED > tier.length + 0.35;
 		return full ? "bed_full" : null;
 	}
 
@@ -453,7 +511,6 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 
 	/** How the second and the third pair stand to the one behind them, in degrees. */
 	private final float[] bend = new float[2];
-	private final float[] bendO = new float[2];
 
 	/** The middle of a pair of animals, seen from the middle of the cart. */
 	private Vec3 pair(int row, float yaw, float steer) {
@@ -482,22 +539,6 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		return beside(pair(i / 2, yaw, steer), i, count, heading(i / 2, yaw, steer));
 	}
 
-	/** Where a pair stands for the eye, seen from the pivot of the shafts and turned with them: x to the left, z ahead. */
-	public Vec3 pairAhead(int row, float partial) {
-		Vec3 at = new Vec3(0, 0, tier().reach() - tier().length / 2);
-		float way = 0;
-		for (int i = 0; i < row; i++) {
-			way += Mth.lerp(partial, bendO[i], bend[i]);
-			at = at.add(new Vec3(0, 0, PAIR).yRot(-way * Mth.DEG_TO_RAD));
-		}
-		return at;
-	}
-
-	/** How far a pair is turned away from the shafts. */
-	public float pairTurn(int row, float partial) {
-		return (row > 0 ? Mth.lerp(partial, bendO[0], bend[0]) : 0) + (row > 1 ? Mth.lerp(partial, bendO[1], bend[1]) : 0);
-	}
-
 	/** How far in front of the middle of the cart its first animals are. */
 	private double front() {
 		return tier().reach() + PAIR * Math.max(0, (animals().size() + 1) / 2 - 1);
@@ -505,12 +546,23 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 
 	private Vec3 seat(int i) {
 		CartTier tier = tier();
-		if (i < 2) {
-			double side = tier.seats < 2 ? 0 : i == 0 ? 0.32 : -0.32;
+		int bench = tier.benchSeats();
+		if (i < bench) {
+			double side = bench < 2 ? 0 : i == 0 ? 0.32 : -0.32;
 			return new Vec3(side, tier.bench(), tier.length / 2 + 0.02);
 		}
-		// The others sit on the back and look at the road behind.
-		return new Vec3(tier.seats < 4 ? 0 : i == 2 ? 0.34 : -0.34, tier.floor + 0.1, -tier.length / 2 - 0.12);
+		if (i < bench + tier.tail) {
+			// They sit on the back and look at the road behind.
+			return new Vec3(tier.tail < 2 ? 0 : i == bench ? 0.34 : -0.34, tier.floor + 0.1, -tier.length / 2 - 0.12);
+		}
+		// And the others on boards behind the bench.
+		int bed = i - bench - tier.tail;
+		return new Vec3(bed % 2 == 0 ? 0.32 : -0.32, tier.floor + 0.27, tier.length / 2 - 0.95 - bed / 2 * BED);
+	}
+
+	/** Whether this seat looks at the road behind. */
+	private boolean looksBack(int seat) {
+		return seat >= tier().benchSeats() && seat < tier().benchSeats() + tier().tail;
 	}
 
 	@Override
@@ -519,7 +571,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 			Vec3 stand = stand(passenger);
 			return position().add(0, lift, 0).add(at(stand.x, stand.y, stand.z));
 		}
-		Vec3 seat = seat(Math.max(0, riders().indexOf(passenger)));
+		Vec3 seat = seat(seatOf(passenger));
 		return position().add(0, lift, 0).add(at(seat.x, seat.y, seat.z));
 	}
 
@@ -533,6 +585,10 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		}
 		if (!isPulling(passenger)) {
 			super.positionRider(passenger, move);
+			if (passenger instanceof LivingEntity) {
+				// Everyone sits straight, whoever looks at them.
+				passenger.setYBodyRot(getYRot() + (looksBack(seatOf(passenger)) ? 180 : 0));
+			}
 			return;
 		}
 		List<Mob> animals = animals();
@@ -563,7 +619,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		if (isPulling(passenger) || Cargo.isStowed(passenger)) {
 			return;
 		}
-		float ahead = getYRot() + (riders().indexOf(passenger) >= 2 ? 180 : 0);
+		float ahead = getYRot() + (looksBack(seatOf(passenger)) ? 180 : 0);
 		passenger.setYBodyRot(ahead);
 		float off = Mth.wrapDegrees(passenger.getYRot() - ahead);
 		float kept = Math.clamp(off, -120f, 120f);
@@ -694,7 +750,6 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		Vec3 pair = pair(0, getYRot(), steer);
 		float way = getYRot() + steer;
 		for (int row = 1; row <= 2; row++) {
-			bendO[row - 1] = bend[row - 1];
 			float turn = row <= (count - 1) / 2 ? around(position(), pair, row, count, way, steer) : 0;
 			bend[row - 1] += ((Float.isNaN(turn) ? 0 : turn) - bend[row - 1]) * 0.2f;
 			way += bend[row - 1];
@@ -1011,6 +1066,8 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		Vec3 ahead = new Vec3(0, 0, 1).yRot(-getYRot() * Mth.DEG_TO_RAD);
 		Vec3 way = now.subtract(before);
 		double rolling = way.x * ahead.x + way.z * ahead.z;
+		haste += (rolling - this.rolling - haste) * 0.3;
+		this.rolling = rolling;
 		pace = Math.sqrt(way.x * way.x + way.z * way.z);
 		rolled += rolling;
 		steer = steering(Mth.wrapDegrees(getYRot() - yawBefore), rolling);
@@ -1029,11 +1086,31 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		double y = firm ? (front + back) / 2 : now.y;
 		visualY = Double.isNaN(visualY) || Math.abs(visualY - y) > 3 ? y : visualY + (y - visualY) * 0.35;
 		lift = visualY - now.y;
+		if (level().isClientSide()) {
+			gaits();
+		}
 	}
 
-	/** Blocks per tick it moves right now, for the legs of the animals. */
-	public double pace() {
-		return pace;
+	private void gaits() {
+		crackO = crack;
+		crack = pace > 0.01 && haste > 0.004 && gaits.values().stream().allMatch(g -> g.stands()) ? 1 : crack * 0.86f;
+		List<Mob> animals = animals();
+		gaits.keySet().removeIf(id -> animals.stream().noneMatch(m -> m.getId() == id));
+		for (Mob mob : animals) {
+			Vec3 legs = Vec3.directionFromRotation(0, mob.yBodyRot).scale(Gait.LEGS);
+			gaits.computeIfAbsent(mob.getId(), Gait::new).tick(mob, ground(mob.getX() + legs.x, mob.getZ() + legs.z, mob.getY()),
+				ground(mob.getX() - legs.x, mob.getZ() - legs.z, mob.getY()), haste);
+		}
+	}
+
+	/** How an animal in front moves, or null if nobody sees it. */
+	public @Nullable Gait gait(Entity animal) {
+		return gaits.get(animal.getId());
+	}
+
+	/** How much the reins still swing from being cracked, 0 to 1. */
+	public float crack(float partial) {
+		return Mth.lerp(partial, crackO, crack);
 	}
 
 	private void sounds() {
@@ -1060,11 +1137,11 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-		if (isGuided()) {
-			return InteractionResult.PASS;
-		}
 		if (hand != InteractionHand.MAIN_HAND) {
 			return InteractionResult.PASS;
+		}
+		if (isGuided()) {
+			return rideAlong(player);
 		}
 		boolean lead = player.getItemInHand(hand).is(Items.LEAD);
 		if (level().isClientSide()) {
@@ -1089,7 +1166,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (player.getVehicle() == null && riders().size() < tier().seats && player.startRiding(this)) {
+		if (player.getVehicle() == null && seatFree() && player.startRiding(this)) {
 			if (getControllingPassenger() == player && topSpeed() == 0) {
 				say(player, "no_animals");
 			}
@@ -1097,6 +1174,28 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		}
 		if (player.getVehicle() == null) {
 			openCustomInventoryScreen(player);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** A click on a cart that someone else drives. */
+	private InteractionResult rideAlong(Player player) {
+		if (player.isPassenger() || player.isSecondaryUseActive() || player.isSpectator()) {
+			return InteractionResult.PASS;
+		}
+		if (!(player instanceof ServerPlayer guest)) {
+			return InteractionResult.SUCCESS;
+		}
+		Component answer = Carts.GUESTS.invoker().asks(this, guest);
+		if (answer == null) {
+			return InteractionResult.PASS;
+		}
+		if (answer != Carts.WELCOME) {
+			guest.sendSystemMessage(answer, true);
+		} else if (bedFree() && guest.startRiding(this, true, true)) {
+			Carts.ABOARD.invoker().sits(this, guest);
+		} else {
+			say(player, "bed_full");
 		}
 		return InteractionResult.SUCCESS;
 	}

@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -117,6 +118,21 @@ public final class Caravans {
 						caravan.helped(player);
 					}
 				}
+			}
+		});
+		Carts.GUESTS.register((cart, player) -> {
+			Caravan caravan = ALL.get(cart);
+			return caravan == null ? null : caravan.asks(player);
+		});
+		Carts.ABOARD.register((cart, player) -> {
+			if (ALL.get(cart) instanceof Caravan caravan) {
+				caravan.aboard(player);
+			}
+		});
+		// Whoever leaves the game on it stays beside the road. Otherwise the game would take the whole caravan along.
+		ServerPlayConnectionEvents.DISCONNECT.register((connection, server) -> {
+			if (connection.player.getVehicle() instanceof Cart cart && ALL.containsKey(cart)) {
+				connection.player.stopRiding();
 			}
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("caravan").requires(Compat.operators())

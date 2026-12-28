@@ -23,7 +23,6 @@
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
-		"LivingEntityWalkMixin",
 		"LivingEntityCarriedMixin",
 		"MobCarriedMixin",
 		"MobGoalsAccessor",

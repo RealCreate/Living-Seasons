@@ -1,6 +1,8 @@
 package net.livingseasons.carts;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -36,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * Carts and caravans: a cart that horses, donkeys, mules and llamas pull, with six levels, a big load and its own looks.
  *
  * <p>For caravans that drive themselves: {@link #spawn} one, {@link Cart#harness} its animals, seat the driver with
- * {@code driver.startRiding(cart, true, true)}, keep players off with {@link Cart#setGuided}, and send it from bend to bend
+ * {@code driver.startRiding(cart, true, true)}, keep players off with {@link Cart#setGuided} (unless {@link #GUESTS} lets them ride along), and send it from bend to bend
  * with {@link Cart#driveTo}. More carts go behind it with {@link Cart#follow}.
  */
 public final class Carts {
@@ -60,6 +62,38 @@ public final class Carts {
 	public static final CageItem CAGE_ITEM = Registry.register(BuiltInRegistries.ITEM, CAGE_ITEM_KEY, new CageItem(new Item.Properties().setId(CAGE_ITEM_KEY).stacksTo(16)));
 	public static final MenuType<CartMenu> MENU = Registry.register(BuiltInRegistries.MENU, LivingSeasons.id("cart"),
 		new ExtendedMenuType<>(CartMenu::new, CartMenu.Opening.CODEC));
+
+	/** The answer of {@link Guests} that lets someone on. */
+	public static final Component WELCOME = Component.empty();
+
+	/** Asked when a player wants to ride along on a cart that other code drives. */
+	@FunctionalInterface
+	public interface Guests {
+		/** @return {@link #WELCOME}, why not, or null if this is not its cart */
+		@Nullable Component asks(Cart cart, ServerPlayer player);
+	}
+
+	public static final Event<Guests> GUESTS = EventFactory.createArrayBacked(Guests.class, all -> (cart, player) -> {
+		for (Guests one : all) {
+			Component answer = one.asks(cart, player);
+			if (answer != null) {
+				return answer;
+			}
+		}
+		return null;
+	});
+
+	/** Told when a guest has sat down. */
+	@FunctionalInterface
+	public interface Aboard {
+		void sits(Cart cart, ServerPlayer player);
+	}
+
+	public static final Event<Aboard> ABOARD = EventFactory.createArrayBacked(Aboard.class, all -> (cart, player) -> {
+		for (Aboard one : all) {
+			one.sits(cart, player);
+		}
+	});
 
 	private Carts() {
 	}
@@ -109,8 +143,11 @@ public final class Carts {
 			if (!(entity.getVehicle() instanceof Cart cart) || !Cart.isPulling(entity) && !Cargo.isStowed(entity)) {
 				return InteractionResult.PASS;
 			}
-			if (hand != InteractionHand.MAIN_HAND || cart.isGuided()) {
+			if (hand != InteractionHand.MAIN_HAND) {
 				return InteractionResult.FAIL;
+			}
+			if (cart.isGuided()) {
+				return cart.interact(player, hand, entity.position()) == InteractionResult.PASS ? InteractionResult.FAIL : InteractionResult.SUCCESS;
 			}
 			if (!player.getItemInHand(hand).isEmpty()) {
 				return InteractionResult.PASS;
