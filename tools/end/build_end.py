@@ -889,7 +889,7 @@ def write_chests():
     chest("end_observatory", (3, 5, *good), (2, 4, *small), (1, 1, (compass, 1, 1, 1)), (1, 1, (None, 1, 1, 1), (amber, 1, 1, 1)))
     chest("end_bones", (3, 5, *good), (2, 4, ("bone", 10, 4, 12), ("bone_block", 5, 1, 4), (fruit, 8, 2, 6)), (1, 1, (amber, 1, 1, 2)))
     chest("end_nest", (3, 5, *good), (1, 1, (amber, 1, 1, 3)), (1, 1, (None, 5, 1, 1), (charm, 1, 1, 1)))
-    chest("end_ruins", (4, 6, *good), (1, 1, (amber, 1, 1, 2)), (1, 1, (None, 3, 1, 1), (charm, 1, 1, 1), ("elytra", 1, 1, 1)))
+    chest("end_ruins", (4, 6, *good), (1, 1, (amber, 1, 1, 2)), (1, 1, (None, 3, 1, 1), (charm, 1, 1, 1), (f"{NS}:dragon_scroll", 1, 1, 1)))
     chest("end_sanctum", (3, 5, *good), (1, 2, (shard, 1, 2, 4)))
     names.update({f"structure.{NS}.{k}": v for k, v in {
         "end_village": "Village of the End", "star_observatory": "Star Observatory", "dragon_bones": "Bones of an Ancient Dragon", "crystal_sanctum": "Crystal Sanctum",

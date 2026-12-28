@@ -19,6 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -179,7 +180,12 @@ public final class Climate {
 		if (!isFreezing(level, pos)) {
 			return true;
 		}
-		return !level.canSeeSky(pos);
+		return isSheltered(level, pos);
+	}
+
+	/** Under any roof, as in a greenhouse: glass lets the light through but keeps the cold out. */
+	public static boolean isSheltered(Level level, BlockPos pos) {
+		return !level.canSeeSky(pos) || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1;
 	}
 
 	/** True when it is snowing hard enough to be a blizzard at this spot (and the spot is outdoors). */

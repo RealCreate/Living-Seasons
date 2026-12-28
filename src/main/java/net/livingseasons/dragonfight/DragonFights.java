@@ -186,10 +186,10 @@ public final class DragonFights {
 	private static float hurtDragon(EnderDragon dragon, DragonState state, DamageSource source, float damage) {
 		ServerLevel level = (ServerLevel) dragon.level();
 		if (source.getEntity() instanceof ServerPlayer player) {
+			state.fighters.add(player.getUUID()); // in creative too: whoever tries the fight out sees what it gives
 			if (player.isCreative()) {
 				return damage;
 			}
-			state.fighters.add(player.getUUID());
 			// Minecraft lets a mob take only two blows a second, no matter from how many players. Here everyone's blows count.
 			long now = level.getGameTime();
 			Long last = state.struck.get(player.getUUID());

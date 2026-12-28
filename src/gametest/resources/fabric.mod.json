@@ -57,6 +57,8 @@
 			"net.livingseasons.test.SeaStackTest",
 			"net.livingseasons.test.SlopeTest",
 			"net.livingseasons.test.YungsStructuresTest",
+			"net.livingseasons.test.GreenhouseTest",
+			"net.livingseasons.test.NoElytraTest",
 			"net.livingseasons.test.OurEndTest",
 			"net.livingseasons.test.EndPlacesTest",
 			"net.livingseasons.test.EndLifeTest",
