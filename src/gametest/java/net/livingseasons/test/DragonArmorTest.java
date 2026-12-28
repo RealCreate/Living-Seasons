@@ -691,6 +691,8 @@ public class DragonArmorTest implements FabricClientGameTest {
 		// A blow that would kill.
 		for (int i = 0; i < 2; i++) {
 			context.waitTicks(22);
+			// The advancement for the first time gives totems, and one in the hand would save the player too.
+			server.runCommand("clear @p totem_of_undying");
 			boolean alive = on(server, p -> {
 				p.setHealth(1);
 				p.setInvulnerableTime(0);
