@@ -3,7 +3,6 @@ package net.livingseasons.world;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.deeds.Deeds;
-import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +33,7 @@ public final class SnowSim {
 		SnowColumn col = SnowColumn.at(level, x, z);
 
 		// Roads are kept clear, also of snow that fell before they were.
-		if (col.layers > 0 && col.layers > VillageRoads.snowLimit(level, col.base)) {
+		if (col.layers > 0 && col.layers > SnowColumn.most(level, col.base)) {
 			SnowColumn.setLayers(level, col.base, col.layers);
 			return;
 		}

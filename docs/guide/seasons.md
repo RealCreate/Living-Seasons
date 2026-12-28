@@ -34,9 +34,9 @@ What changes through the year, in every biome. This is one village in all four s
 ## Winter
 
 - Trees go bare. Snow falls through the branches to the forest floor.
-- Nothing grows outside: crops, melons, pumpkins, berries, cocoa and saplings wait for spring. Under a solid roof with light they still grow. Glass lets the sky in, so it doesn't help.
+- Nothing grows outside: crops, melons, pumpkins, berries, cocoa and saplings wait for spring. Under a roof they still grow, and a glass roof lets the light in: build a greenhouse.
 - Snow stacks up to 8 layers, and wind drifts up to 3 blocks deep.
-- Flat roofs break under 8 layers of snow. Steep stair roofs dump their snow off the eaves, right by the front door.
+- Flat roofs break under 8 layers of snow. Glass doesn't, because snow slides off it. Steep stair roofs dump their snow off the eaves, right by the front door.
 - The windward side of a wall is scoured bare and the lee side gets buried.
 - Blizzards: whiteout fog, freezing damage and hunger that drains twice as fast.
 - Torches, lanterns, campfires and fire keep snow away.

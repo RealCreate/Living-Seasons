@@ -2423,7 +2423,7 @@
    {
     "id": "highest",
     "parent": "higher",
-    "icon": "minecraft:elytra",
+    "icon": "minecraft:feather",
     "frame": "challenge",
     "title": "Roof of the World",
     "description": "Climb a mountain to y 400",
@@ -2763,8 +2763,8 @@
     "description": "Walk the land in 200 regions of 512 by 512 blocks",
     "reward": [
      {
-      "item": "minecraft:elytra",
-      "amount": 1
+      "item": "livingseasons:dragon_scale",
+      "amount": 8
      }
     ],
     "goals": [
@@ -4593,8 +4593,8 @@
     "description": "Finish every other page of this chapter",
     "reward": [
      {
-      "item": "minecraft:elytra",
-      "amount": 1
+      "item": "livingseasons:ender_amber",
+      "amount": 4
      },
      {
       "item": "minecraft:firework_rocket",
@@ -8811,7 +8811,7 @@
    {
     "id": "glide",
     "parent": "dragon_winter",
-    "icon": "minecraft:elytra",
+    "icon": "livingseasons:dragon_wings",
     "frame": "goal",
     "title": "Migrating South",
     "description": "Glide 10,000 blocks in fall",
@@ -9895,7 +9895,7 @@
     "description": "Finish every other page of this chapter",
     "reward": [
      {
-      "item": "minecraft:elytra",
+      "item": "livingseasons:dragon_wings",
       "amount": 1
      }
     ]
@@ -10364,10 +10364,10 @@
    {
     "id": "elytra",
     "parent": "totem",
-    "icon": "minecraft:elytra",
+    "icon": "livingseasons:dragon_wings",
     "frame": "goal",
     "title": "Wings for the Wingless",
-    "description": "Hold an elytra",
+    "description": "Hold the wings of a dragon",
     "reward": [
      {
       "item": "minecraft:firework_rocket",
@@ -10377,7 +10377,7 @@
     "goals": [
      {
       "stats": [
-       "have/elytra"
+       "have/dragon_wings"
       ],
       "need": 1,
       "steps": 1,

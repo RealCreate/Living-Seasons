@@ -65,10 +65,10 @@ public final class SeasonalLife {
 
 	/**
 	 * How likely a growth tick is to count, 0..1, plus a spring bonus above 1 (1.5 = an extra growth
-	 * step half the time). Greenhouses (no sky above) and the tropics are always in season.
+	 * step half the time). Greenhouses (a roof above, also one of glass) and the tropics are always in season.
 	 */
 	public static float growthChance(ServerLevel level, BlockPos pos, BlockState state) {
-		if (!on() || !level.canSeeSky(pos) || Climate.zone(level, pos) == ClimateZone.TROPICAL) {
+		if (!on() || Climate.isSheltered(level, pos) || Climate.zone(level, pos) == ClimateZone.TROPICAL) {
 			return 1f; // the tropics have no off-season
 		}
 		Set<Season> good = CROP_SEASONS.get(state.getBlock());
