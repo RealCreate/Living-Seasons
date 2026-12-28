@@ -11,6 +11,10 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.livingseasons.people.HomeVillages;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.Brain;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,6 +29,11 @@ public abstract class VillagerMixin {
 		if (!((Villager) (Object) this).level().isClientSide()) {
 			People.tick((Villager) (Object) this);
 		}
+	}
+
+	@WrapWithCondition(method = "customServerAiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/Brain;tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)V"))
+	private boolean livingseasons$think(Brain<?> brain, ServerLevel level, LivingEntity self) {
+		return !HomeVillages.isDreaming(level, (Villager) self);
 	}
 
 	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)

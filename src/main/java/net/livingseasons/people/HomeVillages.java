@@ -111,6 +111,9 @@ public final class HomeVillages {
 	private static final int AROUND = 10;
 	/** How far from its houses its people still belong to it, on a stroll or in the fields. */
 	private static final int STROLL = 32;
+	private static final double SEEN = 128;
+	/** Out of sight they think every so many ticks. Tests change it. */
+	static int pace = 4;
 
 	private HomeVillages() {
 	}
@@ -170,6 +173,20 @@ public final class HomeVillages {
 			}
 			chunks(town, home.land()).forEach(chunk -> level.getChunkSource().addTicketWithRadius(TICKET, chunk, 2));
 		}
+	}
+
+	/**
+	 * Where nobody sees them, the people of a home village decide what to do only every few ticks. It is by far the most of what
+	 * such a village asks of a computer, and they still walk, work and sleep as they do. Whoever is afraid thinks at full speed, and
+	 * so do all other villagers.
+	 */
+	public static boolean isDreaming(ServerLevel level, Villager villager) {
+		if ((level.getGameTime() + villager.getId()) % pace == 0) {
+			return false;
+		}
+		Person person = People.of(villager);
+		return person != null && !person.home().isEmpty() && !person.home().equals(NOWHERE) && !villager.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE)
+			&& !villager.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY) && !level.hasNearbyAlivePlayer(villager.getX(), villager.getY(), villager.getZ(), SEEN);
 	}
 
 	private static List<ChunkPos> chunks(Town town, BoundingBox land) {

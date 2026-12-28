@@ -352,6 +352,23 @@ public class PeopleTest implements FabricClientGameTest {
 		long after = on(server, p -> folk(p, town).stream().mapToLong(v -> v.tickCount).sum());
 		log("Far away: " + at[0] + " chunks loaded, its " + at[1] + " people lived " + (after - at[2]) + " ticks in 100, server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
 		check(after - at[2] >= at[1] * 80, "They must live on");
+		if (System.getenv("LS_SIZE") != null) {
+			// How much of it is the thinking of its people?
+			for (int pace : new int[]{1, 4, 0}) {
+				on(server, p -> {
+					HomeVillages.pace = Math.max(1, pace);
+					folk(p, town).forEach(v -> v.setNoAi(pace == 0));
+					return 0;
+				});
+				context.waitTicks(220);
+				log((pace == 0 ? "Its people stand still" : "They think every " + pace + " ticks") + ": server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+			}
+			HomeVillages.pace = 4;
+			on(server, p -> {
+				folk(p, town).forEach(v -> v.setNoAi(false));
+				return 0;
+			});
+		}
 		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
 		context.waitTicks(10);
 		shot(context, "people_home_far", false);
@@ -406,6 +423,7 @@ public class PeopleTest implements FabricClientGameTest {
 				p.teleportTo(level, eye.x, at.apply(0.0, 9.0).y + 0.6, eye.z, java.util.Set.of(), yaw, 4, true);
 				return 0;
 			});
+			server.runCommand("kill @e[type=livingseasons:ally]");
 			context.waitTicks(side == 0 ? 200 : 60);
 			shot(context, "photo_people_" + side, true);
 		}
@@ -558,7 +576,8 @@ public class PeopleTest implements FabricClientGameTest {
 						BlockPos at = p.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));
 						p.setPos(at.getX() + 0.5, at.getY() + 20, at.getZ() + 0.5);
 						String why = Camps.refuse(p, at, net.minecraft.core.Direction.SOUTH);
-						if (why == null) {
+						// The click may land a block beside it.
+						if (why == null && Camps.refuse(p, at.north(), net.minecraft.core.Direction.SOUTH) == null && Camps.refuse(p, at.south(), net.minecraft.core.Direction.SOUTH) == null) {
 							return at;
 						}
 					}
@@ -576,7 +595,7 @@ public class PeopleTest implements FabricClientGameTest {
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(40);
 		HomeVillages.Residence lives = on(server, p -> HomeVillages.of(p));
-		check(lives != null, "The banner founds a camp");
+		check(lives != null, "The banner founds a camp, but " + on(server, p -> Camps.refuse(p, at, net.minecraft.core.Direction.SOUTH) + ", looking at " + p.pick(5, 1, false).getLocation() + " with " + p.getMainHandItem() + " at " + p.position()));
 		log("Founded " + lives.name() + " at " + at);
 		check(on(server, p -> all(p).stream().filter(HomeVillages::isCitizen).count()) == 2, "Two people live there");
 		check(on(server, p -> !p.getMainHandItem().is(Camps.BANNER)), "The banner is used up");
@@ -614,6 +633,18 @@ public class PeopleTest implements FabricClientGameTest {
 			p.setYRot(0);
 			return 0;
 		});
+		if (System.getenv("LS_BIG") != null) {
+			// For the guide: on the square, where they can be seen well.
+			Town town = town(server);
+			on(server, p -> {
+				int x = town.center().getX(), z = town.center().getZ();
+				Ally ally = ally(p);
+				ally.snapTo(x - 7.5, p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x - 8, z), z + 0.5, -90, 0);
+				ally.setNoAi(true);
+				p.teleportTo(x - 2.5, p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x - 3, z), z + 1.5);
+				return 0;
+			});
+		}
 		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=livingseasons:ally,limit=1,sort=nearest] eyes");
 		context.waitTicks(20);
 		tidy(context);
