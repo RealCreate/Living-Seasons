@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.55.0
+## 1.56.0
 
 For Minecraft 26.4 and 26.4.1. All of it is about dragons, those you hatch and the elder dragon.
 
@@ -16,6 +16,19 @@ For Minecraft 26.4 and 26.4.1. All of it is about dragons, those you hatch and t
 - **It protects you.** If something hurts you your dragon goes for it, also one that was lying down. Afterwards it goes back to its place.
 - **More life in them.** They tilt their heads, yawn, stretch their wings, shake themselves, sniff the ground, look around, wag their tails, blink, and are glad when you come back.
 - **A breath worthy of the elder dragon.** Light and seven threads of color run into its jaws, then it bursts out: a white beam in racing fire, with a ribbon for each of the seven wound around it, rings of light shooting along it, and the ground bursting where it strikes. The view shakes a little. The game's setting for distortion effects turns that down.
+
+## 1.55.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but fire opals lie only in volcanoes of land that is new.
+
+- **Danger levels lie much further apart.** In the Overworld about twice as far: I at 800 blocks, V at 5,000, X at 12,500 and XX at 35,000. The Nether has steps of its own now, about seven times as wide as before: II at the start, III at 400 blocks, V at 1,350, X at 4,600 and XX at 14,850. The End starts at V and gets worse from 800 blocks on, instead of being the same almost everywhere.
+- **Good runes stay as close as they were.** Greater runes still begin about 2,700 blocks out, and now 400 blocks into the Nether. Chests hold runes more often: 60% of them near the start, and one or more for certain from danger VI.
+- **Harder fights teach more.** Every danger level adds a tenth to what weapons, shields and Toughness learn, so at XX it is three times as much. Hits from monsters train Toughness half as fast again.
+- **Farms no longer train fighting.** They work and drop what they always did, but a monster in a farm teaches a tenth of the usual. An enderman farm used to bring a weapon to level 100 in about an hour.
+- **Fire opals.** Four to six lie on the floor of every volcano's crater, under the lava. Bring Fire Resistance and a diamond pickaxe. At a smithing table, without a template, an opal makes room for one more rune in a piece of gear, once for each piece.
+- **Less waiting on the way to the elder dragon.** The Potion of Elder Sight takes Alchemy 40 to read and 60 to brew, not 60 and 75. The elder dragon leaves 16 scales and gives 4 for each brushing, twice as many as before, and elder gear takes 4 pieces of ender amber, not 6.
+- The quest line follows the new distances: Bjorn, Ember and the warlord wait one level earlier than before.
+- Settings files keep every number you changed yourself. Numbers you never touched follow the new defaults.
 
 ## 1.54.0
 

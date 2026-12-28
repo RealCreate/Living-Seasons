@@ -73,11 +73,15 @@ public class DangerTest implements FabricClientGameTest {
 	private static void levels(TestServerContext server) {
 		server.runOnServer(s -> {
 			ServerLevel o = s.overworld(), n = s.getLevel(Level.NETHER), e = s.getLevel(Level.END);
-			check(Danger.level(o, new BlockPos(599, 60, 0)) == 0 && Danger.level(o, new BlockPos(0, 60, -601)) == 1, "Danger I starts at 600");
-			check(Danger.level(o, new BlockPos(2701, 60, 0)) == 5 && Danger.level(o, new BlockPos(6451, 0, 0)) == 10, "V at 2700 and X at 6450");
-			check(Danger.level(o, new BlockPos(17701, 60, 0)) == 20 && Danger.level(o, new BlockPos(2000000, 60, 0)) == 20, "XX at 17700 and beyond");
-			check(Danger.level(n, new BlockPos(0, 60, 0)) == 2 && Danger.level(n, new BlockPos(338, 60, 0)) == 5, "Eight times as fast in the Nether");
-			check(Danger.level(e, new BlockPos(0, 60, 0)) == 5, "The End starts at V");
+			check(Danger.level(o, new BlockPos(799, 60, 0)) == 0 && Danger.level(o, new BlockPos(0, 60, -801)) == 1, "Danger I starts at 800");
+			check(Danger.level(o, new BlockPos(5001, 60, 0)) == 5 && Danger.level(o, new BlockPos(12501, 0, 0)) == 10, "V at 5000 and X at 12500");
+			check(Danger.level(o, new BlockPos(35001, 60, 0)) == 20 && Danger.level(o, new BlockPos(2000000, 60, 0)) == 20, "XX at 35000 and beyond");
+			int[] nether = new int[6], at = {0, 399, 401, 1351, 4601, 14851};
+			for (int i = 0; i < at.length; i++) {
+				nether[i] = Danger.level(n, new BlockPos(at[i], 60, 0));
+			}
+			check(java.util.Arrays.equals(nether, new int[]{2, 2, 3, 5, 10, 20}) && Danger.level(n, new BlockPos(100000, 60, 0)) == 20, "The Nether: " + java.util.Arrays.toString(nether));
+			check(Danger.level(e, new BlockPos(799, 60, 0)) == 5 && Danger.level(e, new BlockPos(0, 60, 801)) == 6 && Danger.level(e, new BlockPos(5001, 60, 0)) == 10, "The End starts at V and grows from there");
 			check(Danger.tier(0) == 0 && Danger.tier(1) == 1 && Danger.tier(5) == 1 && Danger.tier(6) == 2 && Danger.tier(20) == 4, "Tiers of five levels");
 		});
 	}
@@ -110,6 +114,7 @@ public class DangerTest implements FabricClientGameTest {
 			float lost = husk.getMaxHealth() - husk.getHealth();
 			check(lost > 0 && lost <= 6 / tough + 0.01f && lost > 6 / tough * 0.85f, "A blow of 6 at danger " + danger + " took " + lost);
 			check(Fights.rewardLevel(husk) == danger, "Must be a fight at " + danger + ", got " + Fights.rewardLevel(husk));
+			near(Fights.lesson(husk), 1 + 0.1f * danger, "What a fight at danger " + danger + " teaches");
 			husk.damageCooldownTime = 0;
 			float before = husk.getHealth();
 			husk.hurtServer(p.level(), p.damageSources().fall(), 5);
@@ -243,6 +248,7 @@ public class DangerTest implements FabricClientGameTest {
 			mob.hurtServer(p.level(), p.damageSources().playerAttack(p), 6);
 			check(full - mob.getHealth() > 5, "A " + type + " " + what + " lost only " + (full - mob.getHealth()));
 			check(Fights.rewardLevel(mob) == -1, "A " + type + " " + what + " is not a fight");
+			near(Fights.lesson(mob), 0.1f, "What a farm teaches");
 			mob.discard();
 			return 0;
 		});

@@ -1,0 +1,5 @@
+{
+	"type": "livingseasons:set_fire_opal",
+	"base": "#minecraft:enchantable/durability",
+	"addition": "livingseasons:fire_opal"
+}

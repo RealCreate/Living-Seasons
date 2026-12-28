@@ -47,7 +47,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 
 1. **Collect seven memories.** Each variety remembers a piece of the way. Give your own grown dragon a star shard to hear it, defeat a wild one, or find memories in the chests of the End. All seven together make the **Elder Chart**.
 2. **Follow the chart.** Used in the End, it shows the direction and the distance, more than 5000 blocks from the main island. Used again under the lair, it carries you up.
-3. **Brew the potion.** The recipe stands on the back of the chart, and takes Alchemy level 60 to read. An Awkward Potion with ender amber becomes the **Potion of Elder Sight**, if you have level 75. It lasts eight minutes. Without it you only hear something breathe.
+3. **Brew the potion.** The recipe stands on the back of the chart, and takes Alchemy level 40 to read. An Awkward Potion with ender amber becomes the **Potion of Elder Sight**, if you have level 60. It lasts eight minutes. Without it you only hear something breathe.
 4. **Wake it** with the chart at the altar, and beat it. The fight has eight stages: one for each of the seven powers, then all of them at once. Every attack shows itself before it hits, and the pillars of the lair are there for a reason.
 5. **Ride it.** It bows to whoever beats it, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
 
@@ -110,7 +110,7 @@ Whoever strikes you while you wear all four of a kind meets the breath of that d
 
 ![Elder armor, front and back](../pictures/elder-armor.jpg)
 
-The best armor there is. It goes only on a piece that has all seven kinds, and takes **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 8 of its scales to everyone who beats it, and gives 2 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
+The best armor there is. It goes only on a piece that has all seven kinds, and takes **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 16 of its scales to everyone who beats it, and gives 4 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
 
 - Each piece: another -10% harm from anything, +1 heart, +1 armor, +1 toughness, much less knockback, and it never breaks.
 - Seven shards circle over the helmet as a crown.
@@ -140,7 +140,7 @@ Two kinds in a weapon make one of 21 blends with a name of its own, such as Fros
 
 ### Elder tools and weapons
 
-The last step for a tool. It takes all seven kinds at III, 16 elder scales, 6 Ender Amber, Dragoncraft 90 and 50 experience levels. The tool turns black, and light of all colors flows around it. It never breaks, and:
+The last step for a tool. It takes all seven kinds at III, 16 elder scales, 4 Ender Amber, Dragoncraft 90 and 50 experience levels. The tool turns black, and light of all colors flows around it. It never breaks, and:
 
 - **A weapon** strikes a quarter harder, and every third hit bursts, further than before.
 - **A pickaxe, shovel or hoe** digs much faster and three blocks wide and high. Sneak to dig one block.

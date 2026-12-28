@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.livingseasons.config.SeasonsConfig;
+import net.livingseasons.danger.Fights;
 import net.livingseasons.skills.Exploring;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Perk;
@@ -81,6 +82,9 @@ public class WeaponsTest implements FabricClientGameTest {
 			near(master, hurt(7), w.skill + " at level 100");
 			check(xp == 10 && others == 1, w.skill + " must earn 10 XP and nothing else, got " + xp + " in " + others + " skills");
 		}
+		hold(server, "iron_sword");
+		check(lesson(server, 10) == 20, "A husk at danger level X must teach twice as much");
+		check(lesson(server, -1) == 1, "A husk in a farm must teach a tenth");
 
 		// Axes
 		hold(server, "iron_axe");
@@ -365,6 +369,18 @@ public class WeaponsTest implements FabricClientGameTest {
 		});
 	}
 
+	/** The Swords XP for a husk that fights at this danger level, or that sits in a farm if it is -1. */
+	private static int lesson(TestServerContext server, int danger) {
+		reset(server);
+		summon(server, 1);
+		return on(server, p -> {
+			Mob husk = husks(p).getFirst();
+			Fights.setFought(husk, danger);
+			husk.hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
+			return Skills.data(p).xp(Skill.SWORDS);
+		});
+	}
+
 	/** What is left of a hit after the 2 armor every husk has. */
 	private static float hurt(float damage) {
 		return damage * (1 - Math.clamp(2 - damage / 2, 2 * 0.2f, 20) / 25);
@@ -375,6 +391,11 @@ public class WeaponsTest implements FabricClientGameTest {
 		for (int i = 0; i < count; i++) {
 			server.runCommand("summon husk " + (0.5 + i) + " " + Y + " 3.5 {NoAI:1b}");
 		}
+		// They stand still for the test, but count as mobs that fight back.
+		on(server, p -> {
+			husks(p).forEach(h -> Fights.setFought(h, 0));
+			return 0;
+		});
 	}
 
 	private static List<Mob> husks(ServerPlayer p) {

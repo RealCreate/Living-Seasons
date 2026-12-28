@@ -28,6 +28,23 @@ The land, the villages and the roads that new worlds are made with, and how to c
 - Dungeons, mineshafts, strongholds, temples, witch huts, ocean monuments and Nether fortresses are changed copies of [YUNG's mods](../../yungs/README.md), larger and fitted to our biomes. If you use the originals, remove them.
 - Worlds you already have keep the terrain they were made with.
 
+## Volcanoes and fire opals
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/volcano.jpg" alt="A volcano with a stream of lava"></td>
+<td width="50%"><img src="../pictures/fire-opal-ore.jpg" alt="Fire opal ore on the dark floor of a crater"></td>
+</tr>
+</table>
+
+The second picture shows the floor of a crater with the lava taken away.
+
+A volcano stands in many a stretch of land and sea, never within 700 blocks of the start. On the floor of its crater, under the lava, lie four to six **fire opals**. Bring Fire Resistance and a diamond pickaxe. Neither the ore nor the gem burns.
+
+Put a piece of gear and a fire opal into a smithing table. No template is needed. The gear keeps everything it has, and gets **room for one more [rune](skills.md#runes)**. Each piece takes one opal.
+
+Only volcanoes in land that was made with version 1.55.0 or later have them.
+
 ## Villages
 
 New worlds only. How villagers behave is in [the guide about villagers](villagers.md).

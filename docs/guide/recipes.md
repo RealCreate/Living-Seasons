@@ -244,7 +244,7 @@ A **Star Compass** leads to the next place in the End you have not been shown. A
 </tr>
 </table>
 
-The order of the memories does not matter. The potion is made in a brewing stand and needs Alchemy level 75:
+The order of the memories does not matter. The potion is made in a brewing stand and needs Alchemy level 60:
 
 <table>
 <tr>
@@ -264,11 +264,15 @@ These have no recipe. This is where they come from.
 <table>
 <tr>
 <td align="center"><img src="../pictures/items/rune.png" alt="Rune" width="64"></td>
-<td><b>Rune</b><br>Treasure chests, monsters you fight yourself, trial chambers, village quests and the quest line. Nearly every second treasure chest close to the start holds one, and more further out.</td>
+<td><b>Rune</b><br>Treasure chests, monsters you fight yourself, trial chambers, village quests and the quest line. More than half of the treasure chests close to the start hold one, and more further out.</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/greater_rune.png" alt="Greater Rune" width="64"></td>
-<td><b>Greater Rune</b><br>The same places, but only from about 2,700 blocks out. Ominous vaults always hold one, also close to the start.</td>
+<td><b>Greater Rune</b><br>The same places, but only from about 2,700 blocks out (400 in the Nether), and everywhere in the End. Ominous vaults always hold one, also close to the start.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/fire_opal.png" alt="Fire Opal" width="64"></td>
+<td><b>Fire Opal</b><br>Fire Opal Ore, on the floor of a volcano's crater, under the lava. Needs a diamond pickaxe. <a href="world.md#volcanoes-and-fire-opals">What it does</a></td>
 </tr>
 </table>
 
