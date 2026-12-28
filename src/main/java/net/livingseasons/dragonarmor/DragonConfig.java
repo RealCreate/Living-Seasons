@@ -77,6 +77,8 @@ public final class DragonConfig {
 	public int scalesFirstDragon = 8;
 	public int scalesMin = 6;
 	public int scalesMax = 9;
+	/** Whether the first Ender Dragon that a player beats always gives wings. The two numbers below are for every dragon after the first wings. */
+	public boolean wingsFromFirstDragon = true;
 	/** Chance of wings from a dragon, and the kill without wings on which they come for certain. */
 	public float wingsChance = 0.25f;
 	public int wingsAtLatest = 4;
@@ -84,6 +86,8 @@ public final class DragonConfig {
 	public float minutesPerShedScale = 60;
 	/** Chance of a Dragonsmith's Scroll in a chest of an end city. */
 	public float scrollChance = 0.1f;
+	/** Whether new land and chests still hold Minecraft's elytra. If not, wings come from dragons only, and an end ship has a scroll in its place. */
+	public boolean elytraInWorld = false;
 
 	/** Wingbeats before the wings are tired, and ticks until one of them comes back. On the ground they rest four times as fast. */
 	public int wingbeats = 3;

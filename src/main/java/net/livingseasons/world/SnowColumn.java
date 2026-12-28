@@ -3,6 +3,7 @@ package net.livingseasons.world;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.livingseasons.block.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -24,9 +25,18 @@ public final class SnowColumn {
 	/** Total snow layers in the stack. */
 	public final int layers;
 
+	/** Snow slides off glass before it gets this deep: a greenhouse stays light and does not cave in. */
+	private static final int ON_GLASS = 2;
+
 	private SnowColumn(BlockPos base, int layers) {
 		this.base = base;
 		this.layers = layers;
+	}
+
+	/** How many layers may lie here at most: roads are kept clear, and glass is slippery. */
+	public static int most(ServerLevel level, BlockPos base) {
+		int most = VillageRoads.snowLimit(level, base);
+		return most > ON_GLASS && level.getBlockState(base.below()).is(BlockTags.IMPERMEABLE) ? ON_GLASS : most;
 	}
 
 	public static SnowColumn at(ServerLevel level, int x, int z) {
@@ -105,7 +115,7 @@ public final class SnowColumn {
 	public static int setLayers(ServerLevel level, BlockPos base, int total, int flags) {
 		total = Math.clamp(total, 0, MAX_LAYERS);
 		if (total > 0) {
-			total = Math.min(total, VillageRoads.snowLimit(level, base));
+			total = Math.min(total, most(level, base));
 		}
 		int placed = 0;
 		BlockPos.MutableBlockPos p = base.mutable();

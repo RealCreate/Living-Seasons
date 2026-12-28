@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Nothing grows outdoors while it is freezing, and crops grow best in their own seasons.
- * Greenhouses (no view of the sky) keep working all year.
+ * Greenhouses (anything under a roof, also one of glass) keep working all year.
  */
 @Mixin({CropBlock.class, StemBlock.class, SweetBerryBushBlock.class, CocoaBlock.class})
 public abstract class GrowthMixin {

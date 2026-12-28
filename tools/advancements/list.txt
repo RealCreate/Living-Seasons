@@ -113,7 +113,7 @@ caves_frost | caves_fungal | ice | goal | The Cold Below | Find the Frost Caves 
 caves_jungle | caves_fungal | vine | goal | A Jungle with a Roof | Find the Underground Jungle | biome/underground_jungle | glow_berries x 16
 high | meadow | goat_horn | task | Above the Clouds | Stand under open sky at y 200 | max/y x 200 | cooked_mutton x 4
 higher | high | iron_pickaxe | goal | Where Eagles Turn Back | Stand under open sky at y 300 | max/y x 300 | firework_rocket x 16
-highest | higher | elytra | challenge | Roof of the World | Climb a mountain to y 400 | max/y x 400 | diamond x 5
+highest | higher | feather | challenge | Roof of the World | Climb a mountain to y 400 | max/y x 400 | diamond x 5
 river | - | oak_boat | task | Down the River | Travel 1,000 blocks by boat | mc/custom/boat_one_cm x 100000 | cooked_salmon x 4
 river_far | river | mangrove_boat | goal | The River Knows the Way | Travel 10,000 blocks by boat | mc/custom/boat_one_cm x 1000000 | fishing_rod + cooked_salmon x 16
 all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 20 lands that only exist in Living Seasons | own_biomes x 20 | diamond x 8 + spyglass
@@ -127,7 +127,7 @@ far_most | far_more | ender_pearl | challenge | Nobody Here Knows Your Name | Go
 winds | far | compass | challenge | To the Four Winds | Go 3,000 blocks north, east, south and west | max/north x 3000, max/east x 3000, max/south x 3000, max/west x 3000 | recovery_compass
 regions | - | map | task | Stretch the Map | Walk the land in 10 regions of 512 by 512 blocks | kinds/region x 10 | map x 4
 regions_many | regions | cartography_table | goal | Restless Feet | Walk the land in 50 regions of 512 by 512 blocks | kinds/region x 50 | saddle + golden_carrot x 16
-regions_most | regions_many | globe_banner_pattern | challenge | The World Is Your Village | Walk the land in 200 regions of 512 by 512 blocks | kinds/region x 200 | elytra
+regions_most | regions_many | globe_banner_pattern | challenge | The World Is Your Village | Walk the land in 200 regions of 512 by 512 blocks | kinds/region x 200 | livingseasons:dragon_scale x 8
 flowers | - | poppy | task | Stop and Smell | Find a Flower Forest | biome/flower_forest | bone_meal x 16
 sunflowers | flowers | sunflower | task | They All Look East | Find Sunflower Plains | biome/sunflower_plains | sunflower x 8
 birch_old | flowers | birch_log | task | Tall, Pale and Quiet | Find an Old Growth Birch Forest | biome/old_growth_birch_forest | birch_log x 32
@@ -200,7 +200,7 @@ giants_all | giant | jungle_log | challenge | The Four Elders | Find a giant oak
 sites_many | - | writable_book | goal | Travel Journal | Find 25 different places that someone left behind | sites x 25 | map x 8 + ender_pearl x 8
 sites_most | sites_many | bookshelf | challenge | I Could Write a Book | Find 100 different places that someone left behind | sites x 100 | netherite_scrap x 4
 kinds_places | sites_many | lectern | challenge | Seen It All | Find 20 kinds of places | kinds/place x 20 | diamond x 12
-places_done | kinds_places | recovery_compass | challenge | The Last Explorer | Finish every other page of this chapter | chapter | elytra + firework_rocket x 64
+places_done | kinds_places | recovery_compass | challenge | The Last Explorer | Finish every other page of this chapter | chapter | livingseasons:ender_amber x 4 + firework_rocket x 64
 
 @ beasts | Fur and Feather | Look, don't touch. | spyglass | moss_block
 spot | - | spyglass | task | Did You See That? | Watch an animal or a monster through a spyglass | spot | sweet_berries x 8
@@ -378,7 +378,7 @@ end_year | end | ender_eye | goal | Homesick | Spend 20 minutes in the End | end
 endermen | end | ender_pearl | goal | Don't Look Now | Slay 50 endermen | kill/enderman x 50 | ender_pearl x 16
 dragon_winter | end | dragon_breath | challenge | Winter's Tale | Slay the Ender Dragon in winter | kill/ender_dragon@winter | diamond x 8 + firework_rocket x 32
 wither_summer | blazes | wither_skeleton_skull | challenge | Shadow at Noon | Slay the Wither in summer | kill/wither@summer | nether_star
-glide | dragon_winter | elytra | goal | Migrating South | Glide 10,000 blocks in fall | glided@fall x 10000 | firework_rocket x 64
+glide | dragon_winter | livingseasons:dragon_wings | goal | Migrating South | Glide 10,000 blocks in fall | glided@fall x 10000 | firework_rocket x 64
 deep | - | deepslate | task | Where Winter Never Comes | Go down to y -50 | max/depth x 50 | torch x 32
 city | deep | sculk_shrieker | goal | Quiet as Fallen Snow | Open a chest in an ancient city | chest/ancient_city | white_wool x 32
 warden | city | echo_shard | challenge | The Dark Had Teeth | Slay a warden | kill/warden | enchanted_golden_apple
@@ -420,7 +420,7 @@ elder_memories | elder_memory | livingseasons:void_memory | challenge | What Sev
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4
 elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
 elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
-beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | elytra
+beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | livingseasons:dragon_wings
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
 disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox
@@ -441,7 +441,7 @@ sponge | heart | wet_sponge | goal | Everything Is Dry Now | Hold a sponge | hav
 totem | - | totem_of_undying | goal | Death Can Wait | Hold a totem of undying | have/totem_of_undying | golden_apple
 skull | totem | wither_skeleton_skull | goal | Alas, Poor Whoever | Hold a wither skeleton skull | have/wither_skeleton_skull | bone_block x 16
 dragon_egg | skull | dragon_egg | challenge | Handle with Care | Hold the dragon egg | have/dragon_egg | diamond_block x 2
-elytra | totem | elytra | goal | Wings for the Wingless | Hold an elytra | have/elytra | firework_rocket x 32
+elytra | totem | livingseasons:dragon_wings | goal | Wings for the Wingless | Hold the wings of a dragon | have/dragon_wings | firework_rocket x 32
 shulker | elytra | shulker_box | goal | A Room in Your Pocket | Hold a shulker box | have/shulker_box | shulker_shell x 2
 star | skull | nether_star | challenge | Caught a Falling Star | Hold a nether star | have/nether_star | obsidian x 16 + glass x 32
 mace | - | heavy_core | challenge | Heavier than It Looks | Hold a heavy core | have/heavy_core | breeze_rod x 4

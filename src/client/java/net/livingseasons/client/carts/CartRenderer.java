@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -43,7 +44,12 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(Cart cart, float partial) {
-		return super.getBoundingBoxForCulling(cart, partial).inflate(cart.tier().length + 1, 1.4, cart.tier().length + 1);
+		// The harness is drawn with the cart, up to the first animal.
+		AABB box = super.getBoundingBoxForCulling(cart, partial).inflate(cart.tier().length + 1, 1.4, cart.tier().length + 1);
+		for (Mob animal : cart.animals()) {
+			box = box.minmax(animal.getBoundingBox().inflate(0.5));
+		}
+		return box;
 	}
 
 	@Override
@@ -57,25 +63,19 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 		state.rolled = Mth.lerp(partial, cart.rolledO, cart.rolled);
 		state.load = cart.load();
 		List<Mob> animals = cart.animals();
-		state.team = animals.stream().map(CartRenderState.Girth::of).toList();
+		Vec3 at = cart.getPosition(partial);
+		state.team = animals.stream().map(m -> Harnessed.of(cart, m, at, state.yaw, partial)).toList();
 		state.carrying = !cart.cargo().isEmpty();
-		state.ahead = ground(animals, 0, state, partial);
-		state.pairs = new ArrayList<>(2);
-		for (int row = 1; row * 2 < animals.size(); row++) {
-			Vec3 at = cart.pairAhead(row, partial);
-			state.pairs.add(new CartRenderState.Pair((float) at.x, ground(animals, row, state, partial), (float) at.z, cart.pairTurn(row, partial)));
-		}
-		state.reins = !animals.isEmpty() && !cart.riders().isEmpty();
+		state.bedRows = cart.bedRows();
+		List<Entity> riders = cart.riders();
+		state.hands = riders.isEmpty() ? CartRenderState.Hands.NONE : riders.getFirst() instanceof AbstractVillager ? CartRenderState.Hands.FOLDED : CartRenderState.Hands.HELD;
+		state.driver = cart.tier().benchSeats() > 1 ? 0.32f : 0;
+		state.crack = cart.crack(partial);
 		state.hurtTime = cart.getHurtTime() - partial;
 		state.hurtDir = cart.getHurtDir();
 		state.damage = Math.max(cart.getDamage() - partial, 0);
 		state.far = state.distanceToCameraSq > FAR;
 		rope(cart, state, partial);
-	}
-
-	/** How high a pair of animals stands above the cart. */
-	private static float ground(List<Mob> animals, int row, CartRenderState state, float partial) {
-		return (float) animals.stream().skip(row * 2L).limit(2).mapToDouble(m -> m.getPosition(partial).y - state.y).average().orElse(0);
 	}
 
 	static TextureAtlasSprite sprite(String name) {
@@ -139,6 +139,10 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 			stack.rotateDegrees(Axis.ZP, Mth.sin(state.hurtTime) * state.hurtTime * state.damage / 60f * state.hurtDir);
 		}
 		out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(TextureAtlas.LOCATION_BLOCKS), (pose, buffer) -> CartShape.draw(state, pose, buffer));
+		stack.popPose();
+		stack.pushPose();
+		stack.rotateDegrees(Axis.YP, -state.yaw);
+		out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(TextureAtlas.LOCATION_BLOCKS), (pose, buffer) -> HarnessShape.draw(state, pose, buffer));
 		stack.popPose();
 		super.submit(state, stack, out, camera);
 	}

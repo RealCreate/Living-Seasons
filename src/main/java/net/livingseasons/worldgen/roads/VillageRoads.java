@@ -45,6 +45,8 @@ public final class VillageRoads {
 	 */
 	private static final int LAYOUT = 10;
 	private static final int FIRST_WITH_STONES = 5;
+	/** How high the trunks of other people's trees are looked at. */
+	private static final int TRUNK = 20;
 	/** The rules for worlds that are created from now on. Tests set this to make a world with older rules. */
 	static int newLayout = LAYOUT;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -191,8 +193,45 @@ public final class VillageRoads {
 		return roads == null ? null : RoadClearance.around(roads, x, z, reach);
 	}
 
+	/** Whether a tree here would crowd the runestone on a village's square or where roads join. */
+	public static boolean byStone(WorldGenLevel level, int x, int z) {
+		if (onSquare(level, x, z)) {
+			return true;
+		}
+		RoadNetwork roads = stones && level instanceof WorldGenRegion ? network(level.getLevel()) : null;
+		return roads != null && OldStones.atWayshrine(roads, x, z);
+	}
+
+	/** Whether a tree of Minecraft or of another mod may grow here: not where a road would cut its trunk, nor over a runestone. */
+	public static boolean mayGrow(WorldGenLevel level, BlockPos origin, int from, int to) {
+		if (!(level instanceof WorldGenRegion)) {
+			return true; // a sapling that a player planted
+		}
+		if (byStone(level, origin.getX(), origin.getZ())) {
+			return false;
+		}
+		RoadClearance roads = clearance(level, origin.getX(), origin.getZ(), Math.max(-from, to));
+		if (roads == null) {
+			return true;
+		}
+		for (int x = origin.getX() + from; x <= origin.getX() + to; x++) {
+			for (int z = origin.getZ() + from; z <= origin.getZ() + to; z++) {
+				if (roads.undermines(x, origin.getY() - 1, z)) {
+					return false;
+				}
+				// The road next door may lie higher than this ground. It keeps at least four blocks free, so no gap is missed.
+				for (int up = 0; up <= TRUNK; up += 2) {
+					if (roads.cuts(x, origin.getY() + up, z)) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+
 	/** Whether a tree here would crowd the runestone on a village's square. */
-	public static boolean onSquare(WorldGenLevel level, int x, int z) {
+	private static boolean onSquare(WorldGenLevel level, int x, int z) {
 		return stones && level instanceof WorldGenRegion region && level.getLevel().dimension() == Level.OVERWORLD
 				&& OldStones.onSquare(level, level.getLevel().structureManager().forWorldGenRegion(region), x, z);
 	}
