@@ -161,9 +161,9 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 
 <p><img src="docs/pictures/dragon-breath.webp" alt="Dragons of all seven varieties breathing, one after the other" width="100%"></p>
 
-The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that gives every sword and tool a look of its own. The best gear takes all seven, and then the scales of the elder dragon.
+The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that gives every sword and tool a look of its own. A dragon follows you, or lies down and stays when you ask it to, and it jumps up when something attacks you. The best gear takes all seven, and then the scales of the elder dragon.
 
-<p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathing fire over a snowy forest at sunset" width="100%"></p>
+<p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathes a beam in the colors of all seven dragons over a snowy forest at sunset" width="100%"></p>
 
 Far out in the End sleeps the **elder dragon**. Every world has exactly one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to earn the right to ride it.
 

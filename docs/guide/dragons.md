@@ -32,6 +32,9 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - **Sneak and right-click: it stays.** It sits, then lies down, and after a while it falls asleep. The same click calls it along again. You can click it anywhere, on its neck, its tail or a leg.
 - **It protects you.** It fights what you fight, and goes for whatever hurts you. A dragon that was told to stay jumps up for that too, if it is within 40 blocks, and goes back to its place afterwards. Its breath spares animals, villagers, pets and friends.
 - **Heal it with food.** Any meat, or fish, or what its variety likes heals it. It also heals slowly by itself, and three times as fast while it rests. Look at your dragon to see its health.
+
+![A frost dragon sits, lies down with a yawn, and sleeps curled up](../pictures/dragon-rest.jpg)
+
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
 Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a-village).
@@ -46,7 +49,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 2. **Follow the chart.** Used in the End, it shows the direction and the distance, more than 5000 blocks from the main island. Used again under the lair, it carries you up.
 3. **Brew the potion.** The recipe stands on the back of the chart, and takes Alchemy level 60 to read. An Awkward Potion with ender amber becomes the **Potion of Elder Sight**, if you have level 75. It lasts eight minutes. Without it you only hear something breathe.
 4. **Wake it** with the chart at the altar, and beat it. The fight has eight stages: one for each of the seven powers, then all of them at once. Every attack shows itself before it hits, and the pillars of the lair are there for a reason.
-5. **Ride it.** It bows to whoever beats it, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath and `G` fires seven bolts at once.
+5. **Ride it.** It bows to whoever beats it, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
 
 - **Nobody comes too late.** On a server the same dragon can be challenged by everyone who finds it. Each winner becomes its friend and gets a horn.
 - It cannot die at your side. When it falls it heals in the sky, and hears the horn again after ten minutes.
