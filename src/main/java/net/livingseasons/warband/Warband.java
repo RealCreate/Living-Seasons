@@ -10,11 +10,14 @@ import net.livingseasons.guards.Guard;
 import net.livingseasons.paths.Path;
 import net.livingseasons.paths.Paths;
 import net.livingseasons.story.Stories;
+import net.livingseasons.together.Owed;
+import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.villagers.Villages;
 import net.livingseasons.warband.Marauder.Rank;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -30,11 +33,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** An army on its way to a player or a village: the warning, the waves, the reward. It lasts only while the server runs. */
@@ -43,6 +45,8 @@ public final class Warband {
 	private static final int FAR = 40;
 	/** Everyone this close takes part. */
 	private static final int FIELD = 72;
+	/** Whoever fought for so many seconds has earned a reward, even if they are dead or gone when the last one falls. */
+	private static final int EARNED = 30;
 	private static final int BREAK_TICKS = 140;
 	private static final int GIVE_UP_TICKS = 20 * 60 * 12;
 
@@ -58,7 +62,8 @@ public final class Warband {
 	private final List<Marauder> alive = new ArrayList<>();
 	private final Map<Marauder, Vec3> seen = new HashMap<>();
 	private final Map<Marauder, Integer> stuck = new HashMap<>();
-	private final Set<UUID> helpers = new HashSet<>();
+	/** Everyone who took part, and for how many seconds. */
+	private final Map<UUID, Integer> helpers = new HashMap<>();
 	private final ServerBossEvent bar;
 	private Vec3 goal;
 	private int wave = -1;
@@ -80,7 +85,7 @@ public final class Warband {
 		from = player.getRandom().nextDouble() * Math.PI * 2;
 		goal = player.position();
 		warning = wait = BandConfig.INSTANCE.armyWarning * 20;
-		helpers.add(this.player);
+		helpers.put(this.player, 0);
 		plan(player);
 		bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("livingseasons.army.coming", clan.title()), clan.bar, BossEvent.BossBarOverlay.NOTCHED_10);
 		bar.addPlayer(player);
@@ -174,12 +179,15 @@ public final class Warband {
 			}
 		} else if (there && leader.position().distanceToSqr(goal) < 160 * 160) {
 			goal = leader.position();
+		} else if (wave >= 0) {
+			// The one they came for is dead or gone. They turn to whoever still fights.
+			fighters().stream().min(Comparator.comparingDouble(p -> p.position().distanceToSqr(goal))).ifPresent(p -> goal = p.position());
 		}
 		List<ServerPlayer> here = fighters();
 		for (ServerPlayer p : here) {
 			bar.addPlayer(p);
 			if (wave >= 0) {
-				helpers.add(p.getUUID());
+				helpers.merge(p.getUUID(), 1, Integer::sum);
 			}
 		}
 		List.copyOf(bar.getPlayers()).stream().filter(p -> !here.contains(p) && (p != leader || !there)).forEach(bar::removePlayer);
@@ -294,39 +302,60 @@ public final class Warband {
 	// --- The end ---
 
 	private void win() {
-		List<ServerPlayer> winners = fighters().stream().filter(p -> helpers.contains(p.getUUID())).toList();
+		List<UUID> here = fighters().stream().map(ServerPlayer::getUUID).toList();
+		List<UUID> winners = helpers.entrySet().stream().filter(h -> h.getValue() >= EARNED || h.getValue() > 0 && here.contains(h.getKey())).map(Map.Entry::getKey).toList();
 		end();
-		for (ServerPlayer p : winners) {
-			int greater = net.livingseasons.carving.RuneConfig.INSTANCE.greaterRunesFromLevel;
-			List<String> pay = new ArrayList<>(List.of("emerald x " + (10 + 2 * danger), "rune x " + (1 + danger / 6)));
-			if (danger >= 4) {
-				pay.add("diamond x " + danger / 4);
-			}
-			if (danger >= greater) {
-				pay.add("greater");
-			}
-			pay.forEach(line -> Stories.give(p, Stories.reward(level, p, line)));
-			p.giveExperiencePoints(60 + 25 * danger);
-			Bands.teach(p, m -> 15 + danger);
-			Paths.add(p, Path.FIGHTER, warlord ? 300 : 120);
-			Deeds.event(p, "army", clan.id, 1);
-			if (warlord) {
-				Deeds.event(p, "warlord", clan.id, 1);
-			}
-			if (town != null) {
-				Villages.thank(p, town, 150, "army");
-			}
-			Stories.news(p, "livingseasons.army.won", "livingseasons.army.won.text", clan.title().getString(), Sign.DONE);
-			level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 0.9f);
-			Stories.won(p, story && p.getUUID().equals(player));
+		CompoundTag about = new CompoundTag();
+		about.putInt("danger", danger);
+		about.putString("clan", clan.id);
+		about.putBoolean("warlord", warlord);
+		about.putString("town", town == null ? "" : town.id());
+		net.livingseasons.together.Company.won(about, winners.size());
+		winners.forEach(id -> Owed.pay(level.getServer(), id, "army", about));
+	}
+
+	/** The reward for one of those who beat an army. */
+	static void pay(ServerPlayer p, CompoundTag about, boolean late) {
+		ServerLevel level = p.level();
+		int danger = about.getIntOr("danger", 0);
+		boolean warlord = about.getBooleanOr("warlord", false);
+		String clan = about.getStringOr("clan", Clan.HOLLOW.id);
+		List<String> pay = new ArrayList<>(List.of("emerald x " + (10 + 2 * danger), "rune x " + (1 + danger / 6)));
+		if (danger >= 4) {
+			pay.add("diamond x " + danger / 4);
 		}
+		if (danger >= net.livingseasons.carving.RuneConfig.INSTANCE.greaterRunesFromLevel) {
+			pay.add("greater");
+		}
+		pay.forEach(line -> Stories.give(p, Stories.reward(level, p, line)));
+		p.giveExperiencePoints(60 + 25 * danger);
+		Bands.teach(p, m -> 15 + danger);
+		Paths.add(p, Path.FIGHTER, warlord ? 300 : 120);
+		Deeds.event(p, "army", clan, 1);
+		net.livingseasons.together.Company.paid(p, about, "army");
+		if (warlord) {
+			Deeds.event(p, "warlord", clan, 1);
+		}
+		Town town = Towns.get(level.getServer(), about.getStringOr("town", ""));
+		if (town != null) {
+			Villages.thank(p, town, 150, "army");
+		}
+		if (late) {
+			p.sendSystemMessage(Component.translatable("livingseasons.owed.army").withStyle(ChatFormatting.GOLD));
+		}
+		Stories.news(p, "livingseasons.army.won", "livingseasons.army.won.text", Component.translatable("livingseasons.army." + clan).getString(), Sign.DONE);
+		level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 0.9f);
+		Stories.won(p, warlord);
 	}
 
 	/** They have had enough, or nobody is left to fight. */
 	void leave() {
-		ServerPlayer leader = leader();
-		if (!over && leader != null) {
-			leader.sendSystemMessage(Component.translatable("livingseasons.army.left", clan.title()).withStyle(ChatFormatting.GRAY));
+		if (!over) {
+			for (UUID id : helpers.keySet()) {
+				if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer p) {
+					p.sendSystemMessage(Component.translatable("livingseasons.army.left", clan.title()).withStyle(ChatFormatting.GRAY));
+				}
+			}
 		}
 		end();
 	}

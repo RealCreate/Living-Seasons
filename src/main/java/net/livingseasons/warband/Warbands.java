@@ -14,6 +14,7 @@ import net.livingseasons.compat.Compat;
 import net.livingseasons.danger.Danger;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.story.Stories;
+import net.livingseasons.together.Owed;
 import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
@@ -55,6 +56,7 @@ public final class Warbands {
 	}
 
 	public static void init() {
+		Owed.register("army", Warband::pay);
 		FabricDefaultAttributeRegistry.register(Marauder.TYPE, Marauder.attributes());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Warband army : List.copyOf(MARCHING)) {
@@ -119,6 +121,10 @@ public final class Warbands {
 		Clan clan = SeasonClock.isActive() ? Clan.of(SeasonClock.season()) : Clan.values()[player.getRandom().nextInt(4)];
 		Warband army = new Warband(player, town != null && (story || Villages.standing(player, town).atLeast(Standing.FRIEND)) ? town : null, clan, story, warlord);
 		MARCHING.add(army);
+		// Friends who are here fight in this one. Without this each of them would bring another army right after it.
+		for (ServerPlayer friend : player.level().getPlayers(p -> p.position().closerThan(player.position(), APART) && p.hasAttached(NEXT))) {
+			later(friend, player.level().getGameTime());
+		}
 		return army;
 	}
 

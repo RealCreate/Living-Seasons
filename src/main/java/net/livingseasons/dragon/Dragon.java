@@ -468,7 +468,7 @@ public class Dragon extends TamableAnimal {
 		if (!isSaddled()) {
 			return say(player, "no_saddle");
 		}
-		if (!mine && !isVehicle()) {
+		if (!mine && getControllingPassenger() == null) {
 			return say(player, "not_yours");
 		}
 		if (!level().isClientSide() && player.startRiding(this)) {
@@ -1109,9 +1109,21 @@ public class Dragon extends TamableAnimal {
 		return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.65f;
 	}
 
+	/** Its owner steers it, no matter who got on first. A friend who stays on alone is only carried down. */
 	@Override
 	public @Nullable LivingEntity getControllingPassenger() {
-		return isSaddled() && getFirstPassenger() instanceof Player player ? player : null;
+		if (!isSaddled()) {
+			return null;
+		}
+		if (getOwnerReference() == null) {
+			return getFirstPassenger() instanceof Player player ? player : null;
+		}
+		for (Entity passenger : getPassengers()) {
+			if (passenger instanceof Player player && isOwnedBy(player)) {
+				return player;
+			}
+		}
+		return null;
 	}
 
 	@Override
@@ -1193,7 +1205,8 @@ public class Dragon extends TamableAnimal {
 	@Override
 	public Vec3 getPassengerRidingPosition(Entity passenger) {
 		float s = size() * getScale();
-		boolean second = getPassengers().indexOf(passenger) > 0;
+		LivingEntity pilot = getControllingPassenger();
+		boolean second = pilot == null ? getPassengers().indexOf(passenger) > 0 : passenger != pilot;
 		double up = seat() * s;
 		double back = (second ? -0.95 : 0.05) * s;
 		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * slope;

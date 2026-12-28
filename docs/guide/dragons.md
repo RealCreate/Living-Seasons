@@ -26,7 +26,7 @@ The egg that the Ender Dragon leaves behind is a real egg now.
    Meat feeds it without changing it. A **morsel** counts as much as eight ordinary meals, and five morsels of one kind turn even a grown dragon.
 
 3. **Earn it.** A grown dragon takes a saddle, and asks for Riding 35, Strength 30, Toughness 30 and Luck 15 before it carries you.
-4. **Fly.** It flies where you look. Jump takes it up, sneak takes it down, and `R` breathes. A dive wins speed. A friend can sit behind you. After growing up it keeps growing, slowly, up to the size of the Ender Dragon.
+4. **Fly.** It flies where you look. Jump takes it up, sneak takes it down, and `R` breathes. A dive wins speed. A friend can sit behind you, but only you steer. After growing up it keeps growing, slowly, up to the size of the Ender Dragon.
 
 - On its own it follows you, also through the air, and leaves you some room. When you stay in one place for a while it settles down too.
 - **Sneak and right-click: it stays.** It sits, then lies down, and after a while it falls asleep. The same click calls it along again. You can click it anywhere, on its neck, its tail or a leg.
@@ -43,16 +43,16 @@ Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a
 
 ![The elder dragon in flight, with its crown of seven crystals](../elder-dragon.png)
 
-There is one more dragon, older than all others: the first one, with the powers of all seven varieties. Every world has exactly one. It is larger than the Ender Dragon, it sleeps far out in the End, and no eye can see it.
+There is one more dragon, older than all others: the first one, with the powers of all seven varieties. There is only one wild one in a world. It is larger than the Ender Dragon, it sleeps far out in the End, and no eye can see it.
 
 1. **Collect seven memories.** Each variety remembers a piece of the way. Give your own grown dragon a star shard to hear it, defeat a wild one, or find memories in the chests of the End. All seven together make the **Elder Chart**.
 2. **Follow the chart.** Used in the End, it shows the direction and the distance, more than 5000 blocks from the main island. Used again under the lair, it carries you up.
 3. **Brew the potion.** The recipe stands on the back of the chart, and takes Alchemy level 40 to read. An Awkward Potion with ender amber becomes the **Potion of Elder Sight**, if you have level 60. It lasts eight minutes. Without it you only hear something breathe.
 4. **Wake it** with the chart at the altar, and beat it. The fight has eight stages: one for each of the seven powers, then all of them at once. Every attack shows itself before it hits, and the pillars of the lair are there for a reason.
-5. **Ride it.** It bows to whoever beats it, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
+5. **Ride it.** It bows to whoever beats it and is theirs from then on, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
 
-- **Nobody comes too late.** On a server the same dragon can be challenged by everyone who finds it. Each winner becomes its friend and gets a horn.
-- It cannot die at your side. When it falls it heals in the sky, and hears the horn again after ten minutes.
+- **Nobody comes too late.** Ten minutes after a win another wild one sleeps in the lair. Everyone who beats it gets an elder dragon of their own, and if you win together, each of you gets one.
+- Yours cannot die. When it falls it heals in the sky, and hears the horn again after ten minutes.
 
 ## Dragon armor
 

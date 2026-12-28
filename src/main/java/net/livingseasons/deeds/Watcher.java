@@ -126,6 +126,7 @@ final class Watcher {
 		});
 		statistics(player, memory, level, pos, biome);
 		Explorer.look(player, level, pos, memory.position);
+		net.livingseasons.together.Company.look(player);
 		Ventures.look(player, level, pos, memory.position);
 		if (player.tickCount / 20 % 5 == 0) {
 			skills(player);

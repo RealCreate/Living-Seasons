@@ -258,7 +258,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 			context.waitTicks(3);
 		}
 		on(server, p -> {
-			ElderDragon elder = ElderStory.dragon(p.level().getServer());
+			ElderDragon elder = ElderStory.own(p);
 			check(elder != null && elder.fight == null && elder.isTame() && elder.isOwnedBy(p), "Beaten, it must be your friend");
 			check(ElderStory.isFriend(p) && p.getInventory().contains(new ItemStack(ElderItems.HORN)), "The winner gets the horn");
 			return 0;
@@ -280,7 +280,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 
 	private static void friends(ClientGameTestContext context, TestServerContext server) {
 		on(server, p -> {
-			ElderDragon elder = ElderStory.dragon(p.level().getServer());
+			ElderDragon elder = ElderStory.own(p);
 			p.setShiftKeyDown(false);
 			elder.mobInteract(p, InteractionHand.MAIN_HAND);
 			check(p.getVehicle() == elder, "Its friend must be able to ride it");
@@ -298,15 +298,14 @@ public class ElderDragonTest implements FabricClientGameTest {
 		});
 		context.waitTicks(60);
 		on(server, p -> {
-			ElderDragon elder = ElderStory.dragon(p.level().getServer());
+			ElderDragon elder = ElderStory.own(p);
 			check(count(p) == 1 && elder.level() == p.level(), "There must be one, not " + count(p));
 			elder.hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
 			check(elder.getHealth() == elder.getMaxHealth(), "Its friend can't hurt it");
 			elder.hurtServer(p.level(), p.damageSources().genericKill(), Float.MAX_VALUE);
 			check(count(p) == 0 && !ElderStory.call(p), "It must heal before it comes back");
-			ElderStory.State s = ElderStory.state(p.level().getServer());
-			check(s.healedAt() > 0, "It must know when it is healed");
-			ElderStory.remember(p.level().getServer(), s.fallen(0));
+			check(ElderStory.state(p.level().getServer()).mount(p.getUUID()).healedAt() > 0, "It must know when it is healed");
+			ElderStory.fell(p.level().getServer(), p.getUUID(), 0);
 			check(ElderStory.call(p), "Healed, it must come");
 			return 0;
 		});
@@ -451,9 +450,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 					ElderDragon elder = ElderStory.dragon(p.level().getServer());
 					BlockPos c = ElderLair.center(p.level());
 					ElderStory.remember(p.level().getServer(), ElderStory.state(p.level().getServer()).friend(p.getUUID()));
-					ElderDragon d = ElderStory.bring(p.level(), Vec3.atCenterOf(c).add(0, 26, 130), 180);
-					d.belongTo(p);
-					d.setFlying(true);
+					ElderDragon d = ElderStory.bringOwn(p, Vec3.atCenterOf(c).add(0, 26, 130), 180);
 					p.setGameMode(GameType.CREATIVE);
 					p.teleportTo(p.level(), c.getX(), c.getY() + 30, c.getZ() + 130, Set.of(), 180, 8, true);
 					p.startRiding(d, true, true);

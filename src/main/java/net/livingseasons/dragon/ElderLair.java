@@ -93,7 +93,7 @@ final class ElderLair {
 		ElderStory.State state = ElderStory.state(end.getServer());
 		if (!state.lair()) {
 			start(end);
-		} else if (state.friends().isEmpty() && ElderStory.dragon(end.getServer()) == null && end.areEntitiesLoaded(ChunkPos.containing(center).pack())) {
+		} else if (state.backAt() <= end.getServer().overworld().getGameTime() && ElderStory.dragon(end.getServer()) == null && end.areEntitiesLoaded(ChunkPos.containing(center).pack())) {
 			sleep(end);
 		}
 	}
@@ -256,7 +256,7 @@ final class ElderLair {
 		}
 	}
 
-	/** Wakes the dragon for a fight. Otherwise says what is missing. */
+	/** Wakes the dragon for a fight. Otherwise says what is missing, or null if the player knows already. */
 	static @Nullable String wake(ServerLevel level, ServerPlayer player, ItemStack held) {
 		if (level.dimension() != Level.END || work != null) {
 			return "wait";
@@ -274,18 +274,16 @@ final class ElderLair {
 			return "needs_sight";
 		}
 		ElderStory.State state = ElderStory.state(level.getServer());
-		if (state.healedAt() > level.getServer().overworld().getGameTime()) {
-			return "gone";
+		long left = state.backAt() - level.getServer().overworld().getGameTime();
+		if (left > 0) {
+			player.sendSystemMessage(Component.translatable("livingseasons.elder.gone", (left + 1199) / 1200), true);
+			return null;
 		}
 		ElderDragon elder = ElderStory.dragon(level.getServer());
 		if (elder != null && elder.fight != null) {
 			return "fights";
 		}
-		if (elder != null && elder.isVehicle()) {
-			return "gone";
-		}
 		if (elder == null || !elder.isAsleep()) {
-			// It has friends already, and lives with them. It hears the call and comes back to be tested again.
 			elder = ElderStory.bring(level, Vec3.atBottomCenterOf(center(level).above()), 0);
 		}
 		if (elder == null) {
