@@ -121,7 +121,7 @@ public final class RuneDrops {
 	/** The chance that a rune found this far out is a greater one. */
 	static float greaterChance(int far, SkillData data) {
 		RuneConfig cfg = RuneConfig.INSTANCE;
-		float chance = far < cfg.greaterRunesFromLevel ? 0 : cfg.greaterRuneChance * (1 + (far - cfg.greaterRunesFromLevel) / 3f);
+		float chance = far < cfg.greaterRunesFromLevel ? 0 : cfg.greaterRuneChance * (1 + (far - cfg.greaterRunesFromLevel) / 2f);
 		return Math.min(0.9f, chance + data.value(Upgrade.KEEN_EYE));
 	}
 

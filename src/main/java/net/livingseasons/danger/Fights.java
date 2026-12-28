@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.band.Ally;
+import net.livingseasons.warband.Marauder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -88,6 +89,21 @@ public final class Fights {
 	public static int rewardLevel(Entity mob) {
 		int level = mob.getAttachedOrElse(FIGHTS_AT, FARMED);
 		return level >= 0 && wins((ServerLevel) mob.level(), mob.blockPosition()) < MANY_WINS ? level : FARMED;
+	}
+
+	/**
+	 * How much a skill learns from fighting this mob: a tenth more with every danger level, because it takes that much longer
+	 * and hurts that much more, and only a tenth of the usual if it sits in a farm.
+	 */
+	public static float lesson(Entity enemy) {
+		if (!(enemy instanceof Mob mob) || !(mob instanceof Enemy) || !mob.hasAttached(FIGHTS_AT)) {
+			return 1;
+		}
+		int level = mob.getAttachedOrElse(FIGHTS_AT, FARMED);
+		if (level < 0 || !(mob instanceof Marauder) && wins((ServerLevel) mob.level(), mob.blockPosition()) >= MANY_WINS) {
+			return 0.1f;
+		}
+		return 1 + 0.1f * strength(mob, level);
 	}
 
 	/** Marks a mob as one that a player fights at this danger level, whatever it is doing. */

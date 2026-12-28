@@ -65,7 +65,7 @@ public class WitchFarmTest implements FabricClientGameTest {
 			var level = s.overworld();
 			var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE,
 				Identifier.fromNamespaceAndPath("betterwitchhuts", "witch_hut")));
-			var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), new BlockPos(21000, 64, 0), 60, false);
+			var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), new BlockPos(42000, 64, 0), 60, false);
 			check(found != null, "No witch hut found");
 			return found.getFirst();
 		});

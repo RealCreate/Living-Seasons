@@ -45,6 +45,7 @@ final class GuidePages {
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),
 		new Topic("far", deed("leather_boots", "world/far"), deed("chest", "deeds/chest_many"), deed("diamond_chestplate", "world/far_more"), deed("netherite_helmet", "world/far_most")),
 		new Topic("runes", new Step("livingseasons:rune", p -> done("skills/carve_first")), deed("enchanting_table", "skills/carve_first"), deed("livingseasons:greater_rune", "skills/carve_ten"), deed("netherite_sword", "skills/carve_twenty")),
+		new Topic("volcano", new Step("lava_bucket", null), new Step("livingseasons:fire_opal_ore", null), new Step("diamond_pickaxe", null), new Step("livingseasons:fire_opal", null)),
 		new Topic("nether", deed("netherrack", "beyond/fortress"), deed("blaze_rod", "beyond/blazes"), deed("gilded_blackstone", "beyond/bastion"), deed("ancient_debris", "beyond/debris")),
 		new Topic("gate", deed("ender_eye", "places/stronghold"), new Step("end_portal_frame", GuidePages::opensPortal), deed("end_crystal", "beyond/end"), deed("dragon_head", "hoard/dragon_egg")),
 		new Topic("end", deed("chorus_flower", "beyond/end_islands"), new Step("livingseasons:star_shard", null), new Step("livingseasons:star_compass", null), new Step("livingseasons:ender_amber", null)),

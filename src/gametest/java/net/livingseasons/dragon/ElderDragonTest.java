@@ -140,7 +140,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 			p.level().setBlockAndUpdate(pos, Blocks.BREWING_STAND.defaultBlockState());
 			return pos;
 		});
-		for (int skill : new int[]{0, 65, 80}) {
+		for (int skill : new int[]{0, 50, 65}) {
 			on(server, p -> {
 				SkillData data = SkillData.EMPTY;
 				for (Skill s : Skill.values()) {
@@ -150,7 +150,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 				if (!ElderStory.knowsRecipe(p)) {
 					ElderStory.learn(p);
 				}
-				check(ElderStory.knowsRecipe(p) == skill >= 60, "Reading the recipe at level " + skill);
+				check(ElderStory.knowsRecipe(p) == skill >= 40, "Reading the recipe at level " + skill);
 				BrewingStandBlockEntity stand = (BrewingStandBlockEntity) p.level().getBlockEntity(at);
 				stand.setItem(0, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
 				stand.setItem(3, new ItemStack(EndItems.ENDER_AMBER));
@@ -163,7 +163,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 			on(server, p -> {
 				ItemStack bottle = ((BrewingStandBlockEntity) p.level().getBlockEntity(at)).getItem(0);
 				boolean sight = bottle.get(DataComponents.POTION_CONTENTS).is(Elder.POTION);
-				check(sight == skill >= 75, "Brewing at level " + skill + " gave " + bottle.getHoverName().getString());
+				check(sight == skill >= 60, "Brewing at level " + skill + " gave " + bottle.getHoverName().getString());
 				if (sight) {
 					log(bottle.getHoverName().getString());
 				}

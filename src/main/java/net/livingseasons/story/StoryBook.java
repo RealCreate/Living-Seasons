@@ -77,18 +77,18 @@ public final class StoryBook {
 			step(Kind.ARMY, 1, 0, Items.CROSSBOW)),
 			List.of("emerald x 32", "diamond x 4", "rune x 3")),
 		new Chapter("far", Role.BJORN, Items.IRON_AXE, List.of(
-			step(Kind.FIND, 1, 4, Items.FILLED_MAP),
-			step(Kind.SLAY, 15, 4, Items.IRON_AXE),
+			step(Kind.FIND, 1, 3, Items.FILLED_MAP),
+			step(Kind.SLAY, 15, 3, Items.IRON_AXE),
 			new Step(Kind.DO, 3, 0, Set.of(), Trial.Kind.CARVE, Items.ENCHANTING_TABLE)),
 			List.of("diamond x 8", "rune x 3", "greater")),
 		new Chapter("ember", Role.EMBER, Items.BLAZE_POWDER, List.of(
-			step(Kind.FIND, 1, 5, Items.CAMPFIRE),
+			step(Kind.FIND, 1, 4, Items.CAMPFIRE),
 			step(Kind.NETHER, 1, 0, Items.OBSIDIAN),
 			step(Kind.BRING, 8, 0, Items.BLAZE_ROD)),
 			List.of("diamond x 8", "golden_apple x 6", "greater x 2")),
 		new Chapter("warlord", null, Items.NETHERITE_HELMET, List.of(
 			step(Kind.RECRUIT, 6, 0, Items.IRON_CHESTPLATE),
-			step(Kind.ARMY, 1, 6, Items.NETHERITE_SWORD)),
+			step(Kind.ARMY, 1, 5, Items.NETHERITE_SWORD)),
 			List.of("netherite_ingot x 2", "enchanted_golden_apple", "greater x 3")),
 		new Chapter("wing", null, Items.DRAGON_HEAD, List.of(
 			step(Kind.END, 1, 0, Items.ENDER_EYE),
