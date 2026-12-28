@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estimates how many hours of play the big steps of the progression take, before and after the balance of 1.53.0.
+"""Estimates how many hours of play the big steps of the progression take, before and after the balance of 1.55.0.
 
 The numbers of the mod are copied from RuneConfig, Leveling, Fights, Skills, ElderConfig and DragonConfig. What a player does in an
 hour is a guess, written down in PLAY. It is one player who explores and fights, without mob farms. So read the results as
