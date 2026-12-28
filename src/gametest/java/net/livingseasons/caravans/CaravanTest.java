@@ -35,7 +35,7 @@ import java.util.function.Function;
 /**
  * A trader caravan on a real road: it comes when called, drives into the village, rests at the square, goes on to the next one,
  * is robbed and defended, is there again after the world was closed, and falls apart without its trader.
- * Players ride along with it. LS_PART picks parts by name: village, robbers, guests, call, end; photo, only by its name, takes pictures of four caravans on a meadow. LS_SEED picks the world.
+ * Players ride along with it. LS_PART picks parts by name: village, leave, robbers, guests, call, end; photo, only by its name, takes pictures of four caravans on a meadow. LS_SEED picks the world, LS_ROADS=n tries only the first roads out of the village.
  */
 public class CaravanTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
@@ -69,6 +69,9 @@ public class CaravanTest implements FabricClientGameTest {
 			Trip trip = trip(context, server);
 			if ("village".matches(PART)) {
 				village(context, server, trip);
+			}
+			if ("leave".matches(PART)) {
+				leave(context, server, trip);
 			}
 			if ("robbers".matches(PART)) {
 				robbers(context, server, trip);
@@ -226,14 +229,62 @@ public class CaravanTest implements FabricClientGameTest {
 		System.out.printf("[CaravanTest] left after %d ticks: %s%n", t * 10, on(server, p -> caravan.cart.position() + " " + after));
 		check(after.part() == Part.ROAD && after.from().equals(before.to()), "It must go on from the village: " + after);
 		var from = on(server, p -> caravan.cart.position());
-		context.waitTicks(200);
-		check(on(server, p -> caravan.cart.position().distanceTo(from)) > 15, "It must be on its way again");
+		// It may have to turn round between the houses first, which takes a while.
+		for (t = 0; t < 60 && on(server, p -> caravan.cart.position().distanceTo(from)) <= 15; t++) {
+			context.waitTicks(10);
+		}
+		check(on(server, p -> caravan.cart.position().distanceTo(from)) > 15, "It must be on its way again: " + on(server, p -> caravan.state()));
 		on(server, p -> {
 			caravan.vanish();
 			return 0;
 		});
 		context.waitTicks(5);
 		check(on(server, p -> p.level().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(60), e -> e instanceof Guard || e instanceof Cart || e instanceof WanderingTrader || e.is(EntityTypes.TRADER_LLAMA) || e.is(EntityTypes.ITEM)).size()) == 0, "It must leave nothing behind");
+	}
+
+	/** Leaves the village for every other one that a road leads to, from the place where it rested. */
+	private void leave(ClientGameTestContext context, TestServerContext server, Trip in) {
+		context.getInput().resizeWindow(427, 240);
+		List<Trip> trips = on(server, p -> RoadTrips.from(p.level(), in.to().chunkX(), in.to().chunkZ(), in.to().x(), in.to().z())).join();
+		StringBuilder wrong = new StringBuilder();
+		int most = Integer.parseInt(System.getenv().getOrDefault("LS_ROADS", "99"));
+		for (Trip out : trips.subList(0, Math.min(most, trips.size()))) {
+			Caravan caravan = meet(context, server, in, in.length() - 40);
+			for (int t = 0; t < 300 && on(server, p -> caravan.journey().part()) != Part.RESTING; t++) {
+				context.waitTicks(10);
+				watch(server, caravan, 6, 7, 5);
+			}
+			on(server, p -> {
+				caravan.setOff(caravan.trader(), out);
+				return 0;
+			});
+			String name = out.to().x() + "," + out.to().z();
+			StringBuilder line = new StringBuilder("[CaravanTest] to " + name + ", the road starts");
+			for (int i = 0; i < 60; i += 4) {
+				line.append(String.format(Locale.ROOT, " %.0f,%d,%.0f%s", out.x()[i], out.y()[i], out.z()[i], out.onLand(i) ? "" : "*"));
+			}
+			System.out.println(line);
+			int along = -1;
+			int t = 0;
+			for (; t < 160 && along < 40; t++) {
+				if (t % 8 == 0) {
+					System.out.println("[CaravanTest]   " + on(server, p -> caravan.state()));
+				}
+				context.waitTicks(10);
+				watch(server, caravan, 6, 7, 5);
+				along = on(server, p -> caravan.along());
+			}
+			System.out.printf("[CaravanTest] to %s: %d points along the road after %d ticks, %s%n", name, along, t * 10, on(server, p -> caravan.state()));
+			if (along < 40 || on(server, p -> caravan.trouble()) > 0) {
+				photo(context, "caravan_stuck_" + out.to().x());
+				wrong.append(' ').append(name);
+			}
+			on(server, p -> {
+				caravan.vanish();
+				return 0;
+			});
+		}
+		check(wrong.isEmpty(), "It must get out of the village without giving up on its way, but does not when it goes to" + wrong);
 	}
 
 	private static void pictures(ClientGameTestContext context) {

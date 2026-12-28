@@ -6,7 +6,7 @@ Carts, caravans and runestones.
 
 ## Carts and caravans
 
-![Carts of the first five levels](../pictures/carts.jpg)
+![Carts of the first five levels, and one with friends on board](../pictures/carts.jpg)
 
 - Craft a cart from planks, a chest, sticks and iron ([recipe](recipes.md#cart)). Lead tame horses, donkeys, mules or llamas to it and click the cart to harness them. Then sit on the bench and drive with the usual keys. A road is a quarter faster than open ground, and driving trains your Riding skill.
 - Six levels, built in the cart's own book while the load stays where it is:
@@ -19,6 +19,8 @@ Carts, caravans and runestones.
 | Merchant's Wagon | 108 | 2 | 5 |
 | Grand Wagon | 162 | 2 | 6 |
 | Dragon Wagon | 216 | 6 | 8 |
+
+![Six horses pull a Dragon Wagon with players on it up a hill](../pictures/cart-horses.gif)
 
 - **Take friends along**: click a cart to take the next free seat, first on the bench, then at the back, then on boards between the load. The first player drives, and when they get off the next one has the reins. Animals on the bed take the seats between the load away.
 - **Make it yours**: any planks, a cloth roof in two colors and five patterns or a little wooden house, lanterns, fittings from iron to netherite, and a name. Painting is free.

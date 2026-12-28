@@ -109,7 +109,7 @@ A quest line in nine chapters leads from your first village to the End. On the w
 
 Roads link the villages, cross rivers on bridges and go through mountains in mines. Drive your own **cart** along them, from a simple handcart to a dragon wagon with six horses, and meet trader **caravans** on the way. **Runestones** carry you between places you have already found, and their runes glow in the color of the season.
 
-<p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas" width="100%"></p>
+<p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas, and one with friends on board" width="100%"></p>
 
 <table>
 <tr>

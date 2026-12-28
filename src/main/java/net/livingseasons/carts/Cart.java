@@ -108,6 +108,8 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	private final ArrayDeque<Vec3> trail = new ArrayDeque<>();
 	private @Nullable Vec3 goal;
 	private double goalPace;
+	/** Ticks it still goes backwards before it heads for its goal again. */
+	private int backing;
 
 	private double speed;
 	private double driven;
@@ -874,8 +876,14 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		goalPace = pace;
 	}
 
+	/** Goes back a little and turns as it does, when there is no room to turn towards its goal. Then it goes on by itself. */
+	public void backUp(int ticks) {
+		backing = ticks;
+	}
+
 	public void halt() {
 		goal = null;
+		backing = 0;
 	}
 
 	/** Whether it has arrived where {@link #driveTo} sent it. */
@@ -987,6 +995,10 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 				if (flat(goal) < 1.2) {
 					goal = null;
 					drive(0, 0, topSpeed());
+				} else if (backing > 0) {
+					backing--;
+					double way = Math.toDegrees(Math.atan2(getX() - goal.x, goal.z - getZ()));
+					drive(-1, Mth.wrapDegrees((float) way - getYRot()) / 10, topSpeed());
 				} else {
 					head(goal, topSpeed() * goalPace);
 				}

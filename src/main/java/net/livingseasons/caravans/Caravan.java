@@ -74,6 +74,10 @@ final class Caravan {
 	/** How far it had got when it last got on. */
 	private int reached = -1;
 	private int stuck;
+	/** Where it stood last, for how many ticks it has not moved from there, and how often it backed up in this place. */
+	private Vec3 stood = Vec3.ZERO;
+	private int still;
+	private int backed;
 	private int trouble;
 	private int noAnimals;
 	/** How long it has stood because of a fight, in ticks. */
@@ -225,6 +229,10 @@ final class Caravan {
 	private void go(double x, double z) {
 		double top = cart.topSpeed();
 		double pace = journey.part() == Part.ROAD && hurried ? FAST_PACE : PACE;
+		if (Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(cart.getX() - x, z - cart.getZ())) - cart.getYRot())) > 50) {
+			// It turns on the spot. Between houses a wide bend ends at a wall.
+			pace *= 0.1;
+		}
 		cart.driveTo(new Vec3(x, cart.getY(), z), top <= 0 ? 0 : Math.min(1, pace / top));
 	}
 
@@ -308,9 +316,19 @@ final class Caravan {
 		if (now != reached) {
 			reached = now;
 			stuck = 0;
+			still = 0;
+			backed = 0;
 			return true;
 		}
 		stuck += EVERY;
+		if (cart.position().distanceToSqr(stood) > 0.04) {
+			stood = cart.position();
+			still = 0;
+		} else if ((still += EVERY) >= 30) {
+			// The llamas stand with their noses at a wall. A little back, and then there is room to turn, each time a bit more.
+			cart.backUp(30 + 15 * Math.min(backed++, 3));
+			still = 0;
+		}
 		if (stuck < 200) {
 			return true;
 		}
@@ -410,7 +428,13 @@ final class Caravan {
 		Collections.shuffle(trips, new java.util.Random(level.getRandom().nextLong()));
 		Place from = journey.from();
 		// Not straight back, if there is another way.
-		trip = trips.stream().filter(t -> !t.to().is(from.chunkX(), from.chunkZ())).findFirst().orElse(trips.getFirst());
+		setOff(trader, trips.stream().filter(t -> !t.to().is(from.chunkX(), from.chunkZ())).findFirst().orElse(trips.getFirst()));
+	}
+
+	/** Leaves the village where it rests. */
+	void setOff(WanderingTrader trader, Trip next) {
+		Place here = journey.to();
+		trip = next;
 		index = 0;
 		way = null;
 		trouble = 0;
@@ -419,6 +443,21 @@ final class Caravan {
 		set(journey.onTo(here, Caravans.place(trip.to())));
 		stock(trader, journey);
 		load(cart, journey.lands());
+	}
+
+	/** The point of the road it is at, or -1 in a village. */
+	int along() {
+		return journey.part() == Part.ROAD ? index : -1;
+	}
+
+	/** How often it could not get on for so long that it looked for another way. */
+	int trouble() {
+		return trouble;
+	}
+
+	/** How far along its road it is, and how often it did not get on. */
+	String state() {
+		return journey.part() + " " + index + "/" + (trip == null ? -1 : trip.length()) + ", step " + step + "/" + (way == null ? -1 : way.size()) + ", stuck " + stuck + ", trouble " + trouble + ", yaw " + Math.round(cart.getYRot()) + " at " + cart.position();
 	}
 
 	/** Ends the rest. */
