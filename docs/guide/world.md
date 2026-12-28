@@ -30,6 +30,15 @@ The land, the villages and the roads that new worlds are made with, and how to c
 
 ## Volcanoes and fire opals
 
+<table>
+<tr>
+<td width="50%"><img src="../pictures/volcano.jpg" alt="A volcano with a stream of lava"></td>
+<td width="50%"><img src="../pictures/fire-opal-ore.jpg" alt="Fire opal ore on the dark floor of a crater"></td>
+</tr>
+</table>
+
+The second picture shows the floor of a crater with the lava taken away.
+
 A volcano stands in many a stretch of land and sea, never within 700 blocks of the start. On the floor of its crater, under the lava, lie four to six **fire opals**. Bring Fire Resistance and a diamond pickaxe. Neither the ore nor the gem burns.
 
 Put a piece of gear and a fire opal into a smithing table. No template is needed. The gear keeps everything it has, and gets **room for one more [rune](skills.md#runes)**. Each piece takes one opal.

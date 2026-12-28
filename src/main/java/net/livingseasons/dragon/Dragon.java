@@ -43,25 +43,24 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -88,6 +87,14 @@ public class Dragon extends TamableAnimal {
 	/** Where its breath goes, for the eyes of everyone but the rider, whose own game knows it better. */
 	private static final EntityDataAccessor<Vector3fc> AIM = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.VECTOR3);
 
+	/** How it rests, one of the four below. */
+	private static final EntityDataAccessor<Integer> REST = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.INT);
+	public static final int UP = 0, SITTING = 1, LYING = 2, ASLEEP = 3;
+	/** Ticks of rest after which it lies down, and after which it falls asleep. */
+	private static final int LIES_AFTER = 160, SLEEPS_AFTER = 1500;
+	/** When its owner has stayed in one place for so long, it settles down by itself. */
+	private static final int CALM = 400;
+
 	/** Growth at which it can fight and flutter after you, at which it can carry you, and at which it stops to grow. */
 	public static final float YOUNG = 0.25f;
 	public static final float GROWN = 1f;
@@ -110,6 +117,13 @@ public class Dragon extends TamableAnimal {
 	private float growth;
 	private @Nullable BlockPos home;
 	private int homeRadius;
+	/** Where it was told to stay. It goes back there after it has defended its owner. */
+	private @Nullable BlockPos post;
+	int resting;
+	/** For how long its owner has not gone anywhere, and where that is. */
+	private int calm;
+	private @Nullable Vec3 ownerAt;
+	private boolean ownerNear;
 
 	/** Where a goal wants it to fly this tick. */
 	private @Nullable Vec3 course;
@@ -136,11 +150,29 @@ public class Dragon extends TamableAnimal {
 	public float rollO;
 	public float jaw;
 	public float jawO;
-	public float sit;
-	public float sitO;
+	/** How far it is down on its haunches, down on its belly, and asleep. */
+	public float haunch, haunchO, lie, lieO, doze, dozeO;
+	/** How low it holds its neck for the rider to see over it. */
+	public float carry, carryO;
+	/** How far its eyes are closed. */
+	public float lids, lidsO;
+	private int blink = 60;
+	/** The ground under its feet: how it slopes up ahead and to the left, in radians, and how much the body sinks, in pixels of the model. */
+	public float slope, slopeO, lean, leanO, sink, sinkO;
+	/** How high each foot stands, in pixels of the model. The order of the legs is that of {@link #legPhase}. */
+	public final float[] stand = new float[4], standO = new float[4];
+	/** Where its mouth was drawn last, and when. The eye is the best judge of where a flame begins. */
+	private @Nullable Vec3 drawnMouth;
+	private int drawnAt;
 
 	public Dragon(EntityType<? extends Dragon> type, Level level) {
 		super(type, level);
+		moveControl = new DragonGoals.Walk(this);
+	}
+
+	@Override
+	protected BodyRotationControl createBodyControl() {
+		return new DragonGoals.Body(this);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -160,15 +192,16 @@ public class Dragon extends TamableAnimal {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+		goalSelector.addGoal(1, new DragonGoals.Rest(this));
+		goalSelector.addGoal(1, new DragonGoals.BackToPost(this));
 		goalSelector.addGoal(2, new DragonGoals.Fight(this));
 		goalSelector.addGoal(3, new DragonGoals.FlyToOwner(this));
-		goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.15, 9, 4));
+		goalSelector.addGoal(4, new DragonGoals.Follow(this));
 		goalSelector.addGoal(4, new DragonGoals.CircleHome(this));
-		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.68));
+		goalSelector.addGoal(6, new DragonGoals.Stroll(this));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+		targetSelector.addGoal(1, new DragonGoals.Defend(this));
 		targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
 		targetSelector.addGoal(3, new HurtByTargetGoal(this));
 		targetSelector.addGoal(4, new DragonGoals.GuardHome(this));
@@ -184,6 +217,7 @@ public class Dragon extends TamableAnimal {
 		data.define(FLYING, false);
 		data.define(BREATHING, false);
 		data.define(AIM, new Vector3f(0, 0, 1));
+		data.define(REST, UP);
 	}
 
 	@Override
@@ -205,6 +239,7 @@ public class Dragon extends TamableAnimal {
 		output.putBoolean("flying", isFlying());
 		output.storeNullable("home", BlockPos.CODEC, home);
 		output.putInt("home_radius", homeRadius);
+		output.storeNullable("post", BlockPos.CODEC, post);
 	}
 
 	@Override
@@ -219,6 +254,7 @@ public class Dragon extends TamableAnimal {
 		setFlying(input.getBooleanOr("flying", false));
 		home = input.read("home", BlockPos.CODEC).orElse(null);
 		homeRadius = input.getIntOr("home_radius", 32);
+		post = input.read("post", BlockPos.CODEC).orElse(null);
 	}
 
 	private void readTastes(List<Integer> from) {
@@ -423,10 +459,7 @@ public class Dragon extends TamableAnimal {
 				return say(player, "not_yours");
 			}
 			if (!level().isClientSide() && !isVehicle()) {
-				setOrderedToSit(!isOrderedToSit());
-				navigation.stop();
-				setTarget(null);
-				jumping = false;
+				order(player);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -442,6 +475,26 @@ public class Dragon extends TamableAnimal {
 			hint = 12;
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Tells it to lie down and stay, or to come along again. */
+	protected void order(Player player) {
+		boolean stay = !isOrderedToSit();
+		setOrderedToSit(stay);
+		post = stay ? blockPosition() : null;
+		navigation.stop();
+		setTarget(null);
+		jumping = false;
+		say(player, stay ? "stays" : "comes");
+	}
+
+	@Nullable BlockPos post() {
+		return isOrderedToSit() ? post : null;
+	}
+
+	/** It can't get back to where it was, so here is as good. */
+	void settleHere() {
+		post = blockPosition();
 	}
 
 	/** Takes off loose scales, now and then. Only its owner may. */
@@ -532,12 +585,17 @@ public class Dragon extends TamableAnimal {
 	}
 
 	private static final byte SNAP = 90;
+	private static final byte GREET = 91;
 	private int snap;
 
 	@Override
 	public void handleEntityEvent(byte id) {
 		if (id == SNAP) {
 			snap = 8;
+		} else if (id == GREET) {
+			if (!isFlying() && !isVehicle()) {
+				begin(Gesture.GREET);
+			}
 		} else {
 			super.handleEntityEvent(id);
 		}
@@ -647,6 +705,7 @@ public class Dragon extends TamableAnimal {
 		if (isFlying() && isGrown()) {
 			Dragons.shed(level, this);
 		}
+		rest();
 		if (breathRest > 0) {
 			breathRest--;
 		}
@@ -656,6 +715,65 @@ public class Dragon extends TamableAnimal {
 				entityData.set(BREATHING, false);
 			}
 		}
+	}
+
+	/** Settles down step by step: it sits, then lies down, then sleeps. Told to stay it does so at once, and by itself when its owner is busy in one place. */
+	private void rest() {
+		LivingEntity owner = isTame() ? getOwner() : null;
+		boolean near = owner != null && owner.level() == level() && distanceToSqr(owner) < Mth.square(8 + 4 * size());
+		if (near && (ownerAt == null || owner.position().distanceToSqr(ownerAt) < 9)) {
+			calm++;
+			ownerAt = ownerAt == null ? owner.position() : ownerAt;
+		} else {
+			calm = 0;
+			ownerAt = near ? owner.position() : null;
+		}
+		if (near && !ownerNear && resting > LIES_AFTER) {
+			// It wakes up, and is glad.
+			resting = LIES_AFTER + 1;
+			level().broadcastEntityEvent(this, GREET);
+		}
+		ownerNear = near || owner != null && ownerNear && owner.level() == level() && distanceToSqr(owner) < Mth.square(16 + 4 * size());
+		boolean told = isInSittingPose();
+		if (!told && (!isCalm() || !navigation.isDone() || !onGround()) || isVehicle() || isFlying() || getTarget() != null || isBreathing()) {
+			resting = 0;
+			entityData.set(REST, UP);
+			return;
+		}
+		resting++;
+		// On a cart and in a cage there is no room to sit up.
+		entityData.set(REST, isPassenger() ? LYING : resting < LIES_AFTER ? SITTING : resting < SLEEPS_AFTER ? LYING : ASLEEP);
+	}
+
+	/** For the elder dragon in its lair, which sleeps in its own way. */
+	boolean isAsleepForGood() {
+		return false;
+	}
+
+	boolean isCalm() {
+		return calm > CALM && !isOrderedToSit();
+	}
+
+	/** {@link #UP}, {@link #SITTING}, {@link #LYING} or {@link #ASLEEP}. */
+	public int resting() {
+		return entityData.get(REST);
+	}
+
+	/** So far off its owner has to be before it comes along, in blocks. A large one needs more room. */
+	public double followsFrom() {
+		return 6 + 8 * size();
+	}
+
+	/** And so near it comes. */
+	public double followsTo() {
+		return 3 + 4 * size();
+	}
+
+	@Override
+	public boolean shouldTryTeleportToOwner() {
+		// It walks and flies. Only a hatchling that lost its way is brought along.
+		LivingEntity owner = getOwner();
+		return owner != null && owner.level() == level() && distanceToSqr(owner) > Mth.square(isYoung() ? 90 : 26);
 	}
 
 	// --- Breath ---
@@ -694,13 +812,30 @@ public class Dragon extends TamableAnimal {
 	}
 
 	public Vec3 mouth() {
-		Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+		Vec3 ahead = Vec3.directionFromRotation(0, noseYaw());
 		float s = size();
 		if (!isFlying()) {
-			return position().add(ahead.scale(3.2 * s)).add(0, 2.65 * s, 0);
+			boolean low = isVehicle();
+			return position().add(ahead.scale((low ? 3.5 : 3.2) * s)).add(0, (low ? 2 : 2.65) * s, 0);
 		}
 		double tilt = pitch * Mth.DEG_TO_RAD;
 		return position().add(ahead.scale(3.7 * s * Math.cos(tilt))).add(0, (1.75 + 3.7 * Math.sin(tilt)) * s - bob(), 0);
+	}
+
+	/** Its neck turns to where its head looks, so the mouth is a little to the side then. */
+	protected float noseYaw() {
+		return getYRot() + 0.45f * Math.clamp(Mth.wrapDegrees(getYHeadRot() - getYRot()), -75, 75);
+	}
+
+	/** The renderer says where the mouth is on the screen. */
+	public void drawMouth(Vec3 at) {
+		drawnMouth = at;
+		drawnAt = tickCount;
+	}
+
+	/** The mouth as it is seen on this screen. */
+	public Vec3 shownMouth() {
+		return drawnMouth != null && tickCount - drawnAt < 3 && drawnMouth.distanceToSqr(position()) < Mth.square(10 * size() + 4) ? drawnMouth : mouth();
 	}
 
 	Vec3 aim() {
@@ -815,6 +950,49 @@ public class Dragon extends TamableAnimal {
 		move(MoverType.SELF, getDeltaMovement());
 	}
 
+	private int facing;
+
+	/** Turns it to a side that is not where it flies to, for this tick. */
+	void face(float yaw) {
+		facing = 2;
+		setYRot(yaw);
+		setYBodyRot(yaw);
+		setYHeadRot(yaw);
+	}
+
+	/** Degrees per tick that it is turning now. */
+	private float spin;
+
+	/** The most degrees that it turns in a tick. A small one is nimble, and a large one needs its time. */
+	public float agility() {
+		return 6.4f / (0.6f + 0.45f * size());
+	}
+
+	/** One tick of turning towards a direction: it gathers speed, and slows down before it gets there. */
+	static float ease(float spin, float left, float most) {
+		float want = Math.clamp(left * 0.22f, -most, most);
+		return spin + Math.clamp(want - spin, -most * 0.16f, most * 0.16f);
+	}
+
+	/** Turns the whole dragon towards this direction, as fast as it can. */
+	void turnTo(float yaw) {
+		float left = Mth.wrapDegrees(yaw - getYRot());
+		spin = ease(spin, left, agility());
+		if (Math.abs(left) < 0.4f && Math.abs(spin) < 0.4f) {
+			spin = left;
+		}
+		setYRot(getYRot() + spin);
+		setYBodyRot(getYRot());
+		setYHeadRot(getYRot());
+	}
+
+	/** The same on its feet. Its head goes its own ways. */
+	void turnFeet(float yaw) {
+		float left = Mth.wrapDegrees(yaw - getYRot());
+		spin = ease(spin, left, agility() * 1.3f);
+		setYRot(getYRot() + (Math.abs(left) < 0.4f ? left : spin));
+	}
+
 	private void driftOrSteer() {
 		if (course == null || courseAge++ > 3) {
 			course = null;
@@ -824,18 +1002,28 @@ public class Dragon extends TamableAnimal {
 		} else {
 			Vec3 way = course.subtract(position());
 			double far = way.length();
-			Vec3 wanted = far < 0.01 ? Vec3.ZERO : way.scale(Math.min(topSpeed() * pace, far * 0.2) / far);
+			Vec3 wanted = far < 0.01 ? Vec3.ZERO : way.scale(Math.min(topSpeed() * pace, far * 0.1) / far);
+			double across = wanted.horizontalDistance();
+			if (facing > 0) {
+				// Something else turns it: it looks at its enemy and slips sideways.
+				facing--;
+				spin = 0;
+			} else if (across > 0.02 && way.horizontalDistance() > 1) {
+				float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90;
+				turnTo(yaw);
+				// It flies where its nose points, in a bow, and slows down for a sharp one. Close to its goal it may slip sideways.
+				float off = Mth.wrapDegrees(yaw - getYRot()) * Mth.DEG_TO_RAD;
+				Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(across * Math.max(0.2, Mth.cos(off)));
+				double bow = 0.85 * Math.clamp((way.horizontalDistance() - 2) / (6 + 4 * size()), 0, 1);
+				wanted = new Vec3(Mth.lerp(bow, wanted.x, ahead.x), wanted.y, Mth.lerp(bow, wanted.z, ahead.z));
+			} else {
+				spin *= 0.8f;
+			}
 			if (horizontalCollision) {
 				wanted = new Vec3(wanted.x * 0.5, 0.35, wanted.z * 0.5);
 			}
-			fly(wanted, 0.09);
-			Vec3 now = getDeltaMovement();
-			if (now.horizontalDistanceSqr() > 0.01) {
-				float yaw = (float) (Mth.atan2(now.z, now.x) * Mth.RAD_TO_DEG) - 90;
-				setYRot(Mth.approachDegrees(getYRot(), yaw, 7));
-				setYBodyRot(getYRot());
-				setYHeadRot(getYRot());
-			}
+			// It brakes harder than it speeds up, so that it does not shoot past its goal.
+			fly(wanted, wanted.lengthSqr() < getDeltaMovement().lengthSqr() ? 0.2 : 0.09);
 		}
 		if (onGround() && getDeltaMovement().y <= 0.01 && (course == null || course.y < getY() + 1.5)) {
 			setFlying(false);
@@ -859,7 +1047,9 @@ public class Dragon extends TamableAnimal {
 				setDeltaMovement(getDeltaMovement().add(0, 0.55, 0));
 			}
 		}
-		Vec3 look = rider.getLookAngle();
+		// Its nose follows the rider's eyes in a bow, and it flies where its nose points.
+		float off = Mth.wrapDegrees(rider.getYRot() - getYRot());
+		Vec3 look = Vec3.directionFromRotation(rider.getXRot(), getYRot() + off * 0.2f);
 		double top = topSpeed();
 		// A dive wins speed and a climb costs it.
 		rush = Math.clamp((rush + Math.max(0, -look.y - 0.1) * 0.035 * (rider.zza > 0 ? 1 : 0)) * 0.985 - Math.max(0, look.y) * 0.02, 0, top * 0.8);
@@ -887,10 +1077,11 @@ public class Dragon extends TamableAnimal {
 	@Override
 	protected void tickRidden(Player rider, Vec3 input) {
 		super.tickRidden(rider, input);
-		float turn = isFlying() ? 0.16f : 0.35f;
-		float yaw = getYRot() + Mth.wrapDegrees(rider.getYRot() - getYRot()) * turn;
-		setRot(yaw, rider.getXRot() * 0.5f);
-		yRotO = yBodyRot = yHeadRot = getYRot();
+		turnTo(rider.getYRot());
+		setXRot(rider.getXRot() * 0.5f);
+		yRotO = getYRot();
+		// The head is there first.
+		setYHeadRot(getYRot() + Math.clamp(Mth.wrapDegrees(rider.getYRot() - getYRot()), -55, 55));
 	}
 
 	@Override
@@ -925,7 +1116,53 @@ public class Dragon extends TamableAnimal {
 		super.removePassenger(passenger);
 		if (!level().isClientSide() && isFlying() && isAlive()) {
 			catchRider(passenger);
+		} else if (passenger instanceof ServerPlayer player && isAlive() && isOwnedBy(player) && !player.hasDisconnected()) {
+			player.sendSystemMessage(Component.translatable("livingseasons.dragon.how_to_stay", Component.keybind("key.sneak"), Component.keybind("key.use"), getDisplayName()), true);
 		}
+	}
+
+	/** Whether a line from an eye touches the dragon as you see it, with its neck, legs and tail, and where. The box that the game knows is only around its middle. */
+	public @Nullable Vec3 touched(Vec3 from, Vec3 way, double reach) {
+		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+		Vec3 side = new Vec3(nose.z, 0, -nose.x);
+		float s = size() * getScale();
+		int rests = resting();
+		double high = isFlying() ? 1.75 * s : (rests >= LYING ? 0.9 : 1.5) * s;
+		Vec3 middle = position().add(0, high, 0), head = mouth();
+		if (rests >= LYING || isInSittingPose()) {
+			head = head.subtract(0, 0.7 * s, 0);
+		}
+		Vec3 shoulders = middle.add(nose.scale(1.1 * s));
+		Vec3 rump = middle.subtract(nose.scale(0.9 * s));
+		Vec3 tail = rump.subtract(nose.scale(tailLength() * s)).subtract(0, isFlying() ? 0 : 0.8 * high, 0);
+		for (double far = 0; far <= reach; far += 0.1) {
+			Vec3 at = from.add(way.scale(far));
+			if (near(at, shoulders, rump, 0.85 * s) || near(at, shoulders, head, 0.45 * s) || near(at, head, head.subtract(nose.scale(0.7 * s)), 0.55 * s) || near(at, rump, tail, 0.35 * s)) {
+				return at;
+			}
+			for (int leg = 0; leg < 4 && !isFlying(); leg++) {
+				Vec3 hip = middle.add(nose.scale(FOOT_AHEAD[leg] * s / 16)).add(side.scale((leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * s / 16));
+				if (near(at, hip, new Vec3(hip.x, getY(), hip.z), 0.3 * s)) {
+					return at;
+				}
+			}
+		}
+		return null;
+	}
+
+	protected double tailLength() {
+		return 3.6;
+	}
+
+	/** How far away you can be to touch it. Up to a large one you hardly get closer. */
+	public double touchReach() {
+		return 4 + 3.5 * size();
+	}
+
+	private static boolean near(Vec3 at, Vec3 a, Vec3 b, double r) {
+		Vec3 line = b.subtract(a);
+		double t = Math.clamp(at.subtract(a).dot(line) / Math.max(1e-6, line.lengthSqr()), 0, 1);
+		return at.distanceToSqr(a.add(line.scale(t))) < r * r;
 	}
 
 	/** In the air, sneaking flies down and does not get you off. */
@@ -933,14 +1170,19 @@ public class Dragon extends TamableAnimal {
 		return isFlying() && getControllingPassenger() == rider && isAlive() && !isInWater();
 	}
 
+	/** How high over the middle of its body riders sit, for a size of 1. */
+	protected double seat() {
+		return 0.4;
+	}
+
 	@Override
 	public Vec3 getPassengerRidingPosition(Entity passenger) {
 		float s = size() * getScale();
 		boolean second = getPassengers().indexOf(passenger) > 0;
-		double up = 2.1 * s - 1.7 * s;
+		double up = seat() * s;
 		double back = (second ? -0.95 : 0.05) * s;
-		double tilt = pitch * Mth.DEG_TO_RAD;
-		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * CROUCH * s / 16, 0)
+		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * slope;
+		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * (CROUCH + sink) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
 	}
 
@@ -977,7 +1219,11 @@ public class Dragon extends TamableAnimal {
 		pitchO = pitch;
 		rollO = roll;
 		jawO = jaw;
-		sitO = sit;
+		haunchO = haunch;
+		lieO = lie;
+		dozeO = doze;
+		carryO = carry;
+		lidsO = lids;
 		boolean flying = isFlying();
 		double dx = getX() - xo;
 		double dy = getY() - yo;
@@ -1007,8 +1253,18 @@ public class Dragon extends TamableAnimal {
 			snap--;
 		}
 		jaw = Mth.approach(jaw, isBreathing() ? 1 : snap > 0 && snap % 4 > 1 ? 0.7f : 0, 0.25f);
-		sit = Mth.approach(sit, isInSittingPose() ? 1 : 0, 0.1f);
+		int rests = resting();
+		haunch = Mth.approach(haunch, rests == SITTING ? 1 : 0, 0.06f);
+		lie = Mth.approach(lie, rests >= LYING ? 1 : 0, 0.05f);
+		doze = Mth.approach(doze, rests == ASLEEP ? 1 : 0, rests == ASLEEP ? 0.02f : 0.05f);
+		carry = Mth.approach(carry, getControllingPassenger() != null ? 1 : 0, 0.06f);
+		if (--blink < -3) {
+			blink = 50 + random.nextInt(110);
+		}
+		lids = Mth.approach(lids, rests == ASLEEP || blink < 0 || gesture == Gesture.YAWN && gestureAt > 0.25f && gestureAt < 0.7f ? 1 : 0, 0.4f);
 		walk(dx, dz, flying);
+		stand(flying);
+		play(flying);
 		drawBreath();
 		if (isYoung() && random.nextInt(flying && along > 0.5 ? 1 : 12) == 0) {
 			sparkle(flying && along > 0.5);
@@ -1016,6 +1272,107 @@ public class Dragon extends TamableAnimal {
 	}
 
 	private float lastYaw;
+
+	// Small things that it does for no reason. Every game thinks of its own.
+	/** What it does right now, see {@link Gesture}, and how far it is with it: 0 to 1. */
+	public int gesture;
+	public float gestureAt, gestureAtO;
+	/** To which side it does it: 1 or -1. */
+	public float gestureSide = 1;
+	private int pause = 100;
+
+	void begin(int what) {
+		gesture = what;
+		gestureAt = gestureAtO = 0;
+		gestureSide = random.nextBoolean() ? 1 : -1;
+		if (!isSilent()) {
+			float high = getVoicePitch();
+			switch (what) {
+				case Gesture.YAWN -> level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, getSoundSource(), 0.15f * getSoundVolume(), high * 0.8f, false);
+				case Gesture.GREET -> level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_AMBIENT, getSoundSource(), 0.5f * getSoundVolume(), Math.min(2, high * 1.3f), false);
+				case Gesture.SHAKE, Gesture.SHUFFLE -> level().playLocalSound(getX(), getY(), getZ(), SoundEvents.PHANTOM_FLAP, getSoundSource(), 0.4f * getSoundVolume(), 0.9f, false);
+				default -> {
+				}
+			}
+		}
+	}
+
+	private void play(boolean flying) {
+		gestureAtO = gestureAt;
+		if (gesture != Gesture.NONE) {
+			gestureAt += 1f / Gesture.ticks(gesture);
+			if (gestureAt >= 1 || flying || isBreathing()) {
+				gesture = Gesture.NONE;
+				gestureAt = gestureAtO = 0;
+				pause = 70 + random.nextInt(170);
+			}
+		} else if (--pause <= 0) {
+			int what = Gesture.random(random);
+			if (Gesture.fits(what, this)) {
+				begin(what);
+			} else {
+				pause = 20;
+			}
+		}
+	}
+
+	/** Where each foot is when it stands: ahead of and to the left of its middle, in pixels of the model. */
+	private static final float[] FOOT_AHEAD = {-9, -9, 14.5f, 14.5f};
+	private static final float FOOT_ASIDE = 7.75f;
+
+	/** Feels for the ground under every foot, and lays the body along it. */
+	private void stand(boolean flying) {
+		slopeO = slope;
+		leanO = lean;
+		sinkO = sink;
+		System.arraycopy(stand, 0, standO, 0, 4);
+		float wantSlope = 0, wantLean = 0, wantSink = 0;
+		float[] high = new float[4];
+		if (!flying && !isPassenger() && !isInWater()) {
+			float s = Math.max(0.1f, size() * getScale());
+			Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
+			for (int leg = 0; leg < 4; leg++) {
+				double ahead = (FOOT_AHEAD[leg] + haunch * (leg < 2 ? 7 : -2) + lie * (leg < 2 ? 5 : 7) - footBack(leg)) * s / 16;
+				double aside = (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * s / 16;
+				double x = getX() + nose.x * ahead + nose.z * aside, z = getZ() + nose.z * ahead - nose.x * aside;
+				high[leg] = Math.clamp((float) under(x, z, s) * 16 / s, -20, 14);
+			}
+			float front = (high[2] + high[3]) / 2, hind = (high[0] + high[1]) / 2;
+			float left = (high[0] + high[2]) / 2, right = (high[1] + high[3]) / 2;
+			wantSlope = Math.clamp((float) Mth.atan2(front - hind, 23.5), -0.55f, 0.55f);
+			wantLean = Math.clamp((float) Mth.atan2(left - right, 2 * FOOT_ASIDE) * 0.6f, -0.25f, 0.25f);
+			// The height of the body, and then lower still until the foot that stands deepest reaches the ground.
+			float middle = hind + (front - hind) * 9 / 23.5f, deepest = 0;
+			for (int leg = 0; leg < 4; leg++) {
+				deepest = Math.min(deepest, high[leg] - middle - FOOT_AHEAD[leg] * Mth.sin(wantSlope) - (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * Mth.sin(wantLean));
+			}
+			wantSink = -middle + Math.max(0, -deepest - 2.5f);
+		}
+		slope += (wantSlope - slope) * 0.2f;
+		lean += (wantLean - lean) * 0.2f;
+		sink += (wantSink - sink) * 0.25f;
+		for (int leg = 0; leg < 4; leg++) {
+			stand[leg] += (high[leg] - stand[leg]) * 0.4f;
+		}
+	}
+
+	/** The height of the ground at a place, over its own. Where there is none, a little below it: the foot hangs down. */
+	private double under(double x, double z, float s) {
+		Vec3 top = new Vec3(x, getY() + 0.85 * s, z);
+		var hit = level().clip(new ClipContext(top, new Vec3(x, getY() - 1.3 * s, z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		if (hit.getType() == HitResult.Type.MISS) {
+			return -0.4 * s;
+		}
+		// Next to a wall the foot stays down.
+		return hit.isInside() ? 0 : hit.getLocation().y - getY();
+	}
+
+	/** How far behind the middle of its step a foot is, in pixels of the model. */
+	private float footBack(int leg) {
+		float on = Mth.positiveModulo(stride + legPhase(leg, haste), 1), footing = footing(haste);
+		float reach = strideLength(haste) * footing / 2 * ahead * gait * (1 - lie) * (1 - haunch);
+		return on < footing ? Mth.lerp(on / footing, -reach, reach) : Mth.lerp(Mth.smoothstep((on - footing) / (1 - footing)), reach, -reach);
+	}
 
 	/** How far the body of a dragon on its feet hangs below its place in the air, in pixels of the model. */
 	public static final float CROUCH = 4;
@@ -1140,7 +1497,7 @@ public class Dragon extends TamableAnimal {
 		DragonKind kind = kind();
 		RandomSource random = this.random;
 		Vec3 aim = shownAim();
-		Vec3 mouth = mouth();
+		Vec3 mouth = shownMouth();
 		// Particles lose speed, the dragon does not. With this much more they stay ahead of it in full flight.
 		Vec3 along = new Vec3(getX() - xo, getY() - yo, getZ() - zo).scale(1.7);
 		float s = Math.max(0.3f, size());

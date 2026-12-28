@@ -3,6 +3,7 @@ package net.livingseasons.dragon;
 import net.livingseasons.carts.Cage;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragonarmor.DragonSpoils;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.InteractionHand;
@@ -58,8 +60,8 @@ public class ElderDragon extends Dragon {
 
 	public static final float SIZE = 3;
 	/** It draws in the light of the seven for so long before the fire comes. */
-	static final int WIND_UP = 16;
-	private static final int BREATH = 76;
+	public static final int WIND_UP = 24;
+	private static final int BREATH = 94;
 	private static final int VOLLEY_REST = 60;
 	/** The seven colors in an order in which they flow into each other. Deep ones: it is a black dragon. */
 	private static final DragonKind[] WHEEL = {DragonKind.EMBER, DragonKind.SUN, DragonKind.SOUL, DragonKind.FROST, DragonKind.TIDE, DragonKind.VOID, DragonKind.BLOOM};
@@ -167,6 +169,11 @@ public class ElderDragon extends Dragon {
 		return entityData.get(ASLEEP);
 	}
 
+	@Override
+	boolean isAsleepForGood() {
+		return isAsleep();
+	}
+
 	public void setAsleep(boolean asleep) {
 		entityData.set(ASLEEP, asleep);
 	}
@@ -255,9 +262,7 @@ public class ElderDragon extends Dragon {
 		if (player.isSecondaryUseActive()) {
 			if (!isVehicle()) {
 				belongTo(player);
-				setOrderedToSit(!isOrderedToSit());
-				navigation.stop();
-				setTarget(null);
+				order(player);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -413,10 +418,22 @@ public class ElderDragon extends Dragon {
 	}
 
 	@Override
+	protected double tailLength() {
+		return 5.6;
+	}
+
+	/** On its own saddle, over the crystals on its shoulders. */
+	@Override
+	protected double seat() {
+		return 0.72;
+	}
+
+	@Override
 	public Vec3 mouth() {
-		Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+		Vec3 ahead = Vec3.directionFromRotation(0, noseYaw());
 		if (!isFlying()) {
-			return position().add(ahead.scale(4.9 * SIZE)).add(0, 3.6 * SIZE, 0);
+			boolean low = isVehicle();
+			return position().add(ahead.scale((low ? 5.3 : 4.9) * SIZE)).add(0, (low ? 2.2 : 3.6) * SIZE, 0);
 		}
 		double tilt = pitch * Mth.DEG_TO_RAD;
 		return position().add(ahead.scale(5.6 * SIZE * Math.cos(tilt))).add(0, (1.9 + 5.6 * Math.sin(tilt)) * SIZE - bob(), 0);
@@ -566,84 +583,159 @@ public class ElderDragon extends Dragon {
 		return ColorParticleOption.create(Dragons.FIRE, Math.clamp(Math.round(255 - (times - 1) * 64), 1, 255) << 24 | color & 0xffffff);
 	}
 
-	/** It draws in the light of all seven, and then breathes it out as one: a white core with seven streams wound around it. */
+	/** The beam as it is drawn: how many ticks it has been going (from {@link #WIND_UP} on it burns), how much of it is still there after the end, its way and its length. */
+	public float beamAge, beamFade;
+	public Vec3 beamAim = new Vec3(0, 0, 1), beamAimO = beamAim;
+	public double beamLong, beamLongO;
+	/** What it hits, or null if it ends in the air. */
+	public @Nullable BlockHitResult beamHit;
+
+	/** Whether its beam shows the colors of all seven, or only of the one whose turn it is in a fight. */
+	public boolean isManyColored() {
+		return stage() < 0 || stage() >= DragonKind.values().length;
+	}
+
+	/** The color of the fire at a place on its way: one element after the other runs down the beam. */
+	public int beamColor(float age, float far) {
+		return isManyColored() ? color(age / 70 - far / 60 + 10) : kind().color;
+	}
+
+	/**
+	 * It draws in the light of all seven, and then breathes it out as one. The beam itself is drawn by ElderBeam; here is
+	 * what flies around it, and what is heard.
+	 */
 	@Override
 	protected void drawBreath() {
+		beamAimO = beamAim;
+		beamLongO = beamLong;
 		if (!isBreathing()) {
 			blowing = 0;
+			beamFade = Math.max(0, beamFade - 0.14f);
+			beamAge += beamFade > 0 ? 1 : 0;
 			return;
 		}
 		blowing++;
 		Vec3 aim = shownAim();
-		Vec3 mouth = mouth();
+		beamAim = blowing < 3 ? aim : beamAim.lerp(aim, 0.6).normalize();
+		beamAimO = blowing < 3 ? aim : beamAimO;
+		beamAge = blowing;
+		beamFade = 1;
+		Vec3 mouth = shownMouth();
 		Vec3 along = new Vec3(getX() - xo, getY() - yo, getZ() - zo).scale(1.7);
 		DragonKind[] kinds = DragonKind.values();
 		Vec3 side = Math.abs(aim.y) > 0.98 ? new Vec3(1, 0, 0) : aim.cross(new Vec3(0, 1, 0)).normalize();
 		Vec3 up = side.cross(aim);
 		if (blowing <= WIND_UP) {
-			float t = blowing / (float) WIND_UP;
-			if (blowing == 1 && !isSilent()) {
-				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_CHARGE, getSoundSource(), 4, 0.7f, false);
-			}
-			for (int i = 0; i < kinds.length * 2; i++) {
-				DragonKind kind = kinds[i % kinds.length];
-				double a = Mth.TWO_PI * i / kinds.length + blowing * 0.35;
-				double r = 7 * (1 - 0.7 * t);
-				Vec3 at = mouth.add(aim.scale(2)).add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r));
-				Vec3 in = mouth.add(aim.scale(1.5)).subtract(at).scale(0.11).add(along);
-				level().addParticle(puff(i % 2 == 0 ? 0x0c0614 : color(blowing / 46f), 1.5f), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
-				level().addParticle(ColorParticleOption.create(Dragons.SPARK, 0xff000000 | kind.hot), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
-			}
+			beamLong = beamLongO = 0;
+			beamHit = null;
+			gather(mouth, aim, side, up, along, blowing / (float) WIND_UP, kinds);
 			return;
 		}
-		double fast = reach() * 0.1;
-		// Not all colors at once, which would look like a rainbow: one element after the other runs down the beam.
-		boolean one = stage() >= 0 && stage() < kinds.length;
-		int fire = one ? kind().color : color(blowing / 46f), ember = one ? kind().deep : color(blowing / 46f - 0.06f);
-		stream(0xfff2d0, 16, 0.014, fast * 1.12, 2.4f, mouth, aim, along);
-		stream(fire, 16, 0.05, fast * 1.02, 2.9f, mouth, aim, along);
-		stream(mix(ember, 0x08040e, 0.55f), 14, 0.075, fast * 0.94, 3f, mouth, aim, along);
-		// Black fire and light wind around it.
-		for (int i = 0; i < 4; i++) {
-			for (int n = 0; n < 6; n++) {
-				double a = Mth.HALF_PI * i + (blowing + n / 6.0) * 0.42;
+		int burning = blowing - WIND_UP;
+		// Its head races ahead, and stops where something stands in the way.
+		BlockHitResult hit = level().clip(new ClipContext(mouth, mouth.add(aim.scale(reach())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		double most = hit.getType() == HitResult.Type.MISS ? reach() : hit.getLocation().distanceTo(mouth);
+		beamLong = Math.min(most, burning * 11);
+		beamHit = hit.getType() != HitResult.Type.MISS && beamLong >= most - 0.5 ? hit : null;
+		int fire = beamColor(blowing, 0);
+		if (burning == 1) {
+			// It breaks out: a ring of fire around its jaws.
+			for (int i = 0; i < 90; i++) {
+				double a = Mth.TWO_PI * i / 90;
 				Vec3 out = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
-				Vec3 way = aim.scale(fast * (0.97 + 0.05 * random.nextDouble())).add(out.scale(0.42));
-				Vec3 at = mouth.add(way.scale(n / 6.0)).add(out.scale(0.6));
-				level().addParticle(puff(i % 2 == 0 ? 0x0c0614 : mix(fire, 0xffffff, 0.25f), i % 2 == 0 ? 2.6f : 1.5f), true, true, at.x, at.y, at.z, way.x + along.x, way.y + along.y, way.z + along.z);
+				Vec3 v = out.scale(0.9 + 0.5 * random.nextDouble()).add(aim.scale(0.3)).add(along);
+				level().addParticle(puff(isManyColored() ? color(i / 90f) : i % 2 == 0 ? fire : kind().deep, 2.4f), true, true, mouth.x, mouth.y, mouth.z, v.x, v.y, v.z);
 			}
+		}
+		double fast = reach() * 0.1;
+		// Tongues of fire that come off the beam, black ones among them.
+		for (int i = 0; i < 6; i++) {
+			double far = beamLong * (0.15 + 0.85 * random.nextDouble()), a = random.nextDouble() * Mth.TWO_PI;
+			Vec3 out = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+			Vec3 at = mouth.add(aim.scale(far)).add(out.scale(1.1 + far * 0.035));
+			Vec3 v = aim.scale(fast * 0.3).add(out.scale(0.1 + 0.1 * random.nextDouble())).add(along.scale(0.5));
+			level().addParticle(puff(i % 3 == 0 ? 0x0c0614 : beamColor(blowing, (float) far), 1.3f), true, true, at.x, at.y, at.z, v.x, v.y, v.z);
 		}
 		for (DragonKind kind : kinds) {
-			for (int n = 0; n < 3; n++) {
-				Vec3 way = aim.add(random.nextGaussian() * 0.12, random.nextGaussian() * 0.12, random.nextGaussian() * 0.12).scale(fast * (0.6 + 0.6 * random.nextDouble()));
-				level().addParticle(ColorParticleOption.create(Dragons.SPARK, 0xff000000 | (one ? kind() : kind).color), true, true, mouth.x, mouth.y, mouth.z, way.x + along.x, way.y + along.y, way.z + along.z);
+			for (int n = 0; n < 4; n++) {
+				double far = beamLong * random.nextDouble();
+				Vec3 at = mouth.add(aim.scale(far));
+				Vec3 v = aim.scale(fast * 0.5).add(random.nextGaussian() * 0.22, random.nextGaussian() * 0.22, random.nextGaussian() * 0.22).add(along);
+				level().addParticle(ColorParticleOption.create(Dragons.SPARK, 0xff000000 | (isManyColored() ? kind : kind()).hot), true, true, at.x, at.y, at.z, v.x, v.y, v.z);
 			}
 		}
-		// Where it hits the ground it splashes to all sides.
-		HitResult hit = level().clip(new ClipContext(mouth, mouth.add(aim.scale(reach())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-		if (hit.getType() != HitResult.Type.MISS && blowing > WIND_UP + 6) {
-			Vec3 at = hit.getLocation();
-			for (int i = 0; i < 16; i++) {
-				double a = random.nextDouble() * Mth.TWO_PI, v = 0.35 + 0.5 * random.nextDouble();
-				level().addParticle(puff(i % 3 == 0 ? 0x0c0614 : i % 3 == 1 ? fire : ember, 3f), true, true, at.x, at.y + 0.3, at.z, Math.cos(a) * v, 0.08 + 0.25 * random.nextDouble(), Math.sin(a) * v);
-			}
+		if (beamHit != null) {
+			strike(beamHit, burning, fire);
 		}
 		if (!isSilent()) {
-			if (blowing == WIND_UP + 1) {
-				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, getSoundSource(), 4, 0.6f, false);
+			if (burning == 1) {
+				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_BOOM, getSoundSource(), 6, 0.5f, false);
+				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, getSoundSource(), 6, 0.6f, false);
+				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, getSoundSource(), 5, 0.45f, false);
 			}
 			if (blowing % 4 == 0) {
-				level().playLocalSound(getX(), getY(), getZ(), kinds[blowing / 4 % kinds.length].roar, getSoundSource(), 3, 0.45f + 0.15f * random.nextFloat(), false);
+				level().playLocalSound(getX(), getY(), getZ(), kinds[blowing / 4 % kinds.length].roar, getSoundSource(), 3, 0.4f + 0.15f * random.nextFloat(), false);
+			}
+			if (burning % 11 == 2) {
+				level().playLocalSound(getX(), getY(), getZ(), SoundEvents.TRIDENT_RIPTIDE_3.value(), getSoundSource(), 3, 0.5f, false);
 			}
 		}
 	}
 
-	private void stream(int color, int count, double spread, double fast, float times, Vec3 mouth, Vec3 aim, Vec3 along) {
-		for (int i = 0; i < count; i++) {
-			Vec3 way = aim.add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread).scale(fast * (0.9 + 0.2 * random.nextDouble()));
-			Vec3 at = mouth.add(way.scale(random.nextDouble()));
-			level().addParticle(puff(color, times), true, true, at.x, at.y, at.z, way.x + along.x, way.y + along.y, way.z + along.z);
+	/** Light and darkness run into its open jaws, faster and faster. */
+	private void gather(Vec3 mouth, Vec3 aim, Vec3 side, Vec3 up, Vec3 along, float t, DragonKind[] kinds) {
+		if (blowing == 1 && !isSilent()) {
+			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_CHARGE, getSoundSource(), 5, 0.6f, false);
+			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, getSoundSource(), 4, 0.5f, false);
 		}
+		for (int i = 0; i < kinds.length * 2; i++) {
+			DragonKind kind = isManyColored() ? kinds[i % kinds.length] : kind();
+			double a = Mth.TWO_PI * i / kinds.length + blowing * 0.35;
+			double r = 11 * (1 - 0.6 * t);
+			Vec3 at = mouth.add(aim.scale(4)).add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r));
+			Vec3 in = mouth.add(aim.scale(0.5)).subtract(at).scale(0.12).add(along);
+			if (i % 4 == 0 && t < 0.7f) {
+				// Few of them, and none at the end: they would hide the beam.
+				level().addParticle(puff(i % 8 == 0 ? 0x0c0614 : kind.color, 1.1f), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
+			}
+			level().addParticle(ColorParticleOption.create(Dragons.SPARK, 0xff000000 | kind.hot), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
+		}
+	}
+
+	/** Where it hits, the ground bursts: fire runs out to all sides, and pieces of it fly up. Nothing is really broken. */
+	private void strike(BlockHitResult hit, int burning, int fire) {
+		Vec3 at = hit.getLocation();
+		Vec3 out = new Vec3(hit.getDirection().getUnitVec3f());
+		Vec3 a = Math.abs(out.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0), b = out.cross(a);
+		var ground = level().getBlockState(hit.getBlockPos());
+		// Whoever is in the middle of it still has to see something, above all its rider.
+		boolean close = at.distanceTo(shownMouth()) < 16;
+		for (int i = 0; i < (close ? 5 : 18); i++) {
+			double turn = random.nextDouble() * Mth.TWO_PI, v = 0.5 + 0.7 * random.nextDouble();
+			Vec3 way = a.scale(Math.cos(turn) * v).add(b.scale(Math.sin(turn) * v)).add(out.scale(0.1 + 0.4 * random.nextDouble()));
+			level().addParticle(puff(i % 4 == 0 ? 0x0c0614 : i % 4 == 1 ? 0xfff2d0 : isManyColored() ? color(blowing / 70f + i * 0.01f) : fire, close ? 1.6f : 3.2f), true, true, at.x + out.x * 0.4, at.y + out.y * 0.4, at.z + out.z * 0.4, way.x, way.y, way.z);
+		}
+		if (!ground.isAir()) {
+			for (int i = 0; i < 26; i++) {
+				Vec3 way = new Vec3(random.nextGaussian() * 0.35, 0.35 + 0.6 * random.nextDouble(), random.nextGaussian() * 0.35).add(out.scale(0.3));
+				level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), true, true, at.x + random.nextGaussian() * 1.5, at.y + 0.3, at.z + random.nextGaussian() * 1.5, way.x, way.y, way.z);
+			}
+		}
+		level().addParticle(ParticleTypes.LAVA, true, true, at.x, at.y + 0.3, at.z, 0, 0, 0);
+		if (burning % 7 == 0 && !isSilent()) {
+			level().playLocalSound(at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), getSoundSource(), 4, 0.5f + 0.2f * random.nextFloat(), false);
+		}
+	}
+
+	/** How hard the ground shakes under someone here, from 0 to 1. */
+	public float shake(Vec3 where) {
+		if (beamFade <= 0) {
+			return 0;
+		}
+		float t = beamAge / WIND_UP;
+		float strong = t < 1 ? 0.25f * t * t : (1 - 0.5f * Math.min(1, (beamAge - WIND_UP) / 20)) * beamFade;
+		double far = Math.min(where.distanceTo(position()), beamHit == null ? 1e9 : where.distanceTo(beamHit.getLocation()));
+		return strong * (float) Math.clamp(1.15 - far / 70, 0, 1);
 	}
 
 	/** Sparks fall from it, and in full flight each of its four wings draws a ribbon of light through the sky. */

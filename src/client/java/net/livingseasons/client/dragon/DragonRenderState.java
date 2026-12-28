@@ -1,5 +1,6 @@
 package net.livingseasons.client.dragon;
 
+import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
@@ -22,6 +23,23 @@ public class DragonRenderState extends LivingEntityRenderState {
 	float pitch;
 	float roll;
 	float jaw;
-	float sit;
+	/** How it rests, how low it holds its neck for a rider, and how far its eyes are closed. */
+	float haunch;
+	float lie;
+	float doze;
+	float carry;
+	float lids;
+	/** The ground that it stands on, see Dragon. */
+	float slope;
+	float lean;
+	float sink;
+	final float[] stand = new float[4];
+	int gesture;
+	float gestureAt;
+	float gestureSide = 1;
+	/** Whether the camera is in the eyes of its rider. */
+	boolean ridden;
+	/** The one that is drawn. */
+	Dragon dragon;
 	boolean saddled;
 }

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -64,7 +65,17 @@ public class ElderRenderer extends DragonRenderer {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(Dragon dragon, float partial) {
-		return super.getBoundingBoxForCulling(dragon, partial).inflate(8, 6, 8);
+		return super.getBoundingBoxForCulling(dragon, partial).inflate(((ElderDragon) dragon).beamFade > 0 ? 50 : 8);
+	}
+
+	@Override
+	public void submit(DragonRenderState state, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
+		super.submit(state, stack, out, camera);
+		ElderState s = (ElderState) state;
+		if (s.beamFade > 0 && s.dragon instanceof ElderDragon elder) {
+			// By now it is known where the mouth is in this picture.
+			ElderBeam.draw(s, elder, elder.shownMouth().subtract(s.x, s.y, s.z), camera, stack, out);
+		}
 	}
 
 	@Override
@@ -87,8 +98,14 @@ public class ElderRenderer extends DragonRenderer {
 		s.flare = Mth.lerp(partial, elder.flareO, elder.flare);
 		s.shimmer = Mth.lerp(partial, elder.shimmerO, elder.shimmer);
 		s.sleep = Mth.lerp(partial, elder.sleepO, elder.sleep);
-		s.sit = Math.max(s.sit, Mth.smoothstep(s.sleep));
+		s.lie = Math.max(s.lie, s.sleep);
+		s.doze = Math.max(s.doze, s.sleep);
+		s.lids = Math.max(s.lids, s.sleep);
 		s.dash = Mth.lerp(partial, elder.dashO, elder.dash);
+		s.beamAge = elder.beamAge + (elder.beamFade > 0 ? partial : 0);
+		s.beamFade = Math.max(0, elder.beamFade - (elder.isBreathing() ? 0 : partial * 0.14f));
+		s.beamAim = s.ridden || elder.getControllingPassenger() == Minecraft.getInstance().player ? Minecraft.getInstance().player.getViewVector(partial) : elder.beamAimO.lerp(elder.beamAim, partial).normalize();
+		s.beamLong = Mth.lerp(partial, elder.beamLongO, elder.beamLong);
 		for (int i = 0; i < 3; i++) {
 			s.colors[i] = elder.shimmerColor(i, s.ageInTicks);
 		}
