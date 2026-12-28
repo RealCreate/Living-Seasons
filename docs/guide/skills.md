@@ -8,6 +8,10 @@ Everything that makes you stronger.
 
 ![Skills screen](../skills-screen.png)
 
+New to it? The first page shows how skills work, and the question mark brings it back:
+
+<img src="../pictures/skills-explained.png" alt="How skills work, in five pictures: do the work, get better, pass a trial, choose a perk, start again" width="480">
+
 - 21 skills in four chapters, each from level 1 to 100. Crafts: Woodcutting, Mining, Digging, Farming, Fishing and Husbandry. Combat: Swords, Axes, Spears, Maces, Tridents and Archery (bows and crossbows). Adventure: Agility, Toughness (armor), Shields and Riding. Lore: Enchanting, Alchemy, Exploration, Luck and Dragoncraft. They belong to you, not to an item, and stay when a tool breaks or you die.
 - XP comes from the work itself, and harder work pays more: big trees more than small ones, diamond ore more than stone, strong mobs more than weak ones, a chest in an end city more than one in a village.
 - Every level makes you a little better: faster felling, mining and digging (up to +60%), more extra crops (up to 40%), more damage with every weapon (up to +40%), less damage in armor (up to -15%), much less cold damage (up to -50%), quicker bites (up to +60%), more twins (up to 40%), faster movement (up to +15%) with less fall damage (up to -50%), lucky finds in treasure chests (up to 75%), blocked damage that strikes the attacker (up to 40%), less hunger from everything you do (up to -40%), faster mounts (up to +30%), and longer good effects from the potions you drink (up to +50%).
@@ -148,7 +152,9 @@ Skills end at some point. Paths never do. There are five, and you walk all of th
 
 ![The rune table](../rune-table.png)
 
-Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck.
+Runes take the place of random enchanting. The enchanting table is now a rune table ([how to craft it](recipes.md#rune-table-and-runes)): you pick the rune, so nothing is left to luck. The question mark on it explains runes in five pictures:
+
+<img src="../pictures/runes-explained.png" alt="How runes work, in five pictures: find them, carve them, more of the same raise them, greater runes go on, dust stands in" width="480">
 
 - **Find runes** in treasure chests, from monsters you fight yourself, and in trial chambers. Wherever loot would hold an enchanted book, of Minecraft, a data pack or another mod, you find its runes instead. Enchanted books you already have can be right-clicked to take the runes out. Each rune is one enchantment. The further from the start, the more you find. Greater runes begin about 2,700 blocks out, 400 in the Nether, and lie everywhere in the End.
 - **Carve them** into gear at the rune table, one step or several in one go: click a step in the bar, or + and -. Several steps cost the same together as one by one, and nothing is taken if something is missing. More runes of the same kind raise a rune that is already there. Every step takes runes, experience levels, and material that a farm can make: iron and gold first, whole blocks of them later.

@@ -20,6 +20,8 @@ The trophy hall and the leaderboard.
 - **Fur and Feather**: look at animals through a spyglass, from up to 128 blocks away, or ride them.
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 
+<img src="../pictures/trophies-paths.png" alt="The chapter Ink and Footprints" width="480">
+
 How it works:
 
 - Press **L**, or Advancements in the pause menu, for the trophy hall. Every chapter has a pennant, and its trophies stand on the shelves below: coins are deeds, shields are feats, stars are legends. They shine once you earned them. Point at one to read what it takes and what it gives. Chapters of Minecraft and of data packs come after ours.
