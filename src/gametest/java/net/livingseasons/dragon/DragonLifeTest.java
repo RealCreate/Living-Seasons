@@ -36,7 +36,7 @@ import static net.livingseasons.test.DragonTest.on;
  * How dragons behave around their owner: resting, following, defending, turning, standing on slopes, and being clicked
  * from anywhere. LS_PART=acts (the default) checks it. LS_PART=looks only takes pictures, LS_SCENES picks from fold,
  * rest, slope, air, first, gesture and breath, and LS_WHO from dragon and elder. LS_PART=film takes the frames of a film
- * over real land, with the scenes home, sky and ride.
+ * over real land, with the scenes home, sky and ride. LS_PART=deeds earns the advancements about all this.
  */
 public class DragonLifeTest implements FabricClientGameTest {
 	private static final int Y = 191;
@@ -67,6 +67,8 @@ public class DragonLifeTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			if (PART.equals("looks")) {
 				looks(context, server);
+			} else if (PART.equals("deeds")) {
+				deeds(context, server);
 			} else {
 				acts(context, server);
 			}
@@ -376,6 +378,92 @@ public class DragonLifeTest implements FabricClientGameTest {
 			log((elder ? "elder" : "dragon") + " done");
 		}
 		check(wrong.isEmpty(), String.join("; ", wrong));
+	}
+
+	/** Every advancement about dragons at rest and in a fight can be earned. */
+	private static void deeds(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			clean(p);
+			p.setGameMode(GameType.SURVIVAL);
+			p.teleportTo(0.5, Y, 0.5);
+			for (int i = 0; i < 3; i++) {
+				make(p, false, 0.6f, -9 + 9 * i, Y, 10).order(p);
+			}
+			Dragon hurt = dragon(p);
+			hurt.setHealth(10);
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.COOKED_BEEF, 8));
+			hurt.mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+			check(tally(p, "dragon_healed") > 5, "Food must count as healing, not " + tally(p, "dragon_healed"));
+			Mob husk = husk(p, 2.5, 3);
+			husk.doHurtTarget(p.level(), p);
+			return 0;
+		});
+		for (int i = 0; i < 40 && on(server, p -> tally(p, "dragon_guarded")) == 0; i++) {
+			context.waitTicks(10);
+		}
+		check(on(server, p -> tally(p, "dragon_guarded")) == 1, "A dragon must get the one that hurt its owner");
+		check(on(server, p -> tally(p, "dragon_asleep")) == 0, "Nobody sleeps yet");
+		on(server, p -> {
+			p.setGameMode(GameType.CREATIVE);
+			return 0;
+		});
+		for (int i = 0; i < 25 && on(server, p -> tally(p, "dragon_asleep")) == 0; i++) {
+			context.waitTicks(100);
+		}
+		log("asleep " + on(server, p -> tally(p, "dragon_asleep")) + ", resting " + on(server, p -> tally(p, "max/dragons_resting")));
+		check(on(server, p -> tally(p, "dragon_asleep")) == 1, "A sleeping dragon must count");
+		check(on(server, p -> tally(p, "max/dragons_resting")) == 3, "All three must count as lying");
+		server.runCommand("time set 14000");
+		server.runCommand("setblock 0 " + Y + " 1 minecraft:red_bed[part=head,facing=south]");
+		server.runCommand("setblock 0 " + Y + " 0 minecraft:red_bed[part=foot,facing=south]");
+		context.waitTicks(20);
+		log("bed: " + on(server, p -> {
+			BlockPos bed = new BlockPos(0, Y, 1);
+			var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(bed), net.minecraft.core.Direction.UP, bed, false);
+			p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+			return p.isSleeping();
+		}));
+		context.waitTicks(50);
+		check(on(server, p -> tally(p, "slept_dragon")) == 1, "A night beside them must count");
+		on(server, p -> {
+			if (p.isSleeping()) {
+				p.stopSleeping();
+			}
+			clean(p);
+			p.setGameMode(GameType.CREATIVE);
+			Dragon d = make(p, true, 3, 0.5, Y, -20);
+			p.teleportTo(0.5, Y, -18);
+			p.startRiding(d, true, true);
+			husk(p, 0.5, 8);
+			return 0;
+		});
+		context.waitTicks(20);
+		for (int i = 0; i < 4 && on(server, p -> tally(p, "elder_breath")) == 0; i++) {
+			on(server, p -> {
+				if (!husks(p).isEmpty()) {
+					p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husks(p).getFirst().getBoundingBox().getCenter());
+				}
+				return dragon(p).breathe();
+			});
+			context.waitTicks(150);
+		}
+		check(on(server, p -> tally(p, "elder_breath")) == 1, "The breath of the elder dragon must count");
+		for (String id : new String[]{"wings/nap", "wings/bedtime", "wings/pile", "wings/guarded"}) {
+			check(on(server, p -> p.getAdvancements().getOrStartProgress(p.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("livingseasons", id))).isDone()), id + " must be earned");
+		}
+		log("deeds done");
+	}
+
+	private static int tally(ServerPlayer p, String stat) {
+		return net.livingseasons.deeds.Deeds.count(p, stat);
+	}
+
+	private static Mob husk(ServerPlayer p, double x, double z) {
+		Mob husk = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk")).create(p.level(), EntitySpawnReason.COMMAND);
+		husk.snapTo(x, Y, z, 0, 0);
+		husk.setPersistenceRequired();
+		p.level().addFreshEntity(husk);
+		return husk;
 	}
 
 	private interface Act {

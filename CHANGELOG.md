@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.58.0
+
+For Minecraft 26.4 and 26.4.1.
+
+- **Seven new advancements for the dragons of 1.56.0**, 644 in all: be there when your dragon falls asleep, sleep beside it, have three of them lie around you, let it defeat what hurt you, feed it back to health, and use the breath of the elder dragon.
+
 ## 1.57.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

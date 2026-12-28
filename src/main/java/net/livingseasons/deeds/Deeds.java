@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.ElderDragon;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.season.SeasonClock;
@@ -101,6 +103,11 @@ public final class Deeds {
 					add(player, "kill_far", 1);
 				}
 				max(player, "max/kill_danger", danger);
+				if (source.getDirectEntity() instanceof ElderDragon) {
+					add(player, "elder_breath", 1);
+				}
+			} else if (killer instanceof Dragon dragon && killed instanceof Enemy && dragon.isAvenging(killed) && dragon.getOwner() instanceof ServerPlayer owner) {
+				add(owner, "dragon_guarded", 1);
 			}
 		});
 		// Nobody is told who built a golem, so it goes to whoever stands next to a new one.

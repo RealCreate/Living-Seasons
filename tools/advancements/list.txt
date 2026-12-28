@@ -516,6 +516,7 @@ elder_memories | elder_memory | livingseasons:void_memory | challenge | What Sev
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4
 elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
 elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
+elder_breath | elder_ride | end_rod | challenge | Seven Colors, One Answer | Defeat 50 monsters with the breath of the elder dragon while you ride it | elder_breath x 50 | netherite_block
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | livingseasons:dragon_wings
 
 @ embers | Below the Ash | It glows, and it bites. | magma_block | nether_bricks
@@ -582,6 +583,12 @@ tide | grown | livingseasons:tide_scale | goal | Splashes Everywhere | Raise a d
 three_kinds | ember | livingseasons:bloom_morsel | challenge | The Feeding Takes All Morning | Raise 3 kinds of dragon | kinds/dragon_raised x 3 | diamond_block x 2
 seven_kinds | three_kinds | livingseasons:sun_morsel | challenge | A Sky Full of Colors | Raise all seven kinds of dragon | kinds/dragon_raised x 7 | netherite_block
 seven_flown | seven_kinds | livingseasons:dragon_wings | challenge | Seven Saddles | Fly all seven kinds of dragon | kinds/dragon_flown x 7 | netherite_ingot x 4
+tended | hatch | cooked_mutton | goal | A Steak a Day | Feed hurt dragons until you have given back 500 health | dragon_healed x 500 | golden_carrot x 16
+nap | young | white_wool | goal | Let Sleeping Dragons Lie | Be near when your dragon falls asleep | dragon_asleep | cooked_beef x 16
+bedtime | nap | red_bed | goal | Warmer Than Any Blanket | Go to bed with your dragon lying beside you | slept_dragon | honey_bottle x 4
+pile | nap | red_carpet | challenge | No Room on the Rug | Have 3 of your dragons lie down around you at once | max/dragons_resting x 3 | livingseasons:dragon_scale x 6
+guarded | young | shield | goal | You Should Not Have Done That | Let your dragon defeat a monster that hurt you | dragon_guarded | golden_apple x 2
+guarded_most | guarded | iron_sword | challenge | It Never Really Sleeps | Let your dragons defeat 50 monsters that hurt you | dragon_guarded x 50 | diamond_block x 2
 wings_done | seven_flown | dragon_egg | challenge | The Dragons Know Your Name | Finish every other page of this chapter | chapter | netherite_block x 2
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block

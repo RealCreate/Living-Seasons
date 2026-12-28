@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/young","display":{"icon":{"id":"minecraft:white_wool"},"title":"Let Sleeping Dragons Lie","description":"Be near when your dragon falls asleep","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

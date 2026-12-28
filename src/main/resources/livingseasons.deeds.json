@@ -12107,6 +12107,30 @@
     ]
    },
    {
+    "id": "elder_breath",
+    "parent": "elder_ride",
+    "icon": "minecraft:end_rod",
+    "frame": "challenge",
+    "title": "Seven Colors, One Answer",
+    "description": "Defeat 50 monsters with the breath of the elder dragon while you ride it",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder_breath"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "beyond_done",
     "parent": "debris",
     "icon": "minecraft:end_crystal",
@@ -13698,6 +13722,150 @@
       ],
       "need": 7,
       "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tended",
+    "parent": "hatch",
+    "icon": "minecraft:cooked_mutton",
+    "frame": "goal",
+    "title": "A Steak a Day",
+    "description": "Feed hurt dragons until you have given back 500 health",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_healed"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "nap",
+    "parent": "young",
+    "icon": "minecraft:white_wool",
+    "frame": "goal",
+    "title": "Let Sleeping Dragons Lie",
+    "description": "Be near when your dragon falls asleep",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_asleep"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bedtime",
+    "parent": "nap",
+    "icon": "minecraft:red_bed",
+    "frame": "goal",
+    "title": "Warmer Than Any Blanket",
+    "description": "Go to bed with your dragon lying beside you",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "slept_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pile",
+    "parent": "nap",
+    "icon": "minecraft:red_carpet",
+    "frame": "challenge",
+    "title": "No Room on the Rug",
+    "description": "Have 3 of your dragons lie down around you at once",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/dragons_resting"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guarded",
+    "parent": "young",
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "You Should Not Have Done That",
+    "description": "Let your dragon defeat a monster that hurt you",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_guarded"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guarded_most",
+    "parent": "guarded",
+    "icon": "minecraft:iron_sword",
+    "frame": "challenge",
+    "title": "It Never Really Sleeps",
+    "description": "Let your dragons defeat 50 monsters that hurt you",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_guarded"
+      ],
+      "need": 50,
+      "steps": 50,
       "name": "0_"
      }
     ]

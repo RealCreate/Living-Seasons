@@ -127,6 +127,11 @@ final class Ventures {
 		}
 	}
 
+	/** How many of their dragons lie near a player, or even sleep. */
+	static int resting(ServerPlayer player, double near, int how) {
+		return player.level().getEntitiesOfClass(Dragon.class, player.getBoundingBox().inflate(near), d -> d.isTame() && d.isOwnedBy(player) && !d.isPassenger() && d.resting() >= how).size();
+	}
+
 	/** What does not change from one second to the next. */
 	private static void now(ServerPlayer player, ServerLevel level) {
 		for (Dragon dragon : level.getEntitiesOfClass(Dragon.class, player.getBoundingBox().inflate(24), d -> !(d instanceof ElderDragon) && d.isTame() && d.isOwnedBy(player) && !d.isWild())) {
@@ -136,6 +141,9 @@ final class Ventures {
 				Deeds.event(player, "dragon_raised", kind, 1);
 			}
 		}
+
+		Deeds.max(player, "dragon_asleep", Math.min(1, resting(player, 24, Dragon.ASLEEP)));
+		Deeds.max(player, "max/dragons_resting", resting(player, 24, Dragon.LYING));
 
 		if (Paths.on()) {
 			PathData paths = Paths.data(player);

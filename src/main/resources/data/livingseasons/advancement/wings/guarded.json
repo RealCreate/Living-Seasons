@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/young","display":{"icon":{"id":"minecraft:shield"},"title":"You Should Not Have Done That","description":"Let your dragon defeat a monster that hurt you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
