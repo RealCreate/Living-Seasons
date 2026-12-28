@@ -347,7 +347,7 @@ public class DeedsTest implements FabricClientGameTest {
 
 		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
-		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "L must open the Chronicle");
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "L must open the trophy hall");
 		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(2);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) == null), "L must close it again");
@@ -355,7 +355,7 @@ public class DeedsTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		context.clickScreenButton("gui.advancements");
 		context.waitTicks(3);
-		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "The pause menu must open the Chronicle");
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof DeedsScreen), "The pause menu must open the trophy hall");
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(3);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.minecraft.client.gui.screens.PauseScreen), "It must go back to the pause menu");
@@ -364,25 +364,25 @@ public class DeedsTest implements FabricClientGameTest {
 		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
 		context.takeScreenshot("deeds_book_year");
-		click(context, 100, 39 + 22 + 11);
-		hover(context, 217 + 13, 63 + 13);
+		pennant(context, 1);
+		hover(context, 25 + 13, 114 + 13);
 		context.takeScreenshot("deeds_book_winter");
-		for (int row = 4; row < 7; row++) {
-			click(context, 100, 39 + row * 22 + 11);
-			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(row).id());
+		for (int i = 4; i < 7; i++) {
+			pennant(context, i);
+			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(i).id());
 		}
-		click(context, 20 + 162 - 11, 202);
+		click(context, 377, 55);
 		context.takeScreenshot("deeds_book_second_page");
-		for (int row = 4; row < 7; row++) {
-			click(context, 100, 39 + row * 22 + 11);
-			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(7 + row).id());
+		for (int i = 11; i < DeedBook.CHAPTERS.size(); i++) {
+			pennant(context, i - 11);
+			context.takeScreenshot("deeds_book_" + DeedBook.CHAPTERS.get(i).id());
 		}
-		click(context, 20 + 162 - 11, 202);
-		click(context, 100, 39 + 11);
+		pennant(context, DeedBook.CHAPTERS.size() + 1 - 11);
 		context.takeScreenshot("deeds_book_vanilla");
-		click(context, 100, 202);
+		click(context, 48, 12);
+		hover(context, 5, 224);
 		context.takeScreenshot("deeds_book_hall");
-		click(context, 217 + 60, 202);
+		click(context, 200, 206);
 		check(SeasonsConfig.INSTANCE.leaderboardPinned, "The pin must keep the leaderboard on screen");
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 		context.waitTicks(3);
@@ -424,8 +424,9 @@ public class DeedsTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		context.getInput().pressKey(InputConstants.KEY_L);
 		context.waitTicks(5);
-		click(context, 20 + 11, 202);
-		click(context, 100, 39 + 22 + 11);
+		click(context, 23, 55);
+		pennant(context, 1);
+		hover(context, 5, 224);
 		context.takeScreenshot("deeds_book_all_done");
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 	}
@@ -440,6 +441,11 @@ public class DeedsTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTicks(2);
+	}
+
+	/** Clicks one of the pennants that hang in the trophy hall now. */
+	private static void pennant(ClientGameTestContext context, int i) {
+		click(context, 36 + i * 30 + 13, 53);
 	}
 
 	private static void click(ClientGameTestContext context, int x, int y) {

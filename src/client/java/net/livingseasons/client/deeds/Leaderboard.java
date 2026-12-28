@@ -68,19 +68,23 @@ public final class Leaderboard {
 	}
 
 	/** One line: a medal or a number, the name, the renown. Your own line is marked. */
-	static void row(GuiGraphicsExtractor g, Font font, Standings.Entry entry, int place, int x, int y, int width, boolean me) {
+	private static void row(GuiGraphicsExtractor g, Font font, Standings.Entry entry, int place, int x, int y, int width, boolean me) {
+		row(g, font, entry, place, x, y, width, me, me ? Seals.RED : Seals.INK, Seals.GOLD_INK);
+	}
+
+	static void row(GuiGraphicsExtractor g, Font font, Standings.Entry entry, int place, int x, int y, int width, boolean me, int ink, int number) {
 		if (me) {
 			g.fill(x - 1, y, x + width + 1, y + ROW_H - 1, 0x38CE982C);
 		}
 		if (place <= 3) {
 			Seals.medal(g, x + 1, y, place);
 		} else {
-			String number = String.valueOf(place);
-			g.text(font, number, x + 7 - font.width(number) / 2, y + 3, Seals.FADED, false);
+			String at = String.valueOf(place);
+			g.text(font, at, x + 7 - font.width(at) / 2, y + 3, ink, false);
 		}
 		String renown = String.valueOf(entry.renown());
 		int right = x + width - font.width(renown) - 2;
-		g.text(font, renown, right, y + 3, Seals.GOLD_INK, false);
-		g.text(font, Seals.cut(font, entry.name(), right - x - 21), x + 17, y + 3, me ? Seals.RED : Seals.INK, false);
+		g.text(font, renown, right, y + 3, number, false);
+		g.text(font, Seals.cut(font, entry.name(), right - x - 21), x + 17, y + 3, ink, false);
 	}
 }

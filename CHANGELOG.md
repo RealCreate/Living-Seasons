@@ -3,6 +3,17 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.54.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Advancements have a look of their own.** Press **L** for the trophy hall: dark wood, green velvet, a pennant for every chapter, and your trophies on the shelves. The parchment book on **K** is for skills only, so the two are easy to tell apart.
+- **Skills say what to do.** Every skill tells in a few words how it grows, such as "Catch fish" or "Open treasure chests", in the list too until you have begun it. The bar says how much XP is missing. The names of some bonuses are clearer.
+- **Skills explained in five pictures**, on the first page a new player sees. Later the question mark brings them back.
+- **Runes explained in five pictures** at the rune table, the first time you use it and behind its question mark. Every rune also says where it goes and which steps it is for.
+- **Carve several steps in one go.** Click a step in the bar, or + and -, and the table shows what all of them take together. It costs the same as one by one, and if something is missing nothing is taken.
+- **No more "Too Expensive!"** A repair at the anvil never makes the next one dearer, and nothing there costs more than 30 levels.
+
 ## 1.52.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.

@@ -67,6 +67,7 @@ public class CarvingTest implements FabricClientGameTest {
 			context.waitTicks(120);
 			rules(server);
 			carving(context, server);
+			severalSteps(context, server);
 			noWayAround(server);
 			together(context, server);
 			extras(context, server);
@@ -120,6 +121,11 @@ public class CarvingTest implements FabricClientGameTest {
 		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof CarvingScreen), "The enchanting table must open the book of runes");
+		// Whoever never carved anything is told how it works first.
+		tidy(context);
+		context.takeScreenshot("carving_explained");
+		click(context, 285, 197);
+		context.takeScreenshot("carving_understood");
 		click(context, 285, 197);
 		check(level(server, 0, "sharpness") == 0, "Without iron no rune can be carved");
 		server.runCommand("give @p iron_ingot 20");
@@ -198,6 +204,37 @@ public class CarvingTest implements FabricClientGameTest {
 		check(on(server, p -> p.getInventory().countItem(Items.IRON_BLOCK)) == 40 && on(server, p -> p.getInventory().countItem(Carving.GREATER)) == 15, "Step XI takes 24 blocks and 5 greater runes");
 	}
 
+	/** Several steps in one go: all or nothing, for the same price as one by one. */
+	private static void severalSteps(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			p.getInventory().clearContent();
+			p.getInventory().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+			p.getInventory().add(Carving.stack(rune(p, "sharpness"), false, 8));
+			p.getInventory().add(new ItemStack(Carving.DUST, 25));
+			p.getInventory().add(new ItemStack(Items.IRON_INGOT, 16));
+			p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 12));
+			p.getInventory().add(new ItemStack(Items.IRON_BLOCK, 4));
+			p.setExperienceLevels(60);
+			return level(p, 40);
+		});
+		int xp = on(server, p -> Skills.data(p).xp(Skill.ENCHANTING));
+		carveTo(context, 0, "sharpness", 0, 5);
+		check(level(server, 0, "sharpness") == 0 && on(server, p -> p.getInventory().countItem(Items.IRON_INGOT)) == 16, "Without the gold blocks for V nothing may be carved or taken");
+		carveTo(context, 0, "sharpness", 0, 6);
+		check(level(server, 0, "sharpness") == 0, "Step VI needs Enchanting 50");
+		server.runCommand("give @p gold_block 4");
+		int levels = on(server, p -> Runes.bill(RuneConfig.INSTANCE.steps, 3, Skills.data(p), rune(p, "sharpness"), 0, 5, 8, 0).xp());
+		carveTo(context, 0, "sharpness", 0, 5);
+		check(level(server, 0, "sharpness") == 5, "Five steps must be carved in one go, not " + level(server, 0, "sharpness"));
+		// 15 runes: 8 are there, and 3 dust stand in for each of the other 7.
+		String left = on(server, p -> p.getInventory().countItem(Carving.SIMPLE) + " " + p.getInventory().countItem(Carving.DUST) + " " + p.getInventory().countItem(Items.IRON_INGOT) + " "
+			+ p.getInventory().countItem(Items.GOLD_INGOT) + " " + p.getInventory().countItem(Items.IRON_BLOCK) + " " + p.getInventory().countItem(Items.GOLD_BLOCK) + " " + p.experienceLevel);
+		check(left.equals("0 4 0 0 0 0 " + (60 - levels)), "The five steps must take all but 4 dust, not leave " + left);
+		check(on(server, p -> Skills.data(p).xp(Skill.ENCHANTING)) - xp >= 900, "Every step must give its XP");
+		carveTo(context, 0, "sharpness", 5, 3);
+		check(level(server, 0, "sharpness") == 5, "A rune can't go down");
+	}
+
 	/** Anvils and books lead nowhere, and nothing that was enchanted before is lost. */
 	private static void noWayAround(TestServerContext server) {
 		String wrong = on(server, p -> {
@@ -214,6 +251,20 @@ public class CarvingTest implements FabricClientGameTest {
 			ItemStack high = anvil(p, enchanted(p, Items.DIAMOND_SWORD, "sharpness", 15), enchanted(p, Items.DIAMOND_SWORD, "looting", 1));
 			if (at(p, high, "sharpness") != 15 || at(p, high, "looting") != 1) {
 				out.append("a sword with XV became ").append(at(p, high, "sharpness")).append('\n');
+			}
+			// The first repair costs as much as the twentieth, and even the best gear is never too expensive.
+			ItemStack worn = enchanted(p, Items.IRON_SWORD, "sharpness", 5);
+			for (int i = 0; i < 20 && !worn.isEmpty(); i++) {
+				worn = anvil(p, worn, new ItemStack(Items.IRON_INGOT));
+			}
+			if (worn.isEmpty()) {
+				out.append("a sword can't be repaired any more\n");
+			}
+			ItemStack second = enchanted(p, Items.NETHERITE_SWORD, "sharpness", 20);
+			EnchantmentHelper.updateEnchantments(second, e -> e.set(rune(p, "looting"), 5));
+			ItemStack best = anvil(p, enchanted(p, Items.NETHERITE_SWORD, "sharpness", 20), second);
+			if (at(p, best, "sharpness") != 20 || at(p, best, "looting") != 5) {
+				out.append("two of the best swords are too expensive\n");
 			}
 			p.setItemInHand(InteractionHand.MAIN_HAND, book);
 			int before = p.getInventory().countItem(Carving.SIMPLE);
@@ -525,6 +576,35 @@ public class CarvingTest implements FabricClientGameTest {
 		hover(context, 200, 3);
 		context.takeScreenshot("carving_screen_done");
 		check(level(server, 0, "sharpness") == 8, "The button must carve step VIII");
+		// A new sword, three steps in one click, and then all the way to VIII, which takes nine different things.
+		on(server, p -> {
+			p.getInventory().setItem(0, new ItemStack(Items.NETHERITE_SWORD));
+			p.getInventory().add(Carving.stack(rune(p, "sharpness"), false, 9));
+			p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 12));
+			return p.getInventory().add(new ItemStack(Items.IRON_INGOT, 30));
+		});
+		context.waitTicks(5);
+		click(context, 174, 55);
+		click(context, 373, 51);
+		click(context, 373, 51);
+		hover(context, 200, 3);
+		tidy(context);
+		context.takeScreenshot("carving_screen_three_steps");
+		click(context, 285, 197);
+		context.waitTicks(4);
+		check(level(server, 0, "sharpness") == 3, "The button must carve three steps at once");
+		on(server, p -> {
+			p.getInventory().setItem(0, new ItemStack(Items.NETHERITE_SWORD));
+			return 0;
+		});
+		context.waitTicks(5);
+		click(context, 174, 55);
+		click(context, 262 + 7 * 118 / 20 + 3, 108);
+		hover(context, 200, 3);
+		tidy(context);
+		context.takeScreenshot("carving_screen_many_steps");
+		hover(context, 262 + 10 * 118 / 20 + 3, 108);
+		context.takeScreenshot("carving_screen_step_tip");
 		// Boots, with a rune that is still locked, in a small window.
 		context.getInput().resizeWindow(640, 480);
 		context.waitTicks(5);
@@ -550,7 +630,13 @@ public class CarvingTest implements FabricClientGameTest {
 
 	private static void carve(ClientGameTestContext context, int slot, String rune, int level, boolean scrape) {
 		context.runOnClient(mc -> ClientPlayNetworking.send(new CarvingPayloads.Carve(TABLE, slot,
-			mc.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key(rune)), level, scrape)));
+			mc.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key(rune)), level, scrape ? 0 : level + 1)));
+		context.waitTicks(4);
+	}
+
+	private static void carveTo(ClientGameTestContext context, int slot, String rune, int level, int to) {
+		context.runOnClient(mc -> ClientPlayNetworking.send(new CarvingPayloads.Carve(TABLE, slot,
+			mc.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key(rune)), level, to)));
 		context.waitTicks(4);
 	}
 

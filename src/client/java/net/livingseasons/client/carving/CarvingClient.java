@@ -2,6 +2,7 @@ package net.livingseasons.client.carving;
 
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.CarvingPayloads;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneItem;
@@ -35,6 +36,8 @@ public final class CarvingClient {
 				if (about != null) {
 					lines.add(about.copy().withStyle(ChatFormatting.GRAY));
 				}
+				lines.add(Component.translatable("livingseasons.rune.use").withStyle(ChatFormatting.BLUE));
+				lines.add(Component.translatable(stack.is(Carving.GREATER) ? "livingseasons.rune.use.greater" : "livingseasons.rune.use.simple").withStyle(ChatFormatting.DARK_GRAY));
 			}
 		});
 	}

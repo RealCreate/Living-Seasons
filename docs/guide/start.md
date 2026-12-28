@@ -93,7 +93,7 @@ You can change all of them under Options, Controls, in the part *Living Seasons*
 | <kbd>B</kbd> | Traveler's book: quest line, story, guide, companions, map and recipes |
 | <kbd>K</kbd> | Skills book, with your paths |
 | <kbd>V</kbd> | Your village quests, and what each village thinks of you |
-| <kbd>L</kbd> | The Chronicle, with all advancements |
+| <kbd>L</kbd> | The trophy hall, with all advancements |
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, once you have that Riding perk |
 | <kbd>R</kbd> | Dragon breath, while you ride a dragon |

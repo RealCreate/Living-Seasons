@@ -319,16 +319,43 @@ public final class Skills {
 			case ARCHERY -> "Arrow damage";
 			case TOUGHNESS -> "Damage taken";
 			case FISHING -> "Bite speed";
-			case HUSBANDRY -> "Twins";
-			case AGILITY -> "Speed";
-			case LUCK -> "Lucky finds";
+			case HUSBANDRY -> "Chance of twins";
+			case AGILITY -> "Running speed";
+			case LUCK -> "Extra finds";
 			case AXES, SPEARS, MACES, TRIDENTS -> "Damage";
-			case SHIELDS -> "Strikes back";
-			case EXPLORATION -> "Hunger";
+			case SHIELDS -> "Blow returned";
+			case EXPLORATION -> "Food burned";
 			case RIDING -> "Mount speed";
 			case ENCHANTING -> "Carving cost";
 			case DRAGONCRAFT -> "Grafting cost";
 			case ALCHEMY -> "Potion time";
+		};
+	}
+
+	/** What to do to get better at it, short enough for one line in the skills book. */
+	public static String howTo(Skill skill) {
+		return switch (skill) {
+			case WOODCUTTING -> "Chop trees with an axe";
+			case MINING -> "Mine with a pickaxe";
+			case DIGGING -> "Dig with a shovel";
+			case FARMING -> "Harvest ripe crops";
+			case SWORDS -> "Fight with a sword";
+			case ARCHERY -> "Shoot a bow or crossbow";
+			case TOUGHNESS -> "Take hits in armor";
+			case FISHING -> "Catch fish";
+			case HUSBANDRY -> "Breed and tame animals";
+			case AGILITY -> "Run, swim and climb";
+			case LUCK -> "Open treasure chests";
+			case AXES -> "Fight with an axe";
+			case SPEARS -> "Fight with a spear";
+			case MACES -> "Fight with a mace";
+			case TRIDENTS -> "Fight with a trident";
+			case SHIELDS -> "Block with a shield";
+			case EXPLORATION -> "Discover new places";
+			case RIDING -> "Ride any animal";
+			case ENCHANTING -> "Carve runes into gear";
+			case DRAGONCRAFT -> "Work with dragon scales";
+			case ALCHEMY -> "Brew potions by hand";
 		};
 	}
 

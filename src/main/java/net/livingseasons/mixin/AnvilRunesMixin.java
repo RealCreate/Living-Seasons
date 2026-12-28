@@ -1,5 +1,7 @@
 package net.livingseasons.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.livingseasons.carving.RuneConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -25,16 +28,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * With runes, the anvil still repairs, renames and joins two pieces of gear, but it is no way around the rune table:
  * books don't go on gear, and two of the same level don't make a higher one. It also never cuts a level above the
- * game's own limit back down.
+ * game's own limit back down. No repair makes the next one dearer, and nothing is ever "Too Expensive!".
  */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilRunesMixin extends ItemCombinerMenu {
+	@Unique
+	private static final int LIVINGSEASONS$MOST_LEVELS = 30;
+
 	@Shadow
 	@Final
 	private DataSlot cost;
 
 	private AnvilRunesMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
 		super(type, id, inventory, access, slots);
+	}
+
+	/** The game doubles this with every repair, until nothing can be repaired any more. */
+	@WrapOperation(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AnvilMenu;calculateIncreasedRepairCost(I)I"))
+	private int livingseasons$sameForTheNext(int before, Operation<Integer> original) {
+		return RuneConfig.INSTANCE.runes ? 0 : original.call(before);
+	}
+
+	/** From 40 levels on the game refuses. High runes on two pieces of gear would get there at once. */
+	@WrapOperation(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/DataSlot;set(I)V"))
+	private void livingseasons$neverTooExpensive(DataSlot slot, int levels, Operation<Void> original) {
+		original.call(slot, RuneConfig.INSTANCE.runes ? Math.min(levels, LIVINGSEASONS$MOST_LEVELS) : levels);
 	}
 
 	@Inject(method = "createResult", at = @At("TAIL"))

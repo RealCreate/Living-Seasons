@@ -2,11 +2,11 @@
 
 # Advancements
 
-The Chronicle and the leaderboard.
+The trophy hall and the leaderboard.
 
-## The Chronicle
+## The trophy hall
 
-![The Chronicle, open at Ruins and Roads](../chronicle.png)
+![The trophy hall, open at The Turning Year](../chronicle.png)
 
 468 advancements in 15 chapters, each with a reward that fits it. Many are about going out to see the world:
 
@@ -17,7 +17,7 @@ The Chronicle and the leaderboard.
 
 How it works:
 
-- Press **L**, or Advancements in the pause menu, for the Chronicle, a book with every chapter: coins are deeds, shields are feats, stars are legends. Point at a seal to read what it takes and what it gives. Chapters of Minecraft and of data packs come after ours.
-- Hold **Tab** for the leaderboard: 1 renown for a deed, 3 for a feat, 10 for a legend. Pin it in the Chronicle, under Hall of Renown, to keep it on screen.
+- Press **L**, or Advancements in the pause menu, for the trophy hall. Every chapter has a pennant, and its trophies stand on the shelves below: coins are deeds, shields are feats, stars are legends. They shine once you earned them. Point at one to read what it takes and what it gives. Chapters of Minecraft and of data packs come after ours.
+- Hold **Tab** for the leaderboard: 1 renown for a deed, 3 for a feat, 10 for a legend. Pin it in the trophy hall, under Renown, to keep it on screen.
 - The Far Lands chapter, the giant trees and the roads need a world with our terrain, The Working Hands needs skills switched on, and those about being cold or hot need a `difficulty` other than `cozy`.
 - The list is `tools/advancements/list.txt`. After a change, run `tools/advancements/build_advancements.py`.

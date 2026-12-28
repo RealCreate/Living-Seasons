@@ -185,12 +185,21 @@ public abstract class WorkshopScreen extends DrawnScreen {
 	/** Shows what the work takes: next to each other, or two by two if there are many. The hints belong to it. */
 	protected void priceHints(List<Price> prices) {
 		for (int i = 0; i < prices.size(); i++) {
-			hints.add(new Hint(priceX(prices, i), priceY(prices, i), 38, 20, prices.get(i).lines));
+			hints.add(new Hint(priceX(prices, i), priceY(prices, i), 38, rowStep(prices) - 1, prices.get(i).lines));
 		}
 	}
 
 	private static int columns(List<Price> prices) {
 		return prices.size() == 4 ? 2 : 3;
+	}
+
+	private static int rows(List<Price> prices) {
+		return (prices.size() + columns(prices) - 1) / columns(prices);
+	}
+
+	/** From one row to the next. Many rows move closer together. */
+	private static int rowStep(List<Price> prices) {
+		return rows(prices) > 3 ? 18 : 21;
 	}
 
 	private static int priceX(List<Price> prices, int i) {
@@ -200,7 +209,13 @@ public abstract class WorkshopScreen extends DrawnScreen {
 	}
 
 	private static int priceY(List<Price> prices, int i) {
-		return PRICE_Y + (prices.size() > columns(prices) ? i / columns(prices) * 21 : 17);
+		int row = i / columns(prices);
+		// One or two rows start at the usual place, and more of them reach further up.
+		return switch (rows(prices)) {
+			case 1 -> PRICE_Y + 17;
+			case 2 -> PRICE_Y + row * 21;
+			default -> BUTTON_Y - 2 - (rows(prices) - row) * rowStep(prices);
+		};
 	}
 
 	// --- Drawing ---
@@ -232,8 +247,10 @@ public abstract class WorkshopScreen extends DrawnScreen {
 			wrapped(g, Component.literal("Nothing here to work on"), 55, 60, 76, DIM);
 		}
 		paint(g);
-		bookPart(g, helpX, helpY, 36, 134, 13, 13);
-		g.text(font, "?", helpX + 4, helpY + 3, INK, false);
+		if (helpX > 0) {
+			bookPart(g, helpX, helpY, 36, 134, 13, 13);
+			g.text(font, "?", helpX + 4, helpY + 3, INK, false);
+		}
 		g.pose().popMatrix();
 	}
 
@@ -251,9 +268,10 @@ public abstract class WorkshopScreen extends DrawnScreen {
 			int x = priceX(prices, i);
 			int y = priceY(prices, i);
 			Price p = prices.get(i);
-			g.fill(x, y, x + 38, y + 20, 0x24785020);
-			g.item(p.icon, x + 1, y + 2);
-			g.text(font, String.valueOf(p.count), x + 20, y + 6, p.color, false);
+			int h = rowStep(prices) - 1;
+			g.fill(x, y, x + 38, y + h, 0x24785020);
+			g.item(p.icon, x + 1, y + h / 2 - 8);
+			g.text(font, String.valueOf(p.count), x + 20, y + h / 2 - 4, p.color, false);
 		}
 	}
 
