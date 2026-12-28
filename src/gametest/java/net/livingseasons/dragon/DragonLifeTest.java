@@ -35,7 +35,8 @@ import static net.livingseasons.test.DragonTest.on;
 /**
  * How dragons behave around their owner: resting, following, defending, turning, standing on slopes, and being clicked
  * from anywhere. LS_PART=acts (the default) checks it. LS_PART=looks only takes pictures, LS_SCENES picks from fold,
- * rest, slope, air, first, gesture and breath, and LS_WHO from dragon and elder.
+ * rest, slope, air, first, gesture and breath, and LS_WHO from dragon and elder. LS_PART=film takes the frames of a film
+ * over real land, with the scenes home, sky and ride.
  */
 public class DragonLifeTest implements FabricClientGameTest {
 	private static final int Y = 191;
@@ -48,6 +49,10 @@ public class DragonLifeTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (SmokeTest.skip(this)) {
+			return;
+		}
+		if (PART.equals("film")) {
+			film(context);
 			return;
 		}
 		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
@@ -222,6 +227,126 @@ public class DragonLifeTest implements FabricClientGameTest {
 		DragonTest.look = new double[]{turn, far * CLOSE, 2 + (high - 2) * CLOSE, 0, ahead};
 		context.waitTicks(wait);
 		DragonTest.clear(context, name);
+	}
+
+	/** One picture for every tick, 20 a second are true speed. */
+	private static void film(ClientGameTestContext context) {
+		String scenes = System.getenv().getOrDefault("LS_SCENES", "home|sky|ride");
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "gamerule mob_griefing false",
+				"weather clear", "season set summer", "difficulty normal", "gamemode spectator @p", "time set 2500"}) {
+				server.runCommand(c);
+			}
+			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			BlockPos open = on(server, p -> {
+				var found = p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.PLAINS) || b.is(net.minecraft.world.level.biome.Biomes.MEADOW), p.blockPosition(), 4000, 32, 64);
+				BlockPos at = (found == null ? p.blockPosition() : found.getFirst()).offset(48, 0, 48);
+				p.teleportTo(at.getX(), 160, at.getZ());
+				return at;
+			});
+			context.waitTicks(200);
+			// A smooth meadow, so that nothing stands in front of the camera.
+			int y = on(server, p -> {
+				int top = DragonTest.ground(p, open.getX(), open.getZ()) + 1;
+				for (BlockPos b : BlockPos.betweenClosed(open.getX() - 34, top - 4, open.getZ() - 34, open.getX() + 34, top + 24, open.getZ() + 40)) {
+					p.level().setBlock(b, (b.getY() < top ? b.getY() < top - 1 ? Blocks.DIRT : Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+				}
+				p.teleportTo(open.getX(), top + 6, open.getZ() - 15);
+				return top;
+			});
+			context.getInput().pressKey(o -> o.keyToggleGui);
+			context.getInput().resizeWindow(1280, 720);
+			context.waitTicks(60);
+			ClientTickEvents.END_CLIENT_TICK.register(DragonTest::shoot);
+			if (scenes.contains("home")) {
+				on(server, p -> {
+					Dragon d = make(p, false, 1.4f, open.getX() + 0.5, y, open.getZ() + 0.5);
+					d.setKind(DragonKind.FROST);
+					DragonTest.still(d, 0);
+					return 0;
+				});
+				DragonTest.look = new double[]{35, 7, 2.6, 0.22, 1};
+				context.waitTicks(30);
+				gesture(context, Gesture.TILT, 50);
+				gesture(context, Gesture.WAG, 40);
+				gesture(context, Gesture.STRETCH, 72);
+				rest(server, 1);
+				DragonTest.roll(context, 30);
+				gesture(context, Gesture.TILT, 46);
+				rest(server, 200);
+				gesture(context, Gesture.YAWN, 52);
+				rest(server, 1600);
+				DragonTest.roll(context, 70);
+				on(server, p -> {
+					clean(p);
+					return 0;
+				});
+			}
+			if (scenes.contains("sky")) {
+				on(server, p -> {
+					Dragon d = make(p, true, 0, open.getX() + 0.5, y, open.getZ() + 0.5);
+					DragonTest.still(d, 0);
+					return 0;
+				});
+				DragonTest.look = new double[]{60, 24, 6, 0.4, 2};
+				context.waitTicks(30);
+				DragonTest.roll(context, 60);
+				on(server, p -> {
+					Dragon d = dragon(p);
+					d.setFlying(true);
+					d.snapTo(d.getX(), y + 9, d.getZ(), 0, 0);
+					return 0;
+				});
+				DragonTest.look = new double[]{40, 30, 6, 0.8, 0};
+				context.waitTicks(20);
+				DragonTest.roll(context, 110);
+				on(server, p -> {
+					clean(p);
+					return 0;
+				});
+			}
+			DragonTest.look = null;
+			if (scenes.contains("ride")) {
+				on(server, p -> {
+					Dragon d = make(p, true, 0, open.getX() + 0.5, y, open.getZ() + 20.5);
+					d.snapTo(d.getX(), d.getY(), d.getZ(), 180, 0);
+					d.setYBodyRot(180);
+					p.setGameMode(GameType.CREATIVE);
+					p.forceSetRotation(180, false, 2, false);
+					check(p.startRiding(d, true, true), "To sit on it");
+					return 0;
+				});
+				context.waitTicks(30);
+				DragonTest.rolling = true;
+				context.getInput().holdKey(o -> o.keyUp);
+				context.waitTicks(20);
+				context.getInput().holdKeyFor(o -> o.keyJump, 65);
+				DragonTest.steer = new float[]{0.8f, 0.05f};
+				context.waitTicks(40);
+				DragonTest.steer = new float[]{-0.2f, 0.2f};
+				context.getInput().pressKey(InputConstants.KEY_R);
+				context.waitTicks(95);
+				DragonTest.rolling = false;
+				DragonTest.steer = new float[]{0, 0};
+				context.getInput().releaseKey(o -> o.keyUp);
+			}
+			context.getInput().pressKey(o -> o.keyToggleGui);
+			context.runOnClient(mc -> mc.options.renderDistance().set(5));
+		}
+	}
+
+	private static void rest(TestServerContext server, int ticks) {
+		on(server, p -> {
+			dragon(p).setInSittingPose(true);
+			dragon(p).resting = ticks;
+			return 0;
+		});
+	}
+
+	private static void gesture(ClientGameTestContext context, int what, int ticks) {
+		context.runOnClient(mc -> mc.level.getEntitiesOfClass(Dragon.class, mc.player.getBoundingBox().inflate(100)).forEach(d -> d.begin(what)));
+		DragonTest.roll(context, ticks);
 	}
 
 	// --- What it does ---

@@ -42,6 +42,8 @@ public class ElderModel extends DragonModel {
 		blocking.add(body.getChild("relic1"));
 		blocking.add(neck[2].getChild("relic3"));
 		ring = head.getChild("halo").getChild("ring");
+		// Its crystals would sweep through the middle of the view.
+		blocking.add(head.getChild("halo"));
 		heart = body.getChild("heart");
 		star = tail[tail.length - 1].getChild("star");
 		for (int i = 0; i < crystals.length; i++) {
@@ -77,6 +79,13 @@ public class ElderModel extends DragonModel {
 		for (Wing w : lower) {
 			stretch(w, air, beat - LATE, s.beat, 0.8f, 0.5f);
 		}
+	}
+
+	private static final float[] DUCKED = {0.4f, 0.24f, 0, -0.3f, -0.34f}, NO = new float[5];
+
+	@Override
+	protected float[] ducked(DragonRenderState s) {
+		return ((ElderState) s).ridden ? DUCKED : NO;
 	}
 
 	/** So much later the lower wings beat than the upper ones, in radians. */

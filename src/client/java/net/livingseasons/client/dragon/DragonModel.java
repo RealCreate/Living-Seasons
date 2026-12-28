@@ -260,6 +260,13 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		skins(s);
 	}
 
+	private static final float[] NOT_DUCKED = new float[5];
+
+	/** By how much more each bone of the neck bends down. */
+	protected float[] ducked(DragonRenderState s) {
+		return NOT_DUCKED;
+	}
+
 	/** The skins of the wings, once the bones are in their places. */
 	protected void skins(DragonRenderState s) {
 		for (Side side : sides) {
@@ -335,7 +342,9 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			// While it sits or stands uphill the neck makes up for the turn of the body.
 			up += sit * (i < 2 ? 0.28f : -0.08f) + (i < 2 ? haunch * 0.27f : 0) + slope * 0.7f / neck.length;
 			up = Mth.lerp(doze, up, share(rest, i, neck.length));
-			add(neck[i], mix(air, up, share(fly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave + doze * 1.6f / neck.length, 0);
+			// Before the eyes of its rider it holds its head lower, or they would see nothing else.
+			float duck = share(ducked(s), i, neck.length);
+			add(neck[i], duck + mix(air, up, share(fly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave + doze * 1.6f / neck.length, 0);
 		}
 		level(neck, body.xRot);
 		// The head keeps its eyes on the way while the neck moves under it.

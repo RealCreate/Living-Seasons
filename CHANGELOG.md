@@ -3,6 +3,20 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.53.0
+
+For Minecraft 26.4 and 26.4.1. All of it is about dragons, those you hatch and the elder dragon.
+
+- **You can see from the back of the elder dragon.** In first person its saddle and the crystals on its back stood in your eyes. They are out of the way now.
+- **Easy to get on.** A click counts anywhere on a dragon, on its neck, its tail or a leg, and not only on a spot under its belly. Look at your dragon from close by and a small card shows its health and what a click does.
+- **New wings.** The skin of a wing is one piece, without gaps or parts that cut into each other, and it bends with the bones. The two pairs of the elder dragon keep clear of each other. On the ground the wings fold like those of a bird, low and close to the sides.
+- **Dragons turn in a bow.** They used to spin round almost at once, which was a mistake. A small one is still nimble, and a large one needs its time.
+- **Feet on the ground.** Every foot finds its own height, and on a slope the body lies along it.
+- **They can stay.** Sneak and right-click, and your dragon sits, then lies down, and after a while curls up and sleeps. The same click calls it along again. It also settles by itself when you stay in one place, and it no longer follows you at your heels.
+- **It protects you.** If something hurts you your dragon goes for it, also one that was lying down. Afterwards it goes back to its place.
+- **More life in them.** They tilt their heads, yawn, stretch their wings, shake themselves, sniff the ground, look around, wag their tails, blink, and are glad when you come back.
+- **A breath worthy of the elder dragon.** Light and seven threads of color run into its jaws, then it bursts out: a white beam in racing fire, with a ribbon for each of the seven wound around it, rings of light shooting along it, and the ground bursting where it strikes. The view shakes a little. The game's setting for distortion effects turns that down.
+
 ## 1.52.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds. Worlds you already have keep their roads exactly as they are.

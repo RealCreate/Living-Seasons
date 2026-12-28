@@ -28,7 +28,10 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 3. **Earn it.** A grown dragon takes a saddle, and asks for Riding 35, Strength 30, Toughness 30 and Luck 15 before it carries you.
 4. **Fly.** It flies where you look. Jump takes it up, sneak takes it down, and `R` breathes. A dive wins speed. A friend can sit behind you. After growing up it keeps growing, slowly, up to the size of the Ender Dragon.
 
-- On its own it follows you, also through the air, and fights what you fight. Its breath spares animals, villagers, pets and friends. Click it with sneak to let it sit.
+- On its own it follows you, also through the air, and leaves you some room. When you stay in one place for a while it settles down too.
+- **Sneak and right-click: it stays.** It sits, then lies down, and after a while it falls asleep. The same click calls it along again. You can click it anywhere, on its neck, its tail or a leg.
+- **It protects you.** It fights what you fight, and goes for whatever hurts you. A dragon that was told to stay jumps up for that too, if it is within 40 blocks, and goes back to its place afterwards. Its breath spares animals, villagers, pets and friends.
+- **Heal it with food.** Any meat, or fish, or what its variety likes heals it. It also heals slowly by itself, and three times as fast while it rests. Look at your dragon to see its health.
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
 Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a-village).

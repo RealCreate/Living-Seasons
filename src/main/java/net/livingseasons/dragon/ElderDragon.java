@@ -649,12 +649,12 @@ public class ElderDragon extends Dragon {
 		}
 		double fast = reach() * 0.1;
 		// Tongues of fire that come off the beam, black ones among them.
-		for (int i = 0; i < 16; i++) {
-			double far = beamLong * random.nextDouble(), a = random.nextDouble() * Mth.TWO_PI;
+		for (int i = 0; i < 6; i++) {
+			double far = beamLong * (0.15 + 0.85 * random.nextDouble()), a = random.nextDouble() * Mth.TWO_PI;
 			Vec3 out = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
 			Vec3 at = mouth.add(aim.scale(far)).add(out.scale(1.1 + far * 0.035));
 			Vec3 v = aim.scale(fast * 0.3).add(out.scale(0.1 + 0.1 * random.nextDouble())).add(along.scale(0.5));
-			level().addParticle(puff(i % 4 == 0 ? 0x0c0614 : beamColor(blowing, (float) far), i % 4 == 0 ? 2.2f : 1.7f), true, true, at.x, at.y, at.z, v.x, v.y, v.z);
+			level().addParticle(puff(i % 3 == 0 ? 0x0c0614 : beamColor(blowing, (float) far), 1.3f), true, true, at.x, at.y, at.z, v.x, v.y, v.z);
 		}
 		for (DragonKind kind : kinds) {
 			for (int n = 0; n < 4; n++) {
@@ -694,7 +694,10 @@ public class ElderDragon extends Dragon {
 			double r = 11 * (1 - 0.6 * t);
 			Vec3 at = mouth.add(aim.scale(4)).add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r));
 			Vec3 in = mouth.add(aim.scale(0.5)).subtract(at).scale(0.12).add(along);
-			level().addParticle(puff(i % 2 == 0 ? 0x0c0614 : kind.color, 1.5f), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
+			if (i % 4 == 0 && t < 0.7f) {
+				// Few of them, and none at the end: they would hide the beam.
+				level().addParticle(puff(i % 8 == 0 ? 0x0c0614 : kind.color, 1.1f), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
+			}
 			level().addParticle(ColorParticleOption.create(Dragons.SPARK, 0xff000000 | kind.hot), true, true, at.x, at.y, at.z, in.x, in.y, in.z);
 		}
 	}
@@ -705,10 +708,12 @@ public class ElderDragon extends Dragon {
 		Vec3 out = new Vec3(hit.getDirection().getUnitVec3f());
 		Vec3 a = Math.abs(out.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0), b = out.cross(a);
 		var ground = level().getBlockState(hit.getBlockPos());
-		for (int i = 0; i < 22; i++) {
+		// Whoever is in the middle of it still has to see something, above all its rider.
+		boolean close = at.distanceTo(shownMouth()) < 16;
+		for (int i = 0; i < (close ? 5 : 18); i++) {
 			double turn = random.nextDouble() * Mth.TWO_PI, v = 0.5 + 0.7 * random.nextDouble();
 			Vec3 way = a.scale(Math.cos(turn) * v).add(b.scale(Math.sin(turn) * v)).add(out.scale(0.1 + 0.4 * random.nextDouble()));
-			level().addParticle(puff(i % 4 == 0 ? 0x0c0614 : i % 4 == 1 ? 0xfff2d0 : isManyColored() ? color(blowing / 70f + i * 0.01f) : fire, 3.4f), true, true, at.x + out.x * 0.4, at.y + out.y * 0.4, at.z + out.z * 0.4, way.x, way.y, way.z);
+			level().addParticle(puff(i % 4 == 0 ? 0x0c0614 : i % 4 == 1 ? 0xfff2d0 : isManyColored() ? color(blowing / 70f + i * 0.01f) : fire, close ? 1.6f : 3.2f), true, true, at.x + out.x * 0.4, at.y + out.y * 0.4, at.z + out.z * 0.4, way.x, way.y, way.z);
 		}
 		if (!ground.isAir()) {
 			for (int i = 0; i < 26; i++) {
