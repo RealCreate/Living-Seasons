@@ -140,7 +140,7 @@ public class PeopleTest implements FabricClientGameTest {
 		server.runCommand("gamemode survival @p");
 		context.waitTicks(40);
 		check(town(server) != null, "This must be a village");
-		context.runOnClient(mc -> mc.options.renderDistance().set(12));
+		context.runOnClient(mc -> mc.options.renderDistance().set("farms".equals(System.getenv("LS_PART")) ? 6 : 12));
 		context.waitTicks(100);
 	}
 
@@ -303,10 +303,12 @@ public class PeopleTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		context.waitTicks(120);
 		int people = on(server, p -> {
-			long listed = all(p).stream().filter(HomeVillages::isCitizen).count();
-			log(listed + " of " + all(p).size() + " belong to the village");
-			all(p).stream().filter(v -> !HomeVillages.isCitizen(v)).forEach(v -> log("  not " + People.of(v) + " at " + v.blockPosition() + " in " + Towns.at(p.level(), v.blockPosition()) + ", the village is at " + town.center() + " " + Towns.land(p.level(), town)));
-			check(listed == all(p).size(), "All who live there are on the list");
+			// Someone from the wild outside may be in view too.
+			List<Villager> here = all(p).stream().filter(v -> Towns.at(p.level(), v.blockPosition()) != null || HomeVillages.isCitizen(v)).toList();
+			long listed = here.stream().filter(HomeVillages::isCitizen).count();
+			log(listed + " of " + here.size() + " belong to the village, and " + (all(p).size() - here.size()) + " live outside");
+			here.stream().filter(v -> !HomeVillages.isCitizen(v)).forEach(v -> log("  not " + People.of(v) + " at " + v.blockPosition()));
+			check(listed == here.size(), "All who live there are on the list");
 			return (int) listed;
 		});
 		// Beaten, but not dead. Not even by a zombie.
@@ -425,6 +427,7 @@ public class PeopleTest implements FabricClientGameTest {
 	private void farms(ClientGameTestContext context, TestServerContext server) {
 		Town town = town(server);
 		server.runCommand("gamerule spawn_mobs false");
+		context.runOnClient(mc -> mc.options.renderDistance().set(3)); // drawing all of it takes far longer than the farms do
 		for (boolean home : new boolean[]{true, false}) {
 			if (home) {
 				on(server, p -> {
@@ -433,52 +436,60 @@ public class PeopleTest implements FabricClientGameTest {
 					return 0;
 				});
 			}
-			int x = town.center().getX() + (home ? 0 : 600), z = town.center().getZ(), y = 190;
+			int x = town.center().getX() + (home ? 0 : 600), z = town.center().getZ();
+			// At home right above the houses, where everyone belongs to the village as soon as they are seen.
+			int y = home ? on(server, p -> Towns.land(p.level(), town).maxY()) - 3 : 190;
 			String where = home ? "in the home village" : "in the wild";
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p " + x + " " + (y + 8) + " " + z + " 0 40");
 			context.waitTicks(200);
 			server.runCommand("time set 2000");
 
-			// Two villagers with bread, their beds and one more.
-			box(server, x - 4, y, z - 4, x + 4, z + 4);
-			for (int i = 0; i < 4; i++) {
-				server.runCommand("setblock " + (x - 3 + i * 2) + " " + y + " " + (z + 2) + " white_bed[part=foot,facing=south]");
-				server.runCommand("setblock " + (x - 3 + i * 2) + " " + y + " " + (z + 3) + " white_bed[part=head,facing=south]");
-			}
-			AABB pen = new AABB(x - 4, y, z - 4, x + 5, y + 3, z + 5);
-			for (int i = 0; i < 2; i++) {
-				server.runCommand("summon villager " + (x + i) + ".5 " + y + " " + z + ".5 {Silent:1b,Inventory:[{id:\"minecraft:bread\",count:24}]}");
-			}
-			int bred = wait(context, server, 6000, p -> p.level().getEntitiesOfClass(Villager.class, pen, Villager::isBaby).size() > 0);
-			log("Breeder " + where + ": a child after " + bred + " ticks, " + on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen).stream().map(v -> People.of(v) + ", listed " + HomeVillages.isCitizen(v)).toList()));
-			check(bred < 6000, "Villagers must have children " + where);
-			server.runCommand("kill @e[type=villager,x=" + (x - 5) + ",y=" + (y - 1) + ",z=" + (z - 5) + ",dx=11,dy=5,dz=11]");
-			check(on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen, Villager::isAlive).isEmpty()), "The kill command must work on everyone");
-			server.runCommand("fill " + (x - 4) + " " + (y - 1) + " " + (z - 4) + " " + (x + 4) + " " + (y + 3) + " " + (z + 4) + " air");
+			if (!"iron".equals(System.getenv("LS_FARM"))) {
+				// Two villagers with bread, their beds and one more.
+				box(server, x - 4, y, z - 4, x + 4, z + 4);
+				for (int i = 0; i < 4; i++) {
+					server.runCommand("setblock " + (x - 3 + i * 2) + " " + y + " " + (z + 2) + " white_bed[part=foot,facing=south]");
+					server.runCommand("setblock " + (x - 3 + i * 2) + " " + y + " " + (z + 3) + " white_bed[part=head,facing=south]");
+				}
+				AABB pen = new AABB(x - 4, y, z - 4, x + 5, y + 3, z + 5);
+				for (int i = 0; i < 2; i++) {
+					server.runCommand("summon villager " + (x + i + 0.5) + " " + y + " " + (z + 0.5) + " {Silent:1b,Inventory:[{id:\"minecraft:bread\",count:24}]}");
+				}
+				int bred = wait(context, server, 6000, p -> p.level().getEntitiesOfClass(Villager.class, pen, Villager::isBaby).size() > 0);
+				log("Breeder " + where + ": a child after " + bred + " ticks, " + on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen).stream().map(v -> People.of(v) + ", listed " + HomeVillages.isCitizen(v)).toList()));
+				if (home) {
+					context.waitTicks(200);
+					check(on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen).stream().allMatch(HomeVillages::isCitizen)), "They must be on the list, as newcomers are right after moving in");
+				}
+				check(bred < 6000, "Villagers must have children " + where);
+				server.runCommand("kill @e[type=villager,x=" + (x - 5) + ",y=" + (y - 1) + ",z=" + (z - 5) + ",dx=11,dy=5,dz=11]");
+				check(on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen, Villager::isAlive).isEmpty()), "The kill command must work on everyone");
+				server.runCommand("fill " + (x - 4) + " " + (y - 1) + " " + (z - 4) + " " + (x + 4) + " " + (y + 3) + " " + (z + 4) + " air");
 
-			// Six cells, each with something to work at. They take the job, sell out, and restock.
-			server.runCommand("time set 2000");
-			String[] works = {"lectern", "smithing_table", "fletching_table", "cartography_table", "composter", "blast_furnace"};
-			server.runCommand("fill " + (x - 7) + " " + (y - 1) + " " + (z - 2) + " " + (x + 7) + " " + (y + 2) + " " + (z + 2) + " glass");
-			for (int i = 0; i < works.length; i++) {
-				int cx = x - 5 + i * 2;
-				server.runCommand("fill " + cx + " " + y + " " + z + " " + cx + " " + (y + 1) + " " + z + " air");
-				server.runCommand("setblock " + cx + " " + y + " " + (z + 1) + " " + works[i]);
-				server.runCommand("summon villager " + cx + ".5 " + y + " " + z + ".5 {Silent:1b}");
+				// Six cells, each with something to work at. They take the job, sell out, and restock.
+				server.runCommand("time set 2000");
+				String[] works = {"lectern", "smithing_table", "fletching_table", "cartography_table", "composter", "blast_furnace"};
+				server.runCommand("fill " + (x - 7) + " " + (y - 1) + " " + (z - 2) + " " + (x + 7) + " " + (y + 2) + " " + (z + 2) + " glass");
+				for (int i = 0; i < works.length; i++) {
+					int cx = x - 5 + i * 2;
+					server.runCommand("fill " + cx + " " + y + " " + z + " " + cx + " " + (y + 1) + " " + z + " air");
+					server.runCommand("setblock " + cx + " " + y + " " + (z + 1) + " " + works[i]);
+					server.runCommand("summon villager " + (cx + 0.5) + " " + y + " " + (z + 0.5) + " {Silent:1b}");
+				}
+				AABB hall = new AABB(x - 7, y, z - 2, x + 8, y + 2, z + 3);
+				int hired = wait(context, server, 3000, p -> p.level().getEntitiesOfClass(Villager.class, hall).stream().filter(v -> !v.getOffers().isEmpty()).count() == works.length);
+				check(hired < 3000, "Everyone in the hall must take a job " + where);
+				on(server, p -> {
+					p.level().getEntitiesOfClass(Villager.class, hall).forEach(v -> v.getOffers().forEach(net.minecraft.world.item.trading.MerchantOffer::setToOutOfStock));
+					return 0;
+				});
+				int restocked = wait(context, server, 5000, p -> p.level().getEntitiesOfClass(Villager.class, hall).stream().allMatch(v -> v.getOffers().stream().noneMatch(net.minecraft.world.item.trading.MerchantOffer::isOutOfStock)));
+				log("Trading hall " + where + ": jobs after " + hired + " ticks, restocked after " + restocked);
+				check(restocked < 5000, "A hall must restock " + where);
+				server.runCommand("kill @e[type=villager,x=" + (x - 8) + ",y=" + (y - 1) + ",z=" + (z - 3) + ",dx=17,dy=5,dz=7]");
+				server.runCommand("fill " + (x - 7) + " " + (y - 1) + " " + (z - 2) + " " + (x + 7) + " " + (y + 2) + " " + (z + 2) + " air");
 			}
-			AABB hall = new AABB(x - 7, y, z - 2, x + 8, y + 2, z + 3);
-			int hired = wait(context, server, 3000, p -> p.level().getEntitiesOfClass(Villager.class, hall).stream().filter(v -> !v.getOffers().isEmpty()).count() == works.length);
-			check(hired < 3000, "Everyone in the hall must take a job " + where);
-			on(server, p -> {
-				p.level().getEntitiesOfClass(Villager.class, hall).forEach(v -> v.getOffers().forEach(net.minecraft.world.item.trading.MerchantOffer::setToOutOfStock));
-				return 0;
-			});
-			int restocked = wait(context, server, 5000, p -> p.level().getEntitiesOfClass(Villager.class, hall).stream().allMatch(v -> v.getOffers().stream().noneMatch(net.minecraft.world.item.trading.MerchantOffer::isOutOfStock)));
-			log("Trading hall " + where + ": jobs after " + hired + " ticks, restocked after " + restocked);
-			check(restocked < 5000, "A hall must restock " + where);
-			server.runCommand("kill @e[type=villager,x=" + (x - 8) + ",y=" + (y - 1) + ",z=" + (z - 3) + ",dx=17,dy=5,dz=7]");
-			server.runCommand("fill " + (x - 7) + " " + (y - 1) + " " + (z - 2) + " " + (x + 7) + " " + (y + 2) + " " + (z + 2) + " air");
 
 			// Three villagers who slept, and a zombie that scares them.
 			server.runCommand("time set midnight");
@@ -488,9 +499,9 @@ public class PeopleTest implements FabricClientGameTest {
 			server.runCommand("fill " + x + " " + (y + 1) + " " + (z + 1) + " " + x + " " + (y + 1) + " " + (z + 3) + " air");
 			server.runCommand("fill " + x + " " + y + " " + (z + 4) + " " + x + " " + (y + 1) + " " + (z + 4) + " air");
 			for (int i = -1; i <= 1; i++) {
-				server.runCommand("summon villager " + (x + i) + ".5 " + y + " " + z + ".5 {Silent:1b}");
+				server.runCommand("summon villager " + (x + i + 0.5) + " " + y + " " + (z + 0.5) + " {Silent:1b}");
 			}
-			server.runCommand("summon zombie " + x + ".5 " + y + " " + (z + 4) + ".5 {Silent:1b,PersistenceRequired:1b}");
+			server.runCommand("summon zombie " + (x + 0.5) + " " + y + " " + (z + 4.5) + " {Silent:1b,PersistenceRequired:1b}");
 			AABB farm = new AABB(x - 16, y - 2, z - 16, x + 17, y + 14, z + 17);
 			on(server, p -> {
 				p.level().getEntitiesOfClass(Villager.class, farm).forEach(v -> v.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LAST_SLEPT, p.level().getGameTime()));
@@ -498,6 +509,9 @@ public class PeopleTest implements FabricClientGameTest {
 			});
 			int golem = wait(context, server, 1800, p -> !p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, farm).isEmpty());
 			log("Iron farm " + where + ": a golem after " + golem + " ticks");
+			log(on(server, p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, farm.inflate(16)).stream().map(e -> e.typeHolder().getRegisteredName() + " " + e.blockPosition().toShortString()
+				+ (e instanceof Villager v ? " scared " + v.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_HOSTILE) + " golem seen " + v.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.GOLEM_DETECTED_RECENTLY)
+				+ " slept " + v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LAST_SLEPT) + " listed " + HomeVillages.isCitizen(v) : "")).toList()).toString());
 			check(golem < 1800, "No iron golem came " + where);
 			on(server, p -> {
 				net.minecraft.world.entity.animal.golem.IronGolem g = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, farm).getFirst();
@@ -519,7 +533,8 @@ public class PeopleTest implements FabricClientGameTest {
 	private static int wait(ClientGameTestContext context, TestServerContext server, int most, java.util.function.Predicate<ServerPlayer> done) {
 		int ticks = 0;
 		while (ticks < most && !on(server, done::test)) {
-			context.waitTicks(20);
+			server.runCommand("tick sprint 20");
+			net.livingseasons.test.TestCompat.waitFor(context, server, s -> !s.tickRateManager().isSprinting(), 1200);
 			ticks += 20;
 		}
 		return ticks;
