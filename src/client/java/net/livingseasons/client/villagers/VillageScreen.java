@@ -5,7 +5,9 @@ import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.compat.DrawnScreen;
 import net.livingseasons.client.deeds.Seals;
+import net.livingseasons.client.people.PeopleClient;
 import net.livingseasons.client.skills.SkillIcons;
+import net.livingseasons.people.PeoplePayloads.HomeAsk;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.villagers.QuestBook;
 import net.livingseasons.villagers.QuestBook.Quest;
@@ -58,7 +60,7 @@ public class VillageScreen extends DrawnScreen {
 	private static final int QUESTS_SHOWN = 5;
 	private static final int VILLAGES_Y = 42;
 	private static final int VILLAGE_H = 26;
-	private static final int VILLAGES_SHOWN = 6;
+	private static final int VILLAGES_SHOWN = 5;
 
 	private VillagePayloads.@Nullable Offers master;
 	private final List<Hint> hints = new ArrayList<>();
@@ -176,6 +178,9 @@ public class VillageScreen extends DrawnScreen {
 			if (VillageArt.standing(master.points()) != Standing.OUTLAW) {
 				addRenderableWidget(new TradeButton());
 			}
+		}
+		if (master == null) {
+			addRenderableWidget(new HomeButton());
 		}
 		addRenderableWidget(new CloseRibbon());
 	}
@@ -507,6 +512,25 @@ public class VillageScreen extends DrawnScreen {
 				g.fill(bookX + 2 + i, bookY + 2 + i, bookX + 4 + i, bookY + 3 + i, color);
 				g.fill(bookX + 8 - i, bookY + 2 + i, bookX + 10 - i, bookY + 3 + i, color);
 			}
+		}
+	}
+
+	/** To the village where you live, or could live. */
+	private final class HomeButton extends BookButton {
+		HomeButton() {
+			super(LEFT + 21, 184, 120, 18, Component.translatable("livingseasons.home"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			PeopleClient.ask(HomeAsk.Wish.OPEN);
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			g.fill(bookX, bookY, bookX + bookW, bookY + 18, lit() ? 0xB0F6D676 : 0x305C8434);
+			g.outline(bookX, bookY, bookW, 18, Seals.GREEN);
+			Seals.centered(g, font, getMessage(), bookX + bookW / 2, bookY + 5, Seals.GREEN);
 		}
 	}
 

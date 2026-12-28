@@ -1,8 +1,13 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.people.People;
+import net.livingseasons.people.Talks;
 import net.livingseasons.villagers.Trading;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -10,10 +15,32 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Villagers trade by what their village thinks of you. */
 @Mixin(Villager.class)
 public abstract class VillagerMixin {
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void livingseasons$live(CallbackInfo ci) {
+		if (!((Villager) (Object) this).level().isClientSide()) {
+			People.tick((Villager) (Object) this);
+		}
+	}
+
+	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+	private void livingseasons$talk(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+		if (hand == InteractionHand.MAIN_HAND && Talks.meet(player, (Villager) (Object) this)) {
+			cir.setReturnValue(InteractionResult.SUCCESS);
+		}
+	}
+
+	@Inject(method = "getBreedOffspring(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/AgeableMob;)Lnet/minecraft/world/entity/npc/villager/Villager;", at = @At("RETURN"))
+	private void livingseasons$child(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<Villager> cir) {
+		if (cir.getReturnValue() != null && partner instanceof Villager other) {
+			People.baby(cir.getReturnValue(), (Villager) (Object) this, other);
+		}
+	}
+
 	@Inject(method = "startTrading", at = @At("HEAD"), cancellable = true)
 	private void livingseasons$begin(Player player, CallbackInfo ci) {
 		if (player instanceof ServerPlayer p && !Trading.begin((Villager) (Object) this, p)) {

@@ -20,6 +20,8 @@
 		"ToastInstanceAccessor",
 		"ToastInstanceMixin",
 		"ToastManagerMixin",
+		"VillagerRendererMixin",
+		"VillagerProfessionLayerMixin",
 		"MerchantScreenAccessor",
 		"MerchantScreenMixin",
 		"TradeOfferButtonMixin",

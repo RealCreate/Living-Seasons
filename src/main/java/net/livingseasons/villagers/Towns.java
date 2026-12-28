@@ -16,6 +16,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
+import net.livingseasons.worldgen.villages.VillagePieces;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -38,14 +41,26 @@ public final class Towns {
 	/** How far around its houses a village reaches. */
 	private static final int AROUND = 10;
 
-	/** @param id the same for as long as the world exists */
-	public record Town(String id, String name, ResourceKey<Level> dimension, BlockPos center) {
+	/**
+	 * @param id     the same for as long as the world exists
+	 * @param radius how far a place that players founded reaches, or 0 for a village that the world made
+	 */
+	public record Town(String id, String name, ResourceKey<Level> dimension, BlockPos center, int radius) {
 		static final Codec<Town> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("id").forGetter(Town::id),
 			Codec.STRING.fieldOf("name").forGetter(Town::name),
 			Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(Town::dimension),
-			BlockPos.CODEC.fieldOf("center").forGetter(Town::center)
+			BlockPos.CODEC.fieldOf("center").forGetter(Town::center),
+			Codec.INT.optionalFieldOf("radius", 0).forGetter(Town::radius)
 		).apply(i, Town::new));
+
+		public boolean isFounded() {
+			return radius > 0;
+		}
+
+		private boolean reaches(BlockPos pos) {
+			return Math.abs(pos.getX() - center.getX()) <= radius && Math.abs(pos.getZ() - center.getZ()) <= radius && Math.abs(pos.getY() - center.getY()) <= 24;
+		}
 	}
 
 	private static final AttachmentType<Map<String, Town>> BOOK = AttachmentRegistry.create(LivingSeasons.id("villages"), b -> b.persistent(
@@ -71,6 +86,11 @@ public final class Towns {
 
 	/** The village at a place, or null. Only looks at chunks that are there. */
 	public static @Nullable Town at(ServerLevel level, BlockPos pos) {
+		for (Town town : book(level.getServer()).values()) {
+			if (town.isFounded() && town.dimension() == level.dimension() && town.reaches(pos)) {
+				return town;
+			}
+		}
 		StructureStart start = start(level, pos);
 		if (start == null) {
 			return null;
@@ -83,11 +103,50 @@ public final class Towns {
 			return known;
 		}
 		BlockPos center = start.getBoundingBox().getCenter();
-		Town town = new Town(id, name(level, start.getBoundingBox(), center), level.dimension(), center);
+		Town town = new Town(id, name(level, start.getBoundingBox(), center), level.dimension(), center, 0);
 		Map<String, Town> book = book(server);
 		book.put(id, town);
 		server.overworld().setAttached(BOOK, book); // marks it for saving
 		return town;
+	}
+
+	/** Players begin a place of their own. */
+	public static Town found(ServerLevel level, BlockPos center, int radius) {
+		MinecraftServer server = level.getServer();
+		Town town = new Town(level.dimension().identifier() + "/camp/" + center.getX() + "," + center.getZ(), name(level, new BoundingBox(center), center), level.dimension(), center.immutable(), radius);
+		Map<String, Town> book = book(server);
+		book.put(town.id(), town);
+		server.overworld().setAttached(BOOK, book);
+		return town;
+	}
+
+	/** Whether a village that someone knows is this close. */
+	public static boolean isNear(ServerLevel level, BlockPos pos, int distance) {
+		return book(level.getServer()).values().stream().anyMatch(t -> t.dimension() == level.dimension() && Math.hypot(t.center().getX() - pos.getX(), t.center().getZ() - pos.getZ()) < distance);
+	}
+
+	/** The land a village stands on, or null while it can't be read. */
+	public static @Nullable BoundingBox land(ServerLevel level, Town town) {
+		if (town.isFounded()) {
+			return new BoundingBox(town.center()).inflatedBy(town.radius());
+		}
+		StructureStart start = start(level, town.center());
+		return start == null ? null : start.getBoundingBox();
+	}
+
+	/** How many homes a village has: counted for ours, and guessed from the beds elsewhere. */
+	public static int homes(ServerLevel level, Town town) {
+		StructureStart start = town.isFounded() ? null : start(level, town.center());
+		int homes = start == null ? -1 : VillagePieces.homes(start);
+		if (homes >= 0) {
+			return homes;
+		}
+		BoundingBox land = land(level, town);
+		if (land == null) {
+			return 0;
+		}
+		int reach = Math.max(land.getXSpan(), land.getZSpan()) / 2 + 1;
+		return (int) (level.getPoiManager().getInSquare(p -> p.is(PoiTypeIds.HOME), town.center(), reach, PoiManager.Occupancy.ANY).count() + 1) / 2;
 	}
 
 	/** Whether a block is part of a village's own buildings, and not of something a player built next to them. */

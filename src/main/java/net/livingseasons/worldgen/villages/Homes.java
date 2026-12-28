@@ -228,7 +228,7 @@ class Homes extends HouseArchitect {
 		}
 
 		// The rooms.
-		int beds = size == 0 ? 1 + pick(24, 2) : size == 1 ? 2 + pick(24, 2) : 3 + pick(24, 2);
+		int beds = size == 0 ? 2 : size == 1 ? 2 + pick(24, 2) : 3 + pick(24, 2);
 		work(shed ? null : side != null ? side : ground, extra, left);
 		Room sleep = two ? above : side != null && trade == Trade.NONE ? side : ground;
 		int put = 0;
@@ -979,7 +979,7 @@ class Homes extends HouseArchitect {
 		} else {
 			work(main, null, false);
 		}
-		int beds = 0, wanted = size == 0 ? 1 + pick(5, 2) : 2 + size;
+		int beds = 0, wanted = 2 + size;
 		for (int i = 0; i < wanted; i++) {
 			boolean done = false;
 			for (int h = huts.size() - 1; h >= 0 && !done; h--) {
@@ -1281,16 +1281,17 @@ class Homes extends HouseArchitect {
 
 	/** Those who live here stand in the room when the village appears. */
 	void settle(Room room, int beds) {
-		int people = beds <= 1 ? beds : (beds + (chance(70, 0.5) ? 1 : 0)) / 2;
+		// A couple in every home, and a child here and there. Who has only one bed lives alone.
+		int children = beds <= 1 ? 0 : chance(70, beds == 2 ? 0.2 : 0.45) ? 1 : 0;
+		int people = Math.min(beds, 2) + children;
 		for (int x = room.x0; x <= room.x1 && people > 0; x++) {
 			for (int z = room.z0; z <= room.z1 && people > 0; z++) {
 				if (kept.contains(new BlockPos(x, room.y, z)) && free(x, room.y, z)) {
-					while (people-- > 0) {
-						plan.dwellers.put(new BlockPos(x, room.y, z).offset(0, 0, 0), EntityTypes.VILLAGER);
-						if (people > 0) {
-							plan.more.merge(new BlockPos(x, room.y, z), 1, Integer::sum);
-						}
-					}
+					BlockPos at = new BlockPos(x, room.y, z);
+					plan.dwellers.put(at, EntityTypes.VILLAGER);
+					plan.more.put(at, people - 1);
+					plan.children.put(at, children);
+					people = 0;
 				}
 			}
 		}

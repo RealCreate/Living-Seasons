@@ -61,6 +61,7 @@ public class LivingSeasons implements ModInitializer {
 		LivingWorlds.init();
 		net.livingseasons.deeds.Deeds.init();
 		net.livingseasons.villagers.Villages.init();
+		net.livingseasons.people.People.init();
 		net.livingseasons.dragonfight.DragonFights.init();
 		net.livingseasons.caravans.Caravans.init();
 		net.livingseasons.band.Bands.init();

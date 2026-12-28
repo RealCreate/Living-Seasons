@@ -151,7 +151,7 @@ public final class Villages {
 		return player.getAttachedOrElse(RENOWN, Renown.NONE);
 	}
 
-	static long today(MinecraftServer server) {
+	public static long today(MinecraftServer server) {
 		return server.overworld().getOverworldClockTime() / 24000L;
 	}
 
@@ -178,6 +178,14 @@ public final class Villages {
 
 	public static Standing standing(ServerPlayer player, Town town) {
 		return entry(player, town).standing();
+	}
+
+	/** Someone who founded a place is at least this well liked there. */
+	public static void founder(ServerPlayer player, Town town, int points) {
+		Renown.Entry entry = entry(player, town);
+		if (entry.points() < points) {
+			player.setAttached(RENOWN, renown(player).with(town.id(), entry.withPoints(points)));
+		}
 	}
 
 	/** The village a player and a villager are in, if it cares about reputation. */

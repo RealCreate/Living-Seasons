@@ -54,8 +54,8 @@ public final class StoryBook {
 	public static final List<Chapter> CHAPTERS = List.of(
 		new Chapter("fire", Role.ROWAN, Items.CAMPFIRE, List.of(
 			step(Kind.VILLAGE, 1, 0, Items.BELL),
-			step(Kind.HELP, 1, 0, Items.WRITABLE_BOOK),
 			step(Kind.FIND, 1, 0, Items.SHIELD),
+			step(Kind.HELP, 1, 0, Items.WRITABLE_BOOK),
 			step(Kind.SLAY, 10, 0, Items.ROTTEN_FLESH, UNDEAD)),
 			List.of("emerald x 8", "rune")),
 		new Chapter("road", Role.TOLK, Items.COMPASS, List.of(

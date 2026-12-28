@@ -1,0 +1,40 @@
+package net.livingseasons.client.mixin;
+
+import net.livingseasons.client.people.PeopleClient;
+import net.livingseasons.people.People;
+import net.livingseasons.people.Person;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.npc.villager.Villager;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Villagers who are someone look like it, and show their name to whoever looks at them. */
+@Mixin(VillagerRenderer.class)
+public abstract class VillagerRendererMixin {
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V", at = @At("TAIL"))
+	private void livingseasons$person(Villager villager, VillagerRenderState state, float partial, CallbackInfo ci) {
+		Person person = People.of(villager);
+		state.setData(PeopleClient.SHOWN, person == null ? null : new PeopleClient.Shown(person));
+		Minecraft client = Minecraft.getInstance();
+		if (person != null && state.nameTag == null && !villager.isInvisible() && !client.options.hideGui && client.crosshairPickEntity == villager) {
+			state.nameTag = Component.literal(person.fullName());
+			state.nameTagAttachment = villager.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, villager.getYRot(partial));
+		}
+	}
+
+	@Inject(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)
+	private void livingseasons$skin(VillagerRenderState state, CallbackInfoReturnable<Identifier> cir) {
+		PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
+		if (shown != null) {
+			cir.setReturnValue(PeopleClient.skin(shown.person(), state.isBaby));
+		}
+	}
+}
