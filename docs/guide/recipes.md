@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -156,6 +156,17 @@ Use another stone in place of the stone bricks for eleven more looks. They all w
 </table>
 
 It leads your [companions and soldiers](quests.md#soldiers-and-the-war-horn).
+
+## Settlers' Banner
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/settlers_banner.png" alt="Settlers' Banner" width="300"></td>
+<td><b>Settlers' Banner</b><br>3 × any wool, 2 × Emerald, 2 × any log, any bed, Campfire</td>
+</tr>
+</table>
+
+Plant it to [found a camp of your own](villagers.md#found-a-camp).
 
 ## Dragon forge
 

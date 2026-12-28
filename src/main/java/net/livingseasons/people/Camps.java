@@ -194,12 +194,15 @@ public final class Camps {
 			}
 		}
 		BlockPos floor = middle.atY(y);
+		// What it stands on looks like the land around it.
+		BlockState land = level.getBlockState(onGround(level, middle).below());
+		BlockState soil = land.is(Blocks.GRASS_BLOCK) || !land.isCollisionShapeFullBlock(level, middle) || land.hasBlockEntity() || land.is(BlockTags.LEAVES) || land.is(BlockTags.LOGS) ? Blocks.GRASS_BLOCK.defaultBlockState() : land;
 		BlockState wool = Blocks.WOOL.pick(color).defaultBlockState(), white = Blocks.WOOL.white().defaultBlockState();
 		for (int a = -3; a <= 3; a++) {
 			for (int b = -2; b <= 2; b++) {
 				BlockPos at = floor.relative(ahead, a).relative(back, b);
 				for (BlockPos under = at.below(); under.getY() >= y - UNEVEN - 1 && level.getBlockState(under).canBeReplaced(); under = under.below()) {
-					level.setBlock(under, under.getY() == y - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
+					level.setBlock(under, soil.is(Blocks.GRASS_BLOCK) && under.getY() < y - 1 ? Blocks.DIRT.defaultBlockState() : soil, Block.UPDATE_ALL);
 				}
 				for (int up = 0; up <= 3; up++) {
 					// A roof that rises from both sides to a ridge.

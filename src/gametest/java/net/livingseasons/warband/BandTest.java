@@ -438,11 +438,6 @@ public class BandTest implements FabricClientGameTest {
 			server.runCommand("effect give @p resistance infinite 4 true");
 			put(server, trip.from().x(), trip.y()[0] + 2, trip.from().z(), 0, 10);
 			until(context, server, 40, p -> Stories.of(p).step() == 1, "A village must count");
-			on(server, p -> {
-				Stories.helped(p);
-				return 0;
-			});
-			check(on(server, p -> Stories.of(p).step()) == 2, "Now the knight");
 			until(context, server, 200, p -> Stories.of(p).target().isPresent(), "People along the road must have heard of the knight");
 			var target = on(server, p -> Stories.of(p).target().get());
 			System.out.println("[BandTest] the knight is said to be at " + target + ", the road leads to " + trip.to());
@@ -465,7 +460,12 @@ public class BandTest implements FabricClientGameTest {
 			context.getInput().resizeWindow(427, 240);
 			on(server, p -> allies(p).getFirst().interact(p, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO));
 			context.waitTicks(20);
-			check(on(server, p -> Bands.of(p).companion(Role.ROWAN) != null && p.getInventory().countItem(Bands.WAR_HORN) == 1 && Stories.of(p).step() == 3), "Rowan must join and bring the horn");
+			check(on(server, p -> Bands.of(p).companion(Role.ROWAN) != null && p.getInventory().countItem(Bands.WAR_HORN) == 1 && Stories.of(p).step() == 2), "Rowan must join and bring the horn");
+			on(server, p -> {
+				Stories.helped(p);
+				return 0;
+			});
+			check(on(server, p -> Stories.of(p).step()) == 3, "Now the undead");
 		}
 	}
 

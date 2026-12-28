@@ -8,11 +8,12 @@ The Chronicle and the leaderboard.
 
 ![The Chronicle, open at Ruins and Roads](../chronicle.png)
 
-468 advancements in 15 chapters, each with a reward that fits it. Many are about going out to see the world:
+484 advancements in 16 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
 - **Fur and Feather**: look at animals through a spyglass, from up to 128 blocks away, or ride them.
+- **Hearth and Home**: talks, jokes and wishes, and a home village of your own.
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 
 How it works:

@@ -24,7 +24,7 @@ Distances are blocks from the world's spawn point. The gear is a suggestion, not
 
 **Where:** up to 800 blocks
 
-House, farm and iron. First village, first runestone, first quests. Rowan the knight joins you.
+House, farm and iron. First village, first runestone, first quests. Rowan the knight waits there and joins you. Once you are a friend of a village, you can [make it your home](villagers.md#a-home-village).
 
 **You leave with:** iron gear, a [rune table](recipes.md#rune-table-and-runes), first runes.
 
