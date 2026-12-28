@@ -44,6 +44,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
@@ -117,6 +118,8 @@ final class RoadNetwork {
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> lateRoads = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<String, CompletableFuture<Optional<Road>>> drafts = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Road>>> tiles = new ConcurrentHashMap<>();
+	/** Where the wayshrine at each end of a road stands, see {@link OldStones}. */
+	final ConcurrentHashMap<Road, Map<Integer, Optional<OldStones.Place>>> wayshrines = new ConcurrentHashMap<>();
 
 	private final ConcurrentHashMap<Long, CompletableFuture<List<Site>>> sites = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Cell, CompletableFuture<Optional<Site>>> built = new ConcurrentHashMap<>();
