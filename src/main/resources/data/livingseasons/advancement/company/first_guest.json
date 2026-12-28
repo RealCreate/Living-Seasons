@@ -1,0 +1,1 @@
+{"parent":"livingseasons:company/root","display":{"icon":{"id":"minecraft:lead"},"title":"Mind the Tail","description":"Take another player up on your dragon","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

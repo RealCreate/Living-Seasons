@@ -182,6 +182,6 @@ Tools go the same way.
 - **Paths** have no last level, and there is always a next gift.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 644 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 656 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

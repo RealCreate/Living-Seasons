@@ -29,6 +29,7 @@
 			"net.livingseasons.warband.LoreTest",
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.dragon.ElderDragonTest",
+			"net.livingseasons.dragon.MultiplayerTest",
 			"net.livingseasons.dragon.DragonLifeTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.AlchemyTest",

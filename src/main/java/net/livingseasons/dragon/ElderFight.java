@@ -12,6 +12,7 @@ import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.livingseasons.skills.SkillsConfig;
+import net.livingseasons.together.Owed;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -19,10 +20,12 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,6 +108,7 @@ final class ElderFight {
 	private final RandomSource random;
 	private final ServerBossEvent bar;
 	private final Set<UUID> fighters = new LinkedHashSet<>();
+	private final Set<UUID> seers = new HashSet<>();
 	private final Map<UUID, Long> struck = new HashMap<>();
 	private final List<Ring> rings = new ArrayList<>();
 	private final List<Wave> waves = new ArrayList<>();
@@ -172,7 +176,12 @@ final class ElderFight {
 		if (clock % 10 == 0) {
 			bar(players);
 			for (ServerPlayer p : players) {
-				// Whoever could see it when it woke sees it to the end.
+				// Whoever could see it when it woke sees it to the end, also after they died and came back.
+				if (p.hasEffect(Elder.SIGHT)) {
+					seers.add(p.getUUID());
+				} else if (seers.contains(p.getUUID())) {
+					p.addEffect(new MobEffectInstance(Elder.SIGHT, 600));
+				}
 				if (p.hasEffect(Elder.SIGHT) && p.getEffect(Elder.SIGHT).endsWithin(300)) {
 					p.addEffect(new MobEffectInstance(Elder.SIGHT, 600));
 				}
@@ -568,7 +577,7 @@ final class ElderFight {
 		dragon.setHealth(dragon.getMaxHealth());
 	}
 
-	/** Nobody is left: it lies down again, or goes back to its friends. */
+	/** Nobody is left: it lies down again. */
 	private void lose() {
 		stop();
 		Component text = Component.translatable("livingseasons.elder.lost").withStyle(ChatFormatting.GRAY);
@@ -580,39 +589,58 @@ final class ElderFight {
 		dragon.goHome();
 	}
 
-	/** Beaten: it bows, and from now on it is the friend of everyone who fought. */
+	/**
+	 * Beaten: it bows, and everyone who fought has an elder dragon of their own from now on. The one that woke up follows
+	 * whoever woke it, more come down for the others, and after a while a wild one sleeps in the lair again.
+	 */
 	void win() {
 		stop();
-		ElderStory.State state = ElderStory.state(level.getServer());
+		MinecraftServer server = level.getServer();
+		ElderStory.State state = ElderStory.state(server);
 		boolean first = state.friends().isEmpty();
 		List<ServerPlayer> winners = new ArrayList<>();
+		List<ServerPlayer> fresh = new ArrayList<>();
 		for (UUID id : fighters) {
-			if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer p) {
+			if (server.getPlayerList().getPlayer(id) instanceof ServerPlayer p) {
 				winners.add(p);
 				if (!state.friends().contains(id)) {
-					state = state.friend(id);
+					fresh.add(p);
 				}
 			}
+			state = state.friend(id);
 		}
-		ElderStory.remember(level.getServer(), state);
-		ServerPlayer rider = winners.stream().filter(p -> p.getUUID().equals(waker)).findFirst().orElse(winners.isEmpty() ? null : winners.getFirst());
-		if (rider == null) {
-			dragon.goHome();
-			return;
-		}
-		dragon.belongTo(rider);
-		dragon.setOrderedToSit(true);
+		ElderStory.remember(server, state.beaten(server.overworld().getGameTime() + ElderConfig.INSTANCE.healMinutes * 1200L));
 		roar(List.of());
 		sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 8, 0.7f);
+		ServerPlayer rider = fresh.stream().filter(p -> p.getUUID().equals(waker)).findFirst().orElse(fresh.isEmpty() ? null : fresh.getFirst());
+		if (rider == null) {
+			dragon.discard(); // they all have one already
+		} else {
+			ElderStory.give(dragon, rider);
+			dragon.setOrderedToSit(true);
+			fresh.remove(rider);
+			arrive(fresh.stream().filter(p -> p.level() == level && p.isAlive() && here(p)).toList());
+		}
 		MutableComponent names = Component.empty();
 		for (int i = 0; i < winners.size(); i++) {
 			names.append(i == 0 ? "" : ", ").append(winners.get(i).getDisplayName());
-			reward(winners.get(i));
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(first ? "livingseasons.elder.won.first" : "livingseasons.elder.won", names).withStyle(ChatFormatting.GOLD), false);
+		fighters.forEach(id -> Owed.pay(server, id, "elder_dragon", net.livingseasons.together.Company.won(new CompoundTag(), fighters.size())));
+		if (!winners.isEmpty()) {
+			server.getPlayerList().broadcastSystemMessage(Component.translatable(first ? "livingseasons.elder.won.first" : "livingseasons.elder.won", names).withStyle(ChatFormatting.GOLD), false);
+		}
 	}
 
-	private void reward(ServerPlayer player) {
+	/** The dragons of the other winners come down around the arena. Whoever is not here now can call theirs. */
+	private void arrive(List<ServerPlayer> others) {
+		for (int i = 0; i < others.size(); i++) {
+			double a = Mth.TWO_PI * (i + 0.5) / others.size();
+			Vec3 at = center.add(Math.cos(a) * ORBIT, 20, Math.sin(a) * ORBIT);
+			ElderStory.bringOwn(others.get(i), at, (float) (a * Mth.RAD_TO_DEG) + 90);
+		}
+	}
+
+	static void reward(ServerPlayer player) {
 		player.getInventory().placeItemBackInInventory(new ItemStack(ElderItems.HORN), Prediction.SERVER_ONLY);
 		player.sendSystemMessage(Component.translatable("livingseasons.elder.friend").withStyle(ChatFormatting.LIGHT_PURPLE));
 		DragonSpoils.reward(player, 3);
