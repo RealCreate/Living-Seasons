@@ -56,7 +56,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 <table>
 <tr>
 <td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> that cut through the mountains</td>
-<td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with a crater full of lava</td>
+<td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with fire opals under the lava</td>
 </tr>
 <tr>
 <td><img src="docs/pictures/moonglow-grove.jpg" alt="Turquoise trees with glowing lights"><br><b>Moonglow Grove</b>, whose lights glow at night</td>
@@ -131,7 +131,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 <table>
 <tr>
 <td width="50%"><img src="docs/pictures/skills-book.png" alt="The skills book, open at Woodcutting"></td>
-<td width="50%"><img src="docs/rune-table.png" alt="The rune table, with a sword that has Sharpness VIII"></td>
+<td width="50%"><img src="docs/rune-table.png" alt="The rune table, about to carve three steps of Sharpness at once"></td>
 </tr>
 </table>
 
@@ -139,8 +139,8 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
-- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. Farms keep working as always.
-- **468 advancements** wait in a book of their own, each with a reward.
+- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
+- **653 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -165,9 +165,9 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 
 <p><img src="docs/pictures/dragon-breath.webp" alt="Dragons of all seven varieties breathing, one after the other" width="100%"></p>
 
-The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that gives every sword and tool a look of its own. The best gear takes all seven, and then the scales of the elder dragon.
+The dragon egg hatches. What you feed your dragon decides which of **seven varieties** it becomes, each with its own colors and breath. Once it is grown and you have the skills, saddle it and fly. Every variety has scales with their own power for your armor, and dust that gives every sword and tool a look of its own. A dragon follows you, or lies down and stays when you ask it to, and it jumps up when something attacks you. The best gear takes all seven, and then the scales of the elder dragon.
 
-<p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathing fire over a snowy forest at sunset" width="100%"></p>
+<p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathes a beam in the colors of all seven dragons over a snowy forest at sunset" width="100%"></p>
 
 Far out in the End sleeps the **elder dragon**. Every world has exactly one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to earn the right to ride it.
 
@@ -229,7 +229,7 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 | Key | What it does |
 |:---:|---|
 | <kbd>K</kbd> | Skills and paths |
-| <kbd>L</kbd> | The Chronicle, with all advancements |
+| <kbd>L</kbd> | The trophy hall, with all advancements |
 | <kbd>B</kbd> | Your book: what to do next, the story, your companions, map and recipes |
 | <kbd>V</kbd> | Your quests, the villages you know, and your home village |
 | <kbd>J</kbd> | Keep the season dial down |

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/moonglow","display":{"icon":{"id":"minecraft:amethyst_cluster"},"title":"Purple Teeth in the Grass","description":"Find the Amethyst Vale","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

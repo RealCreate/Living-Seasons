@@ -23,6 +23,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -117,6 +119,17 @@ public final class Dragons {
 		}
 	}
 
+	/** Client to server: the player clicked on a part of this dragon that is outside of the box that the game knows. */
+	public record Touch(int dragon) implements CustomPacketPayload {
+		public static final Type<Touch> TYPE = new Type<>(LivingSeasons.id("dragon_touch"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Touch> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Touch::dragon, Touch::new);
+
+		@Override
+		public Type<Touch> type() {
+			return TYPE;
+		}
+	}
+
 	private Dragons() {
 	}
 
@@ -137,6 +150,15 @@ public final class Dragons {
 		ServerPlayNetworking.registerGlobalReceiver(Shoot.TYPE, (payload, context) -> {
 			if (context.player().getVehicle() instanceof ElderDragon dragon && dragon.getControllingPassenger() == context.player()) {
 				dragon.shoot();
+			}
+		});
+		PayloadTypeRegistry.serverboundPlay().register(Touch.TYPE, Touch.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Touch.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			// The way of the eyes may be a moment old here, so only the distance counts: as far as its head and tail reach, and an arm.
+			if (player.level().getEntity(payload.dragon()) instanceof Dragon dragon && dragon.isAlive() && !player.isSpectator() && !player.isPassenger()
+				&& player.getEyePosition().distanceTo(dragon.position()) < 6.5 * dragon.size() + dragon.touchReach() + 2) {
+				player.interactOn(dragon, InteractionHand.MAIN_HAND, dragon.position());
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> deliver(handler.player));

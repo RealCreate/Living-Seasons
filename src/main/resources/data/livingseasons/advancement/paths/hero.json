@@ -1,0 +1,1 @@
+{"parent":"livingseasons:paths/friend","display":{"icon":{"id":"minecraft:golden_helmet"},"title":"They Named a Pig After You","description":"Become the hero of a village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

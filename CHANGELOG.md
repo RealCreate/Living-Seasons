@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.57.0
+## 1.58.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.
 
@@ -15,6 +15,33 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and
 - **16 new advancements** in a chapter of their own, Hearth and Home.
 - Villager breeders, trading halls and iron farms work as before, inside a home village too.
 - For servers: 8 home villages run at the same time at most, one for each player in the game. `homeRuns`, `mostHomesRunning`, `homeReach` and `homeSafe` in `config/livingseasons-villagers.json`.
+
+## 1.57.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Advancements have a look of their own.** Press **L** for the trophy hall: dark wood, green velvet, a pennant for every chapter, and your trophies on the shelves. The parchment book on **K** is for skills only, so the two are easy to tell apart.
+- **169 new advancements in seven new chapters**, 637 in all: the newest lands and volcanoes, danger and dungeons, carts, your own dragons, paths and the map, and our Nether and End. More for runes, potions and villages too.
+- Fixed: the desert temple, jungle temple, witch's hut, ocean monument and five village styles could not be earned in our own worlds, and so neither could the last page of Ruins and Roads.
+- **Skills say what to do.** Every skill tells in a few words how it grows, such as "Catch fish" or "Open treasure chests", in the list too until you have begun it. The bar says how much XP is missing. The names of some bonuses are clearer.
+- **Skills explained in five pictures**, on the first page a new player sees. Later the question mark brings them back.
+- **Runes explained in five pictures** at the rune table, the first time you use it and behind its question mark. Every rune also says where it goes and which steps it is for.
+- **Carve several steps in one go.** Click a step in the bar, or + and -, and the table shows what all of them take together. It costs the same as one by one, and if something is missing nothing is taken.
+- **No more "Too Expensive!"** A repair at the anvil never makes the next one dearer, and nothing there costs more than 30 levels.
+
+## 1.56.0
+
+For Minecraft 26.4 and 26.4.1. All of it is about dragons, those you hatch and the elder dragon.
+
+- **You can see from the back of the elder dragon.** In first person its saddle and the crystals on its back stood in your eyes. They are out of the way now.
+- **Easy to get on.** A click counts anywhere on a dragon, on its neck, its tail or a leg, and not only on a spot under its belly. Look at your dragon from close by and a small card shows its health and what a click does.
+- **New wings.** The skin of a wing is one piece, without gaps or parts that cut into each other, and it bends with the bones. The two pairs of the elder dragon keep clear of each other. On the ground the wings fold like those of a bird, low and close to the sides.
+- **Dragons turn in a bow.** They used to spin round almost at once, which was a mistake. A small one is still nimble, and a large one needs its time.
+- **Feet on the ground.** Every foot finds its own height, and on a slope the body lies along it.
+- **They can stay.** Sneak and right-click, and your dragon sits, then lies down, and after a while curls up and sleeps. The same click calls it along again. It also settles by itself when you stay in one place, and it no longer follows you at your heels.
+- **It protects you.** If something hurts you your dragon goes for it, also one that was lying down. Afterwards it goes back to its place.
+- **More life in them.** They tilt their heads, yawn, stretch their wings, shake themselves, sniff the ground, look around, wag their tails, blink, and are glad when you come back.
+- **A breath worthy of the elder dragon.** Light and seven threads of color run into its jaws, then it bursts out: a white beam in racing fire, with a ribbon for each of the seven wound around it, rings of light shooting along it, and the ground bursting where it strikes. The view shakes a little. The game's setting for distortion effects turns that down.
 
 ## 1.55.0
 

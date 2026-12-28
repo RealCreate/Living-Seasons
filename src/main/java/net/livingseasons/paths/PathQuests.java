@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.paths.PathGoals.Event;
 import net.livingseasons.paths.PathGoals.Goal;
 import net.minecraft.ChatFormatting;
@@ -185,6 +186,7 @@ public final class PathQuests {
 		Open done = quests.get(size);
 		// First the XP, so that the next quest fits the new level.
 		Paths.add(player, path, done.pay());
+		Deeds.event(player, "path_quest", path.id, 1);
 		replace(player, path, size, done);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.2f);
 		return true;

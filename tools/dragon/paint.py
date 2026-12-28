@@ -264,6 +264,8 @@ def paint(name, skin, face, p, here, bone):
             seam = math.floor(z) % 4 == 0
             return pick(k["belly"], (0 if seam else 1.3) + 1.4 * broad + 0.5 * fine), lit(k, 1, 0.55) if seam and name != "frost" else None
         return pick(k["hide"], t), marks(name, k, p, face)
+    if skin == "lid":
+        return pick(k["hide"], 0.4 if j == h - 1 else 1.4 + 1.3 * broad + 0.7 * fine), None
     if skin in ("plate", "jaw"):
         seam = math.floor(z) % 4 == 0
         if skin == "jaw" and face == "top":

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/olives","display":{"icon":{"id":"minecraft:green_candle"},"title":"Straight as Spears","description":"Find the Cypress Hills","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

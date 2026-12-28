@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/meadows","display":{"icon":{"id":"livingseasons:chorus_moss"},"title":"Everything Here Is Purple","description":"Find the Chorus Wilds","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/shrine","display":{"icon":{"id":"livingseasons:star_shard"},"title":"Still Warm from Falling","description":"Hold a star shard","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

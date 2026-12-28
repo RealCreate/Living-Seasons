@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/village","display":{"icon":{"id":"livingseasons:ender_amber"},"title":"The Ones Who Stayed","description":"Watch an Endling through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

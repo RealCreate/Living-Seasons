@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/ruins","display":{"icon":{"id":"minecraft:bone_block"},"title":"Too Large to Bury","description":"Find the bones of a dragon","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:newlands/palm_grove","display":{"icon":{"id":"minecraft:red_mushroom"},"title":"It Bleeds Red Sap","description":"Find the Dragon Blood Hills","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

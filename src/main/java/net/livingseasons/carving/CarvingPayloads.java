@@ -53,19 +53,20 @@ public final class CarvingPayloads {
 	}
 
 	/**
-	 * Client to server: carve the next step of this rune into the item in this slot of my inventory, or scrape the rune off.
+	 * Client to server: carve this rune into the item in this slot of my inventory up to a level, or scrape the rune off.
 	 *
 	 * @param level the level it has now, so that a second click on its way does nothing unexpected
+	 * @param to    the level it should have, one or several steps higher, or 0 to scrape it off
 	 */
-	public record Carve(BlockPos table, int slot, Holder<Enchantment> rune, int level, boolean scrape) implements CustomPacketPayload {
+	public record Carve(BlockPos table, int slot, Holder<Enchantment> rune, int level, int to) implements CustomPacketPayload {
 		public static final Type<Carve> TYPE = new Type<>(LivingSeasons.id("carving_carve"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Carve> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.table);
 			buf.writeVarInt(p.slot);
 			Enchantment.STREAM_CODEC.encode(buf, p.rune);
 			buf.writeVarInt(p.level);
-			buf.writeBoolean(p.scrape);
-		}, buf -> new Carve(buf.readBlockPos(), buf.readVarInt(), Enchantment.STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readBoolean()));
+			buf.writeVarInt(p.to);
+		}, buf -> new Carve(buf.readBlockPos(), buf.readVarInt(), Enchantment.STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt()));
 
 		@Override
 		public Type<Carve> type() {

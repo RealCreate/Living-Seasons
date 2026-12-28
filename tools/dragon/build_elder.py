@@ -136,6 +136,8 @@ def shape():
     box(chin, (-1, -1, 0), (2, 2, 7), "gold")
     pair("jowl_*", "jaw", (4.5, 1, -1), (-0.2, 0.5, 0), [((-1, -1, 0), (2, 2, 9), "horn"), ((-0.5, -0.5, 8), (1, 1, 5), "gold")])
     pair("brow_*", "head", (4, -4.5, -8.5), (0.34, -0.25, 0), [((-1, -2, -3), (3, 3, 8), "armor"), ((-0.5, -2.5, 4), (2, 2, 8), "horn"), ((0, -2, 11), (1, 1, 4), "ember")])
+    # Eyelids. They lie over the painted eyes, and DragonModel closes them.
+    pair("lid_*", "head", (5.5, -5, -10), (0, 0, 0), [((-0.75, 0, 0), (1, 5, 9), "lid")])
     pair("teeth_*", "head", (3, 2.3, -20.5), (0, 0, 0), [((0, 0, 0), (1, 5, 1), "tooth"), ((0, 0, 3), (1, 2, 1), "tooth"), ((0, 0, 5), (1, 4, 1), "tooth"), ((0, 0, 8), (1, 2, 1), "tooth"), ((0, 0, 10), (1, 3, 1), "tooth")])
     pair("under_*", "jaw", (2.4, 0, -17), (0, 0, 0), [((0, -2, 0), (1, 2, 1), "tooth"), ((0, -1, 4), (1, 1, 1), "tooth"), ((0, -2, 8), (1, 2, 1), "tooth")])
     pair("cheek_*", "head", (5.5, 0, 0), (0, 0.5, 0.1), [((-1, -6, 0), (1, 12, 13), "fin", ["east"])])
@@ -537,6 +539,11 @@ def paint(skin, face, x, y, z, i, j, w, h, name):
         if skin == "jaw" and face != "belly":
             return snout(face, x, y, z, i, j, w, h, name)
         return plate(face, x, y, z, i, j, w, h, name)
+    if skin == "lid":
+        s = hide(face, x, y, z, i, j, w, h, name)
+        s.one[:] = s.two[:] = 0
+        s.color[(h - j < 0.7) if face not in ("top", "belly") else np.zeros(x.shape, dtype=bool)] = rgb(HIDE)[0]
+        return s
     if skin in ("snout", "skull", "armor"):
         return globals()[skin](face, x, y, z, i, j, w, h, name)
     if skin == "gold":

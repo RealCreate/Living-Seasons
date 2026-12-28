@@ -21,6 +21,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,7 +29,8 @@ import java.util.Map;
 
 /**
  * Press K: an open book. The left page lists the skills of one chapter with their progress, the right page shows the chosen one: its
- * level, the road through the five titles, the trial ahead and the perks. Details are in tooltips.
+ * level, what makes it grow, the road through the five titles, the trial ahead and the perks. Details are in tooltips. The question
+ * mark turns the right page to a short explanation in pictures, which is also what a new player sees first.
  *
  * <p>Colors mean the same everywhere: gold is earned, green is progress, red is a trial, blue is a choice waiting for
  * you, and faded is still locked. The art comes from tools/ui/build_ui.py, which knows the same positions in parts.png.
@@ -37,21 +39,27 @@ public class SkillsScreen extends BookScreen {
 	private static final int TABS_Y = 40;
 	private static final int ROWS_Y = 59;
 	private static final int ROW_STEP = 24;
-	private static final int ROAD_Y = 92;
+	private static final int EFFECT_Y = 75;
+	private static final int ROAD_Y = 93;
 	private static final int TRIAL_Y = 119;
 	private static final int PERKS_Y = 163;
 	private static final int UPGRADES_Y = 128;
+	private static final int EXPLAIN_Y = 44;
+	private static final int EXPLAIN_STEP = 34;
 
 	private static Skill selected = Skill.WOODCUTTING;
 	/** The skill last looked at in each chapter, to come back to. */
 	private static final Map<Skill.Chapter, Skill> LAST = new EnumMap<>(Skill.Chapter.class);
 
+	private boolean opened;
 	private SkillData data = SkillData.EMPTY;
 	/** The perk clicked once. A perk is for good, so it takes a second click. */
 	private @Nullable Perk picked;
 	/** The same for an upgrade, and for starting a prestige. */
 	private @Nullable Upgrade pickedUpgrade;
 	private boolean prestigePicked;
+	/** Whether the right page explains how skills work. */
+	private boolean explaining;
 
 	public SkillsScreen(@Nullable Screen parent) {
 		super(Component.literal("Skills"), parent);
@@ -65,13 +73,22 @@ public class SkillsScreen extends BookScreen {
 			return;
 		}
 		data = Skills.data(minecraft.player);
+		if (!opened) {
+			opened = true;
+			explaining = Arrays.stream(Skill.values()).allMatch(s -> data.level(s) <= 1 && data.prestige(s) == 0);
+		}
 		open();
+		addRenderableWidget(new HelpButton());
 		for (Skill.Chapter chapter : Skill.Chapter.values()) {
 			addRenderableWidget(new ChapterTab(chapter));
 		}
 		List<Skill> skills = selected.chapter().skills();
 		for (int i = 0; i < skills.size(); i++) {
 			addRenderableWidget(new SkillRow(skills.get(i), ROWS_Y + i * ROW_STEP));
+		}
+		hints.clear();
+		if (explaining) {
+			return;
 		}
 		int open = Skills.openPerkTier(data, selected);
 		for (int tier = 0; tier < 2; tier++) {
@@ -97,19 +114,7 @@ public class SkillsScreen extends BookScreen {
 	}
 
 	private void addHints() {
-		hints.clear();
 		boolean again = data.prestige(selected) > 0;
-
-		hints.add(new Hint(LEFT + 2, 21, 13, 13, List.of(
-			gold("How skills work"),
-			text("Doing the work earns XP, and every level makes you better at it."),
-			text("Every 20 levels a trial blocks the road. Pass it to earn a new title and level on."),
-			text("At levels 40 and 80 you choose one of two perks."),
-			text("At level 100 a skill can start again, for points to spend on upgrades."),
-			Component.literal("Gold").withStyle(ChatFormatting.GOLD).append(plain(" earned   "))
-				.append(Component.literal("Green").withStyle(ChatFormatting.GREEN)).append(plain(" progress")),
-			Component.literal("Red").withStyle(ChatFormatting.RED).append(plain(" trial   "))
-				.append(Component.literal("Blue").withColor(TOOLTIP_BLUE)).append(plain(" your choice")))));
 
 		boolean felling = selected == Skill.WOODCUTTING && SkillsConfig.INSTANCE.treeFelling;
 		List<Component> effect = new ArrayList<>(List.of(
@@ -123,11 +128,11 @@ public class SkillsScreen extends BookScreen {
 				effect.add(plain("Bigger trees lose one log at a time. The shields below show when you can fell more, and giants come down from " + TreeFelling.giantsFrom() + "."));
 			}
 		}
-		hints.add(new Hint(RIGHT, 70, 110, 15, effect));
+		hints.add(new Hint(RIGHT, EFFECT_Y, 110, 15, effect));
 
 		if (hasSeasonBonus()) {
 			String season = selected.bonusSeason.displayName();
-			hints.add(new Hint(RIGHT + 114, 70, 48, 15, List.of(
+			hints.add(new Hint(RIGHT + 114, EFFECT_Y, 48, 15, List.of(
 				gold(season + " bonus"),
 				text(bonusPercent() + " XP in " + season.toLowerCase(Locale.ROOT) + ", the " + selected.bonusReason + "."),
 				seasonActive() ? Component.literal("Active now").withStyle(ChatFormatting.GREEN) : plain("Not active right now"))));
@@ -213,6 +218,11 @@ public class SkillsScreen extends BookScreen {
 		push(g);
 		pages(g);
 		drawContents(g);
+		if (explaining) {
+			drawExplanation(g);
+			g.pose().popMatrix();
+			return;
+		}
 		drawHeader(g);
 		drawEffect(g);
 		drawRoad(g);
@@ -223,8 +233,36 @@ public class SkillsScreen extends BookScreen {
 
 	private void drawContents(GuiGraphicsExtractor g) {
 		part(g, LEFT + 1, 33, 0, 160, 160, 7);
-		part(g, LEFT + 2, 20, 36, 134, 13, 13);
-		g.text(font, "?", LEFT + 6, 23, INK, false);
+	}
+
+	/** Five pictures with a line or two each: what to do, what it gives, and what comes at which level. */
+	private void drawExplanation(GuiGraphicsExtractor g) {
+		centered(g, Component.literal("How it works").withStyle(HEADING), RIGHT + PAGE_W / 2 - 6, 22, RED);
+		part(g, RIGHT + 1, 33, 0, 160, 160, 7);
+		boolean trials = trialsOn();
+		explain(g, 0, "Do the work", "Whatever you do makes its skill grow.");
+		g.item(SkillIcons.of(Skill.MINING), RIGHT + 5, EXPLAIN_Y + 5);
+		explain(g, 1, "Get better at it", "Every level makes you a little better.");
+		part(g, RIGHT, EXPLAIN_Y + EXPLAIN_STEP, 30, 54, 26, 26);
+		centered(g, Component.literal("+1"), RIGHT + 13, EXPLAIN_Y + EXPLAIN_STEP + 9, INK);
+		explain(g, 2, trials ? "Pass a trial" : "Earn a title", trials ? "A small task at levels 20, 40, 60 and 80." : "You get a new one every 20 levels.");
+		part(g, RIGHT + 2, EXPLAIN_Y + 2 * EXPLAIN_STEP + 1, 24, 0, 22, 24);
+		centered(g, Component.literal("20"), RIGHT + 14, EXPLAIN_Y + 2 * EXPLAIN_STEP + 8, 0xFFFFF0C8);
+		explain(g, 3, "Choose a perk", "Pick one of two, at level 40 and again at level 80.");
+		part(g, RIGHT, EXPLAIN_Y + 3 * EXPLAIN_STEP, 28, 26, 26, 26);
+		g.item(SkillIcons.of(Perk.LOG_CARRIER), RIGHT + 5, EXPLAIN_Y + 3 * EXPLAIN_STEP + 5);
+		explain(g, 4, "Start again", "At level 100, to earn extra upgrades.");
+		part(g, RIGHT + 2, EXPLAIN_Y + 4 * EXPLAIN_STEP + 1, 0, 0, 22, 24);
+		centered(g, Component.literal("100"), RIGHT + 14, EXPLAIN_Y + 4 * EXPLAIN_STEP + 8, INK);
+	}
+
+	private void explain(GuiGraphicsExtractor g, int i, String title, String text) {
+		int y = EXPLAIN_Y + i * EXPLAIN_STEP;
+		g.text(font, title, RIGHT + 32, y - 1, i == 2 ? RED : i == 3 ? BLUE : GOLD_INK, false);
+		List<FormattedCharSequence> lines = font.split(Component.literal(text), PAGE_W - 30);
+		for (int k = 0; k < Math.min(3, lines.size()); k++) {
+			g.text(font, lines.get(k), RIGHT + 32, y + 9 + k * 9, INK, false);
+		}
 	}
 
 	private void drawHeader(GuiGraphicsExtractor g) {
@@ -237,8 +275,10 @@ public class SkillsScreen extends BookScreen {
 		part(g, RIGHT + 122, 19, 30, 54, 26, 26);
 		centered(g, Component.literal(String.valueOf(level)), RIGHT + 135, 28, INK);
 
+		// What to do for it, right below the bar.
+		centered(g, Component.literal(unlearned(data, selected) ? "Learn it from a scroll in the End" : Skills.howTo(selected)), RIGHT + PAGE_W / 2, 64, INK);
 		if (Prestige.ready(data, selected)) {
-			return; // The prestige button takes this place.
+			return; // The prestige button takes the place of the bar.
 		}
 		int xp = data.xp(selected);
 		int prestige = data.prestige(selected);
@@ -247,24 +287,25 @@ public class SkillsScreen extends BookScreen {
 		boolean max = level >= Skill.MAX_LEVEL;
 		boolean capped = atCap(data, selected);
 		float frac = max || capped ? 1f : Math.clamp((xp - from) / (float) span, 0f, 1f);
-		bar(g, RIGHT, 50, PAGE_W, 8, frac, max ? GOLD : capped ? RED : GREEN, max ? GOLD_LIGHT : capped ? 0xFFCC523A : GREEN_LIGHT);
-		String below = unlearned(data, selected) ? "Learn it from a scroll in the End" : max ? "Highest level" : capped ? "Pass the trial to level on" : (xp - from) + " / " + span + " XP to level " + (level + 1);
-		centered(g, Component.literal(below), RIGHT + PAGE_W / 2, 60, capped ? RED : FADED);
+		bar(g, RIGHT, 49, PAGE_W, 13, frac, max ? GOLD : capped ? RED : GREEN, max ? GOLD_LIGHT : capped ? 0xFFCC523A : GREEN_LIGHT);
+		String in = max ? "Highest level" : capped ? "Pass the trial to level on" : (from + span - xp) + " XP to level " + (level + 1);
+		g.text(font, in, RIGHT + (PAGE_W - font.width(in)) / 2, 52, 0xFFFFF6DC, true);
 	}
 
 	private void drawEffect(GuiGraphicsExtractor g) {
-		g.fill(RIGHT, 70, RIGHT + 110, 85, 0x24785020);
-		g.text(font, Skills.effectName(selected), RIGHT + 4, 74, INK, false);
+		int y = EFFECT_Y;
+		g.fill(RIGHT, y, RIGHT + 110, y + 15, 0x24785020);
+		g.text(font, Skills.effectName(selected), RIGHT + 4, y + 4, INK, false);
 		String value = Skills.effectValue(selected, data.power(selected));
-		g.text(font, value, RIGHT + 106 - font.width(value), 74, GREEN, false);
+		g.text(font, value, RIGHT + 106 - font.width(value), y + 4, GREEN, false);
 		if (hasSeasonBonus()) {
 			boolean active = seasonActive();
-			g.fill(RIGHT + 114, 70, RIGHT + PAGE_W, 85, active ? 0x505C8434 : 0x24785020);
-			g.item(SkillIcons.of(selected.bonusSeason), RIGHT + 115, 69);
+			g.fill(RIGHT + 114, y, RIGHT + PAGE_W, y + 15, active ? 0x505C8434 : 0x24785020);
+			g.item(SkillIcons.of(selected.bonusSeason), RIGHT + 115, y - 1);
 			if (!active) {
-				g.fill(RIGHT + 115, 70, RIGHT + 131, 85, VEIL);
+				g.fill(RIGHT + 115, y, RIGHT + 131, y + 15, VEIL);
 			}
-			g.text(font, bonusPercent(), RIGHT + 134, 74, active ? GREEN : FADED, false);
+			g.text(font, bonusPercent(), RIGHT + 134, y + 4, active ? GREEN : FADED, false);
 		}
 	}
 
@@ -356,13 +397,43 @@ public class SkillsScreen extends BookScreen {
 	}
 
 	private void select(Skill skill) {
-		if (selected != skill) {
+		if (selected != skill || explaining) {
+			explaining = false;
 			selected = skill;
 			LAST.put(skill.chapter(), skill);
 			picked = null;
 			pickedUpgrade = null;
 			prestigePicked = false;
 			rebuildWidgets();
+		}
+	}
+
+	/** Explains skills on the right page, or goes back to the chosen skill. */
+	private final class HelpButton extends ExplainedButton {
+		HelpButton() {
+			super(LEFT + 2, 20, 13, 13, Component.literal("How skills work"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			explaining = !explaining;
+			rebuildWidgets();
+		}
+
+		@Override
+		List<Component> lines() {
+			return List.of(gold("How skills work"),
+				Component.literal("Gold").withStyle(ChatFormatting.GOLD).append(plain(" earned   "))
+					.append(Component.literal("Green").withStyle(ChatFormatting.GREEN)).append(plain(" progress")),
+				Component.literal("Red").withStyle(ChatFormatting.RED).append(plain(" trial   "))
+					.append(Component.literal("Blue").withColor(TOOLTIP_BLUE)).append(plain(" your choice")),
+				Component.literal(explaining ? "Click to go back" : "Click to read more").withColor(TOOLTIP_BLUE));
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			part(g, bookX, bookY, explaining || lit() ? 51 : 36, 134, 13, 13);
+			g.text(font, "?", bookX + 4, bookY + 3, INK, false);
 		}
 	}
 
@@ -412,7 +483,7 @@ public class SkillsScreen extends BookScreen {
 		void drawInBook(GuiGraphicsExtractor g) {
 			int x = bookX;
 			int y = bookY;
-			if (skill == selected) {
+			if (skill == selected && !explaining) {
 				part(g, x, y, 0, 86, 164, 23);
 			} else if (lit()) {
 				part(g, x, y, 0, 110, 164, 23);
@@ -430,6 +501,11 @@ public class SkillsScreen extends BookScreen {
 				g.text(font, number, x + 145 - font.width(number), y + 4, GOLD_INK, false);
 			}
 
+			if (level <= 1 && data.xp(skill) == 0 && data.prestige(skill) == 0) {
+				// Not begun: how to begin says more than an empty bar.
+				g.text(font, unlearned(data, skill) ? "Learned in the End" : Skills.howTo(skill), x + 25, y + 12, FADED, false);
+				return;
+			}
 			// Five parts, one per title: gold when earned, green while you work on it, red while its trial blocks you.
 			for (int i = 0; i < 5; i++) {
 				Milestone m = milestone(i, data, skill);
@@ -447,7 +523,7 @@ public class SkillsScreen extends BookScreen {
 	/** Takes the place of the XP bar at level 100. */
 	private final class PrestigeButton extends ExplainedButton {
 		PrestigeButton() {
-			super(RIGHT, 49, PAGE_W, 18, Component.literal("Begin Prestige " + Prestige.roman(data.prestige(selected) + 1)));
+			super(RIGHT, 47, PAGE_W, 16, Component.literal("Begin Prestige " + Prestige.roman(data.prestige(selected) + 1)));
 		}
 
 		@Override
@@ -474,9 +550,9 @@ public class SkillsScreen extends BookScreen {
 
 		@Override
 		void drawInBook(GuiGraphicsExtractor g) {
-			g.fill(bookX, bookY, bookX + bookW, bookY + 18, prestigePicked ? 0xB0F6D676 : lit() ? 0x60F6D676 : 0x302C4E8E);
-			g.outline(bookX, bookY, bookW, 18, BLUE);
-			centered(g, prestigePicked ? Component.literal("Click again to begin") : getMessage(), bookX + bookW / 2, bookY + 5, BLUE);
+			g.fill(bookX, bookY, bookX + bookW, bookY + 16, prestigePicked ? 0xB0F6D676 : lit() ? 0x60F6D676 : 0x302C4E8E);
+			g.outline(bookX, bookY, bookW, 16, BLUE);
+			centered(g, prestigePicked ? Component.literal("Click again to begin") : getMessage(), bookX + bookW / 2, bookY + 4, BLUE);
 		}
 	}
 

@@ -59,7 +59,7 @@ public final class Heralds {
 		return Component.literal("◆ ").withStyle(s -> s.withColor(color(AdvancementType.TASK)))
 			.append(Component.literal("What you did before already earned you ").withStyle(ChatFormatting.GRAY))
 			.append(Component.literal(count == 1 ? "1 advancement" : count + " advancements").withStyle(s -> s.withColor(color(AdvancementType.CHALLENGE)).withBold(true)))
-			.append(Component.literal(". See them in the Chronicle: press ").withStyle(ChatFormatting.GRAY))
+			.append(Component.literal(". See them in the trophy hall: press ").withStyle(ChatFormatting.GRAY))
 			.append(Component.keybind("key.advancements").withStyle(ChatFormatting.WHITE));
 	}
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/grown","display":{"icon":{"id":"livingseasons:void_scale"},"title":"Child of the Dark","description":"Raise a dragon of the void","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

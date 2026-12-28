@@ -34,30 +34,37 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The Chronicle, which opens instead of the game's advancements screen (L). The left page lists the chapters with their progress, the right page shows the seals of one chapter:
- * a coin for a deed, a shield for a feat, a star for a legend, in metal once you earned it. Details are in tooltips.
- * After our own chapters come those of the game and of data packs. The last page is the leaderboard.
+ * The trophy hall, which opens instead of the game's advancements screen (L): a case of dark wood and green velvet, so that nobody takes it
+ * for the parchment of the skills book (K). Above hangs a pennant for each chapter, and on the shelves stand its seals: a coin for a
+ * deed, a shield for a feat, a star for a legend, in metal once you earned it. Details are in tooltips.
+ * After our own chapters come those of the game and of data packs. A button leads to the leaderboard.
  */
 public class DeedsScreen extends DrawnScreen {
-	private static final Identifier BOOK = LivingSeasons.id("textures/gui/skills/book.png");
-	private static final Identifier PARTS = LivingSeasons.id("textures/gui/skills/parts.png");
+	private static final Identifier CASE = LivingSeasons.id("textures/gui/deeds/case.png");
+	private static final Identifier PARTS = LivingSeasons.id("textures/gui/deeds/parts.png");
 	private static final Identifier TOOLTIP = LivingSeasons.id("skills");
 
-	private static final int BOOK_W = 400;
-	private static final int BOOK_H = 228;
-	private static final int LEFT = 20;
-	private static final int RIGHT = 217;
-	private static final int PAGE_W = 162;
-	private static final int ROWS = 7;
-	private static final int ROWS_Y = 39;
-	private static final int ROW_STEP = 22;
-	private static final int COLUMNS = 6;
-	private static final int CELL = 27;
-	private static final int GRID_Y = 63;
-	private static final int PER_PAGE = COLUMNS * 5;
-	private static final int FOOT_Y = 197;
-	/** Laid over an item to fade it into its seal. */
-	private static final int VEIL = 0x90D4BC90;
+	private static final int CASE_W = 400;
+	private static final int CASE_H = 228;
+	private static final int MIDDLE = CASE_W / 2;
+	private static final int PENNANTS = 11;
+	private static final int PENNANT_X = 36;
+	private static final int PENNANT_Y = 33;
+	private static final int PENNANT_STEP = 30;
+	private static final int CLOTHS = 5;
+	private static final int COLUMNS = 13;
+	private static final int ROWS = 3;
+	private static final int CELL_W = 27;
+	private static final int CELL_H = 33;
+	private static final int GRID_X = 25;
+	private static final int GRID_Y = 114;
+	private static final int PER_PAGE = COLUMNS * ROWS;
+
+	private static final int PALE = 0xFFEADFC4;
+	private static final int DIM = 0xFF9DB8A6;
+	private static final int GOLD = 0xFFF6D676;
+	/** Laid over an item to fade it into the velvet. */
+	private static final int VEIL = 0x90163A2E;
 
 	private record Seal(AdvancementType type, ItemStack icon, Component title, Component description, List<DeedBook.Reward> reward,
 		@Nullable AdvancementProgress progress) {
@@ -77,8 +84,8 @@ public class DeedsScreen extends DrawnScreen {
 	}
 
 	private static int selected;
-	private static int leftPage;
-	private static int rightPage;
+	private static int pennantPage;
+	private static int shelfPage;
 	private static boolean hall;
 
 	private List<Chapter> chapters = List.of();
@@ -90,7 +97,7 @@ public class DeedsScreen extends DrawnScreen {
 	private final @Nullable Screen parent;
 
 	public DeedsScreen(@Nullable Screen parent) {
-		super(Component.literal("Chronicle"));
+		super(Component.literal("Trophy Hall"));
 		this.parent = parent;
 	}
 
@@ -164,29 +171,30 @@ public class DeedsScreen extends DrawnScreen {
 	protected void init() {
 		chapters = read();
 		selected = Math.clamp(selected, 0, Math.max(0, chapters.size() - 1));
-		scale = Math.min(1f, Math.min((width - 4) / (float) BOOK_W, (height - 4) / (float) BOOK_H));
-		originX = Math.round((width - BOOK_W * scale) / 2f);
-		originY = Math.round((height - BOOK_H * scale) / 2f);
+		scale = Math.min(1f, Math.min((width - 4) / (float) CASE_W, (height - 4) / (float) CASE_H));
+		originX = Math.round((width - CASE_W * scale) / 2f);
+		originY = Math.round((height - CASE_H * scale) / 2f);
 
-		int leftPages = pages(chapters.size(), ROWS);
-		leftPage = Math.clamp(leftPage, 0, leftPages - 1);
-		for (int i = 0; i < ROWS && leftPage * ROWS + i < chapters.size(); i++) {
-			addRenderableWidget(new Row(leftPage * ROWS + i, ROWS_Y + i * ROW_STEP));
+		int pennantPages = pages(chapters.size(), PENNANTS);
+		pennantPage = Math.clamp(pennantPage, 0, pennantPages - 1);
+		for (int i = 0; i < PENNANTS && pennantPage * PENNANTS + i < chapters.size(); i++) {
+			addRenderableWidget(new Pennant(pennantPage * PENNANTS + i, PENNANT_X + i * PENNANT_STEP));
 		}
-		if (leftPages > 1) {
-			addRenderableWidget(new Arrow(LEFT + 4, FOOT_Y, true, () -> leftPage = (leftPage + leftPages - 1) % leftPages));
-			addRenderableWidget(new Arrow(LEFT + PAGE_W - 18, FOOT_Y, false, () -> leftPage = (leftPage + 1) % leftPages));
+		if (pennantPages > 1) {
+			addRenderableWidget(new Arrow(16, 46, true, () -> pennantPage = (pennantPage + pennantPages - 1) % pennantPages));
+			addRenderableWidget(new Arrow(370, 46, false, () -> pennantPage = (pennantPage + 1) % pennantPages));
 		}
-		addRenderableWidget(new HallButton());
+		addRenderableWidget(new RenownButton());
+		addRenderableWidget(new CloseButton());
 		Chapter chapter = chapter();
 		if (chapter == null) {
 			addRenderableWidget(new Pin());
 		} else {
-			int rightPages = pages(chapter.seals.size(), PER_PAGE);
-			rightPage = Math.clamp(rightPage, 0, rightPages - 1);
-			if (rightPages > 1) {
-				addRenderableWidget(new Arrow(RIGHT + 50, 200, true, () -> rightPage = (rightPage + rightPages - 1) % rightPages));
-				addRenderableWidget(new Arrow(RIGHT + PAGE_W - 64, 200, false, () -> rightPage = (rightPage + 1) % rightPages));
+			int shelfPages = pages(chapter.seals.size(), PER_PAGE);
+			shelfPage = Math.clamp(shelfPage, 0, shelfPages - 1);
+			if (shelfPages > 1) {
+				addRenderableWidget(new Arrow(16, 84, true, () -> shelfPage = (shelfPage + shelfPages - 1) % shelfPages));
+				addRenderableWidget(new Arrow(370, 84, false, () -> shelfPage = (shelfPage + 1) % shelfPages));
 			}
 		}
 	}
@@ -202,12 +210,11 @@ public class DeedsScreen extends DrawnScreen {
 	@Override
 	protected void drawBehind(GuiGraphicsExtractor g) {
 		push(g);
-		ClientCompat.blit(g, BOOK, 0, 0, 0, 0, BOOK_W, BOOK_H, 512, 256);
-		Seals.centered(g, font, Seals.heading(font, Component.literal("Chronicle"), PAGE_W), LEFT + PAGE_W / 2, 21, Seals.RED);
-		part(g, LEFT + 1, 31, 0, 160, 160, 7);
+		ClientCompat.blit(g, CASE, 0, 0, 0, 0, CASE_W, CASE_H, 512, 256);
+		Seals.centered(g, font, Seals.heading(font, title, 150), MIDDLE, 7, GOLD);
 		Chapter chapter = chapter();
 		if (chapter == null) {
-			drawHall(g);
+			drawRenown(g);
 		} else {
 			drawChapter(g, chapter);
 		}
@@ -215,62 +222,79 @@ public class DeedsScreen extends DrawnScreen {
 	}
 
 	private void drawChapter(GuiGraphicsExtractor g, Chapter chapter) {
-		int middle = RIGHT + PAGE_W / 2;
-		Seals.centered(g, font, Seals.heading(font, chapter.title, PAGE_W), middle, 21, Seals.RED);
-		// Data packs like long descriptions. One line is enough here.
-		Seals.centered(g, font, Component.literal(Seals.cut(font, chapter.description.getString(), PAGE_W)), middle, 36, Seals.FADED);
+		Seals.centered(g, font, Seals.heading(font, chapter.title, 320), MIDDLE, 80, GOLD);
 		int done = chapter.done();
 		int all = chapter.seals.size();
-		String count = done + " / " + all;
-		int bar = PAGE_W - font.width(count) - 5;
-		bar(g, RIGHT, 50, bar, 7, all == 0 ? 0 : done / (float) all, done == all);
-		g.text(font, count, RIGHT + bar + 5, 50, done == all ? Seals.GOLD_INK : Seals.INK, false);
-
-		for (int i = 0; i < PER_PAGE && rightPage * PER_PAGE + i < all; i++) {
-			Seal seal = chapter.seals.get(rightPage * PER_PAGE + i);
-			int x = RIGHT + i % COLUMNS * CELL;
-			int y = GRID_Y + i / COLUMNS * CELL;
-			Seals.seal(g, x, y, seal.type, seal.done() ? Seals.State.EARNED : seal.started() ? Seals.State.STARTED : Seals.State.NOT_YET);
-			g.item(seal.icon, x + 5, y + 5);
-			if (!seal.done()) {
-				g.fill(x + 5, y + 5, x + 21, y + 21, VEIL);
-				if (seal.started()) {
-					bar(g, x + 3, y + 21, 20, 4, seal.progress.getPercent(), false);
-				}
-			}
-		}
 		int pages = pages(all, PER_PAGE);
+		// Data packs like long descriptions. One line is enough here.
+		Seals.centered(g, font, Component.literal(Seals.cut(font, chapter.description.getString(), 320)), MIDDLE, 94, DIM);
+		String count = done + " / " + all;
+		int bar = 180;
+		bar(g, MIDDLE - bar / 2, 105, bar, 6, all == 0 ? 0 : done / (float) all, all > 0 && done == all);
+		g.text(font, count, MIDDLE + bar / 2 + 6, 104, done == all ? GOLD : PALE, false);
 		if (pages > 1) {
-			Seals.centered(g, font, Component.literal((rightPage + 1) + " / " + pages), middle, 202, Seals.FADED);
+			String page = "Shelf " + (shelfPage + 1) + " of " + pages;
+			g.text(font, page, MIDDLE - bar / 2 - 6 - font.width(page), 104, DIM, false);
+		}
+		for (int row = 0; row < ROWS; row++) {
+			ClientCompat.blit(g, CASE, 22, GRID_Y + row * CELL_H + 25, 0, 232, 356, 6, 512, 256);
+		}
+		for (int i = 0; i < PER_PAGE && shelfPage * PER_PAGE + i < all; i++) {
+			Seal seal = chapter.seals.get(shelfPage * PER_PAGE + i);
+			int x = GRID_X + i % COLUMNS * CELL_W;
+			int y = GRID_Y + i / COLUMNS * CELL_H;
+			if (seal.done()) {
+				Seals.seal(g, x, y, seal.type, Seals.State.EARNED);
+				g.item(seal.icon, x + 5, y + 5);
+				continue;
+			}
+			part(g, x, y, seal.started() ? 144 : 172, seal.type == AdvancementType.TASK ? 0 : seal.type == AdvancementType.GOAL ? 28 : 56, 26, 26);
+			g.item(seal.icon, x + 5, y + 5);
+			g.fill(x + 5, y + 5, x + 21, y + 21, VEIL);
+			if (seal.started()) {
+				bar(g, x + 3, y + 21, 20, 4, seal.progress.getPercent(), false);
+			}
 		}
 	}
 
-	private void drawHall(GuiGraphicsExtractor g) {
-		Seals.centered(g, font, Seals.heading(font, Component.literal("Hall of Renown"), PAGE_W), RIGHT + PAGE_W / 2, 21, Seals.RED);
-		Seals.centered(g, font, Component.literal("Deed 1, feat 3, legend 10"), RIGHT + PAGE_W / 2, 36, Seals.FADED);
+	private void drawRenown(GuiGraphicsExtractor g) {
+		Seals.centered(g, font, Seals.heading(font, Component.literal("Hall of Renown"), 320), MIDDLE, 80, GOLD);
+		Seals.centered(g, font, Component.literal("Coin 1, shield 3, star 10"), MIDDLE, 94, DIM);
 		List<Standings.Entry> entries = Leaderboard.entries();
 		String me = minecraft == null || minecraft.player == null ? "" : minecraft.player.getScoreboardName();
-		for (int i = 0; i < Math.min(9, entries.size()); i++) {
-			Leaderboard.row(g, font, entries.get(i), i + 1, RIGHT + 2, 50 + i * 15, PAGE_W - 4, entries.get(i).name().equals(me));
+		for (int i = 0; i < Math.min(10, entries.size()); i++) {
+			int x = i < 5 ? 36 : 208;
+			int y = 110 + i % 5 * 17;
+			g.fill(x - 2, y - 1, x + 158, y + 14, 0x50081812);
+			Leaderboard.row(g, font, entries.get(i), i + 1, x, y, 156, entries.get(i).name().equals(me), PALE, GOLD);
 		}
 	}
 
 	@Override
 	protected void drawFront(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		int x = (int) Math.floor((mouseX - originX) / scale) - GRID_X;
+		int y = (int) Math.floor((mouseY - originY) / scale) - GRID_Y;
+		for (var child : children()) {
+			if (child instanceof Pennant p && p.lit()) {
+				Chapter c = chapters.get(p.index);
+				List<FormattedCharSequence> lines = new ArrayList<>(font.split(Component.empty().append(c.title).withStyle(ChatFormatting.GOLD), 180));
+				lines.addAll(font.split(Component.literal(c.done() + " of " + c.seals.size() + " earned").withStyle(ChatFormatting.WHITE), 180));
+				g.setTooltipForNextFrame(font, lines, p.isHovered() ? mouseX : p.getX(), p.isHovered() ? mouseY : p.getY() + p.getHeight(), TOOLTIP);
+				return;
+			}
+		}
 		Chapter chapter = chapter();
 		if (chapter == null) {
 			return;
 		}
-		int x = (int) Math.floor((mouseX - originX) / scale) - RIGHT;
-		int y = (int) Math.floor((mouseY - originY) / scale) - GRID_Y;
-		if (y >= 34 - GRID_Y && y < 47 - GRID_Y && x >= 0 && x < PAGE_W && font.width(chapter.description) > PAGE_W) {
+		if (y >= 92 - GRID_Y && y < 104 - GRID_Y && x >= 0 && font.width(chapter.description) > 320) {
 			g.setTooltipForNextFrame(font, font.split(chapter.description, 180), mouseX, mouseY, TOOLTIP);
 			return;
 		}
-		if (x < 0 || y < 0 || x >= COLUMNS * CELL || y >= PER_PAGE / COLUMNS * CELL) {
+		if (x < 0 || y < 0 || x >= COLUMNS * CELL_W || y >= ROWS * CELL_H) {
 			return;
 		}
-		int i = rightPage * PER_PAGE + y / CELL * COLUMNS + x / CELL;
+		int i = shelfPage * PER_PAGE + y / CELL_H * COLUMNS + x / CELL_W;
 		if (i < chapter.seals.size()) {
 			List<FormattedCharSequence> lines = new ArrayList<>();
 			for (Component line : explain(chapter.seals.get(i))) {
@@ -298,33 +322,35 @@ public class DeedsScreen extends DrawnScreen {
 	}
 
 	private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
-		ClientCompat.blit(g, PARTS, x, y, u, v, w, h, 256, 256);
+		ClientCompat.blit(g, PARTS, x, y, u, v, w, h, 256, 128);
 	}
 
 	private static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float frac, boolean gold) {
-		g.fill(x, y, x + w, y + h, 0xFF80643C);
-		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFB89C6C);
+		g.fill(x, y, x + w, y + h, 0xFF0A1A16);
+		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF23493B);
 		int fill = frac <= 0f ? 0 : Math.max(1, Math.round((w - 2) * Math.min(1f, frac)));
 		if (fill > 0) {
-			g.fill(x + 1, y + 1, x + 1 + fill, y + h - 1, gold ? 0xFFCE982C : 0xFF5C8434);
-			g.fill(x + 1, y + 1, x + 1 + fill, y + 2, gold ? 0xFFF6D676 : 0xFF8EB254);
+			g.fill(x + 1, y + 1, x + 1 + fill, y + h - 1, gold ? 0xFFCE982C : 0xFF7CB84C);
+			g.fill(x + 1, y + 1, x + 1 + fill, y + 2, gold ? 0xFFF6D676 : 0xFFB4E07C);
 		}
 	}
 
 	// --- Buttons ---
 
-	/** A button placed in book coordinates, which draws itself in book coordinates too. */
-	private abstract class BookButton extends DrawnButton {
-		final int bookX;
-		final int bookY;
+	/** A button placed and drawn in the coordinates of the drawn screen. */
+	private abstract class HallWidget extends DrawnButton {
+		final int left;
+		final int top;
+		final int wide;
 
-		BookButton(int x, int y, int w, int h, Component message) {
+		HallWidget(int x, int y, int w, int h, Component message) {
 			super(originX + Math.round(x * scale), originY + Math.round(y * scale), Math.round(w * scale), Math.round(h * scale), message);
-			bookX = x;
-			bookY = y;
+			left = x;
+			top = y;
+			wide = w;
 		}
 
-		abstract void drawInBook(GuiGraphicsExtractor g);
+		abstract void paint(GuiGraphicsExtractor g);
 
 		boolean lit() {
 			return isHovered() || isFocused();
@@ -333,7 +359,7 @@ public class DeedsScreen extends DrawnScreen {
 		@Override
 		protected void draw(GuiGraphicsExtractor g) {
 			push(g);
-			drawInBook(g);
+			paint(g);
 			g.pose().popMatrix();
 		}
 
@@ -343,43 +369,52 @@ public class DeedsScreen extends DrawnScreen {
 		}
 	}
 
-	private final class Row extends BookButton {
+	/** A chapter: its sign on a cloth, and how much of it is done. */
+	private final class Pennant extends HallWidget {
 		private final int index;
 
-		Row(int index, int y) {
-			super(LEFT, y, 164, ROW_STEP, chapters.get(index).title);
+		Pennant(int index, int x) {
+			super(x, PENNANT_Y, 26, 44, chapters.get(index).title);
 			this.index = index;
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
 			selected = index;
-			rightPage = 0;
+			shelfPage = 0;
 			hall = false;
 			rebuildWidgets();
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
+		void paint(GuiGraphicsExtractor g) {
 			Chapter chapter = chapters.get(index);
-			if (index == selected && !hall) {
-				part(g, bookX, bookY, 0, 86, 164, 23);
-			} else if (lit()) {
-				part(g, bookX, bookY, 0, 110, 164, 23);
-			}
-			g.item(chapter.icon, bookX + 4, bookY + 3);
-			int done = chapter.done();
+			boolean here = index == selected && !hall;
+			part(g, left, top, index % CLOTHS * 28, here ? 46 : 0, 26, 44);
+			g.item(chapter.icon, left + 5, top + 6);
 			int all = chapter.seals.size();
-			String count = done + "/" + all;
-			g.text(font, count, bookX + 154 - font.width(count), bookY + 4, Seals.GOLD_INK, false);
-			g.text(font, Seals.cut(font, chapter.title.getString(), 126 - font.width(count)), bookX + 25, bookY + 4, Seals.INK, false);
-			bar(g, bookX + 25, bookY + 14, 129, 5, all == 0 ? 0 : done / (float) all, all > 0 && done == all);
+			bar(g, left + 4, top + 25, 18, 5, all == 0 ? 0 : chapter.done() / (float) all, all > 0 && chapter.done() == all);
+			if (!here) {
+				g.fill(left + 2, top + 2, left + 24, top + 32, lit() ? 0x20FFFFFF : 0x38081812);
+			}
 		}
 	}
 
-	private final class HallButton extends BookButton {
-		HallButton() {
-			super(LEFT + 24, FOOT_Y - 2, PAGE_W - 48, 14, Component.literal("Hall of Renown"));
+	/** A small plate on the beam. */
+	private abstract class Plate extends HallWidget {
+		Plate(int x, int y, int w, Component message) {
+			super(x, y, w, 15, message);
+		}
+
+		void plate(GuiGraphicsExtractor g, boolean here) {
+			g.fill(left, top, left + wide, top + 15, here ? 0xFF6E4E18 : lit() ? 0xFF4A3A34 : 0xFF1E1718);
+			g.outline(left, top, wide, 15, here || lit() ? GOLD : 0xFF805416);
+		}
+	}
+
+	private final class RenownButton extends Plate {
+		RenownButton() {
+			super(18, 5, 62, Component.literal("Renown"));
 		}
 
 		@Override
@@ -389,20 +424,39 @@ public class DeedsScreen extends DrawnScreen {
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			if (lit() || hall) {
-				g.fill(bookX, bookY, bookX + PAGE_W - 48, bookY + 14, hall ? 0x50CE982C : 0x24785020);
-			}
-			Seals.centered(g, font, getMessage(), bookX + (PAGE_W - 48) / 2, bookY + 3, hall ? Seals.RED : Seals.GOLD_INK);
+		void paint(GuiGraphicsExtractor g) {
+			plate(g, hall);
+			Seals.medal(g, left + 4, top + 1, 1);
+			g.text(font, getMessage(), left + 20, top + 4, hall ? GOLD : PALE, false);
 		}
 	}
 
-	private final class Arrow extends BookButton {
+	private final class CloseButton extends Plate {
+		CloseButton() {
+			super(367, 5, 15, Component.literal("Close"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			onClose();
+		}
+
+		@Override
+		void paint(GuiGraphicsExtractor g) {
+			plate(g, false);
+			for (int i = 0; i < 7; i++) {
+				g.fill(left + 4 + i, top + 4 + i, left + 5 + i, top + 5 + i, GOLD);
+				g.fill(left + 10 - i, top + 4 + i, left + 11 - i, top + 5 + i, GOLD);
+			}
+		}
+	}
+
+	private final class Arrow extends HallWidget {
 		private final boolean back;
 		private final Runnable turn;
 
 		Arrow(int x, int y, boolean back, Runnable turn) {
-			super(x, y, 14, 11, Component.literal(back ? "Previous page" : "Next page"));
+			super(x, y, 14, 18, Component.literal(back ? "Previous page" : "Next page"));
 			this.back = back;
 			this.turn = turn;
 		}
@@ -414,15 +468,15 @@ public class DeedsScreen extends DrawnScreen {
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
-			Seals.part(g, bookX, bookY, back ? 84 : 100, lit() ? 123 : 110, 14, 11);
+		void paint(GuiGraphicsExtractor g) {
+			part(g, left, top, back ? 204 : 220, lit() ? 20 : 0, 14, 18);
 		}
 	}
 
 	/** Keeps the leaderboard on screen while you play. */
-	private final class Pin extends BookButton {
+	private final class Pin extends Plate {
 		Pin() {
-			super(RIGHT + 2, FOOT_Y - 2, PAGE_W - 4, 14, Component.literal("Keep it on screen"));
+			super(MIDDLE - 65, 199, 130, Component.literal("Keep it on screen"));
 		}
 
 		@Override
@@ -432,13 +486,31 @@ public class DeedsScreen extends DrawnScreen {
 		}
 
 		@Override
-		void drawInBook(GuiGraphicsExtractor g) {
+		void paint(GuiGraphicsExtractor g) {
 			boolean in = SeasonsConfig.INSTANCE.leaderboardPinned;
-			if (lit()) {
-				g.fill(bookX, bookY, bookX + PAGE_W - 4, bookY + 14, 0x24785020);
-			}
-			Seals.part(g, bookX + 2, bookY + 2, in ? 97 : 84, 138, 11, 11);
-			g.text(font, in ? "Always on screen" : "Pin it to the screen", bookX + 18, bookY + 3, in ? Seals.RED : Seals.FADED, false);
+			plate(g, in);
+			Seals.part(g, left + 3, top + 2, in ? 97 : 84, 138, 11, 11);
+			g.text(font, in ? "Always on screen" : "Pin it to the screen", left + 19, top + 4, in ? GOLD : PALE, false);
 		}
+	}
+
+	// --- Screen ---
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double dx, double dy) {
+		Chapter chapter = chapter();
+		boolean shelves = (y - originY) / scale >= PENNANT_Y + 44;
+		int pages = shelves ? chapter == null ? 1 : pages(chapter.seals.size(), PER_PAGE) : pages(chapters.size(), PENNANTS);
+		if (pages < 2 || dy == 0) {
+			return false;
+		}
+		int way = dy < 0 ? 1 : pages - 1;
+		if (shelves) {
+			shelfPage = (shelfPage + way) % pages;
+		} else {
+			pennantPage = (pennantPage + way) % pages;
+		}
+		rebuildWidgets();
+		return true;
 	}
 }

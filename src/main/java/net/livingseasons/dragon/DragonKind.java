@@ -39,7 +39,7 @@ public enum DragonKind implements StringRepresentable {
 	/** The color of its glow. */
 	public final int color;
 	/** The middle of its breath, where it is hottest, and the ragged edge. */
-	final int hot;
+	public final int hot;
 	final int deep;
 	/** The smoke, mist or dust that its breath leaves in the air. */
 	final int smoke;

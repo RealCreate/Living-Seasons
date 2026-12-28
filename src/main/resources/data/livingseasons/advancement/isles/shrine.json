@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/root","display":{"icon":{"id":"livingseasons:end_stone_wayshrine"},"title":"A Prayer by the Wayside","description":"Find a wayside shrine in the End","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

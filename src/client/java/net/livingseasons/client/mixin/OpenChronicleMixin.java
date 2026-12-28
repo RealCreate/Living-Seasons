@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * The Chronicle wherever the game opens its own advancements screen: the L key and the button in the pause menu.
+ * The trophy hall wherever the game opens its own advancements screen: the L key and the button in the pause menu.
  * setScreen is in Minecraft on 26.1 and in Gui since 26.2, so one of the two never matches. DeedsTest checks that the other does.
  */
 @Mixin({Minecraft.class, Gui.class})

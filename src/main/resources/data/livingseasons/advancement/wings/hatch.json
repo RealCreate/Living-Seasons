@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/root","display":{"icon":{"id":"livingseasons:waking_dragon_egg"},"title":"It Hiccuped Smoke","description":"Hatch a dragon","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:faraway/root","display":{"icon":{"id":"minecraft:mossy_cobblestone"},"title":"Something Scratched Back","description":"Find a small dungeon","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

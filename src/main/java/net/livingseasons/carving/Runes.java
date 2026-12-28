@@ -20,6 +20,7 @@ import net.minecraft.world.item.enchantment.Repairable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -159,6 +160,48 @@ public final class Runes {
 		int xp = step.xp() == 0 ? 0 : Math.max(1, Math.round(step.xp() * (1f - Math.min(0.9f, SkillsConfig.INSTANCE.carvingSavingAtMax * data.power(Skill.ENCHANTING)))));
 		int amount = data.has(Perk.THRIFTY_CARVER) ? (step.amount() * 2 + 2) / 3 : step.amount();
 		return new Price(runes, (step.runes() - runes) * perRune, xp, step.item(), amount);
+	}
+
+	/**
+	 * What several steps cost together.
+	 *
+	 * @param runes     how many runes the steps ask for, and how many of them dust has to stand in for
+	 * @param greater   the same for greater runes
+	 * @param materials in the order in which the steps ask for them
+	 */
+	public record Bill(Part runes, Part greater, int xp, Map<Item, Integer> materials) {
+		public record Part(int wanted, int used, int dust) {
+			private Part plus(int wanted, int used, int dust) {
+				return new Part(this.wanted + wanted, this.used + used, this.dust + dust);
+			}
+		}
+	}
+
+	/** The price of the steps that take a rune from one level to a higher one. */
+	public static Bill bill(List<RuneConfig.Step> steps, int dustPerRune, SkillData data, Holder<Enchantment> rune, int from, int to, int runesOwned, int greaterOwned) {
+		Bill.Part runes = new Bill.Part(0, 0, 0);
+		Bill.Part greater = new Bill.Part(0, 0, 0);
+		int xp = 0;
+		Map<Item, Integer> materials = new LinkedHashMap<>();
+		for (int level = from + 1; level <= to; level++) {
+			RuneConfig.Step step = steps.get(step(rune, level) - 1);
+			Price price = price(step, dustPerRune, data, step.greater() ? greaterOwned - greater.used : runesOwned - runes.used);
+			if (step.greater()) {
+				greater = greater.plus(step.runes(), price.runes(), price.dust());
+			} else {
+				runes = runes.plus(step.runes(), price.runes(), price.dust());
+			}
+			xp += price.xp();
+			if (price.amount() > 0) {
+				materials.merge(price.material(), price.amount(), Integer::sum);
+			}
+		}
+		return new Bill(runes, greater, xp, materials);
+	}
+
+	/** Plain material only: a renamed or otherwise special item is not taken. */
+	public static Predicate<ItemStack> material(Item item) {
+		return s -> s.is(item) && s.getComponentsPatch().isEmpty();
 	}
 
 	public static int count(Inventory inventory, Predicate<ItemStack> what) {

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:embers/crystals","display":{"icon":{"id":"minecraft:soul_campfire"},"title":"Cold Flames","description":"Find the Frostfire Hollow","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

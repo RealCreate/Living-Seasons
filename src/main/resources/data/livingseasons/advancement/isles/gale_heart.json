@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/colossus","display":{"icon":{"id":"minecraft:wind_charge"},"title":"The Wind, in Your Pocket","description":"Hold a gale heart","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

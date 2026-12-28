@@ -1,0 +1,1 @@
+{"parent":"livingseasons:embers/ash","display":{"icon":{"id":"minecraft:lava_bucket"},"title":"A Tide of Fire","description":"Find the Molten Sea","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:isles/sanctum","display":{"icon":{"id":"livingseasons:gale_heart"},"title":"A Mountain Stood Up","description":"Slay a crystal colossus","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

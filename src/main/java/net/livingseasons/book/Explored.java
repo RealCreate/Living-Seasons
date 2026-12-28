@@ -106,6 +106,11 @@ public final class Explored {
 		return land == null ? new Land() : land.copy();
 	}
 
+	/** How many pieces of 32 by 32 blocks a player has seen, in all dimensions. */
+	public static int seen(ServerPlayer player) {
+		return all(player).values().stream().flatMap(land -> land.pieces.values().stream()).flatMapToLong(Arrays::stream).mapToInt(Long::bitCount).sum();
+	}
+
 	public static boolean has(ServerPlayer player, ResourceKey<Level> dimension, int x, int z) {
 		Land land = all(player).get(dimension);
 		return land != null && land.has(x, z);

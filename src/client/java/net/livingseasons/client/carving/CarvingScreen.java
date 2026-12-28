@@ -7,12 +7,14 @@ import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.Runes;
 import net.livingseasons.client.workshop.WorkshopScreen;
 import net.livingseasons.skills.Prestige;
+import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -22,17 +24,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The rune table. The gear lies in the middle of a circle carved in stone, and the runes that fit it stand around it, each with
  * how far it is carved. What is carved already shines over to the gear. The parchment says what the chosen rune does, how far
- * it goes, and what the next step takes.
+ * it goes, and what the next step takes, or several steps in one go. The question mark explains it all in pictures, which is
+ * also what a player sees first who never carved anything.
  */
 public class CarvingScreen extends WorkshopScreen {
 	private static final int CENTER_X = MIDDLE - 1;
@@ -40,24 +45,30 @@ public class CarvingScreen extends WorkshopScreen {
 	private static final int CIRCLE = 55;
 	private static final int RUNES_SHOWN = 12;
 	private static final int SLOTS_Y = 191;
-	private static final int LADDER_Y = 128;
+	private static final int LADDER_Y = 104;
+	private static final int ROAD_Y = 44;
 	private static final int LIGHT = 0xFFA8DCFF;
+
+	/** Whether the explanation was read since the game started. */
+	private static boolean explained;
 
 	private final CarvingPayloads.Open table;
 	private @Nullable Holder<Enchantment> rune;
 	/** The first rune shown, for gear that more runes fit on than there is room for. */
 	private int scrolled;
 	private boolean scraping;
+	/** The step to carve up to. It is never below the next one. */
+	private int target;
+	/** The level it had when the target was chosen. With any other level the choice is void. */
+	private int aimedFrom = -1;
+	private boolean explaining;
+	private boolean opened;
 	private int runeCount;
 	private long flashed;
 	private List<Price> prices = List.of();
 
-	/** Everything about the next step of the chosen rune on the chosen piece. */
-	private record Next(int level, RuneConfig.Step step, Runes.Price price, int runes, int dust, int material, boolean unlocked, boolean slot, boolean compatible, boolean known) {
-		boolean affordable(int xp) {
-			return dust >= price.dust() && material >= price.amount() && xp >= price.xp();
-		}
-
+	/** Everything about carving the chosen rune on the chosen piece from the level it has up to the target. */
+	private record Next(int now, int to, Runes.Bill bill, boolean unlocked, boolean slot, boolean compatible, boolean known) {
 		boolean allowed() {
 			return unlocked && slot && compatible && known;
 		}
@@ -101,6 +112,7 @@ public class CarvingScreen extends WorkshopScreen {
 		rune = null;
 		scrolled = 0;
 		scraping = false;
+		target = 0;
 	}
 
 	@Override
@@ -127,14 +139,35 @@ public class CarvingScreen extends WorkshopScreen {
 		if (now >= Runes.top(rune)) {
 			return null;
 		}
-		RuneConfig.Step step = table.steps().get(Runes.step(rune, now + 1) - 1);
+		if (now != aimedFrom) {
+			aimedFrom = now;
+			target = 0;
+		}
+		target = Math.clamp(target, now + 1, Math.max(now + 1, reachable(now)));
 		SkillData data = data();
-		int runes = Runes.count(inventory(), Carving.isRune(rune, step.greater()));
-		int dust = Runes.count(inventory(), s -> s.is(Carving.dust(step.greater())));
-		int material = Runes.count(inventory(), s -> s.is(step.item()) && s.getComponentsPatch().isEmpty());
-		return new Next(now + 1, step, Runes.price(step, table.dustPerRune(), data, runes), runes, dust, material, creative() || Runes.unlocked(data, step),
+		int runes = Runes.count(inventory(), Carving.isRune(rune, false));
+		int greater = Runes.count(inventory(), Carving.isRune(rune, true));
+		return new Next(now, target, Runes.bill(table.steps(), table.dustPerRune(), data, rune, now, target, runes, greater), creative() || Runes.unlocked(data, step(now + 1)),
 			now > 0 || Runes.used(gear) < Runes.slots(gear, data), Runes.compatible(rune, EnchantmentHelper.getEnchantmentsForCrafting(gear)),
-			creative() || now > 0 || runes > 0 || !Runes.fromChambers(rune));
+			creative() || now > 0 || (step(1).greater() ? greater : runes) > 0 || !Runes.fromChambers(rune));
+	}
+
+	/** What a level of the chosen rune asks for. */
+	private RuneConfig.Step step(int level) {
+		return table.steps().get(Runes.step(rune, level) - 1);
+	}
+
+	/** The highest level of the chosen rune that the player's Enchanting allows. */
+	private int reachable(int now) {
+		int level = now;
+		while (level < Runes.top(rune) && (creative() || Runes.unlocked(data(), step(level + 1)))) {
+			level++;
+		}
+		return level;
+	}
+
+	private int have(Predicate<ItemStack> what) {
+		return Runes.count(inventory(), what);
 	}
 
 	private int owned(Holder<Enchantment> rune) {
@@ -145,15 +178,17 @@ public class CarvingScreen extends WorkshopScreen {
 
 	@Override
 	protected void build() {
-		help(82, 18, gold("How runes work"),
-			text("Find runes in treasure chests, from monsters you fight, and in trial chambers."),
-			text("Every step takes runes, experience, and iron, gold or better."),
-			text("Better gear holds more kinds of runes. Higher steps need a higher Enchanting level."),
-			text("Missing a rune? Crush others in the crafting grid. " + table.dustPerRune() + " dust stand in for any rune."),
-			plain("Greater runes, for step VI and up, lie far from the start."));
+		if (!opened) {
+			opened = true;
+			explaining = !explained && data().xp(Skill.ENCHANTING) == 0 && data().prestige(Skill.ENCHANTING) == 0;
+		}
+		addRenderableWidget(new HelpButton());
 		prices = List.of();
 		runeCount = 0;
 		if (slot < 0) {
+			if (explaining) {
+				addRenderableWidget(new GotItButton());
+			}
 			return;
 		}
 		List<Holder<Enchantment>> choices = Runes.choices(minecraft.player.registryAccess(), gear());
@@ -181,12 +216,22 @@ public class CarvingScreen extends WorkshopScreen {
 		int slots = Math.max(Runes.slots(gear(), data()), Runes.used(gear()));
 		hint(CENTER_X - slots * 11 / 2, SLOTS_Y, slots * 11, 9, gold(Runes.used(gear()) + " of " + Runes.slots(gear(), data()) + " runes"),
 			text("How many different runes this holds. Leather, wood and stone hold 2, iron 3, gold 4, diamond 5 and netherite 7."));
+		if (explaining) {
+			addRenderableWidget(new GotItButton());
+			return;
+		}
 		Next next = next();
 		boolean carved = rune != null && level(gear(), rune) > 0;
 		if (next != null) {
 			if (next.allowed()) {
-				prices = prices(next);
+				prices = prices(next.bill);
 				priceHints(prices);
+			}
+			addRenderableWidget(new StepButton(-1, next));
+			addRenderableWidget(new StepButton(1, next));
+			int top = Runes.top(rune);
+			for (int i = next.now; i < top; i++) {
+				addRenderableWidget(new LadderButton(i + 1, top, next));
 			}
 			addRenderableWidget(new CarveButton(next, carved ? 74 : SHEET_W));
 		}
@@ -195,30 +240,43 @@ public class CarvingScreen extends WorkshopScreen {
 		}
 	}
 
-	private List<Price> prices(Next next) {
+	/** Whether all that the work takes is there. */
+	private boolean affordable(Runes.Bill bill) {
+		return have(s -> s.is(Carving.DUST)) >= bill.runes().dust() && have(s -> s.is(Carving.GREATER_DUST)) >= bill.greater().dust()
+			&& bill.materials().entrySet().stream().allMatch(e -> have(Runes.material(e.getKey())) >= e.getValue()) && minecraft.player.experienceLevel >= bill.xp();
+	}
+
+	private List<Price> prices(Runes.Bill bill) {
 		List<Price> out = new ArrayList<>();
-		Runes.Price p = next.price;
-		boolean greater = next.step.greater();
-		String kind = greater ? "greater runes" : "runes";
-		if (next.step.runes() > 0) {
-			out.add(new Price(Carving.stack(rune, greater, 1), next.step.runes(), next.runes >= next.step.runes() ? GREEN : p.dust() <= next.dust ? GOLD_INK : RED,
-				List.of(gold("Runes of " + name(rune).getString()), text("Takes " + next.step.runes() + " " + kind + ". You have " + next.runes + "."))));
-		}
-		if (p.dust() > 0) {
-			ItemStack dust = new ItemStack(Carving.dust(greater));
-			out.add(new Price(dust, p.dust(), next.dust >= p.dust() ? GREEN : RED, List.of(gold(dust.getHoverName().getString()),
-				text("Stands in for the runes you miss. Takes " + p.dust() + ", you have " + next.dust + "."), plain("Crush any " + kind + " in the crafting grid."))));
-		}
-		if (p.amount() > 0) {
-			ItemStack material = new ItemStack(p.material());
-			out.add(new Price(material, p.amount(), next.material >= p.amount() ? GREEN : RED, List.of(gold(material.getHoverName().getString()), text("Takes " + p.amount() + ", you have " + next.material + "."))));
-		}
-		if (p.xp() > 0) {
+		runePrices(out, bill.runes(), false);
+		runePrices(out, bill.greater(), true);
+		bill.materials().forEach((item, amount) -> {
+			ItemStack material = new ItemStack(item);
+			int have = have(Runes.material(item));
+			out.add(new Price(material, amount, have >= amount ? GREEN : RED, List.of(gold(material.getHoverName().getString()), text("Takes " + amount + ", you have " + have + "."))));
+		});
+		if (bill.xp() > 0) {
 			int have = minecraft.player.experienceLevel;
-			out.add(new Price(new ItemStack(Items.EXPERIENCE_BOTTLE), p.xp(), have >= p.xp() ? GREEN : RED, List.of(gold("Experience levels"),
-				text("Takes " + p.xp() + ", you have " + have + "."), plain("Your Enchanting level makes this cheaper."))));
+			out.add(new Price(new ItemStack(Items.EXPERIENCE_BOTTLE), bill.xp(), have >= bill.xp() ? GREEN : RED, List.of(gold("Experience levels"),
+				text("Takes " + bill.xp() + ", you have " + have + "."), plain("Your Enchanting level makes this cheaper."))));
 		}
 		return out;
+	}
+
+	private void runePrices(List<Price> out, Runes.Bill.Part part, boolean greater) {
+		String kind = greater ? "greater runes" : "runes";
+		int dust = have(s -> s.is(Carving.dust(greater)));
+		if (part.wanted() > 0) {
+			int runes = have(Carving.isRune(rune, greater));
+			out.add(new Price(Carving.stack(rune, greater, 1), part.wanted(), part.dust() == 0 ? GREEN : part.dust() <= dust ? GOLD_INK : RED,
+				List.of(gold((greater ? "Greater runes of " : "Runes of ") + name(rune).getString()), text("Takes " + part.wanted() + " " + kind + ". You have " + runes + "."),
+					plain(greater ? "Found far from the start." : "Found in chests and on monsters you fight."))));
+		}
+		if (part.dust() > 0) {
+			ItemStack stack = new ItemStack(Carving.dust(greater));
+			out.add(new Price(stack, part.dust(), dust >= part.dust() ? GREEN : RED, List.of(gold(stack.getHoverName().getString()),
+				text("Stands in for the runes you miss. Takes " + part.dust() + ", you have " + dust + "."), plain("Crush any " + kind + " in the crafting grid."))));
+		}
 	}
 
 	private static Component name(Holder<Enchantment> rune) {
@@ -234,6 +292,16 @@ public class CarvingScreen extends WorkshopScreen {
 		return step.prestige() > 0 ? "Enchanting Prestige " + Prestige.roman(step.prestige()) : "Enchanting " + step.level();
 	}
 
+	/** How far the player is in what a step needs. */
+	private static String has(SkillData data, RuneConfig.Step step) {
+		return data.prestige(Skill.ENCHANTING) >= step.prestige() ? String.valueOf(data.bestLevel(Skill.ENCHANTING))
+			: data.prestige(Skill.ENCHANTING) == 0 ? "none" : Prestige.roman(data.prestige(Skill.ENCHANTING));
+	}
+
+	private static int ladder(int i, int top) {
+		return SHEET + i * SHEET_W / top;
+	}
+
 	// --- Drawing ---
 
 	@Override
@@ -241,6 +309,9 @@ public class CarvingScreen extends WorkshopScreen {
 		centered(g, Component.literal("Rune Table").withStyle(HEADING), CENTER_X, 20, 0xFFE8C468);
 		if (slot < 0) {
 			wrapped(g, Component.literal("Bring a tool, a weapon or armor to carve runes into."), CENTER_X, 90, 84, 0xFFE6DCC8);
+			if (explaining) {
+				paintExplanation(g);
+			}
 			return;
 		}
 		for (var child : children()) {
@@ -261,9 +332,29 @@ public class CarvingScreen extends WorkshopScreen {
 				g.fill(x + 1, SLOTS_Y + 1, x + 8, SLOTS_Y + 2, GOLD_LIGHT);
 			}
 		}
-		if (rune != null) {
+		if (explaining) {
+			paintExplanation(g);
+		} else if (rune != null) {
 			paintSheet(g);
 		}
+	}
+
+	/** The way of a rune in four pictures. */
+	private void paintExplanation(GuiGraphicsExtractor g) {
+		title(g, "Runes");
+		Holder<Enchantment> shown = minecraft.player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		explain(g, 0, Carving.stack(shown, false, 1), "Found in chests and fights");
+		explain(g, 1, new ItemStack(Items.IRON_SWORD), "Carve one into your gear");
+		explain(g, 2, new ItemStack(Items.EXPERIENCE_BOTTLE), "More of the same raise it to V");
+		explain(g, 3, Carving.stack(shown, true, 1), "Greater runes go on, up to XX");
+		explain(g, 4, new ItemStack(Carving.DUST), table.dustPerRune() + " dust stand in for one rune");
+	}
+
+	private void explain(GuiGraphicsExtractor g, int i, ItemStack icon, String text) {
+		int y = 44 + i * 29;
+		g.fill(SHEET - 2, y + 1, SHEET + 18, y + 21, 0x24785020);
+		g.item(icon, SHEET, y + 3);
+		lines(g, Component.literal(text), SHEET + 22, y + 2, INK);
 	}
 
 	/** A line of light from a carved rune to the gear. */
@@ -281,26 +372,27 @@ public class CarvingScreen extends WorkshopScreen {
 		int now = level(gear(), rune);
 		int top = Runes.top(rune);
 		title(g, name(rune).getString());
-		String road = (now > 0 ? roman(now) : "-") + (now < top ? " \u2192 " + roman(now + 1) : "");
-		centered(g, Component.literal(road), SHEET + SHEET_W / 2, 47, now < top ? BLUE : GOLD_INK);
+		Next next = next();
+		String road = (now > 0 ? roman(now) : "-") + (next != null ? " \u2192 " + roman(next.to) : "");
+		centered(g, Component.literal(road), SHEET + SHEET_W / 2, ROAD_Y + 3, now < top ? BLUE : GOLD_INK);
 		Component about = about(rune);
 		if (about != null) {
 			wrapped(g, about, SHEET + SHEET_W / 2, 62, SHEET_W, INK);
 		}
 		SkillData data = data();
-		// One mark for every step there is.
+		// One mark for every step there is: gold is carved, blue is what you are about to carve.
 		for (int i = 0; i < top; i++) {
-			int a = SHEET + i * SHEET_W / top;
-			int b = SHEET + (i + 1) * SHEET_W / top - (top > 1 ? 1 : 0);
-			boolean open = creative() || Runes.unlocked(data, table.steps().get(Runes.step(rune, i + 1) - 1));
-			g.fill(a, LADDER_Y, b, LADDER_Y + 8, i == now ? BLUE : i < now ? GOLD_EDGE : TROUGH_EDGE);
-			g.fill(a + 1, LADDER_Y + 1, b - 1, LADDER_Y + 7, i < now ? GOLD : i == now ? 0xFFC8D4E4 : open ? 0xFFDCC898 : TROUGH);
+			int a = ladder(i, top);
+			int b = ladder(i + 1, top) - (top > 1 ? 1 : 0);
+			boolean open = creative() || Runes.unlocked(data, step(i + 1));
+			boolean chosen = next != null && i >= now && i < next.to;
+			g.fill(a, LADDER_Y, b, LADDER_Y + 8, chosen ? BLUE : i < now ? GOLD_EDGE : TROUGH_EDGE);
+			g.fill(a + 1, LADDER_Y + 1, b - 1, LADDER_Y + 7, i < now ? GOLD : chosen ? 0xFFC8D4E4 : open ? 0xFFDCC898 : TROUGH);
 		}
-		Next next = next();
 		if (next == null) {
 			centered(g, Component.literal("Nothing left to carve"), SHEET + SHEET_W / 2, PRICE_Y + 22, GOLD_INK);
 		} else if (!next.allowed()) {
-			String why = !next.compatible ? "Doesn't go with another rune" : !next.slot ? "No room for another rune" : !next.unlocked ? "Needs " + needs(next.step) : "First rune: trial chambers";
+			String why = !next.compatible ? "Doesn't go with another rune" : !next.slot ? "No room for another rune" : !next.unlocked ? "Needs " + needs(step(next.now + 1)) + ". You have " + has(data, step(next.now + 1)) + "." : "First rune: trial chambers";
 			wrapped(g, Component.literal(why), SHEET + SHEET_W / 2, PRICE_Y + 18, SHEET_W, RED);
 		} else {
 			prices(g, prices);
@@ -352,9 +444,12 @@ public class CarvingScreen extends WorkshopScreen {
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			if (!which.equals(rune)) {
+			if (!which.equals(rune) || explaining) {
 				rune = which;
+				target = 0;
 				scraping = false;
+				explaining = false;
+				explained = true;
 				rebuildWidgets();
 			}
 		}
@@ -432,19 +527,142 @@ public class CarvingScreen extends WorkshopScreen {
 		}
 	}
 
+	/** Explains runes on the parchment, or goes back to the chosen rune. */
+	private final class HelpButton extends WorkButton {
+		HelpButton() {
+			super(82, 18, 13, 13, Component.literal("How runes work"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			explaining = !explaining;
+			explained = true;
+			rebuildWidgets();
+		}
+
+		@Override
+		protected List<Component> lines() {
+			return List.of(gold("How runes work"), text("Every step takes runes, experience, and iron, gold or better."),
+				text("Better gear holds more kinds of runes. Higher steps need a higher Enchanting level."),
+				text("Click a step in the bar, or + and -, to carve several steps in one go. It costs the same."),
+				Component.literal(explaining ? "Click to go back" : "Click for the short version in pictures").withStyle(ChatFormatting.AQUA));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			bookPart(g, left, top, explaining || lit() ? 51 : 36, 134, 13, 13);
+			g.text(font, "?", left + 4, top + 3, INK, false);
+		}
+	}
+
+	private final class GotItButton extends WorkButton {
+		GotItButton() {
+			super(SHEET, BUTTON_Y, SHEET_W, 18, Component.literal("Got it"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			explaining = false;
+			explained = true;
+			rebuildWidgets();
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			flat(g);
+		}
+	}
+
+	private Component stepsTip(int to, int now) {
+		return text(to == now + 1 ? "Carve only the next step" : "Carve " + (to - now) + " steps in one go, up to " + roman(to));
+	}
+
+	private void aim(int to) {
+		target = to;
+		scraping = false;
+		rebuildWidgets();
+	}
+
+	/** One step more or less in one go. */
+	private final class StepButton extends WorkButton {
+		private final int way;
+		private final Next next;
+
+		StepButton(int way, Next next) {
+			super(way < 0 ? SHEET : SHEET + SHEET_W - 14, ROAD_Y, 14, 14, Component.literal(way < 0 ? "-" : "+"));
+			this.way = way;
+			this.next = next;
+			this.active = next.allowed() && (way < 0 ? next.to > next.now + 1 : next.to < reachable(next.now));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			aim(next.to + way);
+		}
+
+		@Override
+		protected List<Component> lines() {
+			if (active) {
+				return List.of(stepsTip(next.to + way, next.now));
+			}
+			return way < 0 || next.to >= Runes.top(rune) ? List.of() : List.of(plain(roman(next.to + 1) + " needs " + needs(step(next.to + 1))));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			g.fill(left, top, left + 14, top + 14, !active ? 0x18785020 : lit() ? 0xB0F6D676 : 0x302C4E8E);
+			g.outline(left, top, 14, 14, active ? BLUE : TROUGH);
+			g.fill(left + 4, top + 6, left + 10, top + 8, active ? BLUE : TROUGH);
+			if (way > 0) {
+				g.fill(left + 6, top + 4, left + 8, top + 10, active ? BLUE : TROUGH);
+			}
+		}
+	}
+
+	/** A step in the bar that is not carved yet. */
+	private final class LadderButton extends WorkButton {
+		private final int level;
+		private final Next next;
+
+		LadderButton(int level, int of, Next next) {
+			super(ladder(level - 1, of), LADDER_Y - 2, ladder(level, of) - ladder(level - 1, of), 12, Component.literal("Step " + roman(level)));
+			this.level = level;
+			this.next = next;
+			this.active = next.allowed() && level <= reachable(next.now);
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			aim(level);
+		}
+
+		@Override
+		protected List<Component> lines() {
+			RuneConfig.Step step = step(level);
+			return List.of(gold("Step " + roman(level)), level <= reachable(next.now) ? stepsTip(level, next.now) : Component.literal("Needs " + needs(step)).withStyle(ChatFormatting.RED));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			if (lit() && active) {
+				g.fill(left, LADDER_Y, left + wide - 1, LADDER_Y + 8, 0x80F6D676);
+			}
+		}
+	}
+
 	private final class CarveButton extends WorkButton {
 		private final Next next;
 
 		CarveButton(Next next, int w) {
-			super(SHEET, BUTTON_Y, w, 18, Component.literal("Carve " + roman(next.level)));
+			super(SHEET, BUTTON_Y, w, 18, Component.literal((next.to > next.now + 1 ? "Carve to " : "Carve ") + roman(next.to)));
 			this.next = next;
-			this.active = next.allowed() && (creative() || next.affordable(minecraft.player.experienceLevel));
+			this.active = next.allowed() && (creative() || affordable(next.bill));
 		}
 
 		@Override
 		public void onPress(InputWithModifiers input) {
 			if (rune != null) {
-				ClientPlayNetworking.send(new CarvingPayloads.Carve(table.table(), slot, rune, next.level - 1, false));
+				ClientPlayNetworking.send(new CarvingPayloads.Carve(table.table(), slot, rune, next.now, next.to));
 				active = false; // until the server answers
 			}
 		}
@@ -468,7 +686,7 @@ public class CarvingScreen extends WorkshopScreen {
 				rebuildWidgets();
 			} else if (rune != null) {
 				scraping = false;
-				ClientPlayNetworking.send(new CarvingPayloads.Carve(table.table(), slot, rune, level(gear(), rune), true));
+				ClientPlayNetworking.send(new CarvingPayloads.Carve(table.table(), slot, rune, level(gear(), rune), 0));
 				active = false;
 			}
 		}
