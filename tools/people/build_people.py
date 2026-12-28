@@ -377,3 +377,8 @@ for n in range(len(HAIRS)):
     hair(n)
 banner()
 bubble()
+mark = Image.new("RGBA", (32, 16))
+for y in range(11):
+    for x in range(24):
+        mark.putpixel((x, y), (*((176, 118, 34) if x % 3 == 2 else (255, 238, 160) if x % 3 == 0 else (244, 198, 74)), 255))
+mark.save(ASSETS / "entity/band/mark.png")

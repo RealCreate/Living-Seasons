@@ -1,0 +1,490 @@
+package net.livingseasons.people;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.people.HomeScreen;
+import net.livingseasons.client.people.PeopleClient;
+import net.livingseasons.client.people.PersonScreen;
+import net.livingseasons.test.TestCompat;
+import net.livingseasons.band.Ally;
+import net.livingseasons.band.Bands;
+import net.livingseasons.band.Role;
+import net.livingseasons.story.Stories;
+import net.livingseasons.test.SmokeTest;
+import net.livingseasons.villagers.Towns;
+import net.livingseasons.villagers.Towns.Town;
+import net.livingseasons.villagers.Villages;
+import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.function.Function;
+
+/** The people of a real village: families, talking, a home that goes on without its player, a camp, and the first companion. LS_PART picks one. */
+public class PeopleTest implements FabricClientGameTest {
+	private BlockPos village;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.skip(this)) {
+			return;
+		}
+		String part = System.getenv("LS_PART"); // looks, talk, home, camp or companion
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set summer", "difficulty normal",
+				"gamemode spectator @p"}) {
+				server.runCommand(c);
+			}
+			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			if (part == null || part.equals("looks")) {
+				looks(context, server);
+			}
+			arrive(context, server);
+			if (part == null || part.equals("companion")) {
+				companion(context, server);
+			}
+			if (part == null || part.equals("families") || part.equals("talk")) {
+				families(context, server);
+			}
+			if (part == null || part.equals("talk")) {
+				talk(context, server);
+			}
+			if (part == null || part.equals("home")) {
+				home(context, server);
+			}
+			if (part == null || part.equals("camp")) {
+				camp(context, server);
+			}
+		}
+		log("All done");
+	}
+
+	/** Couples and children of all kinds, side by side. */
+	private void looks(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("tp @p 0 200 0");
+		context.waitTicks(40);
+		server.runCommand("fill -14 199 -8 14 199 12 grass_block");
+		server.runCommand("fill -14 200 9 14 206 9 stripped_spruce_log");
+		String[] jobs = {"none", "farmer", "librarian", "weaponsmith", "fisherman", "none", "cleric"};
+		on(server, p -> {
+			ServerLevel level = p.level();
+			Folk[] folks = Folk.values();
+			for (int row = 0; row < 3; row++) {
+				for (int i = 0; i < 7; i++) {
+					List<Villager> house = new java.util.ArrayList<>();
+					int children = row == 0 ? 1 : 0;
+					for (int n = 0; n < 2 + children; n++) {
+						house.add((Villager) net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT));
+					}
+					People.settle(house, children, folks[i], net.minecraft.util.RandomSource.create(row * 100 + i * 7L));
+					for (int n = 0; n < house.size(); n++) {
+						Villager v = house.get(n);
+						v.snapTo(-12 + i * 4 + (n == 1 ? 1.2 : n == 2 ? 0.6 : 0) + 0.5, 200, row * 3 + (n == 2 ? -0.8 : 0) + 0.5, 180, 0);
+						v.setYHeadRot(180);
+						v.setYBodyRot(180);
+						v.setNoAi(true);
+						String job = jobs[(i + row * 2 + n * 3) % jobs.length];
+						if (n < 2 && row > 0) {
+							v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION, net.minecraft.resources.Identifier.withDefaultNamespace(job))));
+						}
+						level.addFreshEntity(v);
+					}
+				}
+			}
+			return 0;
+		});
+		for (int[] at : new int[][]{{-8, -4}, {4, -4}, {-6, -3}, {8, -3}}) {
+			server.runCommand("tp @p " + at[0] + " 200.6 " + at[1] + " 0 6");
+			context.waitTicks(20);
+			shot(context, "people_looks_" + at[0], true);
+		}
+		server.runCommand("tp @p 0 200.6 14 180 6");
+		context.waitTicks(4);
+		server.runCommand("fill -14 200 9 14 206 9 air");
+		context.waitTicks(20);
+		shot(context, "people_looks_back", true);
+		server.runCommand("kill @e[type=villager]");
+	}
+
+	private void arrive(ClientGameTestContext context, TestServerContext server) {
+		village = on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 50, false));
+		check(village != null, "No village near the start");
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("tp @p " + village.getX() + " 140 " + village.getZ());
+		context.waitTicks(160);
+		server.runCommand("effect give @p resistance infinite 5 true");
+		ground(context, server, village.getX() + 3, village.getZ() + 3);
+		server.runCommand("gamemode survival @p");
+		context.waitTicks(40);
+		check(town(server) != null, "This must be a village");
+		context.runOnClient(mc -> mc.options.renderDistance().set(12));
+		context.waitTicks(100);
+	}
+
+	private static void ground(ClientGameTestContext context, TestServerContext server, int x, int z) {
+		int y = on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z));
+		server.runCommand("tp @p " + (x + 0.5) + " " + y + " " + (z + 0.5) + " 30 5");
+		context.waitTicks(5);
+	}
+
+	private static Town town(TestServerContext server) {
+		return on(server, p -> Towns.at(p.level(), p.blockPosition()));
+	}
+
+	private static List<Villager> all(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(160, 60, 160));
+	}
+
+	private void families(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			List<Villager> all = all(p);
+			long couples = all.stream().filter(v -> People.of(v) != null && People.of(v).partner().isPresent()).count() / 2, children = all.stream().filter(Villager::isBaby).count();
+			long strangers = all.stream().filter(v -> People.of(v) == null).count();
+			log("Village " + Towns.at(p.level(), p.blockPosition()).name() + ": " + Towns.homes(p.level(), Towns.at(p.level(), p.blockPosition())) + " homes, " + all.size() + " people, " + couples + " couples, " + children + " children, " + strangers + " without a name");
+			all.stream().limit(12).forEach(v -> log("  " + People.of(v)));
+			check(all.size() > 3 && couples > 0 && strangers == 0, "Everyone is someone, and most live as couples");
+			for (Villager v : all) {
+				Person who = People.of(v);
+				if (who.partner().isPresent()) {
+					Villager w = People.find(p.level(), who.partner().get());
+					check(w != null && People.of(w).family().equals(who.family()) && People.of(w).woman() != who.woman(), "A couple shares its name: " + who);
+				}
+			}
+			// A baby takes after its parents.
+			Villager one = all.stream().filter(v -> People.of(v).partner().isPresent()).findFirst().orElseThrow(), other = People.find(p.level(), People.of(one).partner().get());
+			Villager child = one.getBreedOffspring(p.level(), other);
+			check(People.of(child) != null && People.of(child).family().equals(People.of(one).family()) && !People.of(child).mother().isEmpty(), "A child knows its parents: " + People.of(child));
+			return 0;
+		});
+		server.runCommand("time set 11500");
+		context.waitTicks(300);
+		shot(context, "people_village", true);
+		server.runCommand("time set 2000");
+	}
+
+	/** Someone right in front of the player. */
+	private static Person stand(ClientGameTestContext context, TestServerContext server, String job, boolean child) {
+		server.runCommand("execute at @p run kill @e[type=villager,tag=stage]");
+		Person who = on(server, p -> {
+			BlockPos at = p.blockPosition();
+			ServerLevel level = p.level();
+			List<Villager> house = new java.util.ArrayList<>();
+			for (int n = 0; n < 3; n++) {
+				house.add((Villager) net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT));
+			}
+			People.settle(house, 1, Folk.NORTH, net.minecraft.util.RandomSource.create(5));
+			for (int n = 0; n < 3; n++) {
+				Villager v = house.get(n);
+				boolean front = child ? n == 2 : n == 0;
+				v.snapTo(at.getX() + 0.5 + (front ? 0 : 3 + n), at.getY(), at.getZ() + 2.5, 180, 0);
+				v.setNoAi(true);
+				v.addTag("stage");
+				if (n < 2) {
+					v.setVillagerData(v.getVillagerData().withLevel(2).withProfession(level.registryAccess(), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION, net.minecraft.resources.Identifier.withDefaultNamespace(job))));
+				}
+				level.addFreshEntity(v);
+			}
+			return People.of(house.get(child ? 2 : 0));
+		});
+		double y = child ? 28 : 8;
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 " + y);
+		context.waitTicks(20);
+		return who;
+	}
+
+	private static Villager front(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(6), v -> v.entityTags().contains("stage")).stream().min(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(p))).orElseThrow();
+	}
+
+	private void talk(ClientGameTestContext context, TestServerContext server) {
+		Town town = town(server);
+		int x = town.center().getX(), y = town.center().getY() + 20, z = town.center().getZ();
+		server.runCommand("fill " + (x - 9) + " " + (y - 1) + " " + (z - 9) + " " + (x + 9) + " " + (y - 1) + " " + (z + 9) + " grass_block");
+		server.runCommand("tp @p " + (x + 0.5) + " " + y + " " + (z + 0.5) + " 0 10");
+		context.waitTicks(20);
+		Person who = stand(context, server, "farmer", false);
+		shot(context, "people_name", false);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof MerchantScreen), "Someone with a job still trades first");
+		shot(context, "people_trade", false);
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
+		sneakClick(context);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof PersonScreen), "A click while sneaking begins a talk");
+		context.waitTicks(10);
+		shot(context, "people_talk", false);
+		int before = on(server, p -> People.of(front(p)).mood());
+		say(context, 0);
+		check(on(server, p -> People.of(front(p)).mood()) > before, "A talk cheers people up");
+		say(context, 1);
+		shot(context, "people_joke", false);
+		say(context, 2);
+		shot(context, "people_news", false);
+		int glad = on(server, p -> {
+			net.livingseasons.villagers.Renown.Entry e = Villages.renown(p).get(town.id());
+			return e.points();
+		});
+		// Every wish is in the bag, as nobody knows which it is.
+		for (String s : "apple bread cookie pumpkin_pie cake honey_bottle sweet_berries baked_potato cooked_salmon poppy cornflower oxeye_daisy sunflower book lantern painting flower_pot item_frame clock leather_boots".split(" ")) {
+			server.runCommand("give @p " + s);
+		}
+		context.waitTicks(5);
+		say(context, 3);
+		shot(context, "people_wish", false);
+		check(on(server, p -> Villages.renown(p).get(town.id()).points()) > glad, "A wish that comes true is a good deed");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		stand(context, server, "none", true);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof PersonScreen), "Children talk at any click");
+		shot(context, "people_child", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		server.runCommand("kill @e[tag=stage]");
+		log("Talked with " + who.fullName());
+	}
+
+	private static void sneakClick(ClientGameTestContext context) {
+		context.getInput().holdKey(o -> o.keyShift);
+		context.waitTicks(4);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(6);
+		context.getInput().releaseKey(o -> o.keyShift);
+		context.waitTicks(4);
+	}
+
+	private static void say(ClientGameTestContext context, int line) {
+		click(context, 290, 109 + line * 17);
+		context.waitTicks(6);
+	}
+
+	private void home(ClientGameTestContext context, TestServerContext server) {
+		Town town = town(server);
+		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof HomeScreen), "The page of the village");
+		shot(context, "people_home_stranger", false);
+		click(context, 101, 195);
+		check(on(server, p -> HomeVillages.of(p)) == null, "A stranger can't move in");
+		on(server, p -> {
+			Villages.founder(p, town, 950);
+			return 0;
+		});
+		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
+		context.waitTicks(10);
+		shot(context, "people_home_hero", false);
+		click(context, 101, 195);
+		context.waitTicks(10);
+		check(on(server, p -> HomeVillages.of(p)) != null, "A hero can");
+		shot(context, "people_home_yours", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.waitTicks(120);
+		int people = on(server, p -> {
+			long listed = all(p).stream().filter(HomeVillages::isCitizen).count();
+			log(listed + " of " + all(p).size() + " belong to the village");
+			check(listed == all(p).size(), "All who live there are on the list");
+			return (int) listed;
+		});
+		// Beaten, but not dead. Not even by a zombie.
+		java.util.UUID hurt = on(server, p -> {
+			Villager v = all(p).stream().filter(w -> !w.isBaby()).findFirst().orElseThrow();
+			net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			v.hurtServer(p.level(), p.damageSources().mobAttack(zombie), 1000);
+			check(v.isAlive() && v.isInvulnerable() && v.hasAttached(People.RESTS), "Someone of the list rests instead of dying");
+			log(People.of(v).fullName() + " rests, asleep: " + v.isSleeping());
+			return v.getUUID();
+		});
+		context.waitTicks(20);
+		on(server, p -> {
+			Villager v = People.find(p.level(), hurt);
+			v.setAttached(People.RESTS, p.level().getGameTime() - 1);
+			return 0;
+		});
+		context.waitTicks(30);
+		check(on(server, p -> {
+			Villager v = People.find(p.level(), hurt);
+			return !v.isNoAi() && !v.isInvulnerable() && v.getHealth() == v.getMaxHealth();
+		}), "And gets up again");
+		// Taken off the list, someone dies as in the game.
+		check(on(server, p -> {
+			Villager v = People.find(p.level(), hurt);
+			HomeVillages.list(p, v, false);
+			v.setInvulnerableTime(0);
+			v.hurtServer(p.level(), p.damageSources().generic(), 1000);
+			return !v.isAlive();
+		}), "Whoever is off the list keeps the rules of the game");
+		// Far away, life goes on.
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("tp @p " + (town.center().getX() + 6000) + " 160 " + town.center().getZ());
+		context.waitTicks(300);
+		ChunkPos middle = ChunkPos.containing(town.center());
+		long[] at = on(server, p -> new long[]{p.level().getChunkSource().getLoadedChunksCount(), folk(p, town).size(), folk(p, town).stream().mapToLong(v -> v.tickCount).sum()});
+		check(on(server, p -> p.level().isPositionEntityTicking(town.center())), "The village must run at " + middle);
+		check(at[1] >= people - 2, "Its people are still there: " + at[1] + " of " + people);
+		long start = System.nanoTime();
+		context.waitTicks(100);
+		long after = on(server, p -> folk(p, town).stream().mapToLong(v -> v.tickCount).sum());
+		log("Far away: " + at[0] + " chunks loaded, its " + at[1] + " people lived " + (after - at[2]) + " ticks in 100, server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+		check(after - at[2] >= at[1] * 80, "They must live on");
+		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
+		context.waitTicks(10);
+		shot(context, "people_home_far", false);
+		click(context, 101, 195);
+		click(context, 101, 195);
+		context.waitTicks(10);
+		check(on(server, p -> HomeVillages.of(p)) == null, "Moved out after a second click");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.waitTicks(300);
+		check(!on(server, p -> p.level().isPositionEntityTicking(town.center())), "Nobody's village sleeps again");
+	}
+
+	private static List<Villager> folk(ServerPlayer p, Town town) {
+		return p.level().getEntitiesOfClass(Villager.class, new AABB(town.center()).inflate(160, 80, 160));
+	}
+
+	private void camp(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("gamemode spectator @p");
+		// The nearest open and even place.
+		BlockPos spot = null;
+		for (int i = 1; i < 14 && spot == null; i++) {
+			int x = village.getX() + 260 * i, z = village.getZ() + 180;
+			server.runCommand("tp @p " + x + " 150 " + z);
+			context.waitTicks(100);
+			spot = on(server, p -> {
+				for (int dx = -40; dx <= 40; dx += 8) {
+					for (int dz = -40; dz <= 40; dz += 8) {
+						BlockPos at = p.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));
+						p.setPos(at.getX() + 0.5, at.getY() + 20, at.getZ() + 0.5);
+						String why = Camps.refuse(p, at, net.minecraft.core.Direction.SOUTH);
+						if (why == null) {
+							return at;
+						}
+					}
+				}
+				return null;
+			});
+		}
+		check(spot != null, "Nowhere to settle");
+		BlockPos at = spot;
+		server.runCommand("tp @p " + (at.getX() + 0.5) + " " + at.getY() + " " + (at.getZ() - 1.5) + " 0 55");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("clear @p");
+		server.runCommand("item replace entity @p weapon.mainhand with livingseasons:settlers_banner");
+		context.waitTicks(40);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(40);
+		HomeVillages.Residence lives = on(server, p -> HomeVillages.of(p));
+		check(lives != null, "The banner founds a camp");
+		log("Founded " + lives.name() + " at " + at);
+		check(on(server, p -> all(p).stream().filter(HomeVillages::isCitizen).count()) == 2, "Two people live there");
+		check(on(server, p -> !p.getMainHandItem().is(Camps.BANNER)), "The banner is used up");
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("execute in overworld run tp @p " + (at.getX() + 0.5) + " " + (at.getY() + 5) + " " + (at.getZ() - 12.5) + " 0 22");
+		context.waitTicks(60);
+		shot(context, "people_camp", true);
+		server.runCommand("tp @p " + (at.getX() - 1.5) + " " + (at.getY() + 0.2) + " " + (at.getZ() - 1.5) + " -70 5");
+		context.waitTicks(20);
+		shot(context, "people_camp_tent", true);
+		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
+		context.waitTicks(10);
+		shot(context, "people_camp_home", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+	}
+
+	private void companion(ClientGameTestContext context, TestServerContext server) {
+		int waited = 0;
+		while (on(server, p -> ally(p)) == null && waited++ < 40) {
+			context.waitTicks(20);
+		}
+		check(on(server, p -> ally(p)) != null, "The first companion waits in the first village");
+		log("Rowan is here after " + waited + " seconds: " + on(server, p -> Stories.hearsay(p).getString()));
+		on(server, p -> {
+			Ally ally = ally(p);
+			// From wherever they can be seen well.
+			for (int turn = 0; turn < 16; turn++) {
+				double x = ally.getX() + Math.sin(turn * Math.PI / 8) * 5, z = ally.getZ() + Math.cos(turn * Math.PI / 8) * 5;
+				double y = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+				p.teleportTo(x, y, z);
+				if (Math.abs(y - ally.getY()) < 1.5 && p.hasLineOfSight(ally)) {
+					break;
+				}
+			}
+			p.setYRot(0);
+			return 0;
+		});
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=livingseasons:ally,limit=1,sort=nearest] eyes");
+		context.waitTicks(20);
+		tidy(context);
+		shot(context, "people_companion", false);
+		on(server, p -> {
+			Stories.met(p, ally(p));
+			return 0;
+		});
+		context.waitTicks(10);
+		check(on(server, p -> Bands.of(p).companion(Role.ROWAN)) != null && on(server, p -> Stories.of(p).step()) == 2, "And joins, then come the quests");
+		shot(context, "people_companion_joined", false);
+	}
+
+	private static Ally ally(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(Ally.class, p.getBoundingBox().inflate(100), Ally::isWaiting).stream().findFirst().orElse(null);
+	}
+
+	// --- Helpers ---
+
+	private static void tidy(ClientGameTestContext context) {
+		TestCompat.clearToasts(context);
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+	}
+
+	private static void shot(ClientGameTestContext context, String name, boolean clean) {
+		tidy(context);
+		if (clean) {
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			context.waitTicks(3);
+		}
+		context.takeScreenshot(name);
+		if (clean) {
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			context.waitTicks(2);
+		}
+	}
+
+	private static void click(ClientGameTestContext context, int x, int y) {
+		double[] at = context.computeOnClient(mc -> {
+			int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+			double scale = Math.min(1, Math.min((w - 4) / 400.0, (h - 4) / 228.0)), gui = mc.getWindow().getScreenWidth() / (double) w;
+			return new double[]{((w - 400 * scale) / 2 + x * scale) * gui, ((h - 228 * scale) / 2 + y * scale) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(4);
+	}
+
+	private static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {
+		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
+	}
+
+	private static void log(String s) {
+		System.out.println("[PeopleTest] " + s);
+	}
+
+	private static void check(boolean ok, String message) {
+		if (!ok) {
+			throw new AssertionError(message);
+		}
+	}
+}

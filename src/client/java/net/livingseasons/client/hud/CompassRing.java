@@ -1,18 +1,25 @@
 package net.livingseasons.client.hud;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.band.Ally;
 import net.livingseasons.book.Waypoints;
 import net.livingseasons.book.Waypoints.Marks;
 import net.livingseasons.book.Waypoints.Waypoint;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.story.Stories;
+import net.livingseasons.story.Story;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -64,6 +71,14 @@ final class CompassRing {
 				}
 			}
 		}
+		BlockPos quest = quest(player);
+		if (quest != null) {
+			float angle = angle(player, quest, ahead);
+			turnTo(g, Math.clamp(angle, -sight, sight), RIM);
+			sign(g, 1, OUTLINE);
+			sign(g, 0, 0xFFF6D676);
+			g.pose().popMatrix();
+		}
 		if (followed != null) {
 			float angle = angle(player, followed, ahead);
 			turnTo(g, Math.clamp(angle, -sight, sight), RIM);
@@ -81,9 +96,32 @@ final class CompassRing {
 		g.pose().popMatrix();
 	}
 
+	/** Whom the quest line sends you to: someone who waits near, or the village where they are said to be. */
+	private static @Nullable BlockPos quest(Player player) {
+		if (player.level().dimension() != Level.OVERWORLD || !(player.level() instanceof ClientLevel level)) {
+			return null;
+		}
+		for (Entity entity : level.entitiesForRendering()) {
+			if (entity instanceof Ally ally && ally.isMarked()) {
+				return ally.blockPosition();
+			}
+		}
+		return Stories.of(player).target().map(Story.Target::pos).orElse(null);
+	}
+
+	/** An exclamation mark. */
+	private static void sign(GuiGraphicsExtractor g, int around, int color) {
+		g.fill(-1 - around, -5 - around, 2 + around, 2 + around, color);
+		g.fill(-1 - around, 3 - around, 2 + around, 6 + around, color);
+	}
+
 	/** Where a place is on the ring, from the hand, growing to the right. */
 	private static float angle(Player player, Waypoint point, float ahead) {
-		double dx = point.pos().getX() + 0.5 - player.getX(), dz = point.pos().getZ() + 0.5 - player.getZ();
+		return angle(player, point.pos(), ahead);
+	}
+
+	private static float angle(Player player, BlockPos pos, float ahead) {
+		double dx = pos.getX() + 0.5 - player.getX(), dz = pos.getZ() + 0.5 - player.getZ();
 		return Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(dx, -dz)) - ahead) * RATIO;
 	}
 

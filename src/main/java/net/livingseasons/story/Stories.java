@@ -219,9 +219,11 @@ public final class Stories {
 			return;
 		}
 		search.waiting = null;
-		whereabouts(player, story, step, search);
-		story = of(player);
 		Town town = Towns.at(level, player.blockPosition());
+		if (town == null || !anyVillage(story)) {
+			whereabouts(player, story, step, search);
+			story = of(player);
+		}
 		if (town == null || !isThere(story, step, level, town)) {
 			// A village that people spoke of, but that is not where it should be.
 			Story.Target target = story.target().orElse(null);
@@ -244,12 +246,19 @@ public final class Stories {
 		}
 	}
 
+	/** The very first companion waits in whatever village a player comes to. */
+	private static boolean anyVillage(Story story) {
+		return story.chapter() == 0;
+	}
+
 	private static boolean isThere(Story story, Step step, ServerLevel level, Town town) {
+		if (anyVillage(story)) {
+			return true;
+		}
 		if (story.target().isPresent()) {
 			return story.target().get().id().equals(town.id());
 		}
-		// The very first one waits in the village that a player has just come to.
-		return (story.chapter() == 0 || !town.id().equals(story.town())) && Danger.level(level, town.center()) >= danger(step);
+		return !town.id().equals(story.town()) && Danger.level(level, town.center()) >= danger(step);
 	}
 
 	/** Without danger by distance, every village will do. */

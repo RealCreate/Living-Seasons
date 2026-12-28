@@ -24,7 +24,7 @@ public abstract class VillagerRendererMixin {
 		Person person = People.of(villager);
 		state.setData(PeopleClient.SHOWN, person == null ? null : new PeopleClient.Shown(person));
 		Minecraft client = Minecraft.getInstance();
-		if (person != null && state.nameTag == null && !villager.isInvisible() && !client.options.hideGui && client.crosshairPickEntity == villager) {
+		if (person != null && state.nameTag == null && !villager.isInvisible() && !client.gui.hud.isHidden() && client.crosshairPickEntity == villager) {
 			state.nameTag = Component.literal(person.fullName());
 			state.nameTagAttachment = villager.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, villager.getYRot(partial));
 		}

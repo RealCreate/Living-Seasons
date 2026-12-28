@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.people.PeoplePayloads.HomeAsk;
 import net.livingseasons.people.PeoplePayloads.HomePage;
 import net.livingseasons.people.PeoplePayloads.HomePage.Dweller;
@@ -154,6 +155,11 @@ public final class HomeVillages {
 		Set<String> running = new HashSet<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			Residence lives = of(player);
+			Town own = lives == null ? null : Towns.get(server, lives.town());
+			// For every minute that a village has gone on without its player.
+			if (own != null && server.getTickCount() % 1200 < 40 && (player.level().dimension() != own.dimension() || Math.hypot(player.getX() - own.center().getX(), player.getZ() - own.center().getZ()) > 500)) {
+				Deeds.event(player, "home", "away", 1);
+			}
 			Home home = lives == null || running.size() >= cfg.mostHomesRunning && !running.contains(lives.town()) ? null : homes(server).get(lives.town());
 			Town town = home == null ? null : Towns.get(server, home.town());
 			ServerLevel level = town == null || !running.add(home.town()) ? null : server.getLevel(town.dimension());
@@ -318,7 +324,11 @@ public final class HomeVillages {
 		}
 		level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1, 1);
 		player.sendSystemMessage(Component.translatable("livingseasons.home.moved_in", town.name()).withStyle(ChatFormatting.GOLD));
-		net.livingseasons.deeds.Deeds.event(player, "home", town.isFounded() ? "camp" : "village", 1);
+		Deeds.event(player, "home", town.isFounded() ? "camp" : "village", 1);
+		Deeds.event(player, "home_size", Step.of(level, town).name().toLowerCase(java.util.Locale.ROOT), 1);
+		if (residents.size() > 1) {
+			Deeds.event(player, "home", "shared", 1);
+		}
 		run(server);
 		return true;
 	}
@@ -354,11 +364,11 @@ public final class HomeVillages {
 	// --- The page ---
 
 	private static void asked(ServerPlayer player, HomeAsk.Wish wish) {
-		if (player.isSpectator() || !player.isAlive()) {
+		if (!player.isAlive()) {
 			return;
 		}
 		Town here = Towns.at(player.level(), player.blockPosition());
-		if (wish == HomeAsk.Wish.MOVE_IN && here != null) {
+		if (wish == HomeAsk.Wish.MOVE_IN && here != null && !player.isSpectator()) {
 			May may = may(player, here, Step.of(player.level(), here));
 			if (may == May.MOVE_IN || may == May.MOVE_HERE) {
 				moveIn(player, here);
@@ -391,6 +401,10 @@ public final class HomeVillages {
 					Person p = People.of(v);
 					return new Dweller(p.woman(), v.isBaby(), p.name(), p.family(), Quests.job(v), p.mood(), p.look(), p.home().equals(at.id()), v.hasAttached(People.RESTS));
 				}).limit(300).toList();
+			List<Dweller> ours = people.stream().filter(Dweller::listed).toList();
+			if (home != null && lives != null && lives.town().equals(town.id()) && ours.size() >= 4 && ours.stream().mapToInt(Dweller::mood).average().orElse(0) >= 80) {
+				Deeds.event(player, "home", "happy", 1);
+			}
 			page = new HomePage(town.name(), Step.of(level, town), Towns.homes(level, town), may(player, town, Step.of(level, town)), lives == null ? "" : lives.name(),
 				home == null ? List.of() : home.residents().stream().map(Resident::name).toList(), people);
 		}

@@ -29,6 +29,7 @@ final class FighterModel extends HumanoidModel<FighterModel.State> {
 		Set<Gear> gear = EnumSet.noneOf(Gear.class);
 		Identifier texture = FighterRenderer.PLAIN;
 		@Nullable Identifier glow;
+		boolean marked;
 	}
 
 	private final Map<Gear, ModelPart[]> parts = new EnumMap<>(Gear.class);

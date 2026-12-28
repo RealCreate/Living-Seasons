@@ -109,7 +109,7 @@ public final class PersonScreen extends BookScreen {
 		int x = LEFT + PORTRAIT_W + 8;
 		String job = job(villager);
 		g.item(new ItemStack(VillageJobs.icon(job)), x, 41);
-		text(g, Component.translatable("livingseasons.master." + job), x + 19, 45, 74, Seals.INK, 1);
+		text(g, PeopleClient.job(job), x + 19, 45, 74, Seals.INK, 1);
 		text(g, Component.translatable(person.trait().key()), x, 60, 92, Seals.FADED, 1);
 		mood(g, x, 74, Person.feeling(person.mood()));
 		text(g, Component.translatable(person.feelingKey()), x + 12, 75, 82, Seals.INK, 1);
@@ -161,13 +161,14 @@ public final class PersonScreen extends BookScreen {
 		state.scoreText = null;
 		state.outlineColor = 0;
 		state.lightCoords = 0xF000F0;
+		state.isUnhappy = false;
 		state.bodyRot = 160;
 		state.yRot = 0;
 		state.xRot = 0;
 		state.pose = Pose.STANDING;
 		state.walkAnimationSpeed = 0;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-4));
-		float size = (villager.isBaby() ? 62 : 38) * scale;
+		float size = (villager.isBaby() ? 58 : 35) * scale;
 		// This one is placed on the screen and not in the book.
 		int x0 = originX + Math.round((LEFT + 3) * scale), y0 = originY + Math.round(43 * scale);
 		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + 0.04f, 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));

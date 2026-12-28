@@ -70,18 +70,20 @@ public final class Camps {
 			if (!(context.getPlayer() instanceof ServerPlayer player)) {
 				return InteractionResult.SUCCESS;
 			}
-			String refused = found(player, context.getClickedPos().relative(context.getClickedFace()), context.getHorizontalDirection());
+			BlockPos at = context.getClickedPos().relative(context.getClickedFace());
+			String refused = refuse(player, at, context.getHorizontalDirection());
 			if (refused != null) {
 				player.sendSystemMessage(Component.translatable("livingseasons.camp." + refused).withStyle(ChatFormatting.RED), true);
 				return InteractionResult.FAIL;
 			}
 			context.getItemInHand().consume(1, player);
+			build(player.level(), ground(player.level(), at.getX(), at.getZ()), context.getHorizontalDirection(), context.getHorizontalDirection().getClockWise(), player);
 			return InteractionResult.SUCCESS_SERVER;
 		}
 	}
 
-	/** @return why it can't be here, or null if the camp stands */
-	private static @org.jspecify.annotations.Nullable String found(ServerPlayer player, BlockPos at, Direction ahead) {
+	/** @return why it can't be here, or null if it can */
+	static @org.jspecify.annotations.Nullable String refuse(ServerPlayer player, BlockPos at, Direction ahead) {
 		ServerLevel level = player.level();
 		if (level.dimension() != Level.OVERWORLD) {
 			return "overworld";
@@ -117,7 +119,6 @@ public final class Camps {
 		if (near != null && Math.hypot(near.getX() - center.getX(), near.getZ() - center.getZ()) < APART || Towns.isNear(level, center, APART)) {
 			return "too_near";
 		}
-		build(level, center, ahead, side, player);
 		return null;
 	}
 

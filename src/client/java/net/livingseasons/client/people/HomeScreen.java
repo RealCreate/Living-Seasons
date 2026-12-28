@@ -52,7 +52,7 @@ public final class HomeScreen extends BookScreen {
 		for (int i = 0; i < Math.min(SHOWN, page.people().size() - first); i++) {
 			Dweller d = page.people().get(first + i);
 			Component state = d.rests() ? Component.translatable("livingseasons.home.rests") : Component.translatable("livingseasons.feeling." + Person.feeling(d.mood()));
-			hint(RIGHT, TOP + i * ROW, PAGE_W, ROW - 1, gold(Component.literal(d.name() + " " + d.family())), plain(Component.translatable("livingseasons.master." + (d.child() ? "child" : d.job()))), plain(state));
+			hint(RIGHT, TOP + i * ROW, PAGE_W, ROW - 1, gold(Component.literal(d.name() + " " + d.family())), plain(PeopleClient.job(d.child() ? "child" : d.job())), plain(state));
 		}
 	}
 
@@ -106,7 +106,7 @@ public final class HomeScreen extends BookScreen {
 			PeopleClient.face(g, d.woman(), d.child(), d.look(), 0, 0);
 			g.pose().popMatrix();
 			g.text(font, Seals.cut(font, d.name() + " " + d.family(), PAGE_W - 60), RIGHT + 24, top + 2, d.listed() || page.may() != May.LIVES_HERE ? Seals.INK : Seals.FADED, false);
-			Component job = d.rests() ? Component.translatable("livingseasons.home.rests") : Component.translatable("livingseasons.master." + (d.child() ? "child" : d.job()));
+			Component job = d.rests() ? Component.translatable("livingseasons.home.rests") : PeopleClient.job(d.child() ? "child" : d.job());
 			g.text(font, Seals.cut(font, job.getString(), PAGE_W - 60), RIGHT + 24, top + 11, d.rests() ? Seals.RED : Seals.FADED, false);
 			mood(g, RIGHT + PAGE_W - 30, top + 5, Person.feeling(d.mood()));
 			if (!d.child() && !d.job().equals("none") && !d.job().equals("nitwit")) {

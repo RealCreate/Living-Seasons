@@ -35,6 +35,7 @@
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
 			"net.livingseasons.test.VillagersTest",
+			"net.livingseasons.people.PeopleTest",
 			"net.livingseasons.test.WitchFarmTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",

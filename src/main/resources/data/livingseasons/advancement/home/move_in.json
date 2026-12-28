@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/talk","display":{"icon":{"id":"minecraft:red_bed"},"title":"A Place to Come Home To","description":"Move into a village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

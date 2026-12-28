@@ -102,6 +102,11 @@ public final class PeopleClient {
 		});
 	}
 
+	/** Jobs of other mods are shown by their id. */
+	static Component job(String job) {
+		return Component.translatableWithFallback("livingseasons.job." + job, job.replace('_', ' '));
+	}
+
 	static Identifier texture(String name) {
 		return LivingSeasons.id("textures/entity/people/" + name + ".png");
 	}
@@ -124,7 +129,11 @@ public final class PeopleClient {
 		Identifier skin = skin(woman, look, baby), hair = texture("hair_" + Looks.hair(look, baby));
 		int d = baby ? 7 : 8;
 		ClientCompat.blit(g, skin, x, y, d, d + (baby ? 0 : 1), 8, 8, 64, 64);
-		ClientCompat.blit(g, skin, x + 3, y + (baby ? 5 : 6), baby ? 24 : 26, baby ? 1 : 2, 2, 2, 64, 64);
+		ClientCompat.blit(g, skin, x + 3, y + 5, baby ? 24 : 26, baby ? 1 : 3, 2, baby ? 2 : 3, 64, 64);
+		int style = Looks.style(look);
+		if (!baby && !woman && (style == 1 || style == 2 || style == 4 || style == 5)) {
+			ClientCompat.blit(g, hair, x, y + 6, 22, 37, 8, 2, 64, 64);
+		}
 		if (baby) {
 			ClientCompat.blit(g, hair, x, y, (woman ? 0 : 30) + d, 44 + d, 8, 8, 64, 64);
 		} else if (woman || Looks.style(look) != 5) {

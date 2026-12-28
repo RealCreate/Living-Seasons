@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/move_in","display":{"icon":{"id":"livingseasons:settlers_banner"},"title":"Two Tents and a Fire","description":"Found a camp of your own","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -2,6 +2,7 @@ package net.livingseasons.people;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.people.PeoplePayloads.Belongs;
 import net.livingseasons.people.PeoplePayloads.Choice;
 import net.livingseasons.people.PeoplePayloads.Counter;
@@ -80,7 +81,7 @@ public final class Talks {
 			return false;
 		}
 		if (!(player instanceof ServerPlayer p)) {
-			return player.isSecondaryUseActive();
+			return player.isSecondaryUseActive() || villager.isBaby();
 		}
 		if (!p.isSecondaryUseActive() && !villager.isBaby() && !villager.getOffers().isEmpty() || !ServerPlayNetworking.canSend(p, Page.TYPE)) {
 			return false;
@@ -155,11 +156,14 @@ public final class Talks {
 		switch (say.choice()) {
 			case CHAT -> {
 				talked(player, villager, 4);
+				Deeds.event(player, "talk", "any", 1);
+				Deeds.event(player, "nature", person.trait().getSerializedName(), 1);
 				open(player, villager, chat(player, villager, People.of(villager)));
 			}
 			case JOKE -> {
 				boolean funny = person.trait().humor + player.getRandom().nextInt(4) + (person.mood() >= 40 ? 1 : 0) >= 3;
 				talked(player, villager, funny ? 6 : -2);
+				Deeds.event(player, "joke", funny ? "good" : "bad", 1);
 				villager.playSound(funny ? SoundEvents.VILLAGER_CELEBRATE : SoundEvents.VILLAGER_NO, 1, villager.getVoicePitch());
 				open(player, villager, Component.translatable("livingseasons.talk.joke." + (funny ? "good." : "bad.") + (1 + player.getRandom().nextInt(4))));
 			}
@@ -243,6 +247,7 @@ public final class Talks {
 				People.set(villager, person.remembers(new Person.Tale(person.tale().day(), person.tale().talks(), period(level))).feels(person.mood() + 20));
 				villager.playSound(SoundEvents.VILLAGER_YES, 1, villager.getVoicePitch());
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, villager.getX(), villager.getY(0.8), villager.getZ(), 10, 0.4, 0.4, 0.4, 0);
+				Deeds.event(player, "wish", villager.isBaby() ? "child" : "grown", 1);
 				if (town != null) {
 					Villages.thank(player, town, 5, "kind");
 				}

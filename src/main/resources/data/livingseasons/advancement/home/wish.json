@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/talk","display":{"icon":{"id":"minecraft:cookie"},"title":"You Remembered","description":"Bring a villager what they wish for","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
