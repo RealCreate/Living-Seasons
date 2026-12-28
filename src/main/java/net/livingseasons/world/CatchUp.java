@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
-import net.livingseasons.worldgen.roads.VillageRoads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -114,7 +113,7 @@ public final class CatchUp {
 					continue;
 				}
 				SnowColumn lying = SnowColumn.at(level, top);
-				if (lying.layers > 0 && lying.layers > VillageRoads.snowLimit(level, top)) {
+				if (lying.layers > 0 && lying.layers > SnowColumn.most(level, top)) {
 					setSnow(level, top, lying.layers);
 					continue;
 				}

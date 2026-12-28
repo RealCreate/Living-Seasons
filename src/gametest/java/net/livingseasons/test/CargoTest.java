@@ -335,6 +335,8 @@ public class CargoTest implements FabricClientGameTest {
 				check(cart.harness(horse), "Six in front");
 			}
 			check(cart.stow(dragon(p, DragonKind.EMBER, 0.62f, 3, 0)), "The dragon must fit");
+			// The quest line gives leads, and a click with one means something else.
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			check(click(p, cart) && p.getVehicle() == cart, "On the bench");
 			return 0;
 		});

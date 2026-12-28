@@ -100,7 +100,8 @@ public class DeedsTest implements FabricClientGameTest {
 				default -> BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
 			};
 			case "kill", "breed", "tame", "spot" -> parts.length == 1 || BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
-			case "eat", "have" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent();
+			case "eat", "have" -> parts.length == 1 || BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).isPresent()
+				|| BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("livingseasons", name)).isPresent();
 			default -> true;
 		};
 		return ok ? "" : stat + " ";
@@ -179,7 +180,7 @@ public class DeedsTest implements FabricClientGameTest {
 		server.runCommand("give @p music_disc_far");
 		server.runCommand("give @p angler_pottery_sherd");
 		server.runCommand("give @p coast_armor_trim_smithing_template");
-		server.runCommand("give @p elytra");
+		server.runCommand("give @p livingseasons:dragon_wings");
 		for (String part : new String[]{"head with diamond_helmet", "chest with diamond_chestplate", "legs with diamond_leggings", "feet with iron_boots"}) {
 			server.runCommand("item replace entity @p armor." + part);
 		}
@@ -188,7 +189,7 @@ public class DeedsTest implements FabricClientGameTest {
 		server.runCommand("summon camel 0.5 " + Y + " 3.5 {Tame:1b}");
 		server.runCommand("ride @p mount @e[type=camel,limit=1]");
 		context.waitTicks(65);
-		check(tally(server, "kinds/disc") == 2 && tally(server, "kinds/sherd") == 1 && tally(server, "kinds/trim") == 1 && tally(server, "have/elytra") == 1, "Finds must count once for each kind");
+		check(tally(server, "kinds/disc") == 2 && tally(server, "kinds/sherd") == 1 && tally(server, "kinds/trim") == 1 && tally(server, "have/dragon_wings") == 1, "Finds must count once for each kind");
 		check(tally(server, "wear/diamond") == 0, "Iron boots do not belong to diamond armor");
 		check(tally(server, "max/level") >= 12, "Levels must count");
 		check(tally(server, "max/effects") >= 2, "Effects must count: " + tally(server, "max/effects"));

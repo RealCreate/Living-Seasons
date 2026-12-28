@@ -15,13 +15,15 @@ Carts, caravans and runestones.
 |---|---|---|---|
 | Handcart (also pulled by hand) | 27 | 1 | 1 |
 | Farm Cart | 54 | 1 | 2 |
-| Wagon | 81 | 2 | 2 |
-| Merchant's Wagon | 108 | 2 | 3 |
-| Grand Wagon | 162 | 2 | 4 |
-| Dragon Wagon | 216 | 6 | 4 |
+| Wagon | 81 | 2 | 4 |
+| Merchant's Wagon | 108 | 2 | 5 |
+| Grand Wagon | 162 | 2 | 6 |
+| Dragon Wagon | 216 | 6 | 8 |
 
+- **Take friends along**: click a cart to take the next free seat, first on the bench, then at the back, then on boards between the load. The first player drives, and when they get off the next one has the reins. Animals on the bed take the seats between the load away.
 - **Make it yours**: any planks, a cloth roof in two colors and five patterns or a little wooden house, lanterns, fittings from iron to netherite, and a name. Painting is free.
 - **Caravans**: click a cart with a lead and it comes along behind you. Click another cart next and it is hitched on behind that one, as many as you like.
+- **Trader caravans** take two players along to the next village. Click the cart with an empty hand to get on, and sneak to get off ([more](villagers.md#trader-caravans)).
 - **The load is safe.** A cart breaks only by hand and only when it is empty. No monster, fire or explosion hurts it, and it waits for you with its animals when you leave the game.
 - Sneak and click opens the book, or your inventory key while you sit on it. Sneak and click an animal with an empty hand to let it go.
 

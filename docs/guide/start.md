@@ -63,9 +63,9 @@ A season lasts 7 days, so winter comes after about 20 days. That is some six and
 | 🌸 **Spring** | Everything grows faster. Rivers flood their banks. | Plant wheat, carrots and potatoes. Breed animals, twins are common. Don't build right at a river. |
 | ☀️ **Summer** | Heat, dry ponds and wildfires. | Plant melons and pumpkins. Stay in the shade, drink water and take metal armor off if you get too hot. Keep the ground around a wooden house clear. |
 | 🍂 **Fall** | Harvests give extra. | Harvest everything and fill your chests. Make leather clothes. Put a steep roof on your house. |
-| ❄️ **Winter** | Nothing grows outside. Snow, blizzards and thin ice. | Live from your stores, or farm under a roof. Wear leather, carry torches, eat something hot. |
+| ❄️ **Winter** | Nothing grows outside. Snow, blizzards and thin ice. | Live from your stores, or farm in a greenhouse. Wear leather, carry torches, eat something hot. |
 
-**What grows when.** Out of its season a crop grows at less than a third of its speed, and in frost not at all. Under a solid roof with torches for light, everything grows all year round. Glass doesn't count as a roof, because the sky shines through.
+**What grows when.** Out of its season a crop grows at less than a third of its speed, and in frost not at all. Under a roof everything grows all year round. A glass roof is best, because the sun shines through; under a solid one you need torches.
 
 | Crop | Seasons |
 |---|---|

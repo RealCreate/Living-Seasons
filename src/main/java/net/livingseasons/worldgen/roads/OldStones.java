@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The runestones that stand in the world from the start: a great one at the square of every village, and a wayshrine
@@ -54,6 +55,8 @@ final class OldStones {
 	private static final int ROADSIDE = 8;
 	/** Junctions so close to a village have its stone already. */
 	private static final int NEAR_VILLAGE = 90;
+	/** No tree grows this close to a wayshrine either: clearing the space for it would cut the trunk and leave the rest hanging. */
+	private static final int GLADE = 6;
 	/** Of junctions this close together only one gets a wayshrine. */
 	private static final int APART = 64;
 
@@ -90,7 +93,7 @@ final class OldStones {
 				if (Math.abs(road.x[end] - (cx * 16 + 8)) > 9 + ROADSIDE || Math.abs(road.z[end] - (cz * 16 + 8)) > 9 + ROADSIDE) {
 					continue;
 				}
-				Place place = junction(roads, road, end);
+				Place place = wayshrine(roads, road, end);
 				if (place != null && place.x >> 4 == cx && place.z >> 4 == cz && buildings.stream().noneMatch(box -> covers(box, place.x, place.z, ROOM))) {
 					build(level, place, RuneKind.WAYSHRINE, road.y[end]);
 				}
@@ -130,6 +133,37 @@ final class OldStones {
 			});
 		}
 		return found[0];
+	}
+
+	/** Whether something that grows here would stand over a wayshrine. */
+	static boolean atWayshrine(RoadNetwork roads, int x, int z) {
+		for (int cx = x - GLADE >> 4; cx <= x + GLADE >> 4; cx++) {
+			for (int cz = z - GLADE >> 4; cz <= z + GLADE >> 4; cz++) {
+				for (Road road : roads.near(cx, cz)) {
+					for (int end : new int[]{0, road.length - 1}) {
+						if (Math.hypot(road.x[end] - x, road.z[end] - z) > GLADE + ROADSIDE + 2) {
+							continue;
+						}
+						Place place = wayshrine(roads, road, end);
+						if (place != null && Math.hypot(place.x - x, place.z - z) < GLADE) {
+							return true;
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/** The same as {@link #junction}, remembered, because every tree nearby asks. */
+	private static @Nullable Place wayshrine(RoadNetwork roads, Road road, int end) {
+		Map<Integer, Optional<Place>> known = roads.wayshrines.computeIfAbsent(road, r -> new ConcurrentHashMap<>());
+		Optional<Place> place = known.get(end);
+		if (place == null) {
+			place = Optional.ofNullable(junction(roads, road, end));
+			known.put(end, place);
+		}
+		return place.orElse(null);
 	}
 
 	private static @Nullable Place square(StructureStart village) {

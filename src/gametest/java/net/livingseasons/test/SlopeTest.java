@@ -21,13 +21,13 @@ import java.util.stream.IntStream;
 /**
  * Measures how steep hills and mountains are for some choices on the settings page, on a square 12 km wide, and checks that
  * gentle slopes are gentle, also under the highest mountains. Runs only when asked for: LS_ONLY=SlopeTest. LS_SEED picks the
- * seed, LS_X and LS_Z the middle, LS_STEP the blocks between two measured places and LS_SLOPES="slopes,mountains,build limit,look,rivers,relief;..." other
+ * seed, LS_X and LS_Z the middle, LS_SLOPE_STEP the blocks between two measured places and LS_SLOPES="slopes,mountains,build limit,look,rivers,relief;..." other
  * choices, where the numbers of the look, the rivers and the relief are those of {@link WorldSettings#slopeShapes},
  * {@link WorldSettings#riverShapes} and {@link WorldSettings#reliefShapes}.
  * LS_VIEW=1 also takes a picture of the suddenest rise in each.
  */
 public class SlopeTest implements FabricClientGameTest {
-	private static final int SIZE = 1000, STEP = Integer.parseInt(System.getenv().getOrDefault("LS_STEP", "12")), HILLS = 110;
+	private static final int SIZE = 1000, STEP = Integer.parseInt(System.getenv().getOrDefault("LS_SLOPE_STEP", "12")), HILLS = 110;
 	private static final int X = Integer.parseInt(System.getenv().getOrDefault("LS_X", "0")), Z = Integer.parseInt(System.getenv().getOrDefault("LS_Z", "0"));
 	private static final String CHOICES = "1,1,511,3,2,1;0.7,1.4,1023,1,1,0;0.7,1.4,1023,3,2,1;0.7,1,511,3,2,1";
 
