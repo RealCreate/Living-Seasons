@@ -285,9 +285,7 @@ final class ElderFight {
 		if (dragon.getTarget() != null) {
 			Vec3 to = dragon.getTarget().position().subtract(dragon.position());
 			float yaw = Mth.approachDegrees(dragon.getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, fast);
-			dragon.setYRot(yaw);
-			dragon.setYBodyRot(yaw);
-			dragon.setYHeadRot(yaw);
+			dragon.face(yaw);
 		}
 	}
 
