@@ -56,7 +56,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 <table>
 <tr>
 <td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> that cut through the mountains</td>
-<td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with a crater full of lava</td>
+<td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with fire opals under the lava</td>
 </tr>
 <tr>
 <td><img src="docs/pictures/moonglow-grove.jpg" alt="Turquoise trees with glowing lights"><br><b>Moonglow Grove</b>, whose lights glow at night</td>
@@ -135,7 +135,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
-- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. Farms keep working as always.
+- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
 - **468 advancements** wait in a book of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
