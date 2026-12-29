@@ -202,7 +202,7 @@ public class WorkTest implements FabricClientGameTest {
 		// The storehouse.
 		on(server, p -> {
 			Store store = store(p);
-			for (Object[] o : new Object[][]{{Items.OAK_LOG, 230}, {Items.WHEAT, 100}, {Items.COBBLESTONE, 1500}, {Items.BREAD, 90}, {Items.IRON_INGOT, 45}, {Items.WHITE_BED, 2}, {Items.TORCH, 170}}) {
+			for (Object[] o : new Object[][]{{Items.OAK_LOG, 230}, {Items.WHEAT, 100}, {Items.COBBLESTONE, 1500}, {Items.BREAD, 90}, {Items.IRON_INGOT, 45}, {Items.SHIELD, 2}, {Items.TORCH, 170}}) {
 				for (int n = (int) o[1]; n > 0; n -= 64) {
 					store.put(new ItemStack((Item) o[0], Math.min(n, new ItemStack((Item) o[0]).getMaxStackSize())));
 				}

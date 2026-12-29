@@ -421,7 +421,7 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof PersonScreen), "The mayor talks to you");
 		int id = on(server, p -> Mayors.of(p.level(), town).getId());
-		context.runOnClient(mc -> PeopleClient.say(id, PeoplePayloads.Say.Choice.LIVE));
+		context.runOnClient(mc -> PeopleClient.say(id, PeoplePayloads.Choice.LIVE));
 		context.waitTicks(10);
 		on(server, p -> {
 			p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(6)).forEach(v -> v.setNoAi(false));

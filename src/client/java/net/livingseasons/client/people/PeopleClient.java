@@ -203,7 +203,7 @@ public final class PeopleClient {
 
 	// --- Talking to the server ---
 
-	static void say(int villager, Choice choice) {
+	public static void say(int villager, Choice choice) {
 		if (ClientPlayNetworking.canSend(Say.TYPE)) {
 			ClientPlayNetworking.send(new Say(villager, choice));
 		}
