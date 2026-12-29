@@ -184,7 +184,7 @@ Press **V**, **Home village**, **Growing**, **Wall**. The wall goes along the bo
 - **Builders put it up piece by piece**, gates first. They fetch wood, stone and iron from the storehouse, or you give what you carry with a click.
 - **Your gates.** Click on the wall in the map for one more, or on a gate to close it up. They shut at night and when enemies are near, and always open for you.
 - **When your village grows**, move the border and then the wall. The old one is taken down and used again, or stays as an inner wall.
-- **It respects what you built.** Your own blocks in the way stay where they are.
+- **It respects what you built.** Your own blocks in the way stay where they are. Trees right before the wall are felled, so that your archers see who comes.
 
 ![Defenders on the wall](../pictures/village-defenders.jpg)
 

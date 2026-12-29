@@ -224,7 +224,9 @@ final class Watch {
 		Rampart wall = bow ? null : Rampart.of(hand.level.getServer(), hand.town());
 		Ring ring = wall != null && wall.isWhole() ? wall.ring : null;
 		List<Mob> near = hand.level.getEntitiesOfClass(Mob.class, new AABB(self.position(), self.position()).inflate(reach, bow ? 20 : 5, reach), m -> isFoe(m, bow));
-		return near.stream().filter(m -> ring == null || !ring.isOutside(m.getX(), m.getZ())).sorted(Comparator.comparingDouble(self::distanceToSqr)).limit(6).filter(self::hasLineOfSight).findFirst().orElse(null);
+		// Whoever stands right before the grate can be reached through it.
+		return near.stream().filter(m -> ring == null || !ring.isOutside(m.getX(), m.getZ())).sorted(Comparator.comparingDouble(self::distanceToSqr)).limit(6)
+			.filter(m -> ring != null && ring.isOutside(m.position()) && m.distanceToSqr(self) < 100 || self.hasLineOfSight(m)).findFirst().orElse(null);
 	}
 
 	private void fight(Mob foe, boolean bow) {

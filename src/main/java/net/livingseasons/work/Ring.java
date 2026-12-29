@@ -158,7 +158,7 @@ final class Ring {
 	}
 
 	/** The same for a corner, outward both ways. They are counted from northwest, clockwise. */
-	private static BlockPos corner(BoundingBox b, int c, int u, int v, int y) {
+	static BlockPos corner(BoundingBox b, int c, int u, int v, int y) {
 		return new BlockPos(c == 0 || c == 3 ? b.minX() - u : b.maxX() + u, y, c < 2 ? b.minZ() - v : b.maxZ() + v);
 	}
 
@@ -212,6 +212,22 @@ final class Ring {
 		return x < border.minX() - by || x > border.maxX() + 1 + by || z < border.minZ() - by || z > border.maxZ() + 1 + by;
 	}
 
+	/** The same, but the way through a gate is outside too, as far as its grate. */
+	boolean isOutside(Vec3 pos) {
+		if (isOutside(pos.x, pos.z)) {
+			return true;
+		}
+		for (Gate gate : gates) {
+			Vec3 middle = before(gate, 0);
+			Direction to = SIDES[gate.side];
+			double out = (pos.x - middle.x) * to.getStepX() + (pos.z - middle.z) * to.getStepZ(), aside = Math.abs((pos.x - middle.x) * to.getStepZ()) + Math.abs((pos.z - middle.z) * to.getStepX());
+			if (out > (kind == Kind.FENCE ? 2 : 3) && aside < 3.6 && pos.y < middle.y + kind.open - 0.5) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The column of the wall next to a place, or null if it is not beside one: its side and how far along. */
 	static int @Nullable [] nearest(BoundingBox b, int x, int z) {
 		int[] far = {Math.abs(z - b.minZ()), Math.abs(x - b.maxX()), Math.abs(z - b.maxZ()), Math.abs(x - b.minX())};
@@ -252,13 +268,14 @@ final class Ring {
 				}
 			}
 		}
+		List<BlockPos> roads = net.livingseasons.worldgen.roads.RoadTrips.crossings(level, border);
 		int[] out = new int[(border.getXSpan() + border.getZSpan()) * 2 + 4];
 		int i = 0;
 		for (int side = 0; side < 4; side++) {
 			for (int s = 0; s < length(border, side); s++, i++) {
 				int most = Integer.MIN_VALUE;
 				for (int d : kind == Kind.FENCE ? new int[] {2} : new int[] {3, 4, 2}) {
-					Integer one = look(level, at(border, side, s, d, 0), before);
+					Integer one = look(level, at(border, side, s, d, 0), before, roads);
 					if (one == null) {
 						return null;
 					}
@@ -272,7 +289,7 @@ final class Ring {
 			int most = Integer.MIN_VALUE;
 			for (int u = 1; u <= wide; u++) {
 				for (int v = 1; v <= wide; v++) {
-					Integer one = look(level, corner(border, c, u, v, 0), before);
+					Integer one = look(level, corner(border, c, u, v, 0), before, roads);
 					if (one == null) {
 						return null;
 					}
@@ -293,7 +310,7 @@ final class Ring {
 		return Math.max(a >> 2, b >> 2) << 2 | kind;
 	}
 
-	private static @Nullable Integer look(ServerLevel level, BlockPos column, Map<Long, Integer> before) {
+	private static @Nullable Integer look(ServerLevel level, BlockPos column, Map<Long, Integer> before, List<BlockPos> roads) {
 		Integer known = before.get(BlockPos.asLong(column.getX(), 0, column.getZ()));
 		if (known != null) {
 			return known;
@@ -305,6 +322,12 @@ final class Ring {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(column.getX(), y, column.getZ());
 		if (!level.getFluidState(p).isEmpty()) {
 			return y << 2 | WATER;
+		}
+		// A road may lie on a high dam or on a bridge. A gate stands there all the same.
+		for (BlockPos road : roads) {
+			if (Math.abs(road.getX() - column.getX()) <= 7 && Math.abs(road.getZ() - column.getZ()) <= 7 && Math.abs(road.getY() - y) <= 2) {
+				return y << 2 | LAND;
+			}
 		}
 		// Pavement is fine to stand on. Something that someone has built is not.
 		int built = 0;

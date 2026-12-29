@@ -47,6 +47,7 @@ import java.util.function.Function;
 /** The wall of a home village: how it is built, its gates, those who defend it, an army before it, and how it moves with the border. LS_KIND picks one, LS_PART=look only builds it. */
 public class WallTest implements FabricClientGameTest {
 	private Town town;
+	private TestSingleplayerContext world;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -58,6 +59,7 @@ public class WallTest implements FabricClientGameTest {
 		net.livingseasons.worldgen.villages.VillageStructure.only(System.getenv().getOrDefault("LS_SIZE", "VILLAGE"));
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
 			TestServerContext server = sp.getServer();
+			world = sp;
 			for (String c : new String[] {"gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set summer", "difficulty normal",
 				"gamemode spectator @p"}) {
 				server.runCommand(c);
@@ -68,12 +70,14 @@ public class WallTest implements FabricClientGameTest {
 			arrive(context, server);
 			Map<BlockPos, BlockState> before = on(server, p -> land(p.level()));
 			begin(context, server, kind);
-			if (!part.equals("look")) {
+			if (!part.equals("look") && !part.equals("siege")) {
 				byHand(context, server);
 			}
 			rest(server);
 			whole(server, kind);
-			look(context, server);
+			if (!part.equals("siege")) {
+				look(context, server);
+			}
 			if (part.equals("look")) {
 				page(context, "wall_page_2");
 				return;
@@ -83,6 +87,9 @@ public class WallTest implements FabricClientGameTest {
 			if (!part.equals("quiet")) {
 				siege(context, server);
 			}
+			if (part.equals("siege")) {
+				return;
+			}
 			move(context, server, kind);
 			gone(context, server, before);
 		}
@@ -90,7 +97,20 @@ public class WallTest implements FabricClientGameTest {
 	}
 
 	private void arrive(ClientGameTestContext context, TestServerContext server) {
-		BlockPos village = on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 50, false));
+		String biome = System.getenv().getOrDefault("LS_BIOME", "minecraft:plains");
+		BlockPos village = on(server, p -> {
+			var found = p.level().findClosestBiome3d(b -> b.is(net.minecraft.resources.Identifier.parse(biome)), new BlockPos(0, 80, 0), 6400, 64, 64);
+			BlockPos from = found == null ? p.blockPosition() : found.getFirst(), any = null;
+			for (int i = 0; i < 16; i++) {
+				BlockPos at = p.level().findNearestMapStructure(StructureTags.VILLAGE, from.offset((i % 4 - 1) * 500, 0, (i / 4 - 1) * 500), 12, false);
+				any = any == null ? at : any;
+				if (at != null && p.level().getBiome(at.atY(100)).is(net.minecraft.resources.Identifier.parse(biome))) {
+					return at;
+				}
+			}
+			return any;
+		});
+		check(village != null, "There must be a village");
 		server.runCommand("tp @p " + village.getX() + " 140 " + village.getZ());
 		context.runOnClient(mc -> mc.options.renderDistance().set(12));
 		context.waitTicks(300);
@@ -169,6 +189,17 @@ public class WallTest implements FabricClientGameTest {
 			}
 			return sb.append("for ").append((r.border.getXSpan() + r.border.getZSpan()) * 2).append(" blocks").toString();
 		}));
+		on(server, p -> {
+			long t = System.nanoTime();
+			Ring r = wall(p).ring;
+			int[] ground = Ring.measure(p.level(), r.border, kind, List.of());
+			long u = System.nanoTime();
+			new Ring(kind, r.style, r.border, r.gates, ground).all();
+			long v = System.nanoTime();
+			net.livingseasons.worldgen.roads.RoadTrips.crossings(p.level(), r.border);
+			log("Looking at the land " + (u - t) / 1000000 + " ms, drawing it " + (v - u) / 1000000 + " ms, roads " + (System.nanoTime() - v) / 1000000 + " ms");
+			return 0;
+		});
 		page(context, "wall_page_1");
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 	}
@@ -213,6 +244,7 @@ public class WallTest implements FabricClientGameTest {
 				}
 				if (!w.done.contains(n)) {
 					check(Walls.isLoaded(p.level(), w.ring, n), "Everything is loaded");
+					Walls.clear(p.level(), w, n);
 					Walls.todo(p.level(), w, n).stream().filter(t -> !(t.state().getBlock() instanceof GateBlock)).forEach(t -> Walls.put(p.level(), w, t));
 					Walls.settle(p.level(), w.ring, n);
 					Walls.finished(p.level(), w, n, null);
@@ -275,8 +307,20 @@ public class WallTest implements FabricClientGameTest {
 			p.teleportTo(p.level(), from.x, from.y, from.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-at.x, at.z)), (float) -Math.toDegrees(Math.atan2(at.y, Math.hypot(at.x, at.z))), true);
 			return 0;
 		});
-		context.waitTicks(50);
+		context.waitTicks(20);
+		drawn(context);
+		context.waitTicks(10);
 		shot(context, name, true);
+	}
+
+	/** Waits until the land is drawn, but not forever: while people build there is always something new. */
+	private void drawn(ClientGameTestContext context) {
+		for (int i = 0; i < 40; i++) {
+			if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
+				return;
+			}
+			context.waitTicks(5);
+		}
 	}
 
 	private void look(ClientGameTestContext context, TestServerContext server) {
@@ -294,7 +338,8 @@ public class WallTest implements FabricClientGameTest {
 				p.teleportTo(p.level(), c[0], p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, c[0], c[1]) + 14, c[1], java.util.Set.of(), c[2], 22, true);
 				return 0;
 			});
-			context.waitTicks(50);
+			context.waitTicks(20);
+			drawn(context);
 			shot(context, "wall_corner_" + i, true);
 		}
 	}
@@ -335,7 +380,7 @@ public class WallTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		check(isOpen(server, 0), "Open in the morning");
 		Vec3 at = on(server, p -> wall(p).ring.before(wall(p).ring.gates.getFirst(), 9));
-		server.runCommand("summon zombie %.1f %.1f %.1f {PersistenceRequired:1b,Tags:[\"wt\"],NoAI:1b,equipment:{head:{id:iron_helmet}}}".formatted(at.x, at.y, at.z));
+		server.runCommand("summon zombie %.1f %.1f %.1f {Tags:[\"wt\"],NoAI:1b,equipment:{head:{id:iron_helmet}}}".formatted(at.x, at.y, at.z));
 		context.waitTicks(40);
 		boolean open = isOpen(server, 0);
 		server.runCommand("kill @e[tag=wt]");
@@ -396,12 +441,12 @@ public class WallTest implements FabricClientGameTest {
 			String now = on(server, p -> {
 				Rampart w = wall(p);
 				List<Marauder> all = marauders(p);
-				long in = all.stream().filter(m -> !w.ring.isOutside(m.getX(), m.getZ())).count();
+				long in = all.stream().filter(m -> !w.ring.isOutside(m.position())).count();
 				return all.size() + " marauders, " + in + " inside, gates " + w.health + ", defenders " + watch(p).stream().map(v -> Math.round(v.getHealth()) + (Work.isOnWatch(v) ? "" : "-")).toList();
 			});
 			boolean holds = on(server, p -> wall(p).health.stream().allMatch(h -> h > 0));
 			if (holds) {
-				outside = Math.max(outside, on(server, p -> (int) marauders(p).stream().filter(m -> !wall(p).ring.isOutside(m.getX(), m.getZ())).count()));
+				outside = Math.max(outside, on(server, p -> (int) marauders(p).stream().filter(m -> !wall(p).ring.isOutside(m.position())).count()));
 			} else if (broken < 0) {
 				broken = t * 5;
 				log("The gate broke after " + broken + " ticks");
@@ -409,6 +454,8 @@ public class WallTest implements FabricClientGameTest {
 			}
 			if (t % 40 == 0) {
 				log("After " + t * 5 + ": " + now);
+				log("  " + on(server, p -> marauders(p).stream().map(m -> m.rank() + " " + Math.round(m.getHealth()) + " at " + m.blockPosition().toShortString() + (m.getTarget() == null ? "" : " after " + m.getTarget().getType().toShortString() + " " + Math.round(m.distanceTo(m.getTarget())))).toList()));
+				log("  " + on(server, p -> watch(p).stream().map(v -> (Watch.isBow(v.getMainHandItem()) ? "bow" : "sword") + " " + v.blockPosition().toShortString() + (v.isAggressive() ? " fights" : "")).toList()));
 			}
 			if (!seen && on(server, p -> wall(p).health.stream().anyMatch(h -> h < Walls.most(wall(p).ring) * 9 / 10))) {
 				seen = true;

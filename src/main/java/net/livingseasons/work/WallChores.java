@@ -114,7 +114,7 @@ final class WallChores {
 			if (hand.chore == this) {
 				return wall.ring == ring;
 			}
-			if (wall.ring != ring || wall.done.contains(piece) != again || !Walls.isLoaded(hand.level, ring, piece) || Walls.isAlarm(hand.level, wall.town)) {
+			if (wall.ring != ring || wall.done.contains(piece) != again || wall.busy.getOrDefault(piece, 0L) > hand.level.getGameTime() || !Walls.isLoaded(hand.level, ring, piece) || Walls.isAlarm(hand.level, wall.town)) {
 				return false;
 			}
 			if (cost == null) {
@@ -125,13 +125,16 @@ final class WallChores {
 
 		@Override
 		boolean begin(Hand hand) {
+			if (!again) {
+				Walls.clear(hand.level, wall, piece);
+			}
 			todo = new ArrayList<>(Walls.todo(hand.level, wall, piece));
 			cost = Walls.cost(todo);
 			if (!isPaid(wall, cost)) {
 				return false;
 			}
 			pay(wall, cost);
-			wall.done.add(piece);
+			wall.busy.put(piece, hand.level.getGameTime() + 60);
 			wall.save(hand.level.getServer());
 			placed = 0;
 			ticks = 10 + 4 * todo.size();
@@ -157,6 +160,7 @@ final class WallChores {
 		@Override
 		void during(Hand hand, int tick, int all) {
 			boolean show = true;
+			wall.busy.put(piece, hand.level.getGameTime() + 60);
 			while (placed < todo.size() && tick * todo.size() >= (placed + 1) * all) {
 				one(hand, show && placed % 3 == 0);
 				show = false;
@@ -185,6 +189,7 @@ final class WallChores {
 			while (placed < todo.size()) {
 				one(hand, false);
 			}
+			wall.busy.remove(piece);
 			if (wall.ring == ring) {
 				Walls.settle(hand.level, ring, piece);
 				Walls.finished(hand.level, wall, piece, hand);

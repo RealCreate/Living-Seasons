@@ -1931,7 +1931,7 @@
   "livingseasons.wall.down": "Take Down",
   "livingseasons.wall.down.about": "The builders take all of it down and bring the material to the storehouse.",
   "livingseasons.wall.gates": "Gates",
-  "livingseasons.wall.gates.about": "Click on the wall for one more gate, or on a gate to close it up. Gates shut at night, but always open for you.",
+  "livingseasons.wall.gates.about": "Click on the wall to add a gate, or on a gate to close it up.",
   "livingseasons.wall.gates.none": "The wall will stand along the red border. You can move the border on the page before this one.",
   "livingseasons.wall.gate.planned": "A gate, not built yet",
   "livingseasons.wall.gate.is_broken": "A broken gate",

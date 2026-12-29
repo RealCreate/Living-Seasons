@@ -13,6 +13,7 @@ import net.livingseasons.people.Growing;
 import net.livingseasons.people.Growth;
 import net.livingseasons.people.HomeVillages;
 import net.livingseasons.people.People;
+import net.livingseasons.skills.TreeFelling;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.villagers.VillagerConfig;
@@ -47,6 +48,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.equine.TraderLlama;
@@ -170,6 +172,53 @@ public final class Walls {
 		return ring.at(piece.side(), (piece.from() + piece.to()) / 2, 2, 0);
 	}
 
+	/** So far before the wall no tree stays, or nobody could see who comes. */
+	private static final int CLEAR = 8;
+
+	/** Fells the trees that grow right before a piece of the wall. What they give goes into it. */
+	static void clear(ServerLevel level, Rampart wall, int piece) {
+		Ring ring = wall.ring;
+		Piece p = ring.pieces.get(piece);
+		for (int out = 1; out <= CLEAR + 4; out++) {
+			for (int k = p.from(); k <= p.to(); k++) {
+				if (p.type() != Ring.Type.CORNER) {
+					clear(level, wall, ring.at(p.side(), k, out, 0));
+				}
+			}
+			for (int v = 1; v <= CLEAR + 4 && p.type() == Ring.Type.CORNER; v++) {
+				clear(level, wall, Ring.corner(ring.border, p.side(), out, v, 0));
+			}
+		}
+	}
+
+	private static void clear(ServerLevel level, Rampart wall, BlockPos column) {
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(column.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - 1, column.getZ());
+		boolean wood = false;
+		for (int i = 0; i < 80; i++, p.move(Direction.DOWN)) {
+			BlockState there = level.getBlockState(p);
+			if (there.is(BlockTags.LOGS)) {
+				wood = true;
+			} else if (!there.is(BlockTags.LEAVES) && !there.canBeReplaced()) {
+				break;
+			} else {
+				wood = false;
+			}
+		}
+		if (wood) {
+			fell(level, wall, p.above().immutable());
+		}
+	}
+
+	private static void fell(ServerLevel level, Rampart wall, BlockPos log) {
+		long[] logs = TreeFelling.find(level, log, 600).logs();
+		if (logs.length > 1) {
+			TreeFelling.fellFor(level, logs, ItemStack.EMPTY, stack -> wall.give(Stuff.WOOD, stack.is(ItemTags.LOGS) ? 4 * stack.getCount() : 0));
+			if (level.getBlockState(log).is(BlockTags.SAPLINGS)) {
+				level.setBlock(log, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+	}
+
 	/** Puts up one block, and everything that it needs to stand on. */
 	static void put(ServerLevel level, Rampart wall, Part part) {
 		BlockPos pos = part.pos();
@@ -177,10 +226,7 @@ public final class Walls {
 		if (isMissing(level, wall, part)) {
 			if (there.is(BlockTags.LOGS) && !isOld(wall, pos, there)) {
 				// A whole tree goes, and not only the piece of it that is in the way.
-				long[] logs = net.livingseasons.skills.TreeFelling.find(level, pos, 600).logs();
-				if (logs.length > 1) {
-					net.livingseasons.skills.TreeFelling.fellFor(level, logs, ItemStack.EMPTY, stack -> wall.give(Stuff.WOOD, stack.is(net.minecraft.tags.ItemTags.LOGS) ? 4 * stack.getCount() : 0));
-				}
+				fell(level, wall, pos);
 			}
 			level.setBlock(pos, want, want.isAir() || want.isSolidRender() ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
@@ -407,7 +453,7 @@ public final class Walls {
 	/** Puts the grate of a gate back, shut as it is at first. */
 	static void hang(ServerLevel level, Rampart wall, int gate) {
 		for (Part part : wall.ring.parts(gate)) {
-			if (part.state().getBlock() instanceof GateBlock && level.getBlockState(part.pos()).getBlock() != part.state().getBlock() && (level.getBlockState(part.pos()).canBeReplaced() || isOld(wall, part.pos(), level.getBlockState(part.pos())))) {
+			if (part.state().getBlock() instanceof GateBlock && level.getBlockState(part.pos()).getBlock() != part.state().getBlock() && (Blueprint.isLand(level, part.pos()) || isOld(wall, part.pos(), level.getBlockState(part.pos())))) {
 				level.setBlock(part.pos(), part.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
@@ -456,12 +502,12 @@ public final class Walls {
 		}
 
 		public boolean isOutside(Vec3 pos) {
-			return ring.isOutside(pos.x, pos.z);
+			return ring.isOutside(pos);
 		}
 
 		/** Whether a place belongs to the village, on the wall or within. */
 		public boolean covers(Vec3 pos) {
-			return !ring.isOutside(pos.x, pos.z);
+			return !ring.isOutside(pos);
 		}
 
 		/** Close enough to strike the gate. */

@@ -60,6 +60,8 @@ final class Rampart {
 
 	/** Pieces with holes in them, as far as someone has looked. Not saved. */
 	final Set<Integer> holes = new HashSet<>();
+	/** Pieces that someone is working on, until when. Not saved. */
+	final java.util.Map<Integer, Long> busy = new java.util.HashMap<>();
 	/** Where someone looks next. */
 	int looked;
 	/** When each gate may move again. */
@@ -106,6 +108,7 @@ final class Rampart {
 		ring = to;
 		done.clear();
 		holes.clear();
+		busy.clear();
 		health.clear();
 		moves = null;
 		praised = false;
