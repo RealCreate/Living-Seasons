@@ -120,9 +120,9 @@ public final class Dragons {
 	}
 
 	/** Client to server: the player clicked on a part of this dragon that is outside of the box that the game knows. */
-	public record Touch(int dragon) implements CustomPacketPayload {
+	public record Touch(int dragon, boolean bags) implements CustomPacketPayload {
 		public static final Type<Touch> TYPE = new Type<>(LivingSeasons.id("dragon_touch"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Touch> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Touch::dragon, Touch::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, Touch> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Touch::dragon, ByteBufCodecs.BOOL, Touch::bags, Touch::new);
 
 		@Override
 		public Type<Touch> type() {
@@ -141,10 +141,11 @@ public final class Dragons {
 		FabricDefaultAttributeRegistry.register(DRAGON, Dragon.createAttributes());
 		Elder.init();
 		DragonSpawnEggItem.init();
+		DragonSaddle.init();
 		PayloadTypeRegistry.serverboundPlay().register(Breathe.TYPE, Breathe.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Breathe.TYPE, (payload, context) -> {
-			if (context.player().getVehicle() instanceof Dragon dragon && dragon.getControllingPassenger() == context.player()) {
-				dragon.breathe();
+			if (context.player().getVehicle() instanceof Dragon dragon && dragon.isAlive()) {
+				dragon.breatheFor(context.player());
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Shoot.TYPE, Shoot.CODEC);
@@ -159,7 +160,11 @@ public final class Dragons {
 			// The way of the eyes may be a moment old here, so only the distance counts: as far as its head and tail reach, and an arm.
 			if (player.level().getEntity(payload.dragon()) instanceof Dragon dragon && dragon.isAlive() && !player.isSpectator() && !player.isPassenger()
 				&& player.getEyePosition().distanceTo(dragon.position()) < 6.5 * dragon.size() + dragon.touchReach() + 2) {
-				player.interactOn(dragon, InteractionHand.MAIN_HAND, dragon.position());
+				if (payload.bags()) {
+					DragonSaddle.open(dragon, player);
+				} else {
+					player.interactOn(dragon, InteractionHand.MAIN_HAND, dragon.position());
+				}
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> deliver(handler.player));

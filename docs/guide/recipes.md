@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -245,6 +245,29 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 <td><b>Dust I, in a tool or a weapon</b><br>6 × the dust of a kind, Ender Amber<br>Dragoncraft 20, 8 experience levels<br>II: 12 dust, level 35, 16 experience levels · III: 24 dust, 2 amber, level 60, 30 experience levels<br>A second kind in the same tool: Dragoncraft 50, and 5 more for each kind after that</td>
 </tr>
 </table>
+
+## Dragon saddles
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/traveler_dragon_saddle.png" alt="Traveler's Dragon Saddle" width="300"></td>
+<td><b>Traveler's Dragon Saddle</b><br>3 × Leather, any wool, 2 × Chest, Saddle, 2 × Dragon Scale</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/northern_dragon_saddle.png" alt="Northern Dragon Saddle" width="300"></td>
+<td><b>Northern Dragon Saddle</b><br>Any dragon saddle, Block of Iron</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/royal_dragon_saddle.png" alt="Royal Dragon Saddle" width="300"></td>
+<td><b>Royal Dragon Saddle</b><br>Any dragon saddle, Block of Gold</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/voidforged_dragon_saddle.png" alt="Voidforged Dragon Saddle" width="300"></td>
+<td><b>Voidforged Dragon Saddle</b><br>Any dragon saddle, Ender Amber</td>
+</tr>
+</table>
+
+Leather turns any of them back into the Traveler's one. A dye colors the cloth. What is in the bags stays there. What they do is in [the guide about dragons](dragons.md#dragon-saddles).
 
 ## For the End
 

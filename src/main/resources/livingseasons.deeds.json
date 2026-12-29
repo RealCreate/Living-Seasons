@@ -13987,6 +13987,126 @@
     ]
    },
    {
+    "id": "saddle_own",
+    "parent": "grown",
+    "icon": "livingseasons:traveler_dragon_saddle",
+    "frame": "goal",
+    "title": "Room for Two and Lunch",
+    "description": "Put a saddle made for dragons on your dragon",
+    "reward": [
+     {
+      "item": "minecraft:leather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_saddle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saddle_dyed",
+    "parent": "saddle_own",
+    "icon": "minecraft:purple_dye",
+    "frame": "task",
+    "title": "It Has to Match the Eyes",
+    "description": "Put a dyed dragon saddle on your dragon",
+    "reward": [
+     {
+      "item": "minecraft:white_dye",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_saddle_dyed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saddle_full",
+    "parent": "saddle_own",
+    "icon": "minecraft:chest",
+    "frame": "goal",
+    "title": "Packed for the Far Lands",
+    "description": "Fill every slot of your dragon's saddlebags",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/saddlebags"
+      ],
+      "need": 27,
+      "steps": 27,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saddle_friend",
+    "parent": "saddle_own",
+    "icon": "minecraft:bow",
+    "frame": "goal",
+    "title": "Eyes in the Back",
+    "description": "Have a companion ride on the second seat",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "dragon_companion"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "saddle_all",
+    "parent": "saddle_dyed",
+    "icon": "livingseasons:voidforged_dragon_saddle",
+    "frame": "challenge",
+    "title": "A Saddle for Every Mood",
+    "description": "Put all four dragon saddles on a dragon",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/dragon_saddle"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "wings_done",
     "parent": "seven_flown",
     "icon": "minecraft:dragon_egg",
@@ -17705,6 +17825,30 @@
      {
       "stats": [
        "together/pilot"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tail_gunner",
+    "parent": "second_seat",
+    "icon": "livingseasons:northern_dragon_saddle",
+    "frame": "goal",
+    "title": "Back Seat Driver",
+    "description": "Aim the breath of another player's dragon from the second seat",
+    "reward": [
+     {
+      "item": "minecraft:fire_charge",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/gunner"
       ],
       "need": 1,
       "steps": 1,

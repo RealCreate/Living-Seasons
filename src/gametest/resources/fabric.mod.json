@@ -33,6 +33,7 @@
 			"net.livingseasons.dragon.MultiplayerTest",
 			"net.livingseasons.dragon.DragonLifeTest",
 			"net.livingseasons.dragon.DragonEggsTest",
+			"net.livingseasons.dragon.DragonSaddleTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.AlchemyTest",
 			"net.livingseasons.test.DragonArmorTest",

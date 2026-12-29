@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wings/saddle_own","display":{"icon":{"id":"minecraft:purple_dye"},"title":"It Has to Match the Eyes","description":"Put a dyed dragon saddle on your dragon","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

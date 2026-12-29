@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_dragon_saddle",
+  "result": {
+    "id": "livingseasons:voidforged_dragon_saddle"
+  },
+  "target": "livingseasons:voidforged_dragon_saddle"
+}

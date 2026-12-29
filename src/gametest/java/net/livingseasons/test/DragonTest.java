@@ -810,7 +810,7 @@ public class DragonTest implements FabricClientGameTest {
 				field.setAccessible(true);
 				@SuppressWarnings("unchecked")
 				var waiting = (net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<DragonSoul>>) field.get(null);
-				s.overworld().setAttached(waiting, List.of(new DragonSoul(DragonKind.BLOOM, 2, List.of(), java.util.Optional.empty(), s.getPlayerList().getPlayers().getFirst().getUUID(), "", true)));
+				s.overworld().setAttached(waiting, List.of(new DragonSoul(DragonKind.BLOOM, 2, List.of(), java.util.Optional.empty(), s.getPlayerList().getPlayers().getFirst().getUUID(), "", true, java.util.Optional.empty())));
 			} catch (ReflectiveOperationException e) {
 				throw new AssertionError(e);
 			}
@@ -839,7 +839,7 @@ public class DragonTest implements FabricClientGameTest {
 
 	// --- Helpers ---
 
-	private static SkillData skilled() {
+	public static SkillData skilled() {
 		SkillData data = SkillData.EMPTY;
 		for (Skill skill : new Skill[]{Skill.RIDING, Skill.SWORDS, Skill.TOUGHNESS, Skill.LUCK}) {
 			data = data.withPassed(skill, 4).withXp(skill, Leveling.totalXpFor(45));

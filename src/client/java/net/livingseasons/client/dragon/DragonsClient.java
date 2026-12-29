@@ -46,6 +46,7 @@ public final class DragonsClient {
 	@SuppressWarnings("unchecked")
 	public static void init() {
 		ModelLayerRegistry.registerModelLayer(DragonModel.LAYER, DragonModel::create);
+		ModelLayerRegistry.registerModelLayer(SaddleLayer.LAYER, SaddleLayer::create);
 		ModelLayerRegistry.registerModelLayer(ElderModel.LAYER, ElderModel::create);
 		var renderers = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
 		EntityRenderers.register(renderers, Dragons.DRAGON, DragonRenderer::new);

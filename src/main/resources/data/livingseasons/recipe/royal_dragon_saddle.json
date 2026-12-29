@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "group": "dragon_saddle",
+  "input": [
+    "livingseasons:traveler_dragon_saddle",
+    "livingseasons:northern_dragon_saddle",
+    "livingseasons:voidforged_dragon_saddle"
+  ],
+  "material": "minecraft:gold_block",
+  "result": {
+    "id": "livingseasons:royal_dragon_saddle"
+  }
+}

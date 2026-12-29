@@ -36,6 +36,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.OwnableEntity;
@@ -53,6 +54,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -79,13 +81,16 @@ import java.util.Optional;
  *
  * <p>Wild ones come from {@link Dragons#spawnWild}: they have a home that they circle, can't be tamed and attack.
  */
-public class Dragon extends TamableAnimal {
+public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> GROWTH = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> BREATHING = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.BOOLEAN);
 	/** Where its breath goes, for the eyes of everyone but the rider, whose own game knows it better. */
 	private static final EntityDataAccessor<Vector3fc> AIM = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.VECTOR3);
+
+	/** The number of whoever breathes from the second seat, or 0. */
+	private static final EntityDataAccessor<Integer> GUNNER = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.INT);
 
 	/** How it rests, one of the four below. */
 	private static final EntityDataAccessor<Integer> REST = SynchedEntityData.defineId(Dragon.class, EntityDataSerializers.INT);
@@ -220,6 +225,7 @@ public class Dragon extends TamableAnimal {
 		data.define(BREATHING, false);
 		data.define(AIM, new Vector3f(0, 0, 1));
 		data.define(REST, UP);
+		data.define(GUNNER, 0);
 	}
 
 	@Override
@@ -367,7 +373,9 @@ public class Dragon extends TamableAnimal {
 		}
 		String name = getOwner() instanceof Player player ? player.getPlainTextName() : "";
 		// Not isSaddled(), which says no for one that has just died.
-		return new DragonSoul(kind(), growth, Arrays.stream(tastes).boxed().toList(), Optional.ofNullable(getCustomName()), owner.getUUID(), name, !getItemBySlot(EquipmentSlot.SADDLE).isEmpty());
+		ItemStack saddle = getItemBySlot(EquipmentSlot.SADDLE);
+		return new DragonSoul(kind(), growth, Arrays.stream(tastes).boxed().toList(), Optional.ofNullable(getCustomName()), owner.getUUID(), name, !saddle.isEmpty(),
+			saddle.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(saddle)));
 	}
 
 	void take(DragonSoul soul) {
@@ -376,7 +384,7 @@ public class Dragon extends TamableAnimal {
 		readTastes(soul.tastes());
 		setCustomName(soul.name().orElse(null));
 		if (soul.saddled()) {
-			setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+			setItemSlot(EquipmentSlot.SADDLE, soul.saddle().map(ItemStackTemplate::create).orElseGet(() -> new ItemStack(Items.SADDLE)));
 			setGuaranteedDrop(EquipmentSlot.SADDLE);
 		}
 	}
@@ -460,6 +468,18 @@ public class Dragon extends TamableAnimal {
 		if (stack.is(Items.BRUSH)) {
 			return brush(player, hand, stack);
 		}
+		if (DragonSaddle.look(stack) != null) {
+			if (!isGrown()) {
+				return say(player, "too_small");
+			}
+			if (!isOwnedBy(player)) {
+				return say(player, "not_yours");
+			}
+			if (player instanceof ServerPlayer owner) {
+				DragonSaddle.put(this, owner, stack);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (stack.is(Items.SADDLE) || stack.is(Items.SHEARS) || stack.is(Items.NAME_TAG) || stack.is(Items.LEAD) || hand != InteractionHand.MAIN_HAND) {
 			if (stack.is(Items.SADDLE) && !isGrown()) {
 				return say(player, "too_small");
@@ -482,10 +502,16 @@ public class Dragon extends TamableAnimal {
 		if (!mine && getControllingPassenger() == null) {
 			return say(player, "not_yours");
 		}
+		if (!level().isClientSide() && Cage.riders(this) > 1) {
+			DragonSaddle.clear(this);
+		}
 		if (!level().isClientSide() && player.startRiding(this)) {
 			setOrderedToSit(false);
 			setInSittingPose(false);
 			hint = 12;
+			if (mine) {
+				DragonSaddle.invite(this, (ServerPlayer) player);
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -725,8 +751,17 @@ public class Dragon extends TamableAnimal {
 			// The rider's game moves it. Here only its place is known.
 			setFlying(!onGround() && level.noCollision(this, getBoundingBox().expandTowards(0, -0.8, 0)));
 			if (hint > 0 && --hint == 0 && rider instanceof ServerPlayer player) {
-				player.sendSystemMessage(Component.translatable("livingseasons.dragon.controls", Component.keybind("key.jump"), Component.keybind("key.sneak"), Component.keybind("key.livingseasons.dragon_breath")), true);
+				Component controls = Component.translatable("livingseasons.dragon.controls", Component.keybind("key.jump"), Component.keybind("key.sneak"), Component.keybind("key.livingseasons.dragon_breath"));
+				player.sendSystemMessage(!opensBags(player) ? controls
+					: Component.empty().append(controls).append(" · ").append(Component.translatable("livingseasons.dragon_saddle.controls", Component.keybind("key.inventory"))), true);
+				for (Entity passenger : getPassengers()) {
+					if (hasDragonSaddle() && passenger != player && passenger instanceof ServerPlayer friend) {
+						friend.sendSystemMessage(Component.translatable("livingseasons.dragon_saddle.gunner", Component.keybind("key.livingseasons.dragon_breath")), true);
+					}
+				}
 			}
+		} else if (tickCount % 10 == 0 && isVehicle()) {
+			DragonSaddle.clear(this);
 		}
 		if (isFlying() && isGrown()) {
 			Dragons.shed(level, this);
@@ -817,6 +852,31 @@ public class Dragon extends TamableAnimal {
 		return true;
 	}
 
+	/** Breathes for a player who sits on it: for the one in front, and on a dragon saddle for the one behind too, as long as the owner is there. */
+	void breatheFor(ServerPlayer player) {
+		LivingEntity pilot = getControllingPassenger();
+		if (pilot == null || breathRest > 0 || pilot != player && !(hasDragonSaddle() && hasPassenger(player))) {
+			return;
+		}
+		entityData.set(GUNNER, pilot == player ? 0 : player.getId());
+		if (breathe() && pilot != player) {
+			net.livingseasons.deeds.Deeds.event(player, "together", "gunner", 1);
+		}
+	}
+
+	/** Whoever tells its breath where to go. */
+	private @Nullable LivingEntity gunner() {
+		int id = entityData.get(GUNNER);
+		if (id != 0) {
+			for (Entity passenger : getPassengers()) {
+				if (passenger.getId() == id && passenger instanceof Player player) {
+					return player;
+				}
+			}
+		}
+		return getControllingPassenger();
+	}
+
 	/** How long one breath lasts. */
 	protected int breathTicks() {
 		return BREATH_TICKS;
@@ -865,7 +925,7 @@ public class Dragon extends TamableAnimal {
 	}
 
 	Vec3 aim() {
-		if (getControllingPassenger() instanceof LivingEntity rider) {
+		if (gunner() instanceof LivingEntity rider) {
 			return rider.getLookAngle();
 		}
 		LivingEntity target = getTarget();
@@ -890,7 +950,7 @@ public class Dragon extends TamableAnimal {
 			Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
 			double far = to.dot(aim);
 			if (far > -1 && far < reach && to.subtract(aim.scale(far)).length() < 1 + far * spread() + target.getBbWidth() / 2 && hasLineOfSight(target)) {
-				LivingEntity rider = getControllingPassenger();
+				LivingEntity rider = gunner();
 				if (target.hurtServer(level, rider instanceof Player player ? damageSources().mobProjectile(this, player) : damageSources().mobAttack(this), damage)) {
 					touch(level, target);
 				}
@@ -1208,6 +1268,41 @@ public class Dragon extends TamableAnimal {
 		return at.distanceToSqr(a.add(line.scale(t))) < r * r;
 	}
 
+	/** Where a line from an eye meets the bags of its saddle, or null. */
+	public @Nullable Vec3 touchedBags(Vec3 from, Vec3 way, double reach) {
+		float s = size() * getScale();
+		double up = 0.85 * s, back = -1.28 * s;
+		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * (slope + haunch * 0.55);
+		Vec3 bags = position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - (1 - air) * (CROUCH + sink + haunch * 8 + lie * 12) * s / 16, 0)
+			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
+		Vec3 at = from.add(way.scale(Math.clamp(bags.subtract(from).dot(way), 0, reach)));
+		return at.distanceTo(bags) < 0.62 * s ? at : null;
+	}
+
+	/** Whether it wears a saddle that was made for dragons, with bags and a second seat. */
+	public boolean hasDragonSaddle() {
+		return DragonSaddle.look(getItemBySlot(EquipmentSlot.SADDLE)) != null;
+	}
+
+	/** Its bags are for its owner only. */
+	public boolean opensBags(Player player) {
+		return hasDragonSaddle() && isOwnedBy(player);
+	}
+
+	/** The inventory key, while you sit on it. */
+	@Override
+	public void openCustomInventoryScreen(Player player) {
+		if (player instanceof ServerPlayer owner) {
+			DragonSaddle.open(this, owner);
+		}
+	}
+
+	/** Nobody else takes a saddle with bags off. */
+	@Override
+	protected boolean canShearEquipment(Player player) {
+		return super.canShearEquipment(player) && (!hasDragonSaddle() || isOwnedBy(player));
+	}
+
 	/** In the air, sneaking flies down and does not get you off. */
 	public boolean holdsRider(Player rider) {
 		return isFlying() && getControllingPassenger() == rider && isAlive() && !isInWater();
@@ -1215,7 +1310,7 @@ public class Dragon extends TamableAnimal {
 
 	/** How high over the middle of its body riders sit, for a size of 1. */
 	protected double seat() {
-		return 0.4;
+		return hasDragonSaddle() ? DragonSaddle.SEAT : 0.4;
 	}
 
 	@Override
@@ -1223,8 +1318,9 @@ public class Dragon extends TamableAnimal {
 		float s = size() * getScale();
 		LivingEntity pilot = getControllingPassenger();
 		boolean second = pilot == null ? getPassengers().indexOf(passenger) > 0 : passenger != pilot;
-		double up = seat() * s;
-		double back = (second ? -0.95 : 0.05) * s;
+		boolean high = second && hasDragonSaddle();
+		double up = (seat() + (high ? DragonSaddle.SECOND_UP : 0)) * s;
+		double back = (high ? DragonSaddle.SECOND_BACK : second ? -0.95 : 0.05) * s;
 		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * slope;
 		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * (CROUCH + sink) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
@@ -1526,7 +1622,7 @@ public class Dragon extends TamableAnimal {
 
 	/** Where its breath goes on this screen. */
 	Vec3 shownAim() {
-		return getControllingPassenger() instanceof Player rider && isLocalInstanceAuthoritative() ? rider.getLookAngle() : new Vec3(entityData.get(AIM));
+		return gunner() instanceof Player rider && rider.isLocalPlayer() ? rider.getLookAngle() : new Vec3(entityData.get(AIM));
 	}
 
 	/** Draws its breath: a stream of fire that starts white and narrow and ends wide and dark, with sparks and smoke. */

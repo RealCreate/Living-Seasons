@@ -42,4 +42,7 @@ public class DragonRenderState extends LivingEntityRenderState {
 	/** The one that is drawn. */
 	Dragon dragon;
 	boolean saddled;
+	/** The saddle made for dragons that it wears, or null, and the color of its cloth. */
+	net.livingseasons.dragon.DragonSaddle.@org.jspecify.annotations.Nullable Look look;
+	int cloth;
 }
