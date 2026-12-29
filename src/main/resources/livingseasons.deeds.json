@@ -17703,6 +17703,14 @@
       "need": 1,
       "steps": 1,
       "name": "7_"
+     },
+     {
+      "stats": [
+       "hired/builder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "8_"
      }
     ]
    },
@@ -18635,6 +18643,704 @@
      {
       "item": "minecraft:enchanted_golden_apple",
       "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "plans",
+  "title": "Plans and Mortar",
+  "description": "From a camp in the grass to a city with a hall.",
+  "icon": "livingseasons:builders_book",
+  "deeds": [
+   {
+    "id": "builder",
+    "parent": null,
+    "icon": "livingseasons:builders_book",
+    "frame": "task",
+    "title": "Can We Build It?",
+    "description": "Hire a builder",
+    "reward": [
+     {
+      "item": "minecraft:iron_axe",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/builder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "begin",
+    "parent": "builder",
+    "icon": "minecraft:brick",
+    "frame": "task",
+    "title": "X Marks the House",
+    "description": "Choose a design and a place for it",
+    "reward": [
+     {
+      "item": "minecraft:cobblestone",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/begin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "parent": "begin",
+    "icon": "minecraft:oak_log",
+    "frame": "task",
+    "title": "An Extra Pair of Hands",
+    "description": "Give a building site 100 things from your own bag",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/help"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "done",
+    "parent": "begin",
+    "icon": "minecraft:oak_stairs",
+    "frame": "task",
+    "title": "Topping Out",
+    "description": "See a building finished",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/done"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "family",
+    "parent": "done",
+    "icon": "minecraft:oak_door",
+    "frame": "goal",
+    "title": "New Neighbors",
+    "description": "Build a home and welcome its family",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/home"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "families",
+    "parent": "family",
+    "icon": "minecraft:white_bed",
+    "frame": "goal",
+    "title": "A Street of Our Own",
+    "description": "Build ten homes",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/home"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "families_many",
+    "parent": "families",
+    "icon": "minecraft:red_bed",
+    "frame": "challenge",
+    "title": "The Whole Quarter",
+    "description": "Build 25 homes",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 10
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/home"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "large",
+    "parent": "family",
+    "icon": "minecraft:dark_oak_door",
+    "frame": "goal",
+    "title": "Room for Everyone",
+    "description": "Build a large home",
+    "reward": [
+     {
+      "item": "minecraft:painting",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/large_home"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "well",
+    "parent": "done",
+    "icon": "minecraft:water_bucket",
+    "frame": "task",
+    "title": "Make a Wish",
+    "description": "Build a well",
+    "reward": [
+     {
+      "item": "minecraft:iron_nugget",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/well"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lamps",
+    "parent": "done",
+    "icon": "minecraft:lantern",
+    "frame": "task",
+    "title": "Light the Way",
+    "description": "Build eight street lamps",
+    "reward": [
+     {
+      "item": "minecraft:glowstone",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/lamp"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "barn",
+    "parent": "done",
+    "icon": "minecraft:hay_block",
+    "frame": "task",
+    "title": "Were You Raised in One?",
+    "description": "Build a barn",
+    "reward": [
+     {
+      "item": "minecraft:wheat",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/barn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tower",
+    "parent": "done",
+    "icon": "minecraft:spyglass",
+    "frame": "goal",
+    "title": "I Can See My House from Here",
+    "description": "Build a watchtower",
+    "reward": [
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/tower"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stall",
+    "parent": "done",
+    "icon": "minecraft:emerald",
+    "frame": "task",
+    "title": "Fresh Fish! Fresh Fish!",
+    "description": "Build a market stall",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/stall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "landmark",
+    "parent": "done",
+    "icon": "minecraft:campfire",
+    "frame": "goal",
+    "title": "You Can't Miss It",
+    "description": "Build a landmark",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/landmark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "chapel",
+    "parent": "tower",
+    "icon": "minecraft:bell",
+    "frame": "goal",
+    "title": "For Whom It Tolls",
+    "description": "Build a chapel",
+    "reward": [
+     {
+      "item": "minecraft:bell",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/chapel"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall",
+    "parent": "chapel",
+    "icon": "minecraft:golden_helmet",
+    "frame": "challenge",
+    "title": "City Hall",
+    "description": "Build a village hall",
+    "reward": [
+     {
+      "item": "minecraft:gold_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/hall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "buildings",
+    "parent": "landmark",
+    "icon": "minecraft:bricks",
+    "frame": "challenge",
+    "title": "Master Planner",
+    "description": "Build 50 buildings of any kind",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/done"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "other_style",
+    "parent": "begin",
+    "icon": "minecraft:filled_map",
+    "frame": "goal",
+    "title": "Souvenir House",
+    "description": "Build something in the style of another village",
+    "reward": [
+     {
+      "item": "minecraft:compass",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/other_style"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "styles",
+    "parent": "other_style",
+    "icon": "minecraft:map",
+    "frame": "goal",
+    "title": "Architecture Tour",
+    "description": "Visit villages in five different styles",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/styles"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "styles_many",
+    "parent": "styles",
+    "icon": "minecraft:writable_book",
+    "frame": "challenge",
+    "title": "Seen Every Roof There Is",
+    "description": "Visit villages in twenty different styles",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/styles"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "colors",
+    "parent": "begin",
+    "icon": "minecraft:purple_dye",
+    "frame": "task",
+    "title": "It Has to Match",
+    "description": "Build something in a wood and a color of your choice",
+    "reward": [
+     {
+      "item": "minecraft:white_dye",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/own_colors"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "border",
+    "parent": null,
+    "icon": "minecraft:oak_fence",
+    "frame": "task",
+    "title": "Move the Fence Over There",
+    "description": "Move the border of your home village",
+    "reward": [
+     {
+      "item": "minecraft:oak_fence",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "build/border"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "farmstead",
+    "parent": "border",
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "First Smoke from the Chimney",
+    "description": "See your camp become a farmstead",
+    "reward": [
+     {
+      "item": "minecraft:hay_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "grown/farmstead"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hamlet",
+    "parent": null,
+    "icon": "minecraft:red_bed",
+    "frame": "goal",
+    "title": "On the Map",
+    "description": "See your home become a hamlet",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "grown/hamlet"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "village",
+    "parent": "hamlet",
+    "icon": "minecraft:bell",
+    "frame": "goal",
+    "title": "It Takes a While",
+    "description": "See your home become a village",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "grown/village"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "town",
+    "parent": "village",
+    "icon": "minecraft:stone_bricks",
+    "frame": "challenge",
+    "title": "Talk of the Town",
+    "description": "See your home become a town",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "grown/town"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "city",
+    "parent": "town",
+    "icon": "minecraft:gold_block",
+    "frame": "challenge",
+    "title": "Rome Wasn't Built in a Day",
+    "description": "See your home become a city",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "grown/city"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "homes",
+    "parent": "families",
+    "icon": "minecraft:oak_sign",
+    "frame": "challenge",
+    "title": "Fifty Front Doors",
+    "description": "Live in a village with fifty homes",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/homes"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "plans_done",
+    "parent": "city",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "From the Ground Up",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
      }
     ]
    }

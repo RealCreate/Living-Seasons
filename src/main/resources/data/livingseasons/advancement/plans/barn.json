@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/done","display":{"icon":{"id":"minecraft:hay_block"},"title":"Were You Raised in One?","description":"Build a barn","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

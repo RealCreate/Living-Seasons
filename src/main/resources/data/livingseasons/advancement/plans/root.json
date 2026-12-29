@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:builders_book"
+		},
+		"title": "Plans and Mortar",
+		"description": "From a camp in the grass to a city with a hall.",
+		"background": "minecraft:block/bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

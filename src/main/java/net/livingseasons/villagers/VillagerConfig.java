@@ -97,7 +97,7 @@ public final class VillagerConfig {
 	public boolean homeRuns = true;
 	/** How many such villages run at the same time on a server, and how many chunks from their middle at most. */
 	public int mostHomesRunning = 8;
-	public int homeReach = 8;
+	public int homeReach = 9;
 	/** People of a home village never die for good: whoever is beaten rests in bed for a day. */
 	public boolean homeSafe = true;
 
@@ -111,6 +111,15 @@ public final class VillagerConfig {
 	public float workLearning = 1f;
 	/** They eat once a day from the storehouse, and are slower when there is nothing. */
 	public boolean workersEat = true;
+
+	/** Up to how many homes a village can be built out. Two or three people live in each. */
+	public int mostHomes = 60;
+	/** How many buildings can be going up at the same time in one village. */
+	public int mostSites = 4;
+	/** Multiplies what a building takes: 1 is everything that is in its walls. 0 makes building free. */
+	public float buildingCost = 0.5f;
+	/** How far builders may dig in or fill up, in blocks. */
+	public int buildingUneven = 5;
 
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
@@ -167,5 +176,9 @@ public final class VillagerConfig {
 		mostWorkers = Math.clamp(mostWorkers, 0, 1000);
 		workSpeed = Math.clamp(workSpeed, 0.05f, 50f);
 		workLearning = Math.clamp(workLearning, 0f, 100f);
+		mostHomes = Math.clamp(mostHomes, 0, 500);
+		mostSites = Math.clamp(mostSites, 1, 50);
+		buildingCost = Math.clamp(buildingCost, 0f, 20f);
+		buildingUneven = Math.clamp(buildingUneven, 0, 10);
 	}
 }

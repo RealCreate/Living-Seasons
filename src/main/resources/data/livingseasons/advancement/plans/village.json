@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/hamlet","display":{"icon":{"id":"minecraft:bell"},"title":"It Takes a While","description":"See your home become a village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

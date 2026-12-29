@@ -82,6 +82,9 @@ public final class Work {
 	public static final Block DESK = block("storekeeper_desk", StoreDeskBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 	public static final Block POST = block("work_post", WorkPostBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava()
 		.pushReaction(PushReaction.IMMOVEABLE));
+	/** Only stands where something is being built, so there is no such item. */
+	public static final Block CHEST = only("builders_chest", BuildersChestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3600000).sound(BlockSoundSets.WOOD).noOcclusion().noLootTable()
+		.pushReaction(PushReaction.IMMOVEABLE));
 
 	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 	private static final double REACH = 8;
@@ -99,9 +102,13 @@ public final class Work {
 	private Work() {
 	}
 
-	private static Block block(String name, Function<BlockBehaviour.Properties, Block> made, BlockBehaviour.Properties properties) {
+	private static Block only(String name, Function<BlockBehaviour.Properties, Block> made, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, LivingSeasons.id(name));
-		Block block = Registry.register(BuiltInRegistries.BLOCK, key, made.apply(properties.setId(key)));
+		return Registry.register(BuiltInRegistries.BLOCK, key, made.apply(properties.setId(key)));
+	}
+
+	private static Block block(String name, Function<BlockBehaviour.Properties, Block> made, BlockBehaviour.Properties properties) {
+		Block block = only(name, made, properties);
 		ResourceKey<Item> item = ResourceKey.create(Registries.ITEM, LivingSeasons.id(name));
 		Registry.register(BuiltInRegistries.ITEM, item, new BlockItem(block, new Item.Properties().setId(item).useBlockDescriptionPrefix()));
 		return block;
@@ -110,6 +117,7 @@ public final class Work {
 	public static void init() {
 		Works.init();
 		Plans.init();
+		Builds.init();
 		Registry.register(BuiltInRegistries.ACTIVITY, LivingSeasons.id("labor"), Hand.LABOR);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(POST);
@@ -117,6 +125,7 @@ public final class Work {
 			output.accept(Plans.STOREHOUSE);
 			output.accept(Plans.MINE);
 			output.accept(Plans.SMITHY);
+			output.accept(Builds.BOOK);
 		});
 		PayloadTypeRegistry.clientboundPlay().register(StorePage.TYPE, StorePage.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BoardPage.TYPE, BoardPage.CODEC);
@@ -157,6 +166,7 @@ public final class Work {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Site.clear();
 			Store.clear();
+			Builds.clear();
 			HANDS.clear();
 			HELD.clear();
 			BORDERS.clear();
@@ -180,6 +190,25 @@ public final class Work {
 		hand.tick();
 	}
 
+	static java.util.stream.Stream<Hand> hands() {
+		return HANDS.values().stream();
+	}
+
+	/** Whether a block belongs to something that builders of a village are putting up. */
+	public static boolean isBuilding(MinecraftServer server, String town, BlockPos pos) {
+		return Builds.isSite(server, town, pos);
+	}
+
+	/** Where builders are at work. */
+	public static List<BoundingBox> sites(MinecraftServer server, String town) {
+		return Plot.of(server, town).stream().map(Plot::box).toList();
+	}
+
+	/** The buildings that a village has because of its desk, its mines and its smithy. */
+	public static java.util.Set<net.livingseasons.worldgen.villages.Blueprint.Model> has(MinecraftServer server, String town) {
+		return Builds.has(server, town);
+	}
+
 	static List<Villager> workers(ServerLevel level, String town) {
 		return HomeVillages.people(level.getServer(), town).stream().filter(v -> v.hasAttached(WORKER)).toList();
 	}
@@ -190,6 +219,7 @@ public final class Work {
 		List<BoundingBox> out = new ArrayList<>();
 		works.desk().ifPresent(desk -> out.add(new BoundingBox(desk).inflatedBy(Store.REACH)));
 		works.posts().forEach(post -> out.add(new BoundingBox(post.pos()).inflatedBy(post.radius())));
+		Plot.of(server, town).forEach(plot -> out.add(plot.box().inflatedBy(3)));
 		return out;
 	}
 
@@ -213,6 +243,10 @@ public final class Work {
 		players.forEach(p -> Deeds.max(p, "max/stock", store.all()));
 		if (VillagerConfig.INSTANCE.workersEat && days < 2) {
 			tell(players, Component.translatable("livingseasons.work.low_food", at.name()));
+		}
+		Component waits = workers.stream().anyMatch(v -> v.getAttachedOrThrow(WORKER).job() == Job.BUILDER) ? Builds.waits(level, town) : null;
+		if (waits != null) {
+			tell(players, Component.translatable("livingseasons.work.builders_wait", waits));
 		}
 		if (store.free() < 6) {
 			tell(players, Component.translatable("livingseasons.work.nearly_full", at.name()));
@@ -300,7 +334,7 @@ public final class Work {
 	/** What someone learned who doesn't work any more. */
 	private static final AttachmentType<Worker> LEARNED = AttachmentRegistry.<Worker>create(LivingSeasons.id("worker_learned"), b -> b.persistent(Worker.CODEC));
 
-	private static void give(ServerPlayer player, ItemStack stack) {
+	static void give(ServerPlayer player, ItemStack stack) {
 		if (!stack.isEmpty() && !player.getInventory().add(stack)) {
 			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
@@ -389,7 +423,12 @@ public final class Work {
 		Deeds.event(player, "hired", job.getSerializedName(), 1);
 		// The first one of a kind brings the sign for the place where they will work.
 		Works works = Works.of(player.level().getServer(), People.of(villager).home());
-		if (job != Job.STOREKEEPER && works.posts().stream().noneMatch(p -> p.job() == job) && player.getInventory().countItem(POST.asItem()) == 0) {
+		if (job == Job.BUILDER) {
+			if (player.getInventory().countItem(Builds.BOOK) == 0) {
+				give(player, new ItemStack(Builds.BOOK));
+				player.sendSystemMessage(Component.translatable("livingseasons.build.gift", People.of(villager).name()).withStyle(ChatFormatting.GOLD));
+			}
+		} else if (job != Job.STOREKEEPER && works.posts().stream().noneMatch(p -> p.job() == job) && player.getInventory().countItem(POST.asItem()) == 0) {
 			give(player, new ItemStack(POST));
 			player.sendSystemMessage(Component.translatable("livingseasons.work.post_gift", People.of(villager).name()).withStyle(ChatFormatting.GOLD));
 		}
@@ -438,7 +477,7 @@ public final class Work {
 			Arrays.stream(Job.values()).map(j -> known == null ? 0 : known.xp(j)).toList(), hand == null ? Component.translatable("livingseasons.doing.rest") : hand.doing, refuse(player, villager)));
 	}
 
-	private static void send(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload page) {
+	static void send(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload page) {
 		if (ServerPlayNetworking.canSend(player, page.type())) {
 			ServerPlayNetworking.send(player, page);
 		}
@@ -614,7 +653,7 @@ public final class Work {
 		MinecraftServer server = player.level().getServer();
 		Works works = Works.of(server, HomeVillages.of(player).town());
 		// For whoever has no place to work yet.
-		Job job = works.mine(pos) != null ? Job.MINER : workers(player.level(), works.town()).stream().map(v -> v.getAttachedOrThrow(WORKER).job()).filter(j -> j != Job.STOREKEEPER && j != Job.MINER && works.posts().stream().noneMatch(p -> p.job() == j))
+		Job job = works.mine(pos) != null ? Job.MINER : workers(player.level(), works.town()).stream().map(v -> v.getAttachedOrThrow(WORKER).job()).filter(j -> j != Job.STOREKEEPER && j != Job.MINER && j != Job.BUILDER && works.posts().stream().noneMatch(p -> p.job() == j))
 			.findFirst().orElse(Job.FARMER);
 		change(player, works, new Post(pos.immutable(), job, 8, job != Job.FARMER));
 		Deeds.event(player, "work", "post", 1);
@@ -656,7 +695,7 @@ public final class Work {
 	}
 
 	private static void askedPost(ServerPlayer player, PostAsk ask) {
-		if (!player.isAlive() || player.isSpectator() || !ask.pos().closerThan(player.blockPosition(), 12) || !isInReach(player, ask.pos()) || !player.level().getBlockState(ask.pos()).is(POST) || ask.job() == Job.STOREKEEPER) {
+		if (!player.isAlive() || player.isSpectator() || !ask.pos().closerThan(player.blockPosition(), 12) || !isInReach(player, ask.pos()) || !player.level().getBlockState(ask.pos()).is(POST) || ask.job() == Job.STOREKEEPER || ask.job() == Job.BUILDER) {
 			return;
 		}
 		Works works = Works.of(player.level().getServer(), HomeVillages.of(player).town());

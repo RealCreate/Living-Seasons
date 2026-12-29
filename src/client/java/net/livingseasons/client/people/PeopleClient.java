@@ -75,6 +75,7 @@ public final class PeopleClient {
 			}
 		});
 		WorkPages.init();
+		BuildPages.init();
 		RescueScreen.listen();
 		ClientPlayNetworking.registerGlobalReceiver(Page.TYPE, (payload, context) -> {
 			Screen open = ClientCompat.screen(context.client());

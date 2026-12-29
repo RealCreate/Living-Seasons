@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.Compat;
+import net.livingseasons.people.Growth;
 import net.livingseasons.runes.RuneNames;
 import net.livingseasons.runes.Runestones;
 import net.livingseasons.runes.StoneBook;
@@ -91,6 +92,11 @@ public final class Towns {
 				return town;
 			}
 		}
+		// A village that players live in reaches as far as its border.
+		String grown = Growth.at(level, pos);
+		if (grown != null && book(level.getServer()).get(grown) instanceof Town town) {
+			return town;
+		}
 		StructureStart start = start(level, pos);
 		if (start == null) {
 			return null;
@@ -140,24 +146,39 @@ public final class Towns {
 		return start == null ? null : start.getPieces().stream().filter(VillagePieces.Heart.class::isInstance).map(p -> ((VillagePieces.Heart) p).style()).findFirst().orElse(null);
 	}
 
-	/** How many homes a village has: counted for ours, and guessed from the beds elsewhere. */
+	/** How many homes a village has: counted for ours and for what builders put up, and guessed from the beds elsewhere. */
 	public static int homes(ServerLevel level, Town town) {
 		StructureStart start = town.isFounded() ? null : start(level, town.center());
 		int homes = start == null ? -1 : VillagePieces.homes(start);
+		Growth growth = Growth.of(level.getServer(), town.id());
+		int built = growth == null ? 0 : growth.homes();
 		if (homes >= 0) {
-			return homes;
+			return homes + built;
 		}
-		BoundingBox land = land(level, town);
+		BoundingBox land = growth != null ? growth.border() : land(level, town);
 		if (land == null) {
-			return 0;
+			return built;
 		}
 		int reach = Math.max(land.getXSpan(), land.getZSpan()) / 2 + 1;
-		return (int) (level.getPoiManager().getInSquare(p -> p.is(PoiTypeIds.HOME), town.center(), reach, PoiManager.Occupancy.ANY).count() + 1) / 2;
+		return built + (int) (level.getPoiManager().getInSquare(p -> p.is(PoiTypeIds.HOME), land.getCenter(), reach, PoiManager.Occupancy.ANY)
+			.filter(p -> growth == null || !growth.covers(p.getPos())).count() + 1) / 2;
+	}
+
+	/** The buildings that a village of ours has had from the start. */
+	public static java.util.Set<net.livingseasons.worldgen.villages.Blueprint.Model> models(ServerLevel level, Town town) {
+		StructureStart start = town.isFounded() ? null : start(level, town.center());
+		return start == null ? java.util.Set.of() : VillagePieces.models(start);
+	}
+
+	/** Every building of a village as the world made it, for a map. */
+	public static List<BoundingBox> buildings(ServerLevel level, Town town) {
+		StructureStart start = town.isFounded() ? null : start(level, town.center());
+		return start == null ? List.of() : start.getPieces().stream().filter(p -> p instanceof VillagePieces.House || !(p instanceof VillagePieces.OnLand)).map(net.minecraft.world.level.levelgen.structure.StructurePiece::getBoundingBox).toList();
 	}
 
 	/** Whether a block is part of a village's own buildings, and not of something a player built next to them. */
 	public static boolean inHouse(ServerLevel level, BlockPos pos) {
-		return level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE) != null;
+		return level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE) != null || Growth.inHouse(level, pos);
 	}
 
 	private static @Nullable StructureStart start(ServerLevel level, BlockPos pos) {

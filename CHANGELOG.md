@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.72.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Builders for your home village.** Hire one and you get the Builder's Book: 16 kinds of buildings in all 33 styles, with 24 designs of each, and a picture of every one. Choose the wood, the color and the trade.
+- **See it before it is built.** The house stands see-through where you look. Right-click, and the builders fetch material from the storehouse and put it up block by block, with scaffolding.
+- **A new family moves into every new home.**
+- **Your village grows** from camp to farmstead, hamlet, village, town and city. Each step asks for homes, happy people and certain buildings, and gives more land.
+- **You draw the border** on the map of your village.
+- Other styles are learned by visiting villages. Better builders build larger houses.
+- **29 new advancements** in a chapter of their own: Plans and Mortar.
+- For servers: `mostHomes`, `mostSites`, `buildingCost` and `buildingUneven` in `config/livingseasons-villagers.json`.
+
 ## 1.71.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

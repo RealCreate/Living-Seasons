@@ -138,7 +138,7 @@ final class VillageStyles {
 
 	/** The style for one house of a village. */
 	static String guest(String style, double dice) {
-		return !plenty() || style.endsWith(GUEST) || dice >= (WorldSettings.active().biomesOPlenty == WorldSettings.PLENTY_BLOCKS ? GUESTS_INSTEAD : GUESTS) ? style : style + GUEST;
+		return !plenty() || style.contains(GUEST) || dice >= (WorldSettings.active().biomesOPlenty == WorldSettings.PLENTY_BLOCKS ? GUESTS_INSTEAD : GUESTS) ? style : style + GUEST;
 	}
 
 	/** Names of all styles, for the pictures in tests. */
@@ -163,10 +163,32 @@ final class VillageStyles {
 		return temperature < 0.1f ? "tundra" : temperature < 0.35f ? "izba" : temperature < 0.95f ? "plains" : biome.value().hasPrecipitation() ? "savanna" : "desert";
 	}
 
+	/** Behind a style's name: the wood and the color that someone chose instead of its own. */
+	private static final String WOOD = "@", COLOR = "#";
+
+	/** @param wood and color may be empty for what the style has itself */
+	static String chosen(String style, String wood, String color) {
+		return style + (wood.isEmpty() ? "" : WOOD + wood) + (color.isEmpty() ? "" : COLOR + color);
+	}
+
+	private static String after(String name, String mark) {
+		int from = name.indexOf(mark);
+		return from < 0 ? "" : name.substring(from + 1).split("[@#]")[0];
+	}
+
+	/** The name without anything that was chosen. */
+	static String plain(String name) {
+		return name.split("[+@#]")[0];
+	}
+
 	static HouseStyle get(String name) {
-		boolean guest = plenty() && name.endsWith(GUEST);
-		String plain = name.replace(GUEST, "");
-		return MADE.computeIfAbsent(plain + guest, key -> make(ROWS.stream().filter(r -> r.name.equals(plain)).findFirst().orElse(ROWS.getLast()), guest));
+		boolean guest = plenty() && name.contains(GUEST);
+		String plain = plain(name), wood = after(name, WOOD), color = after(name, COLOR);
+		return MADE.computeIfAbsent(chosen(plain, wood, color) + guest, key -> {
+			Row row = ROWS.stream().filter(r -> r.name.equals(plain)).findFirst().orElse(ROWS.getLast());
+			return make(new Row(row.name, row.biomes, row.form, wood.isEmpty() || !HouseStyle.exists(wood + "_planks") ? row.wood : wood, row.trim, row.rock, row.lowers, row.uppers, row.roofs,
+				DyeColor.byName(color, row.color), row.color2, row.pots, row.touch), guest);
+		});
 	}
 
 	/** Without guests, the last of the woods between slashes, which the game always has. */

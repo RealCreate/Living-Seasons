@@ -70,6 +70,7 @@ They only work inside the edge of a post, and never take down a house.
 | Animal keeper | Wool, eggs, feeding, and meat when there are plenty | Shears | Hamlet |
 | Storekeeper | Sorts the chests, bakes bread, and opens the storehouse to you from anywhere in the village | none | Hamlet |
 | Miner | Digs in the [village mine](#the-mine) and brings stone, coal and ore | Pickaxe | Village |
+| Builder | Builds the houses you choose in the [Builder's Book](#the-builder) | an axe | Camp |
 | Smith | Smelts ore, and makes and mends the tools of the others in a [smithy](#the-smithy) | none | Village |
 
 - **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
@@ -106,6 +107,43 @@ Click the post in front to see how deep it is.
 - **Mending.** Worn tools of your workers are mended before they break, also the diamond ones that you gave them. It costs iron, never your diamonds.
 - **Only for the village.** They don't make or mend anything for you.
 
+### The builder
+
+![The builder's book](../pictures/builders-book.jpg)
+
+Hire a builder, and they hand you the **Builder's Book**. Hold it and right-click:
+
+1. **Choose what to build**: homes in three sizes, a storehouse, field, pen, barn, mine and smithy, or a well, lamps, market stall, watchtower, landmark, chapel and hall. There are 24 designs of each in every style, and you can choose the wood, the color, and what the family does for a living.
+2. **Find a place.** You see the building see-through in the world. Green tint: it can stand there. Red: it can't, and the line above your hotbar says why. Turn around to turn it. Right-click to build, or sneak and right-click for another design.
+3. **Watch.** Builders fetch wood and stone from the storehouse, level the ground, put up scaffolding and build block by block. If something is missing, the others go and look for it. You can also click the Builder's Chest in front and give what you carry.
+4. **Say hello.** A family moves into every new home.
+
+![A house is being built](../pictures/builders-at-work.jpg)
+
+- **Better builders build more.** An apprentice builds small homes and simple things, a skilled one family homes, barns, mines and watchtowers, and an expert large homes, chapels and halls. One who knows how is enough, then all builders help.
+- **Your village's own style is free.** You learn others by visiting villages that look like that.
+- **Any wood and any plain stone will do**, whatever the house looks like. Sand becomes glass, and wool is dyed for you.
+- **Changed your mind?** Stop it at the chest, and everything is taken down and given back.
+- Whole trees in the way are felled, and the logs go to the storehouse. What you built yourself is never touched: the place just turns red.
+
+### From camp to city
+
+![The page to grow, with the border on the map](../pictures/village-border.jpg)
+
+Press **V**, **Home village**, **Growing**. The left page says what the next step takes, the right one shows your land.
+
+| To become | Homes | Happiness | Buildings |
+|---|---|---|---|
+| Farmstead | 3 | | Well |
+| Hamlet | 5 | 45 | Storehouse, field |
+| Village | 9 | 50 | Barn, watchtower |
+| Town | 17 | 55 | Mine, smithy, chapel |
+| City | 31 | 60 | Hall, landmark, market stall |
+
+- What was there from the start counts too. A village you find begins at the step of its size.
+- **The border** is where you can build. Pull its sides on the map, or move all of it. Every step makes it longer: up to 96 blocks for a camp and 272 for a city. **Show Me** makes it sparkle in the world.
+- Larger steps open more jobs and more buildings.
+
 ### The storehouse
 
 ![Everything in the storehouse on one page, with a search](../pictures/storehouse-page.jpg)
@@ -124,9 +162,11 @@ Villager breeders, trading halls and iron farms work as they always did, inside 
 
 ### For servers
 
-One home village runs for each player who is in the game, 8 at most. In `config/livingseasons-villagers.json`: `homeRuns` (false: villages rest when nobody is near), `mostHomesRunning` (8), `homeReach` (8 chunks from the middle at most) and `homeSafe` (false: people die as in Minecraft).
+One home village runs for each player who is in the game, 8 at most. In `config/livingseasons-villagers.json`: `homeRuns` (false: villages rest when nobody is near), `mostHomesRunning` (8), `homeReach` (9 chunks from the middle at most) and `homeSafe` (false: people die as in Minecraft).
 
 For workers: `workers` (false: nobody can be hired), `workerPrice` (12), `mostWorkers` (24 in each village), `workSpeed` and `workLearning` (1 is normal, 2 twice as fast) and `workersEat`.
+
+For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time), `buildingCost` (0.5 is half of what is in the walls, 1 all of it, 0 nothing) and `buildingUneven` (5 blocks between the highest and the lowest ground).
 
 ## What a village thinks of you
 

@@ -98,7 +98,7 @@ public record Person(boolean woman, String name, String family, int look, Trait 
 		return new Person(woman, name, family, look, trait, partner, partnerName, mother, father, mood, tale, home);
 	}
 
-	Person feels(int mood) {
+	public Person feels(int mood) {
 		return new Person(woman, name, family, look, trait, partner, partnerName, mother, father, mood, tale, home);
 	}
 
@@ -106,7 +106,7 @@ public record Person(boolean woman, String name, String family, int look, Trait 
 		return new Person(woman, name, family, look, trait, partner, partnerName, mother, father, mood, tale, home);
 	}
 
-	Person livesIn(String home) {
+	public Person livesIn(String home) {
 		return new Person(woman, name, family, look, trait, partner, partnerName, mother, father, mood, tale, home);
 	}
 }

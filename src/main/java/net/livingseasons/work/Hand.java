@@ -154,7 +154,7 @@ final class Hand {
 		}
 		int want = works().orders().getOrDefault(item, 0);
 		Store store = want == 0 ? null : store();
-		return store != null && store.count(item) < want;
+		return store != null && store.count(item) < want || Builds.isMissing(level, town(), item);
 	}
 
 	// --- Every tick ---
@@ -288,7 +288,7 @@ final class Hand {
 		drop();
 		if (!what.begin(this)) {
 			if (where != null) {
-				where.leave(what.at, 6000);
+				where.leave(what.at, what.stays() ? 60 : 6000);
 				where.done(what);
 			}
 			return false;
@@ -298,6 +298,7 @@ final class Hand {
 		if (where != null) {
 			where.taken.add(what.at);
 			where.crew.add(this);
+			last = where.post.pos();
 		}
 		there = false;
 		travel = work = 0;
@@ -310,6 +311,9 @@ final class Hand {
 		Store store = store();
 		return store == null || level.getGameTime() - full < 600 ? null : Chores.deliver(store, () -> full = level.getGameTime());
 	}
+
+	/** The post where they worked last. */
+	private @Nullable BlockPos last;
 
 	private boolean pick() {
 		Worker me = me();
@@ -352,7 +356,7 @@ final class Hand {
 			for (Map.Entry<Item, Integer> order : works.orders().entrySet()) {
 				Job other = Goods.bringer(order.getKey());
 				// Mining and smithing is nothing to do on the side.
-				if (other != null && other != job && other != Job.STOREKEEPER && other != Job.MINER && other != Job.SMITH && store.count(order.getKey()) < order.getValue()) {
+				if (other != null && other != job && other != Job.STOREKEEPER && other != Job.MINER && other != Job.SMITH && other != Job.BUILDER && store.count(order.getKey()) < order.getValue()) {
 					job = other;
 					if (pickAt(works, other)) {
 						return true;
@@ -361,18 +365,39 @@ final class Hand {
 				}
 			}
 		}
-		doing = works.posts().stream().noneMatch(p -> p.job() == me.job()) ? Component.translatable("livingseasons.doing.no_post").withStyle(net.minecraft.ChatFormatting.RED)
+		if (job == Job.BUILDER && helps(works)) {
+			return true;
+		}
+		Component waits = job == Job.BUILDER ? Builds.waits(level, town()) : null;
+		doing = waits != null ? Component.translatable("livingseasons.doing.waits", waits).withStyle(net.minecraft.ChatFormatting.RED)
+			: job == Job.BUILDER ? Component.translatable("livingseasons.doing.no_plan")
+			: works.posts().stream().noneMatch(p -> p.job() == me.job()) ? Component.translatable("livingseasons.doing.no_post").withStyle(net.minecraft.ChatFormatting.RED)
 			: Component.translatable("livingseasons.doing.nothing");
 		return false;
 	}
 
+	/** A builder who waits for wood or wool fetches it with the others. */
+	private boolean helps(Works works) {
+		for (Builds.Help help : Builds.HELP) {
+			if (Builds.isMissing(level, town(), help.stuff())) {
+				job = help.job();
+				if (pickAt(works, job)) {
+					return true;
+				}
+				job = me().job();
+			}
+		}
+		return false;
+	}
+
 	private boolean pickAt(Works works, Job what) {
+		List<Post> posts = what == Job.BUILDER ? Builds.posts(level, works.town()) : works.posts();
 		// A few tries: some things only turn out to be impossible on a closer look.
 		for (int tries = 0; tries < 4; tries++) {
 			Site where = null;
 			Chore best = null;
 			double least = Double.MAX_VALUE;
-			for (Post post : works.posts()) {
+			for (Post post : posts) {
 				if (post.job() != what || !level.isLoaded(post.pos())) {
 					continue;
 				}
@@ -380,6 +405,10 @@ final class Hand {
 				long others = at.crew.stream().filter(h -> h != this).count();
 				for (Chore c : at.chores()) {
 					double far = Math.sqrt(self.distanceToSqr(c.where())) + others * 12 + c.later;
+					// Builders finish what they have begun, and don't run from house to house.
+					if (what == Job.BUILDER && post.pos().equals(last)) {
+						far -= 24;
+					}
 					if (isMissing(c.yield)) {
 						far = far * 0.25 - 30;
 					}

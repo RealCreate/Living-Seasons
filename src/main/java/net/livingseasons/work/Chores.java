@@ -73,6 +73,7 @@ final class Chores {
 			case HERDER -> pasture(site, found);
 			case MINER -> MineChores.look(site, found);
 			case SMITH -> SmithChores.look(site, found);
+			case BUILDER -> BuildChores.look(site, found);
 			default -> {
 			}
 		}

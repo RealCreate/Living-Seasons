@@ -190,7 +190,7 @@ final class SmithChores {
 	private static @Nullable Plan plan(Job job, Rank rank, Store store) {
 		List<Plan> all = switch (job) {
 			case FARMER -> List.of(new Plan(Items.IRON_HOE, IRON, 2, 2), new Plan(Items.STONE_HOE, STONE, 2, 2));
-			case WOODCUTTER -> List.of(new Plan(Items.IRON_AXE, IRON, 3, 2), new Plan(Items.STONE_AXE, STONE, 3, 2));
+			case WOODCUTTER, BUILDER -> List.of(new Plan(Items.IRON_AXE, IRON, 3, 2), new Plan(Items.STONE_AXE, STONE, 3, 2));
 			case MINER -> List.of(new Plan(Items.IRON_PICKAXE, IRON, 3, 2), new Plan(Items.STONE_PICKAXE, STONE, 3, 2));
 			case FISHER -> List.of(new Plan(Items.FISHING_ROD, s -> s.is(Items.STRING), 2, 3));
 			case GATHERER, HERDER -> List.of(new Plan(Items.SHEARS, IRON, 2, 0));
