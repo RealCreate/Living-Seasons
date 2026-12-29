@@ -34,6 +34,14 @@ JEI and REI show our special recipes through `client/viewers`. Both are only the
 JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder> LS_SMOKE=1 LS_ONLY=ViewersTest ./gradlew runClientGameTest
 ```
 
+### Other mods
+
+Mod Menu, Sodium and Jade are compiled against in the same way, and none of them is needed to run.
+
+- **A new setting** in `SeasonsConfig` also needs a place in `client/settings/SettingsScreen` and the texts `livingseasons.settings.<field>` and `.tip`. `SettingsTest` fails without them.
+- **Sodium** builds the chunks with its own code, so whatever changes in `SectionCompilerMixin` also has to happen in `client/mixin/sodium`. Those mixins do nothing when a new Sodium has moved its code, so look at the pictures of `RenderersTest` after an update of Sodium. It takes a shader pack in `LS_SHADER=<file>` when Iris is there too.
+- **Jade** shows the lines from `client/jade`. `JadeTest` takes pictures of them.
+
 ## Releases
 
 Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.4.0 for Minecraft 26.4 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](../../CHANGELOG.md) as the description.

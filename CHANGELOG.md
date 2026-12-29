@@ -3,6 +3,39 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.67.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Three new challenges every season.** One sends you out into the world, one takes courage, and one is about what the time of the year is good for. They are in your book (B), one page behind the quest line.
+- **Rewards:** each one pays emeralds, something of the season and path XP at once. All three together bring diamonds, golden apples and runes.
+- **They grow with you**, and it takes about four years until one comes back. One you don't like can be changed, once a season.
+- Monsters in farms don't count, only those you really fight.
+- **Nine new advancements** in The Turning Year, and a page in the guide of your book.
+- For servers: `seasonChallenges` in `config/livingseasons-quests.json` switches them off.
+
+## 1.66.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Sodium shows the seasons now.** With Sodium, trees kept their leaves all winter and fall colors were too dark. Both are fixed, with and without Iris shaders.
+- **Settings in the game.** With Mod Menu, every setting of the seasons is on one screen, with a line on what it does. It also opens while you play.
+- **Jade knows our world.** Point at a dragon to see its variety and how far it has grown, at an egg to see if it is warm, at a villager for their name, work and mood, and at a crop to see if it is in season or too cold to grow. The box hangs below the season dial.
+- You need none of these mods. Without them nothing changes.
+- Fixed: after you left a server with longer or shorter seasons, your own worlds used its season length until you started the game again.
+
+## 1.65.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Fight the elder dragon again.** Once a Minecraft week, hold its horn to the altar in its lair. It needs no chart and no potion this time.
+- **16 elder scales for every win**, enough for one piece of elder armor.
+- **It gets stronger each time**: 15% more to beat and 8% harder blows per win, up to ten wins. The bar shows which rematch it is.
+- Everyone has a week of their own. If you help a friend before yours is over, you get no scales for it.
+- Your own elder dragon does not fight its own kind. It waits outside until you blow the horn.
+- **Two new advancements**: It Remembers You and Old Rivals.
+- For servers: `rematchDays`, `rematchToughness`, `rematchPower` and `rematchMost` in `config/livingseasons-elder.json`.
+
 ## 1.64.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

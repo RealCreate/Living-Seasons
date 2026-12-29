@@ -17,6 +17,8 @@ public final class BandConfig {
 
 	/** The quest line that leads from the first village to the End. Nothing in the game waits for it. */
 	public boolean story = true;
+	/** Three challenges in every season, see the book (B). */
+	public boolean seasonChallenges = true;
 	/** How many companions can go with you at the same time. The others rest until you call them. */
 	public int mostCompanions = 3;
 	/** Minutes until a companion who fell is back. */

@@ -38,6 +38,7 @@ import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.EntityTypes;
 
 /** How the people of the villages look, and the pages for talking with them and for the village where you live. */
@@ -111,6 +112,11 @@ public final class PeopleClient {
 	}
 
 	/** Jobs of other mods are shown by their id. */
+	/** What a villager does for a living, or that it is a child. */
+	public static Component job(Villager villager) {
+		return job(villager.isBaby() ? "child" : villager.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath()).orElse("none"));
+	}
+
 	static Component job(String job) {
 		return Component.translatableWithFallback("livingseasons.job." + job, job.replace('_', ' '));
 	}

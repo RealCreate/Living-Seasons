@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.challenges.Challenges;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.paths.PathGoals.Event;
 import net.livingseasons.paths.PathGoals.Goal;
@@ -148,6 +149,7 @@ public final class PathQuests {
 
 	/** Something that quests count. */
 	public static void happened(ServerPlayer player, Event event, String key, int amount) {
+		Challenges.happened(player, "path/" + event, key, amount);
 		if (!Paths.on() || amount <= 0 || player.isCreative() || player.isSpectator()) {
 			return;
 		}

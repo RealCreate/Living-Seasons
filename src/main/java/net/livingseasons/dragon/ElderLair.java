@@ -256,21 +256,37 @@ final class ElderLair {
 		}
 	}
 
+	/** Whether the wild one fights here, where nobody can call their own. */
+	static boolean isFightNear(ServerPlayer player) {
+		ElderDragon wild = player.level().dimension() == Level.END ? ElderStory.dragon(player.level().getServer()) : null;
+		return wild != null && wild.fight != null && wild.fight.here(player);
+	}
+
 	/** Wakes the dragon for a fight. Otherwise says what is missing, or null if the player knows already. */
 	static @Nullable String wake(ServerLevel level, ServerPlayer player, ItemStack held) {
 		if (level.dimension() != Level.END || work != null) {
 			return "wait";
 		}
-		if (ElderStory.isFriend(player)) {
+		boolean friend = ElderStory.isFriend(player);
+		if (friend) {
 			if (!player.getInventory().contains(stack -> stack.is(ElderItems.HORN))) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(ElderItems.HORN), net.minecraft.util.Prediction.SERVER_ONLY); // for whoever lost theirs
 			}
-			return "knows_you";
-		}
-		if (!held.is(ElderItems.CHART)) {
+			if (ElderConfig.INSTANCE.rematchDays < 0) {
+				return "knows_you";
+			}
+			long week = ElderStory.untilRematch(level.getServer(), player.getUUID());
+			if (week > 0) {
+				player.sendSystemMessage(week > 24000 ? Component.translatable("livingseasons.elder.rematch.days", (week + 23999) / 24000) : Component.translatable("livingseasons.elder.rematch.minutes", (week + 1199) / 1200), true);
+				return null;
+			}
+			if (!held.is(ElderItems.HORN) && !held.is(ElderItems.CHART)) {
+				return "rematch.ready";
+			}
+		} else if (!held.is(ElderItems.CHART)) {
 			return "needs_chart";
 		}
-		if (!player.hasEffect(Elder.SIGHT)) {
+		if (!friend && !player.hasEffect(Elder.SIGHT)) {
 			return "needs_sight";
 		}
 		ElderStory.State state = ElderStory.state(level.getServer());
@@ -288,6 +304,10 @@ final class ElderLair {
 		}
 		if (elder == null) {
 			return "wait";
+		}
+		if (friend) {
+			// It knows them, and shows itself.
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(Elder.SIGHT, 1200));
 		}
 		start(level);
 		elder.fight = new ElderFight(elder, level, Vec3.atBottomCenterOf(center(level).above()), player);

@@ -142,7 +142,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		SkillsConfig own = SkillsConfig.INSTANCE;
 		float cost = SeasonsConfig.INSTANCE.runestoneCost;
 		var gson = new com.google.gson.Gson();
-		var seasons = new SeasonsConfig.Rules(cost + 2, 77, 88, false);
+		var seasons = new SeasonsConfig.Rules(cost + 2, 77, 88, false, true, true);
 		ServerRules.follow("{\"seasons\":" + gson.toJson(seasons) + ",\"skills\":{\"maxPrestige\":2},\"runes\":" + gson.toJson(net.livingseasons.carving.RuneConfig.INSTANCE)
 			+ ",\"dragons\":" + gson.toJson(net.livingseasons.dragonarmor.DragonConfig.INSTANCE) + ",\"bands\":" + gson.toJson(BandConfig.INSTANCE) + "}");
 		check(SkillsConfig.INSTANCE.maxPrestige == 2 && SeasonsConfig.INSTANCE.bookTravelLevel == 77, "The rules of the server must count");
@@ -441,7 +441,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		run(server, s -> {
 			ElderDragon wild = ElderStory.dragon(s);
 			check(wild.isAsleep() && !wild.isTame(), "A wild one must sleep in the lair again");
-			check("knows_you".equals(ElderLair.wake((ServerLevel) wild.level(), anna.player(), new ItemStack(ElderItems.CHART))), "Anna has one already");
+			check(ElderLair.wake((ServerLevel) wild.level(), anna.player(), new ItemStack(ElderItems.CHART)) == null && wild.fight == null, "Anna has to wait a week");
 			ServerPlayer p = host(s);
 			p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 			strong(p);
@@ -460,6 +460,8 @@ public class MultiplayerTest implements FabricClientGameTest {
 		context.waitTicks(45);
 		run(server, s -> {
 			check(Deeds.count(host(s), "together/elder_dragon") == 0, "The host was alone");
+			check(elders(s) == 1, "Those of Anna and Cara were sent away for the fight, so only the host's, not " + elders(s));
+			check(ElderStory.call(anna.player()) && ElderStory.own(anna.player()) != null && ElderStory.call(cara.player()), "And they come again");
 			check(elders(s) == 3, "Anna's, Cara's and the host's, not " + elders(s));
 			dragons(s).forEach(Entity::discard);
 		});

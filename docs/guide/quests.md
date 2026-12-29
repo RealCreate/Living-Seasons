@@ -14,9 +14,9 @@ It lies open in front of you like a real one, and its pages turn: click a corner
 
 | Bookmark | What is in it |
 |---|---|
-| Compass | The quest line, what to do now, and a hint for what lies ahead |
+| Compass | The quest line, what to do now, a hint for what lies ahead, and the [challenges of the season](#season-challenges) |
 | Feather | [The torn pages](#the-torn-pages) |
-| Lantern | A guide of 15 topics, from your first skill to the elder dragon. What you have done is gold, the next step is blue |
+| Lantern | A guide of 19 topics, from your first skill to the elder dragon. What you have done is gold, the next step is blue |
 | Shield | Your companions and soldiers, and their orders |
 | Map | The land you know with your runestones, and [travel to them](travel.md#travel-with-the-book) |
 | Crafting table | Every recipe of the mod. A recipe shows itself once you find the right thing, and until then the book tells you what to look for |
@@ -40,6 +40,22 @@ Nine chapters lead you further out, step by step. The book shows the next step a
 | The Last Wing | The End and its dragon |
 
 Every chapter pays emeralds, diamonds or runes, and lets you lead two more soldiers.
+
+## Season challenges
+
+![The challenges of a winter in the book, with their rewards](../pictures/season-challenges.jpg)
+
+Every season brings **three new challenges**: one sends you out into the world, one takes courage, and one is about what the time of the year is good for. Turn one page further behind the quest line to see them.
+
+- **Always something else.** Each season has twelve of its own, and it takes about four years until one comes back. Everyone in a world gets the same three.
+- **Each one pays at once**, by itself: emeralds, something of the season, and XP for the Explorer, Fighter or Settler path.
+- **All three pay a lot more:** diamonds, golden apples and runes.
+- **They grow with you.** From level 10 and from level 30 of your best path on, they ask for more and pay more.
+- **One you don't like can be changed** with the two arrows beside it, once a season.
+- Monsters in farms don't count, only those you really fight.
+- What you don't finish is gone when the season ends. The next three come right away.
+
+`/challenges` shows them in the chat.
 
 ## The torn pages
 
@@ -112,4 +128,4 @@ One village in three would love a dragon of its own. Once you are its friend, it
 
 ## Settings
 
-`config/livingseasons-quests.json`: `story`, `mostCompanions`, `recoverMinutes`, `soldiers`, `soldierPrice`, `firstSoldiers`, `soldiersPerChapter`, `mostSoldiers`, `armies`, `armyDays`, `armyWarning`, `armySize` and `villageDragons`.
+`config/livingseasons-quests.json`: `story`, `seasonChallenges`, `mostCompanions`, `recoverMinutes`, `soldiers`, `soldierPrice`, `firstSoldiers`, `soldiersPerChapter`, `mostSoldiers`, `armies`, `armyDays`, `armyWarning`, `armySize` and `villageDragons`.
