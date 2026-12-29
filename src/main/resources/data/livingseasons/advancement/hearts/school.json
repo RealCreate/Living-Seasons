@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/born","display":{"icon":{"id":"minecraft:book"},"title":"Hands Up, Who Knows?","description":"Build a school","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

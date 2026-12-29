@@ -676,6 +676,64 @@ class Landmarks extends Homes {
 		plan.set(7, 1, 1, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.SMITH));
 	}
 
+	/** A school: one large room with rows of benches, and in front of them the teacher's lectern between shelves of books. */
+	void school() {
+		int w = 9, d = 12;
+		Box box = new Box(0, 0, w - 1, d - 1);
+		base(box);
+		storey(box, 1, 4, style.lower(), true);
+		beam(box, 4);
+		roofs.add(new Roof(box, 5, false, true, true));
+		roof();
+		door(4, 0, Direction.NORTH);
+		lampBy(2, 2, 0, Direction.NORTH);
+		lampBy(6, 2, 0, Direction.NORTH);
+		for (int z : new int[] {3, 6, 9}) {
+			window(0, 2, z, Direction.WEST, 1, true);
+			window(w - 1, 2, z, Direction.EAST, 1, true);
+		}
+		window(3, 2, d - 1, Direction.SOUTH, 3, true);
+		gable(4, 0, Direction.NORTH, 6);
+		// Two rows of benches with desks, and in front of them the teacher.
+		for (int z : new int[] {2, 4, 6}) {
+			for (int x : new int[] {1, 2, 6, 7}) {
+				plan.set(x, 1, z, HousePlan.stair(style.lintel(), Direction.NORTH, false));
+				plan.set(x, 1, z + 1, HousePlan.slab(style.plankSlab(), true));
+			}
+		}
+		plan.set(4, 1, 9, Blocks.LECTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LecternBlock.FACING, Direction.NORTH));
+		for (int x : new int[] {1, 7}) {
+			for (int y = 1; y <= 2; y++) {
+				plan.set(x, y, d - 2, Blocks.BOOKSHELF);
+			}
+		}
+		hang(4, 4, 4);
+		hang(4, 4, 8);
+		// An open turret on the ridge. It has a light and no bell, as people gather around bells.
+		Block cover = style.roofSlabs().length == 0 ? style.plankSlab() : style.roofSlabs()[0];
+		int top = 5;
+		for (int y = 5; y < 24; y++) {
+			if (plan.get(4, y, 4) != null && !plan.get(4, y, 4).isAir()) {
+				top = y;
+			}
+		}
+		for (int x = 3; x <= 5; x++) {
+			for (int z = 3; z <= 5; z++) {
+				for (int y = top; y > 5 && (plan.get(x, y, z) == null || plan.get(x, y, z).isAir()); y--) {
+					plan.set(x, y, z, style.planks());
+				}
+				plan.set(x, top + 1, z, style.planks());
+				if (x != 4 && z != 4) {
+					plan.set(x, top + 2, z, style.fence());
+					plan.set(x, top + 3, z, style.fence());
+				}
+				plan.set(x, top + 4, z, x == 4 && z == 4 ? style.planks().defaultBlockState() : HousePlan.slab(cover, false));
+			}
+		}
+		plan.set(4, top + 5, 4, HousePlan.slab(cover, false));
+		plan.set(4, top + 3, 4, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+	}
+
 	/** A storehouse: the walls of a barn, with shelves of barrels on one side, chests on the other and a desk at the end. */
 	void store() {
 		int w = 9, d = 11;

@@ -90,6 +90,11 @@ public record Person(boolean woman, String name, String family, int look, Trait 
 		return new Person(woman, name, family, look, trait, Optional.of(who), whose, mother, father, mood, tale, home);
 	}
 
+	/** Someone has parted them. */
+	Person single() {
+		return new Person(woman, name, family, look, trait, Optional.empty(), "", mother, father, mood - 35, tale, home);
+	}
+
 	Person bereaved() {
 		return new Person(woman, name, family, look, trait, Optional.empty(), partnerName, mother, father, mood - 40, tale, home);
 	}

@@ -64,7 +64,7 @@ public final class PeoplePayloads {
 	}
 
 	public enum Choice {
-		OPEN, CHAT, JOKE, NEWS, GIVE, TRADE, QUESTS, JOIN, LEAVE, LIVE
+		OPEN, CHAT, JOKE, NEWS, GIVE, TRADE, QUESTS, JOIN, LEAVE, LIVE, SPLIT
 	}
 
 	/** Client to server: what the player says to someone. */

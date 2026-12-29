@@ -85,7 +85,7 @@ public final class WorkerScreen extends BookScreen {
 			for (Job job : Job.values()) {
 				boolean open = page.open().contains(job.ordinal());
 				WordButton hire = new WordButton(RIGHT + 24, 42 + job.ordinal() * ROW, PAGE_W - 26, Component.translatable(job.key()), Seals.GREEN, () -> ask(WorkerAsk.Wish.HIRE, job.ordinal()),
-					plain(Component.translatable(job.key() + ".about")), open ? Component.translatable("livingseasons.work.price", page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
+					plain(Component.translatable(job.key() + ".about")), open ? page.price() == 0 ? Component.translatable("livingseasons.work.free") : Component.translatable("livingseasons.work.price", page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
 				hire.active = open && page.why().isEmpty();
 				addRenderableWidget(hire);
 				if (!hire.active) {
@@ -179,7 +179,7 @@ public final class WorkerScreen extends BookScreen {
 		}
 		g.text(font, Component.translatable("livingseasons.work.none"), x, 48, Seals.INK, false);
 		g.item(new ItemStack(net.minecraft.world.item.Items.EMERALD), x - 2, 60);
-		g.text(font, Component.translatable("livingseasons.work.once", page.price()), x + 17, 65, Seals.INK, false);
+		g.text(font, page.price() == 0 ? Component.translatable("livingseasons.work.free") : Component.translatable("livingseasons.work.once", page.price()), x + 17, 65, Seals.INK, false);
 		int y = text(g, Component.translatable("livingseasons.work.hire.about", person.name()), LEFT + 6, 94, PAGE_W - 12, Seals.INK, 9) + 4;
 		if (!page.why().isEmpty()) {
 			text(g, Component.translatable("livingseasons.work.refuse." + page.why(), page.price()), LEFT + 6, y, PAGE_W - 12, Seals.RED, 3);

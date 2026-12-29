@@ -44,6 +44,15 @@ public abstract class VillagerMixin {
 		}
 	}
 
+	/** The people of a home village have children in their own way, see Families. Those in a breeder keep to the rules of the game. */
+	@Inject(method = "canBreed", at = @At("RETURN"), cancellable = true)
+	private void livingseasons$family(CallbackInfoReturnable<Boolean> cir) {
+		Villager self = (Villager) (Object) this;
+		if (cir.getReturnValue() && net.livingseasons.people.Families.isOurs(self) && !net.livingseasons.people.Families.isShutIn(self)) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "getBreedOffspring(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/AgeableMob;)Lnet/minecraft/world/entity/npc/villager/Villager;", at = @At("RETURN"))
 	private void livingseasons$child(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<Villager> cir) {
 		if (cir.getReturnValue() != null && partner instanceof Villager other) {

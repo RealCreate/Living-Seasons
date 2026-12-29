@@ -192,6 +192,14 @@ public final class Talks {
 					open(player, villager, Component.translatable("livingseasons.talk.mayor." + answer, player.getName(), town.name()));
 				}
 			}
+			case SPLIT -> {
+				HomeVillages.Residence lives = HomeVillages.of(player);
+				if (town != null && lives != null && person.home().equals(lives.town()) && town.id().equals(lives.town()) && person.partner().isPresent()) {
+					String partner = person.partnerName(), answer = Families.split(player, villager, town);
+					villager.playSound(SoundEvents.VILLAGER_NO, 1, villager.getVoicePitch());
+					open(player, villager, Component.translatable("livingseasons.talk.split." + answer, partner));
+				}
+			}
 			case JOIN, LEAVE -> {
 				boolean join = say.choice() == Choice.JOIN;
 				HomeVillages.list(player, villager, join);

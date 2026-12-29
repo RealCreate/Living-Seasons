@@ -73,6 +73,9 @@ public class PeopleTest implements FabricClientGameTest {
 			if (part == null || part.equals("farms")) {
 				farms(context, server);
 			}
+			if (part == null || part.equals("hearts")) {
+				hearts(context, server);
+			}
 			if ("photo".equals(part)) {
 				photo(context, server);
 			}
@@ -392,6 +395,224 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(300);
 		check(!on(server, p -> p.level().isPositionEntityTicking(town.center())), "Nobody's village sleeps again");
 		log("Without a home: " + on(server, p -> p.level().getChunkSource().getLoadedChunksCount() + " chunks loaded, server tick " + p.level().getServer().getAverageTickTimeNanos() / 1e6 + " ms"));
+	}
+
+	private static void ask(ClientGameTestContext context, FamilyPayloads.FamilyAsk.Wish wish, int one, int other) {
+		context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new FamilyPayloads.FamilyAsk(wish, one, other)));
+		context.waitTicks(10);
+	}
+
+	/** A school high above the village, with children in it. */
+	private void school(ClientGameTestContext context, TestServerContext server, Town town) {
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("time set 3000");
+		int x = town.center().getX(), y = 180, z = town.center().getZ();
+		server.runCommand("fill " + (x - 14) + " " + (y - 1) + " " + (z - 14) + " " + (x + 14) + " " + (y - 1) + " " + (z + 14) + " grass_block");
+		BlockPos in = on(server, p -> {
+			var spot = new Blueprint(Blueprint.Model.SCHOOL, "none", Blueprint.style(p.level(), town), "", "", 0).spot(p.level(), new BlockPos(x, y, z), net.minecraft.core.Direction.SOUTH);
+			spot.print().drawing().parts().forEach(part -> p.level().setBlock(spot.turned(part.pos()), spot.turned(part.state()), 18));
+			var box = spot.box();
+			log("School " + box + ", chest at " + spot.origin());
+			for (int i = 0; i < 6; i++) {
+				List<Villager> one = List.of((Villager) net.minecraft.world.entity.EntityTypes.VILLAGER.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT));
+				People.settle(one, 0, Folk.NORTH, net.minecraft.util.RandomSource.create(i * 31L));
+				Villager v = one.getFirst();
+				if (i > 0) {
+					v.setAge(-20000);
+				}
+				BlockPos at = spot.turned(i == 0 ? new BlockPos(4, 1, 10) : new BlockPos(i % 2 == 0 ? 2 : 6, 1, i < 3 ? 2 : i < 5 ? 4 : 6));
+				BlockPos to = spot.turned(i == 0 ? new BlockPos(4, 1, 2) : new BlockPos(4, 1, 9));
+				float yaw = (float) Math.toDegrees(Math.atan2(at.getX() - to.getX(), to.getZ() - at.getZ()));
+				v.snapTo(at.getX() + 0.5, at.getY() + (i == 0 ? 0 : 0.5), at.getZ() + 0.5, yaw, 0);
+				v.setYHeadRot(yaw);
+				v.setYBodyRot(yaw);
+				v.setNoAi(true);
+				p.level().addFreshEntity(v);
+			}
+			BlockPos eye = spot.turned(new BlockPos(7, 1, 8)), at = spot.turned(new BlockPos(2, 1, 3));
+			p.teleportTo(eye.getX() + 0.5, eye.getY() + 1.2, eye.getZ() + 0.5);
+			p.setYRot((float) Math.toDegrees(Math.atan2(eye.getX() - at.getX(), at.getZ() - eye.getZ())));
+			return box.getCenter();
+		});
+		float yaw = on(server, p -> p.getYRot());
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ " + yaw + " 20");
+		context.waitTicks(80);
+		shot(context, "people_school_inside", true);
+		for (int[] d : new int[][]{{11, 11, 135}, {-11, 11, -135}, {-11, -11, -45}, {11, -11, 45}}) {
+			server.runCommand("tp @p " + (in.getX() + d[0]) + " " + (y + 5) + " " + (in.getZ() + d[1]) + " " + d[2] + " 14");
+			context.waitTicks(30);
+			shot(context, "people_school_" + d[2], true);
+		}
+	}
+
+	/** Two meet, marry, have a baby, and the child learns and grows up. */
+	private void hearts(ClientGameTestContext context, TestServerContext server) {
+		net.livingseasons.villagers.VillagerConfig config = net.livingseasons.villagers.VillagerConfig.INSTANCE;
+		Town town = town(server);
+		String id = town.id();
+		String answer = on(server, p -> {
+			Villages.founder(p, town, 950);
+			return HomeVillages.of(p) != null ? "yes" : HomeVillages.request(p, town);
+		});
+		check(answer.equals("yes"), "Moved in: " + answer);
+		context.waitTicks(120);
+		check(on(server, p -> {
+			List<Villager> people = HomeVillages.people(p.level().getServer(), id).stream().filter(v -> !v.isBaby() && !v.isSleeping()).toList();
+			people.forEach(v -> v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 24)));
+			long ready = people.stream().filter(Villager::canBreed).count();
+			log("With bread, " + ready + " of " + people.size() + " would have children as in the game");
+			people.forEach(v -> v.getInventory().clearContent());
+			return ready;
+		}) == 0, "The people of the village don't breed as the game's do");
+		// Six newcomers: three women and three men.
+		int[] ids = on(server, p -> {
+			int[] out = new int[6];
+			int women = 0, men = 0;
+			while (women + men < 6) {
+				Villager v = (Villager) net.minecraft.world.entity.EntityTypes.VILLAGER.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+				v.snapTo(p.getX() + women + men - 2.5, p.getY(), p.getZ() + 2.5, 180, 0);
+				People.lone(v);
+				boolean woman = People.of(v).woman();
+				if ((woman ? women : men) == 3) {
+					continue;
+				}
+				p.level().addFreshEntity(v);
+				HomeVillages.welcome(p.level().getServer(), id, v);
+				out[woman ? women++ : 3 + men++] = v.getId();
+			}
+			return out;
+		});
+		ask(context, FamilyPayloads.FamilyAsk.Wish.OPEN, -1, -1);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.livingseasons.client.people.FamiliesScreen), "The page of the families");
+		shot(context, "people_families", false);
+		ask(context, FamilyPayloads.FamilyAsk.Wish.PICK, ids[0], -1);
+		shot(context, "people_families_pick", false);
+		int start = on(server, p -> Villages.renown(p).get(id).points());
+		int tries = 0, failed = 0;
+		while (tries++ < 60 && !on(server, p -> Kin.of((Villager) p.level().getEntity(ids[0])).promised().isPresent())) {
+			ask(context, FamilyPayloads.FamilyAsk.Wish.INTRODUCE, ids[0], ids[3]);
+			if (!on(server, p -> Kin.of((Villager) p.level().getEntity(ids[0])).promised().isPresent())) {
+				if (failed++ == 0) {
+					shot(context, "people_families_no", false);
+					long again = on(server, p -> Kin.of((Villager) p.level().getEntity(ids[0])).again());
+					check(again > on(server, p -> Villages.today(p.level().getServer())), "After a bad evening they want to be alone");
+				}
+				on(server, p -> {
+					for (int i : ids) {
+						Villager v = (Villager) p.level().getEntity(i);
+						Kin.of(v).tired(-1).save(v);
+						People.cheer(v, 10);
+					}
+					return 0;
+				});
+			}
+		}
+		check(tries < 60, "They never like each other");
+		log("They like each other after " + tries + " tries");
+		check(on(server, p -> Villages.renown(p).get(id).points()) >= start, "A match is a good deed");
+		shot(context, "people_families_yes", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		// The wedding at noon.
+		server.runCommand("gamemode spectator @p");
+		int high = on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().getX() + 2, town.center().getZ() + 2));
+		server.runCommand("tp @p " + (town.center().getX() + 3) + " " + (high + 2.2) + " " + (town.center().getZ() - 3.5) + " 0 28");
+		server.runCommand("time set 5250");
+		int waited = 0;
+		while (waited++ < 60 && !on(server, p -> People.of((Villager) p.level().getEntity(ids[0])).partner().isPresent())) {
+			context.waitTicks(20);
+			if (waited % 2 == 0) {
+				shot(context, "people_wedding_" + waited, true);
+			}
+		}
+		context.waitTicks(12);
+		shot(context, "people_wedding", true);
+		log("Married after " + waited + " s: " + on(server, p -> People.of((Villager) p.level().getEntity(ids[0])) + ", " + Kin.of((Villager) p.level().getEntity(ids[0]))));
+		check(waited < 60, "The wedding");
+		// They wait for a home, and a new one is theirs.
+		on(server, p -> {
+			for (int i : new int[]{ids[0], ids[3]}) {
+				Villager v = (Villager) p.level().getEntity(i);
+				Kin.of(v).lives(true, -1).save(v);
+			}
+			String name = Families.moveIn(p.level(), id);
+			check(People.of((Villager) p.level().getEntity(ids[0])).family().equals(name), "The home is theirs: " + name);
+			check(Families.moveIn(p.level(), id) == null, "Nobody else waits");
+			return 0;
+		});
+		// A baby in the evening, but only for those with a home, and then a pause.
+		float likely = config.babies;
+		config.babies = 100;
+		int before = on(server, p -> {
+			HomeVillages.people(p.level().getServer(), id).forEach(v -> {
+				People.set(v, People.of(v).feels(90));
+				Kin k = Kin.of(v);
+				k.lives(!(v.getId() == ids[0] || v.getId() == ids[3]) && People.of(v).partner().isPresent(), -1).save(v);
+			});
+			Customs.of(p.level().getServer(), id).born(-1).save(p.level().getServer());
+			return Kin.of((Villager) p.level().getEntity(ids[0])).babies();
+		});
+		server.runCommand("time set 10100");
+		context.waitTicks(230);
+		Kin mother = on(server, p -> Kin.of((Villager) p.level().getEntity(ids[0])));
+		log("Mother: " + mother);
+		check(mother.babies() == before + 1 && mother.next() > 2, "One baby, and then a pause");
+		config.babies = likely;
+		int child = on(server, p -> {
+			String name = People.of((Villager) p.level().getEntity(ids[0])).name(), family = People.of((Villager) p.level().getEntity(ids[0])).family();
+			return HomeVillages.people(p.level().getServer(), id).stream().filter(v -> v.isBaby() && People.of(v).mother().equals(name) && People.of(v).family().equals(family)).findFirst().orElseThrow().getId();
+		});
+		// It learns from its mother, and with a school whatever a player chooses.
+		on(server, p -> {
+			Villager v = (Villager) p.level().getEntity(ids[0]);
+			v.setAttached(net.livingseasons.work.Work.WORKER, new net.livingseasons.work.Worker(net.livingseasons.work.Job.HERDER, java.util.Map.of(), false, -1));
+			return 0;
+		});
+		server.runCommand("time set 2000");
+		context.waitTicks(420);
+		Kin young = on(server, p -> Kin.of((Villager) p.level().getEntity(child)));
+		log("Child: " + young);
+		check(young.learned().getOrDefault(net.livingseasons.work.Job.HERDER, 0) > 0, "It learns the job of its mother");
+		on(server, p -> {
+			Growth growth = Growth.of(p.level().getServer(), id);
+			growth.with(p.level().getServer(), new Blueprint(Blueprint.Model.SCHOOL, "none", Blueprint.style(p.level(), town), "", "", 0).spot(p.level(), p.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().offset(12, 0, 12)), net.minecraft.core.Direction.SOUTH));
+			return 0;
+		});
+		ask(context, FamilyPayloads.FamilyAsk.Wish.LEARN, child, net.livingseasons.work.Job.MINER.ordinal());
+		click(context, 310, 48);
+		context.waitTicks(5);
+		click(context, 250, 72);
+		context.waitTicks(5);
+		shot(context, "people_families_children", false);
+		ask(context, FamilyPayloads.FamilyAsk.Wish.DAY, 2, 0);
+		check(on(server, p -> Customs.of(p.level().getServer(), id).day()) == Customs.Day.LONG, "A long working day");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.waitTicks(420);
+		check(on(server, p -> Kin.of((Villager) p.level().getEntity(child)).learned().getOrDefault(net.livingseasons.work.Job.MINER, 0)) > 0, "It learns at school");
+		on(server, p -> {
+			((Villager) p.level().getEntity(child)).setAge(-5);
+			return 0;
+		});
+		context.waitTicks(230);
+		log("Grown: " + on(server, p -> Kin.of((Villager) p.level().getEntity(child))));
+		check(on(server, p -> !Kin.of((Villager) p.level().getEntity(child)).child() && Families.isRaised((Villager) p.level().getEntity(child))), "The child is grown up");
+		// Parting them.
+		server.runCommand("gamemode survival @p");
+		on(server, p -> {
+			Villager v = (Villager) p.level().getEntity(ids[0]);
+			p.teleportTo(v.getX(), v.getY(), v.getZ() + 1.5);
+			return 0;
+		});
+		context.waitTicks(5);
+		context.runOnClient(mc -> PeopleClient.say(ids[0], PeoplePayloads.Choice.OPEN));
+		context.waitTicks(10);
+		shot(context, "people_talk_couple", false);
+		context.runOnClient(mc -> PeopleClient.say(ids[0], PeoplePayloads.Choice.SPLIT));
+		context.waitTicks(10);
+		shot(context, "people_talk_split", false);
+		check(on(server, p -> People.of((Villager) p.level().getEntity(ids[0])).partner().isEmpty() && People.of((Villager) p.level().getEntity(ids[3])).partner().isEmpty()), "They are no couple any more");
+		check(on(server, p -> Villages.renown(p).get(id).points()) < start + 20, "That is no good deed");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		school(context, server, town);
 	}
 
 	/** Brings the mayor and their partner here, and asks them. */

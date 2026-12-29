@@ -62,7 +62,7 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 		BARN(Kind.BARN, Group.WORK, 1, Step.HAMLET, Items.HAY_BLOCK), MINE(Kind.MINE, Group.WORK, 1, Step.VILLAGE, Items.IRON_PICKAXE), SMITHY(Kind.SMITHY, Group.WORK, 1, Step.VILLAGE, Items.ANVIL),
 		WELL(Kind.WELL, Group.PLACE, 0, Step.CAMP, Items.WATER_BUCKET), LAMP(Kind.LAMP, Group.PLACE, 0, Step.CAMP, Items.LANTERN), STALL(Kind.STALL, Group.PLACE, 0, Step.HAMLET, Items.EMERALD),
 		TOWER(Kind.TOWER, Group.PLACE, 1, Step.HAMLET, Items.SPYGLASS), LANDMARK(Kind.TOUCH, Group.PLACE, 1, Step.VILLAGE, Items.CAMPFIRE), CHAPEL(Kind.CHAPEL, Group.PLACE, 2, Step.VILLAGE, Items.BELL),
-		HALL(Kind.HALL, Group.PLACE, 2, Step.TOWN, Items.GOLDEN_HELMET);
+		HALL(Kind.HALL, Group.PLACE, 2, Step.TOWN, Items.GOLDEN_HELMET), SCHOOL(Kind.SCHOOL, Group.WORK, 1, Step.HAMLET, Items.BOOK);
 
 		public static final Codec<Model> CODEC = StringRepresentable.fromEnum(Model::values);
 		final Kind kind;
@@ -179,7 +179,7 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 	}
 
 	private Design design() {
-		Trade own = model == Model.HALL ? Trade.MAPS : model == Model.CHAPEL ? Trade.CLERIC : Trade.valueOf(trade.toUpperCase(Locale.ROOT));
+		Trade own = model == Model.HALL ? Trade.MAPS : model == Model.CHAPEL ? Trade.CLERIC : model == Model.SCHOOL ? Trade.LIBRARIAN : Trade.valueOf(trade.toUpperCase(Locale.ROOT));
 		return new Design(model.kind, own, VillageStyles.chosen(style, wood, color), variant * 7919L + 17);
 	}
 

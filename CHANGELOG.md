@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.73.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Families in your home village.** Introduce two people to each other. If they like each other, they marry on the village square at the next noon.
+- **Children come to happy couples with a home of their own**, not to beds and bread. Some couples want one, others up to five.
+- **Children learn.** They follow a parent to work, or go to the new **school**, where you choose their job. Grown up, they work for you for free.
+- **Short, normal or long working days**: more free time makes people happier, longer days bring in more.
+- **Young couples wait for a home**, and get the next one your builders finish.
+- **24 new advancements** in a chapter of their own: Hearts and Cradles.
+- Only the people of your home village live like this. Breeders, iron farms and trading halls work as before.
+- For servers: `families`, `babies`, `babyPause`, `childDays` and `mostPeople` in `config/livingseasons-villagers.json`.
+
 ## 1.72.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

@@ -41,6 +41,7 @@ public final class People {
 		Growth.init();
 		Growing.init();
 		Mayors.init();
+		Families.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Person lost = of(entity);
 			if (lost != null && entity.level() instanceof ServerLevel level && lost.partner().isPresent() && level.getEntity(lost.partner().get()) instanceof Villager left && of(left) != null) {
@@ -87,7 +88,7 @@ public final class People {
 		settle(List.of(villager), 0, folk(villager), villager.getRandom());
 	}
 
-	private static void marry(Villager one, Villager other) {
+	static void marry(Villager one, Villager other) {
 		Person a = of(one), b = of(other);
 		String family = a.woman() ? b.family() : a.family();
 		set(one, a.marry(other.getUUID(), b.name(), family));
@@ -175,8 +176,12 @@ public final class People {
 		if (seconds % 5 == 2 && !person.home().equals(HomeVillages.NOWHERE)) {
 			HomeVillages.meet(level, villager, person);
 		}
-		if (person.mood() != Person.USUAL_MOOD && villager.getRandom().nextInt(120) == 0) {
-			set(villager, person.feels(person.mood() + Integer.signum(Person.USUAL_MOOD - person.mood())));
+		if (seconds % 5 == 4 && !person.home().isEmpty()) {
+			Families.stroll(level, villager, person);
+			person = of(villager);
+		}
+		if (villager.getRandom().nextInt(120) == 0) {
+			set(villager, person.feels(person.mood() + Integer.signum(Families.usual(level, villager, person) - person.mood())));
 		}
 	}
 

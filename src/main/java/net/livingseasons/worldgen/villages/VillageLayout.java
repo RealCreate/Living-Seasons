@@ -449,7 +449,7 @@ final class VillageLayout {
 	/** Plans of houses begin one step above the ground, everything else in it. */
 	static int raised(Kind kind) {
 		return switch (kind) {
-			case SMALL, HOME, LARGE, HALL, CHAPEL, TOWER, BARN, STORE -> 1;
+			case SMALL, HOME, LARGE, HALL, CHAPEL, TOWER, BARN, STORE, SCHOOL -> 1;
 			default -> 0;
 		};
 	}

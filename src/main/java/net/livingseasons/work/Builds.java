@@ -558,6 +558,10 @@ public final class Builds {
 
 	/** A couple moves in, now and then with a child. @return their name */
 	private static @Nullable String arrive(ServerLevel level, Plot plot) {
+		String ours = net.livingseasons.people.Families.moveIn(level, plot.town());
+		if (ours != null) {
+			return ours;
+		}
 		List<Villager> family = new ArrayList<>();
 		int children = level.getRandom().nextInt(4) == 0 ? 1 : 0;
 		BlockPos front = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, plot.spot().front());

@@ -159,10 +159,9 @@ final class Hand {
 
 	// --- Every tick ---
 
-	/** The working day, with a break at noon for their own business. */
-	static boolean isWorkTime(ServerLevel level) {
-		long time = level.getOverworldClockTime() % 24000;
-		return time >= 500 && time < 5000 || time >= 6500 && time < 10000;
+	/** The working day, as long as the players of the village want it, with a break at noon. */
+	private net.livingseasons.people.Customs.Day day() {
+		return net.livingseasons.people.Customs.of(level.getServer(), town()).day();
 	}
 
 	private boolean isFit() {
@@ -185,10 +184,11 @@ final class Hand {
 			Work.stand(self);
 			return;
 		}
-		boolean time = isWorkTime(level);
+		long clock = level.getOverworldClockTime() % 24000;
+		boolean time = day().isWork(clock);
 		if (!time && !(chore != null && chore.must())) {
 			// What is still in the bag goes home first.
-			boolean late = level.getOverworldClockTime() % 24000 >= 10000 && level.getOverworldClockTime() % 24000 < 11500;
+			boolean late = clock >= day().evening() && clock < 11900;
 			// Nobody stays below for the night.
 			Mine below = mine(self.position());
 			if ((!late || bag().isEmpty() || !take(null, deliver())) && !(below != null && below.isInside(self.position()) && take(null, MineChores.climb(below)))) {
