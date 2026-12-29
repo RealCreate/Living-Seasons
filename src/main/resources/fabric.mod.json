@@ -13,7 +13,7 @@
 		"client": ["net.livingseasons.client.LivingSeasonsClient"],
 		"jei_mod_plugin": ["net.livingseasons.client.viewers.JeiPlugin"],
 		"rei_client": ["net.livingseasons.client.viewers.ReiPlugin"],
-		"rei_common": ["net.livingseasons.client.viewers.ReiComparators"]
+		"rei_common": ["net.livingseasons.viewers.ReiComparators"]
 	},
 	"mixins": [
 		"livingseasons.mixins.json",

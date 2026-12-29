@@ -1,4 +1,4 @@
-package net.livingseasons.client.viewers;
+package net.livingseasons.viewers;
 
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry;
 import me.shedaniel.rei.api.common.plugins.REICommonPlugin;
@@ -8,7 +8,10 @@ import net.livingseasons.carving.Carving;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-/** Tells REI that every rune is a thing of its own, and so is every level of a cart, whatever its colors. */
+/**
+ * Tells REI that every rune is a thing of its own, and so is every level of a cart, whatever its colors. REI loads it on servers
+ * too, so it is not with the rest in client/viewers.
+ */
 public final class ReiComparators implements REICommonPlugin {
 	@Override
 	public void registerItemComparators(ItemComparatorRegistry registry) {
