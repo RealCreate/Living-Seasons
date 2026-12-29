@@ -94,6 +94,8 @@ final class Ring {
 	static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 	/** Half of the free way through a gate, without the middle, and half of the whole gatehouse. */
 	static final int HALF = 3, HOUSE = 5;
+	/** The deck of a watchtower is so far above the ground. */
+	static final int LOOKOUT = 6;
 	/** So close to a corner there is no gate, because its stairs need room. */
 	private static final int CORNER = 20;
 	private static final int LAND = 0, WATER = 1, BLOCKED = 2;
@@ -204,6 +206,11 @@ final class Ring {
 			return null;
 		}
 		return Vec3.atBottomCenterOf(at(side, s, 3, top[index(side, s)] + 1));
+	}
+
+	/** On the watchtower at one side of a gate, or null where the wall has a walk instead. */
+	@Nullable Vec3 perch(Gate gate, int to) {
+		return kind != Kind.FENCE ? null : Vec3.atBottomCenterOf(at(gate.side, gate.at + (to > 0 ? 1 : -1) * (HALF + 2), 0, floor(gate) + LOOKOUT + 1));
 	}
 
 	/** Out in the open, and not within the wall or on top of it. */
@@ -724,6 +731,8 @@ final class Ring {
 						clear(at(side, g.at + k, d, 0), floor + 1, floor + open);
 					}
 				}
+				lookout(g, floor, -1);
+				lookout(g, floor, 1);
 				return;
 			}
 			int walk = top[index(side, g.at)];
@@ -788,6 +797,42 @@ final class Ring {
 					}
 				}
 			}
+		}
+
+		/** A little watchtower on four legs, just inside the fence beside a gate. */
+		private void lookout(Gate g, int floor, int to) {
+			Direction along = to > 0 ? along(g.side) : along(g.side).getOpposite();
+			int deck = floor + LOOKOUT;
+			for (int k = HALF + 1; k <= HALF + 3; k++) {
+				int i = index(g.side, Math.clamp(g.at + to * k, 0, length(g.side) - 1));
+				for (int d = -1; d <= 1; d++) {
+					BlockPos pos = at(g.side, g.at + to * k, d, 0);
+					boolean leg = k != HALF + 2 && d != 0, ladder = k == HALF + 2 && d == -1;
+					if (leg) {
+						column(pos, Math.min(land(i), floor), is(i, WATER), true, deck);
+						set(pos.atY(deck + 1), look.fence());
+						set(pos.atY(deck + 2), look.fence());
+					} else if (ladder) {
+						for (int y = floor + 1; y <= deck; y++) {
+							set(pos.atY(y), Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, along));
+						}
+					} else {
+						set(pos.atY(deck), look.planks());
+						if (k != HALF + 2 || d != 0) {
+							set(pos.atY(deck + 1), look.fence());
+						}
+					}
+					clear(pos, deck + 1, deck + 2);
+				}
+			}
+			for (int k = HALF; k <= HALF + 4; k++) {
+				for (int d = -2; d <= 2; d++) {
+					BlockPos pos = at(g.side, g.at + to * k, d, deck + 3);
+					boolean rim = k == HALF || k == HALF + 4 || d == -2 || d == 2;
+					set(pos, rim ? look.woodSlab() : look.planks());
+				}
+			}
+			set(at(g.side, g.at + to * (HALF + 2), 0, deck + 4), look.woodSlab());
 		}
 
 		/** Firm ground to walk on, where there is none. */

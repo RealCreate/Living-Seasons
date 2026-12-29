@@ -72,14 +72,15 @@ final class Watch {
 		if (ring == null) {
 			return out;
 		}
-		int[] along = high ? only < 0 ? new int[] {-2, 2, -9, 9} : new int[] {-2, 2, 0, -4, 4, -9, 9, -7, 7, -12, 12, -15, 15, -18, 18} : only < 0 ? new int[] {-4, 4} : new int[] {-1, 1, -3, 3, 0, -2, 2, -4, 4};
+		boolean perches = high && ring.kind == Ring.Kind.FENCE;
+		int[] along = perches ? new int[] {-1, 1} : high ? only < 0 ? new int[] {-2, 2, -9, 9} : new int[] {-2, 2, 0, -4, 4, -9, 9, -7, 7, -12, 12, -15, 15, -18, 18} : only < 0 ? new int[] {-4, 4} : new int[] {-1, 1, -3, 3, 0, -2, 2, -4, 4};
 		for (int k : along) {
 			for (int i = 0; i < ring.gates.size(); i++) {
 				Gate gate = ring.gates.get(i);
 				if (only >= 0 && i != only) {
 					continue;
 				}
-				Vec3 at = high ? ring.walk(gate.side(), gate.at() + k) : Vec3.atBottomCenterOf(ring.at(gate.side(), gate.at() + k, only < 0 ? 0 : -2, ring.floor(gate) + 1));
+				Vec3 at = perches ? ring.perch(gate, k) : high ? ring.walk(gate.side(), gate.at() + k) : Vec3.atBottomCenterOf(ring.at(gate.side(), gate.at() + k, only < 0 ? 0 : -2, ring.floor(gate) + 1));
 				if (at != null && (!high || wall.done.contains(i))) {
 					out.add(at);
 				}

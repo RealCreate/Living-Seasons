@@ -315,6 +315,7 @@ public class WallTest implements FabricClientGameTest {
 
 	/** Waits until the land is drawn, but not forever: while people build there is always something new. */
 	private void drawn(ClientGameTestContext context) {
+		context.waitTicks(System.getenv("LS_BIG") == null ? 5 : 40);
 		for (int i = 0; i < 40; i++) {
 			if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
 				return;
@@ -385,7 +386,7 @@ public class WallTest implements FabricClientGameTest {
 		server.runCommand("time set 6000");
 		until(context, server, true, "Open in the morning");
 		Vec3 at = on(server, p -> wall(p).ring.before(wall(p).ring.gates.getFirst(), 8));
-		server.runCommand("summon zombie %.1f %.1f %.1f {Tags:[\"wt\"],NoAI:1b,equipment:{head:{id:iron_helmet}}}".formatted(at.x, at.y, at.z));
+		server.runCommand("summon zombie %.1f %.1f %.1f {Tags:[\"wt\"],attributes:[{id:movement_speed,base:0.0}],equipment:{head:{id:iron_helmet}}}".formatted(at.x, at.y, at.z));
 		until(context, server, false, "Shut before a zombie");
 		server.runCommand("kill @e[tag=wt]");
 		until(context, server, true, "Open once it is gone");
