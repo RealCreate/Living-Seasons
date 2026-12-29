@@ -421,12 +421,7 @@ def draw():
     sprite("gale_heart", ["....aaaa....", "..aabbbbaa..", ".abbccccbba.", ".abccwwccba.", "abccw..wccba", "abcw.dd.wcba", "abcw.dd.wcba", "abccw..wccba", ".abccwwccba.", ".abbccccbba.", "..aabbbbaa..", "....aaaa...."],
            dict(a="1f5f78", b="35a0b4", c="7ae3e0", w="e6fffb", d="ffcf5a"))
     for i in range(8):
-        # The needle of the star compass, in eight directions.
-        rows = [list(v) for v in ["....oooooo....", "..oosssssssoo.", ".osskkkkkkkso.", ".oskkkkkkkkkso", "oskkkkkkkkkkso", "oskkkkkkkkkkso", "oskkkkkkkkkkso", "oskkkkkkkkkkso", "oskkkkkkkkkkso", ".oskkkkkkkkso.", ".osskkkkkksso.", "..oossssssoo..", "....oooooo...."]]
-        dx, dy = np.sin(i * np.pi / 4), -np.cos(i * np.pi / 4)
-        for k in np.arange(-3, 4.3, 0.5):
-            rows[int(round(6 + dy * k))][int(round(6.5 + dx * k))] = "w" if k > 1.5 else "c" if k > -0.5 else "b"
-        sprite(f"star_compass_{i}", ["".join(v) for v in rows], dict(o="3b2a63", s="a98bd8", k="171226", w="ffffff", c="7fe6ff", b="b14fd0"))
+        star_compass(i)
     for name, a, b in (("skyray", "2f8fb8", "c9fbff"), ("void_stalker", "120d20", "c04bff"), ("shardling", "49bfe6", "f796d2"), ("crystal_colossus", "3a315a", "83e2f7"), ("endling", "5a3f7a", "ffc862")):
         r = rng(name)
         y, x = np.mgrid[0:16, 0:16]
@@ -437,6 +432,44 @@ def draw():
         rim = egg & ~(np.roll(egg, 1, 0) & np.roll(egg, -1, 0) & np.roll(egg, 1, 1) & np.roll(egg, -1, 1))
         base[rim] *= 0.62
         save(name + "_spawn_egg", base, egg * 255, "item")
+
+
+def star_compass(i):
+    """A night sky in a worn silver-violet ring with a star shard on each side. The needle points in one of eight directions."""
+    y, x = np.mgrid[0:16, 0:16] - 7
+    d = np.hypot(x, y)
+    r = rng("star_compass")
+    img = np.zeros((16, 16, 3))
+    # The sky: a band of violet and blue mist from corner to corner, darker under the upper edge of the ring.
+    mist = 0.95 - np.abs(x + y * 0.8 + 0.5) / 5.5 + (cloud(r, 16, 6) - 0.5) * 0.7
+    mist -= 0.35 * ((d > 3.7) & (x + y < 0))
+    img[:] = ramp(np.clip(mist, 0, 0.99), ("120e28", "1a1540", "271e5c", "3a2b7c", "5239a0"))
+    for sx, sy, c in ((-2, -3, "ffffff"), (3, -1, "9fdcff"), (2, 3, "ffe9b0"), (-3, 2, "a58be8")):
+        img[sy + 7, sx + 7] = hexes(c)[0]
+    # The ring: light falls on it from the upper left, with a few scratches.
+    ring = (d > 4.9) & (d <= 6.2)
+    light = 0.5 - (x + y) / 17 + (r.random((16, 16)) - 0.5) * 0.3
+    img[ring] = ramp(np.clip(light, 0, 0.99), ("4d3a86", "6f57ae", "9279cf", "b9a3ea", "e6dbff"))[ring]
+    edge = (d > 6.2) & (d <= 7.2)
+    img[edge] = ramp(np.clip(light, 0, 0.99), ("1b1238", "2a1d54", "3d2c72"))[edge]
+    # A shard on each side, set into the ring.
+    shards = np.zeros((16, 16), bool)
+    for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+        for out, side, c in ((7, 0, "a9f1ff"), (6, 0, "ffffff"), (6, -1, "4fb9e6"), (6, 1, "2c6fae")):
+            at = 7 + dy * out + dx * side, 7 + dx * out + dy * side
+            img[at] = hexes(c)[0]
+            shards[at] = True
+    # The needle, with a glow around its bright half.
+    dx, dy = (int(round(v)) for v in (np.sin(i * np.pi / 4), -np.cos(i * np.pi / 4)))
+    far = 3 if dx and dy else 4
+    for k in range(1, far):
+        for gx, gy in ((-dy, dx), (dy, -dx)) if not (dx and dy) else ((dx, 0), (0, dy)):
+            at = 7 + dy * k + gy, 7 + dx * k + gx
+            img[at] = img[at] * 0.45 + hexes("2f9fe0")[0] * 0.55
+    for k in range(1 - far, far + 1):
+        img[7 + dy * k, 7 + dx * k] = hexes("ffffff" if k > far - 2 else "8ff0ff" if k > 0 else "d565e6" if k > -2 else "8e3bb8")[0]
+    img[7, 7] = hexes("ffd97a")[0]
+    save(f"star_compass_{i}", img, (ring | edge | shards | (d <= 4.9)) * 255, "item")
 
 
 # ---------------------------------------------------------------- files
