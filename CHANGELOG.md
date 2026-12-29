@@ -18,6 +18,25 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Villager breeders, trading halls and iron farms work as before.
 - For servers: `workers`, `workerPrice`, `mostWorkers`, `workSpeed`, `workLearning` and `workersEat` in `config/livingseasons-villagers.json`.
 
+## 1.63.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Only a Great Runestone leads to other dimensions.** From one you can go to every stone you woke, in the Overworld, the Nether and the End, and trips cost half. The stone you leave from decides.
+- **All others stay in their own dimension**: runestones, wayshrines, the rune tablet, and travel with the book, also to waypoints.
+- **Every stone says what it does** when you point at it in your inventory, and the maps say when a place needs a Great Runestone.
+- **Two new advancements** for trips between dimensions.
+
+## 1.62.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Works with REI and JEI.** If you have one of them, look up any item of ours to see how to make it and what it is for.
+- **Everything special has its own pages:** the dragon forge, every step of every rune, runes from books, the cart workshop, and the fire opal at the smithing table. They say which skill level and how many experience levels each step takes.
+- **Where to find it.** Everything without a recipe says where it comes from.
+- The item list no longer covers the trading page and the book of a cart.
+- You don't need REI or JEI. Without them nothing changes. On a server, install the viewer there too to see all crafting recipes.
+
 ## 1.61.2
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

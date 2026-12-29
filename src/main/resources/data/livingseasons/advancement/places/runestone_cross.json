@@ -1,0 +1,1 @@
+{"parent":"livingseasons:places/runestone","display":{"icon":{"id":"livingseasons:warped_great_runestone"},"title":"Stone's Throw to Another World","description":"Travel to another dimension with a Great Runestone","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

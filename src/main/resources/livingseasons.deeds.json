@@ -4794,6 +4794,74 @@
     ]
    },
    {
+    "id": "runestone_cross",
+    "parent": "runestone",
+    "icon": "livingseasons:warped_great_runestone",
+    "frame": "goal",
+    "title": "Stone's Throw to Another World",
+    "description": "Travel to another dimension with a Great Runestone",
+    "reward": [
+     {
+      "item": "minecraft:ender_eye",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestone_crossings"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "runestone_worlds",
+    "parent": "runestone_cross",
+    "icon": "livingseasons:end_stone_great_runestone",
+    "frame": "challenge",
+    "title": "Three Worlds, One Path",
+    "description": "Arrive in the Overworld, the Nether and the End with a Great Runestone",
+    "reward": [
+     {
+      "item": "livingseasons:great_runestone",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:amethyst_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "runestone_to/overworld"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "runestone_to/the_nether"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "runestone_to/the_end"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     }
+    ]
+   },
+   {
     "id": "outpost",
     "parent": "village",
     "icon": "minecraft:crossbow",

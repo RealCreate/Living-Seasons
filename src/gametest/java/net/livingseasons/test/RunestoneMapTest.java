@@ -98,7 +98,7 @@ public class RunestoneMapTest implements FabricClientGameTest {
 	}
 
 	/** Clicks a place in the coordinates of the map's sheet. */
-	private static void click(ClientGameTestContext context, int x, int y) {
+	static void click(ClientGameTestContext context, int x, int y) {
 		double[] at = context.computeOnClient(mc -> {
 			var screen = ClientCompat.screen(mc);
 			double scale = Math.min(1, Math.min((screen.width - 4) / 400.0, (screen.height - 4) / 228.0));

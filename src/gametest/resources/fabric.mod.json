@@ -8,6 +8,7 @@
 		"livingseasons-test.mixins.json"
 	],
 	"entrypoints": {
+		"jei_mod_plugin": ["net.livingseasons.client.viewers.JeiViewer"],
 		"fabric-client-gametest": [
 			"net.livingseasons.test.SmokeTest",
 			"net.livingseasons.test.ClimateTest",
@@ -35,6 +36,7 @@
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.AlchemyTest",
 			"net.livingseasons.test.DragonArmorTest",
+			"net.livingseasons.client.viewers.ViewersTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
 			"net.livingseasons.test.VillagersTest",
@@ -43,6 +45,7 @@
 			"net.livingseasons.test.WitchFarmTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",
+			"net.livingseasons.test.RunestoneWorldsTest",
 			"net.livingseasons.test.RunestoneMapTest",
 			"net.livingseasons.test.BookTest",
 			"net.livingseasons.test.WaypointTest",

@@ -2,7 +2,7 @@
 
 # Crafting recipes
 
-Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
+Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
 **Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
@@ -67,16 +67,16 @@ A cage takes an animal, a tame dragon or a weakened monster along, on a cart or 
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/runestone.png" alt="Runestone: 5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Runestone</b><br>5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian<br><i>Takes you to any stone you have woken, for the full price in experience</i></td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_runestone.png" alt="Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks"><br><b>Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks<br><i>The same, but every trip costs half</i></td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wayshrine.png" alt="Wayshrine: 4 × Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Wayshrine</b><br>4 × Stone Bricks, 2 × Amethyst Shard, Lantern<br><i>The cheap one: trips cost half too, but only reach 1,500 blocks</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/runestone.png" alt="Runestone: 5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Runestone</b><br>5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian<br><i>Takes you to any stone you have woken in its own dimension, for the full price in experience</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_runestone.png" alt="Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks"><br><b>Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks<br><i>The only one that also takes you to other dimensions, and every trip costs half</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wayshrine.png" alt="Wayshrine: 4 × Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Wayshrine</b><br>4 × Stone Bricks, 2 × Amethyst Shard, Lantern<br><i>The cheap one: trips cost half too, but only reach 1,500 blocks in its own dimension</i></td>
 </tr>
 </table>
 
 <table>
 <tr>
 <td align="center"><img src="../pictures/recipes/rune_tablet.png" alt="Rune Tablet" width="250"></td>
-<td><b>Rune Tablet</b><br>4 × Gold Ingot, 2 × Amethyst Shard, 2 × Smooth Stone, Eye of Ender<br><i>For your pocket: travel from anywhere for 1.5 times the price, then it rests 5 minutes</i></td>
+<td><b>Rune Tablet</b><br>4 × Gold Ingot, 2 × Amethyst Shard, 2 × Smooth Stone, Eye of Ender<br><i>For your pocket: travel from anywhere to your stones in the same dimension, for 1.5 times the price, then it rests 5 minutes</i></td>
 </tr>
 </table>
 

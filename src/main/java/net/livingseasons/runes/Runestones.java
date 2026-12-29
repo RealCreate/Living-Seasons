@@ -50,7 +50,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.DismountHelper;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +77,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Runestones: touch one to wake it, then travel between all that you have woken. Travel costs levels, more for longer
+ * Runestones: touch one to wake it, then travel between all that you have woken. Only a
+ * Great Runestone leads to other dimensions. Travel costs levels, more for longer
  * trips and less with the Exploration skill.
  */
 public final class Runestones {
@@ -94,6 +94,11 @@ public final class Runestones {
 	/** A rune that rises and fades, and a spark of light. */
 	public static final ParticleType<ColorParticleOption> RUNE = particle("rune");
 	public static final ParticleType<ColorParticleOption> MOTE = particle("rune_mote");
+
+	/** Instead of a price: out of reach for the stone. */
+	public static final int TOO_FAR = -1;
+	/** Instead of a price: in another dimension, where only a Great Runestone leads. */
+	public static final int OTHER_WORLD = -2;
 
 	private static final int BLOCKS_PER_LEVEL = 600;
 	private static final int DEAREST = 15;
@@ -120,7 +125,7 @@ public final class Runestones {
 					.noOcclusion()
 					.pushReaction(PushReaction.IMMOVEABLE)));
 				ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, LivingSeasons.id(rock.name(kind)));
-				Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).stacksTo(16).useBlockDescriptionPrefix()));
+				Registry.register(BuiltInRegistries.ITEM, itemKey, new RunestoneItem(block, new Item.Properties().setId(itemKey).stacksTo(16).useBlockDescriptionPrefix()));
 				row.put(rock, block);
 				all.add(block);
 			}
@@ -289,21 +294,27 @@ public final class Runestones {
 	// --- Travel ---
 
 	/**
-	 * What a trip costs in levels, or -1 if the stone cannot reach that far.
+	 * What a trip costs in levels, or {@link #TOO_FAR} or {@link #OTHER_WORLD} if the stone does not lead there.
 	 *
 	 * @param from the kind of stone the player stands at, or null for a tablet
 	 */
 	public static int cost(ServerPlayer player, @Nullable RuneKind from, StoneBook.Stone to) {
 		boolean near = to.dimension() == player.level().dimension();
 		double distance = Math.sqrt(player.blockPosition().distToLowCornerSqr(to.pos().getX(), player.getBlockY(), to.pos().getZ()));
-		if (from != null && from.range != Integer.MAX_VALUE && (!near || distance > from.range)) {
-			return -1;
+		if (!near && (from == null || !from.crosses)) {
+			return OTHER_WORLD;
+		}
+		if (from != null && near && distance > from.range) {
+			return TOO_FAR;
 		}
 		return price(player, to, from == null ? RuneKind.TABLET_PRICE : from.price);
 	}
 
-	/** What a trip without a stone costs, with a tablet or the book. */
+	/** What a trip without a stone costs, with a tablet or the book. They do not leave the dimension. */
 	private static int priceAnywhere(ServerPlayer player, UUID from, StoneBook.Stone to) {
+		if (to.dimension() != player.level().dimension()) {
+			return OTHER_WORLD;
+		}
 		return price(player, to, isWaypoint(player, from, to.id()) ? RuneKind.WAYPOINT_PRICE : from.equals(RunePayloads.BOOK) ? RuneKind.BOOK_PRICE : RuneKind.TABLET_PRICE);
 	}
 
@@ -410,7 +421,7 @@ public final class Runestones {
 		}
 		int cost = anywhere ? priceAnywhere(player, from, target) : cost(player, book.get(from).kind(), target);
 		if (cost < 0 || cost > player.experienceLevel && cost > 0) {
-			player.sendSystemMessage(Component.translatable(cost < 0 ? "livingseasons.runes.far" : "livingseasons.runes.poor"), true);
+			player.sendSystemMessage(Component.translatable(cost == OTHER_WORLD ? "livingseasons.runes.other_world" : cost < 0 ? "livingseasons.runes.far" : "livingseasons.runes.poor"), true);
 			return;
 		}
 		ServerLevel level = player.level();
@@ -513,6 +524,10 @@ public final class Runestones {
 			Deeds.add(player, "runestone_trips", 1);
 			PathQuests.happened(player, PathGoals.Event.STONE_TRIP, "", 1);
 			Deeds.add(player, "runestone_blocks", (int) distance);
+			if (old != level) {
+				Deeds.add(player, "runestone_crossings", 1);
+				Deeds.add(player, "runestone_to/" + level.dimension().identifier().getPath(), 1);
+			}
 		}
 	}
 

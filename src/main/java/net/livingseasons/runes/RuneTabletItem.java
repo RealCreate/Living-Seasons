@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.function.Consumer;
 
-/** Opens the travel map anywhere. It travels to every stone you have woken, for a higher price, and then has to rest. */
+/** Opens the travel map anywhere. It travels to every stone you have woken in this dimension, for a higher price, and then has to rest. */
 public class RuneTabletItem extends Item {
 	/** Five minutes. */
 	static final int REST_TICKS = 6000;

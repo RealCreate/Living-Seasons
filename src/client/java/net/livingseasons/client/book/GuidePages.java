@@ -42,7 +42,7 @@ final class GuidePages {
 		new Topic("home", deed("red_bed", "home/move_in"), new Step("livingseasons:settlers_banner", null), deed("spyglass", "home/away"), deed("cake", "home/happy")),
 		new Topic("work", deed("emerald", "hands/hire"), deed("livingseasons:work_post", "hands/post"), deed("livingseasons:storehouse_plans", "hands/desk"), deed("writable_book", "hands/ordered")),
 		new Topic("trees", deed("stone_axe", "woods/fell"), deed("iron_axe", "woods/big"), deed("diamond_axe", "woods/huge"), deed("jungle_sapling", "woods/colossal")),
-		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_far"), new Step("filled_map", OpenBooks::mayTravel)),
+		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),
 		new Topic("far", deed("leather_boots", "world/far"), deed("chest", "deeds/chest_many"), deed("diamond_chestplate", "world/far_more"), deed("netherite_helmet", "world/far_most")),
 		new Topic("runes", new Step("livingseasons:rune", p -> done("skills/carve_first")), deed("enchanting_table", "skills/carve_first"), deed("livingseasons:greater_rune", "skills/carve_ten"), deed("netherite_sword", "skills/carve_twenty")),

@@ -100,7 +100,12 @@ public final class HomeScreen extends BookScreen {
 		if (!page.mayor().isEmpty()) {
 			y = text(g, Component.translatable("livingseasons.home.mayor", page.mayor()), LEFT + 6, y, PAGE_W - 12, Seals.GOLD_INK, 1);
 		}
-		text(g, note, LEFT + 6, y, PAGE_W - 12, page.may() == May.LIVES_HERE ? Seals.GREEN : page.may() == May.NEEDS_FRIEND || page.may() == May.NEEDS_HERO ? Seals.RED : Seals.FADED, page.may() == May.LIVES_HERE ? 2 : 4);
+		if (page.may() == May.LIVES_HERE) {
+			// The buttons begin right below.
+			g.text(font, Seals.cut(font, note.getString(), PAGE_W - 12), LEFT + 6, y, Seals.GREEN, false);
+		} else {
+			text(g, note, LEFT + 6, y, PAGE_W - 12, page.may() == May.NEEDS_FRIEND || page.may() == May.NEEDS_HERO ? Seals.RED : Seals.FADED, 4);
+		}
 
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.home.list"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);

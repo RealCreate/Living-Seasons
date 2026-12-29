@@ -22,6 +22,19 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+
+	// Only to compile the pages for the item viewers JEI and REI. Nothing from here goes into the jar.
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
 }
 
 loom {
@@ -58,6 +71,10 @@ fabricApi {
 	}
 }
 
+configurations {
+	clothConfig { transitive = false }
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -69,6 +86,15 @@ dependencies {
 	// YUNG's structures: its own jar inside ours, because it is LGPL-3.0 and ours is MIT. See yungs/README.md.
 	implementation project(':yungs')
 	include project(':yungs')
+
+	// The item viewers, both optional: their plugins are only loaded by JEI and REI themselves.
+	clientCompileOnly "maven.modrinth:jei:${project.jei_version}"
+	compileOnly "maven.modrinth:rei:${project.rei_version}"
+	// REI's points and rectangles are in a jar inside Cloth Config, its fluids in Architectury.
+	compileOnly "maven.modrinth:architectury-api:${project.architectury_version}"
+	clothConfig "maven.modrinth:cloth-config:${project.cloth_config_version}"
+	clientCompileOnly files({ zipTree(configurations.clothConfig.singleFile).matching { include 'META-INF/jars/basic-math-*.jar' } })
+	configurations.gametestCompileOnly.extendsFrom configurations.clientCompileOnly
 }
 
 processResources {

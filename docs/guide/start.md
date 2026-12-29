@@ -50,7 +50,7 @@ You have two books with you from the start. They take no room in your bags:
 2. **Make tools, food and a shelter** as in any Minecraft world. A new world starts in early spring, so it is mild and everything grows.
 3. **Press <kbd>K</kbd>** and look around. Every skill grows by itself when you do its work. You never have to choose a class.
 4. **Press <kbd>B</kbd>.** The first step is to find a village. Follow a road if you see one: roads lead to villages.
-5. **Touch the standing stone on the village square.** It is a runestone. Now it is awake, and you can travel back to it from any other runestone.
+5. **Touch the standing stone on the village square.** It is a runestone. Now it is awake, and you can travel back to it from any other runestone in the same dimension. This one is a Great Runestone: from here you can go to other dimensions too.
 6. **Click a villager with a job, then the scroll at the top of the trading page.** That is where their quests are. They pay emeralds and make the village like you.
 7. **Sneak and click a villager to talk.** Look for the golden mark over someone's head, too: that is Rowan, a knight who wants to come with you.
 8. **Stay within 800 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
@@ -99,6 +99,22 @@ You can change all of them under Options, Controls, in the part *Living Seasons*
 | <kbd>H</kbd> | Whistle for your last mount, once you have that Riding perk |
 | <kbd>R</kbd> | Dragon breath, while you ride a dragon |
 | <kbd>G</kbd> | Seven bolts, while you ride the elder dragon |
+
+## Look up any item: REI and JEI
+
+With [JEI](https://modrinth.com/mod/jei) or [REI](https://modrinth.com/mod/rei) you see every item in a list beside your inventory. Click one, or press <kbd>R</kbd> over it, to see how to make it, and <kbd>U</kbd> for what it is good for. You don't need either of them, and one is enough.
+
+<p align="center"><img src="../pictures/item-viewers.png" alt="The dragon forge in JEI and the rune table in REI" width="720"></p>
+
+Both know everything of Living Seasons:
+
+- **Dragon forge**: scales, wings, shards, dust and elder gear, with the level each step needs.
+- **Rune table**: every step of every rune, and which runes a book gives.
+- **Cart workshop**: what each better cart costs.
+- **Fire opal** at the smithing table.
+- **Where to find it**, for everything that has no recipe: runes, contracts, dragon scales, plants of the End and more.
+
+On a server, install the viewer there too. Otherwise JEI can't show all crafting recipes.
 
 ## Help, what is going on?
 
