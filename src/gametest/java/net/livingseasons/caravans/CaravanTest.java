@@ -239,7 +239,10 @@ public class CaravanTest implements FabricClientGameTest {
 			return 0;
 		});
 		context.waitTicks(5);
-		check(on(server, p -> p.level().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(60), e -> e instanceof Guard || e instanceof Cart || e instanceof WanderingTrader || e.is(EntityTypes.TRADER_LLAMA) || e.is(EntityTypes.ITEM)).size()) == 0, "It must leave nothing behind");
+		// Mushrooms that pop off in the caves far below are not from the caravan.
+		String left = on(server, p -> p.level().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(60, 24, 60), e -> e instanceof Guard || e instanceof Cart || e instanceof WanderingTrader || e.is(EntityTypes.TRADER_LLAMA) || e.is(EntityTypes.ITEM))
+			.stream().map(e -> e + (e instanceof net.minecraft.world.entity.item.ItemEntity i ? " " + i.getItem() + " aged " + i.getAge() : "")).toList().toString());
+		check(left.equals("[]"), "It must leave nothing behind: " + left);
 	}
 
 	/** Leaves the village for every other one that a road leads to, from the place where it rested. */

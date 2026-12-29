@@ -697,6 +697,23 @@ dragon_home | first_friend | lead | goal | A Watchful Neighbour | Bring a villag
 dragon_homes | dragon_home | livingseasons:war_horn | challenge | Every Roof Its Dragon | Bring dragons to 3 villages | village_dragon x 3 | diamond x 8
 band_done | all_six | livingseasons:war_horn | challenge | Songs About You | Finish every other page of this chapter | chapter | enchanted_golden_apple
 
+@ home | Hearth and Home | A village is its people. | red_bed | stripped_spruce_log
+talk | - | bell | task | Good Day to You | Talk with a villager and ask how they are | talk/any | bread x 4
+talk_more | talk | cake | goal | Village Gossip | Ask villagers how they are 50 times | talk/any x 50 | cake
+natures | talk | poppy | goal | It Takes All Sorts | Talk with people of all eight natures | kinds/nature x 8 | emerald x 12
+joke | talk | goat_horn | task | Heard the One About the Creeper? | Make a villager laugh | joke/good | cookie x 8
+joke_more | joke | music_disc_cat | goal | Life of the Party | Make villagers laugh 25 times | joke/good x 25 | jukebox
+joke_bad | joke | rotten_flesh | task | Tough Crowd | Tell three jokes that nobody laughs at | joke/bad x 3 | poisonous_potato
+wish | talk | cookie | task | You Remembered | Bring a villager what they wish for | wish/grown | emerald x 4
+wish_child | wish | slime_ball | task | Best Friend of the Children | Make the wishes of five children come true | wish/child x 5 | egg x 16
+wish_more | wish | chest | challenge | Thirty Happy Faces | Make 30 wishes of villagers come true | wish/grown x 30 | diamond x 6
+move_in | talk | red_bed | goal | A Place to Come Home To | Move into a village | home/village | golden_carrot x 8
+camp | move_in | livingseasons:settlers_banner | goal | Two Tents and a Fire | Found a camp of your own | home/camp | emerald x 16
+away | move_in | spyglass | task | They Manage Without You | Be far from your home village for 30 minutes while it goes on without you | home/away x 30 | compass
+happy | move_in | sunflower | challenge | The Happiest Place | Look at your home village when its people are very happy | home/happy | golden_apple x 3
+city | move_in | diamond | challenge | City Folk | Live in a city | home_size/city | diamond x 8
+home_done | happy | nether_star | challenge | Heart of the Village | Finish every other page of this chapter | chapter | enchanted_golden_apple
+
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16
 first_guest | - | lead | task | Mind the Tail | Take another player up on your dragon | together/pilot | cooked_beef x 16
@@ -709,4 +726,5 @@ army_friends_five | army_friends | iron_chestplate | challenge | They Brought Fr
 dragon_friends | army_friends | dragon_head | challenge | One Tale, Many Tellers | Beat the Ender Dragon together with another player | together/ender_dragon | diamond_block
 elder_friends | dragon_friends | livingseasons:elder_horn | challenge | Two Horns in the Dark | Beat the elder dragon together with another player | together/elder_dragon | netherite_ingot x 2
 elder_wings | elder_friends | livingseasons:elder_scale | challenge | Wing to Wing | Fly your elder dragon beside the one of another player | together/elders | golden_apple x 8
+neighbors | - | oak_door | goal | Good Neighbors | Live in the same village as another player | home/shared | cake x 2
 company_done | elder_wings | nether_star | challenge | Never Alone | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2

@@ -181,7 +181,13 @@ public class Guard extends PathfinderMob {
 
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-		if (hand != InteractionHand.MAIN_HAND || !isHired() || !player.getUUID().equals(post)) {
+		if (hand == InteractionHand.MAIN_HAND && !isHired()) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer p) {
+				p.sendSystemMessage(Component.literal("<").append(getDisplayName()).append("> ").append(net.livingseasons.story.Stories.hearsay(p)));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (hand != InteractionHand.MAIN_HAND || !player.getUUID().equals(post)) {
 			return super.mobInteract(player, hand);
 		}
 		if (level() instanceof ServerLevel level) {

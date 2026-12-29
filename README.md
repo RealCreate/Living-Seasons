@@ -83,6 +83,10 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 
 From lone farmsteads to cities of 35 houses and more, villages come in 33 styles that suit their climate, and no two houses are the same. Every village has its own opinion of you: do quests, trade and defend it to go from stranger to hero, then hire guides and guards.
 
+<p><img src="docs/pictures/village-people.jpg" alt="Couples and children in a village" width="100%"></p>
+
+**The people have lives of their own.** Couples and children live in the houses, each with a name, a nature and wishes. Talk with them, make them laugh, and choose one village as **your home**: it lives on while you travel. Or plant a banner and found your own camp.
+
 **[Read more about villagers →](docs/guide/villagers.md)**
 
 ## ⚔️ Friends, armies and a story
@@ -136,7 +140,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **656 advancements** wait in a trophy hall of their own, each with a reward.
+- **672 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -227,7 +231,7 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 | <kbd>K</kbd> | Skills and paths |
 | <kbd>L</kbd> | The trophy hall, with all advancements |
 | <kbd>B</kbd> | Your book: what to do next, the story, your companions, map and recipes |
-| <kbd>V</kbd> | Your quests and the villages you know |
+| <kbd>V</kbd> | Your quests, the villages you know, and your home village |
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, with the perk for it |
 | <kbd>R</kbd> <kbd>G</kbd> | Dragon breath, and the elder dragon's bolts |

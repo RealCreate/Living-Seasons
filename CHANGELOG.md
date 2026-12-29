@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.61.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.
+
+- **Villagers are people now.** Everyone has a name, a nature, and their own hair, face and clothes that fit the land they live in. Men and women can do every job. Most houses of our villages have a couple, now and then with a child.
+- **Talk with them.** Sneak and click, or press the speech bubble beside the trades. Ask how they are, tell a joke, hear the news, and find out what they wish for. All of it makes them happier, and a wish that comes true makes the village like you better.
+- **A home village.** Friends of a village can move in, heroes also into towns and cities: press V, then Home village. It lives on while you play, wherever you are, and its people never die for good. Whoever is beaten rests in bed for a day. Friends can share a village.
+- **Your own camp.** Craft a Settlers' Banner and plant it on flat ground: a fire, two tents and a first couple.
+- **Companions are easy to find.** Rowan waits in the first village you come to. The companion you are looking for has a golden mark over their head and on the compass ring, and every villager can tell you where they are.
+- **16 new advancements**, 15 of them in a chapter of their own: Hearth and Home.
+- Villager breeders, trading halls and iron farms work as before, inside a home village too.
+- For servers: 8 home villages run at the same time at most, one for each player in the game. `homeRuns`, `mostHomesRunning`, `homeReach` and `homeSafe` in `config/livingseasons-villagers.json`.
+
 ## 1.60.0
 
 For Minecraft 26.4 and 26.4.1. This is for new worlds.

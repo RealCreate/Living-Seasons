@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/root","display":{"icon":{"id":"minecraft:bell"},"title":"Good Day to You","description":"Talk with a villager and ask how they are","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

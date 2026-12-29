@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/move_in","display":{"icon":{"id":"minecraft:diamond"},"title":"City Folk","description":"Live in a city","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

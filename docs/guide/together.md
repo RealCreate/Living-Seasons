@@ -25,13 +25,17 @@ Skills, paths, the quest line, the band, the reputation in villages and the page
 - **An army** that comes for one of you comes for all who are near, and grows with every player. Beating it counts for the quest line of everyone who is at that step, and the armies of the others wait.
 - **You don't lose your reward.** If you are dead or lost the connection when a fight is won, you get your part as soon as you are back.
 
+## Villages
+
+Friends can live in the same [home village](villagers.md#a-home-village). It lives on as long as one of you is in the game.
+
 ## Carts
 
 A cart belongs to nobody: everyone can open, load and drive it, and friends can ride along ([how many](travel.md)). It stays where it is when players leave the server.
 
 ## Advancements
 
-The chapter **Side by Side** has 12 advancements for playing together, from the first flight on the dragon of a friend to two elder dragons wing to wing. They stand in a chapter of their own, so nobody who plays alone misses a page elsewhere.
+The chapter **Side by Side** has 13 advancements for playing together, from the first flight on the dragon of a friend to two elder dragons wing to wing. They stand in a chapter of their own, so nobody who plays alone misses a page elsewhere.
 
 ## Settings
 

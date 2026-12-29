@@ -8,6 +8,7 @@ import net.livingseasons.guards.Hiring;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.paths.PathPerk;
+import net.livingseasons.people.Talks;
 import net.livingseasons.paths.Paths;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
@@ -87,6 +88,7 @@ public final class Trading {
 
 	/** The trading screen is open. */
 	public static void opened(Villager villager, ServerPlayer player) {
+		Talks.atCounter(player, villager);
 		Town town = Villages.townOf(villager);
 		if (town != null) {
 			Quests.atCounter(player, villager, town);

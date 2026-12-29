@@ -52,7 +52,8 @@ You have two books with you from the start. They take no room in your bags:
 4. **Press <kbd>B</kbd>.** The first step is to find a village. Follow a road if you see one: roads lead to villages.
 5. **Touch the standing stone on the village square.** It is a runestone. Now it is awake, and you can travel back to it from any other runestone.
 6. **Click a villager with a job, then the scroll at the top of the trading page.** That is where their quests are. They pay emeralds and make the village like you.
-7. **Stay within 800 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
+7. **Sneak and click a villager to talk.** Look for the golden mark over someone's head, too: that is Rowan, a knight who wants to come with you.
+8. **Stay within 800 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
 
 ## 5. Your first year
 
@@ -92,7 +93,7 @@ You can change all of them under Options, Controls, in the part *Living Seasons*
 |:---:|---|
 | <kbd>B</kbd> | Traveler's book: quest line, story, guide, companions, map and recipes |
 | <kbd>K</kbd> | Skills book, with your paths |
-| <kbd>V</kbd> | Your village quests, and what each village thinks of you |
+| <kbd>V</kbd> | Your village quests, what each village thinks of you, and your home village |
 | <kbd>L</kbd> | The trophy hall, with all advancements |
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, once you have that Riding perk |

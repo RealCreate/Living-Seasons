@@ -85,6 +85,14 @@ public final class VillagerConfig {
 	public int guardDays = 5;
 	public int mostGuards = 2;
 
+	/** The village where a player lives keeps running while they play, wherever they are. */
+	public boolean homeRuns = true;
+	/** How many such villages run at the same time on a server, and how many chunks from their middle at most. */
+	public int mostHomesRunning = 8;
+	public int homeReach = 8;
+	/** People of a home village never die for good: whoever is beaten rests in bed for a day. */
+	public boolean homeSafe = true;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -132,5 +140,7 @@ public final class VillagerConfig {
 		mostGuards = Math.clamp(mostGuards, 0, 20);
 		caravanRobbers = Math.clamp(caravanRobbers, 0f, 1f);
 		forgivenPerDay = Math.max(0, forgivenPerDay);
+		mostHomesRunning = Math.clamp(mostHomesRunning, 0, 1000);
+		homeReach = Math.clamp(homeReach, 1, 16);
 	}
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "E": "minecraft:emerald",
+    "B": "#minecraft:beds",
+    "L": "#minecraft:logs",
+    "C": "minecraft:campfire"
+  },
+  "pattern": [
+    "WWW",
+    "EBE",
+    "LCL"
+  ],
+  "result": {
+    "id": "livingseasons:settlers_banner"
+  }
+}

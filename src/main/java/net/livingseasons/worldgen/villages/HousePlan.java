@@ -37,6 +37,8 @@ final class HousePlan {
 	final Map<BlockPos, net.minecraft.world.entity.EntityType<?>> dwellers = new LinkedHashMap<>();
 	/** How many more of them stand in the same place. */
 	final Map<BlockPos, Integer> more = new LinkedHashMap<>();
+	/** How many of them are children. The first two are a couple. */
+	final Map<BlockPos, Integer> children = new LinkedHashMap<>();
 	/** Blocks that change once everything has found its place, so that no furniture ends up there. */
 	private final Map<BlockPos, BlockState> last = new LinkedHashMap<>();
 	final long seed;
@@ -80,6 +82,7 @@ final class HousePlan {
 		lift(loot, by);
 		lift(dwellers, by);
 		lift(more, by);
+		lift(children, by);
 		lift(last, by);
 	}
 

@@ -4,11 +4,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /** The block that stands for each job. */
-final class VillageJobs {
+public final class VillageJobs {
 	private VillageJobs() {
 	}
 
-	static Item icon(String job) {
+	public static Item icon(String job) {
 		return switch (job) {
 			case "armorer" -> Items.BLAST_FURNACE;
 			case "butcher" -> Items.SMOKER;

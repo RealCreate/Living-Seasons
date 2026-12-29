@@ -3,6 +3,8 @@ package net.livingseasons.worldgen.villages;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.people.Folk;
+import net.livingseasons.people.People;
 import net.livingseasons.worldgen.villages.Buildings.Design;
 import net.livingseasons.worldgen.villages.Buildings.Kind;
 import net.livingseasons.worldgen.villages.Homes.Trade;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -356,6 +359,18 @@ public final class VillagePieces {
 				BlockPos at = turned(place);
 				if (box.isInside(at)) {
 					boolean villager = kind == EntityTypes.VILLAGER;
+					if (villager && !abandoned) {
+						int all = 1 + plan.more.getOrDefault(place, 0), children = plan.children.getOrDefault(place, 0);
+						List<Villager> household = new ArrayList<>();
+						for (int i = 0; i < all; i++) {
+							if (EntityTypes.VILLAGER.create(level.getLevel(), EntitySpawnReason.STRUCTURE) instanceof Villager one) {
+								household.add(one);
+							}
+						}
+						People.settle(household, children, folk(part.design().style()), level.getRandom());
+						household.forEach(one -> add(level, one, at));
+						return;
+					}
 					for (int i = 0; i <= plan.more.getOrDefault(place, 0); i++) {
 						if (!abandoned) {
 							spawn(level, kind, at);
@@ -466,11 +481,39 @@ public final class VillagePieces {
 		}
 	}
 
+	/** What people are called in a style of houses. */
+	private static Folk folk(String style) {
+		return switch (VillageStyles.get(style).form()) {
+			case TURF, ICE, LOG, CHALET -> Folk.NORTH;
+			case STONE, TIMBER -> Folk.MIDDLE;
+			case PLASTER, PUEBLO -> Folk.SOUTH;
+			case COURTYARD -> Folk.DESERT;
+			case ROUND, STILT -> Folk.GRASSLAND;
+			case JAPAN -> Folk.JAPAN;
+			case CHINA -> Folk.CHINA;
+		};
+	}
+
+	/** How many homes a village of ours has, or -1 for one of the game or of another mod. */
+	public static int homes(StructureStart start) {
+		if (!(start.getStructure() instanceof VillageStructure)) {
+			return -1;
+		}
+		int n = 0;
+		for (StructurePiece piece : start.getPieces()) {
+			n += piece instanceof House h && (h.part.design().kind() == Kind.SMALL || h.part.design().kind() == Kind.HOME || h.part.design().kind() == Kind.LARGE) ? 1 : 0;
+		}
+		return n;
+	}
+
 	private static void spawn(WorldGenLevel level, EntityType<?> kind, BlockPos at) {
 		Entity entity = kind.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
-		if (entity == null) {
-			return;
+		if (entity != null) {
+			add(level, entity, at);
 		}
+	}
+
+	private static void add(WorldGenLevel level, Entity entity, BlockPos at) {
 		entity.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
 		if (entity instanceof Mob mob) {
 			mob.setPersistenceRequired();

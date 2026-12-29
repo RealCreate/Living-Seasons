@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/move_in","display":{"icon":{"id":"minecraft:sunflower"},"title":"The Happiest Place","description":"Look at your home village when its people are very happy","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

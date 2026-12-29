@@ -11,7 +11,7 @@
 | [Getting around](travel.md) | Carts, cages, carrying animals and dragons, runestones, the map and the compass ring |
 | [Skills, runes and trees](skills.md) | All 21 skills with their trials, perks and upgrades, the five paths, runes, and tree felling |
 | [Crafting recipes](recipes.md) | Every recipe in pictures, from the rune table to the dragon forge, and where to find what you can't craft |
-| [Villagers](villagers.md) | Reputation, quests, trading, caravans, guides and guards |
+| [Villagers](villagers.md) | Families, your home village, reputation, quests, trading, caravans, guides and guards |
 | [Quest line, companions and armies](quests.md) | The story, your band, the armies that come, and dragons for villages |
 | [Danger, the Ender Dragon and the End](danger.md) | Stronger mobs further out, the dragon fight, and the lands of the End |
 | [Dragons](dragons.md) | Your own dragon, the elder dragon, and dragon armor |

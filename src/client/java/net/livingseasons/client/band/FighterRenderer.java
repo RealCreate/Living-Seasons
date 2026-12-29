@@ -13,6 +13,11 @@ import net.livingseasons.warband.Marauder;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,9 +29,12 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Items;
+
+import org.joml.Quaternionf;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -34,6 +42,7 @@ import java.util.Set;
 /** Companions, soldiers and marauders. */
 public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
 	static final Identifier PLAIN = texture("band/footman_0");
+	private static final Identifier MARK = texture("band/mark");
 	private static final Identifier EMBER_GLOW = texture("band/ember_glow");
 
 	private FighterRenderer(EntityRendererProvider.Context context) {
@@ -119,9 +128,34 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 		return arm == mob.getMainArm() && mob.isAggressive() && mob.getMainHandItem().is(Items.BOW) ? HumanoidModel.ArmPose.BOW_AND_ARROW : super.getArmPose(mob, arm);
 	}
 
+	/** A golden mark that turns above the head of someone who waits for a player. */
+	private static final class Mark extends RenderLayer<State, FighterModel> {
+		private final ModelPart sign;
+
+		Mark(Allies parent) {
+			super(parent);
+			MeshDefinition mesh = new MeshDefinition();
+			mesh.getRoot().addOrReplaceChild("mark", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -13, -1.5f, 3, 8, 3).texOffs(12, 0).addBox(-1.5f, -3.5f, -1.5f, 3, 3, 3), PartPose.ZERO);
+			sign = LayerDefinition.create(mesh, 32, 16).bakeRoot();
+		}
+
+		@Override
+		public void submit(PoseStack pose, SubmitNodeCollector out, int light, State state, float yRot, float xRot) {
+			if (!state.marked) {
+				return;
+			}
+			pose.pushPose();
+			pose.translate(0, -0.62f + Mth.sin(state.ageInTicks * 0.1f) * 0.05f, 0);
+			pose.rotate(new Quaternionf().rotationY(state.ageInTicks * 0.06f));
+			out.order(1).submitModelPart(sign, pose, RenderTypes.entityCutout(MARK), 0xF000F0, OverlayTexture.NO_OVERLAY, null);
+			pose.popPose();
+		}
+	}
+
 	private static final class Allies extends FighterRenderer<Ally> {
 		Allies(EntityRendererProvider.Context context) {
 			super(context);
+			addLayer(new Mark(this));
 		}
 
 		@Override
@@ -130,6 +164,7 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 			state.texture = texture(ally.role(), ally.look());
 			state.glow = ally.role() == Role.EMBER ? EMBER_GLOW : null;
 			state.gear = gear(ally.role());
+			state.marked = ally.isMarked();
 		}
 	}
 

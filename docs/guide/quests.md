@@ -29,7 +29,7 @@ Nine chapters lead you further out, step by step. The book shows the next step a
 
 | Chapter | What it is about |
 |---|---|
-| First Fire | Your first village, and a knight in another one |
+| First Fire | Your first village, and the knight who waits there |
 | The Open Road | A scout who knows where the old chests are |
 | Hawk's Eye | An archer further out, with an empty quiver |
 | The Healer | A healer who needs glistering melon |
@@ -54,7 +54,11 @@ Your book also tells the story of the world: why there are seasons, who built th
 
 ![Rowan, Tolk, Wren, Maren, Bjorn and Ember in a village](../pictures/companions.jpg)
 
-Six people wait in villages, one each in six of the chapters. Find them and they join you for good.
+Six people wait in villages, one each in six of the chapters. Find them and they join you for good. Rowan waits in the very first village you come to.
+
+**How to find them:** the one you are looking for has a **golden mark** over their head, and the compass ring at the top of your screen shows the same mark in their direction. Any villager can tell you more: ask for news when you [talk to them](villagers.md#the-people-of-a-village).
+
+![Rowan in the first village, with the golden mark](../pictures/golden-mark.jpg)
 
 | Companion | What they do |
 |---|---|

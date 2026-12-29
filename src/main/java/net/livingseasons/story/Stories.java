@@ -219,9 +219,11 @@ public final class Stories {
 			return;
 		}
 		search.waiting = null;
-		whereabouts(player, story, step, search);
-		story = of(player);
 		Town town = Towns.at(level, player.blockPosition());
+		if (town == null || !anyVillage(story)) {
+			whereabouts(player, story, step, search);
+			story = of(player);
+		}
 		if (town == null || !isThere(story, step, level, town)) {
 			// A village that people spoke of, but that is not where it should be.
 			Story.Target target = story.target().orElse(null);
@@ -244,7 +246,15 @@ public final class Stories {
 		}
 	}
 
+	/** The very first companion waits in whatever village a player comes to. */
+	private static boolean anyVillage(Story story) {
+		return story.chapter() == 0;
+	}
+
 	private static boolean isThere(Story story, Step step, ServerLevel level, Town town) {
+		if (anyVillage(story)) {
+			return true;
+		}
 		if (story.target().isPresent()) {
 			return story.target().get().id().equals(town.id());
 		}
@@ -285,6 +295,39 @@ public final class Stories {
 			// Rather one that they have never been to.
 			.min(Comparator.<Stop>comparingDouble(s -> Math.hypot(s.x() - player.getX(), s.z() - player.getZ()) + (Villages.renown(player).get(prefix + s.chunkX() + "," + s.chunkZ()) != null ? 5000 : 0)))
 			.ifPresent(s -> set(player, story.towards(new Story.Target(prefix + s.chunkX() + "," + s.chunkZ(), new BlockPos(s.x(), 64, s.z())))));
+	}
+
+	/** What people in a village know about whom, or what, this player is looking for. */
+	public static Component hearsay(ServerPlayer player) {
+		Story story = of(player);
+		Chapter chapter = story.now();
+		Step step = story.what();
+		if (!BandConfig.INSTANCE.story || chapter == null || step == null) {
+			return Component.translatable("livingseasons.talk.news.none");
+		}
+		if (step.kind() != Kind.FIND || chapter.who() == null) {
+			return Component.translatable("livingseasons.talk.news.task", text(story));
+		}
+		Component who = chapter.who().title();
+		Search search = SEARCHES.get(player.getUUID());
+		if (search != null && search.waiting != null && !search.waiting.isRemoved()) {
+			Ally ally = search.waiting;
+			return Component.translatable("livingseasons.talk.news.here", who, Math.max(1, Math.round(ally.distanceTo(player))), way(player, ally.getX(), ally.getZ()));
+		}
+		if (story.target().isPresent()) {
+			BlockPos at = story.target().get().pos();
+			Town town = Towns.get(player.level().getServer(), story.target().get().id());
+			long far = Math.max(10, Math.round(Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ()) / 10) * 10);
+			return town == null ? Component.translatable("livingseasons.talk.news.there", who, far, way(player, at.getX(), at.getZ()))
+				: Component.translatable("livingseasons.talk.news.town", who, town.name(), far, way(player, at.getX(), at.getZ()));
+		}
+		return Component.translatable(step.danger() > 0 ? "livingseasons.talk.news.far" : "livingseasons.talk.news.next", who);
+	}
+
+	private static Component way(ServerPlayer player, double x, double z) {
+		String[] ways = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};
+		double turn = Math.toDegrees(Math.atan2(x - player.getX(), player.getZ() - z));
+		return Component.translatable("livingseasons.way." + ways[Math.floorMod(Math.round((float) turn / 45), 8)]);
 	}
 
 	/** Beside someone who is out in the open, or on the square. */

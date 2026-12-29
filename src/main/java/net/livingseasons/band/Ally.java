@@ -76,6 +76,8 @@ import java.util.UUID;
 public class Ally extends PathfinderMob implements RangedAttackMob {
 	private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Ally.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Ally.class, EntityDataSerializers.INT);
+	/** Someone waits for them, and a mark hangs above their head. */
+	private static final EntityDataAccessor<Boolean> MARKED = SynchedEntityData.defineId(Ally.class, EntityDataSerializers.BOOLEAN);
 	/** Faces of the soldiers. */
 	public static final int LOOKS = 3;
 
@@ -113,6 +115,7 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 		super.defineSynchedData(data);
 		data.define(ROLE, Role.FOOTMAN.ordinal());
 		data.define(LOOK, 0);
+		data.define(MARKED, false);
 	}
 
 	public Role role() {
@@ -121,6 +124,10 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 
 	public int look() {
 		return entityData.get(LOOK);
+	}
+
+	public boolean isMarked() {
+		return entityData.get(MARKED);
 	}
 
 	public int member() {
@@ -137,6 +144,7 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 	void waitFor(ServerPlayer player, Role role) {
 		leader = player.getUUID();
 		waiting = true;
+		entityData.set(MARKED, true);
 		post = blockPosition();
 		be(role, 0, 1);
 	}
@@ -145,6 +153,7 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 		leader = player.getUUID();
 		member = m.id();
 		waiting = false;
+		entityData.set(MARKED, false);
 		post = null;
 		be(m.role(), m.look(), m.level());
 		setHealth(Math.max(1, getMaxHealth() * m.health()));

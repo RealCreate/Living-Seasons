@@ -178,11 +178,11 @@ public final class Quests {
 	}
 
 	/** What a villager does for a living, such as "librarian". "none" and "nitwit" have no quests. */
-	static String job(Villager villager) {
+	public static String job(Villager villager) {
 		return villager.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath()).orElse("none");
 	}
 
-	private static boolean isMaster(Villager villager) {
+	public static boolean isMaster(Villager villager) {
 		return VillagerConfig.INSTANCE.quests && !villager.isBaby() && !QuestBook.of(job(villager)).isEmpty();
 	}
 
@@ -310,7 +310,7 @@ public final class Quests {
 		ServerPlayNetworking.send(player, new VillagePayloads.Counter(master ? villager.getId() : -1, town.name(), entry.points(), Villages.levels(), waiting));
 	}
 
-	static void open(ServerPlayer player, Villager villager, Town town) {
+	public static void open(ServerPlayer player, Villager villager, Town town) {
 		Renown.Entry entry = Villages.entry(player, town);
 		String job = job(villager);
 		if (ServerPlayNetworking.canSend(player, VillagePayloads.Offers.TYPE)) {
