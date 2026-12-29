@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 /** The job board: what the village should always have, and who is doing what. */
 public final class BoardScreen extends BookScreen {
 	private static final int[] AMOUNTS = {0, 32, 64, 128, 256, 512, 1024};
-	private static final int ROW = 21, SHOWN = 7, TOP = 42, GRID = 52;
+	private static final int ROW = 21, SHOWN = 7, TOP = 42, GRID = 53;
 	private BoardPage page;
 	private int first, age;
 
@@ -32,7 +32,7 @@ public final class BoardScreen extends BookScreen {
 		for (int i = 0; i < page.orders().size(); i++) {
 			addRenderableWidget(new Wanted(LEFT + i % 9 * 18, GRID + i / 9 * 18, page.orders().get(i)));
 		}
-		addRenderableWidget(new WordButton(LEFT + 21, 192, 120, Component.translatable("livingseasons.store"), BLUE, () -> WorkPages.ask(WorkPages.openStore()), plain(Component.translatable("livingseasons.store.about"))));
+		addRenderableWidget(new WordButton(RIGHT + 21, 192, 120, Component.translatable("livingseasons.store"), BLUE, () -> WorkPages.ask(WorkPages.openStore()), plain(Component.translatable("livingseasons.store.about"))));
 		for (int i = 0; i < Math.min(SHOWN, page.workers().size() - first); i++) {
 			Someone w = page.workers().get(first + i);
 			hint(RIGHT, TOP + i * ROW, PAGE_W, ROW - 1, gold(Component.literal(w.name())), Component.translatable("livingseasons.work.is", Component.translatable(w.rank().key()), Component.translatable(w.job().key())), plain(w.doing()));
@@ -75,11 +75,11 @@ public final class BoardScreen extends BookScreen {
 	@Override
 	void drawPages(GuiGraphicsExtractor g) {
 		title(g, Component.translatable("livingseasons.board"), LEFT);
-		text(g, Component.translatable("livingseasons.board.how"), LEFT + 2, 41, PAGE_W - 4, Seals.INK, 1);
-		int rows = (page.orders().size() + 8) / 9;
 		if (!page.store() || page.meals() >= 0) {
-			text(g, page.store() ? Component.translatable("livingseasons.board.food", page.meals()) : Component.translatable("livingseasons.board.no_store"), LEFT + 2, GRID + rows * 18 + 3, PAGE_W - 4,
+			text(g, page.store() ? Component.translatable("livingseasons.board.food", page.meals()) : Component.translatable("livingseasons.board.no_store"), LEFT + 2, 42, PAGE_W - 4,
 				!page.store() || page.meals() < 2 ? Seals.RED : Seals.GREEN, 1);
+		} else {
+			text(g, Component.translatable("livingseasons.board.how"), LEFT + 2, 42, PAGE_W - 4, Seals.INK, 1);
 		}
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.board.workers"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);

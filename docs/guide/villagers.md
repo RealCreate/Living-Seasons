@@ -89,7 +89,7 @@ From step **Village** on, [Mine Plans](recipes.md#work-in-a-village) put up a mi
 - **Better miners go deeper.** The first two levels are for everyone. Every rank opens two more, and a master digs to the bottom.
 - **It never runs dry.** When everything is dug, or there is no room for another pair of hands, they work on the walls: stone, coal, copper and iron, deeper down gold, redstone and lapis.
 - **Hardly any diamonds** and no runes. Those are yours to find.
-- Of plain stone they bring only what fits: about 500 of each kind, or more if you ask for it on the job board.
+- Of plain stone they bring only what fits: about 500 cobblestone and 100 of each other kind, or more if you ask for it on the job board.
 
 Click the post in front to see how deep it is.
 

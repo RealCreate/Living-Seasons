@@ -1575,7 +1575,7 @@
   "livingseasons.work.smithy": "%s has a smithy! Hire a smith to light the fire.",
   "livingseasons.work.too_small": "Your home must be a village first. It needs more homes.",
   "livingseasons.work.too_low": "There is no room for a mine this deep down.",
-  "livingseasons.work.something_below": "Someone has built something below this place.",
+  "livingseasons.work.something_below": "There are old tunnels or cellars below. Try another place.",
   "livingseasons.work.other_mine": "This is too close to another mine.",
   "livingseasons.work.not_home": "This is not the land of your home village.",
   "livingseasons.work.no_home": "You need a home village for this. Ask a mayor.",

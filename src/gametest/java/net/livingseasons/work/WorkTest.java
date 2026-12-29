@@ -391,7 +391,7 @@ public class WorkTest implements FabricClientGameTest {
 		BlockPos top = on(server, p -> {
 			ServerLevel level = p.level();
 			// Over the field, whose place is flat.
-			for (Object[] o : new Object[][]{{Plans.MINE, x - 2, z + 4}, {Plans.SMITHY, x - 15, z + 1}}) {
+			for (Object[] o : new Object[][]{{Plans.MINE, x - 2, z + 7}, {Plans.SMITHY, x - 15, z + 1}}) {
 				BlockPos at = new BlockPos((int) o[1], y, (int) o[2]);
 				ItemStack stack = new ItemStack((Item) o[0]);
 				p.setPos(at.getX() + 0.5, y, at.getZ() - 2);
@@ -399,6 +399,17 @@ public class WorkTest implements FabricClientGameTest {
 				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
 				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at.below()), Direction.UP, at.below(), false);
 				BlockPos shaft = VillageBuilder.shaft(level, town, at, Direction.SOUTH);
+				if (o[0] == Plans.MINE) {
+					// An old mineshaft would be in the way. Players just take another place.
+					Mine there = new Mine(shaft, net.minecraft.world.level.block.Rotation.NONE, List.of());
+					log("Below: " + there.refuse(level));
+					var b = there.bounds(level);
+					for (BlockPos q : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() - 2, b.maxZ())) {
+						if (!level.getBlockState(q).isAir() && !net.livingseasons.worldgen.WorldgenBlocks.isNatural(level.getBlockState(q))) {
+							level.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+						}
+					}
+				}
 				log("Step " + net.livingseasons.people.Step.of(level, town) + ", house refused: " + VillageBuilder.refuse(level, o[0] == Plans.MINE ? VillageBuilder.What.MINE : VillageBuilder.What.SMITHY, town, at, Direction.SOUTH)
 					+ ", mine refused: " + new Mine(shaft, net.minecraft.world.level.block.Rotation.NONE, List.of()).refuse(level));
 				stack.useOn(new net.minecraft.world.item.context.UseOnContext(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit));
@@ -428,7 +439,7 @@ public class WorkTest implements FabricClientGameTest {
 			return works.mines().getFirst().top();
 		});
 		server.runCommand("gamemode spectator @p");
-		int[][] outside = {{x - 2, y + 5, z - 3, 0, 25}, {x - 15, y + 3, z - 7, 0, 15}, {x + 9, y + 8, z - 2, 40, 30}};
+		int[][] outside = {{x - 8, y + 4, z + 1, -40, 15}, {x - 15, y + 3, z - 7, 0, 15}, {x + 12, y + 7, z + 4, 60, 25}};
 		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
 		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
 		for (int i = 0; i < rounds; i++) {
@@ -461,7 +472,7 @@ public class WorkTest implements FabricClientGameTest {
 		}
 		tell(server);
 		// Looking down the shaft, along the first level, and the page.
-		String[] looks = {"tp @p %d %d %d -45 60".formatted(top.getX() - 2, top.getY() + 1, top.getZ() - 2), "tp @p %d %d %d -90 5".formatted(top.getX() - 5, top.getY() - 11, top.getZ() - 5),
+		String[] looks = {"tp @p %d %d %d -45 60".formatted(top.getX() - 2, top.getY() + 1, top.getZ() - 2), "tp @p %d %d %d 135 40".formatted(top.getX() + 2, top.getY() - 5, top.getZ() + 2), "tp @p %d %d %d -45 -50".formatted(top.getX() - 1, top.getY() - 11, top.getZ() - 1), "tp @p %d %d %d -90 5".formatted(top.getX() - 5, top.getY() - 11, top.getZ() - 5),
 			"tp @p %d %d %d 0 5".formatted(top.getX() + 5, top.getY() - 11, top.getZ() - 5), "tp @p %d %d %d -45 20".formatted(top.getX() - 2, top.getY() - 11, top.getZ() - 2)};
 		for (int i = 0; i < looks.length; i++) {
 			server.runCommand(looks[i]);

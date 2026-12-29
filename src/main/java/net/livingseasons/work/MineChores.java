@@ -27,7 +27,7 @@ final class MineChores {
 	/** Of these they bring only so many. The rest is left as waste, or the storehouse would hold nothing else. */
 	private static final Set<Item> STONES = Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT, Items.GRAVEL, Items.SAND, Items.RED_SAND, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF, Items.CLAY_BALL,
 		Items.CALCITE, Items.SANDSTONE, Items.RED_SANDSTONE, Items.FLINT);
-	private static final int PLENTY = 512;
+	private static final int PLENTY = 512, SOME = 128;
 
 	private MineChores() {
 	}
@@ -67,7 +67,7 @@ final class MineChores {
 	private static void earn(Hand hand, ItemStack stack) {
 		if (STONES.contains(stack.getItem())) {
 			Store store = hand.store();
-			if (store != null && store.count(stack.getItem()) >= Math.max(PLENTY, hand.works().orders().getOrDefault(stack.getItem(), 0))) {
+			if (store != null && store.count(stack.getItem()) >= Math.max(stack.is(Items.COBBLESTONE) || stack.is(Items.COBBLED_DEEPSLATE) ? PLENTY : SOME, hand.works().orders().getOrDefault(stack.getItem(), 0))) {
 				return;
 			}
 			hand.carry(stack);
@@ -128,10 +128,11 @@ final class MineChores {
 		private void take(Hand hand, BlockPos pos) {
 			ServerLevel level = hand.level;
 			BlockState state = level.getBlockState(pos);
+			// Also where a cave has done the digging already.
+			mine.seal(level, pos);
 			if (state.isAir() || !Mine.canDig(level, pos)) {
 				return;
 			}
-			mine.seal(level, pos);
 			if (state.getFluidState().isEmpty()) {
 				Block.getDrops(state, level, pos, null, hand.self, hand.fittingTool()).forEach(drop -> earn(hand, drop));
 				level.destroyBlock(pos, false, hand.self);
