@@ -51,13 +51,14 @@ final class Hand {
 	private int wait, travel, work, need;
 	private double way;
 	private boolean there, showing, citizen;
-	private long full = -1000, noTool = -10000;
+	private long full = -1000, noTool = -10000, brought;
 	/** Until when they wait for a player who looks at their page. */
 	long held;
 
 	Hand(Villager self, ServerLevel level) {
 		this.self = self;
 		this.level = level;
+		brought = level.getGameTime();
 		job = me().job();
 		if (ItemStack.isSameItem(self.getMainHandItem(), tool()) && !tool().isEmpty()) {
 			self.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -315,10 +316,15 @@ final class Hand {
 		Worker me = me();
 		job = me.job();
 		Store store = store();
-		if (bag().size() >= rank().bag) {
+		// Now and then also with a bag that is not full.
+		boolean late = !bag().isEmpty() && level.getGameTime() - brought > 2400;
+		if (late || bag().size() >= rank().bag) {
+			brought = level.getGameTime();
 			if (take(null, deliver())) {
 				return true;
 			}
+		}
+		if (bag().size() >= rank().bag) {
 			doing = Component.translatable("livingseasons.doing." + (store == null ? "no_store" : "full")).withStyle(net.minecraft.ChatFormatting.RED);
 			return false;
 		}

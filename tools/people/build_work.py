@@ -216,7 +216,8 @@ def posts():
         wood["up"] = {"texture": "#post", "uv": [6, 6, 9, 9]}
         wood["down"] = {"texture": "#post", "uv": [6, 6, 9, 9], "cullface": "down"}
         cap = {s: {"texture": "#post", "uv": [4, 0, 9, 1]} for s in ("north", "south", "east", "west", "up", "down")}
-        write("models/block/work_post_" + job, {"parent": "block/block", "textures": {"particle": "livingseasons:block/work_post", "post": "livingseasons:block/work_post", "sign": "livingseasons:block/work_post_" + job},
+        write("models/block/work_post_" + job, {"parent": "block/block", "display": {"gui": {"rotation": [12, 205, 0], "scale": [0.85, 0.85, 0.85]}},
+              "textures": {"particle": "livingseasons:block/work_post", "post": "livingseasons:block/work_post", "sign": "livingseasons:block/work_post_" + job},
               "elements": [{"from": [6.5, 0, 7], "to": [9.5, 15, 10], "faces": wood}, {"from": [6, 15, 6.5], "to": [10, 16, 10.5], "faces": cap},
                            {"from": [0.5, 4, 5], "to": [15.5, 14.3, 7], "faces": sign}]})
     turned("work_post", {",job=" + job: "work_post_" + job for job in JOBS})

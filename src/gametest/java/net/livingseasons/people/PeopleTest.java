@@ -460,6 +460,9 @@ public class PeopleTest implements FabricClientGameTest {
 						v.setYHeadRot(yaw + 180 + (n == 0 ? -8 : 8));
 						v.setYBodyRot(v.getYRot());
 						v.setNoAi(true);
+						if (i == 0) {
+							v.setAttached(Mayors.OFFICE, n + 1);
+						}
 						if (n < 2) {
 							v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.VILLAGER_PROFESSION, net.minecraft.resources.Identifier.withDefaultNamespace(jobs[i * 2 + n]))));
 						}
@@ -473,6 +476,15 @@ public class PeopleTest implements FabricClientGameTest {
 			server.runCommand("kill @e[type=livingseasons:ally]");
 			context.waitTicks(side == 0 ? 200 : 60);
 			shot(context, "photo_people_" + side, true);
+			context.runOnClient(mc -> mc.options.fov().set(45));
+			on(server, p -> {
+				Villager mayor = all(p).stream().filter(Mayors::isMayor).findFirst().orElseThrow();
+				p.teleportTo(p.level(), mayor.getX() + 0.5 * Math.cos(turn) + 4.2 * Math.sin(turn), mayor.getY() + 0.3, mayor.getZ() + 0.5 * Math.sin(turn) - 4.2 * Math.cos(turn), java.util.Set.of(), (float) Math.toDegrees(turn), 6, true);
+				return 0;
+			});
+			context.waitTicks(6);
+			shot(context, "photo_mayor_" + side, true);
+			context.runOnClient(mc -> mc.options.fov().set(70));
 		}
 		server.runCommand("kill @e[type=villager]");
 		server.runCommand("gamemode survival @p");

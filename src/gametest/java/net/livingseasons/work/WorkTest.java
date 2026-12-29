@@ -63,7 +63,9 @@ public class WorkTest implements FabricClientGameTest {
 			arrive(context, server);
 			prepare(context, server);
 			pages(context, server);
-			if (!part.equals("pages")) {
+			if (part.equals("photo")) {
+				photo(context, server);
+			} else if (!part.equals("pages")) {
 				work(context, server);
 				away(context, server);
 			}
@@ -266,7 +268,7 @@ public class WorkTest implements FabricClientGameTest {
 		throw new AssertionError("No " + item + " in the hotbar");
 	}
 
-	private void work(ClientGameTestContext context, TestServerContext server) {
+	private void hireAll(TestServerContext server) {
 		on(server, p -> {
 			List<Villager> free = new ArrayList<>(HomeVillages.people(p.level().getServer(), town.id()).stream().filter(v -> !v.isBaby() && !v.hasAttached(Work.WORKER)).toList());
 			log(free.size() + " more can work");
@@ -276,10 +278,49 @@ public class WorkTest implements FabricClientGameTest {
 				Job job = (Job) jobs[i][0];
 				free.get(i).setAttached(Work.WORKER, new Worker(job, Map.of(job, (int) jobs[i][2]), false, -1));
 				free.get(i).setAttached(Work.TOOL, new ItemStack((Item) jobs[i][1]));
+				free.get(i).stopSleeping();
+				free.get(i).teleportTo(place.getX() - 6 + 2 * i, place.getY(), place.getZ() + 4);
 			}
 			store(p).put(new ItemStack(Items.STONE_AXE));
 			return 0;
 		});
+	}
+
+	/** Only on request: everyone at work, from close by. */
+	private void photo(ClientGameTestContext context, TestServerContext server) {
+		hireAll(server);
+		server.runCommand("time set 3500");
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("tp @p " + place.getX() + " " + (place.getY() + 5) + " " + place.getZ());
+		context.runOnClient(mc -> mc.options.fov().set(50));
+		context.waitTicks(250);
+		int n = on(server, p -> hands(p).size());
+		for (int round = 0; round < 3; round++) {
+			for (int i = 0; i < n; i++) {
+				int who = i, side = round;
+				String job = on(server, p -> {
+					Villager v = hands(p).get(who);
+					double turn = Math.toRadians(v.yBodyRot + (side == 1 ? -35 : 40));
+					double cx = v.getX() - Math.sin(turn) * 4.5, cz = v.getZ() + Math.cos(turn) * 4.5;
+					p.teleportTo(p.level(), cx, v.getY() + 0.3, cz, java.util.Set.of(), (float) Math.toDegrees(turn) + 180, 10, true);
+					return v.getAttachedOrThrow(Work.WORKER).job().getSerializedName();
+				});
+				context.waitTicks(4);
+				shot(context, "photo_" + job + "_" + who + "_" + round, true);
+			}
+			context.waitTicks(80);
+		}
+		int x = place.getX(), y = place.getY(), z = place.getZ();
+		int[][] wide = {{x - 2, y + 7, z - 27, 25, 22}, {x + 4, y + 4, z - 22, 20, 14}, {x + 1, y + 1, z - 8, 0, 8}};
+		for (int i = 0; i < wide.length; i++) {
+			server.runCommand("tp @p " + wide[i][0] + " " + wide[i][1] + " " + wide[i][2] + " " + wide[i][3] + " " + wide[i][4]);
+			context.waitTicks(30);
+			shot(context, "photo_wide_" + i, true);
+		}
+	}
+
+	private void work(ClientGameTestContext context, TestServerContext server) {
+		hireAll(server);
 		int x = place.getX(), y = place.getY(), z = place.getZ();
 		int[][] views = {{x - 15, y + 3, z - 6, 180, 20}, {x - 15, y + 3, z + 5, 0, 15}, {x + 5, y + 3, z - 6, -120, 15}, {x + 5, y + 4, z + 8, -50, 20}, {x, y + 3, z + 12, 0, 20}, {x, y + 9, z - 22, 0, 25}};
 		server.runCommand("gamemode spectator @p");

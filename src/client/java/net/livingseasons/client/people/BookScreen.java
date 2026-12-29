@@ -231,9 +231,10 @@ abstract class BookScreen extends DrawnScreen {
 		@Override
 		List<Component> lines() {
 			List<Component> all = new ArrayList<>();
-			if (!stack.isEmpty()) {
-				all.add(gold(stack.getHoverName()));
+			if (stack.isEmpty()) {
+				return all;
 			}
+			all.add(gold(stack.getHoverName()));
 			all.addAll(about);
 			return all;
 		}
@@ -248,7 +249,17 @@ abstract class BookScreen extends DrawnScreen {
 			g.outline(bookX, bookY, 18, 18, edge());
 			if (!stack.isEmpty()) {
 				g.item(stack, bookX + 1, bookY + 1);
-				g.itemDecorations(font, stack, bookX + 1, bookY + 1, count);
+				if (count == null || count.length() < 3) {
+					g.itemDecorations(font, stack, bookX + 1, bookY + 1, count);
+				} else {
+					// Large numbers are written smaller, so that they don't run into the next thing.
+					g.itemDecorations(font, stack, bookX + 1, bookY + 1, "");
+					g.pose().pushMatrix();
+					g.pose().translate(bookX + 17, bookY + 17.5f);
+					g.pose().scale(0.7f, 0.7f);
+					g.text(font, count, -font.width(count), -8, 0xFFFFFFFF, true);
+					g.pose().popMatrix();
+				}
 			}
 		}
 	}

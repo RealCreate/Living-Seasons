@@ -1610,7 +1610,7 @@
   "livingseasons.store.pack": "Your Things",
   "livingseasons.store.how": "Click a thing here to put it away, or on the left page to take it.",
   "livingseasons.board.about": "What your village should always have, and who does what.",
-  "livingseasons.board.how": "Click a thing that should always be there. If it runs low, all hands help.",
+  "livingseasons.board.how": "Click what should always be there. All help when it runs low.",
   "livingseasons.board.food": "Food for %s days",
   "livingseasons.board.no_store": "No storehouse yet!",
   "livingseasons.board.workers": "Workers",

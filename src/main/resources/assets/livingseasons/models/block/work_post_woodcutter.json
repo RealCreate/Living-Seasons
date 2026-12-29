@@ -1,5 +1,19 @@
 {
 	"parent": "block/block",
+	"display": {
+		"gui": {
+			"rotation": [
+				12,
+				205,
+				0
+			],
+			"scale": [
+				0.85,
+				0.85,
+				0.85
+			]
+		}
+	},
 	"textures": {
 		"particle": "livingseasons:block/work_post",
 		"post": "livingseasons:block/work_post",
