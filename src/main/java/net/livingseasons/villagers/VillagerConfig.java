@@ -93,6 +93,17 @@ public final class VillagerConfig {
 	/** People of a home village never die for good: whoever is beaten rests in bed for a day. */
 	public boolean homeSafe = true;
 
+	/** The people of a home village can be hired. The price is in emeralds, once. */
+	public boolean workers = true;
+	public int workerPrice = 12;
+	/** How many can work for one village. */
+	public int mostWorkers = 24;
+	/** Multiplies how fast they work, and how fast they learn. */
+	public float workSpeed = 1f;
+	public float workLearning = 1f;
+	/** They eat once a day from the storehouse, and are slower when there is nothing. */
+	public boolean workersEat = true;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -142,5 +153,9 @@ public final class VillagerConfig {
 		forgivenPerDay = Math.max(0, forgivenPerDay);
 		mostHomesRunning = Math.clamp(mostHomesRunning, 0, 1000);
 		homeReach = Math.clamp(homeReach, 1, 16);
+		workerPrice = Math.clamp(workerPrice, 0, 64);
+		mostWorkers = Math.clamp(mostWorkers, 0, 1000);
+		workSpeed = Math.clamp(workSpeed, 0.05f, 50f);
+		workLearning = Math.clamp(workLearning, 0f, 100f);
 	}
 }

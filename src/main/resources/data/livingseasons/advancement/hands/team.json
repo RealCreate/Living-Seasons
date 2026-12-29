@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/hire","display":{"icon":{"id":"minecraft:cake"},"title":"Four Friends, One Field","description":"Have four workers at the same place at once","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

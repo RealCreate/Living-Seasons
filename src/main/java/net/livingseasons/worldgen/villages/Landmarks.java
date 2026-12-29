@@ -583,6 +583,56 @@ class Landmarks extends Homes {
 		window(7, 2, 0, Direction.NORTH, 1, false);
 	}
 
+	/** A storehouse: the walls of a barn, with shelves of barrels on one side, chests on the other and a desk at the end. */
+	void store() {
+		int w = 9, d = 11;
+		Box box = new Box(0, 0, w - 1, d - 1);
+		base(box);
+		storey(box, 1, 4, HouseStyle.Mix.wood(style.wood().planks()), true);
+		around(box, (x, z, i, length, out) -> plan.set(x, 1, z, i == 0 || i == length - 1 ? style.post().defaultBlockState() : style.lower().at(plan.patch(x, 1, z, 3))));
+		roofs.add(new Roof(box, 5, false, true, true));
+		roof();
+		for (int x = 3; x <= 5; x++) {
+			for (int y = 1; y <= 3; y++) {
+				plan.set(x, y, 0, Blocks.AIR);
+			}
+			plan.set(x, 0, 0, style.planks());
+			plan.set(x, 4, 0, log(style.beam(), Direction.Axis.X));
+			// A step in front, as wide as the way in.
+			plan.set(x, 0, -1, HousePlan.stair(style.lintel(), Direction.SOUTH, false));
+			plan.foot(x, -1);
+		}
+		for (int y = 1; y <= 3; y++) {
+			plan.set(2, y, -1, HousePlan.shutter(style.trapdoor(), Direction.NORTH));
+			plan.set(6, y, -1, HousePlan.shutter(style.trapdoor(), Direction.NORTH));
+		}
+		for (int x = 1; x < w - 1; x++) {
+			plan.set(x, 5, 5, log(style.beam(), Direction.Axis.X));
+		}
+		// Barrels on the left, two high, and pairs of chests on the right.
+		for (int z = 2; z <= 8; z++) {
+			for (int y = 1; y <= 2 && z != 5; y++) {
+				plan.set(1, y, z, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.EAST));
+			}
+		}
+		for (int z : new int[] {1, 3, 6, 8}) {
+			BlockState chest = chest(Direction.WEST);
+			plan.set(7, 1, z, chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.RIGHT));
+			plan.set(7, 1, z + 1, chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.LEFT));
+			plan.set(7, 3, z, HousePlan.slab(style.plankSlab(), true));
+			plan.set(7, 3, z + 1, HousePlan.slab(style.plankSlab(), true));
+		}
+		window(0, 2, 5, Direction.WEST, 1, true);
+		window(8, 2, 5, Direction.EAST, 1, true);
+		window(3, 2, d - 1, Direction.SOUTH, 3, true);
+		plan.set(4, 1, 8, net.livingseasons.work.Work.DESK.defaultBlockState().setValue(net.livingseasons.work.StoreDeskBlock.FACING, Direction.NORTH));
+		plan.set(2, 1, 9, Blocks.HAY_BLOCK);
+		plan.set(6, 1, 9, Blocks.DECORATED_POT);
+		rug(3, 4, 5, 6);
+		hang(4, 4, 5);
+		lampBy(2, 4, -1, Direction.NORTH);
+	}
+
 	/** What is kept in this climate. */
 	EntityType<?> animal(int salt) {
 		EntityType<?>[] kinds = switch (style.form()) {

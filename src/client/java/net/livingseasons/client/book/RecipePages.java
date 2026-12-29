@@ -26,7 +26,7 @@ final class RecipePages {
 
 	/** What belongs together, each on two pages. */
 	private enum Kind {
-		ROAD("runestone", "great_runestone", "wayshrine", "rune_tablet", "cart", "cage", "war_horn", "settlers_banner", "rune_dust", "greater_rune_dust"),
+		ROAD("runestone", "great_runestone", "wayshrine", "rune_tablet", "cart", "cage", "war_horn", "settlers_banner", "work_post", "storekeeper_desk", "storehouse_plans", "rune_dust", "greater_rune_dust"),
 		END("dragon_forge", "elder_chart", "star_compass", "void_charm", "star_lamp"),
 		WOOD;
 

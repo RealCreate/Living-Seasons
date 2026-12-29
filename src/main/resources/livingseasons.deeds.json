@@ -16641,6 +16641,30 @@
     ]
    },
    {
+    "id": "mayor",
+    "parent": "talk",
+    "icon": "minecraft:black_wool",
+    "frame": "goal",
+    "title": "With the Mayor's Blessing",
+    "description": "Ask a mayor whether you may live in their village, and hear a yes",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "home/mayor"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "move_in",
     "parent": "talk",
     "icon": "minecraft:red_bed",
@@ -16771,6 +16795,816 @@
      {
       "item": "minecraft:enchanted_golden_apple",
       "amount": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hands",
+  "title": "Many Hands",
+  "description": "A village that works, and you with it.",
+  "icon": "livingseasons:work_post",
+  "deeds": [
+   {
+    "id": "hire",
+    "parent": null,
+    "icon": "minecraft:emerald",
+    "frame": "task",
+    "title": "You're Hired",
+    "description": "Hire someone in your home village",
+    "reward": [
+     {
+      "item": "minecraft:iron_hoe",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:iron_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/hire"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "farmer",
+    "parent": "hire",
+    "icon": "minecraft:iron_hoe",
+    "frame": "task",
+    "title": "Early Riser",
+    "description": "Hire a farmer",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/farmer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woodcutter",
+    "parent": "hire",
+    "icon": "minecraft:iron_axe",
+    "frame": "task",
+    "title": "The Trees Won't Fell Themselves",
+    "description": "Hire a woodcutter",
+    "reward": [
+     {
+      "item": "minecraft:oak_sapling",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/woodcutter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fisher",
+    "parent": "hire",
+    "icon": "minecraft:fishing_rod",
+    "frame": "task",
+    "title": "Gone Fishing, Paid",
+    "description": "Hire a fisher",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/fisher"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gatherer",
+    "parent": "hire",
+    "icon": "minecraft:sweet_berries",
+    "frame": "task",
+    "title": "A Basket and Good Eyes",
+    "description": "Hire a gatherer",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/gatherer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "herder",
+    "parent": "hire",
+    "icon": "minecraft:shears",
+    "frame": "task",
+    "title": "Good with Animals",
+    "description": "Hire an animal keeper",
+    "reward": [
+     {
+      "item": "minecraft:lead",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/herder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "storekeeper",
+    "parent": "hire",
+    "icon": "minecraft:writable_book",
+    "frame": "goal",
+    "title": "Ask Me Where Anything Is",
+    "description": "Hire a storekeeper",
+    "reward": [
+     {
+      "item": "minecraft:barrel",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/storekeeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "all_jobs",
+    "parent": "storekeeper",
+    "icon": "minecraft:bell",
+    "frame": "goal",
+    "title": "Something for Everyone",
+    "description": "Hire someone for every job",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/farmer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "hired/woodcutter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "hired/fisher"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "hired/gatherer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "hired/herder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "hired/storekeeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     }
+    ]
+   },
+   {
+    "id": "post",
+    "parent": null,
+    "icon": "livingseasons:work_post",
+    "frame": "task",
+    "title": "This Spot, Please",
+    "description": "Put up a Work Post",
+    "reward": [
+     {
+      "item": "livingseasons:work_post",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/post"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "storehouse",
+    "parent": "post",
+    "icon": "livingseasons:storehouse_plans",
+    "frame": "goal",
+    "title": "Raise the Roof",
+    "description": "Build a storehouse from plans",
+    "reward": [
+     {
+      "item": "minecraft:chest",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/storehouse"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "desk",
+    "parent": "post",
+    "icon": "livingseasons:storekeeper_desk",
+    "frame": "task",
+    "title": "A Place for Everything",
+    "description": "Give your village a storehouse",
+    "reward": [
+     {
+      "item": "minecraft:barrel",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/desk"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "take",
+    "parent": "desk",
+    "icon": "minecraft:hopper",
+    "frame": "task",
+    "title": "Straight from the Shelf",
+    "description": "Take something from the page of the storehouse",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "store/take"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stock",
+    "parent": "desk",
+    "icon": "minecraft:chest",
+    "frame": "goal",
+    "title": "Ready for Winter",
+    "description": "Have 1,000 things in the storehouse",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/stock"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stock_large",
+    "parent": "stock",
+    "icon": "minecraft:barrel",
+    "frame": "challenge",
+    "title": "The Shelves Are Groaning",
+    "description": "Have 10,000 things in the storehouse",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/stock"
+      ],
+      "need": 10000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ordered",
+    "parent": "desk",
+    "icon": "minecraft:paper",
+    "frame": "task",
+    "title": "Put It on the List",
+    "description": "Ask for something on the job board",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/ordered"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "order",
+    "parent": "ordered",
+    "icon": "minecraft:filled_map",
+    "frame": "goal",
+    "title": "As You Wished",
+    "description": "Have an order filled by your workers",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/order"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "orders",
+    "parent": "order",
+    "icon": "minecraft:clock",
+    "frame": "challenge",
+    "title": "Nothing Is Ever Missing",
+    "description": "Have 25 orders filled",
+    "reward": [
+     {
+      "item": "minecraft:emerald_block",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/order"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "tool",
+    "parent": "hire",
+    "icon": "minecraft:iron_shovel",
+    "frame": "task",
+    "title": "The Right Tool",
+    "description": "Give a worker a tool",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/tool"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "diamond",
+    "parent": "tool",
+    "icon": "minecraft:diamond_axe",
+    "frame": "goal",
+    "title": "Only the Best for My People",
+    "description": "Give a worker a diamond axe or a diamond hoe",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/diamond"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "armor",
+    "parent": "tool",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "goal",
+    "title": "Safety First",
+    "description": "Dress a worker in armor from head to toe",
+    "reward": [
+     {
+      "item": "minecraft:shield",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/armor"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "team",
+    "parent": "hire",
+    "icon": "minecraft:cake",
+    "frame": "goal",
+    "title": "Four Friends, One Field",
+    "description": "Have four workers at the same place at once",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/team"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "workers",
+    "parent": "hire",
+    "icon": "minecraft:bread",
+    "frame": "goal",
+    "title": "Payday",
+    "description": "Have eight workers",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/workers"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "workers_many",
+    "parent": "workers",
+    "icon": "minecraft:hay_block",
+    "frame": "challenge",
+    "title": "The Whole Village Turned Out",
+    "description": "Have sixteen workers",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/workers"
+      ],
+      "need": 16,
+      "steps": 16,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "skilled",
+    "parent": "hire",
+    "icon": "minecraft:copper_ingot",
+    "frame": "task",
+    "title": "Getting the Hang of It",
+    "description": "See a worker become skilled",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work_rank/skilled"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "expert",
+    "parent": "skilled",
+    "icon": "minecraft:iron_ingot",
+    "frame": "goal",
+    "title": "Ask an Expert",
+    "description": "See a worker become an expert",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work_rank/expert"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "master",
+    "parent": "expert",
+    "icon": "minecraft:gold_ingot",
+    "frame": "challenge",
+    "title": "Masterpiece",
+    "description": "See a worker become a master",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work_rank/master"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wheat",
+    "parent": "farmer",
+    "icon": "minecraft:wheat",
+    "frame": "goal",
+    "title": "Bread for All",
+    "description": "Get 2,000 things from your farmers",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/farmer"
+      ],
+      "need": 2000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wood",
+    "parent": "woodcutter",
+    "icon": "minecraft:oak_log",
+    "frame": "goal",
+    "title": "A Forest's Worth",
+    "description": "Get 2,000 things from your woodcutters",
+    "reward": [
+     {
+      "item": "minecraft:diamond_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/woodcutter"
+      ],
+      "need": 2000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fish",
+    "parent": "fisher",
+    "icon": "minecraft:cod",
+    "frame": "goal",
+    "title": "Friday Every Day",
+    "description": "Get 500 fish and finds from your fishers",
+    "reward": [
+     {
+      "item": "minecraft:nautilus_shell",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/fisher"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "berries",
+    "parent": "gatherer",
+    "icon": "minecraft:poppy",
+    "frame": "goal",
+    "title": "Pockets Full of Petals",
+    "description": "Get 500 things from your gatherers",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/gatherer"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wool",
+    "parent": "herder",
+    "icon": "minecraft:white_wool",
+    "frame": "goal",
+    "title": "Counting Sheep",
+    "description": "Get 500 things from your animal keepers",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/herder"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hands_done",
+    "parent": "master",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "It Takes a Village",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
      }
     ]
    }

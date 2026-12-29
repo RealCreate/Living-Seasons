@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:writable_book",
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    " B ",
+    "PPP",
+    "PCP"
+  ],
+  "result": {
+    "id": "livingseasons:storekeeper_desk"
+  }
+}

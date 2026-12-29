@@ -13,12 +13,12 @@ public final class Looks {
 	private Looks() {
 	}
 
-	static int of(int skin, int hair, RandomSource random) {
-		return skin | hair << 3 | random.nextInt(8) << 6 | random.nextInt(CLOTHS) << 9 | random.nextInt(8) << 13 | random.nextInt(100) << 16;
+	static int of(int skin, int hair, int style, RandomSource random) {
+		return skin | hair << 3 | style << 6 | random.nextInt(CLOTHS) << 9 | random.nextInt(8) << 13 | random.nextInt(100) << 16;
 	}
 
-	static int child(int mother, int father, RandomSource random) {
-		return of(skin(random.nextBoolean() ? mother : father), (random.nextBoolean() ? mother : father) >> 3 & 7, random);
+	static int child(int mother, int father, int style, RandomSource random) {
+		return of(skin(random.nextBoolean() ? mother : father), (random.nextBoolean() ? mother : father) >> 3 & 7, style, random);
 	}
 
 	public static int skin(int look) {

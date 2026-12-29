@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "S": "#minecraft:stone_crafting_materials",
+    "L": "#minecraft:logs",
+    "E": "minecraft:emerald_block",
+    "B": "minecraft:barrel",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "PSP",
+    "LEL",
+    "BCB"
+  ],
+  "result": {
+    "id": "livingseasons:storehouse_plans"
+  }
+}

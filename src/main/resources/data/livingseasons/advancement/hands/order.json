@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/ordered","display":{"icon":{"id":"minecraft:filled_map"},"title":"As You Wished","description":"Have an order filled by your workers","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

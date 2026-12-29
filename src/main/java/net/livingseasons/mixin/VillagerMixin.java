@@ -28,6 +28,7 @@ public abstract class VillagerMixin {
 	private void livingseasons$live(CallbackInfo ci) {
 		if (!((Villager) (Object) this).level().isClientSide()) {
 			People.tick((Villager) (Object) this);
+			net.livingseasons.work.Work.tick((Villager) (Object) this);
 		}
 	}
 

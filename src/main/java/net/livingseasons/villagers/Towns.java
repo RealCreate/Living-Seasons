@@ -134,6 +134,12 @@ public final class Towns {
 		return start == null ? null : start.getBoundingBox();
 	}
 
+	/** The style of the houses in a village of ours, or null for others and while it can't be read. */
+	public static @Nullable String style(ServerLevel level, Town town) {
+		StructureStart start = town.isFounded() ? null : start(level, town.center());
+		return start == null ? null : start.getPieces().stream().filter(VillagePieces.Heart.class::isInstance).map(p -> ((VillagePieces.Heart) p).style()).findFirst().orElse(null);
+	}
+
 	/** How many homes a village has: counted for ours, and guessed from the beds elsewhere. */
 	public static int homes(ServerLevel level, Town town) {
 		StructureStart start = town.isFounded() ? null : start(level, town.center());
@@ -150,7 +156,7 @@ public final class Towns {
 	}
 
 	/** Whether a block is part of a village's own buildings, and not of something a player built next to them. */
-	static boolean inHouse(ServerLevel level, BlockPos pos) {
+	public static boolean inHouse(ServerLevel level, BlockPos pos) {
 		return level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE) != null;
 	}
 

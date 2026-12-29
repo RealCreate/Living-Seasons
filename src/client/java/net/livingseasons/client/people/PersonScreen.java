@@ -2,6 +2,7 @@ package net.livingseasons.client.people;
 
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.client.villagers.VillageJobs;
+import net.livingseasons.people.Mayors;
 import net.livingseasons.people.People;
 import net.livingseasons.people.PeoplePayloads.Belongs;
 import net.livingseasons.people.PeoplePayloads.Choice;
@@ -66,19 +67,26 @@ public final class PersonScreen extends BookScreen {
 		}
 		if (page.belongs() != Belongs.NO_MATTER) {
 			y = say(y, page.belongs() == Belongs.YES ? Choice.LEAVE : Choice.JOIN);
+		} else if (Mayors.isMayor(villager)) {
+			addRenderableWidget(new Line(y, Component.translatable("livingseasons.talk.say.live.mayor"), ItemStack.EMPTY, Choice.LIVE, List.of()));
 		} else if (!page.town().isEmpty() && !villager.isBaby()) {
 			addRenderableWidget(new Line(y, Component.translatable("livingseasons.talk.say.live"), ItemStack.EMPTY, null, List.of()));
 		}
-		int x = RIGHT;
+		int x = RIGHT, buttons = (page.trade() ? 1 : 0) + (page.quests() ? 1 : 0) + (page.belongs() == Belongs.YES && !villager.isBaby() ? 1 : 0), wide = buttons == 3 ? 51 : 78;
+		if (page.belongs() == Belongs.YES && !villager.isBaby()) {
+			addRenderableWidget(new WordButton(x, 192, wide, Component.translatable("livingseasons.work"), Seals.GREEN, () -> WorkPages.ask(new net.livingseasons.work.WorkPayloads.WorkerAsk(page.villager(), net.livingseasons.work.WorkPayloads.WorkerAsk.Wish.OPEN, 0)),
+				plain(Component.translatable("livingseasons.work.about"))));
+			x += wide + 5;
+		}
 		if (page.trade()) {
-			addRenderableWidget(new WordButton(x, 192, 78, Component.translatable("livingseasons.village.trade"), BLUE, () -> {
+			addRenderableWidget(new WordButton(x, 192, wide, Component.translatable("livingseasons.village.trade"), BLUE, () -> {
 				onClose();
 				PeopleClient.say(page.villager(), Choice.TRADE);
 			}));
-			x += 84;
+			x += wide + 5;
 		}
 		if (page.quests()) {
-			addRenderableWidget(new WordButton(x, 192, 78, Component.translatable("livingseasons.village.quests"), Seals.RED, () -> {
+			addRenderableWidget(new WordButton(x, 192, wide, Component.translatable("livingseasons.village.quests"), Seals.RED, () -> {
 				onClose();
 				PeopleClient.say(page.villager(), Choice.QUESTS);
 			}));
@@ -108,8 +116,9 @@ public final class PersonScreen extends BookScreen {
 		portrait(g, villager);
 		int x = LEFT + PORTRAIT_W + 8;
 		String job = job(villager);
+		int office = villager.getAttachedOrElse(Mayors.OFFICE, 0);
 		g.item(new ItemStack(VillageJobs.icon(job)), x, 41);
-		text(g, PeopleClient.job(job), x + 19, 45, 74, Seals.INK, 1);
+		text(g, office == 0 ? PeopleClient.job(job) : Component.translatable("livingseasons.mayor." + (office == 1 ? "mayor" : person.woman() ? "is_wife" : "is_husband")), x + 19, 45, 74, office == 0 ? Seals.INK : Seals.GOLD_INK, 1);
 		text(g, Component.translatable(person.trait().key()), x, 60, 92, Seals.FADED, 1);
 		mood(g, x, 74, Person.feeling(person.mood()));
 		text(g, Component.translatable(person.feelingKey()), x + 12, 75, 82, Seals.INK, 1);
@@ -168,10 +177,11 @@ public final class PersonScreen extends BookScreen {
 		state.pose = Pose.STANDING;
 		state.walkAnimationSpeed = 0;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-4));
-		float size = (villager.isBaby() ? 58 : 35) * scale;
+		boolean hat = Mayors.isMayor(villager);
+		float size = (villager.isBaby() ? 58 : hat ? 29 : 35) * scale;
 		// This one is placed on the screen and not in the book.
 		int x0 = originX + Math.round((LEFT + 3) * scale), y0 = originY + Math.round(43 * scale);
-		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + 0.04f, 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));
+		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + (hat ? 0.28f : 0.04f), 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));
 	}
 
 	/** Something to say. */

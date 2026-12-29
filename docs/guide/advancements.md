@@ -8,7 +8,7 @@ The trophy hall and the leaderboard.
 
 ![The trophy hall, open at The Turning Year](../chronicle.png)
 
-674 advancements in 24 chapters, each with a reward that fits it. Many are about going out to see the world:
+707 advancements in 25 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -19,6 +19,7 @@ The trophy hall and the leaderboard.
 - **Egg and Wing** and **Wheel and Rein**: raising and flying your own dragons, resting beside them and being protected by them, and driving carts, with animals on them too.
 - **Fur and Feather**: look at animals through a spyglass, from up to 128 blocks away, or ride them.
 - **Hearth and Home**: talks, jokes and wishes, and a home village of your own.
+- **Many Hands**: workers for every job, a full storehouse, and your first master.
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 - **Side by Side**: what you do with other players, such as riding behind a friend on a dragon, filling a cart or beating an army together.
 

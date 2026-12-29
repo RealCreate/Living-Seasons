@@ -43,7 +43,12 @@ import net.minecraft.world.entity.EntityTypes;
 /** How the people of the villages look, and the pages for talking with them and for the village where you live. */
 public final class PeopleClient {
 	/** Goes with the picture of a villager that is about to be drawn. */
-	public record Shown(Person person) {
+	/**
+	 * @param office 1 for a mayor, 2 for their partner, see {@link net.livingseasons.people.Mayors}
+	 * @param helmet what it is made of, or empty
+	 * @param swing  from 0 to 1, how far a stroke of work is
+	 */
+	public record Shown(Person person, int office, String helmet, String armor, float swing) {
 	}
 
 	public static final RenderStateDataKey<Shown> SHOWN = RenderStateDataKey.create(() -> "livingseasons person");
@@ -61,12 +66,14 @@ public final class PeopleClient {
 		ModelLayerRegistry.registerModelLayer(PersonModels.TUNIC, PersonModels::tunic);
 		ModelLayerRegistry.registerModelLayer(PersonModels.SMALL, PersonModels::small);
 		ModelLayerRegistry.registerModelLayer(PersonModels.HAIR, PersonModels::hair);
+		ModelLayerRegistry.registerModelLayer(PersonModels.GEAR, PersonModels::gear);
 		ModelLayerRegistry.registerModelLayer(PersonModels.SMALL_HAIR, PersonModels::smallHair);
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (type == EntityTypes.VILLAGER && renderer instanceof VillagerRenderer villagers) {
 				helper.register(new Clothes(villagers, context));
 			}
 		});
+		WorkPages.init();
 		ClientPlayNetworking.registerGlobalReceiver(Page.TYPE, (payload, context) -> {
 			Screen open = ClientCompat.screen(context.client());
 			if (open instanceof PersonScreen screen) {
@@ -105,6 +112,17 @@ public final class PeopleClient {
 	/** Jobs of other mods are shown by their id. */
 	static Component job(String job) {
 		return Component.translatableWithFallback("livingseasons.job." + job, job.replace('_', ' '));
+	}
+
+	private static final java.util.List<String> METALS = java.util.List.of("leather", "copper", "chainmail", "iron", "golden", "diamond", "netherite");
+
+	/** What a piece of armor looks like on people. Everything that we don't know looks like the hardest. */
+	public static String metal(net.minecraft.world.item.ItemStack stack) {
+		if (stack.isEmpty()) {
+			return "";
+		}
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return METALS.stream().filter(path::startsWith).findFirst().orElse("netherite");
 	}
 
 	static Identifier texture(String name) {
@@ -146,6 +164,7 @@ public final class PeopleClient {
 	private static final class Clothes extends RenderLayer<VillagerRenderState, VillagerModel> {
 		private final VillagerModel dress, tunic, small;
 		private final PersonModels.Hair hair, smallHair;
+		private final PersonModels.Gear gear;
 
 		Clothes(RenderLayerParent<VillagerRenderState, VillagerModel> parent, EntityRendererProvider.Context context) {
 			super(parent);
@@ -153,6 +172,7 @@ public final class PeopleClient {
 			tunic = new VillagerModel(context.bakeLayer(PersonModels.TUNIC));
 			small = new VillagerModel(context.bakeLayer(PersonModels.SMALL));
 			hair = new PersonModels.Hair(context.bakeLayer(PersonModels.HAIR), false);
+			gear = new PersonModels.Gear(context.bakeLayer(PersonModels.GEAR));
 			smallHair = new PersonModels.Hair(context.bakeLayer(PersonModels.SMALL_HAIR), true);
 		}
 
@@ -167,12 +187,23 @@ public final class PeopleClient {
 			int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
 			out.order(1).submitModel(clothes, state, pose, RenderTypes.entityCutout(texture("cloth_" + kind(person, state.isBaby) + "_" + Looks.cloth(person.look()))), light, overlay, state.outlineColor);
 			out.order(1).submitModel(state.isBaby ? smallHair : hair, state, pose, RenderTypes.entityCutout(texture("hair_" + Looks.hair(person.look(), state.isBaby))), light, overlay, state.outlineColor);
+			if (state.isBaby) {
+				return;
+			}
+			// One piece of the same model for each thing they wear, as each has its own sheet.
+			String[] worn = {shown.office == 0 ? null : shown.office == 1 ? "office_mayor" : "office_partner", shown.helmet.isEmpty() || shown.office == 1 ? null : "armor_" + shown.helmet,
+				shown.armor.isEmpty() ? null : "armor_" + shown.armor};
+			for (int i = 0; i < worn.length; i++) {
+				if (worn[i] != null) {
+					out.order(2).submitModel(gear.showing(i), state, pose, RenderTypes.entityCutout(texture(worn[i])), light, overlay, state.outlineColor);
+				}
+			}
 		}
 	}
 
 	// --- Talking to the server ---
 
-	static void say(int villager, Choice choice) {
+	public static void say(int villager, Choice choice) {
 		if (ClientPlayNetworking.canSend(Say.TYPE)) {
 			ClientPlayNetworking.send(new Say(villager, choice));
 		}

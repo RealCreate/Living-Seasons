@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/skilled","display":{"icon":{"id":"minecraft:iron_ingot"},"title":"Ask an Expert","description":"See a worker become an expert","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

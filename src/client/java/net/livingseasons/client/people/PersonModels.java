@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 
 /** What people wear over the body of the game's villager. Positions on the sheets must match tools/people/build_people.py. */
 final class PersonModels {
-	static final ModelLayerLocation DRESS = layer("dress"), TUNIC = layer("tunic"), SMALL = layer("small_clothes"), HAIR = layer("hair"), SMALL_HAIR = layer("small_hair");
+	static final ModelLayerLocation DRESS = layer("dress"), TUNIC = layer("tunic"), SMALL = layer("small_clothes"), HAIR = layer("hair"), SMALL_HAIR = layer("small_hair"), GEAR = layer("gear");
 
 	private PersonModels() {
 	}
@@ -58,6 +58,63 @@ final class PersonModels {
 		box(head, "short_beard", 16, 30, -4, -3, -4, 8, 3, 6, 0.3f);
 		box(head, "moustache", 44, 30, -3, -1.9f, -5.3f, 6, 1, 1, 0);
 		return LayerDefinition.create(mesh, 64, 64);
+	}
+
+	/** A top hat, a helmet, and what is worn over the clothes: a chain of office, a sash or armor. */
+	static LayerDefinition gear() {
+		MeshDefinition mesh = new MeshDefinition();
+		PartDefinition head = body(mesh, 0);
+		box(head, "brim", 0, 0, -6, -9.6f, -6, 12, 1, 12, 0.05f);
+		box(head, "crown", 0, 14, -4, -17, -4, 8, 8, 8, 0.6f);
+		box(head, "helmet", 32, 14, -4, -10, -4, 8, 6, 8, 0.75f);
+		// The sleeves of the robe, a little wider than those below.
+		mesh.getRoot().addOrReplaceChild("arms", CubeListBuilder.create().texOffs(44, 22).addBox(-8, -2, -2, 4, 8, 4, new CubeDeformation(0.3f)).texOffs(44, 22).mirror().addBox(4, -2, -2, 4, 8, 4, new CubeDeformation(0.3f)),
+			PartPose.offsetAndRotation(0, 3, -1, -0.75f, 0, 0));
+		mesh.getRoot().addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0, 38).addBox(-4, 0, -3, 8, 20, 6, new CubeDeformation(0.75f)), PartPose.ZERO);
+		return LayerDefinition.create(mesh, 64, 64);
+	}
+
+	/** The model is drawn when the frame ends, so there is one for each way it can look. */
+	static final class Gear {
+		private final Piece[] pieces = new Piece[3];
+
+		Gear(ModelPart root) {
+			for (int i = 0; i < pieces.length; i++) {
+				pieces[i] = new Piece(root, i);
+			}
+		}
+
+		VillagerModel showing(int what) {
+			return pieces[what];
+		}
+	}
+
+	private static final class Piece extends VillagerModel {
+		private final ModelPart head, plate, sleeves;
+		private final int what;
+
+		Piece(ModelPart root, int what) {
+			super(root);
+			head = root.getChild("head");
+			plate = root.getChild("plate");
+			sleeves = root.getChild("arms");
+			this.what = what;
+		}
+
+		@Override
+		public void setupAnim(VillagerRenderState state) {
+			super.setupAnim(state);
+			head.getChild("brim").visible = what == 0;
+			head.getChild("crown").visible = what == 0;
+			head.getChild("helmet").visible = what == 1;
+			plate.visible = what != 1;
+			sleeves.visible = what == 0;
+			PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
+			if (what == 0 && shown != null && shown.office() == 2) {
+				head.getChild("brim").visible = false;
+				head.getChild("crown").visible = false;
+			}
+		}
 	}
 
 	static LayerDefinition smallHair() {

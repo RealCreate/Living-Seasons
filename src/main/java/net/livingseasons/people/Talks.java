@@ -83,7 +83,7 @@ public final class Talks {
 		if (!(player instanceof ServerPlayer p)) {
 			return player.isSecondaryUseActive() || villager.isBaby();
 		}
-		if (!p.isSecondaryUseActive() && !villager.isBaby() && !villager.getOffers().isEmpty() || !ServerPlayNetworking.canSend(p, Page.TYPE)) {
+		if (!p.isSecondaryUseActive() && !villager.isBaby() && !villager.getOffers().isEmpty() && !(Mayors.isMayor(villager) && HomeVillages.of(p) == null) || !ServerPlayNetworking.canSend(p, Page.TYPE)) {
 			return false;
 		}
 		p.awardStat(net.minecraft.stats.Stats.TALKED_TO_VILLAGER);
@@ -97,7 +97,7 @@ public final class Talks {
 		BehaviorUtils.lookAtEntity(villager, player);
 		boolean angry = isAngry(player, villager);
 		villager.playSound(angry ? SoundEvents.VILLAGER_NO : SoundEvents.VILLAGER_AMBIENT, 1, villager.getVoicePitch());
-		String kind = angry ? "outlaw" : villager.isBaby() ? "child" : Person.feeling(person.mood()) < 2 ? "sad" : person.trait().getSerializedName();
+		String kind = angry ? "outlaw" : Mayors.isMayor(villager) ? "mayor" : villager.isBaby() ? "child" : Person.feeling(person.mood()) < 2 ? "sad" : person.trait().getSerializedName();
 		open(player, villager, Component.translatable("livingseasons.talk.hello." + kind + "." + (1 + player.getRandom().nextInt(HELLOS)), player.getName(), person.name()));
 	}
 
@@ -107,6 +107,7 @@ public final class Talks {
 	}
 
 	private static void open(ServerPlayer player, Villager villager, Component line) {
+		net.livingseasons.work.Work.hold(villager);
 		Person person = People.of(villager);
 		ServerLevel level = player.level();
 		Town town = People.town(villager);
@@ -179,6 +180,16 @@ public final class Talks {
 			case QUESTS -> {
 				if (town != null && Quests.isMaster(villager)) {
 					Quests.open(player, villager, town);
+				}
+			}
+			case LIVE -> {
+				if (town != null && Mayors.isMayor(villager)) {
+					String answer = HomeVillages.request(player, town);
+					if (answer.equals("yes")) {
+						villager.playSound(SoundEvents.VILLAGER_CELEBRATE, 1, villager.getVoicePitch());
+						Deeds.event(player, "home", "mayor", 1);
+					}
+					open(player, villager, Component.translatable("livingseasons.talk.mayor." + answer, player.getName(), town.name()));
 				}
 			}
 			case JOIN, LEAVE -> {

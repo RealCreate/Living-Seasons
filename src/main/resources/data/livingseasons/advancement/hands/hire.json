@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/root","display":{"icon":{"id":"minecraft:emerald"},"title":"You're Hired","description":"Hire someone in your home village","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

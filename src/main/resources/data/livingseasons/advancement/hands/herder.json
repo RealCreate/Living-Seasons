@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/hire","display":{"icon":{"id":"minecraft:shears"},"title":"Good with Animals","description":"Hire an animal keeper","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

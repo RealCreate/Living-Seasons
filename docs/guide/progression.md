@@ -24,7 +24,7 @@ Distances are blocks from the world's spawn point. The gear is a suggestion, not
 
 **Where:** up to 800 blocks
 
-House, farm and iron. First village, first runestone, first quests. Rowan the knight waits there and joins you. Once you are a friend of a village, you can [make it your home](villagers.md#a-home-village).
+House, farm and iron. First village, first runestone, first quests. Rowan the knight waits there and joins you. Once you are a friend of a village, you can [make it your home](villagers.md#a-home-village) and [hire workers](villagers.md#workers) there.
 
 **You leave with:** iron gear, a [rune table](recipes.md#rune-table-and-runes), first runes.
 
@@ -182,6 +182,6 @@ Tools go the same way.
 - **Paths** have no last level, and there is always a next gift.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 674 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 707 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)
