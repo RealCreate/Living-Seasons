@@ -39,25 +39,28 @@ final class MineChores {
 			return;
 		}
 		int levels = mine.levels(site.level);
-		Rank open = null;
 		for (int branch = 0; branch <= levels; branch++) {
 			Dig dig = mine.next(site.level, branch);
 			if (dig != null) {
 				found.accept(new Digging(mine, dig));
-				open = open == null || dig.from().compareTo(open) < 0 ? dig.from() : open;
 			}
 		}
 		RandomSource random = site.level.getRandom();
-		for (int i = 0; i < 6; i++) {
-			int deepest = 0;
-			while (deepest < levels && mine.dug(deepest + 1) > 1) {
-				deepest++;
+		int deepest = 0, steps = mine.steps();
+		while (deepest < levels && mine.dug(deepest + 1) > 1) {
+			deepest++;
+		}
+		for (int i = 0; i < 8; i++) {
+			// Until there are tunnels, the walls of the shaft will do.
+			if (deepest == 0 || i < 2) {
+				if (steps > 2) {
+					int n = 1 + random.nextInt(steps);
+					found.accept(new Quarry(mine.step(n), Mine.rank(1 + n / 16)));
+				}
+			} else {
+				int floor = 1 + random.nextInt(deepest);
+				found.accept(new Quarry(mine.inTunnel(floor, 1 + random.nextInt(mine.dug(floor) - 1)), Mine.rank(floor)));
 			}
-			if (deepest == 0) {
-				return;
-			}
-			int floor = 1 + random.nextInt(deepest);
-			found.accept(new Quarry(mine, floor, 1 + random.nextInt(mine.dug(floor) - 1), open));
 		}
 	}
 
@@ -84,7 +87,7 @@ final class MineChores {
 		private int next;
 
 		Digging(Mine mine, Dig dig) {
-			super(dig.branch() == 0 ? "dig_shaft" : "dig_tunnel", dig.cells().getFirst(), 20 + dig.cells().size() * 14, 4 + dig.cells().size() / 3, Math.max(1, dig.cells().size() / 5), null);
+			super(dig.branch() == 0 ? "dig_shaft" : "dig_tunnel", dig.cells().getFirst(), 20 + dig.cells().size() * 9, 4 + dig.cells().size() / 3, Math.max(1, dig.cells().size() / 5), null);
 			this.mine = mine;
 			this.dig = dig;
 			from = dig.from();
@@ -178,15 +181,13 @@ final class MineChores {
 	/** Never runs dry, but gives less than new rock. */
 	private static final class Quarry extends Chore {
 		private final Vec3 stand;
-		private final int floor;
-		private final Rank digs;
 
-		Quarry(Mine mine, int floor, int piece, Rank digs) {
-			super("quarry", BlockPos.containing(mine.inTunnel(floor, piece)), 170, 5, 1, null);
-			this.floor = floor;
-			this.digs = digs;
-			stand = mine.inTunnel(floor, piece);
-			from = Mine.rank(floor);
+		Quarry(Vec3 stand, Rank from) {
+			super("quarry", BlockPos.containing(stand), 170, 5, 1, null);
+			this.stand = stand;
+			this.from = from;
+			// New rock comes first.
+			later = 400;
 		}
 
 		@Override
@@ -194,10 +195,9 @@ final class MineChores {
 			return stand;
 		}
 
-		/** Only for those who have nothing to dig. */
 		@Override
 		boolean ready(Hand hand) {
-			return digs == null || hand.rank().compareTo(digs) < 0 || hand.chore == this;
+			return true;
 		}
 
 		@Override

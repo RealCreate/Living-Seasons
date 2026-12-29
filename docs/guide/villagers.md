@@ -49,7 +49,7 @@ Craft a [Settlers' Banner](recipes.md#settlers-banner) and plant it on flat grou
 
 The people of your home village can work for it. Everything they bring goes to one storehouse.
 
-![The six workers: farmers, a woodcutter, a fisher, a herder, a gatherer and the storekeeper](../pictures/workers.jpg)
+![Workers: farmers, a woodcutter, a fisher, a herder, a gatherer and the storekeeper](../pictures/workers.jpg)
 
 ### In three steps
 
@@ -69,12 +69,40 @@ They only work inside the edge of a post, and never take down a house.
 | Gatherer | Berries, mushrooms, flowers, canes, a little flint and clay | Shears help | Camp |
 | Animal keeper | Wool, eggs, feeding, and meat when there are plenty | Shears | Hamlet |
 | Storekeeper | Sorts the chests, bakes bread, and opens the storehouse to you from anywhere in the village | none | Hamlet |
+| Miner | Digs in the [village mine](#the-mine) and brings stone, coal and ore | Pickaxe | Village |
+| Smith | Smelts ore, and makes and mends the tools of the others in a [smithy](#the-smithy) | none | Village |
 
 - **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
 - **Together it goes faster.** Two at one place take half the time and a tenth less on top. It adds up to four people.
 - **Tools and armor.** Give them better ones on their page. Tools wear out; they fetch the next one from the storehouse.
 - **Food.** Each worker eats one meal a day from the storehouse. Without it everything takes twice as long. They work in the morning and in the afternoon, with a break at noon.
 - They go on while you are far away, as long as you are in the game.
+
+### The mine
+
+![The mine of a village, with its roof over the shaft](../pictures/village-mine.jpg)
+
+From step **Village** on, [Mine Plans](recipes.md#work-in-a-village) put up a mine right in front of you. Then hire a miner, and they start to dig:
+
+- **A stair goes down along the walls of the shaft**, with lanterns on every landing. Every 12 blocks there is a level with a tunnel all around.
+- **It stays below its own plot**, 15 by 15 blocks. So nothing under your houses is touched. Water, lava, sand and caves are walled up as they go.
+- **Better miners go deeper.** The first two levels are for everyone. Every rank opens two more, and a master digs to the bottom.
+- **It never runs dry.** When everything is dug, or there is no room for another pair of hands, they work on the walls: stone, coal, copper and iron, deeper down gold, redstone and lapis.
+- **Hardly any diamonds** and no runes. Those are yours to find.
+- Of plain stone they bring only what fits: about 500 of each kind, or more if you ask for it on the job board.
+
+Click the post in front to see how deep it is.
+
+### The smithy
+
+![A smith at work](../pictures/village-smithy.jpg)
+
+[Smithy Plans](recipes.md#work-in-a-village) build one. Or put a Work Post for a smith into a place of your own with a furnace and an anvil.
+
+- **Smelting.** Iron, copper and gold ore from the storehouse become ingots, with coal from the storehouse, or wood if there is none. Ask for glass, stone, bricks or charcoal on the job board and they make that too.
+- **Tools.** Whoever has none, or a poor one, gets a new one: stone from an apprentice, iron from a skilled smith.
+- **Mending.** Worn tools of your workers are mended before they break, also the diamond ones that you gave them. It costs iron, never your diamonds.
+- **Only for the village.** They don't make or mend anything for you.
 
 ### The storehouse
 

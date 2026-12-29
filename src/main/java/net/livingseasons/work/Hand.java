@@ -351,7 +351,8 @@ final class Hand {
 		if (store != null) {
 			for (Map.Entry<Item, Integer> order : works.orders().entrySet()) {
 				Job other = Goods.bringer(order.getKey());
-				if (other != null && other != job && other != Job.STOREKEEPER && store.count(order.getKey()) < order.getValue()) {
+				// Mining and smithing is nothing to do on the side.
+				if (other != null && other != job && other != Job.STOREKEEPER && other != Job.MINER && other != Job.SMITH && store.count(order.getKey()) < order.getValue()) {
 					job = other;
 					if (pickAt(works, other)) {
 						return true;
@@ -378,7 +379,7 @@ final class Hand {
 				Site at = Site.of(level, post, works.town());
 				long others = at.crew.stream().filter(h -> h != this).count();
 				for (Chore c : at.chores()) {
-					double far = Math.sqrt(self.distanceToSqr(c.where())) + others * 12;
+					double far = Math.sqrt(self.distanceToSqr(c.where())) + others * 12 + c.later;
 					if (isMissing(c.yield)) {
 						far = far * 0.25 - 30;
 					}

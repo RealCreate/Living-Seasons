@@ -84,7 +84,7 @@ public final class VillageBuilder {
 	/** The height of the ground, below plants and trees. */
 	private static int ground(ServerLevel level, int x, int z) {
 		BlockPos.MutableBlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).mutable().move(Direction.DOWN);
-		while (p.getY() > level.getMinY() && (level.getBlockState(p).is(BlockTags.LOGS) || level.getBlockState(p).canBeReplaced() && level.getFluidState(p).isEmpty())) {
+		while (p.getY() > level.getMinY() && (level.getBlockState(p).is(BlockTags.LOGS) || level.getBlockState(p).is(BlockTags.LEAVES) || level.getBlockState(p).canBeReplaced() && level.getFluidState(p).isEmpty())) {
 			p.move(Direction.DOWN);
 		}
 		return p.getY();

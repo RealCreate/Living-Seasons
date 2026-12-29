@@ -612,17 +612,17 @@ class Landmarks extends Homes {
 				}
 			}
 		});
-		roofs.add(new Roof(box, 5, false, true, true));
+		roofs.add(new Roof(box, 4, false, true, true));
 		roof();
 		for (int x = 1; x <= 9; x++) {
-			plan.set(x, 5, 5, log(style.beam(), Direction.Axis.X));
+			plan.set(x, 4, 5, log(style.beam(), Direction.Axis.X));
 		}
 		// The rope for the baskets hangs from the beam, all the way down.
-		for (int y = 0; y <= 4; y++) {
+		for (int y = 0; y <= 3; y++) {
 			plan.set(5, y, 5, Blocks.IRON_CHAIN);
 		}
-		hang(3, 4, 5);
-		hang(7, 4, 5);
+		hang(3, 3, 5);
+		hang(7, 3, 5);
 		plan.set(7, 0, 1, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.MINER));
 	}
 

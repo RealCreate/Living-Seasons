@@ -119,7 +119,12 @@ record Mine(BlockPos top, Rotation rotation, List<Integer> dug) {
 		return new int[] {at[0], at[1], Math.floorDiv(n, ROUND) * LOOP + side * 3 + Math.max(0, along - 1)};
 	}
 
-	private Vec3 step(int n) {
+	/** How many steps of the stair are there. */
+	int steps() {
+		return Math.max(0, lowest(dug(0)));
+	}
+
+	Vec3 step(int n) {
 		int[] s = stair(n);
 		return Vec3.atBottomCenterOf(at(s[0], s[1], s[2] - 1));
 	}

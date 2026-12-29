@@ -176,6 +176,10 @@ Plant it to [found a camp of your own](villagers.md#found-a-camp).
 <td width="33%" align="center" valign="top"><img src="../pictures/recipes/storekeeper_desk.png" alt="Storekeeper's Desk: Book and Quill, 5 × any planks, Chest"><br><b>Storekeeper's Desk</b><br>Book and Quill, 5 × any planks, Chest<br><i>Makes a storehouse of the chests around it</i></td>
 <td width="33%" align="center" valign="top"><img src="../pictures/recipes/storehouse_plans.png" alt="Storehouse Plans: 2 × Paper, Cobblestone, 2 × any log, Block of Emerald, 2 × Barrel, Chest"><br><b>Storehouse Plans</b><br>2 × Paper, Cobblestone, 2 × any log, Block of Emerald, 2 × Barrel, Chest<br><i>Builds a whole storehouse, desk and chests included</i></td>
 </tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/mine_plans.png" alt="Mine Plans: 2 × Paper, Iron Pickaxe, 2 × any log, Block of Emerald, 2 × Iron Chain, Lantern"><br><b>Mine Plans</b><br>2 × Paper, Iron Pickaxe, 2 × any log, Block of Emerald, 2 × Iron Chain, Lantern<br><i>Builds a mine for your miners to dig</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/smithy_plans.png" alt="Smithy Plans: 2 × Paper, Block of Iron, 3 × Bricks, Block of Emerald, 2 × Furnace"><br><b>Smithy Plans</b><br>2 × Paper, Block of Iron, 3 × Bricks, Block of Emerald, 2 × Furnace<br><i>Builds a smithy with furnaces and an anvil</i></td>
+</tr>
 </table>
 
 What they are for is in [the guide about workers](villagers.md#workers).

@@ -391,13 +391,16 @@ public class WorkTest implements FabricClientGameTest {
 		BlockPos top = on(server, p -> {
 			ServerLevel level = p.level();
 			// Over the field, whose place is flat.
-			for (Object[] o : new Object[][]{{Plans.MINE, x + 3, z + 4}, {Plans.SMITHY, x - 15, z + 1}}) {
+			for (Object[] o : new Object[][]{{Plans.MINE, x - 2, z + 4}, {Plans.SMITHY, x - 15, z + 1}}) {
 				BlockPos at = new BlockPos((int) o[1], y, (int) o[2]);
 				ItemStack stack = new ItemStack((Item) o[0]);
 				p.setPos(at.getX() + 0.5, y, at.getZ() - 2);
 				p.setYRot(0);
 				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
 				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at.below()), Direction.UP, at.below(), false);
+				BlockPos shaft = VillageBuilder.shaft(level, town, at, Direction.SOUTH);
+				log("Step " + net.livingseasons.people.Step.of(level, town) + ", house refused: " + VillageBuilder.refuse(level, o[0] == Plans.MINE ? VillageBuilder.What.MINE : VillageBuilder.What.SMITHY, town, at, Direction.SOUTH)
+					+ ", mine refused: " + new Mine(shaft, net.minecraft.world.level.block.Rotation.NONE, List.of()).refuse(level));
 				stack.useOn(new net.minecraft.world.item.context.UseOnContext(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit));
 			}
 			Works works = Works.of(level.getServer(), town.id());
@@ -425,7 +428,8 @@ public class WorkTest implements FabricClientGameTest {
 			return works.mines().getFirst().top();
 		});
 		server.runCommand("gamemode spectator @p");
-		int[][] outside = {{x + 3, y + 5, z - 5, 0, 20}, {x - 15, y + 3, z - 7, 0, 15}, {x + 12, y + 9, z - 6, 40, 30}};
+		int[][] outside = {{x - 2, y + 5, z - 3, 0, 25}, {x - 15, y + 3, z - 7, 0, 15}, {x + 9, y + 8, z - 2, 40, 30}};
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
 		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
 		for (int i = 0; i < rounds; i++) {
 			int[] v = outside[i % outside.length];

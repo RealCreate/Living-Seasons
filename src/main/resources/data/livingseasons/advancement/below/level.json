@@ -1,0 +1,1 @@
+{"parent":"livingseasons:below/miner","display":{"icon":{"id":"minecraft:spruce_stairs"},"title":"First Floor, Going Down","description":"Have your miners finish the first level of a mine","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
