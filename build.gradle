@@ -13,7 +13,7 @@ def mcProps = new Properties()
 mcFile.withInputStream { mcProps.load(it) }
 mcProps.each { k, v -> project.ext.set(k, v) }
 
-// Jar and mod version carry the Minecraft versions it runs on, e.g. living-seasons-1.1.1+26.4-26.4.1.jar
+// Jar and mod version carry the Minecraft versions it runs on, e.g. living-seasons-1.71.0+26.4.1.jar
 version = "${project.version}+${project.jar_label}"
 
 repositories {

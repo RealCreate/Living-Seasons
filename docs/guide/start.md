@@ -8,10 +8,10 @@ You know Minecraft but not this mod? This page takes you from the download to yo
 
 ## 1. Install
 
-1. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/), run it, choose Minecraft **26.4 or 26.4.1** and press Install. A Fabric entry now stands in the Minecraft launcher.
+1. **Get Fabric.** Download the installer from [fabricmc.net](https://fabricmc.net/use/), run it, choose Minecraft **26.4.1** and press Install. A Fabric entry now stands in the Minecraft launcher.
 2. **Get two files:**
    - [Fabric API](https://modrinth.com/mod/fabric-api), for the same Minecraft version.
-   - `living-seasons-<version>+26.4-26.4.1.jar` from the [latest release](../../../../releases/latest).
+   - `living-seasons-<version>+26.4.1.jar` from the [latest release](../../../../releases/latest).
 3. **Put both in your `mods` folder.** It is in your Minecraft folder. If it is not there, make it.
    - Windows: press <kbd>Win</kbd> + <kbd>R</kbd> and type `%appdata%\.minecraft`
    - Mac: `~/Library/Application Support/minecraft`
@@ -187,7 +187,7 @@ It asks for skills first: Strength 30, Toughness 30, Exploration 25 and Enchanti
 <summary><b>The game doesn't start, or the mod isn't there</b></summary>
 <br>
 
-Check that you started the Fabric entry in the launcher, that Fabric API is in `mods` too, and that everything is for Minecraft 26.4 or 26.4.1. If you use YUNG's mods, remove the ones that are [already included](../../yungs/README.md#what-is-in-here). Still stuck? [Report it](../../../../issues) and add the file `logs/latest.log`.
+Check that you started the Fabric entry in the launcher, that Fabric API is in `mods` too, and that everything is for Minecraft 26.4.1. If you use YUNG's mods, remove the ones that are [already included](../../yungs/README.md#what-is-in-here). Still stuck? [Report it](../../../../issues) and add the file `logs/latest.log`.
 
 </details>
 

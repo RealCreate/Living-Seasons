@@ -43,12 +43,12 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The few things that differ between Minecraft versions, for Minecraft 26.4 to 26.4.1.
+ * The few things that differ between Minecraft versions, for Minecraft 26.4.1.
  * Every folder under src/compat has its own copy of this class with the same methods.
  */
 public final class Compat {
 	/** The Minecraft versions this build is for. */
-	public static final String MINECRAFT = "26.4 to 26.4.1";
+	public static final String MINECRAFT = "26.4.1";
 
 	private Compat() {
 	}

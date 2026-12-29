@@ -36,7 +36,8 @@ jobs:
           groups=$(grep -l '^release=true' versions/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | jq -R . | jq -sc .)
           echo "mod=$mod" >> "$GITHUB_OUTPUT"
           echo "tag=v$mod" >> "$GITHUB_OUTPUT"
-          echo "mc_range=$oldest to $newest" >> "$GITHUB_OUTPUT"
+          if [ "$oldest" = "$newest" ]; then range=$newest; else range="$oldest to $newest"; fi
+          echo "mc_range=$range" >> "$GITHUB_OUTPUT"
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
       - name: Check whether this version is already released

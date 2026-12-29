@@ -5,7 +5,7 @@
 ### A Minecraft world that turns with the year, and a reason to walk to the end of it.
 
 [![Latest release](https://img.shields.io/github/v/release/RealCreate/Living-Seasons?style=for-the-badge&label=Download&color=d9822b)](../../releases/latest)
-[![Minecraft 26.4 and 26.4.1](https://img.shields.io/badge/Minecraft-26.4_%7C_26.4.1-5b8c3a?style=for-the-badge)](#install)
+[![Minecraft 26.4.1](https://img.shields.io/badge/Minecraft-26.4.1-5b8c3a?style=for-the-badge)](#install)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-c9b48a?style=for-the-badge)](https://fabricmc.net/use/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4a90b8?style=for-the-badge)](#credits-and-license)
 
@@ -196,9 +196,9 @@ The rune table is Minecraft's enchanting table, so you craft it as always.
 
 Never installed a mod before? [Start here](docs/guide/start.md#1-install) explains every step.
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft **26.4 or 26.4.1**.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft **26.4.1**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
-3. Put `living-seasons-<version>+26.4-26.4.1.jar` from the [latest release](../../releases/latest) in `mods` too.
+3. Put `living-seasons-<version>+26.4.1.jar` from the [latest release](../../releases/latest) in `mods` too.
 4. **Create a new world** to see everything. The seasons, skills and dragons also work in worlds you already have, but the new land, villages, roads, Nether and End need a new one.
 
 On a server, both the server and the players need the mod. It needs Java 25, which the official launcher already uses. For Minecraft 26.1 to 26.3, [version 1.3.1](../../releases/tag/v1.3.1) is the last one for now.
