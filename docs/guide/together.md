@@ -6,7 +6,7 @@ Everything in the mod works with several players, on a server or in a world that
 
 ## What everyone has for themselves
 
-Skills, paths, the quest line, the band, the reputation in villages and the pages of the book. Everyone goes their own way at their own pace.
+Skills, paths, the quest line, how far you are with the season challenges, the band, the reputation in villages and the pages of the book. Everyone goes their own way at their own pace.
 
 ## Dragons
 

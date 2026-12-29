@@ -137,10 +137,11 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
+- **Three new challenges every season**, with diamonds and runes for those who finish them all.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **709 advancements** wait in a trophy hall of their own, each with a reward.
+- **718 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 

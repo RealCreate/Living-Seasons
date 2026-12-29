@@ -3,6 +3,17 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.67.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Three new challenges every season.** One sends you out into the world, one takes courage, and one is about what the time of the year is good for. They are in your book (B), one page behind the quest line.
+- **Rewards:** each one pays emeralds, something of the season and path XP at once. All three together bring diamonds, golden apples and runes.
+- **They grow with you**, and it takes about four years until one comes back. One you don't like can be changed, once a season.
+- Monsters in farms don't count, only those you really fight.
+- **Nine new advancements** in The Turning Year, and a page in the guide of your book.
+- For servers: `seasonChallenges` in `config/livingseasons-quests.json` switches them off.
+
 ## 1.66.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

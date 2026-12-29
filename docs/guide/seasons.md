@@ -63,6 +63,7 @@ What changes through the year, in every biome. This is one village in all four s
 
 - Body temperature with a thermometer next to the hotbar. Biome, season, height, time of day, weather, wind, shade, water, fires and clothing all count. Leather keeps you warm, water cools you down, stew warms you up.
 - Cold makes you hungry, slow and frosty. Heat makes you hungry, weak and dizzy. On `survival` difficulty you can freeze to death or die of heatstroke.
+- Every season brings three new [challenges](quests.md#season-challenges) with rewards.
 - Crops have their own seasons, everything grows faster in spring, and the fall harvest gives extra.
 - Spring twins, thick winter coats (extra wool and leather), bees that stay home in winter, and herds that leave frozen land.
 - Desert: spring bloom, sandstorms, scorching summer days, cold nights, stronger husks in summer.
