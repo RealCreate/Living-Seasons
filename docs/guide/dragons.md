@@ -37,6 +37,19 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 
 - **You never lose it.** A dragon that falls goes back into its egg, and the egg comes to you with its name, size, variety and saddle, even if you were not in the game. It hatches again in five minutes. Only its owner can hatch it, and it survives fire, time and the void.
 
+### Dragon saddles
+
+A plain saddle is enough to fly. A saddle made for dragons does more:
+
+![The four dragon saddles](../pictures/dragon-saddles.jpg)
+
+- **Bags with 27 slots.** Right-click them, or press the inventory key while you ride. Only the owner can open them.
+- **Nothing gets lost.** What is in the bags stays in the saddle when you take it off with shears, and when your dragon goes back into its egg.
+- **A real second seat**, higher and with a back to lean on. A friend who sits there can press `R` too, and the dragon breathes where they look. When you ride alone, one of your [companions](quests.md) gets on behind you and shoots from there.
+- **Four looks**: Traveler's, Northern, Royal and Voidforged. One item turns any of them into another, and the bags stay full. Every one can be dyed.
+
+It fits every grown dragon of your own. The elder dragon keeps its own saddle. [How to make them](recipes.md#dragon-saddles)
+
 Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a-village).
 
 ## The elder dragon

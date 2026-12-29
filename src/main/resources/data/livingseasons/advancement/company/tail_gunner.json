@@ -1,0 +1,1 @@
+{"parent":"livingseasons:company/second_seat","display":{"icon":{"id":"livingseasons:northern_dragon_saddle"},"title":"Back Seat Driver","description":"Aim the breath of another player's dragon from the second seat","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

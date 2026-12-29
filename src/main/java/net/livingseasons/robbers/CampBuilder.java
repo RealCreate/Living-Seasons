@@ -91,7 +91,7 @@ final class CampBuilder {
 	private static boolean isLand(BlockState state) {
 		return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.TERRACOTTA)
 			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.CALCITE)
-			|| state.is(Blocks.PACKED_ICE) || state.is(BlockTags.COAL_ORES) || state.is(BlockTags.IRON_ORES) || state.is(BlockTags.COPPER_ORES);
+			|| state.is(Blocks.PACKED_ICE) || state.is(BlockTags.ORES);
 	}
 
 	/** Whether something stands here. Trees may grow in between, and the stakes leave gaps for them. */

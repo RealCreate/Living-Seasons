@@ -52,6 +52,8 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	protected final ModelPart head;
 	protected final ModelPart jaw;
 	protected final ModelPart saddle;
+	/** The spines where people sit. A saddle for dragons covers them. */
+	private final ModelPart ridge;
 	private final ModelPart[] lids = new ModelPart[2];
 	/** As many as the shape has: the elder dragon's are longer. */
 	protected final ModelPart[] neck;
@@ -113,6 +115,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		super(new ModelPart(List.of(skins), Map.of("body", root.getChild("body"))));
 		body = root.getChild("body");
 		saddle = body.getChild("saddle");
+		ridge = body.hasChild("ridge") ? body.getChild("ridge") : null;
 		neck = chain(body, "neck");
 		tail = chain(body, "tail");
 		head = neck[neck.length - 1].getChild("head");
@@ -274,6 +277,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		}
 	}
 
+	/** Moves a stack that stands at the model onto its body. */
+	void toBody(PoseStack stack) {
+		body.translateAndRotate(stack);
+	}
+
 	/** Where its mouth is now, on a stack that stands at the model. */
 	public Vector3f mouth(PoseStack stack) {
 		stack.pushPose();
@@ -291,6 +299,9 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		String[] fine = FINERY.get(s.kind);
 		finery.forEach((name, part) -> part.visible = belongs(name, fine));
 		saddle.visible = s.saddled;
+		if (ridge != null) {
+			ridge.visible = s.look == null;
+		}
 
 		float air = Mth.smoothstep(s.air);
 		float ground = 1 - air;

@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.70.0
+## 1.71.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
@@ -13,6 +13,16 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Camps stay far from villages, beds and places where you spend time. Robbers harm no villagers and no animals, and when they move on, the land is as it was. Iron, gold and dark room farms work as before.
 - **10 new advancements**, and a spawn egg for robbers.
 - For servers: `robberCamps`, `robberMinutes`, `mostRobberCamps` and `rescued` in `config/livingseasons-villagers.json`.
+
+## 1.70.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Saddles made for dragons**, in four looks: Traveler's, Northern, Royal and Voidforged. All of them can be dyed.
+- **Bags with 27 slots.** Right-click them, or press the inventory key while you ride. What is in them stays in the saddle, also when your dragon falls.
+- **A real second seat.** A friend who sits there can aim the dragon's breath. When you ride alone, a companion gets on behind you.
+- A plain saddle still works as before.
+- **Six new advancements.**
 
 ## 1.69.0
 
