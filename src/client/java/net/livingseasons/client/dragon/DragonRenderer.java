@@ -114,6 +114,14 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		for (int leg = 0; leg < 4; leg++) {
 			state.stand[leg] = Mth.lerp(partial, dragon.standO[leg], dragon.stand[leg]);
 		}
+		for (int i = 0; i < state.before.length; i++) {
+			state.before[i] = Mth.lerp(partial, dragon.beforeO[i], dragon.before[i]);
+		}
+		for (int i = 0; i < state.behind.length; i++) {
+			state.behind[i] = Mth.lerp(partial, dragon.behindO[i], dragon.behind[i]);
+		}
+		state.yRot = Mth.lerp(partial, dragon.gazeYawO, dragon.gazeYaw);
+		state.xRot = Mth.lerp(partial, dragon.gazePitchO, dragon.gazePitch);
 		state.gesture = dragon.gesture;
 		state.gestureAt = Mth.lerp(partial, dragon.gestureAtO, dragon.gestureAt);
 		state.gestureSide = dragon.gestureSide;

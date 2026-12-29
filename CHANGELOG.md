@@ -15,6 +15,28 @@ For Minecraft 26.4.1. Works in worlds you already have. The river caves need a n
 - **4 new advancements** for boats under mountains.
 - In worlds you already have, all this counts for land and buildings that are not there yet.
 
+## 1.73.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Easier to read chat.** Names are bold with a colon behind them, no more `<name>`. Rowan, the other companions and every kind of villager speak in a color of their own.
+- **Your name in your color.** Open the chat and press the small drop at the right, or use `/namecolor`. Everyone sees it, and the server remembers.
+- **A much finer map** in the traveler's book and at runestones: four times the detail, hills in light and shadow, and the villages you found.
+- **You on the map** are your own face, and its tip shows where you look. Marks no longer shake while you move the map.
+- **Talk and Quests are real buttons** on the trading page, right below the villager's name.
+- **The trophy hall says where you are**: a page number at the top, large arrows for the chapters, and small ones at the bottom for more shelves.
+- **Skills and Paths are tabs** at the top of the skills book, so you see that you can click them.
+- **2 new advancements**: True Colors and Ten Names on the Map.
+
+## 1.72.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Dragons stay above the ground.** Head, neck, tail and beard follow the land when a dragon walks, lies down or sleeps, and when you look down while you ride. This goes for the elder dragon, all seven kinds and hatchlings.
+- **Calmer heads.** A walking dragon no longer swings its head from side to side. The larger the dragon, the slower it looks around.
+- **The elder dragon's teeth** sit inside its lips and no longer show through them.
+- Asleep, the ring of crystals floats over the elder dragon's head instead of sinking into the ground.
+
 ## 1.72.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

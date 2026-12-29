@@ -211,7 +211,7 @@ public final class Paths {
 	}
 
 	/** The list of players shows the title behind the name. */
-	private static void showTitle(ServerPlayer player) {
+	public static void showTitle(ServerPlayer player) {
 		player.level().getServer().getPlayerList().broadcastAll(
 			new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME), List.of(player)));
 	}

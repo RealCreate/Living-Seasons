@@ -19,6 +19,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -76,10 +78,10 @@ abstract class BookScreen extends DrawnScreen {
 		originX = Math.round((width - BOOK_W * scale) / 2f);
 		originY = Math.round((height - BOOK_H * scale) / 2f);
 		if (Paths.on()) {
-			addRenderableWidget(new PartTitle("Skills", LEFT + 53, this instanceof SkillsScreen));
-			addRenderableWidget(new PartTitle("Paths", LEFT + 112, this instanceof PathsScreen));
+			addRenderableWidget(new PartTitle("Skills", LEFT + 54, this instanceof SkillsScreen, true));
+			addRenderableWidget(new PartTitle("Paths", LEFT + 129, this instanceof PathsScreen, true));
 		} else {
-			addRenderableWidget(new PartTitle("Skills", LEFT + PAGE_W / 2, true));
+			addRenderableWidget(new PartTitle("Skills", LEFT + PAGE_W / 2, true, false));
 		}
 		addRenderableWidget(new CloseRibbon());
 	}
@@ -107,7 +109,7 @@ abstract class BookScreen extends DrawnScreen {
 			}
 		}
 		for (var child : children()) {
-			if (child instanceof ExplainedButton b && (b.isHovered() || b.isFocused())) {
+			if (child instanceof ExplainedButton b && (b.isHovered() || b.isFocused()) && !b.lines().isEmpty()) {
 				tooltip(g, b.lines(), b.isHovered() ? mouseX : b.getX(), b.isHovered() ? mouseY : b.getY());
 				return;
 			}
@@ -188,7 +190,7 @@ abstract class BookScreen extends DrawnScreen {
 		}
 	}
 
-	/** A button with a tooltip. */
+	/** A button with a tooltip, unless it has no lines. */
 	abstract class ExplainedButton extends BookButton {
 		ExplainedButton(int x, int y, int w, int h, Component message) {
 			super(x, y, w, h, message);
@@ -197,18 +199,28 @@ abstract class BookScreen extends DrawnScreen {
 		abstract List<Component> lines();
 	}
 
-	/** The name of a part of the book at the top of the left page. Click the other one to turn to it. */
-	private final class PartTitle extends BookButton {
+	/** A part of the book, as a tab at the top of the left page: the open one lies on the paper, the other is a leather button to turn to it. */
+	private final class PartTitle extends ExplainedButton {
+		private static final int W = 73, TOP = 15;
 		private final String name;
 		private final int center;
 		private final boolean here;
+		/** Whether there is another part at all. */
+		private final boolean tab;
 
-		PartTitle(String name, int center, boolean here) {
-			super(center - 26, 18, 52, 15, Component.literal(name));
+		PartTitle(String name, int center, boolean here, boolean tab) {
+			super(center - W / 2, TOP, W, 18, Component.literal(name));
 			this.name = name;
 			this.center = center;
 			this.here = here;
+			this.tab = tab;
 			this.active = !here;
+		}
+
+		@Override
+		List<Component> lines() {
+			return here ? List.of() : List.of(gold(name), text(name.equals("Paths") ? "Five ways to play that never end, with quests and gifts." : "What you get better at, with trials and perks."),
+				Component.literal("Click to turn there").withColor(TOOLTIP_BLUE));
 		}
 
 		@Override
@@ -233,10 +245,26 @@ abstract class BookScreen extends DrawnScreen {
 		@Override
 		void drawInBook(GuiGraphicsExtractor g) {
 			// Not getMessage(), which is gray while a button is off.
-			Component name = Component.literal(this.name).withStyle(HEADING);
-			centered(g, name, center, 23, here ? RED : lit() ? INK : waiting() ? BLUE : FADED);
+			Component heading = Component.literal(name).withStyle(HEADING);
+			if (!tab) {
+				centered(g, heading, center, 23, RED);
+				return;
+			}
+			int x = bookX, y = bookY;
+			// The corners at the top are cut.
+			g.fill(x + 1, y, x + W - 1, y + 18, here ? GOLD : lit() ? GOLD_LIGHT : 0xFF341A10);
+			g.fill(x, y + 1, x + W, y + 18, here ? GOLD : lit() ? GOLD_LIGHT : 0xFF341A10);
+			g.fill(x + 1, y + 1, x + W - 1, y + (here ? 18 : 17), here ? 0xFFF2E2BE : lit() ? 0xFF8A5030 : 0xFF6E3C24);
+			g.fill(x + 1, y + 1, x + W - 1, y + 2, here ? 0xFFFFF6DC : 0xFF9C6440);
+			int left = center - (font.width(heading) + 13) / 2;
+			g.pose().pushMatrix();
+			g.pose().translate(left, y + 4);
+			g.pose().scale(0.7f, 0.7f);
+			g.item(new ItemStack(name.equals("Paths") ? Items.COMPASS : Items.GOLDEN_PICKAXE), 0, 0);
+			g.pose().popMatrix();
+			g.text(font, heading, left + 14, y + 6, here ? RED : 0xFFFFF0C8, false);
 			if (waiting()) {
-				part(g, center + font.width(name) / 2 + 2, 21, 62, 54, 11, 11);
+				part(g, x + W - 8, y - 4, 62, 54, 11, 11);
 			}
 		}
 	}

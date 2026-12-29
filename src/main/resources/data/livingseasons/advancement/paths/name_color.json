@@ -1,0 +1,1 @@
+{"parent":"livingseasons:paths/root","display":{"icon":{"id":"minecraft:pink_dye"},"title":"True Colors","description":"Pick a color for your name beside the chat","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

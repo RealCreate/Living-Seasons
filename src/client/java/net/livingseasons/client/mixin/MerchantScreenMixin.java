@@ -1,5 +1,6 @@
 package net.livingseasons.client.mixin;
 
+import net.livingseasons.client.villagers.CounterButton;
 import net.livingseasons.client.villagers.TradingPage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -44,7 +45,7 @@ public abstract class MerchantScreenMixin extends AbstractContainerScreen<Mercha
 	@Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
 	private void livingseasons$headings(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (TradingPage.on()) {
-			TradingPage.headings(g, font, title, menu);
+			TradingPage.headings(g, font, title, menu, children().stream().anyMatch(CounterButton.class::isInstance));
 			ci.cancel();
 		}
 	}

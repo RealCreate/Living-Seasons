@@ -168,6 +168,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	public float slope, slopeO, lean, leanO, sink, sinkO;
 	/** How high each foot stands, in pixels of the model. The order of the legs is that of {@link #legPhase}. */
 	public final float[] stand = new float[4], standO = new float[4];
+	/** Where its head turns on this screen, in degrees from its body: it follows what it looks at as slowly as its size asks for. */
+	public float gazeYaw, gazeYawO, gazePitch, gazePitchO;
+	private float gazeSpin, gazeNod;
+	/** How high the ground is under its neck and under its tail, in pixels of the model, see {@link #FEEL_NECK}. */
+	public final float[] before = new float[9], beforeO = new float[9], behind = new float[16], behindO = new float[16];
 	/** Where its mouth was drawn last, and when. The eye is the best judge of where a flame begins. */
 	private @Nullable Vec3 drawnMouth;
 	private int drawnAt;
@@ -1404,6 +1409,8 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		lids = Mth.approach(lids, rests == ASLEEP || blink < 0 || gesture == Gesture.YAWN && gestureAt > 0.25f && gestureAt < 0.7f ? 1 : 0, 0.4f);
 		walk(dx, dz, flying);
 		stand(flying);
+		gaze();
+		feel(flying);
 		play(flying);
 		drawBreath();
 		if (isYoung() && random.nextInt(flying && along > 0.5 ? 1 : 12) == 0) {
@@ -1467,7 +1474,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		sinkO = sink;
 		System.arraycopy(stand, 0, standO, 0, 4);
 		float wantSlope = 0, wantLean = 0, wantSink = 0;
-		float[] high = new float[4];
+		float[] high = new float[4], foot = new float[4];
 		if (!flying && !isPassenger() && !isInWater()) {
 			float s = Math.max(0.1f, size() * getScale());
 			Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
@@ -1476,6 +1483,15 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 				double aside = (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * s / 16;
 				double x = getX() + nose.x * ahead + nose.z * aside, z = getZ() + nose.z * ahead - nose.x * aside;
 				high[leg] = Math.clamp((float) under(x, z, s) * 16 / s, -20, 14);
+				foot[leg] = high[leg];
+				// When its toes would be inside of the next step, the whole foot stands on it. The body lies as before.
+				for (int i = 0; i < 4; i++) {
+					double on = (i < 2 ? 0.42 : 0) * s, side = (i % 2 == 0 ? 0.2 : -0.2) * s;
+					float toes = column(x + nose.x * on + nose.z * side, z + nose.z * on - nose.x * side, s);
+					if (toes <= Math.max(14, 16.1f / s)) {
+						foot[leg] = Math.max(foot[leg], toes);
+					}
+				}
 			}
 			float front = (high[2] + high[3]) / 2, hind = (high[0] + high[1]) / 2;
 			float left = (high[0] + high[2]) / 2, right = (high[1] + high[3]) / 2;
@@ -1487,13 +1503,112 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 				deepest = Math.min(deepest, high[leg] - middle - FOOT_AHEAD[leg] * Mth.sin(wantSlope) - (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * Mth.sin(wantLean));
 			}
 			wantSink = -middle + Math.max(0, -deepest - 2.5f);
+			// Its belly stays above what is between its feet, even if a foot hangs in the air for it.
+			for (int i = 0; i < 10; i++) {
+				float ahead = -11 + i / 2 * 10.5f;
+				double along = ahead * s / 16, aside = (i % 2 == 0 ? 6 : -6) * s / 16;
+				float bump = column(getX() + nose.x * along + nose.z * aside, getZ() + nose.z * along - nose.x * aside, s);
+				if (bump < (i < 8 ? 20 : 16)) {
+					// The last two are under the neck, which is higher.
+					wantSink = Math.min(wantSink, BELLY + (i < 8 ? 0 : 9) - 12 * lie - 8 * haunch - bump + ahead * Mth.sin(wantSlope));
+				}
+			}
 		}
-		slope += (wantSlope - slope) * 0.2f;
-		lean += (wantLean - lean) * 0.2f;
-		sink += (wantSink - sink) * 0.25f;
+		// A large one is slower to lean, or the end of its long neck would jerk.
+		float quick = 0.22f / (0.6f + 0.4f * Math.max(1, size()));
+		slope += (wantSlope - slope) * quick;
+		lean += (wantLean - lean) * quick;
+		sink += (wantSink - sink) * (wantSink < sink ? 0.5f : 0.25f);
 		for (int leg = 0; leg < 4; leg++) {
-			stand[leg] += (high[leg] - stand[leg]) * 0.4f;
+			stand[leg] += (foot[leg] - stand[leg]) * 0.4f;
 		}
+	}
+
+	/** How high the lowest part of its trunk is when it stands, in pixels of the model. */
+	private static final float BELLY = 11.5f;
+
+	/** From the middle of its body to the first place where it feels for the ground under its neck, or its tail, and from there to the next. */
+	public static final float FEEL_NECK = 18, FEEL_TAIL = 14, FEEL_STEP = 10;
+
+	/** How long its neck is, and how many bones its tail has. See tools/dragon. */
+	protected float neckLength() {
+		return 36;
+	}
+
+	protected int tailBones() {
+		return 8;
+	}
+
+	/** Its head follows its eyes, and the larger it is the calmer. */
+	private void gaze() {
+		gazeYawO = gazeYaw;
+		gazePitchO = gazePitch;
+		float yaw = Math.clamp(Mth.wrapDegrees(getYHeadRot() - yBodyRot), -75, 75) * (isVehicle() ? 1 : 1 - 0.5f * gait);
+		// When the body turns under it, the head stays where it is until it has caught up.
+		float under = Mth.wrapDegrees(yBodyRot - yBodyRotO);
+		float nod = Math.clamp(getXRot(), -60, 60);
+		if (tickCount < 3) {
+			gazeYaw = gazeYawO = yaw;
+			gazePitch = gazePitchO = nod;
+			return;
+		}
+		float most = agility() * (isBreathing() || getControllingPassenger() != null ? 1.2f : isAggressive() ? 1 : 0.55f);
+		gazeSpin = ease(gazeSpin, yaw - gazeYaw, most);
+		gazeNod = ease(gazeNod, nod - gazePitch, most);
+		gazeYaw = Math.clamp(gazeYaw + gazeSpin - under, -80, 80);
+		gazePitch += gazeNod;
+	}
+
+	/** Feels for the ground under its neck and its tail, so that the model can keep them above it. */
+	private void feel(boolean flying) {
+		System.arraycopy(before, 0, beforeO, 0, before.length);
+		System.arraycopy(behind, 0, behindO, 0, behind.length);
+		float s = Math.max(0.1f, size() * getScale());
+		boolean stands = !flying && !isPassenger();
+		float sit = Mth.smoothstep(lie), sleep = Mth.smoothstep(doze), up = Mth.smoothstep(haunch);
+		feel(before, stands, s, yBodyRot, FEEL_NECK, neckLength(), gazeYaw * 0.65f * (1 - sleep) + sleep * 1.6f * Mth.RAD_TO_DEG);
+		feel(behind, stands, s, yBodyRot + 180, FEEL_TAIL, tailBones() * 9, tailBones() * (sit * 0.3f * (1 + 0.35f * sleep) + up * 0.24f) * Mth.RAD_TO_DEG);
+	}
+
+	/** Goes along a neck or a tail that bends by so many degrees on its whole length. */
+	private void feel(float[] ground, boolean stands, float s, float yaw, float from, float length, float bend) {
+		Vec3 way = Vec3.directionFromRotation(0, yaw);
+		double x = getX() + way.x * from * s / 16, z = getZ() + way.z * from * s / 16;
+		double step = FEEL_STEP * s / 16;
+		float last = 0;
+		for (int i = 0; i < ground.length; i++) {
+			float want = 0;
+			if (stands) {
+				way = Vec3.directionFromRotation(0, yaw + bend * Math.min(1, i * FEEL_STEP / length));
+				// The head is wider than the neck.
+				double side = (i * FEEL_STEP > length - 12 ? 0.55 : 0.42) * s;
+				float high = Math.max(Math.max(column(x - way.x * step / 2, z - way.z * step / 2, s), column(x + way.x * step / 2, z + way.z * step / 2, s)),
+					Math.max(column(x + way.z * side, z - way.x * side, s), column(x - way.z * side, z + way.x * side, s)));
+				// A wall is nothing that it could lay its neck on.
+				want = high == Float.NEGATIVE_INFINITY ? last : high;
+				last = want;
+				x += way.x * step;
+				z += way.z * step;
+			}
+			ground[i] = tickCount < 3 ? want : ground[i] + (want - ground[i]) * (want > ground[i] ? 0.55f : 0.3f);
+		}
+	}
+
+	/** The highest ground in a column of blocks around its height, in pixels of the model over its feet. Minus infinity for a wall. Leaves don't count. */
+	private float column(double x, double z, float s) {
+		BlockPos.MutableBlockPos at = BlockPos.containing(x, getY() + 2.2 * s, z).mutable();
+		int bottom = Mth.floor(getY() - 2.2 * s);
+		for (boolean first = true; at.getY() >= bottom; first = false) {
+			BlockState state = level().getBlockState(at);
+			if (!state.isAir() && !state.is(net.minecraft.tags.BlockTags.LEAVES)) {
+				var shape = state.getCollisionShape(level(), at);
+				if (!shape.isEmpty()) {
+					return first ? Float.NEGATIVE_INFINITY : (float) (at.getY() + shape.max(net.minecraft.core.Direction.Axis.Y) - getY()) * 16 / s;
+				}
+			}
+			at.move(0, -1, 0);
+		}
+		return -2.2f * 16;
 	}
 
 	/** The height of the ground at a place, over its own. Where there is none, a little below it: the foot hangs down. */

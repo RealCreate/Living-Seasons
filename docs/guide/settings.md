@@ -6,7 +6,7 @@ For players, server owners, and makers of mods and data packs.
 
 ## Commands
 
-Everyone can use `/season`, `/skills`, `/paths`, `/challenges` and `/village`. The other commands are for operators.
+Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `/namecolor`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
@@ -23,6 +23,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges` and `/village`. T
 | `/paths collect\|swap <path> <1-3>` | Collects a finished quest, or swaps one for another. |
 | `/paths set <player> <path> <level>` | Sets a path level. For operators. |
 | `/challenges` | Shows the three [challenges of the season](quests.md#season-challenges). `/challenges swap <1-3>` changes one, once a season. `/challenges finish <1-3>` finishes one, for operators. |
+| `/namecolor <color>` | Gives your name a color that everyone sees. The button at the right of the chat does this too. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |

@@ -10,8 +10,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.DrawnButton;
-import net.livingseasons.client.villagers.TradingPage;
+import net.livingseasons.client.villagers.CounterButton;
 import net.livingseasons.people.Looks;
 import net.livingseasons.people.PeoplePayloads.Choice;
 import net.livingseasons.people.PeoplePayloads.Counter;
@@ -22,8 +21,6 @@ import net.livingseasons.people.PeoplePayloads.Say;
 import net.livingseasons.people.Person;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -102,11 +99,6 @@ public final class PeopleClient {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof MerchantScreen) {
 				ScreenEvents.remove(screen).register(s -> counter = -1);
-				ScreenEvents.beforeExtract(screen).register((s, g) -> Screens.getWidgets(s).forEach(w -> {
-					if (w instanceof Tag tag) {
-						tag.place(s);
-					}
-				}));
 				addTag(screen);
 			}
 		});
@@ -225,26 +217,18 @@ public final class PeopleClient {
 
 	private static void addTag(Screen screen) {
 		if (counter >= 0 && Screens.getWidgets(screen).stream().noneMatch(w -> w instanceof Tag)) {
-			Tag tag = new Tag(counter);
-			tag.place(screen);
-			Screens.getWidgets(screen).add(tag);
+			Screens.getWidgets(screen).add(new Tag(counter));
+			CounterButton.placeAll(screen);
 		}
 	}
 
-	/** The speech bubble beside the trading window, next to the scroll of the quests. */
-	private static final class Tag extends DrawnButton {
+	/** The speech bubble of the trading window. */
+	private static final class Tag extends CounterButton {
 		private final int villager;
 
 		Tag(int villager) {
-			super(0, 0, 24, 16, Component.translatable("livingseasons.talk"));
+			super(0, Component.translatable("livingseasons.talk"), 0xFF2C4E8E, 24, 16, -2, 42);
 			this.villager = villager;
-			setTooltip(Tooltip.create(getMessage()));
-		}
-
-		void place(Screen screen) {
-			boolean page = TradingPage.on();
-			int left = (screen.width - 276) / 2, top = (screen.height - 166) / 2;
-			setPosition(page ? left + 276 - 62 : left + 276 - 2, page ? top - 17 : top + 42);
 		}
 
 		@Override
@@ -253,13 +237,8 @@ public final class PeopleClient {
 		}
 
 		@Override
-		protected void draw(GuiGraphicsExtractor g) {
-			ClientCompat.blit(g, PARTS, getX(), getY(), 0, isHovered() || isFocused() ? 16 : 0, 24, 16, 64, 64);
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			defaultButtonNarrationText(output);
+		protected void picture(GuiGraphicsExtractor g, boolean lit) {
+			ClientCompat.blit(g, PARTS, 0, 0, 0, lit ? 16 : 0, 24, 16, 64, 64);
 		}
 	}
 }

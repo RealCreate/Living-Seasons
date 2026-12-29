@@ -201,7 +201,7 @@ public final class MapPages {
 
 	private void askLand() {
 		if (shown != null) {
-			ClientPlayNetworking.send(new RunePayloads.AskLand(shown, (int) Math.round(centerX), (int) Math.round(centerZ), blocksPerCell()));
+			ClientPlayNetworking.send(RunePayloads.AskLand.around(shown, centerX, centerZ, blocksPerCell()));
 		}
 	}
 
@@ -295,8 +295,8 @@ public final class MapPages {
 			markHere();
 			return;
 		}
-		mark(new BlockPos((int) Math.floor(centerX + (x - Page.MIDDLE) / 2 * blocksPerCell()), Waypoints.UNKNOWN_HEIGHT,
-			(int) Math.floor(centerZ + (y - MAP_Y - MAP_H / 2.0) / 2 * blocksPerCell())));
+		mark(new BlockPos((int) Math.floor(centerX + (x - Page.MIDDLE) * blocksPerCell()), Waypoints.UNKNOWN_HEIGHT,
+			(int) Math.floor(centerZ + (y - MAP_Y - MAP_H / 2.0) * blocksPerCell())));
 	}
 
 	private void change(Waypoint point) {
@@ -335,11 +335,11 @@ public final class MapPages {
 	}
 
 	private double placeX(double x) {
-		return Page.MIDDLE + (x + 0.5 - centerX) / blocksPerCell() * 2;
+		return Page.MIDDLE + (x + 0.5 - centerX) / blocksPerCell();
 	}
 
 	private double placeY(double z) {
-		return MAP_Y + MAP_H / 2.0 + (z + 0.5 - centerZ) / blocksPerCell() * 2;
+		return MAP_Y + MAP_H / 2.0 + (z + 0.5 - centerZ) / blocksPerCell();
 	}
 
 	private Component price(Entry stone) {
@@ -407,7 +407,7 @@ public final class MapPages {
 				return;
 			}
 			// Until the new land arrives, the old one moves and grows with the map.
-			float grow = 2f * drawn.blocksPerCell() / blocksPerCell();
+			float grow = (float) drawn.blocksPerCell() / blocksPerCell();
 			g.pose().pushMatrix();
 			g.pose().translate((float) placeX(drawn.centerX() - 0.5), (float) placeY(drawn.centerZ() - 0.5));
 			g.pose().scale(grow, grow);
@@ -419,28 +419,29 @@ public final class MapPages {
 			Entry stoneChosen = picked();
 			Waypoint pointChosen = point();
 			BlockPos chosen = stoneChosen != null ? stoneChosen.pos() : pointChosen != null ? pointChosen.pos() : null;
-			int meX = (int) Math.round(placeX(player().getX() - 0.5)), meY = (int) Math.round(placeY(player().getZ() - 0.5));
+			double meX = placeX(player().getX() - 0.5), meY = placeY(player().getZ() - 0.5);
 			if (isShownHere() && chosen != null) {
 				double toX = placeX(chosen.getX()), toY = placeY(chosen.getZ());
 				int dots = (int) Math.min(200, Math.hypot(toX - meX, toY - meY) / 6);
 				for (int i = 1; i < dots; i++) {
-					int x = (int) Math.round(meX + (toX - meX) * i / dots), y = (int) Math.round(meY + (toY - meY) * i / dots);
-					g.fill(x - 1, y - 1, x + 1, y + 1, Seals.RED);
+					Pin.on(g, meX + (toX - meX) * i / dots, meY + (toY - meY) * i / dots, () -> g.fill(-1, -1, 1, 1, Seals.RED));
 				}
+			}
+			for (RunePayloads.Village village : villages()) {
+				Pin.on(g, placeX(village.x()), placeY(village.z()), () -> Pin.village(g));
 			}
 			if (shown == Level.OVERWORLD) {
 				goals().forEach(goal -> flag(g, goal));
 			}
 			for (Entry stone : list().reversed()) {
-				int x = (int) Math.round(placeX(stone.pos().getX())), y = (int) Math.round(placeY(stone.pos().getZ()));
-				part(g, x - 7, y - 14, stone.id().equals(picked) ? 418 : 402, stone.kind().ordinal() * 18, 14, 16);
+				Pin.on(g, placeX(stone.pos().getX()), placeY(stone.pos().getZ()), () -> part(g, -7, -14, stone.id().equals(picked) ? 418 : 402, stone.kind().ordinal() * 18, 14, 16));
 			}
 			Waypoints.Marks all = Waypoints.of(player());
 			for (Waypoint point : points().reversed()) {
-				Pin.pin(g, (int) Math.round(placeX(point.pos().getX())), (int) Math.round(placeY(point.pos().getZ())), point.color(), point.id().equals(picked) || all.follows(point.id()));
+				Pin.on(g, placeX(point.pos().getX()), placeY(point.pos().getZ()), () -> Pin.pin(g, 0, 0, point.color(), point.id().equals(picked) || all.follows(point.id())));
 			}
 			if (isShownHere()) {
-				part(g, meX - 5, meY - 5, 436, 0, 10, 10);
+				Pin.on(g, meX, meY, () -> Pin.head(g, player(), meX > X + 12 && meX < X + W - 12 && meY > MAP_Y + 12 && meY < MAP_Y + MAP_H - 12));
 			}
 		}
 
@@ -457,12 +458,13 @@ public final class MapPages {
 
 		/** A blue flag, at the edge of the map if the place is further away. */
 		private void flag(GuiGraphicsExtractor g, BlockPos pos) {
-			int x = (int) Math.round(Math.clamp(placeX(pos.getX()), X + 5, X + W - 12)), y = (int) Math.round(Math.clamp(placeY(pos.getZ()), MAP_Y + 14, MAP_Y + MAP_H - 4));
-			g.fill(x - 1, y - 12, x + 1, y, Seals.INK);
-			for (int i = 0; i < 4; i++) {
-				g.fill(x + 1, y - 12 + i, x + 9 - i * 2, y - 11 + i, i == 0 ? 0xFF5A82CC : Art.BLUE);
-				g.fill(x + 1, y - 5 - i, x + 9 - i * 2, y - 4 - i, Art.BLUE);
-			}
+			Pin.on(g, Math.clamp(placeX(pos.getX()), X + 5, X + W - 12), Math.clamp(placeY(pos.getZ()), MAP_Y + 14, MAP_Y + MAP_H - 4), () -> {
+				g.fill(-1, -12, 1, 0, Seals.INK);
+				for (int i = 0; i < 4; i++) {
+					g.fill(1, -12 + i, 9 - i * 2, -11 + i, i == 0 ? 0xFF5A82CC : Art.BLUE);
+					g.fill(1, -5 - i, 9 - i * 2, -4 - i, Art.BLUE);
+				}
+			});
 		}
 
 		private @Nullable Entry pinAt(float x, float y) {
@@ -492,6 +494,11 @@ public final class MapPages {
 				}
 			}
 			return best;
+		}
+
+		private List<RunePayloads.Village> villages() {
+			RunePayloads.Land drawn = land;
+			return drawn == null || shown != drawn.dimension() ? List.of() : drawn.villages();
 		}
 
 		private static boolean isOnMap(float x, float y) {
@@ -530,8 +537,8 @@ public final class MapPages {
 		@Override
 		void dragged(float dx, float dy) {
 			if (dragging) {
-				centerX -= dx / 2 * blocksPerCell();
-				centerZ -= dy / 2 * blocksPerCell();
+				centerX -= dx * blocksPerCell();
+				centerZ -= dy * blocksPerCell();
 			}
 		}
 
@@ -567,7 +574,11 @@ public final class MapPages {
 				return List.of(Art.gold(Component.literal(point.name())), Art.plain(where(point.dimension(), point.pos())), Art.plain(place(point)));
 			}
 			Entry stone = pinAt(x, y);
-			return stone == null ? List.of() : List.of(Art.gold(Component.literal(stone.name())),
+			if (stone == null) {
+				return isOnMap(x, y) ? villages().stream().filter(v -> Math.abs(placeX(v.x()) - x) < 11 && Math.abs(placeY(v.z()) - y) < 7).findFirst()
+					.map(v -> List.<Component>of(Art.gold(Component.literal(v.name())), Art.plain(where(shown, new BlockPos(v.x(), 0, v.z()))))).orElse(List.of()) : List.of();
+			}
+			return List.of(Art.gold(Component.literal(stone.name())),
 				Art.plain(Runestones.BLOCKS.get(stone.kind()).get(stone.rock()).getName()), isUnlocked() && !canPay(stone.cost()) ? Art.red(price(stone)) : Art.plain(price(stone)));
 		}
 
