@@ -17,7 +17,7 @@ import java.util.Locale;
 public enum Job implements StringRepresentable {
 	FARMER(Step.CAMP, Items.IRON_HOE, 16), WOODCUTTER(Step.CAMP, Items.IRON_AXE, 32), FISHER(Step.CAMP, Items.FISHING_ROD, 16), GATHERER(Step.CAMP, Items.SWEET_BERRIES, 32),
 	HERDER(Step.HAMLET, Items.SHEARS, 16), STOREKEEPER(Step.HAMLET, Items.WRITABLE_BOOK, 0),
-	MINER(Step.VILLAGE, Items.IRON_PICKAXE, 7), SMITH(Step.VILLAGE, Items.ANVIL, 8), BUILDER(Step.CAMP, Items.BRICKS, 16);
+	MINER(Step.VILLAGE, Items.IRON_PICKAXE, 7), SMITH(Step.VILLAGE, Items.ANVIL, 8), BUILDER(Step.CAMP, Items.BRICKS, 16), DEFENDER(Step.HAMLET, Items.BOW, 0);
 
 	public static final Codec<Job> CODEC = StringRepresentable.fromEnum(Job::values);
 	/** Those that a work post can be for. */
@@ -55,6 +55,7 @@ public enum Job implements StringRepresentable {
 			case FISHER -> stack.getItem() instanceof FishingRodItem;
 			case GATHERER, HERDER -> stack.getItem() instanceof ShearsItem;
 			case MINER -> stack.is(ItemTags.PICKAXES);
+			case DEFENDER -> Watch.isWeapon(stack);
 			case STOREKEEPER, SMITH -> false;
 		};
 	}

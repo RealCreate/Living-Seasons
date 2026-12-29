@@ -173,12 +173,12 @@ public class Marauder extends Monster implements RangedAttackMob {
 
 	/** Whom they come for. */
 	private static boolean isFoe(LivingEntity target) {
-		return target instanceof Player || target instanceof Ally ally && !ally.isWaiting() || target instanceof Guard guard && !guard.isGuide();
+		return target instanceof Player || target instanceof Ally ally && !ally.isWaiting() || target instanceof Guard guard && !guard.isGuide() || net.livingseasons.work.Work.isOnWatch(target);
 	}
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon || target instanceof net.minecraft.world.entity.animal.wolf.Wolf) && super.canAttack(target);
+		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon || target instanceof net.minecraft.world.entity.animal.wolf.Wolf) && (army == null || rank() == Rank.ARCHER || !army.isShutOut(this, target)) && super.canAttack(target);
 	}
 
 	@Override

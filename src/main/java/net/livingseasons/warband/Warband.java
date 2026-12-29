@@ -57,7 +57,10 @@ public final class Warband {
 	private final Clan clan;
 	private final boolean warlord;
 	private final int danger;
-	private final double from;
+	private double from;
+	/** The gate they have to break first, if the village has a wall. */
+	private final net.livingseasons.work.Walls.@Nullable Siege siege;
+	private boolean broken;
 	private final List<List<Rank>> waves = new ArrayList<>();
 	private final List<Marauder> alive = new ArrayList<>();
 	private final Map<Marauder, Vec3> seen = new HashMap<>();
@@ -84,6 +87,11 @@ public final class Warband {
 		danger = Danger.level(level, player.blockPosition());
 		from = player.getRandom().nextDouble() * Math.PI * 2;
 		goal = player.position();
+		siege = net.livingseasons.work.Walls.siege(level, town != null ? town : Towns.at(level, player.blockPosition()), player.getRandom());
+		if (siege != null) {
+			from = siege.angle();
+			goal = siege.before(9);
+		}
 		warning = wait = BandConfig.INSTANCE.armyWarning * 20;
 		helpers.put(this.player, 0);
 		plan(player);
@@ -148,7 +156,7 @@ public final class Warband {
 
 	/** Those who are here and can fight. */
 	private List<ServerPlayer> fighters() {
-		return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().distanceToSqr(goal) < FIELD * FIELD).toList();
+		return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && (p.position().distanceToSqr(goal) < FIELD * FIELD || siege != null && siege.covers(p.position()))).toList();
 	}
 
 	void tick() {
@@ -172,7 +180,10 @@ public final class Warband {
 	private void second() {
 		ServerPlayer leader = leader();
 		boolean there = leader != null && leader.isAlive() && leader.level() == level && !leader.isSpectator();
-		if (town != null) {
+		if (siege != null) {
+			besiege();
+		} else if (town != null) {
+			net.livingseasons.work.Walls.warn(level, town.id());
 			BlockPos center = town.center();
 			if (level.isLoaded(center)) {
 				goal = Vec3.atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center));
@@ -226,11 +237,50 @@ public final class Warband {
 		}
 	}
 
+	/** First to the gate, and then after those who fight. */
+	private void besiege() {
+		siege.alarm();
+		if (siege.holds()) {
+			goal = siege.before(3.5);
+			if (wave >= 0 && wait == 0) {
+				bar.setName(Component.translatable("livingseasons.army.gate", clan.title(), wave + 1, waves.size(), Math.round(siege.health() * 100)));
+			}
+			return;
+		}
+		if (!broken) {
+			broken = true;
+			alive.forEach(m -> stuck.put(m, 0));
+		}
+		Vec3 inside = siege.before(-14);
+		goal = fighters().stream().map(ServerPlayer::position).filter(p -> siege.covers(p) && p.distanceTo(inside) < FIELD).min(Comparator.comparingDouble(p -> p.distanceToSqr(inside))).orElse(inside);
+		if (wave >= 0 && wait == 0) {
+			bar.setName(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
+		}
+	}
+
+	/** Whether the wall is between one of them and someone else. */
+	boolean isShutOut(Marauder m, net.minecraft.world.entity.LivingEntity target) {
+		return siege != null && siege.holds() && siege.isOutside(m.position()) && !siege.isOutside(target.position());
+	}
+
 	/** Those who can't get any further find another way. */
 	private void march(Marauder m) {
 		Vec3 last = seen.put(m, m.position());
+		if (siege != null && siege.holds() && siege.isAt(m.position()) && m.rank() != Rank.ARCHER) {
+			stuck.put(m, 0);
+			if (m.getTarget() == null || m.distanceToSqr(m.getTarget()) > 9) {
+				m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+				siege.strike(switch (m.rank()) {
+					case BRUTE -> 4;
+					case CAPTAIN -> 5;
+					case WARLORD -> 12;
+					default -> 1;
+				});
+			}
+			return;
+		}
 		boolean busy = m.getTarget() != null && m.distanceToSqr(m.getTarget()) < 16 * 16;
-		if (last == null || busy || m.position().distanceToSqr(goal) < 14 * 14 || last.distanceToSqr(m.position()) > 0.6) {
+		if (last == null || busy || m.position().distanceToSqr(goal) < (siege != null && siege.holds() ? 5 * 5 : 14 * 14) || last.distanceToSqr(m.position()) > 0.6) {
 			stuck.put(m, 0);
 			return;
 		}
@@ -284,6 +334,9 @@ public final class Warband {
 			double angle = from + (random.nextDouble() - 0.5) * (i < 20 ? 1 : 6.3);
 			double away = far + random.nextInt(9) - 4;
 			BlockPos column = BlockPos.containing(goal.x + Math.cos(angle) * away, 0, goal.z + Math.sin(angle) * away);
+			if (siege != null && siege.holds() && !siege.isOutside(Vec3.atCenterOf(column))) {
+				continue;
+			}
 			if (!level.isLoaded(column) || !level.isPositionEntityTicking(column)) {
 				continue;
 			}
@@ -302,6 +355,9 @@ public final class Warband {
 	// --- The end ---
 
 	private void win() {
+		if (siege != null) {
+			siege.won();
+		}
 		List<UUID> here = fighters().stream().map(ServerPlayer::getUUID).toList();
 		List<UUID> winners = helpers.entrySet().stream().filter(h -> h.getValue() >= EARNED || h.getValue() > 0 && here.contains(h.getKey())).map(Map.Entry::getKey).toList();
 		end();

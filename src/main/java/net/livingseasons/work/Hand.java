@@ -52,6 +52,7 @@ final class Hand {
 	private double way;
 	private boolean there, showing, citizen;
 	private long full = -1000, noTool = -10000, brought;
+	private @Nullable Watch watch;
 
 	Hand(Villager self, ServerLevel level) {
 		this.self = self;
@@ -168,7 +169,7 @@ final class Hand {
 		if (self.tickCount % 20 == 0 || self.tickCount < 20) {
 			citizen = HomeVillages.isCitizen(self);
 		}
-		if (!citizen || !self.isAlive() || self.isBaby() || self.isSleeping() || self.isTrading() || self.isNoAi() || self.isPassenger() || self.isLeashed() || self.hasAttached(People.RESTS)) {
+		if (!citizen || !self.isAlive() || self.isBaby() || self.isSleeping() && !(me().job() == Job.DEFENDER && Walls.isAlarm(level, town())) || self.isTrading() || self.isNoAi() || self.isPassenger() || self.isLeashed() || self.hasAttached(People.RESTS)) {
 			return false;
 		}
 		Brain<Villager> brain = self.getBrain();
@@ -182,6 +183,24 @@ final class Hand {
 		}
 		if (Work.isHeld(self)) {
 			Work.stand(self);
+			return;
+		}
+		if (me().job() == Job.DEFENDER) {
+			if (chore == null) {
+				job = Job.DEFENDER;
+				if (watch == null) {
+					watch = new Watch(this);
+				}
+				watch.tick();
+				return;
+			}
+			// On the way to the storehouse for a new weapon.
+			if (Walls.isAlarm(level, town())) {
+				drop();
+				return;
+			}
+			begin();
+			go();
 			return;
 		}
 		long clock = level.getOverworldClockTime() % 24000;
@@ -210,6 +229,34 @@ final class Hand {
 		}
 		begin();
 		go();
+	}
+
+	// --- For those who keep watch ---
+
+	void eatNow() {
+		if (self.tickCount % 20 == 0) {
+			eat();
+		}
+	}
+
+	void beginNow() {
+		begin();
+	}
+
+	void learnNow(int xp) {
+		learn(xp);
+	}
+
+	void wearNow(int by) {
+		wear(by);
+	}
+
+	/** Fetches a weapon, if the storehouse has one. */
+	void armNow() {
+		Store store = store();
+		if (store != null && store.stock().stream().anyMatch(s -> Watch.isWeapon(s.one()))) {
+			take(null, Chores.fetchTool(store));
+		}
 	}
 
 	/** They live their own life again. */
@@ -365,7 +412,7 @@ final class Hand {
 			for (Map.Entry<Item, Integer> order : works.orders().entrySet()) {
 				Job other = Goods.bringer(order.getKey());
 				// Mining and smithing is nothing to do on the side.
-				if (other != null && other != job && other != Job.STOREKEEPER && other != Job.MINER && other != Job.SMITH && other != Job.BUILDER && store.count(order.getKey()) < order.getValue()) {
+				if (other != null && other != job && other != Job.STOREKEEPER && other != Job.MINER && other != Job.SMITH && other != Job.BUILDER && other != Job.DEFENDER && store.count(order.getKey()) < order.getValue()) {
 					job = other;
 					if (pickAt(works, other)) {
 						return true;
