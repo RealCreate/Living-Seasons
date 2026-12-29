@@ -528,9 +528,25 @@ public class VillagersTest implements FabricClientGameTest {
 
 	/** The page of the trades with a real trade by hand: choose, take, and what is left. */
 	private void page(ClientGameTestContext context, TestServerContext server) {
+		// The village is on the map of the book, for whoever has seen it.
+		check(on(server, p -> net.livingseasons.villagers.Towns.all(p.level().getServer()).stream().filter(t -> net.livingseasons.book.Explored.has(p, t.dimension(), t.center().getX(), t.center().getZ())).count()) > 0,
+			"The village must be on the map");
+		double[] here = on(server, p -> new double[]{p.getX(), p.getY(), p.getZ()});
+		server.runCommand("gamemode spectator @p");
+		server.runCommand("execute at @p run tp @p ~200 ~60 ~40");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new net.livingseasons.client.book.OpenBook(net.livingseasons.client.book.OpenBook.Part.MAP)));
+		context.waitTicks(60);
+		tidy(context);
+		context.takeScreenshot("village_on_the_map");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+		server.runCommand("tp @p " + here[0] + " " + here[1] + " " + here[2]);
+		server.runCommand("gamemode survival @p");
+		context.waitTicks(3);
 		set(server, 780);
 		villager(server, "farmer", 5);
-		context.waitTicks(3);
+		for (int i = 0; i < 30 && on(server, p -> p.getInventory().countItem(Items.EMERALD)) == 0; i++) {
+			context.waitTicks(10); // the emeralds for becoming a friend come first, or they would upset the count below
+		}
 		on(server, p -> {
 			Villager v = near(p, Villager.class);
 			for (Object[] o : new Object[][]{{Items.POTATO, 26, Items.EMERALD, 1}, {Items.PUMPKIN, 6, Items.EMERALD, 1}, {Items.EMERALD, 1, Items.PUMPKIN_PIE, 4}, {Items.EMERALD, 3, Items.COOKIE, 18},

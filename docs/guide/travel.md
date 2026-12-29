@@ -64,7 +64,7 @@ Carts, caravans and runestones.
 
 - [All recipes in pictures](recipes.md#runestones). Use other stone instead of stone bricks for 11 more looks: mossy, frosted, sandstone, red sandstone, deepslate, blackstone, basalt, crimson, warped, end stone and purpur.
 - A trip costs one experience level for about 600 blocks, 15 at most. A trip to another dimension counts as 8. A Great Runestone asks half of all that. The Exploration skill lowers that by up to 60%.
-- The travel map shows only land you have seen, and land around stones you woke. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
+- The travel map shows only land you have seen, and land around stones you woke. Your own face in a golden frame is you, and its tip shows where you look. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
 
 ![Travel map](../travel-map.png)
 
@@ -74,7 +74,7 @@ Carts, caravans and runestones.
 
 The book (**B**) has the same map. From **Exploration 40** on it takes you to every runestone you have woken in the dimension you are in, with no stone and nothing in your hand. That costs twice as much as from a runestone, and then the book rests for 5 minutes together with the rune tablet. So the stones stay the cheap way, and the only one until your skill is high enough. A blue flag shows where the quest line leads.
 
-The map grows as you explore: whatever comes within 176 blocks of you is drawn, in every dimension, and the rest stays blank. Drag to move it, scroll to zoom.
+The map grows as you explore: whatever comes within 176 blocks of you is drawn, in every dimension, and the rest stays blank. You see hills in light and shadow, forests, rivers, roads, and the villages you found. Point at a village for its name. Drag to move it, scroll to zoom.
 
 ### Waypoints and the compass ring
 

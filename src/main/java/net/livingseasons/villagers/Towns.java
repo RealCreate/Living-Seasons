@@ -81,6 +81,11 @@ public final class Towns {
 		return server.overworld().getAttachedOrCreate(BOOK);
 	}
 
+	/** Every village that someone has found. */
+	public static List<Town> all(MinecraftServer server) {
+		return List.copyOf(book(server).values());
+	}
+
 	public static @Nullable Town get(MinecraftServer server, String id) {
 		return book(server).get(id);
 	}

@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.book.Explored;
 import net.livingseasons.compat.Compat;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.SeasonClock;
+import net.livingseasons.villagers.Towns;
 import net.livingseasons.worldgen.BiomeLookup;
 import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.roads.VillageRoads;
@@ -31,8 +33,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * threads, without making any chunks. Land the player has never been near stays blank.
  */
 public final class LandSketch {
-	/** Cells across and down. */
-	public static final int WIDTH = 122, HEIGHT = 84;
+	/** Cells across and down. A little more than any map shows, so that it can begin at a whole {@link #STEP}. */
+	public static final int WIDTH = 256, HEIGHT = 180;
+	/** Heights are known for every second cell. */
+	public static final int STEP = 2;
+	public static final int HEIGHTS_WIDE = WIDTH / STEP, HEIGHTS_DOWN = HEIGHT / STEP;
 	/** What a cell can be. The order must match LandPainter. */
 	public static final byte UNKNOWN = 0, DEEP = 1, SEA = 2, RIVER = 3, BEACH = 4, PLAINS = 5, FOREST = 6, CONIFER = 7, JUNGLE = 8, MOUNTAIN = 9, DESERT = 10,
 		BADLANDS = 11, SAVANNA = 12, SWAMP = 13, SNOW = 14, WASTES = 15, CRIMSON = 16, WARPED = 17, SOUL = 18, BASALT = 19, LAVA = 20, END = 21, CHORUS = 22,
@@ -40,10 +45,10 @@ public final class LandSketch {
 	/** Set on top of the kind of land where a road runs. */
 	public static final byte ROAD = 64;
 	/** Zoom levels, in blocks per cell. */
-	public static final int[] ZOOMS = {4, 8, 16, 32, 64};
+	public static final int[] ZOOMS = {2, 4, 8, 16, 32};
 	/** Around stones you know, you know the land this far. */
 	private static final int KNOWN_AROUND = 400;
-	private static final int ROWS = 14;
+	private static final int ROWS = 12;
 	/** Where nothing solid is at any of these heights lies a lava sea of the Nether, or the void of the End. */
 	private static final int[] LAVA_HEIGHTS = {31, 38}, ISLAND_HEIGHTS = {44, 54, 62, 70, 80};
 
@@ -88,10 +93,13 @@ public final class LandSketch {
 			}
 		}
 		byte[] cells = new byte[WIDTH * HEIGHT];
+		byte[] heights = new byte[2 * HEIGHTS_WIDE * HEIGHTS_DOWN];
+		List<RunePayloads.Village> villages = villages(player, ask, seen);
+		Deeds.max(player, "max/map_villages", (int) Towns.all(level.getServer()).stream().filter(town -> Explored.has(player, town.dimension(), town.center().getX(), town.center().getZ())).count());
 		List<CompletableFuture<Void>> parts = new ArrayList<>();
 		for (int row = 0; row < HEIGHT; row += ROWS) {
 			int from = row;
-			parts.add(CompletableFuture.runAsync(() -> lookUp(level, ask, seen, known, cells, from), Util.backgroundExecutor()));
+			parts.add(CompletableFuture.runAsync(() -> lookUp(level, ask, seen, known, cells, heights, from), Util.backgroundExecutor()));
 		}
 		CompletableFuture.allOf(parts.toArray(CompletableFuture[]::new)).thenRunAsync(() -> roads(level, ask, cells), Util.backgroundExecutor()).whenComplete((done, error) -> level.getServer().execute(() -> {
 			if (error != null) {
@@ -101,19 +109,21 @@ public final class LandSketch {
 			if (player.hasDisconnected()) {
 				return;
 			}
-			ServerPlayNetworking.send(player, new RunePayloads.Land(ask.dimension(), ask.centerX(), ask.centerZ(), ask.blocksPerCell(), cells));
+			ServerPlayNetworking.send(player, new RunePayloads.Land(ask.dimension(), ask.centerX(), ask.centerZ(), ask.blocksPerCell(), cells, heights, villages));
 			if (newest != null && !newest.equals(ask)) {
 				ask(player, newest);
 			}
 		}));
 	}
 
-	private static void lookUp(ServerLevel level, RunePayloads.AskLand ask, Explored.Land seen, List<int[]> known, byte[] cells, int from) {
+	private static void lookUp(ServerLevel level, RunePayloads.AskLand ask, Explored.Land seen, List<int[]> known, byte[] cells, byte[] heights, int from) {
 		ServerChunkCache chunks = level.getChunkSource();
 		// Each thread has its own lookup, because it remembers the last place it was asked about.
 		BiomeLookup land = Compat.biomeLookup(chunks.getGenerator(), chunks.randomState());
 		boolean nether = level.dimension() == Level.NETHER;
-		TerrainDensity rock = nether || level.dimension() == Level.END ? Compat.terrainDensity(chunks.getGenerator(), chunks.randomState()) : null;
+		TerrainDensity density = Compat.terrainDensity(chunks.getGenerator(), chunks.randomState());
+		TerrainDensity rock = nether || level.dimension() == Level.END ? density : null;
+		int bottom = level.getMinY(), top = level.getMaxY(), sea = level.getSeaLevel(), near = sea + 32;
 		int y = level.getSeaLevel() >> 2;
 		int scale = ask.blocksPerCell();
 		for (int row = from; row < Math.min(HEIGHT, from + ROWS); row++) {
@@ -123,9 +133,26 @@ public final class LandSketch {
 				if (isKnown(x, z, seen, known)) {
 					cells[row * WIDTH + column] = rock != null && isOpen(rock, nether ? LAVA_HEIGHTS : ISLAND_HEIGHTS, x, z) ? nether ? LAVA : VOID
 						: KINDS.computeIfAbsent(land.at(x >> 2, y, z >> 2), LandSketch::kind);
+					// How high the land is, for the light and shadow on hills. The roof of the Nether has none.
+					if (density != null && !nether && row % STEP == 0 && column % STEP == 0) {
+						near = density.ground(x, z, near, bottom, top);
+						// Two bytes above the bottom of the world, where 0 is unknown. The sea is flat.
+						int high = Math.max(near, sea - 1) - bottom + 1, at = 2 * (row / STEP * HEIGHTS_WIDE + column / STEP);
+						heights[at] = (byte) (high >> 8);
+						heights[at + 1] = (byte) high;
+					}
 				}
 			}
 		}
+	}
+
+	/** Villages that someone has found and this player has seen. */
+	private static List<RunePayloads.Village> villages(ServerPlayer player, RunePayloads.AskLand ask, Explored.Land seen) {
+		int wide = WIDTH / 2 * ask.blocksPerCell(), high = HEIGHT / 2 * ask.blocksPerCell();
+		return Towns.all(player.level().getServer()).stream()
+			.filter(town -> town.dimension() == ask.dimension() && Math.abs(town.center().getX() - ask.centerX()) < wide && Math.abs(town.center().getZ() - ask.centerZ()) < high
+				&& seen.has(town.center().getX(), town.center().getZ()))
+			.limit(RunePayloads.Land.MOST_VILLAGES).map(town -> new RunePayloads.Village(town.name(), town.center().getX(), town.center().getZ())).toList();
 	}
 
 	private static boolean isOpen(TerrainDensity rock, int[] heights, int x, int z) {

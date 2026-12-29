@@ -66,5 +66,6 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.people.PeopleClient.init();
 		net.livingseasons.client.end.EndClient.init();
 		net.livingseasons.client.band.BandClient.init();
+		net.livingseasons.client.chat.NameColorPicker.init();
 	}
 }

@@ -3,6 +3,7 @@ package net.livingseasons.client.runes;
 import net.livingseasons.runes.LandSketch;
 import net.livingseasons.runes.RunePayloads;
 import net.livingseasons.season.SeasonClock;
+import net.minecraft.util.ARGB;
 
 import static net.livingseasons.runes.LandSketch.*;
 
@@ -28,19 +29,19 @@ public final class LandPainter {
 	private static final int FOG_LINE = 0xFFBFA375;
 	private static final int FOG_EDGE = 0xFF9C7E50;
 
-	/** Small drawings: # dark, g the color of the drawing, w white. */
+	/** Small drawings: # dark, g the color of the drawing, l and d the same in light and shadow, w white, s a shadow on the ground. */
 	private record Stamp(int color, String... rows) {
 	}
 
-	private static final Stamp LEAF_TREE = new Stamp(GREEN, ".ggg.", "ggggg", ".ggg.", "..#..");
-	private static final Stamp PINE_TREE = new Stamp(PINE, "..g..", ".ggg.", "..g..", ".ggg.", "ggggg", "..#..");
-	private static final Stamp PALM = new Stamp(GREEN, "gg.gg", ".ggg.", "g.#.g", "..#..", ".#...");
-	private static final Stamp PEAK = new Stamp(0xFFA58C66, "....#....", "...#w#...", "..#ww##..", ".#wgg#g#.", "#ggg##gg#");
+	private static final Stamp LEAF_TREE = new Stamp(GREEN, "..lgg..", ".llggg.", "lllgggd", "llggggd", ".ggggd.", "..d#d..", "...#ss.");
+	private static final Stamp PINE_TREE = new Stamp(PINE, "...l...", "..lgd..", "..lgd..", ".llgdd.", "..lgd..", ".llggd.", "llgggdd", "...#ss.");
+	private static final Stamp PALM = new Stamp(GREEN, ".ll.gg.", "ll.g.dg", "l.lgg.d", "..l#d..", "...#...", "..#....", "..#ss..");
+	private static final Stamp PEAK = new Stamp(0xFFA58C66, ".......#.......", "......#w#......", ".....#www#.....", "....#wwwgd#....", "...#lwwgddd#...", "..#lllggdddd#..", ".#llllggddddd#.", "#lllllgggddddd#");
 	private static final Stamp DUNE = new Stamp(SAND, "..ggg...", ".g...g..", "g.....gg");
-	private static final Stamp MESA = new Stamp(0xFFB5693C, "..#####..", ".#ggggg#.", ".#ggggg#.", "#ggggggg#");
-	private static final Stamp UMBRELLA = new Stamp(0xFF8B8A3A, "ggggggg", "..#.#..", "...#...", "...#...");
+	private static final Stamp MESA = new Stamp(0xFFB5693C, "...#####...", "..#llggd#..", "..#gggdd#..", "..#llggd#..", ".#lgggddd#.", "#llgggdddd#");
+	private static final Stamp UMBRELLA = new Stamp(0xFF8B8A3A, "..lllgg..", "lllgggggd", ".gggdddd.", "...#.#...", "....#....", "....#ss..");
 	private static final Stamp REEDS = new Stamp(GREEN, "g..g.", "g.gg.", "gg.gg", "#####");
-	private static final Stamp FROSTED_PINE = new Stamp(0xFF8FA0A0, "..w..", ".wgw.", "..g..", ".wgw.", "ggggg", "..#..");
+	private static final Stamp FROSTED_PINE = new Stamp(0xFF8FA0A0, "...w...", "..wgd..", "..wgd..", ".wwgdd.", "..lgd..", ".wwggd.", "wlgggdd", "...#ss.");
 	private static final Stamp WAVES = new Stamp(WAVE, ".g...g.", "g.g.g.g");
 
 	private static final Stamp FUNGUS = new Stamp(0xFF8E2A2A, ".ggg.", "ggggg", "g.#.g", "..#..");
@@ -50,6 +51,9 @@ public final class LandPainter {
 	private static final Stamp CHORUS_PLANT = new Stamp(0xFF8A5A96, "w...w", "g.w.g", "ggggg", "..g..", "..#..");
 	private static final Stamp CRYSTALS = new Stamp(0xFF6FA0A8, "..w..", ".wg..", ".gg.w", "ggggg");
 	private static final Stamp STAR = new Stamp(BRIGHT, ".g.", "ggg", ".g.");
+
+	private static final int TONES = 5;
+	private static final int[][] DITHER = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
 	private LandPainter() {
 	}
@@ -91,20 +95,21 @@ public final class LandPainter {
 				out[y * WIDTH + x] = color;
 			}
 		}
-		int step = 8;
+		light(land, cells, out);
+		int step = 11;
 		for (int gy = Math.floorDiv(top, step) - 1; gy <= Math.floorDiv(top + HEIGHT, step); gy++) {
 			for (int gx = Math.floorDiv(left, step) - 1; gx <= Math.floorDiv(left + WIDTH, step); gx++) {
 				float dice = SeasonClock.hash01(gx, 11, gy);
-				int x = gx * step - left + (int) (SeasonClock.hash01(gx, 12, gy) * 5) + (Math.floorMod(gy, 2) == 0 ? 3 : 0);
-				int y = gy * step - top + (int) (SeasonClock.hash01(gx, 13, gy) * 4);
+				int x = gx * step - left + (int) (SeasonClock.hash01(gx, 12, gy) * 7) + (Math.floorMod(gy, 2) == 0 ? 4 : 0);
+				int y = gy * step - top + (int) (SeasonClock.hash01(gx, 13, gy) * 6);
 				byte kind = at(cells, x, y);
 				Stamp stamp = switch (kind) {
 					case FOREST -> dice < 0.8f ? LEAF_TREE : null;
 					case CONIFER -> dice < 0.8f ? PINE_TREE : null;
 					case JUNGLE -> dice < 0.85f ? PALM : null;
-					case MOUNTAIN -> dice < 0.7f ? PEAK : null;
+					case MOUNTAIN -> dice < 0.3f ? PEAK : null;
 					case DESERT -> dice < 0.35f ? DUNE : null;
-					case BADLANDS -> dice < 0.45f ? MESA : null;
+					case BADLANDS -> dice < 0.3f ? MESA : null;
 					case SAVANNA -> dice < 0.35f ? UMBRELLA : null;
 					case SWAMP -> dice < 0.5f ? REEDS : null;
 					case SNOW -> dice < 0.4f ? FROSTED_PINE : null;
@@ -127,11 +132,54 @@ public final class LandPainter {
 			}
 		}
 		for (int i = 0; i < out.length; i++) {
+			int x = i % WIDTH, y = i / WIDTH;
 			if (road[i]) {
 				out[i] = PATH;
+			} else if (cells[i] != UNKNOWN && (x > 0 && road[i - 1] || x < WIDTH - 1 && road[i + 1] || y > 0 && road[i - WIDTH] || y < HEIGHT - 1 && road[i + WIDTH])) {
+				out[i] = ARGB.srgbLerp(0.35f, out[i], DARK);
 			}
 		}
 		return out;
+	}
+
+	/** Light from the upper left on hills and mountains, in a few dithered tones, so that it still looks drawn. */
+	private static void light(RunePayloads.Land land, byte[] cells, int[] out) {
+		byte[] high = land.heights();
+		if (high.length < 2 * HEIGHTS_WIDE * HEIGHTS_DOWN) {
+			return;
+		}
+		float[] slope = new float[HEIGHTS_WIDE * HEIGHTS_DOWN];
+		float across = 2 * STEP * land.blocksPerCell() * 1.41f;
+		for (int y = 1; y < HEIGHTS_DOWN - 1; y++) {
+			for (int x = 1; x < HEIGHTS_WIDE - 1; x++) {
+				int before = height(high, x - 1, y - 1), after = height(high, x + 1, y + 1);
+				if (before > 0 && after > 0) {
+					// Far out there are only a few cells for a whole mountain, which would look flat.
+					slope[y * HEIGHTS_WIDE + x] = Math.clamp((after - before) / across * (1.4f + land.blocksPerCell() * 0.08f), -1f, 1f);
+				}
+			}
+		}
+		int left = Math.floorDiv(land.centerX(), land.blocksPerCell()), top = Math.floorDiv(land.centerZ(), land.blocksPerCell());
+		for (int y = 0; y < HEIGHT - STEP; y++) {
+			for (int x = 0; x < WIDTH - STEP; x++) {
+				int i = y * WIDTH + x;
+				if (cells[i] == UNKNOWN || cells[i] == RIVER || isSea(cells[i])) {
+					continue;
+				}
+				int at = y / STEP * HEIGHTS_WIDE + x / STEP;
+				float u = x % STEP / (float) STEP, v = y % STEP / (float) STEP;
+				float lit = (slope[at] * (1 - u) + slope[at + 1] * u) * (1 - v) + (slope[at + HEIGHTS_WIDE] * (1 - u) + slope[at + HEIGHTS_WIDE + 1] * u) * v;
+				int tone = (int) Math.floor(lit * TONES + DITHER[Math.floorMod(top + y, 4)][Math.floorMod(left + x, 4)] / 16f);
+				if (tone != 0) {
+					out[i] = ARGB.srgbLerp(Math.min(TONES, Math.abs(tone)) * (tone > 0 ? 0.11f : 0.12f), out[i], tone > 0 ? BRIGHT : DARK);
+				}
+			}
+		}
+	}
+
+	private static int height(byte[] high, int x, int y) {
+		int at = 2 * (y * HEIGHTS_WIDE + x);
+		return (high[at] & 255) << 8 | high[at + 1] & 255;
 	}
 
 	/** Draws a small picture with its middle at a spot, only if all of it lies on the right kind of land. */
@@ -150,7 +198,15 @@ public final class LandPainter {
 				char key = stamp.rows[r].charAt(c);
 				int x = x0 + c, y = y0 + r;
 				if (key != '.' && at(cells, x, y) != UNKNOWN) {
-					out[y * WIDTH + x] = key == '#' ? DARK : key == 'w' ? BRIGHT : stamp.color;
+					int i = y * WIDTH + x;
+					out[i] = switch (key) {
+						case '#' -> DARK;
+						case 'w' -> BRIGHT;
+						case 'l' -> ARGB.srgbLerp(0.3f, stamp.color, BRIGHT);
+						case 'd' -> ARGB.srgbLerp(0.35f, stamp.color, DARK);
+						case 's' -> ARGB.srgbLerp(0.25f, out[i], DARK);
+						default -> stamp.color;
+					};
 				}
 			}
 		}
