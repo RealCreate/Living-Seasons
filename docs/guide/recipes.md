@@ -13,8 +13,8 @@ The **rune table** is Minecraft's enchanting table with a new name and a new boo
 <table>
 <tr>
 <td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_table.png" alt="Rune Table: Book, 2 × Diamond, 4 × Obsidian"><br><b>Rune Table</b><br>Book, 2 × Diamond, 4 × Obsidian</td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_dust.png" alt="Rune Dust: Rune"><br><b>Rune Dust</b><br>Rune</td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/greater_rune_dust.png" alt="Greater Rune Dust: Greater Rune"><br><b>Greater Rune Dust</b><br>Greater Rune</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_dust.png" alt="Rune Dust: Rune"><br><b>Rune Dust</b><br>Rune<br><i>3 of it stand in for a rune you miss</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/greater_rune_dust.png" alt="Greater Rune Dust: Greater Rune"><br><b>Greater Rune Dust</b><br>Greater Rune<br><i>3 of it stand in for a greater rune, for the steps from VI on</i></td>
 </tr>
 </table>
 
@@ -25,7 +25,7 @@ Any rune gives its dust. What you carve at the table, and what each step takes, 
 <table>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart.png" alt="Cart" width="250"></td>
-<td><b>Cart</b><br>5 × any planks, Chest, 2 × Stick, Iron Ingot</td>
+<td><b>Cart</b><br>5 × any planks, Chest, 2 × Stick, Iron Ingot<br><i>27 slots, 1 animal, 1 seat</i></td>
 </tr>
 </table>
 
@@ -34,23 +34,23 @@ You improve a cart in its own book, not at a crafting table. Sneak and click it 
 <table>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart_farm_cart.png" alt="Farm Cart" width="300"></td>
-<td><b>Farm Cart</b><br>32 × any planks, 8 × Iron Ingot, 4 × Leather, Chest</td>
+<td><b>Farm Cart</b><br>32 × any planks, 8 × Iron Ingot, 4 × Leather, Chest<br><i>54 slots, 1 animal, 2 seats</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart_wagon.png" alt="Wagon" width="300"></td>
-<td><b>Wagon</b><br>48 × any planks, 24 × Iron Ingot, 8 × Leather, Chest</td>
+<td><b>Wagon</b><br>48 × any planks, 24 × Iron Ingot, 8 × Leather, Chest<br><i>81 slots, 2 animals, 4 seats</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart_merchants_wagon.png" alt="Merchant's Wagon" width="300"></td>
-<td><b>Merchant's Wagon</b><br>64 × any planks, 4 × Block of Iron, 12 × Gold Ingot, 16 × Leather, 2 × Chest</td>
+<td><b>Merchant's Wagon</b><br>64 × any planks, 4 × Block of Iron, 12 × Gold Ingot, 16 × Leather, 2 × Chest<br><i>108 slots, 2 animals, 5 seats</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart_grand_wagon.png" alt="Grand Wagon" width="300"></td>
-<td><b>Grand Wagon</b><br>96 × any planks, 8 × Block of Iron, 4 × Block of Gold, 6 × Diamond, 2 × Chest</td>
+<td><b>Grand Wagon</b><br>96 × any planks, 8 × Block of Iron, 4 × Block of Gold, 6 × Diamond, 2 × Chest<br><i>162 slots, 2 animals, 6 seats</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/cart_dragon_wagon.png" alt="Dragon Wagon" width="300"></td>
-<td><b>Dragon Wagon</b><br>128 × any planks, 12 × Block of Iron, 4 × Block of Gold, 4 × Shield, 32 × Leather</td>
+<td><b>Dragon Wagon</b><br>128 × any planks, 12 × Block of Iron, 4 × Block of Gold, 4 × Shield, 32 × Leather<br><i>216 slots, 6 animals, 8 seats</i></td>
 </tr>
 </table>
 
@@ -67,20 +67,20 @@ A cage takes an animal, a tame dragon or a weakened monster along, on a cart or 
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/runestone.png" alt="Runestone: 5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Runestone</b><br>5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian</td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_runestone.png" alt="Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks"><br><b>Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks</td>
-<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wayshrine.png" alt="Wayshrine: 4 × Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Wayshrine</b><br>4 × Stone Bricks, 2 × Amethyst Shard, Lantern</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/runestone.png" alt="Runestone: 5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian"><br><b>Runestone</b><br>5 × Stone Bricks, Amethyst Shard, Ender Pearl, 2 × Obsidian<br><i>Takes you to any stone you have woken, for the full price in experience</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_runestone.png" alt="Great Runestone: 2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks"><br><b>Great Runestone</b><br>2 × Diamond, Eye of Ender, 2 × Block of Amethyst, Runestone, 3 × Stone Bricks<br><i>The same, but every trip costs half</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wayshrine.png" alt="Wayshrine: 4 × Stone Bricks, 2 × Amethyst Shard, Lantern"><br><b>Wayshrine</b><br>4 × Stone Bricks, 2 × Amethyst Shard, Lantern<br><i>The cheap one: trips cost half too, but only reach 1,500 blocks</i></td>
 </tr>
 </table>
 
 <table>
 <tr>
 <td align="center"><img src="../pictures/recipes/rune_tablet.png" alt="Rune Tablet" width="250"></td>
-<td><b>Rune Tablet</b><br>4 × Gold Ingot, 2 × Amethyst Shard, 2 × Smooth Stone, Eye of Ender</td>
+<td><b>Rune Tablet</b><br>4 × Gold Ingot, 2 × Amethyst Shard, 2 × Smooth Stone, Eye of Ender<br><i>For your pocket: travel from anywhere for 1.5 times the price, then it rests 5 minutes</i></td>
 </tr>
 </table>
 
-Use another stone in place of the stone bricks for eleven more looks. They all work the same. A great runestone needs a runestone of its own look.
+Use another stone in place of the stone bricks for eleven more looks. Only the look changes, not what they do. A great runestone needs a runestone of its own look.
 
 <details>
 <summary><b>Show all eleven looks</b></summary>
@@ -292,19 +292,19 @@ These have no recipe. This is where they come from.
 <table>
 <tr>
 <td align="center"><img src="../pictures/items/footman_oath.png" alt="Footman's Oath" width="64"></td>
-<td><b>Footman's Oath</b><br>Armorers and weaponsmiths sell it to a <b>Friend</b> of the village, for 14 emeralds.</td>
+<td><b>Footman's Oath</b><br>Armorers and weaponsmiths sell it to a <b>Friend</b> of the village, for 14 emeralds.<br><i>A soldier who fights with a sword, and stays yours</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/archer_oath.png" alt="Archer's Oath" width="64"></td>
-<td><b>Archer's Oath</b><br>Fletchers sell it to a <b>Friend</b> of the village, for 14 emeralds.</td>
+<td><b>Archer's Oath</b><br>Fletchers sell it to a <b>Friend</b> of the village, for 14 emeralds.<br><i>A soldier who shoots from afar, and stays yours</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/guide_contract.png" alt="Guide Contract" width="64"></td>
-<td><b>Guide Contract</b><br>Cartographers sell it to a <b>Friend</b> of the village, for 6 emeralds.</td>
+<td><b>Guide Contract</b><br>Cartographers sell it to a <b>Friend</b> of the village, for 6 emeralds.<br><i>Leads you to the closest village you have not been to, then goes home</i></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/guard_contract.png" alt="Guard Contract" width="64"></td>
-<td><b>Guard Contract</b><br>Weaponsmiths and armorers sell it to a <b>Hero</b> of the village, for 24 emeralds.</td>
+<td><b>Guard Contract</b><br>Weaponsmiths and armorers sell it to a <b>Hero</b> of the village, for 24 emeralds.<br><i>Fights at your side for 5 days</i></td>
 </tr>
 </table>
 
@@ -342,7 +342,7 @@ These have no recipe. This is where they come from.
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/dragon_wings.png" alt="Dragon Wings" width="64"></td>
-<td><b>Dragon Wings</b><br>From the Ender Dragon, one time in four, and at the latest from the fourth dragon.</td>
+<td><b>Dragon Wings</b><br>The first Ender Dragon you beat gives them for certain. Later ones do so now and then, at the latest every fourth.</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/ember_scale.png" alt="Scales of the seven kinds" width="64"></td>
