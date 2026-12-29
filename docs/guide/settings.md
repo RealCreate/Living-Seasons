@@ -36,7 +36,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges` and `/village`. T
 
 ## Config
 
-`config/livingseasons.json` is created on first launch.
+`config/livingseasons.json` is created on first launch. With [Mod Menu](other-mods.md#mod-menu-change-settings-in-the-game) you change it in the game.
 
 | Option | Default | |
 |---|---|---|

@@ -5,16 +5,21 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.block.ModBlocks;
 import net.livingseasons.client.mixin.SpriteContentsAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.IdentityHashMap;
@@ -122,6 +127,15 @@ public final class SeasonalLeaves {
 
 	public static @Nullable BlockStateModel model(Look look) {
 		return Minecraft.getInstance().getModelManager().getModel(look.model);
+	}
+
+	/** What to draw for a leaf block right now instead of its own model: bare branches, or its fall look. Null for its own. */
+	public static @Nullable BlockStateModel seasonalModel(BlockStateModelSet models, BlockState state, BlockAndTintGetter level, BlockPos pos) {
+		if (SeasonalColors.isBare(state, level, pos)) {
+			return models.get(ModBlocks.BARE_BRANCHES.defaultBlockState());
+		}
+		Look look = SeasonalColors.seasonalLook(state, level, pos);
+		return look == null ? null : model(look);
 	}
 
 	/** Adds the gray copies to the block atlas. Called while its sprites are being listed. */

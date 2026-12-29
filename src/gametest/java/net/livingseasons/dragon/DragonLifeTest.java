@@ -664,7 +664,7 @@ public class DragonLifeTest implements FabricClientGameTest {
 
 	// --- Helpers ---
 
-	private static Dragon make(ServerPlayer p, boolean elder, float growth, double x, double y, double z) {
+	public static Dragon make(ServerPlayer p, boolean elder, float growth, double x, double y, double z) {
 		Dragon d = elder ? Elder.DRAGON.create(p.level(), EntitySpawnReason.COMMAND) : (Dragon) Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
 		if (!elder) {
 			d.setKind(DragonKind.EMBER);

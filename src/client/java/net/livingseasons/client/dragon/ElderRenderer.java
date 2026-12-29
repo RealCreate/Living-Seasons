@@ -53,7 +53,7 @@ public class ElderRenderer extends DragonRenderer {
 	}
 
 	/** Until it has accepted someone, only the potion shows it. Whoever watches from outside the game sees everything. */
-	private static boolean seen(ElderDragon dragon) {
+	public static boolean seen(ElderDragon dragon) {
 		LocalPlayer me = Minecraft.getInstance().player;
 		return dragon.isTame() || me == null || me.isSpectator() || me.hasEffect(Elder.SIGHT);
 	}

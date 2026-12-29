@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "net.livingseasons.client.mixin.sodium",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"SodiumBlockRendererMixin",
+		"SodiumMeshingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

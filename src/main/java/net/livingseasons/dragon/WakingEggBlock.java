@@ -37,7 +37,7 @@ public class WakingEggBlock extends BaseEntityBlock {
 	/** 0 to 3 while it wakes, 4 when it is ready. */
 	public static final IntegerProperty CRACKS = IntegerProperty.create("cracks", 0, 4);
 	public static final EnumProperty<DragonKind> KIND = EnumProperty.create("kind", DragonKind.class);
-	static final int READY = 4;
+	public static final int READY = 4;
 
 	public WakingEggBlock(Properties properties) {
 		super(properties);
@@ -60,7 +60,7 @@ public class WakingEggBlock extends BaseEntityBlock {
 	}
 
 	/** Whether an egg on this place is kept warm from below. */
-	static boolean isWarm(LevelReader level, BlockPos egg) {
+	public static boolean isWarm(LevelReader level, BlockPos egg) {
 		BlockState below = level.getBlockState(egg.below());
 		return below.is(Dragons.WARMS_EGGS) && below.getValueOrElse(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true);
 	}

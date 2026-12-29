@@ -123,13 +123,13 @@ public final class SeasonsConfig {
 	private static int ownDaysPerSeason = 7;
 
 	/** Those settings of a server that a player's own game shows. They go the same way. */
-	public record Rules(float runestoneCost, int bookTravelLevel, int waypointTravelLevel, boolean biomeEvents) {
+	public record Rules(float runestoneCost, int bookTravelLevel, int waypointTravelLevel, boolean biomeEvents, boolean winterStopsGrowth, boolean seasonalCrops) {
 	}
 
 	private static @org.jspecify.annotations.Nullable Rules ownRules;
 
 	public Rules rules() {
-		return new Rules(runestoneCost, bookTravelLevel, waypointTravelLevel, biomeEvents);
+		return new Rules(runestoneCost, bookTravelLevel, waypointTravelLevel, biomeEvents, winterStopsGrowth, seasonalCrops);
 	}
 
 	private void use(Rules rules) {
@@ -137,6 +137,8 @@ public final class SeasonsConfig {
 		bookTravelLevel = rules.bookTravelLevel;
 		waypointTravelLevel = rules.waypointTravelLevel;
 		biomeEvents = rules.biomeEvents;
+		winterStopsGrowth = rules.winterStopsGrowth;
+		seasonalCrops = rules.seasonalCrops;
 	}
 
 	/** Uses the rules of a server, or with null one's own again. */
@@ -144,6 +146,7 @@ public final class SeasonsConfig {
 		if (theirs == null) {
 			if (ownRules != null) {
 				use(ownRules);
+				daysPerSeason = ownDaysPerSeason;
 			}
 			ownRules = null;
 			return;
@@ -152,6 +155,16 @@ public final class SeasonsConfig {
 			ownRules = rules();
 		}
 		use(theirs);
+	}
+
+	/** How long a season of one's own is, whatever the world or server right now says. */
+	public int ownDaysPerSeason() {
+		return ownDaysPerSeason;
+	}
+
+	/** Counts from the next time that a world is opened. */
+	public void ownDaysPerSeason(int days) {
+		ownDaysPerSeason = Math.max(1, days);
 	}
 
 	public void save() {
