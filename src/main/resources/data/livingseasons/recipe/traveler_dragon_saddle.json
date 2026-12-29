@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "W": "#minecraft:wool",
+    "C": "minecraft:chest",
+    "S": "minecraft:saddle",
+    "D": "livingseasons:dragon_scale"
+  },
+  "pattern": [
+    "LWL",
+    "CSC",
+    "DLD"
+  ],
+  "result": {
+    "id": "livingseasons:traveler_dragon_saddle"
+  }
+}

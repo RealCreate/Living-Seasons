@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
+import net.livingseasons.dragon.DragonSaddle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,6 +17,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import org.joml.Vector3f;
 
@@ -39,6 +42,7 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 
 	public DragonRenderer(EntityRendererProvider.Context context) {
 		this(context, new DragonModel(context.bakeLayer(DragonModel.LAYER)));
+		addLayer(new SaddleLayer(this, context));
 		addLayer(new RenderLayer<>(this) {
 			@Override
 			public void submit(PoseStack stack, SubmitNodeCollector out, int light, DragonRenderState state, float yRot, float xRot) {
@@ -116,7 +120,10 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		Minecraft game = Minecraft.getInstance();
 		state.ridden = game.options.getCameraType().isFirstPerson() && game.getCameraEntity() != null && game.getCameraEntity().getVehicle() == dragon;
 		state.dragon = dragon;
-		state.saddled = dragon.isSaddled();
+		ItemStack saddle = dragon.getItemBySlot(EquipmentSlot.SADDLE);
+		state.look = dragon.hasDragonSaddle() ? DragonSaddle.look(saddle) : null;
+		state.cloth = DragonSaddle.cloth(saddle);
+		state.saddled = state.look == null && dragon.isSaddled();
 	}
 
 	@Override

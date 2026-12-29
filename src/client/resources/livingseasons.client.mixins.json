@@ -35,7 +35,8 @@
 		"ItemStackRenderStateAccessor",
 		"ItemModelResolverMixin",
 		"UseDragonMixin",
-		"CameraShakeMixin"
+		"CameraShakeMixin",
+		"DragonBagsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
