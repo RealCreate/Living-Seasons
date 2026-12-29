@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/introduce","display":{"icon":{"id":"minecraft:shears"},"title":"It's Not You, It's Me","description":"Part a couple. Was it worth it?","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

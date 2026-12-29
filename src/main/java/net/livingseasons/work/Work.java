@@ -77,7 +77,7 @@ public final class Work {
 	public static final AttachmentType<Worker> WORKER = AttachmentRegistry.<Worker>create(LivingSeasons.id("worker"), b -> b
 		.persistent(Worker.CODEC).syncWith(Worker.STREAM_CODEC, AttachmentSyncPredicate.all()));
 	static final AttachmentType<ItemStack> TOOL = AttachmentRegistry.<ItemStack>create(LivingSeasons.id("worker_tool"), b -> b.persistent(ItemStack.OPTIONAL_CODEC));
-	static final AttachmentType<List<ItemStack>> BAG = AttachmentRegistry.<List<ItemStack>>create(LivingSeasons.id("worker_bag"), b -> b.persistent(ItemStack.CODEC.listOf()));
+	public static final AttachmentType<List<ItemStack>> BAG = AttachmentRegistry.<List<ItemStack>>create(LivingSeasons.id("worker_bag"), b -> b.persistent(ItemStack.CODEC.listOf()));
 
 	public static final Block DESK = block("storekeeper_desk", StoreDeskBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 	public static final Block POST = block("work_post", WorkPostBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava()
@@ -331,6 +331,29 @@ public final class Work {
 		villager.removeAttached(BAG);
 	}
 
+	/** What a villager works as, or null. */
+	public static @Nullable Job job(Villager villager) {
+		Worker me = villager.getAttached(WORKER);
+		return me == null ? null : me.job();
+	}
+
+	/** Whether someone does something for the village right now, and should not be called away. */
+	public static boolean isWorking(Villager villager) {
+		return villager.hasAttached(WORKER) && villager.getBrain().isActive(Hand.LABOR);
+	}
+
+	/** Someone knows something of a job before they have ever had one. */
+	public static void teach(Villager villager, Job best, Map<Job, Integer> xp) {
+		if (!villager.hasAttached(WORKER) && !villager.hasAttached(LEARNED)) {
+			villager.setAttached(LEARNED, new Worker(best, Map.copyOf(xp), false, -1));
+		}
+	}
+
+	/** What it costs to hire someone. Those who grew up here ask for nothing. */
+	private static int price(Villager villager) {
+		return net.livingseasons.people.Families.isRaised(villager) ? 0 : VillagerConfig.INSTANCE.workerPrice;
+	}
+
 	/** What someone learned who doesn't work any more. */
 	private static final AttachmentType<Worker> LEARNED = AttachmentRegistry.<Worker>create(LivingSeasons.id("worker_learned"), b -> b.persistent(Worker.CODEC));
 
@@ -391,7 +414,7 @@ public final class Work {
 			return "";
 		}
 		return workers(player.level(), person.home()).size() >= VillagerConfig.INSTANCE.mostWorkers ? "enough" : Person.feeling(person.mood()) == 0 ? "sad"
-			: !player.isCreative() && player.getInventory().countItem(Items.EMERALD) < VillagerConfig.INSTANCE.workerPrice ? "emeralds" : "";
+			: !player.isCreative() && player.getInventory().countItem(Items.EMERALD) < price(villager) ? "emeralds" : "";
 	}
 
 	private static void hire(ServerPlayer player, Villager villager, int number) {
@@ -409,8 +432,8 @@ public final class Work {
 				villager.setAttached(WORKER, now.does(job));
 			}
 		} else {
-			if (!player.isCreative()) {
-				player.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), false, VillagerConfig.INSTANCE.workerPrice, player.inventoryMenu.getCraftSlots());
+			if (!player.isCreative() && price(villager) > 0) {
+				player.getInventory().clearOrCountMatchingItems(s -> s.is(Items.EMERALD), false, price(villager), player.inventoryMenu.getCraftSlots());
 			}
 			Worker before = villager.getAttached(LEARNED);
 			villager.setAttached(WORKER, before != null ? before.does(job) : new Worker(job, Map.of(), false, Villages.today(player.level().getServer())));
@@ -473,7 +496,7 @@ public final class Work {
 		for (EquipmentSlot slot : WORN) {
 			gear.add(villager.getItemBySlot(slot));
 		}
-		send(player, new WorkerPage(villager.getId(), worker != null, known == null ? Job.FARMER : known.job(), worker != null && worker.hungry(), VillagerConfig.INSTANCE.workerPrice, open(player), gear,
+		send(player, new WorkerPage(villager.getId(), worker != null, known == null ? Job.FARMER : known.job(), worker != null && worker.hungry(), price(villager), open(player), gear,
 			Arrays.stream(Job.values()).map(j -> known == null ? 0 : known.xp(j)).toList(), hand == null ? Component.translatable("livingseasons.doing.rest") : hand.doing, refuse(player, villager)));
 	}
 

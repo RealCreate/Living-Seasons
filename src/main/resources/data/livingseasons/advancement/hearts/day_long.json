@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/root","display":{"icon":{"id":"minecraft:campfire"},"title":"No Rest for the Weary","description":"Ask your people for a long working day","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

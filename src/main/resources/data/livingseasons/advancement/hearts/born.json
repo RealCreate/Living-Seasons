@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/root","display":{"icon":{"id":"minecraft:cake"},"title":"Ten Tiny Toes","description":"See a baby born in your home village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

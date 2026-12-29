@@ -2,6 +2,7 @@ package net.livingseasons.client.people;
 
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.client.villagers.VillageJobs;
+import net.livingseasons.people.FamilyPayloads.FamilyAsk;
 import net.livingseasons.people.PeoplePayloads.HomeAsk;
 import net.livingseasons.people.PeoplePayloads.HomePage;
 import net.livingseasons.people.PeoplePayloads.HomePage.Dweller;
@@ -48,8 +49,9 @@ public final class HomeScreen extends BookScreen {
 		} else if (page.may() == May.LIVES_HERE) {
 			addRenderableWidget(new WordButton(LEFT + 1, 164, 78, Component.translatable("livingseasons.store"), BLUE, () -> WorkPages.ask(WorkPages.openStore()), plain(Component.translatable("livingseasons.store.about"))));
 			addRenderableWidget(new WordButton(LEFT + 84, 164, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
-			addRenderableWidget(new WordButton(LEFT + 1, 186, 78, Component.translatable("livingseasons.grow"), Seals.GREEN, () -> WorkPages.ask(new GrowAsk(GrowAsk.Wish.OPEN)), plain(Component.translatable("livingseasons.grow.about"))));
-			addRenderableWidget(new WordButton(LEFT + 84, 186, 78, Component.translatable("livingseasons.home." + (leaving ? "sure" : "move_out")), leaving ? Seals.RED : Seals.FADED, () -> {
+			addRenderableWidget(new WordButton(LEFT + 1, 186, 51, Component.translatable("livingseasons.grow"), Seals.GREEN, () -> WorkPages.ask(new GrowAsk(GrowAsk.Wish.OPEN)), plain(Component.translatable("livingseasons.grow.about"))));
+			addRenderableWidget(new WordButton(LEFT + 56, 186, 51, Component.translatable("livingseasons.families"), Seals.RED, () -> WorkPages.ask(new FamilyAsk(FamilyAsk.Wish.OPEN, -1, -1)), plain(Component.translatable("livingseasons.families.about"))));
+			addRenderableWidget(new WordButton(LEFT + 111, 186, 51, Component.translatable("livingseasons.home." + (leaving ? "sure" : "move_out")), leaving ? Seals.RED : Seals.FADED, () -> {
 				if (leaving) {
 					PeopleClient.ask(HomeAsk.Wish.MOVE_OUT);
 				} else {

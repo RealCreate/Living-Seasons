@@ -112,6 +112,16 @@ public final class VillagerConfig {
 	/** They eat once a day from the storehouse, and are slower when there is nothing. */
 	public boolean workersEat = true;
 
+	/** The people of a home village fall in love and have children in their own way. Off = as in Minecraft, with beds and bread. */
+	public boolean families = true;
+	/** Multiplies how likely babies are, and the fewest days between two of one couple. */
+	public float babies = 1f;
+	public int babyPause = 3;
+	/** How many Minecraft days children take to grow up. */
+	public int childDays = 3;
+	/** No more babies in a village with so many people. */
+	public int mostPeople = 120;
+
 	/** Up to how many homes a village can be built out. Two or three people live in each. */
 	public int mostHomes = 60;
 	/** How many buildings can be going up at the same time in one village. */
@@ -172,6 +182,10 @@ public final class VillagerConfig {
 		forgivenPerDay = Math.max(0, forgivenPerDay);
 		mostHomesRunning = Math.clamp(mostHomesRunning, 0, 1000);
 		homeReach = Math.clamp(homeReach, 1, 16);
+		babies = Math.clamp(babies, 0f, 100f);
+		babyPause = Math.clamp(babyPause, 0, 1000);
+		childDays = Math.clamp(childDays, 1, 1000);
+		mostPeople = Math.clamp(mostPeople, 0, 1000);
 		workerPrice = Math.clamp(workerPrice, 0, 64);
 		mostWorkers = Math.clamp(mostWorkers, 0, 1000);
 		workSpeed = Math.clamp(workSpeed, 0.05f, 50f);

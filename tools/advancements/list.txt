@@ -830,6 +830,32 @@ city | town | gold_block | challenge | Rome Wasn't Built in a Day | See your hom
 homes | families | oak_sign | challenge | Fifty Front Doors | Live in a village with fifty homes | max/homes x 50 | diamond x 16
 plans_done | city | nether_star | challenge | From the Ground Up | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
+@ hearts | Hearts and Cradles | Someone for everyone, and the small feet that follow. | poppy | cherry_planks
+introduce | - | poppy | task | You Two Should Talk | Introduce two people of your home village to each other | family/met | dandelion x 8
+no_spark | introduce | dead_bush | task | So... Nice Weather | See an introduction go wrong | family/no_spark | cookie x 8
+match | introduce | pink_tulip | task | Love at Second Sight | Introduce two people who like each other | family/match | golden_carrot x 4
+match_many | match | rose_bush | goal | Village Matchmaker | Bring five couples together | family/match x 5 | emerald x 24
+match_most | match_many | peony | challenge | There's a Lid for Every Pot | Bring twenty couples together | family/match x 20 | diamond x 12
+odds | match | wither_rose | goal | Opposites Attract | Bring two people together who have little in common | family/against_odds | golden_apple
+wedding | match | firework_rocket | goal | Who Brought the Rings? | See a wedding in your home village | family/wedding | cake
+weddings | wedding | bell | challenge | Always the Guest | See ten weddings in your home village | family/wedding x 10 | firework_rocket x 32 + diamond x 4
+settled | wedding | oak_door | task | Over the Threshold | Give a young couple a home of their own | family/settled | white_bed + lantern x 4
+split | introduce | shears | task | It's Not You, It's Me | Part a couple. Was it worth it? | family/split | poisonous_potato
+born | - | cake | goal | Ten Tiny Toes | See a baby born in your home village | family/born | milk_bucket
+born_many | born | cookie | goal | Pitter-Patter | See ten babies born | family/born x 10 | cookie x 32
+born_most | born_many | jukebox | challenge | Standing Room Only | See fifty babies born | family/born x 50 | diamond_block
+siblings | born | rabbit_foot | goal | A Full Table | Have a family with four children | max/siblings x 4 | sweet_berries x 32
+grown | born | leather_boots | task | They Grow Up So Fast | See a child of your village grow up | family/grown | bread x 16
+grown_many | grown | bookshelf | goal | A New Generation | See twenty children grow up | family/grown x 20 | emerald_block x 2
+grandchild | grown | cornflower | challenge | The Family Tree | See someone who was born in your village have a baby | family/grandchild | enchanted_golden_apple
+school | born | book | goal | Hands Up, Who Knows? | Build a school | built/school | book x 8 + lectern
+taught | school | writable_book | task | Not Another Farmer | Choose what a child learns at school | family/taught | paper x 16
+skilled | taught | iron_pickaxe | goal | Head Start | See a child grow up who is already skilled at a job | family/skilled | iron_ingot x 16
+day_short | - | clock | task | Early Weekend | Give your people a short working day | family/day_short | honey_bottle x 4
+day_long | - | campfire | task | No Rest for the Weary | Ask your people for a long working day | family/day_long | torch x 32
+people | born_many | emerald | challenge | Everybody Knows Your Name | Live in a village of a hundred people | max/people x 100 | diamond x 16
+hearts_done | people | nether_star | challenge | And They Lived Happily | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16
 first_guest | - | lead | task | Mind the Tail | Take another player up on your dragon | together/pilot | cooked_beef x 16

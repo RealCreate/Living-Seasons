@@ -29,6 +29,8 @@ import java.util.List;
 public final class PersonScreen extends BookScreen {
 	private static final int PORTRAIT_W = 62, PORTRAIT_H = 88, ROW = 17;
 	private Page page;
+	/** Parting two people takes a second click. */
+	private boolean parting;
 
 	PersonScreen(Page page) {
 		super(Component.translatable("livingseasons.talk"));
@@ -37,6 +39,7 @@ public final class PersonScreen extends BookScreen {
 
 	void update(Page fresh) {
 		page = fresh;
+		parting = false;
 		rebuildWidgets();
 	}
 
@@ -92,6 +95,9 @@ public final class PersonScreen extends BookScreen {
 				PeopleClient.say(page.villager(), Choice.QUESTS);
 			}));
 		}
+		if (page.belongs() == Belongs.YES && !villager.isBaby()) {
+			addRenderableWidget(new Heart(person.partner().isPresent()));
+		}
 		hint(LEFT + PORTRAIT_W + 8, 74, 90, 22, gold(Component.translatable(person.feelingKey())), plain(Component.translatable("livingseasons.talk.mood.about")));
 		hint(LEFT + PORTRAIT_W + 8, 58, 90, 12, gold(Component.translatable(person.trait().key())), plain(Component.translatable(person.trait().key() + ".about")));
 	}
@@ -132,7 +138,8 @@ public final class PersonScreen extends BookScreen {
 		part(g, LEFT + 1, 134, 0, 160, 160, 7);
 		int y = 146;
 		for (Component line : family(person, villager)) {
-			y = text(g, line, LEFT + 4, y, PAGE_W - 8, Seals.INK, 2) + 2;
+			// Beside the first line is the heart.
+			y = text(g, line, LEFT + 4, y, PAGE_W - (y == 146 ? 24 : 8), Seals.INK, 2) + 2;
 		}
 		// What they say.
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.talk.says", person.name()), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
@@ -189,6 +196,40 @@ public final class PersonScreen extends BookScreen {
 		// This one is placed on the screen and not in the book.
 		int x0 = originX + Math.round((LEFT + 3) * scale), y0 = originY + Math.round(43 * scale);
 		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + (hat ? 0.28f : 0.04f), 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));
+	}
+
+	/** Beside the family: a way to find someone a partner, or to part two who live together. */
+	private final class Heart extends BookButton {
+		private final boolean couple;
+
+		Heart(boolean couple) {
+			super(LEFT + PAGE_W - 16, 143, 14, 13, Component.translatable("livingseasons.families." + (couple ? "split" : "introduce")));
+			this.couple = couple;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			if (!couple) {
+				WorkPages.ask(new net.livingseasons.people.FamilyPayloads.FamilyAsk(net.livingseasons.people.FamilyPayloads.FamilyAsk.Wish.PICK, page.villager(), 0));
+			} else if (parting) {
+				PeopleClient.say(page.villager(), Choice.SPLIT);
+			} else {
+				parting = true;
+			}
+		}
+
+		@Override
+		List<Component> lines() {
+			return List.of(gold(parting ? Component.translatable("livingseasons.families.split.sure") : getMessage()), plain(Component.translatable("livingseasons.families." + (couple ? "split" : "introduce") + ".about")));
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			int ink = parting ? Seals.RED : couple ? Seals.FADED : Seals.GREEN;
+			g.fill(bookX, bookY, bookX + bookW, bookY + bookH, lit() ? 0xB0F6D676 : ink & 0xFFFFFF | 0x28000000);
+			g.outline(bookX, bookY, bookW, bookH, ink);
+			g.text(font, couple ? "\u2716" : "\u2764", bookX + 4, bookY + 3, ink, false);
+		}
 	}
 
 	/** Something to say. */

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/grown","display":{"icon":{"id":"minecraft:cornflower"},"title":"The Family Tree","description":"See someone who was born in your village have a baby","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

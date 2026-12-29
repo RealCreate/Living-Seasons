@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/introduce","display":{"icon":{"id":"minecraft:dead_bush"},"title":"So... Nice Weather","description":"See an introduction go wrong","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

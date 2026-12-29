@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/introduce","display":{"icon":{"id":"minecraft:pink_tulip"},"title":"Love at Second Sight","description":"Introduce two people who like each other","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

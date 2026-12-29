@@ -77,7 +77,7 @@ They only work inside the edge of a post, and never take down a house.
 - **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
 - **Together it goes faster.** Two at one place take half the time and a tenth less on top. It adds up to four people.
 - **Tools and armor.** Give them better ones on their page. Tools wear out; they fetch the next one from the storehouse.
-- **Food.** Each worker eats one meal a day from the storehouse. Without it everything takes twice as long. They work in the morning and in the afternoon, with a break at noon.
+- **Food.** Each worker eats one meal a day from the storehouse. Without it everything takes twice as long. They work in the morning and in the afternoon, with a break at noon. [You choose how long](#families).
 - They go on while you are far away, as long as you are in the game.
 
 ### The mine
@@ -114,18 +114,40 @@ Click the post in front to see how deep it is.
 
 Hire a builder, and they hand you the **Builder's Book**. Hold it and right-click:
 
-1. **Choose what to build**: homes in three sizes, a storehouse, field, pen, barn, mine and smithy, or a well, lamps, market stall, watchtower, landmark, chapel and hall. There are 24 designs of each in every style, and you can choose the wood, the color, and what the family does for a living.
+1. **Choose what to build**: homes in three sizes, a storehouse, field, pen, barn, mine, smithy and school, or a well, lamps, market stall, watchtower, landmark, chapel and hall. There are 24 designs of each in every style, and you can choose the wood, the color, and what the family does for a living.
 2. **Find a place.** You see the building see-through in the world. Green tint: it can stand there. Red: it can't, and the line above your hotbar says why. Turn around to turn it. Right-click to build, or sneak and right-click for another design.
 3. **Watch.** Builders fetch wood and stone from the storehouse, level the ground, put up scaffolding and build block by block. If something is missing, the others go and look for it. You can also click the Builder's Chest in front and give what you carry.
 4. **Say hello.** A family moves into every new home.
 
 ![A house is being built](../pictures/builders-at-work.jpg)
 
-- **Better builders build more.** An apprentice builds small homes and simple things, a skilled one family homes, barns, mines and watchtowers, and an expert large homes, chapels and halls. One who knows how is enough, then all builders help.
+- **Better builders build more.** An apprentice builds small homes and simple things, a skilled one family homes, barns, mines, schools and watchtowers, and an expert large homes, chapels and halls. One who knows how is enough, then all builders help.
 - **Your village's own style is free.** You learn others by visiting villages that look like that.
 - **Any wood and any plain stone will do**, whatever the house looks like. Sand becomes glass, and wool is dyed for you.
 - **Changed your mind?** Stop it at the chest, and everything is taken down and given back.
 - Whole trees in the way are felled, and the logs go to the storehouse. What you built yourself is never touched: the place just turns red.
+
+### Families
+
+![A wedding on the village square](../pictures/village-wedding.jpg)
+
+Press **V**, **Home village**, **Families**.
+
+![The Families page](../pictures/village-families.png)
+
+- **Find someone a partner.** Click one of the singles, and hearts show who might suit them. Click one of those to introduce them. It can go wrong, whatever the hearts say: then both want to be left alone for a day or two.
+- **A match earns you 20 points** with the village, and the wedding is on the square at the next noon.
+- **They stay together for life.** You can part a couple on the page where you talk to one of them, but it makes both very sad and costs 60 points.
+- **Children come to happy couples with a home of their own**, not to beds and bread. Some want one child, others up to five, with a few days between them. The larger the village and the better the mood, the more babies there are.
+- **A home first.** If there are more couples than homes, the young ones wait, and the village tells you. The next home your builders finish is theirs.
+- **Children grow up in three days.** Until then they follow a parent who works and learn that job. Once they are grown up they know a little of it, and work for you for free.
+- **Build a school** (from step Hamlet on), and you choose what each child learns, twice as fast.
+
+![Children at their desks in the school](../pictures/village-school.jpg)
+
+- **Short, normal or long working days.** In their free time couples meet and people get happier. Long days bring in more, but workers get unhappy, and unhappy couples have no children.
+
+This is only for the people of your home village. Everyone else, and every breeder, iron farm and trading hall, works as in Minecraft. A breeder in your home village keeps working too: whoever is shut in has children by the rules of the game.
 
 ### From camp to city
 
@@ -168,6 +190,8 @@ One home village runs for each player who is in the game, 8 at most. In `config/
 For workers: `workers` (false: nobody can be hired), `workerPrice` (12), `mostWorkers` (24 in each village), `workSpeed` and `workLearning` (1 is normal, 2 twice as fast) and `workersEat`.
 
 For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time), `buildingCost` (0.5 is half of what is in the walls, 1 all of it, 0 nothing) and `buildingUneven` (5 blocks between the highest and the lowest ground).
+
+For families: `families` (false: children need beds and bread as in Minecraft), `babies` (1, how likely they are), `babyPause` (3 days between two of a couple), `childDays` (3 until they are grown up) and `mostPeople` (no more babies above 120).
 
 ## What a village thinks of you
 

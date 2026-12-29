@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hearts/match","display":{"icon":{"id":"minecraft:wither_rose"},"title":"Opposites Attract","description":"Bring two people together who have little in common","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
