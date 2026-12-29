@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.61.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The Star Compass has a new look:** a misty night sky with stars, a worn silver-violet ring with a star shard on each side, and a glowing needle that is easier to read.
+
 ## 1.61.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.
