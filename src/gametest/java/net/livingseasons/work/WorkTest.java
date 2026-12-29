@@ -673,6 +673,11 @@ public class WorkTest implements FabricClientGameTest {
 				context.waitTicks(30);
 				shot(context, "photo_ghost_" + v[2], true);
 			}
+			on(server, p -> {
+				p.getAbilities().flying = false;
+				p.onUpdateAbilities();
+				return 0;
+			});
 			server.runCommand("gamemode " + mode.getName() + " @p");
 		}
 		server.runCommand("tp @p %d %d %d 0 24".formatted(x, y + 4, z - 18));
