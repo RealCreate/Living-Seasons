@@ -42,6 +42,7 @@
 			"net.livingseasons.client.settings.SettingsTest",
 			"net.livingseasons.client.jade.JadeTest",
 			"net.livingseasons.test.RenderersTest",
+			"net.livingseasons.client.maps.MapsTest",
 			"net.livingseasons.test.DangerTest",
 			"net.livingseasons.test.FarmsTest",
 			"net.livingseasons.test.VillagersTest",

@@ -36,11 +36,12 @@ JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder> LS_SMOKE=1 LS_ONLY=ViewersTest ./gra
 
 ### Other mods
 
-Mod Menu, Sodium and Jade are compiled against in the same way, and none of them is needed to run.
+Mod Menu, Sodium, Jade, Xaero's maps and JourneyMap are compiled against in the same way, and none of them is needed to run.
 
 - **A new setting** in `SeasonsConfig` also needs a place in `client/settings/SettingsScreen` and the texts `livingseasons.settings.<field>` and `.tip`. `SettingsTest` fails without them.
 - **Sodium** builds the chunks with its own code, so whatever changes in `SectionCompilerMixin` also has to happen in `client/mixin/sodium`. Those mixins do nothing when a new Sodium has moved its code, so look at the pictures of `RenderersTest` after an update of Sodium. It takes a shader pack in `LS_SHADER=<file>` when Iris is there too.
 - **Jade** shows the lines from `client/jade`. `JadeTest` takes pictures of them.
+- **Xaero's maps and JourneyMap** get their colors from `client/mixin/maps` and their runestones from `client/maps`. `MapsTest` takes pictures of either, with `LS_PART=land` of a real world.
 
 ## Releases
 

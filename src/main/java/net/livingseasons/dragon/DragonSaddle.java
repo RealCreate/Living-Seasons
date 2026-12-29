@@ -64,8 +64,8 @@ public final class DragonSaddle {
 	}
 
 	public static final int BAGS = 27;
-	/** How high over the seat of the one in front the second one is, and how far behind it. In blocks, for a size of 1. */
-	static final double SEAT = 0.525, SECOND_UP = 0.25, SECOND_BACK = -0.62;
+	/** Where people sit, in blocks for a size of 1: how high, how far ahead of the middle of the body the one in front is, and how much higher and how far ahead the second one. */
+	static final double SEAT = 0.525, FRONT = 0.68, SECOND_UP = 0.25, SECOND = 0.04;
 	private static final double INVITE = 16;
 
 	public static final Map<Look, Item> ITEMS;

@@ -65,7 +65,7 @@ def shape():
     # The spines where people sit are a bone of their own: a dragon saddle covers them.
     ridge = bone("ridge", "body", (0, 0, 0))
     for i, (z, h) in enumerate(((-18, 5), (-12, 7), (-6, 7), (6, 5), (11, 4))):
-        spike(ridge if z >= -6 else body, -7 if z > 0 else -9 if -17 <= z <= -8 else -8, z, h)
+        spike(ridge, -7 if z > 0 else -9 if -17 <= z <= -8 else -8, z, h)
     saddle = bone("saddle", "body", (0, -7, -1))
     box(saddle, (-5, -2, -3), (10, 2, 9), "leather")
     box(saddle, (-5, -5, 4), (10, 3, 2), "leather")

@@ -37,70 +37,76 @@ CLOTH = {"traveler": 0xA8432F, "northern": 0x4F6E8C, "royal": 0x7A1FA0, "voidfor
 
 
 def shape():
-    s = bone("saddle", None, (0, -3, 0))
-    # The cloth under it all, and what hangs down on both sides.
-    box(s, (-9, -9, -5), (18, 2, 20), "blanket")
-    pair("drop_*", "saddle", (9, -8, -4), (0, 0, -0.09), [((-0.4, 0, 0), (1, 13, 18), "drop")])
-    box(s, (-8.5, -8.2, -1), (17, 17, 3), "girth")
-    # The front seat, with a pommel to hold on to.
-    box(s, (-5, -11, -4), (10, 2, 9), "seat")
-    pair("skirt_*", "saddle", (5, -10, -3), (0, 0, 0.35), [((0, 0, 0), (5, 1, 7), "seat")])
-    box(s, (-3, -14, -6), (6, 5, 2), "leather")
-    box(s, (-2, -16, -6), (4, 2, 2), "metal")
-    cantle = bone("cantle", "saddle", (0, -10, 4))
+    # The wings grow out of the shoulders at z = -14 to -9 and their skin runs along the back from there to the hips, at
+    # y = -7. So nothing may stand out over the sides at that height: the cloth hangs down in front of the wings and
+    # again below them, and what is on the back stays narrow.
+    s = bone("saddle", None, (0, 0, 0))
+    box(s, (-9.5, -10, -20), (19, 1, 5), "blanket")
+    box(s, (-5.5, -9.8, -15), (11, 1, 9), "blanket")
+    box(s, (-7, -9, -6), (14, 2, 20), "blanket")
+    pair("apron_*", "saddle", (9.3, -10, -20), (0, 0, -0.05), [((0, 0, 0), (1, 10, 5), "drop")])
+    pair("drop_*", "saddle", (8.1, -4, -5.5), (0, 0, -0.02), [((0, 0, 0), (1, 12, 8), "drop")])
+    box(s, (-7.5, -7.5, -1), (15, 15, 3), "girth")
+    box(s, (-8.5, -5, -20.5), (17, 2, 5), "strap")
+    # The front seat is on the shoulders, between the wings, with a pommel to hold on to.
+    box(s, (-5, -11, -15), (10, 2, 9), "seat")
+    box(s, (-3, -14, -17), (6, 5, 2), "leather")
+    box(s, (-2, -16, -17), (4, 2, 2), "metal")
+    cantle = bone("cantle", "saddle", (0, -10, -7))
     cantle["rot"][0] = -0.18
     box(cantle, (-5, -5, 0), (10, 5, 2), "back")
     # The second seat: on a frame, so that whoever sits there sees over the one in front.
-    box(s, (-5, -13, 7), (10, 5, 8), "frame")
-    box(s, (-5, -15, 6.5), (10, 2, 8), "cushion")
-    pair("grip_*", "saddle", (5, -15, 7), (0, 0, 0), [((0, -2, 0), (1, 1, 6), "metal"), ((0, -1, 0), (1, 5, 1), "metal"), ((0, -1, 5), (1, 5, 1), "metal")])
-    rest = bone("rest", "saddle", (0, -13, 14.5))
+    box(s, (-5, -13, -4), (10, 5, 8), "frame")
+    box(s, (-5, -15, -4.5), (10, 2, 8), "cushion")
+    pair("grip_*", "saddle", (5, -15, -4), (0, 0, 0), [((0, -2, 0), (1, 1, 6), "metal"), ((0, -1, 0), (1, 5, 1), "metal"), ((0, -1, 5), (1, 5, 1), "metal")])
+    rest = bone("rest", "saddle", (0, -13, 3.5))
     rest["rot"][0] = -0.12
     box(rest, (-5, -9, 0), (10, 9, 2), "back")
-    # The bags stand behind it on a board, and a roll of cloth lies on them.
-    box(s, (-9, -10, 16), (18, 2, 9), "frame")
-    pair("bag_*", "saddle", (5.5, -10, 20.5), (0, 0, 0.1), [((-3.5, -6, -4), (8, 9, 8), "bag"), ((-4, -7, -4.5), (9, 3, 9), "flap"), ((3.9, -2, -1), (1, 3, 2), "metal")])
-    box(s, (-7, -21, 18), (14, 5, 5), "roll")
+    # The bags stand behind it on a board, before the tail begins, and a roll of cloth lies on them.
+    box(s, (-7.5, -10, 5), (15, 1, 9), "frame")
+    pair("bag_*", "saddle", (4.4, -12, 9.5), (0, 0, 0.05), [((-3.5, -6, -4), (7, 8, 8), "bag"), ((-4, -7, -4.5), (8, 3, 9), "flap"), ((2.9, -2, -1), (1, 3, 2), "metal")])
+    box(s, (-7, -23, 7), (14, 5, 5), "roll")
     # Stirrups.
-    pair("stirrup_*", "saddle", (9.5, -7, -1), (0, 0, -0.05), [((0.6, 0, 0.5), (1, 9, 1), "strap"), ((0, 9, -1), (2, 1, 4), "metal"), ((0, 6, -1), (2, 3, 1), "metal"), ((0, 6, 2), (2, 3, 1), "metal")])
+    pair("stirrup_*", "saddle", (10, -9, -18.5), (0, 0, -0.05), [((0.6, 0, 0.5), (1, 9, 1), "strap"), ((0, 9, -1), (2, 1, 4), "metal"), ((0, 6, -1), (2, 3, 1), "metal"), ((0, 6, 2), (2, 3, 1), "metal")])
     shape_looks()
 
 
 def shape_looks():
     # A lantern, a coil of rope and a pan.
     t = bone("look_traveler", "saddle", (0, 0, 0))
-    box(t, (-0.5, -23, 25), (1, 14, 1), "wood")
-    box(t, (-0.5, -23, 26), (1, 1, 4), "wood")
-    lamp = bone("lamp", "look_traveler", (0, -22, 29))
+    box(t, (-0.5, -25, 14), (1, 17, 1), "wood")
+    box(t, (-0.5, -25, 15), (1, 1, 4), "wood")
+    lamp = bone("lamp", "look_traveler", (0, -24, 18))
     box(lamp, (-2, 1, -2), (4, 1, 4), "metal")
     box(lamp, (-1.5, 2, -1.5), (3, 4, 3), "lamp")
     box(lamp, (-2, 6, -2), (4, 1, 4), "metal")
-    coil = bone("coil", "look_traveler", (-10.3, -11, 20.5))
+    coil = bone("coil", "look_traveler", (-8.7, -13.5, 9.5))
     box(coil, (-1, -3, -3), (2, 6, 6), "rope")
     # Fur, round shields and tusks.
     n = bone("look_northern", "saddle", (0, 0, 0))
-    box(n, (-6, -12, -3.5), (12, 1, 8), "fur")
-    pair("mane_*", "look_northern", (6, -12, -3.5), (0, 0, 0.25), [((-0.5, 0, 0), (1, 5, 8), "furry")])
-    box(n, (-6, -23.5, 14), (12, 3, 4), "fur")
-    pair("shield_*", "look_northern", (11, -11.5, 20.5), (0, 0, 0.1), [((0, -5, -5), (1, 10, 10), "shield"), ((0.6, -1.5, -1.5), (1, 3, 3), "metal")])
-    pair("tusk_*", "look_northern", (3, -12, -5.5), (0.5, 0, 0.55), [((-1, -6, -1), (2, 6, 2), "bone")])
+    box(n, (-5.5, -12, -14.5), (11, 1, 8), "fur")
+    pair("mane_*", "look_northern", (5.5, -12, -14.5), (0, 0, 0.1), [((-0.5, 0, 0), (1, 3, 8), "furry")])
+    box(n, (-6, -23.5, 3), (12, 3, 4), "fur")
+    pair("shield_*", "look_northern", (8.6, -13.5, 9.5), (0, 0, 0.05), [((0, -5, -5), (1, 10, 10), "shield"), ((0.6, -1.5, -1.5), (1, 3, 3), "metal")])
+    pair("tusk_*", "look_northern", (3, -12, -16.5), (0.5, 0, 0.55), [((-1, -6, -1), (2, 6, 2), "bone")])
     pair("tusk_tip_*", "tusk_*", (0, -6, 0), (0.55, 0, -0.5), [((-0.5, -5, -0.5), (1, 5, 1), "bone")])
     # A crown on the high back, and two banners in the wind.
     r = bone("look_royal", "saddle", (0, 0, 0))
-    box(r, (-6, -24, 15.5), (12, 2, 2), "metal")
-    box(r, (-1.5, -29, 15), (3, 5, 3), "jewel")
-    pair("point_*", "look_royal", (4, -24, 16.5), (0, 0, 0.18), [((-1, -3, -1), (2, 3, 2), "metal"), ((-0.5, -5, -0.5), (1, 2, 1), "metal")])
-    pair("pole_*", "look_royal", (8.5, -10, 24.5), (-0.28, 0, 0.16), [((-0.5, -22, -0.5), (1, 23, 1), "metal"), ((-1, -24, -1), (2, 2, 2), "metal")])
+    box(r, (-6, -24, 4.5), (12, 2, 2), "metal")
+    box(r, (-1.5, -29, 4), (3, 5, 3), "jewel")
+    pair("point_*", "look_royal", (4, -24, 5.5), (0, 0, 0.18), [((-1, -3, -1), (2, 3, 2), "metal"), ((-0.5, -5, -0.5), (1, 2, 1), "metal")])
+    pair("pole_*", "look_royal", (6.8, -10, 13.5), (-0.28, 0, 0.16), [((-0.5, -22, -0.5), (1, 23, 1), "metal"), ((-1, -24, -1), (2, 2, 2), "metal")])
     pair("banner_*", "pole_*", (0, -21, 0.5), (0.28, 0, -0.1), [((0, 0, 0), (0, 11, 14), "banner", ["east"])])
     # Crystals of amber grow out of dark plates.
     v = bone("look_voidforged", "saddle", (0, 0, 0))
-    box(v, (-4, -17, -7), (8, 7, 1), "plate")
-    for name, x, y, z, rx, rz, h in (("a", 0, -22, 16, -0.25, 0, 9), ("b", 3.5, -21, 16, -0.25, 0.4, 7), ("c", -3.5, -21, 16, -0.25, -0.4, 7), ("d", 6, -18, 16, -0.2, 0.8, 5), ("e", -6, -18, 16, -0.2, -0.8, 5)):
+    box(v, (-4, -17, -18), (8, 7, 1), "plate")
+    for name, x, y, z, rx, rz, h in (("a", 0, -22, 5, -0.25, 0, 9), ("b", 3.5, -21, 5, -0.25, 0.4, 7), ("c", -3.5, -21, 5, -0.25, -0.4, 7), ("d", 6, -18, 5, -0.2, 0.8, 5), ("e", -6, -18, 5, -0.2, -0.8, 5)):
         shard = bone("shard_" + name, "look_voidforged", (x, y, z))
         shard["rot"][:] = [rx, 0, rz]
         box(shard, (-1, -h, -1), (2, h, 2), "crystal")
         box(shard, (-0.5, -h - 2, -0.5), (1, 2, 1), "crystal")
-    pair("plate_*", "look_voidforged", (9.6, -9, -4), (0, 0, -0.35), [((0, 0, 0), (1, 6, 6), "plate"), ((0.2, 1, 6.5), (1, 5, 6), "plate"), ((0.4, 2, 13), (1, 4, 5), "plate")])
+    pair("plate_*", "look_voidforged", (10.1, -10.4, -20.5), (0, 0, -0.12), [((0, 0, 0), (1, 6, 6), "plate")])
+    pair("guard_*", "look_voidforged", (9, -4, -5.5), (0, 0, -0.06), [((0, 0, 0), (1, 5, 4), "plate"), ((0, 1, 4), (1, 5, 4), "plate")])
 
 
 # --- Painting ---

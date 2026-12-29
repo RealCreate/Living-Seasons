@@ -108,6 +108,9 @@ public final class SeasonsConfig {
 	/** The ring below the dial that turns with you, with the four winds, degrees and your waypoints. */
 	public boolean compassRing = true;
 
+	/** The runestones you have woken as markers on Xaero's World Map and JourneyMap, when one of them is installed. */
+	public boolean runestonesOnMaps = true;
+
 	/** The name of a biome or dimension, for a moment after you enter it. */
 	public boolean placeTitles = true;
 

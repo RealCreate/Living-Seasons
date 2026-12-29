@@ -64,7 +64,7 @@ final class SaddleLayer extends RenderLayer<DragonRenderState, DragonModel> {
 	/** It hangs on the body of the dragon, and some of it swings. */
 	private static final class Model extends EntityModel<DragonRenderState> {
 		private final Map<DragonSaddle.Look, ModelPart> looks = new EnumMap<>(DragonSaddle.Look.class);
-		private final ModelPart lamp, dropLeft, dropRight, stirrupLeft, stirrupRight, bannerLeft, bannerRight;
+		private final ModelPart lamp, apronLeft, apronRight, dropLeft, dropRight, stirrupLeft, stirrupRight, bannerLeft, bannerRight;
 
 		Model(ModelPart root) {
 			super(root);
@@ -73,6 +73,8 @@ final class SaddleLayer extends RenderLayer<DragonRenderState, DragonModel> {
 				looks.put(look, saddle.getChild("look_" + look.id));
 			}
 			lamp = looks.get(DragonSaddle.Look.TRAVELER).getChild("lamp");
+			apronLeft = saddle.getChild("apron_left");
+			apronRight = saddle.getChild("apron_right");
 			dropLeft = saddle.getChild("drop_left");
 			dropRight = saddle.getChild("drop_right");
 			stirrupLeft = saddle.getChild("stirrup_left");
@@ -92,6 +94,8 @@ final class SaddleLayer extends RenderLayer<DragonRenderState, DragonModel> {
 			float flap = air * (0.12f + 0.06f * Mth.sin(time * 0.5f)) + walk * 0.05f * (1 + step) + 0.01f * Mth.sin(time * 0.07f);
 			dropLeft.zRot -= flap;
 			dropRight.zRot += flap;
+			apronLeft.zRot -= flap * 0.6f;
+			apronRight.zRot += flap * 0.6f;
 			stirrupLeft.xRot += air * 0.35f + walk * 0.18f * step;
 			stirrupRight.xRot += air * 0.35f - walk * 0.18f * step;
 			float wind = 0.12f + 0.2f * air;

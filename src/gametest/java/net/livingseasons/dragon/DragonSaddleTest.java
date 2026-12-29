@@ -39,7 +39,7 @@ import java.util.List;
 
 import static net.livingseasons.test.DragonTest.on;
 
-/** The saddles made for dragons: LS_ONLY=DragonSaddleTest. LS_PART=acts (the default) checks them, LS_PART=looks takes pictures, LS_SCENES picks from each|colors|pair|ride. */
+/** The saddles made for dragons: LS_ONLY=DragonSaddleTest. LS_PART=acts (the default) checks them, LS_PART=looks takes pictures, LS_SCENES picks from each|fit|colors|pair|ride, and LS_GROWTH=1 to 3 is the size of the dragon for the pair. */
 public class DragonSaddleTest implements FabricClientGameTest {
 	private static final int Y = 191;
 	private static final String SCENES = System.getenv().getOrDefault("LS_SCENES", "each|colors|pair|ride");
@@ -200,7 +200,7 @@ public class DragonSaddleTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		on(server, p -> {
 			float s = d.size();
-			Vec3 way = new Vec3(0.5, Y + (1.69 - 0.25 + 0.75) * s, 7 - 1.28 * s).subtract(p.getEyePosition());
+			Vec3 way = new Vec3(0.5, Y + (1.69 - 0.25 + 0.75) * s, 7 - 0.6 * s).subtract(p.getEyePosition());
 			p.teleportTo(p.level(), p.getX(), p.getY(), p.getZ(), java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), true);
 			return 0;
 		});
@@ -307,8 +307,11 @@ public class DragonSaddleTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			view(context, look.id + "_air", 130, 12, 6, 0);
 		}
+		if (SCENES.contains("fit")) {
+			fit(context, server);
+		}
 		if (SCENES.contains("pair")) {
-			pair(context, server);
+			pair(context, server, Float.parseFloat(System.getenv().getOrDefault("LS_GROWTH", "1.4")));
 		}
 		context.getInput().pressKey(o -> o.keyToggleGui);
 		if (SCENES.contains("colors")) {
@@ -372,8 +375,46 @@ public class DragonSaddleTest implements FabricClientGameTest {
 	}
 
 	/** Two riders seen from the side. */
-	private static void pair(ClientGameTestContext context, TestServerContext server) {
+	/** Whether a saddle keeps out of the way of the wings: folded, and at every part of a beat, on the smallest and the largest dragon that wears one. */
+	private static void fit(ClientGameTestContext context, TestServerContext server) {
+		DragonSaddle.Look[] looks = DragonSaddle.Look.values();
+		for (int i = 0; i < 5; i++) {
+			DragonSaddle.Look look = looks[i % 4];
+			float growth = i == 4 ? 3 : i == 1 ? 1 : 1.4f;
+			on(server, p -> {
+				clean(p);
+				p.setGameMode(GameType.SPECTATOR);
+				p.teleportTo(0.5, Y + 8, -10);
+				Dragon d = make(p, DragonKind.FROST, growth, 0.5, 0.5, 0);
+				d.setItemSlot(EquipmentSlot.SADDLE, saddle(look));
+				DragonTest.still(d, 0);
+				return 0;
+			});
+			context.waitTicks(25);
+			String name = "fit_" + look.id + (i == 4 ? "_ancient" : "");
+			double far = i == 4 ? 1.6 : 1;
+			view(context, name + "_side", 90, 9 * far, 3.4 * far, 0.2);
+			view(context, name + "_top", 90, 0.6, 11 * far, 0.2);
+			on(server, p -> {
+				p.level().getEntitiesOfClass(Dragon.class, new AABB(p.blockPosition()).inflate(40)).forEach(d -> {
+					d.snapTo(0.5, Y + 5, 0.5, 0, 0);
+					d.setFlying(true);
+				});
+				return 0;
+			});
+			context.waitTicks(30);
+			for (int beat = 0; beat < 5; beat++) {
+				view(context, name + "_air" + beat, beat % 2 == 0 ? 90 : 150, 9 * far, 5.5 * far, 0.2);
+				context.waitTicks(3);
+			}
+			view(context, name + "_airtop", 90, 0.6, 12 * far, 0.2);
+		}
+	}
+
+	private static void pair(ClientGameTestContext context, TestServerContext server, float growth) {
 		DragonTest.look = null;
+		String name = "pair" + (growth == 1 ? "_young" : growth == 3 ? "_ancient" : "");
+		double far = growth == 3 ? 1.5 : 1;
 		Bot[] pilot = new Bot[1];
 		on(server, p -> {
 			clean(p);
@@ -382,7 +423,7 @@ public class DragonSaddleTest implements FabricClientGameTest {
 			Skills.set(anna, DragonTest.skilled());
 			anna.teleportTo(0.5, Y, -3);
 			p.setGameMode(GameType.SPECTATOR);
-			Dragon d = make(anna, DragonKind.TIDE, 1.4f, 0.5, 0.5, 0);
+			Dragon d = make(anna, DragonKind.TIDE, growth, 0.5, 0.5, 0);
 			d.setItemSlot(EquipmentSlot.SADDLE, saddle(DragonSaddle.Look.TRAVELER));
 			DragonTest.still(d, 0);
 			Bands.join(anna, Role.WREN, null);
@@ -404,8 +445,20 @@ public class DragonSaddleTest implements FabricClientGameTest {
 		});
 		context.waitTicks(20);
 		context.runOnClient(mc -> mc.options.fov().set(38));
-		view(context, "pair_side", 80, 7.5, 4.4, -0.2);
-		view(context, "pair_front", 40, 8, 5.2, 0);
+		view(context, name + "_side", 80, 7.5 * far, 4.4 * far, -0.2);
+		view(context, name + "_front", 40, 8 * far, 5.2 * far, 0);
+		view(context, name + "_top", 90, 0.6 * far, 11 * far, 0.2);
+		on(server, p -> {
+			Dragon d = p.level().getEntitiesOfClass(Dragon.class, new AABB(p.blockPosition()).inflate(40)).getFirst();
+			d.snapTo(0.5, Y + 5, 0.5, 0, 0);
+			d.setFlying(true);
+			return 0;
+		});
+		context.waitTicks(30);
+		for (int beat = 0; beat < 4; beat++) {
+			view(context, name + "_air" + beat, beat % 2 == 0 ? 90 : 140, 9 * far, 5 * far, 0);
+			context.waitTicks(3);
+		}
 		on(server, p -> {
 			pilot[0].leave();
 			return 0;

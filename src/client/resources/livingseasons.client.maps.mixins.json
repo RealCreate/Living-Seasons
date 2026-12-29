@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "net.livingseasons.client.mixin.maps",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"JourneyMapColorsMixin",
+		"XaeroCacheMixin",
+		"XaeroMinimapColorsMixin",
+		"XaeroWorldMapColorsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

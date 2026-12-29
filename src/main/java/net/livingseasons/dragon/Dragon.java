@@ -1271,7 +1271,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	/** Where a line from an eye meets the bags of its saddle, or null. */
 	public @Nullable Vec3 touchedBags(Vec3 from, Vec3 way, double reach) {
 		float s = size() * getScale();
-		double up = 0.85 * s, back = -1.28 * s;
+		double up = 0.85 * s, back = -0.6 * s;
 		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * (slope + haunch * 0.55);
 		Vec3 bags = position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - (1 - air) * (CROUCH + sink + haunch * 8 + lie * 12) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
@@ -1320,7 +1320,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		boolean second = pilot == null ? getPassengers().indexOf(passenger) > 0 : passenger != pilot;
 		boolean high = second && hasDragonSaddle();
 		double up = (seat() + (high ? DragonSaddle.SECOND_UP : 0)) * s;
-		double back = (high ? DragonSaddle.SECOND_BACK : second ? -0.95 : 0.05) * s;
+		double back = (hasDragonSaddle() ? second ? DragonSaddle.SECOND : DragonSaddle.FRONT : second ? -0.95 : 0.05) * s;
 		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * slope;
 		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * (CROUCH + sink) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));

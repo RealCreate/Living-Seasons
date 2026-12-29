@@ -75,6 +75,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * Runestones: touch one to wake it, then travel between all that you have woken. Only a
@@ -142,6 +143,8 @@ public final class Runestones {
 	}
 
 	private static final Map<UUID, Journey> JOURNEYS = new HashMap<>();
+	/** The stones that each connected player was last told about. */
+	private static final Map<Object, List<StoneBook.Stone>> TOLD = new WeakHashMap<>();
 
 	private Runestones() {
 	}
@@ -152,6 +155,7 @@ public final class Runestones {
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(RunePayloads.OpenMap.TYPE, RunePayloads.OpenMap.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(RunePayloads.Known.TYPE, RunePayloads.Known.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(RunePayloads.Land.TYPE, RunePayloads.Land.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(RunePayloads.Effect.TYPE, RunePayloads.Effect.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RunePayloads.Travel.TYPE, RunePayloads.Travel.CODEC);
@@ -169,6 +173,7 @@ public final class Runestones {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			JOURNEYS.clear();
+			TOLD.clear();
 			LandSketch.clear();
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
@@ -210,6 +215,18 @@ public final class Runestones {
 			}
 		}
 		return out;
+	}
+
+	/** Keeps the maps of other mods up to date: a new stone, another name, a stone that is gone. */
+	private static void tellKnown(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			List<StoneBook.Stone> known = known(player);
+			if (!known.equals(TOLD.getOrDefault(player.connection, List.of())) && ServerPlayNetworking.canSend(player, RunePayloads.Known.TYPE)) {
+				TOLD.put(player.connection, known);
+				ServerPlayNetworking.send(player, new RunePayloads.Known(known.stream()
+					.map(stone -> new RunePayloads.Entry(stone.id(), stone.name(), stone.dimension(), stone.pos(), stone.kind(), stone.rock(), 0, false)).toList()));
+			}
+		}
 	}
 
 	// --- Touching a stone ---
@@ -431,6 +448,9 @@ public final class Runestones {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 20 == 0) {
+			tellKnown(server);
+		}
 		if (JOURNEYS.isEmpty()) {
 			return;
 		}
