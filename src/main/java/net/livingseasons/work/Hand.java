@@ -327,6 +327,15 @@ final class Hand {
 				return true;
 			}
 		}
+		if (job == Job.BUILDER && store == null && !bag().isEmpty()) {
+			// A camp has no storehouse yet: the trees in the way go into the house, and what is too much stays at the site.
+			List<ItemStack> left = Builds.useUp(level, town(), bag());
+			if (left.size() >= rank().bag) {
+				left.forEach(stack -> self.spawnAtLocation(level, stack));
+				left = List.of();
+			}
+			self.setAttached(Work.BAG, List.copyOf(left));
+		}
 		if (bag().size() >= rank().bag) {
 			doing = Component.translatable("livingseasons.doing." + (store == null ? "no_store" : "full")).withStyle(net.minecraft.ChatFormatting.RED);
 			return false;

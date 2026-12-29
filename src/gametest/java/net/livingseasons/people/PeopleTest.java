@@ -946,6 +946,11 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(15);
 		check(on(server, p -> p.getInventory().contains(i -> i.is(net.livingseasons.work.Builds.BOOK))), "The builder brings the book");
 		shot(context, "people_camp_hire", false);
+		// A bag full of logs must not stop a builder who has no storehouse.
+		on(server, p -> {
+			p.level().getEntity(id).setAttached(net.livingseasons.work.Work.BAG, java.util.stream.Stream.of("oak", "birch", "spruce", "cherry", "acacia").map(w -> new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(w + "_log")), 64)).toList());
+			return 0;
+		});
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		String own = on(server, p -> Blueprint.style(p.level(), Towns.get(p.level().getServer(), town)));
 		int homes = on(server, p -> Towns.homes(p.level(), Towns.get(p.level().getServer(), town)));

@@ -459,6 +459,31 @@ public final class Builds {
 		openSite(player, plot);
 	}
 
+	/** Gives what someone carries to the building sites of a village. Returns what none of them needs. */
+	static List<ItemStack> useUp(ServerLevel level, String town, List<ItemStack> bag) {
+		List<ItemStack> left = new ArrayList<>(bag.stream().map(ItemStack::copy).toList());
+		for (Plot plot : Plot.of(level.getServer(), town)) {
+			boolean any = false;
+			for (Stuff stuff : Stuff.values()) {
+				for (ItemStack stack : left) {
+					int worth = plot.lacks(stuff) > 0 ? worth(stack, stuff) : 0;
+					if (worth > 0) {
+						int n = Math.min(stack.getCount(), (plot.lacks(stuff) + worth - 1) / worth);
+						stack.shrink(n);
+						plot = plot.give(stuff, n * worth);
+						any = true;
+					}
+				}
+			}
+			if (any) {
+				plot.save(level.getServer());
+				MISSING.remove(town);
+			}
+		}
+		left.removeIf(ItemStack::isEmpty);
+		return left;
+	}
+
 	/** Everything a player carries that the building still needs. What they hold in their hands and in the hotbar stays theirs until last. */
 	private static Plot give(ServerPlayer player, Plot plot) {
 		Inventory bag = player.getInventory();

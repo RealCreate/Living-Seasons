@@ -77,7 +77,7 @@ public final class Work {
 	public static final AttachmentType<Worker> WORKER = AttachmentRegistry.<Worker>create(LivingSeasons.id("worker"), b -> b
 		.persistent(Worker.CODEC).syncWith(Worker.STREAM_CODEC, AttachmentSyncPredicate.all()));
 	static final AttachmentType<ItemStack> TOOL = AttachmentRegistry.<ItemStack>create(LivingSeasons.id("worker_tool"), b -> b.persistent(ItemStack.OPTIONAL_CODEC));
-	static final AttachmentType<List<ItemStack>> BAG = AttachmentRegistry.<List<ItemStack>>create(LivingSeasons.id("worker_bag"), b -> b.persistent(ItemStack.CODEC.listOf()));
+	public static final AttachmentType<List<ItemStack>> BAG = AttachmentRegistry.<List<ItemStack>>create(LivingSeasons.id("worker_bag"), b -> b.persistent(ItemStack.CODEC.listOf()));
 
 	public static final Block DESK = block("storekeeper_desk", StoreDeskBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 	public static final Block POST = block("work_post", WorkPostBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava()

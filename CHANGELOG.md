@@ -13,6 +13,7 @@ For Minecraft 26.4.1. Works in worlds you already have.
 - **Short, normal or long working days**: more free time makes people happier, longer days bring in more.
 - **Young couples wait for a home**, and get the next one your builders finish.
 - **24 new advancements** in a chapter of their own: Hearts and Cradles.
+- Fixed: a builder in a camp without a storehouse could stop for good once their bag was full of logs.
 - Only the people of your home village live like this. Breeders, iron farms and trading halls work as before.
 - For servers: `families`, `babies`, `babyPause`, `childDays` and `mostPeople` in `config/livingseasons-villagers.json`.
 
