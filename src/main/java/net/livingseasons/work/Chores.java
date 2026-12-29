@@ -726,6 +726,11 @@ final class Chores {
 
 	static Chore deliver(Store store, Runnable full) {
 		return new Chore("deliver", store.desk, 30, 0, 0, null) {
+			{
+				// Over the heads of the others, or everyone pushes to the desk and climbs on the chests.
+				reach = 4.5;
+			}
+
 			@Override
 			boolean ready(Hand hand) {
 				return hand.store() != null;
@@ -764,6 +769,11 @@ final class Chores {
 
 	static Chore fetchTool(Store store) {
 		return new Chore("fetch_tool", store.desk, 30, 0, 0, null) {
+			{
+				// Over the heads of the others, or everyone pushes to the desk and climbs on the chests.
+				reach = 4.5;
+			}
+
 			@Override
 			boolean ready(Hand hand) {
 				return hand.store() != null;
@@ -789,7 +799,6 @@ final class Chores {
 		};
 	}
 
-	/** What a storekeeper does next: put things in order, bake bread when food runs low, and look after the chests. */
 	/** Where someone stands who looks into a chest: on the floor in front of it, not on top. */
 	private static BlockPos before(ServerLevel level, BlockPos chest, BlockPos other) {
 		for (int down = 0; down < 4; down++) {
@@ -804,6 +813,7 @@ final class Chores {
 		return other;
 	}
 
+	/** What a storekeeper does next: put things in order, bake bread when food runs low, and look after the chests. */
 	static Chore keep(Hand hand, Store store) {
 		if (store.level.getGameTime() - store.sorted > 6000 && store.all() > 0) {
 			return new Chore("sort", store.desk, 240, 20, 0, null) {

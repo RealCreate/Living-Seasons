@@ -3,6 +3,7 @@ package net.livingseasons.work;
 import net.livingseasons.people.HomeVillages;
 import net.livingseasons.people.People;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -72,6 +73,23 @@ final class SmithChores {
 		return true;
 	}
 
+	/** The nearest free place next to a furnace or an anvil, so that nobody climbs on top. */
+	private static Vec3 beside(Hand hand, BlockPos at) {
+		Vec3 best = Vec3.atBottomCenterOf(at);
+		double least = Double.MAX_VALUE;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos p = at.relative(d);
+			Vec3 there = Vec3.atBottomCenterOf(p);
+			double far = there.distanceToSqr(hand.self.position());
+			if (far < least && hand.level.getBlockState(p).getCollisionShape(hand.level, p).isEmpty() && hand.level.getBlockState(p.above()).getCollisionShape(hand.level, p.above()).isEmpty()
+				&& hand.level.getBlockState(p.below()).isFaceSturdy(hand.level, p.below(), Direction.UP)) {
+				least = far;
+				best = there;
+			}
+		}
+		return best;
+	}
+
 	// --- Metal ---
 
 	private static final Predicate<ItemStack> COAL = s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), LOG = s -> s.is(ItemTags.LOGS_THAT_BURN);
@@ -79,6 +97,7 @@ final class SmithChores {
 	private static final class Smelt extends Chore {
 		Smelt(BlockPos at) {
 			super("smelt", at, 260, 8, 0, null);
+			reach = 1.8;
 		}
 
 		/** What to put in: first what someone asked for, then the metal there is most of. */
@@ -106,8 +125,8 @@ final class SmithChores {
 		}
 
 		@Override
-		Vec3 where() {
-			return super.where();
+		Vec3 way(Hand hand) {
+			return hand.way(beside(hand, at));
 		}
 
 		@Override
@@ -218,12 +237,18 @@ final class SmithChores {
 
 		Forge(BlockPos at) {
 			super("forge", at, 240, 14, 0, null);
+			reach = 1.8;
 		}
 
 		@Override
 		boolean ready(Hand hand) {
 			Store store = hand.store();
 			return store != null && hand.level.getBlockState(at).is(BlockTags.ANVIL) && (hand.chore == this || task(hand, store) != null);
+		}
+
+		@Override
+		Vec3 way(Hand hand) {
+			return hand.way(beside(hand, at));
 		}
 
 		@Override

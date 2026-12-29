@@ -488,7 +488,8 @@ public class WorkTest implements FabricClientGameTest {
 				context.waitTicks(40);
 				shot(context, "photo_smithy_" + i, true);
 			}
-			String[] around = {"tp @p %d %d %d -25 15".formatted(top.getX() - 3, top.getY() + 2, top.getZ() - 8), "tp @p %d %d %d 35 25".formatted(top.getX() + 9, top.getY() + 5, top.getZ() - 10), "tp @p %d %d %d -30 50".formatted(top.getX() - 1, top.getY() + 3, top.getZ() - 4)};
+			String[] around = {"tp @p %d %d %d 140 12".formatted(top.getX() + 10, top.getY() + 4, top.getZ() + 12), "tp @p %d %d %d 35 25".formatted(top.getX() + 9, top.getY() + 5, top.getZ() - 10), "tp @p %d %d %d -140 10".formatted(top.getX() - 9, top.getY() + 3, top.getZ() + 11),
+				"tp @p %d %d %d 180 35".formatted(top.getX(), top.getY() + 5, top.getZ() + 6)};
 			for (int i = 0; i < around.length; i++) {
 				server.runCommand(around[i]);
 				context.waitTicks(20);

@@ -91,6 +91,8 @@ From step **Village** on, [Mine Plans](recipes.md#work-in-a-village) put up a mi
 - **Hardly any diamonds** and no runes. Those are yours to find.
 - Of plain stone they bring only what fits: about 500 cobblestone and 100 of each other kind, or more if you ask for it on the job board.
 
+![A miner in a tunnel](../pictures/mine-tunnel.jpg)
+
 Click the post in front to see how deep it is.
 
 ### The smithy
