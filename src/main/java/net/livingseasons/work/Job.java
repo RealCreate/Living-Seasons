@@ -16,11 +16,12 @@ import java.util.Locale;
 /** What the people of a home village can do for it. Everyone can learn all of it. */
 public enum Job implements StringRepresentable {
 	FARMER(Step.CAMP, Items.IRON_HOE, 16), WOODCUTTER(Step.CAMP, Items.IRON_AXE, 32), FISHER(Step.CAMP, Items.FISHING_ROD, 16), GATHERER(Step.CAMP, Items.SWEET_BERRIES, 32),
-	HERDER(Step.HAMLET, Items.SHEARS, 16), STOREKEEPER(Step.HAMLET, Items.WRITABLE_BOOK, 0);
+	HERDER(Step.HAMLET, Items.SHEARS, 16), STOREKEEPER(Step.HAMLET, Items.WRITABLE_BOOK, 0),
+	MINER(Step.VILLAGE, Items.IRON_PICKAXE, 7), SMITH(Step.VILLAGE, Items.ANVIL, 8);
 
 	public static final Codec<Job> CODEC = StringRepresentable.fromEnum(Job::values);
 	/** Those that a work post can be for. */
-	public static final Job[] OUTSIDE = {FARMER, WOODCUTTER, FISHER, GATHERER, HERDER};
+	public static final Job[] OUTSIDE = {FARMER, WOODCUTTER, FISHER, GATHERER, HERDER, MINER, SMITH};
 
 	/** How large a village has to be for it. */
 	public final Step from;
@@ -43,8 +44,8 @@ public enum Job implements StringRepresentable {
 		return "livingseasons.work." + getSerializedName();
 	}
 
-	boolean usesTool() {
-		return this != STOREKEEPER;
+	public boolean usesTool() {
+		return this != STOREKEEPER && this != SMITH;
 	}
 
 	public boolean isTool(ItemStack stack) {
@@ -53,7 +54,8 @@ public enum Job implements StringRepresentable {
 			case WOODCUTTER -> stack.is(ItemTags.AXES);
 			case FISHER -> stack.getItem() instanceof FishingRodItem;
 			case GATHERER, HERDER -> stack.getItem() instanceof ShearsItem;
-			case STOREKEEPER -> false;
+			case MINER -> stack.is(ItemTags.PICKAXES);
+			case STOREKEEPER, SMITH -> false;
 		};
 	}
 
@@ -68,6 +70,7 @@ public enum Job implements StringRepresentable {
 		return switch (this) {
 			case FARMER -> metal(tool.getDestroySpeed(Blocks.HAY_BLOCK.defaultBlockState()));
 			case WOODCUTTER -> metal(tool.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()));
+			case MINER -> metal(tool.getDestroySpeed(Blocks.STONE.defaultBlockState()));
 			default -> 1.2f;
 		};
 	}

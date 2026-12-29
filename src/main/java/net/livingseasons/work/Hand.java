@@ -189,7 +189,9 @@ final class Hand {
 		if (!time && !(chore != null && chore.must())) {
 			// What is still in the bag goes home first.
 			boolean late = level.getOverworldClockTime() % 24000 >= 10000 && level.getOverworldClockTime() % 24000 < 11500;
-			if (!late || bag().isEmpty() || !take(null, deliver())) {
+			// Nobody stays below for the night.
+			Mine below = mine(self.position());
+			if ((!late || bag().isEmpty() || !take(null, deliver())) && !(below != null && below.isInside(self.position()) && take(null, MineChores.climb(below)))) {
 				stop("rest");
 				return;
 			}
@@ -299,7 +301,7 @@ final class Hand {
 		}
 		there = false;
 		travel = work = 0;
-		way = Math.sqrt(self.distanceToSqr(what.where()));
+		way = distance(what.where());
 		doing = what.doing();
 		return true;
 	}
@@ -373,7 +375,7 @@ final class Hand {
 				if (post.job() != what || !level.isLoaded(post.pos())) {
 					continue;
 				}
-				Site at = Site.of(level, post);
+				Site at = Site.of(level, post, works.town());
 				long others = at.crew.stream().filter(h -> h != this).count();
 				for (Chore c : at.chores()) {
 					double far = Math.sqrt(self.distanceToSqr(c.where())) + others * 12;
@@ -422,7 +424,11 @@ final class Hand {
 				}
 			} else if (travel > 200 + way * 22) {
 				// What is done in the storehouse belongs to no post, and never fails for a chest in the way.
-				if (what.must() || site == null) {
+				if (what.must() || site == null || mine(to) != null) {
+					// Down in a mine a bad corner must not stop all the work.
+					if (mine(to) != null) {
+						appear(to);
+					}
 					arrive();
 				} else {
 					site.leave(what.at, 4000);
@@ -430,7 +436,7 @@ final class Hand {
 					drop();
 				}
 			} else if (travel % 10 == 1) {
-				BlockPosTracker tracker = new BlockPosTracker(BlockPos.containing(to));
+				BlockPosTracker tracker = new BlockPosTracker(BlockPos.containing(what.way(this)));
 				brain.setMemory(MemoryModuleType.LOOK_TARGET, tracker);
 				brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(tracker, 0.6f, 1));
 			}
@@ -458,6 +464,26 @@ final class Hand {
 		there = true;
 		need = Math.max(4, Math.round(chore.ticks * pace()));
 		self.getNavigation().stop();
+	}
+
+	/** The mine that someone is in or on the way to, or null. */
+	private @Nullable Mine mine(Vec3 to) {
+		for (Mine mine : works().mines()) {
+			if (mine.isInside(self.position()) || mine.isInside(to)) {
+				return mine;
+			}
+		}
+		return null;
+	}
+
+	Vec3 way(Vec3 to) {
+		Mine mine = mine(to);
+		return mine == null ? to : mine.way(self.position(), to);
+	}
+
+	private double distance(Vec3 to) {
+		Mine mine = mine(to);
+		return mine == null ? self.position().distanceTo(to) : mine.distance(self.position(), to);
 	}
 
 	/** Out of sight they don't walk, they are just there after a while. */

@@ -71,6 +71,8 @@ final class Chores {
 			case FISHER -> water(site, found);
 			case GATHERER -> meadow(site, found);
 			case HERDER -> pasture(site, found);
+			case MINER -> MineChores.look(site, found);
+			case SMITH -> SmithChores.look(site, found);
 			default -> {
 			}
 		}

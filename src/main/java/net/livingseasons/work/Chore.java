@@ -48,6 +48,11 @@ abstract class Chore {
 		return false;
 	}
 
+	/** The next place on the way there. */
+	Vec3 way(Hand hand) {
+		return hand.way(where());
+	}
+
 	Vec3 where() {
 		return Vec3.atBottomCenterOf(at);
 	}

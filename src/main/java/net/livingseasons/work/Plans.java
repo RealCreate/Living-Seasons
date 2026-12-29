@@ -3,9 +3,11 @@ package net.livingseasons.work;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.people.HomeVillages;
+import net.livingseasons.people.Step;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.worldgen.villages.VillageBuilder;
+import net.livingseasons.worldgen.villages.VillageBuilder.What;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,20 +25,30 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.context.UseOnContext;
 
-/** The plans that put up a storehouse in a home village, in the style of its houses. */
-final class Storehouse {
-	private static final ResourceKey<Item> KEY = ResourceKey.create(Registries.ITEM, LivingSeasons.id("storehouse_plans"));
-	static final Item PLANS = Registry.register(BuiltInRegistries.ITEM, KEY, new Plans(new Item.Properties().setId(KEY).stacksTo(1).rarity(Rarity.UNCOMMON)));
+import java.util.List;
+import java.util.Locale;
 
-	private Storehouse() {
+/** Plans that put up a building in a home village, in the style of its houses. */
+final class Plans {
+	static final Item STOREHOUSE = add("storehouse_plans", What.STOREHOUSE), MINE = add("mine_plans", What.MINE), SMITHY = add("smithy_plans", What.SMITHY);
+
+	private static Item add(String name, What what) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LivingSeasons.id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Paper(what, new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.UNCOMMON)));
+	}
+
+	private Plans() {
 	}
 
 	static void init() {
 	}
 
-	private static final class Plans extends Item {
-		Plans(Properties properties) {
+	private static final class Paper extends Item {
+		private final What what;
+
+		Paper(What what, Properties properties) {
 			super(properties);
+			this.what = what;
 		}
 
 		@Override
@@ -49,17 +61,27 @@ final class Storehouse {
 			Direction ahead = context.getHorizontalDirection();
 			HomeVillages.Residence lives = HomeVillages.of(player);
 			Town town = lives == null ? null : Towns.get(level.getServer(), lives.town());
-			String refused = town == null ? "no_home" : !Work.isInReach(player, at) ? "not_home" : VillageBuilder.refuse(level, town, at, ahead);
+			String refused = town == null ? "no_home" : !Work.isInReach(player, at) ? "not_home" : what != What.STOREHOUSE && Step.of(level, town).compareTo(Step.VILLAGE) < 0 ? "too_small"
+				: VillageBuilder.refuse(level, what, town, at, ahead);
+			Mine mine = refused == null && what == What.MINE ? new Mine(VillageBuilder.shaft(level, town, at, ahead), VillageBuilder.rotation(ahead), List.of()) : null;
+			if (mine != null) {
+				refused = Works.of(level.getServer(), town.id()).mines().stream().anyMatch(mine::isNear) ? "other_mine" : mine.refuse(level);
+			}
 			if (refused != null) {
 				player.sendSystemMessage(Component.translatable("livingseasons.work." + refused).withStyle(ChatFormatting.RED), true);
 				return InteractionResult.FAIL;
 			}
 			context.getItemInHand().consume(1, player);
-			BlockPos desk = VillageBuilder.build(level, town, at, ahead);
-			Work.placedDesk(player, desk, false);
-			Deeds.event(player, "work", "storehouse", 1);
+			BlockPos key = VillageBuilder.build(level, what, town, at, ahead);
+			String name = what.name().toLowerCase(Locale.ROOT);
+			if (what == What.STOREHOUSE) {
+				Work.placedDesk(player, key, false);
+			} else {
+				Work.built(player, key, what == What.MINE ? Job.MINER : Job.SMITH, mine);
+			}
+			Deeds.event(player, "work", name, 1);
 			level.playSound(null, at, SoundEvents.VILLAGER_WORK_MASON, SoundSource.BLOCKS, 2, 0.8f);
-			player.sendSystemMessage(Component.translatable("livingseasons.work.storehouse", town.name()).withStyle(ChatFormatting.GOLD));
+			player.sendSystemMessage(Component.translatable("livingseasons.work." + name, town.name()).withStyle(ChatFormatting.GOLD));
 			return InteractionResult.SUCCESS_SERVER;
 		}
 	}

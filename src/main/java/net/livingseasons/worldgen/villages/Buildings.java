@@ -8,7 +8,7 @@ import java.util.Map;
 /** Everything that a village is made of, drawn when it is asked for. */
 final class Buildings {
 	enum Kind {
-		SMALL, HOME, LARGE, HALL, CHAPEL, TOWER, BARN, WELL, STALL, FIELD, PEN, DOCK, GATE, LAMP, TOUCH, STORE
+		SMALL, HOME, LARGE, HALL, CHAPEL, TOWER, BARN, WELL, STALL, FIELD, PEN, DOCK, GATE, LAMP, TOUCH, STORE, MINE, SMITHY
 	}
 
 	/** One building of one village. The seed decides everything that is not said here. */
@@ -60,6 +60,8 @@ final class Buildings {
 			case LAMP -> yards.lamp();
 			case TOUCH -> yards.touch();
 			case STORE -> yards.store();
+			case MINE -> yards.mine();
+			case SMITHY -> yards.smithy();
 		}
 		plan.finish();
 		return plan;

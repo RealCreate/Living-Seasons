@@ -108,12 +108,14 @@ public final class Work {
 
 	public static void init() {
 		Works.init();
-		Storehouse.init();
+		Plans.init();
 		Registry.register(BuiltInRegistries.ACTIVITY, LivingSeasons.id("labor"), Hand.LABOR);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(POST);
 			output.accept(DESK);
-			output.accept(Storehouse.PLANS);
+			output.accept(Plans.STOREHOUSE);
+			output.accept(Plans.MINE);
+			output.accept(Plans.SMITHY);
 		});
 		PayloadTypeRegistry.clientboundPlay().register(StorePage.TYPE, StorePage.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BoardPage.TYPE, BoardPage.CODEC);
@@ -214,6 +216,10 @@ public final class Work {
 
 	private static void tell(List<ServerPlayer> players, Component what) {
 		players.forEach(p -> p.sendSystemMessage(what.copy().withStyle(ChatFormatting.GOLD)));
+	}
+
+	static void smith(Hand hand, String what) {
+		HomeVillages.residents(hand.level.getServer(), hand.town()).forEach(p -> Deeds.event(p, "work", what, 1));
 	}
 
 	static void brought(Hand hand, int count) {
@@ -599,11 +605,17 @@ public final class Work {
 		MinecraftServer server = player.level().getServer();
 		Works works = Works.of(server, HomeVillages.of(player).town());
 		// For whoever has no place to work yet.
-		Job job = workers(player.level(), works.town()).stream().map(v -> v.getAttachedOrThrow(WORKER).job()).filter(j -> j != Job.STOREKEEPER && works.posts().stream().noneMatch(p -> p.job() == j))
+		Job job = works.mine(pos) != null ? Job.MINER : workers(player.level(), works.town()).stream().map(v -> v.getAttachedOrThrow(WORKER).job()).filter(j -> j != Job.STOREKEEPER && j != Job.MINER && works.posts().stream().noneMatch(p -> p.job() == j))
 			.findFirst().orElse(Job.FARMER);
 		change(player, works, new Post(pos.immutable(), job, 8, job != Job.FARMER));
 		Deeds.event(player, "work", "post", 1);
 		openPost(player, pos);
+	}
+
+	/** A mine or a smithy stands: its post is there already. */
+	static void built(ServerPlayer player, BlockPos post, Job job, @Nullable Mine mine) {
+		Works works = Works.of(player.level().getServer(), HomeVillages.of(player).town());
+		change(player, mine == null ? works : works.with(mine), new Post(post.immutable(), job, job.widest, true));
 	}
 
 	private static void change(ServerPlayer player, Works works, Post post) {
@@ -628,7 +640,9 @@ public final class Work {
 			return;
 		}
 		BORDERS.put(player, new Border(post, player.level().getGameTime() + 200));
-		send(player, new PostPage(pos, post.job(), post.radius(), post.grow(), workers(player.level(), lives.town()).stream().filter(v -> v.getAttachedOrThrow(WORKER).job() == post.job())
+		Mine mine = works.mine(pos);
+		int[] dug = mine == null ? new int[] {-1, 0, 0} : new int[] {mine.depth(), mine.finished(), mine.levels(player.level())};
+		send(player, new PostPage(pos, post.job(), post.radius(), post.grow(), dug[0], dug[1], dug[2], workers(player.level(), lives.town()).stream().filter(v -> v.getAttachedOrThrow(WORKER).job() == post.job())
 			.map(v -> People.of(v).fullName()).limit(30).toList()));
 	}
 
@@ -636,7 +650,12 @@ public final class Work {
 		if (!player.isAlive() || player.isSpectator() || !ask.pos().closerThan(player.blockPosition(), 12) || !isInReach(player, ask.pos()) || !player.level().getBlockState(ask.pos()).is(POST) || ask.job() == Job.STOREKEEPER) {
 			return;
 		}
-		change(player, Works.of(player.level().getServer(), HomeVillages.of(player).town()), new Post(ask.pos(), ask.job(), Math.clamp(ask.radius(), 4, ask.job().widest), ask.grow()));
+		Works works = Works.of(player.level().getServer(), HomeVillages.of(player).town());
+		// A mine is only for miners, and there is nothing for them anywhere else.
+		if (works.mine(ask.pos()) != null != (ask.job() == Job.MINER)) {
+			return;
+		}
+		change(player, works, new Post(ask.pos(), ask.job(), Math.clamp(ask.radius(), 4, ask.job().widest), ask.grow()));
 		openPost(player, ask.pos());
 	}
 

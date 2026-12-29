@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 /** The job board: what the village should always have, and who is doing what. */
 public final class BoardScreen extends BookScreen {
 	private static final int[] AMOUNTS = {0, 32, 64, 128, 256, 512, 1024};
-	private static final int ROW = 21, SHOWN = 7, TOP = 42, GRID = 66;
+	private static final int ROW = 21, SHOWN = 7, TOP = 42, GRID = 52;
 	private BoardPage page;
 	private int first, age;
 
@@ -75,7 +75,7 @@ public final class BoardScreen extends BookScreen {
 	@Override
 	void drawPages(GuiGraphicsExtractor g) {
 		title(g, Component.translatable("livingseasons.board"), LEFT);
-		text(g, Component.translatable("livingseasons.board.how"), LEFT + 2, 41, PAGE_W - 4, Seals.INK, 2);
+		text(g, Component.translatable("livingseasons.board.how"), LEFT + 2, 41, PAGE_W - 4, Seals.INK, 1);
 		int rows = (page.orders().size() + 8) / 9;
 		if (!page.store() || page.meals() >= 0) {
 			text(g, page.store() ? Component.translatable("livingseasons.board.food", page.meals()) : Component.translatable("livingseasons.board.no_store"), LEFT + 2, GRID + rows * 18 + 3, PAGE_W - 4,

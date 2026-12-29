@@ -26,6 +26,20 @@ public final class VillageBuilder {
 	/** How much the ground may rise and fall under a building. */
 	private static final int UNEVEN = 3;
 
+	/** What can be put up, and where someone stands in front of it, as counted in its drawing. */
+	public enum What {
+		STOREHOUSE(Kind.STORE, 4, -2), MINE(Kind.MINE, 3, 0), SMITHY(Kind.SMITHY, 4, -2);
+
+		private final Kind kind;
+		private final int x, z;
+
+		What(Kind kind, int x, int z) {
+			this.kind = kind;
+			this.x = x;
+			this.z = z;
+		}
+	}
+
 	/** A building in its place. */
 	private record Placed(HousePlan plan, HouseStyle look, BlockPos origin, Rotation rotation) {
 		BlockPos turned(BlockPos pos) {
@@ -42,19 +56,29 @@ public final class VillageBuilder {
 		return style != null ? style : VillageStyles.nameFor(level.getBiome(pos));
 	}
 
-	private static Placed storehouse(ServerLevel level, @Nullable Town town, BlockPos front, Direction ahead) {
+	private static Placed place(ServerLevel level, What what, @Nullable Town town, BlockPos front, Direction ahead) {
 		String style = style(level, town, front);
-		HousePlan plan = Buildings.get(new Design(Kind.STORE, Trade.NONE, style, town == null ? 1 : town.id().hashCode()));
+		HousePlan plan = Buildings.get(new Design(what.kind, Trade.NONE, style, town == null ? 1 : town.id().hashCode()));
 		// Its door is to the north, and shall look at whoever builds it.
-		Rotation rotation = switch (ahead) {
+		Rotation rotation = rotation(ahead);
+		int ground = ground(level, front.getX(), front.getZ());
+		BlockPos door = HousePlan.turn(new BlockPos(what.x, 0, what.z), rotation, false);
+		return new Placed(plan, VillageStyles.get(style), new BlockPos(front.getX() - door.getX(), ground + 1, front.getZ() - door.getZ()), rotation);
+	}
+
+	/** How a building is turned for someone who looks this way. */
+	public static Rotation rotation(Direction ahead) {
+		return switch (ahead) {
 			case NORTH -> Rotation.CLOCKWISE_180;
 			case EAST -> Rotation.COUNTERCLOCKWISE_90;
 			case WEST -> Rotation.CLOCKWISE_90;
 			default -> Rotation.NONE;
 		};
-		int ground = ground(level, front.getX(), front.getZ());
-		BlockPos door = HousePlan.turn(new BlockPos(4, 0, -2), rotation, false);
-		return new Placed(plan, VillageStyles.get(style), new BlockPos(front.getX() - door.getX(), ground + 1, front.getZ() - door.getZ()), rotation);
+	}
+
+	/** The ground in the middle of the shaft of a mine that is put up from here. */
+	public static BlockPos shaft(ServerLevel level, @Nullable Town town, BlockPos front, Direction ahead) {
+		return place(level, What.MINE, town, front, ahead).turned(new BlockPos(5, -1, 5));
 	}
 
 	/** The height of the ground, below plants and trees. */
@@ -66,9 +90,9 @@ public final class VillageBuilder {
 		return p.getY();
 	}
 
-	/** @return why a storehouse can't stand here, or null if it can */
-	public static @Nullable String refuse(ServerLevel level, @Nullable Town town, BlockPos front, Direction ahead) {
-		Placed house = storehouse(level, town, front, ahead);
+	/** @return why a building can't stand here, or null if it can */
+	public static @Nullable String refuse(ServerLevel level, What what, @Nullable Town town, BlockPos front, Direction ahead) {
+		Placed house = place(level, what, town, front, ahead);
 		int floor = house.origin.getY() - 1;
 		for (BlockPos foot : house.plan.feet) {
 			BlockPos at = house.turned(foot);
@@ -97,9 +121,9 @@ public final class VillageBuilder {
 		return null;
 	}
 
-	/** Builds a storehouse with its door at this place. @return where its desk stands */
-	public static BlockPos build(ServerLevel level, @Nullable Town town, BlockPos front, Direction ahead) {
-		Placed house = storehouse(level, town, front, ahead);
+	/** Builds it with its door at this place. @return where its desk or its post stands */
+	public static BlockPos build(ServerLevel level, What what, @Nullable Town town, BlockPos front, Direction ahead) {
+		Placed house = place(level, what, town, front, ahead);
 		int top = house.plan.bounds()[4];
 		for (BlockPos foot : house.plan.feet) {
 			BlockPos.MutableBlockPos p = house.turned(foot).mutable();
@@ -115,7 +139,7 @@ public final class VillageBuilder {
 				p.move(Direction.DOWN);
 			}
 		}
-		BlockPos[] desk = {house.origin};
+		BlockPos[] key = {house.origin};
 		List<Map.Entry<BlockPos, BlockState>> hanging = new ArrayList<>();
 		house.plan.each(house.origin, house.rotation, false, (pos, state) -> {
 			if (state.isAir()) {
@@ -127,13 +151,13 @@ public final class VillageBuilder {
 			} else {
 				hanging.add(Map.entry(pos, state));
 			}
-			if (state.is(net.livingseasons.work.Work.DESK)) {
-				desk[0] = pos;
+			if (state.is(net.livingseasons.work.Work.DESK) || state.is(net.livingseasons.work.Work.POST)) {
+				key[0] = pos;
 			}
 		});
 		// Once the walls stand. The drawing knows the shapes of all blocks, so they don't look at their neighbors yet.
 		hanging.forEach(e -> level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
 		hanging.forEach(e -> level.setBlock(e.getKey(), Block.updateFromNeighbourShapes(level.getBlockState(e.getKey()), level, e.getKey()), Block.UPDATE_CLIENTS));
-		return desk[0];
+		return key[0];
 	}
 }
