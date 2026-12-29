@@ -258,6 +258,11 @@ public final class Warband {
 		}
 	}
 
+	/** How near to the goal is near enough: at a gate they come right up to it. */
+	double close() {
+		return siege != null && siege.holds() ? 2.5 : 7;
+	}
+
 	/** Whether the wall is between one of them and someone else. */
 	boolean isShutOut(Marauder m, net.minecraft.world.entity.LivingEntity target) {
 		return siege != null && siege.holds() && siege.isOutside(m.position()) && !siege.isOutside(target.position());

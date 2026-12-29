@@ -527,7 +527,7 @@ public final class Walls {
 		/** Close enough to strike the gate. */
 		public boolean isAt(Vec3 pos) {
 			Vec3 middle = before(2.5);
-			return isOutside(pos) && Math.abs(pos.y - middle.y) < 4 && (Ring.SIDES[gate().side()].getAxis() == Direction.Axis.Z ? Math.abs(pos.x - middle.x) < 5 && Math.abs(pos.z - middle.z) < 5.5 : Math.abs(pos.z - middle.z) < 5 && Math.abs(pos.x - middle.x) < 5.5);
+			return isOutside(pos) && Math.abs(pos.y - middle.y) < 6.5 && (Ring.SIDES[gate().side()].getAxis() == Direction.Axis.Z ? Math.abs(pos.x - middle.x) < 5 && Math.abs(pos.z - middle.z) < 5.5 : Math.abs(pos.z - middle.z) < 5 && Math.abs(pos.x - middle.x) < 5.5);
 		}
 
 		/** Everyone knows where they come. */

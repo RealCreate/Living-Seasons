@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_backpack",
+  "result": {
+    "id": "livingseasons:royal_backpack"
+  },
+  "target": "livingseasons:royal_backpack"
+}

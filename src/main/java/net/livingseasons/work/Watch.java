@@ -28,7 +28,9 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -227,7 +229,23 @@ final class Watch {
 		List<Mob> near = hand.level.getEntitiesOfClass(Mob.class, new AABB(self.position(), self.position()).inflate(reach, bow ? 20 : 5, reach), m -> isFoe(m, bow));
 		// Whoever stands right before the grate can be reached through it.
 		return near.stream().filter(m -> ring == null || !ring.isOutside(m.getX(), m.getZ())).sorted(Comparator.comparingDouble(self::distanceToSqr)).limit(6)
-			.filter(m -> ring != null && ring.isOutside(m.position()) && m.distanceToSqr(self) < 100 || self.hasLineOfSight(m)).findFirst().orElse(null);
+			.filter(m -> ring != null && ring.isOutside(m.position()) && m.distanceToSqr(self) < 100 || self.hasLineOfSight(m) || bow && lean(m) != null).findFirst().orElse(null);
+	}
+
+	/** Over the edge of the wall, for those who stand right below it: the place they shoot from, or null if that doesn't help. */
+	private @Nullable Vec3 lean(Mob foe) {
+		Vec3 eye = self.getEyePosition(), to = foe.getEyePosition();
+		double far = Math.hypot(to.x - eye.x, to.z - eye.z);
+		if (far < 0.5 || eye.y - to.y < 2.5) {
+			return null;
+		}
+		for (double by = 1.5; by <= 3.5; by++) {
+			Vec3 from = eye.add((to.x - eye.x) / far * by, 0, (to.z - eye.z) / far * by);
+			if (hand.level.getBlockState(BlockPos.containing(from)).getCollisionShape(hand.level, BlockPos.containing(from)).isEmpty() && hand.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self)).getType() == HitResult.Type.MISS) {
+				return from;
+			}
+		}
+		return null;
 	}
 
 	private void fight(Mob foe, boolean bow) {
@@ -241,10 +259,11 @@ final class Watch {
 			} else {
 				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 			}
-			if (cooldown <= 0 && self.hasLineOfSight(foe)) {
+			Vec3 from = cooldown > 0 || self.hasLineOfSight(foe) ? null : lean(foe);
+			if (cooldown <= 0 && (from != null || self.hasLineOfSight(foe))) {
 				cooldown = 44 - 6 * rank.ordinal();
 				self.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
-				Ally.shoot(self, foe, 4 + 1.5f * rank.ordinal(), 5 - rank.ordinal());
+				Ally.shoot(self, foe, 4 + 1.5f * rank.ordinal(), 5 - rank.ordinal(), from);
 				hand.wearNow(1);
 			}
 			return;

@@ -22,6 +22,7 @@ import me.shedaniel.rei.plugin.common.displays.DefaultSmithingDisplay;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.RuneConfig;
+import net.livingseasons.client.backpack.PackScreen;
 import net.livingseasons.client.carts.CartScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -82,6 +83,7 @@ public final class ReiPlugin implements REIClientPlugin {
 	public void registerExclusionZones(ExclusionZones zones) {
 		zones.register(MerchantScreen.class, ReiPlugin::around);
 		zones.register(CartScreen.class, ReiPlugin::around);
+		zones.register(PackScreen.class, ReiPlugin::around);
 	}
 
 	private static Collection<Rectangle> around(Screen screen) {

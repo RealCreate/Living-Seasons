@@ -49,6 +49,7 @@ final class GuidePages {
 		new Topic("trees", deed("stone_axe", "woods/fell"), deed("iron_axe", "woods/big"), deed("diamond_axe", "woods/huge"), deed("jungle_sapling", "woods/colossal")),
 		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),
+		new Topic("backpack", new Step("livingseasons:traveler_backpack", p -> done("pack/first")), deed("livingseasons:royal_backpack", "pack/royal"), deed("livingseasons:dragonscale_backpack", "pack/dragon"), deed("livingseasons:elder_backpack", "pack/elder")),
 		new Topic("far", deed("leather_boots", "world/far"), deed("chest", "deeds/chest_many"), deed("diamond_chestplate", "world/far_more"), deed("netherite_helmet", "world/far_most")),
 		new Topic("runes", new Step("livingseasons:rune", p -> done("skills/carve_first")), deed("enchanting_table", "skills/carve_first"), deed("livingseasons:greater_rune", "skills/carve_ten"), deed("netherite_sword", "skills/carve_twenty")),
 		new Topic("volcano", new Step("lava_bucket", null), new Step("livingseasons:fire_opal_ore", null), new Step("diamond_pickaxe", null), new Step("livingseasons:fire_opal", null)),

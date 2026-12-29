@@ -679,6 +679,23 @@ ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an
 fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
 workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2
 
+@ pack | Room for Everything | Pack light, they said. | livingseasons:traveler_backpack | spruce_planks
+first | - | livingseasons:traveler_backpack | task | Everything I Own | Put on a backpack | max/backpack | bread x 16 + torch x 32
+dyed | first | magenta_dye | task | Matching Luggage | Put on a dyed backpack | backpack_dyed | white_dye x 16
+iron | first | livingseasons:ironbound_backpack | task | Hoops and Rivets | Make an Ironbound Backpack | max/backpack x 2 | iron_ingot x 16
+royal | iron | livingseasons:royal_backpack | goal | Fit for a King's Laundry | Make a Royal Backpack | max/backpack x 3 | gold_ingot x 16 + leather x 16
+caught | royal | hopper | goal | Never Say Inventory Full | Let your backpack pick up 500 things that your inventory has no room for | backpack_caught x 500 | hopper x 4
+black | royal | livingseasons:blackforged_backpack | goal | It Has Seen Worse | Make a Blackforged Backpack | max/backpack x 4 | netherite_scrap x 2
+shield | iron | shield | goal | Watch My Back | Be hit from behind 100 times with a backpack on | backpack_shield x 100 | golden_apple x 2
+dragon | black | livingseasons:dragonscale_backpack | challenge | Horns Included | Make a Dragonscale Backpack | max/backpack x 5 | golden_apple x 4
+scale | dragon | livingseasons:void_scale | goal | One Down, Six to Go | Sew the scales of one of the seven dragons onto your backpack | max/backpack_scales | livingseasons:ender_amber x 2
+fed | scale | cookie | goal | It Packed My Lunch | Be fed 50 times by a backpack with bloom scales | backpack_fed x 50 | golden_carrot x 32
+kept | scale | livingseasons:soul_scale | goal | You Can't Take It with You. I Did | Die, and keep your backpack because of its soul scales | backpack_kept | golden_apple x 2
+scales_all | scale | livingseasons:sun_scale | challenge | A Rainbow on Your Back | Have the scales of all seven dragons on your backpack | max/backpack_scales x 7 | diamond_block x 2
+elder | scales_all | livingseasons:elder_backpack | challenge | The Kitchen Sink Fits Too | Make the Elder Backpack | max/backpack x 6 | netherite_ingot x 4
+full | elder | chest | challenge | I Might Need It Later | Fill 100 slots of your backpack | max/backpack_slots x 100 | diamond x 16
+pack_done | elder | nether_star | challenge | Home Is What You Carry | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
 @ wheels | Wheel and Rein | Slow is a fine way to go far. | livingseasons:cart | spruce_planks
 drive | - | lead | task | Hold the Reins | Drive a cart for 100 blocks | cart x 100 | hay_block x 4
 drive_far | drive | hay_block | goal | Are We There Yet? | Drive a cart for 3,000 blocks | cart x 3000 | golden_carrot x 16

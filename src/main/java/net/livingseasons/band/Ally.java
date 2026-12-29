@@ -354,6 +354,11 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 
 	/** An arrow that does this much damage from any distance. Nobody can pick it up. */
 	public static void shoot(Mob by, LivingEntity target, float damage, float uncertainty) {
+		shoot(by, target, damage, uncertainty, null);
+	}
+
+	/** @param from where the arrow leaves the bow, for those who lean over a wall */
+	public static void shoot(Mob by, LivingEntity target, float damage, float uncertainty, @Nullable Vec3 from) {
 		if (!(by.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -362,9 +367,12 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 		AbstractArrow arrow = ProjectileUtil.getMobArrow(by, arrows, 1, bow);
 		arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 		arrow.setBaseDamage(damage / 1.6);
-		double dx = target.getX() - by.getX();
+		if (from != null) {
+			arrow.setPos(from);
+		}
+		double dx = target.getX() - arrow.getX();
 		double dy = target.getY(1 / 3.0) - arrow.getY();
-		double dz = target.getZ() - by.getZ();
+		double dz = target.getZ() - arrow.getZ();
 		Projectile.spawnProjectileUsingShoot(arrow, level, arrows, dx, dy + Math.sqrt(dx * dx + dz * dz) * arrow.getTrajectoryCorrectionFactor(), dz, 1.6f, uncertainty);
 		by.playSound(SoundEvents.SKELETON_SHOOT, 1, 1 / (by.getRandom().nextFloat() * 0.4f + 0.8f));
 	}

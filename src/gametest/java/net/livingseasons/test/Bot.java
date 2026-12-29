@@ -2,6 +2,7 @@ package net.livingseasons.test;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
@@ -36,6 +37,10 @@ import java.util.List;
  */
 public final class Bot {
 	private static final List<Bot> ALL = new ArrayList<>();
+
+	static {
+		ServerTickEvents.END_SERVER_TICK.register(server -> tickAll());
+	}
 
 	public final String name;
 	/** What the server has told them. */
@@ -102,7 +107,7 @@ public final class Bot {
 	}
 
 	/** Every tick of the server. */
-	public static void tickAll() {
+	private static void tickAll() {
 		for (Bot bot : List.copyOf(ALL)) {
 			bot.player().connection.tick();
 			for (Object packet; (packet = bot.wire.readOutbound()) != null; ) {

@@ -1,6 +1,10 @@
 package net.livingseasons.client.viewers;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.backpack.Backpacks;
+import net.livingseasons.backpack.PackScales;
+import net.livingseasons.backpack.PackTier;
+import net.livingseasons.backpack.PackWork;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
@@ -15,6 +19,7 @@ import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonTools;
 import net.livingseasons.dragonarmor.Work;
 import net.livingseasons.skills.Skill;
+import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.SkillsConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -39,8 +44,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table and
- * the workshop of a cart do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
+ * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table,
+ * the workshop of a cart and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
  * knows either viewer, so it is the one place to add something new.
  */
 public final class Pages {
@@ -49,7 +54,8 @@ public final class Pages {
 		DRAGON_FORGE(DragonArmor.FORGE, DragonArmor.FORGE),
 		RUNE_TABLE(Items.ENCHANTING_TABLE, Items.ENCHANTING_TABLE),
 		ENCHANTED_BOOK(Items.ENCHANTED_BOOK, null),
-		CART_WORKSHOP(Carts.ITEM, Carts.ITEM);
+		CART_WORKSHOP(Carts.ITEM, Carts.ITEM),
+		BACKPACK(Backpacks.ITEMS.get(PackTier.TRAVELER), null);
 
 		public final ItemLike icon;
 		/** Where it is done, or null if that is nowhere in particular. */
@@ -119,6 +125,7 @@ public final class Pages {
 			runes(out, registries);
 		}
 		carts(out);
+		backpacks(out);
 		return out;
 	}
 
@@ -349,14 +356,48 @@ public final class Pages {
 				add(out, Kind.CART_WORKSHOP, next.name().toLowerCase(Locale.ROOT), () -> {
 					List<Place> in = new ArrayList<>();
 					in.add(new Place(List.of(cart(tier)), true));
-					for (CartTier.Cost cost : next.costs) {
-						in.add(new Place(cost.tag() == null ? List.of(new ItemStack(cost.item(), cost.count()))
-							: items(s -> s.is(cost.tag())).stream().map(s -> s.copyWithCount(cost.count())).toList(), true));
-					}
+					next.costs.forEach(cost -> in.add(place(cost)));
 					return new Content(in, List.of(new Place(List.of(cart(next)), true)), lines(next.title(), text("cart")));
 				});
 			}
 		}
+	}
+
+	private static Place place(CartTier.Cost cost) {
+		return new Place(cost.tag() == null ? List.of(new ItemStack(cost.item(), cost.count()))
+			: items(s -> s.is(cost.tag())).stream().map(s -> s.copyWithCount(cost.count())).toList(), true);
+	}
+
+	// --- Backpacks ---
+
+	private static void backpacks(List<Page> out) {
+		for (PackTier tier : PackTier.values()) {
+			PackTier next = tier.next();
+			if (next != null) {
+				add(out, Kind.BACKPACK, next.id, () -> backpack(PackWork.up(tier, SkillData.EMPTY), pack(tier, tier.scaled() ? PackScales.ALL : PackScales.NONE),
+					pack(next, tier.scaled() ? PackScales.ALL : PackScales.NONE), true, next.title(), next == PackTier.ELDER ? text("backpack.all") : null));
+			}
+		}
+		for (DragonKind kind : DragonKind.values()) {
+			add(out, Kind.BACKPACK, kind.getSerializedName() + "_scales", () -> backpack(PackWork.sew(PackScales.NONE, kind, SkillData.EMPTY), pack(PackTier.DRAGONSCALE, PackScales.NONE),
+				pack(PackTier.DRAGONSCALE, PackScales.NONE.with(kind)), false, text("backpack.sew", Component.translatable("livingseasons.essence.kind." + kind.getSerializedName())), text("backpack.further")));
+		}
+	}
+
+	private static Content backpack(PackWork work, ItemStack before, ItemStack after, boolean listed, Component what, @Nullable Component more) {
+		List<Place> in = new ArrayList<>();
+		in.add(new Place(List.of(before), true));
+		work.costs().forEach(cost -> in.add(place(cost)));
+		return new Content(in, List.of(new Place(List.of(after), listed)), lines(what, work.level() > 0 ? price(Skill.DRAGONCRAFT, work.level(), 0, work.xp()) : null, more,
+			text(work.level() > 0 ? "backpack.forge" : "backpack.how")));
+	}
+
+	private static ItemStack pack(PackTier tier, PackScales scales) {
+		ItemStack stack = new ItemStack(Backpacks.ITEMS.get(tier));
+		if (tier.scaled()) {
+			stack.set(Backpacks.SCALES, scales);
+		}
+		return stack;
 	}
 
 	static ItemStack cart(CartTier tier) {

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_backpack",
+  "result": {
+    "id": "livingseasons:ironbound_backpack"
+  },
+  "target": "livingseasons:ironbound_backpack"
+}

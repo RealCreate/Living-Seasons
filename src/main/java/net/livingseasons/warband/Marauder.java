@@ -278,7 +278,7 @@ public class Marauder extends Monster implements RangedAttackMob {
 
 		@Override
 		public boolean canUse() {
-			return army != null && getTarget() == null && distanceToSqr(army.goal()) > 7 * 7;
+			return army != null && getTarget() == null && distanceToSqr(army.goal()) > army.close() * army.close();
 		}
 
 		@Override

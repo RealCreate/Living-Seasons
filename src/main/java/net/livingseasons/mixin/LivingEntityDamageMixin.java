@@ -1,5 +1,6 @@
 package net.livingseasons.mixin;
 
+import net.livingseasons.backpack.PackPowers;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.dragonarmor.DragonPowers;
 import net.livingseasons.dragonarmor.DragonTools;
@@ -17,6 +18,6 @@ public abstract class LivingEntityDamageMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float livingseasons$rankDamage(float damage, net.minecraft.server.level.ServerLevel level, DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		return DragonFights.modifyDamage(self, source, Fights.modifyDamage(self, source, DragonPowers.modifyTaken(self, source, DragonTools.modifyDealt(self, source, Skills.modifyIncomingDamage(self, source, damage)))));
+		return DragonFights.modifyDamage(self, source, Fights.modifyDamage(self, source, DragonPowers.modifyTaken(self, source, PackPowers.soften(self, source, DragonTools.modifyDealt(self, source, Skills.modifyIncomingDamage(self, source, damage))))));
 	}
 }
