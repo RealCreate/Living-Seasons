@@ -1,5 +1,6 @@
 package net.livingseasons.client.people;
 
+import net.livingseasons.chat.Voices;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.client.villagers.VillageJobs;
 import net.livingseasons.people.Mayors;
@@ -136,8 +137,14 @@ public final class PersonScreen extends BookScreen {
 		// What they say.
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.talk.says", person.name()), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);
-		text(g, Component.literal("\u201c").append(page.line()).append("\u201d"), RIGHT + 4, 42, PAGE_W - 8, Seals.INK, 5);
+		text(g, Component.literal("\u201c").append(page.line()).append("\u201d"), RIGHT + 4, 42, PAGE_W - 8, ink(Voices.color(villager)), 5);
 		part(g, RIGHT + 1, 92, 0, 160, 160, 7);
+	}
+
+	/** The color someone has in the chat, dark enough for paper. */
+	private static int ink(int color) {
+		float[] hsb = java.awt.Color.RGBtoHSB(color >> 16 & 255, color >> 8 & 255, color & 255, null);
+		return 0xFF000000 | java.awt.Color.HSBtoRGB(hsb[0], Math.min(1, hsb[1] * 1.6f), 0.42f);
 	}
 
 	private List<Component> family(Person person, Villager villager) {

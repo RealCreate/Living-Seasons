@@ -6386,6 +6386,62 @@
     ]
    },
    {
+    "id": "map_villages",
+    "parent": "map",
+    "icon": "minecraft:bell",
+    "frame": "goal",
+    "title": "Ten Names on the Map",
+    "description": "Have 10 villages drawn on your map",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/map_villages"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "name_color",
+    "parent": null,
+    "icon": "minecraft:pink_dye",
+    "frame": "task",
+    "title": "True Colors",
+    "description": "Pick a color for your name beside the chat",
+    "reward": [
+     {
+      "item": "minecraft:red_dye",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:yellow_dye",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:blue_dye",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "name_color"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "styles_ten",
     "parent": "friend",
     "icon": "minecraft:bricks",

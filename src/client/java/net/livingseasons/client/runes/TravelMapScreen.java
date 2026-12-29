@@ -7,6 +7,7 @@ import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.compat.DrawnScreen;
 import net.livingseasons.client.compat.PaintedTexture;
 import net.livingseasons.client.deeds.Seals;
+import net.livingseasons.client.hud.Pin;
 import net.livingseasons.runes.LandSketch;
 import net.livingseasons.runes.RunePayloads;
 import net.livingseasons.runes.Runestones;
@@ -41,11 +42,11 @@ public class TravelMapScreen extends DrawnScreen {
 	private static final Identifier TOOLTIP = LivingSeasons.id("skills");
 	private static final int SHEET_W = 400;
 	private static final int SHEET_H = 228;
-	/** The map itself. A cell of land is two pixels wide. */
+	/** The map itself. A cell of land is one pixel wide. */
 	private static final int MAP_X = 22;
 	private static final int MAP_Y = 30;
-	private static final int MAP_W = LandSketch.WIDTH * 2;
-	private static final int MAP_H = LandSketch.HEIGHT * 2;
+	private static final int MAP_W = 244;
+	private static final int MAP_H = 168;
 	private static final int LIST_X = 276;
 	private static final int LIST_W = 104;
 	private static final int LIST_Y = 30;
@@ -95,7 +96,7 @@ public class TravelMapScreen extends DrawnScreen {
 
 	private void askLand() {
 		if (minecraft.level != null) {
-			ClientPlayNetworking.send(new RunePayloads.AskLand(shown, (int) Math.round(centerX), (int) Math.round(centerZ), blocksPerCell()));
+			ClientPlayNetworking.send(RunePayloads.AskLand.around(shown, centerX, centerZ, blocksPerCell()));
 		}
 	}
 
@@ -275,11 +276,11 @@ public class TravelMapScreen extends DrawnScreen {
 	// --- Places on the map ---
 
 	private double pinX(RunePayloads.Entry stone) {
-		return MAP_X + MAP_W / 2.0 + (stone.pos().getX() + 0.5 - centerX) / blocksPerCell() * 2;
+		return MAP_X + MAP_W / 2.0 + (stone.pos().getX() + 0.5 - centerX) / blocksPerCell();
 	}
 
 	private double pinY(RunePayloads.Entry stone) {
-		return MAP_Y + MAP_H / 2.0 + (stone.pos().getZ() + 0.5 - centerZ) / blocksPerCell() * 2;
+		return MAP_Y + MAP_H / 2.0 + (stone.pos().getZ() + 0.5 - centerZ) / blocksPerCell();
 	}
 
 	private double sheetX(double mouseX) {
@@ -337,8 +338,8 @@ public class TravelMapScreen extends DrawnScreen {
 		if (!dragging) {
 			return super.mouseDragged(event, dx, dy);
 		}
-		centerX -= dx / scale / 2 * blocksPerCell();
-		centerZ -= dy / scale / 2 * blocksPerCell();
+		centerX -= dx / scale * blocksPerCell();
+		centerZ -= dy / scale * blocksPerCell();
 		return true;
 	}
 
@@ -419,38 +420,38 @@ public class TravelMapScreen extends DrawnScreen {
 			return;
 		}
 		// Until the new land arrives, the old one moves and grows with the map.
-		float grow = 2f * drawn.blocksPerCell() / blocksPerCell();
+		float grow = (float) drawn.blocksPerCell() / blocksPerCell();
 		g.pose().pushMatrix();
-		g.pose().translate((float) (MAP_X + MAP_W / 2.0 + (drawn.centerX() - centerX) / blocksPerCell() * 2), (float) (MAP_Y + MAP_H / 2.0 + (drawn.centerZ() - centerZ) / blocksPerCell() * 2));
+		g.pose().translate((float) (MAP_X + MAP_W / 2.0 + (drawn.centerX() - centerX) / blocksPerCell()), (float) (MAP_Y + MAP_H / 2.0 + (drawn.centerZ() - centerZ) / blocksPerCell()));
 		g.pose().scale(grow, grow);
 		ClientCompat.blit(g, texture.id, -LandSketch.WIDTH / 2, -LandSketch.HEIGHT / 2, 0, 0, LandSketch.WIDTH, LandSketch.HEIGHT, LandSketch.WIDTH, LandSketch.HEIGHT);
 		g.pose().popMatrix();
 	}
 
 	private void drawPins(GuiGraphicsExtractor g) {
+		if (land != null && land.dimension() == shown) {
+			for (RunePayloads.Village v : land.villages()) {
+				Pin.on(g, MAP_X + MAP_W / 2.0 + (v.x() + 0.5 - centerX) / blocksPerCell(), MAP_Y + MAP_H / 2.0 + (v.z() + 0.5 - centerZ) / blocksPerCell(), () -> Pin.village(g));
+			}
+		}
 		RunePayloads.Entry chosen = entry(picked);
 		RunePayloads.Entry here = entry(map.from());
 		if (chosen != null && chosen.dimension() == shown && minecraft.player != null && minecraft.player.level().dimension() == shown) {
 			// A dotted line from here to there.
-			double fromX = here != null ? pinX(here) : MAP_X + MAP_W / 2.0 + (minecraft.player.getX() - centerX) / blocksPerCell() * 2;
-			double fromY = here != null ? pinY(here) : MAP_Y + MAP_H / 2.0 + (minecraft.player.getZ() - centerZ) / blocksPerCell() * 2;
+			double fromX = here != null ? pinX(here) : MAP_X + MAP_W / 2.0 + (minecraft.player.getX() - centerX) / blocksPerCell();
+			double fromY = here != null ? pinY(here) : MAP_Y + MAP_H / 2.0 + (minecraft.player.getZ() - centerZ) / blocksPerCell();
 			double toX = pinX(chosen), toY = pinY(chosen);
 			int dots = (int) Math.min(200, Math.hypot(toX - fromX, toY - fromY) / 6);
 			for (int i = 1; i < dots; i++) {
-				int x = (int) Math.round(fromX + (toX - fromX) * i / dots);
-				int y = (int) Math.round(fromY + (toY - fromY) * i / dots);
-				g.fill(x - 1, y - 1, x + 1, y + 1, Seals.RED);
+				Pin.on(g, fromX + (toX - fromX) * i / dots, fromY + (toY - fromY) * i / dots, () -> g.fill(-1, -1, 1, 1, Seals.RED));
 			}
 		}
 		for (RunePayloads.Entry stone : list.reversed()) {
-			int x = (int) Math.round(pinX(stone)), y = (int) Math.round(pinY(stone));
 			boolean lit = stone.id().equals(picked) || isHere(stone);
-			part(g, x - 7, y - 14, lit ? 418 : 402, stone.kind().ordinal() * 18, 14, 16);
+			Pin.on(g, pinX(stone), pinY(stone), () -> part(g, -7, -14, lit ? 418 : 402, stone.kind().ordinal() * 18, 14, 16));
 		}
 		if (minecraft.player != null && minecraft.player.level().dimension() == shown && here == null) {
-			int x = (int) Math.round(MAP_X + MAP_W / 2.0 + (minecraft.player.getX() - centerX) / blocksPerCell() * 2);
-			int y = (int) Math.round(MAP_Y + MAP_H / 2.0 + (minecraft.player.getZ() - centerZ) / blocksPerCell() * 2);
-			part(g, x - 5, y - 5, 436, 0, 10, 10);
+			Pin.on(g, MAP_X + MAP_W / 2.0 + (minecraft.player.getX() - centerX) / blocksPerCell(), MAP_Y + MAP_H / 2.0 + (minecraft.player.getZ() - centerZ) / blocksPerCell(), () -> Pin.head(g, minecraft.player, true));
 		}
 	}
 

@@ -54,8 +54,12 @@ public final class TradingPage {
 		part(g, x + 185, y + 36, chosen != null && chosen.isOutOfStock() ? 330 : 300, 90, 28, 18);
 	}
 
-	/** The headings of both pages, in the coordinates of the game's window. */
-	public static void headings(GuiGraphicsExtractor g, Font font, Component title, MerchantMenu menu) {
+	/**
+	 * The headings of both pages, in the coordinates of the game's window.
+	 *
+	 * @param buttons whether the row of {@link CounterButton} takes the place of the line below the name
+	 */
+	public static void headings(GuiGraphicsExtractor g, Font font, Component title, MerchantMenu menu, boolean buttons) {
 		VillagePayloads.Counter village = VillagesClient.counter();
 		if (village != null) {
 			Standing standing = VillageArt.standing(village.points());
@@ -69,8 +73,7 @@ public final class TradingPage {
 
 		ClientCompat.blit(g, PARTS, 112, -24, 0, 26, 26, 26, 256, 256);
 		g.item(new ItemStack(icon(title)), 117, -19);
-		boolean tag = village != null && village.villager() >= 0;
-		int width = (tag ? 236 : 272) - 143;
+		int width = 272 - 143;
 		int level = menu.getTraderLevel();
 		boolean levels = menu.showProgressBar() && level > 0 && level <= 5;
 		g.text(font, Seals.heading(font, title, width), 143, levels ? -24 : -15, Seals.INK, false);
@@ -78,7 +81,9 @@ public final class TradingPage {
 			g.text(font, Seals.cut(font, Component.translatable("merchant.level." + level).getString(), width), 143, -11, Seals.FADED, false);
 			experience(g, 143, -1, width, menu);
 		}
-		divider(g, 112, 10, 160);
+		if (!buttons) {
+			divider(g, 112, 10, 160);
+		}
 	}
 
 	private static void divider(GuiGraphicsExtractor g, int x, int y, int width) {

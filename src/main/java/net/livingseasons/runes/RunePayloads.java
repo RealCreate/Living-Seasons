@@ -1,10 +1,12 @@
 package net.livingseasons.runes;
 
+import io.netty.buffer.ByteBuf;
 import net.livingseasons.LivingSeasons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -126,6 +128,13 @@ public final class RunePayloads {
 	/** Client to server: draw me the land around here. */
 	public record AskLand(ResourceKey<Level> dimension, int centerX, int centerZ, int blocksPerCell) implements CustomPacketPayload {
 		public static final Type<AskLand> TYPE = id("ask_land");
+
+		/** Whole steps only, or the land would jump by a part of a cell each time it is drawn again. */
+		public static AskLand around(ResourceKey<Level> dimension, double x, double z, int blocksPerCell) {
+			int step = blocksPerCell * LandSketch.STEP;
+			return new AskLand(dimension, (int) Math.round(x / step) * step, (int) Math.round(z / step) * step, blocksPerCell);
+		}
+
 		public static final StreamCodec<RegistryFriendlyByteBuf, AskLand> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeResourceKey(p.dimension);
 			buf.writeVarInt(p.centerX);
@@ -139,8 +148,15 @@ public final class RunePayloads {
 		}
 	}
 
-	/** Server to client: the land, one byte for each cell of the map, see {@link LandSketch}. */
-	public record Land(ResourceKey<Level> dimension, int centerX, int centerZ, int blocksPerCell, byte[] cells) implements CustomPacketPayload {
+	/** A village on the map. */
+	public record Village(String name, int x, int z) {
+		static final StreamCodec<ByteBuf, List<Village>> LIST = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Village::name, ByteBufCodecs.VAR_INT, Village::x, ByteBufCodecs.VAR_INT, Village::z, Village::new)
+			.apply(ByteBufCodecs.list(Land.MOST_VILLAGES));
+	}
+
+	/** Server to client: the land, one byte for each cell of the map, how high it is, and its villages, see {@link LandSketch}. */
+	public record Land(ResourceKey<Level> dimension, int centerX, int centerZ, int blocksPerCell, byte[] cells, byte[] heights, List<Village> villages) implements CustomPacketPayload {
+		public static final int MOST_VILLAGES = 200;
 		public static final Type<Land> TYPE = id("land");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Land> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeResourceKey(p.dimension);
@@ -148,7 +164,10 @@ public final class RunePayloads {
 			buf.writeVarInt(p.centerZ);
 			buf.writeVarInt(p.blocksPerCell);
 			buf.writeByteArray(p.cells);
-		}, buf -> new Land(buf.readResourceKey(Registries.DIMENSION), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readByteArray(LandSketch.WIDTH * LandSketch.HEIGHT)));
+			buf.writeByteArray(p.heights);
+			Village.LIST.encode(buf, p.villages);
+		}, buf -> new Land(buf.readResourceKey(Registries.DIMENSION), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readByteArray(LandSketch.WIDTH * LandSketch.HEIGHT),
+			buf.readByteArray(2 * LandSketch.HEIGHTS_WIDE * LandSketch.HEIGHTS_DOWN), Village.LIST.decode(buf)));
 
 		@Override
 		public Type<Land> type() {

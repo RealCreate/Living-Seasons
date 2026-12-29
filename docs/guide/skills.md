@@ -121,7 +121,7 @@ Press **K** for the skills screen: what to do for each skill, levels, trials and
 
 ![The paths, open at the Explorer](../pictures/paths.png)
 
-Skills end at some point. Paths never do. There are five, and you walk all of them at once: whatever you do moves the path it belongs to. Open them with **Paths** at the top of the K book.
+Skills end at some point. Paths never do. There are five, and you walk all of them at once: whatever you do moves the path it belongs to. Press **K** and click the tab **Paths** at the top. The tab **Skills** leads back.
 
 | Path | Grows with | Every level gives | At most |
 |---|---|---|---|

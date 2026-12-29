@@ -183,7 +183,7 @@ public class Guard extends PathfinderMob {
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (hand == InteractionHand.MAIN_HAND && !isHired()) {
 			if (player instanceof net.minecraft.server.level.ServerPlayer p) {
-				p.sendSystemMessage(Component.literal("<").append(getDisplayName()).append("> ").append(net.livingseasons.story.Stories.hearsay(p)));
+				p.sendSystemMessage(net.livingseasons.chat.Voices.say(getDisplayName(), net.livingseasons.chat.Voices.color("guard"), net.livingseasons.story.Stories.hearsay(p)));
 			}
 			return InteractionResult.SUCCESS;
 		}

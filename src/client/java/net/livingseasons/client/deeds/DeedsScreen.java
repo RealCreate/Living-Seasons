@@ -59,6 +59,7 @@ public class DeedsScreen extends DrawnScreen {
 	private static final int GRID_X = 25;
 	private static final int GRID_Y = 114;
 	private static final int PER_PAGE = COLUMNS * ROWS;
+	private static final int SHELVES_W = 116, SHELVES_X = MIDDLE - SHELVES_W / 2, SHELVES_Y = 212;
 
 	private static final int PALE = 0xFFEADFC4;
 	private static final int DIM = 0xFF9DB8A6;
@@ -181,8 +182,8 @@ public class DeedsScreen extends DrawnScreen {
 			addRenderableWidget(new Pennant(pennantPage * PENNANTS + i, PENNANT_X + i * PENNANT_STEP));
 		}
 		if (pennantPages > 1) {
-			addRenderableWidget(new Arrow(16, 46, true, () -> pennantPage = (pennantPage + pennantPages - 1) % pennantPages));
-			addRenderableWidget(new Arrow(370, 46, false, () -> pennantPage = (pennantPage + 1) % pennantPages));
+			addRenderableWidget(new Arrow(16, 46, true, "More chapters", () -> pennantPage = (pennantPage + pennantPages - 1) % pennantPages));
+			addRenderableWidget(new Arrow(370, 46, false, "More chapters", () -> pennantPage = (pennantPage + 1) % pennantPages));
 		}
 		addRenderableWidget(new RenownButton());
 		addRenderableWidget(new CloseButton());
@@ -193,8 +194,8 @@ public class DeedsScreen extends DrawnScreen {
 			int shelfPages = pages(chapter.seals.size(), PER_PAGE);
 			shelfPage = Math.clamp(shelfPage, 0, shelfPages - 1);
 			if (shelfPages > 1) {
-				addRenderableWidget(new Arrow(16, 84, true, () -> shelfPage = (shelfPage + shelfPages - 1) % shelfPages));
-				addRenderableWidget(new Arrow(370, 84, false, () -> shelfPage = (shelfPage + 1) % shelfPages));
+				addRenderableWidget(new SmallArrow(SHELVES_X, true, () -> shelfPage = (shelfPage + shelfPages - 1) % shelfPages));
+				addRenderableWidget(new SmallArrow(SHELVES_X + SHELVES_W - 18, false, () -> shelfPage = (shelfPage + 1) % shelfPages));
 			}
 		}
 	}
@@ -212,6 +213,11 @@ public class DeedsScreen extends DrawnScreen {
 		push(g);
 		ClientCompat.blit(g, CASE, 0, 0, 0, 0, CASE_W, CASE_H, 512, 256);
 		Seals.centered(g, font, Seals.heading(font, title, 150), MIDDLE, 7, GOLD);
+		int pennantPages = pages(chapters.size(), PENNANTS);
+		if (pennantPages > 1) {
+			String page = "Page " + (pennantPage + 1) + " of " + pennantPages;
+			g.text(font, page, 361 - font.width(page), 9, PALE, false);
+		}
 		Chapter chapter = chapter();
 		if (chapter == null) {
 			drawRenown(g);
@@ -233,8 +239,10 @@ public class DeedsScreen extends DrawnScreen {
 		bar(g, MIDDLE - bar / 2, 105, bar, 6, all == 0 ? 0 : done / (float) all, all > 0 && done == all);
 		g.text(font, count, MIDDLE + bar / 2 + 6, 104, done == all ? GOLD : PALE, false);
 		if (pages > 1) {
-			String page = "Shelf " + (shelfPage + 1) + " of " + pages;
-			g.text(font, page, MIDDLE - bar / 2 - 6 - font.width(page), 104, DIM, false);
+			// A plate on the lower beam with its own small arrows, so that nobody takes them for those of the chapters.
+			g.fill(SHELVES_X, SHELVES_Y, SHELVES_X + SHELVES_W, SHELVES_Y + 14, 0xFF110D0F);
+			g.outline(SHELVES_X, SHELVES_Y, SHELVES_W, 14, 0xFF805416);
+			Seals.centered(g, font, Component.literal("Shelf " + (shelfPage + 1) + " of " + pages), MIDDLE, SHELVES_Y + 3, GOLD);
 		}
 		for (int row = 0; row < ROWS; row++) {
 			ClientCompat.blit(g, CASE, 22, GRID_Y + row * CELL_H + 25, 0, 232, 356, 6, 512, 256);
@@ -455,8 +463,8 @@ public class DeedsScreen extends DrawnScreen {
 		private final boolean back;
 		private final Runnable turn;
 
-		Arrow(int x, int y, boolean back, Runnable turn) {
-			super(x, y, 14, 18, Component.literal(back ? "Previous page" : "Next page"));
+		Arrow(int x, int y, boolean back, String what, Runnable turn) {
+			super(x, y, 14, 18, Component.literal(what));
 			this.back = back;
 			this.turn = turn;
 		}
@@ -470,6 +478,35 @@ public class DeedsScreen extends DrawnScreen {
 		@Override
 		void paint(GuiGraphicsExtractor g) {
 			part(g, left, top, back ? 204 : 220, lit() ? 20 : 0, 14, 18);
+		}
+	}
+
+	/** Turns the shelves of one chapter. */
+	private final class SmallArrow extends HallWidget {
+		private final boolean back;
+		private final Runnable turn;
+
+		SmallArrow(int x, boolean back, Runnable turn) {
+			super(x, SHELVES_Y, 18, 14, Component.literal(back ? "Previous shelf" : "Next shelf"));
+			this.back = back;
+			this.turn = turn;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			turn.run();
+			rebuildWidgets();
+		}
+
+		@Override
+		void paint(GuiGraphicsExtractor g) {
+			if (lit()) {
+				g.fill(left + 1, top + 1, left + wide - 1, top + 13, 0xFF4A3A34);
+			}
+			for (int i = 0; i < 4; i++) {
+				int x = back ? left + 7 + i : left + 10 - i;
+				g.fill(x, top + 6 - i, x + 1, top + 8 + i, lit() ? GOLD : 0xFFCE982C);
+			}
 		}
 	}
 
