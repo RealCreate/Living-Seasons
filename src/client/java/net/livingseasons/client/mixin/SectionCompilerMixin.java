@@ -3,7 +3,6 @@ package net.livingseasons.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.livingseasons.block.ModBlocks;
 import net.livingseasons.client.SeasonalColors;
 import net.livingseasons.client.SeasonalLeaves;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -26,17 +25,8 @@ public abstract class SectionCompilerMixin {
 		target = "Lnet/minecraft/client/renderer/block/BlockStateModelSet;get(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;"))
 	private BlockStateModel livingseasons$bareBranches(BlockStateModelSet models, BlockState state, Operation<BlockStateModel> original,
 		@Local(argsOnly = true) RenderSectionRegion region, @Local(ordinal = 2) BlockPos pos) {
-		if (SeasonalColors.isBare(state, region, pos)) {
-			return original.call(models, ModBlocks.BARE_BRANCHES.defaultBlockState());
-		}
-		SeasonalLeaves.Look look = SeasonalColors.seasonalLook(state, region, pos);
-		if (look != null) {
-			BlockStateModel model = SeasonalLeaves.model(look);
-			if (model != null) {
-				return model;
-			}
-		}
-		return original.call(models, state);
+		BlockStateModel model = SeasonalLeaves.seasonalModel(models, state, region, pos);
+		return model != null ? model : original.call(models, state);
 	}
 
 	@WrapOperation(method = "compile", at = @At(value = "INVOKE",

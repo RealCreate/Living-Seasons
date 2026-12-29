@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.livingseasons.challenges.Challenges;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.ElderDragon;
 import net.livingseasons.LivingSeasons;
@@ -123,6 +124,9 @@ public final class Deeds {
 	/** Something happened n times: counts it as "kind", by season, by key and by both, and counts how many different keys there were. */
 	public static void event(ServerPlayer player, String kind, String key, int n) {
 		net.livingseasons.paths.Paths.deed(player, kind, key);
+		if (!kind.equals("biome")) { // challenges look for lands themselves, because this is only told once
+			Challenges.happened(player, kind, key, n);
+		}
 		String season = seasonSuffix();
 		String byKey = kind + "/" + key;
 		Tally tally = tally(player);
@@ -140,6 +144,7 @@ public final class Deeds {
 
 	/** Counts "stat" and "stat@season". */
 	public static void add(ServerPlayer player, String stat, int n) {
+		Challenges.happened(player, stat, "", n);
 		Tally tally = tally(player);
 		plus(player, tally, stat, n);
 		plus(player, tally, stat + seasonSuffix(), n);

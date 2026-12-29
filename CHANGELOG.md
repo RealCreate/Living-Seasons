@@ -13,6 +13,27 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - A plain saddle still works as before.
 - **Six new advancements.**
 
+## 1.67.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Three new challenges every season.** One sends you out into the world, one takes courage, and one is about what the time of the year is good for. They are in your book (B), one page behind the quest line.
+- **Rewards:** each one pays emeralds, something of the season and path XP at once. All three together bring diamonds, golden apples and runes.
+- **They grow with you**, and it takes about four years until one comes back. One you don't like can be changed, once a season.
+- Monsters in farms don't count, only those you really fight.
+- **Nine new advancements** in The Turning Year, and a page in the guide of your book.
+- For servers: `seasonChallenges` in `config/livingseasons-quests.json` switches them off.
+
+## 1.66.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Sodium shows the seasons now.** With Sodium, trees kept their leaves all winter and fall colors were too dark. Both are fixed, with and without Iris shaders.
+- **Settings in the game.** With Mod Menu, every setting of the seasons is on one screen, with a line on what it does. It also opens while you play.
+- **Jade knows our world.** Point at a dragon to see its variety and how far it has grown, at an egg to see if it is warm, at a villager for their name, work and mood, and at a crop to see if it is in season or too cold to grow. The box hangs below the season dial.
+- You need none of these mods. Without them nothing changes.
+- Fixed: after you left a server with longer or shorter seasons, your own worlds used its season length until you started the game again.
+
 ## 1.65.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

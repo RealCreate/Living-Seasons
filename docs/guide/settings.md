@@ -6,7 +6,7 @@ For players, server owners, and makers of mods and data packs.
 
 ## Commands
 
-Everyone can use `/season`, `/skills`, `/paths` and `/village`. The other commands are for operators.
+Everyone can use `/season`, `/skills`, `/paths`, `/challenges` and `/village`. The other commands are for operators.
 
 | Command | What it does |
 |---|---|
@@ -22,6 +22,7 @@ Everyone can use `/season`, `/skills`, `/paths` and `/village`. The other comman
 | `/paths gifts <path>` | Takes the gifts that wait there. |
 | `/paths collect\|swap <path> <1-3>` | Collects a finished quest, or swaps one for another. |
 | `/paths set <player> <path> <level>` | Sets a path level. For operators. |
+| `/challenges` | Shows the three [challenges of the season](quests.md#season-challenges). `/challenges swap <1-3>` changes one, once a season. `/challenges finish <1-3>` finishes one, for operators. |
 | `/season` | Shows the season, the day, the wind and how warm you feel. |
 | `/season set <spring\|summer\|fall\|winter> [day]` | Jumps to a season and day. |
 | `/season wind <degrees> <strength>` | Sets the wind. 0° blows east, 90° south. Strength is 0 to 1. |
@@ -35,7 +36,7 @@ Everyone can use `/season`, `/skills`, `/paths` and `/village`. The other comman
 
 ## Config
 
-`config/livingseasons.json` is created on first launch.
+`config/livingseasons.json` is created on first launch. With [Mod Menu](other-mods.md#mod-menu-change-settings-in-the-game) you change it in the game.
 
 | Option | Default | |
 |---|---|---|
@@ -61,7 +62,7 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 `config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
 
-`config/livingseasons-quests.json` holds the [quest line, companions, soldiers and armies](quests.md): `story`, `soldiers`, `armies` and `villageDragons` switch each part off, `armyDays` (6), `armyWarning` (90 seconds) and `armySize` (1) shape the armies, and the rest are prices and how many can come with you.
+`config/livingseasons-quests.json` holds the [quest line, companions, soldiers and armies](quests.md): `story`, `seasonChallenges`, `soldiers`, `armies` and `villageDragons` switch each part off, `armyDays` (6), `armyWarning` (90 seconds) and `armySize` (1) shape the armies, and the rest are prices and how many can come with you.
 
 `config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
 
