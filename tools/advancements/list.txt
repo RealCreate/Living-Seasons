@@ -125,6 +125,10 @@ higher | high | iron_pickaxe | goal | Where Eagles Turn Back | Stand under open 
 highest | higher | feather | challenge | Roof of the World | Climb a mountain to y 400 | max/y x 400 | diamond x 5
 river | - | oak_boat | task | Down the River | Travel 1,000 blocks by boat | mc/custom/boat_one_cm x 100000 | cooked_salmon x 4
 river_far | river | mangrove_boat | goal | The River Knows the Way | Travel 10,000 blocks by boat | mc/custom/boat_one_cm x 1000000 | fishing_rod + cooked_salmon x 16
+river_cave | river | glow_berries | task | Lights Under the Mountain | Take a boat into a cave that a river runs through. Look where rivers meet mountains | river_cave x 5 | glow_berries x 16
+river_through | river_cave | dark_oak_boat | goal | In One Side, Out the Other | Sail right through a mountain, from one mouth of the cave to the other | kinds/river_cave_through | lantern x 8 + cooked_salmon x 16
+river_long | river_through | amethyst_cluster | goal | Is That Daylight? | Sail through a river cave at least 300 blocks long | max/river_cave x 300 | amethyst_shard x 24
+river_through_many | river_through | spyglass | challenge | Every Mountain Has a Back Door | Sail through five different river caves | kinds/river_cave_through x 5 | diamond x 6 + golden_carrot x 16
 all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 20 lands that only exist in Living Seasons | own_biomes x 20 | diamond x 8 + spyglass
 all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
 lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16

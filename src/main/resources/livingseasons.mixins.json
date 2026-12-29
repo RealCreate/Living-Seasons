@@ -59,6 +59,7 @@
 		"NoiseColumnAccessor",
 		"OreFeatureMixin",
 		"SinglePoolElementAccessor",
+		"SpringFeatureMixin",
 		"StructureTemplateAccessor",
 		"StructureAccessor",
 		"StructureMixin",

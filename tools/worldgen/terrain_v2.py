@@ -224,7 +224,16 @@ def river_functions():
     """
     def r(name): return ref("overworld/v2/" + name)
     side = clamp(mul(1000000.0, r("ridges_raw")), -1.0, 1.0)
+    # How high mountains would be with all rivers gone, which is what a river goes through in a cave (RiverNetwork.java). For normal
+    # slopes and for pointed peaks, see functions and peak_functions. This may not ask for the rivers, which ask for this.
+    dry = low(1.0, add(absolute(r("ridges_raw")), 0.2))
+    shape = mul(add(0.2, mul(0.8, crest("mountain_range", 1.35))), add(0.42, mul(0.58, crest("mountain_crest", 1.5))))
+    profile = spline(dry, (0.0, 0.0), (0.05, 0.015), (0.14, 0.12), (0.3, 0.42), (0.55, 0.85), (0.85, 1.0))
+    height = mul(r("setting/mountain_height"), r("mountain_mask"))
+    shore = spline(mul(r("setting/coast_rise"), add(r("gentle/continents"), 0.2)), (0.0, 0.0), (0.5, 0.42), (1.0, 1.0))
     return {
+        "mountains": mul(height, mul(profile, add(shape, mul(0.13, crest("mountain_spur", 1.6))))),
+        "peaks": mul(height, shore),
         "valley": cache({"type": ref("rivers"), "continents": "minecraft:overworld/continents", "spacing": 500.0, "reach": 330.0,
                          "width": 1.0, "springs": 0.17}),
         "ridges": cache(mul(side, low(add(absolute(r("ridges_raw")), 0.2), r("rivers/valley")))),

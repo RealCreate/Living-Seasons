@@ -1,5 +1,12 @@
 package net.livingseasons.compat;
 
+import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.livingseasons.worldgen.rivers.RiverNetwork;
+import net.livingseasons.worldgen.rivers.RiverCaves;
+import java.util.Set;
+import java.util.IdentityHashMap;
+import java.util.Collections;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.advancements.AdvancementType;
@@ -134,7 +141,30 @@ public final class Compat {
 		var density = random.getSampler(noise.generatorSettings().value().noiseRouter().finalDensity());
 		// The caches keep what is the same all the way up a column, such as the continents. They are not safe to share between threads.
 		ThreadLocal<SamplerContext> context = ThreadLocal.withInitial(() -> SamplerContext.builder().enableCaches().build());
-		return (x, y, z) -> density.sampleValue(context.get(), x, y, z);
+		RiverCaves caves = RiverCaves.of(generator, random);
+		return (x, y, z) -> caves != null && caves.isOpen(x, y, z) ? -1 : density.sampleValue(context.get(), x, y, z);
+	}
+
+	/** The rivers of our terrain, or null in a world without them. */
+	public static @Nullable RiverNetwork rivers(ChunkGenerator generator, RandomState random) {
+		if (!(generator instanceof NoiseBasedChunkGenerator noise)) {
+			return null;
+		}
+		RiverFunction[] found = new RiverFunction[1];
+		Set<DensityFunction> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+		new DfRewriteRule() {
+			@Override
+			public DensityFunction rewrite(DensityFunction function) {
+				DensityFunction inner = INLINE_REFERENCE.rewrite(function);
+				if (inner instanceof RiverFunction rivers) {
+					found[0] = rivers;
+				} else if (found[0] == null && seen.add(inner)) {
+					inner.rewriteChildren(this);
+				}
+				return function;
+			}
+		}.rewrite(noise.generatorSettings().value().noiseRouter().finalDensity());
+		return found[0] != null && random.getSampler(found[0].forLookup()) instanceof RiverFunction.Sampler s ? s.rivers() : null;
 	}
 
 	/** Every structure that reaches into a chunk. */

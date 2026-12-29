@@ -40,8 +40,8 @@ public final class WorldSettings {
 	 * 3 has pointed tops on them.
 	 */
 	public static final int SLOPE_SHAPES = 3;
-	/** What rivers are: 1 follows the valleys of a noise, as up to 1.41.0; 2 joins them and leads all of them to the sea. */
-	public static final int RIVER_SHAPES = 2;
+	/** What rivers are: 1 follows the valleys of a noise, as up to 1.41.0; 2 joins them and leads all of them to the sea; 3 also takes them through mountains in caves. */
+	public static final int RIVER_SHAPES = 3;
 	/** What hillsides look like: 0 is even, as up to 1.47.0, 1 has gullies, ledges and rough ground. */
 	public static final int RELIEF_SHAPES = 1;
 	/** How the land is shaped around large structures: 0 is not at all, as up to 1.7.0, 1 slopes to them, 2 also to the houses of villages, 3 also to ocean monuments. */
@@ -103,6 +103,8 @@ public final class WorldSettings {
 	public int riverShapes = RIVER_SHAPES;
 	/** Which hillsides this world has. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
 	public int reliefShapes = RELIEF_SHAPES;
+	/** Whether villages keep clear of each other: 1 they do, 0 they do not. Like rockShapes, a world keeps what it was made with; files without it mean 0. */
+	public int villageRoom = 1;
 	/** Pink petals under cherry trees. On in new worlds. Files from 1.4.1 and older do not have this and mean off. */
 	public boolean fallenPetals = true;
 	/**
@@ -152,6 +154,7 @@ public final class WorldSettings {
 		settings.riverShapes = RIVER_SHAPES;
 		settings.reliefShapes = RELIEF_SHAPES;
 		settings.groundShapes = GROUND_SHAPES;
+		settings.villageRoom = 1;
 		settings.fallenPetals = true;
 		// The file may be from before there was every size.
 		if (settings.villages != VILLAGES_GAME) {
@@ -200,6 +203,9 @@ public final class WorldSettings {
 			}
 			if (!json.has("groundShapes")) {
 				json.addProperty("groundShapes", 0);
+			}
+			if (!json.has("villageRoom")) {
+				json.addProperty("villageRoom", 0);
 			}
 			if (!json.has("fallenPetals")) {
 				json.addProperty("fallenPetals", false);

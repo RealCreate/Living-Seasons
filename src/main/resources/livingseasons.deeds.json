@@ -2737,6 +2737,110 @@
     ]
    },
    {
+    "id": "river_cave",
+    "parent": "river",
+    "icon": "minecraft:glow_berries",
+    "frame": "task",
+    "title": "Lights Under the Mountain",
+    "description": "Take a boat into a cave that a river runs through. Look where rivers meet mountains",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "river_cave"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "river_through",
+    "parent": "river_cave",
+    "icon": "minecraft:dark_oak_boat",
+    "frame": "goal",
+    "title": "In One Side, Out the Other",
+    "description": "Sail right through a mountain, from one mouth of the cave to the other",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/river_cave_through"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "river_long",
+    "parent": "river_through",
+    "icon": "minecraft:amethyst_cluster",
+    "frame": "goal",
+    "title": "Is That Daylight?",
+    "description": "Sail through a river cave at least 300 blocks long",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/river_cave"
+      ],
+      "need": 300,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "river_through_many",
+    "parent": "river_through",
+    "icon": "minecraft:spyglass",
+    "frame": "challenge",
+    "title": "Every Mountain Has a Back Door",
+    "description": "Sail through five different river caves",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/river_cave_through"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "all_lands",
     "parent": "highest",
     "icon": "minecraft:spyglass",

@@ -1,6 +1,8 @@
 package net.livingseasons.worldgen.villages;
 
 import net.livingseasons.worldgen.villages.HouseStyle.Pitch;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -509,6 +511,13 @@ class HouseArchitect {
 
 	/** A small roof with four sides. */
 	void pyramid(Box box, int y) {
+		// Posts end below the lowest ring, which only runs around the box. They go on up to the roof itself.
+		for (int[] c : new int[][] {{box.x0, box.z0}, {box.x1, box.z0}, {box.x0, box.z1}, {box.x1, box.z1}}) {
+			BlockState post = plan.blocks().get(new BlockPos(c[0], y - 1, c[1]));
+			if (post != null && (post.is(BlockTags.FENCES) || post.is(BlockTags.WALLS)) && plan.blocks().get(new BlockPos(c[0], y, c[1])) == null) {
+				plan.set(c[0], y, c[1], post);
+			}
+		}
 		Box ring = box.grow(1);
 		while (ring.x0 < ring.x1) {
 			Box now = ring;
