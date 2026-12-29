@@ -13,6 +13,7 @@
 		"client": ["net.livingseasons.client.LivingSeasonsClient"],
 		"modmenu": ["net.livingseasons.client.settings.ModMenuButton"],
 		"jade": ["net.livingseasons.client.jade.JadePlugin"],
+		"journeymap": ["net.livingseasons.client.maps.JourneyMapStones"],
 		"jei_mod_plugin": ["net.livingseasons.client.viewers.JeiPlugin"],
 		"rei_client": ["net.livingseasons.client.viewers.ReiPlugin"],
 		"rei_common": ["net.livingseasons.viewers.ReiComparators"]
@@ -30,6 +31,10 @@
 		},
 		{
 			"config": "livingseasons.client.sodium.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "livingseasons.client.maps.mixins.json",
 			"environment": "client"
 		}
 	],

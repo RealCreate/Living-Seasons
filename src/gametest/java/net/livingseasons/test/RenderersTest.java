@@ -10,6 +10,8 @@ import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragon.DragonLifeTest;
 import net.livingseasons.runes.RuneKind;
 import net.livingseasons.runes.RuneRock;
+import net.livingseasons.runes.Runestones;
+import net.livingseasons.runes.StoneBook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
@@ -61,6 +63,7 @@ public class RenderersTest implements FabricClientGameTest {
 			on(server, p -> {
 				RunestoneTest.place(p, new BlockPos(3, Y, 6), RuneKind.values()[0], RuneRock.values()[0]);
 				RunestoneTest.place(p, new BlockPos(-3, Y, 6), RuneKind.values()[1], RuneRock.values()[0]);
+				p.setAttached(Runestones.WOKEN, Runestones.book(p.level().getServer()).all().stream().map(StoneBook.Stone::id).collect(java.util.stream.Collectors.toSet()));
 				return null;
 			});
 			DragonArmorTest.stands(server, new DragonKind[][]{{DragonKind.EMBER}, {DragonKind.FROST}, DragonKind.values()}, 1, 0);

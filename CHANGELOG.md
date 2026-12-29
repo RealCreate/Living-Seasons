@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.68.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The seasons on your map.** Xaero's Minimap, Xaero's World Map and JourneyMap show fall colors, bare trees and dry grass, and change with the year.
+- **Runestones on your map.** Those you have woken are marked with their names on Xaero's World Map and JourneyMap. You can switch it off in the settings.
+- You need none of these mods. Without them nothing changes.
+
 ## 1.67.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

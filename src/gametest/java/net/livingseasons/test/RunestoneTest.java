@@ -403,7 +403,7 @@ public class RunestoneTest implements FabricClientGameTest {
 
 	// --- Stones ---
 
-	static void place(ServerPlayer p, BlockPos pos, RuneKind kind, RuneRock rock) {
+	public static void place(ServerPlayer p, BlockPos pos, RuneKind kind, RuneRock rock) {
 		RunestoneBlock block = Runestones.BLOCKS.get(kind).get(rock);
 		p.level().setBlockAndUpdate(pos, block.defaultBlockState());
 		block.setPlacedBy(p.level(), pos, block.defaultBlockState(), p, new ItemStack(block));
