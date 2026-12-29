@@ -425,7 +425,7 @@ public final class HomeVillages {
 	}
 
 	/** A player asks a mayor whether they may live there. @return the last part of the key of the answer */
-	static String request(ServerPlayer player, Town town) {
+	public static String request(ServerPlayer player, Town town) {
 		May may = may(player, town, Step.of(player.level(), town));
 		return switch (may) {
 			case MOVE_IN, MOVE_HERE -> moveIn(player, town) ? "yes" : "not_now";

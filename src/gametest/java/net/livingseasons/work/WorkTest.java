@@ -1,0 +1,367 @@
+package net.livingseasons.work;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.people.BoardScreen;
+import net.livingseasons.client.people.PostScreen;
+import net.livingseasons.client.people.StoreScreen;
+import net.livingseasons.client.people.WorkerScreen;
+import net.livingseasons.people.HomeVillages;
+import net.livingseasons.people.Mayors;
+import net.livingseasons.people.People;
+import net.livingseasons.test.SmokeTest;
+import net.livingseasons.test.TestCompat;
+import net.livingseasons.villagers.Towns;
+import net.livingseasons.villagers.Towns.Town;
+import net.livingseasons.villagers.Villages;
+import net.livingseasons.work.Works.Post;
+import net.livingseasons.worldgen.villages.VillageBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/** The workers of a real village: every job, the storehouse and its pages, orders, and work that goes on far away. LS_PART=pages leaves out the long part. */
+public class WorkTest implements FabricClientGameTest {
+	private BlockPos place;
+	private Town town;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.skip(this)) {
+			return;
+		}
+		String part = System.getenv().getOrDefault("LS_PART", "all");
+		net.livingseasons.worldgen.villages.VillageStructure.only(System.getenv().getOrDefault("LS_SIZE", "VILLAGE"));
+		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
+			TestServerContext server = sp.getServer();
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set summer", "difficulty normal",
+				"gamemode spectator @p"}) {
+				server.runCommand(c);
+			}
+			if (System.getenv("LS_BIG") != null) {
+				context.getInput().resizeWindow(1280, 720);
+			}
+			arrive(context, server);
+			prepare(context, server);
+			pages(context, server);
+			if (!part.equals("pages")) {
+				work(context, server);
+				away(context, server);
+			}
+		}
+		log("All done");
+	}
+
+	private void arrive(ClientGameTestContext context, TestServerContext server) {
+		BlockPos village = on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 50, false));
+		server.runCommand("tp @p " + village.getX() + " 140 " + village.getZ());
+		context.runOnClient(mc -> mc.options.renderDistance().set(10));
+		context.waitTicks(200);
+		town = on(server, p -> Towns.at(p.level(), p.blockPosition()));
+		check(town != null, "This must be a village");
+		String answer = on(server, p -> {
+			Villages.founder(p, town, 950);
+			return HomeVillages.request(p, town);
+		});
+		check(answer.equals("yes"), "Moved in: " + answer);
+		context.waitTicks(120);
+		log("The mayor of " + town.name() + ": " + on(server, p -> HomeVillages.people(p.level().getServer(), town.id()).stream().filter(Mayors::isMayor).map(v -> People.of(v).fullName()).toList()));
+	}
+
+	/** A field, a grove, a pond, a pasture and a wild corner at the edge of the village, all made level. */
+	private void prepare(ClientGameTestContext context, TestServerContext server) {
+		place = on(server, p -> {
+			ServerLevel level = p.level();
+			BoundingBox land = HomeVillages.land(level.getServer(), town.id());
+			BlockPos best = null;
+			int least = Integer.MAX_VALUE;
+			for (int[] at : new int[][]{{land.minX() - 32, land.getCenter().getZ()}, {land.maxX() + 32, land.getCenter().getZ()}, {land.getCenter().getX(), land.minZ() - 32}, {land.getCenter().getX(), land.maxZ() + 32}}) {
+				int low = 999, high = 0;
+				for (int x = -24; x <= 24; x += 6) {
+					for (int z = -24; z <= 24; z += 6) {
+						int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at[0] + x, at[1] + z);
+						low = Math.min(low, y);
+						high = Math.max(high, y);
+					}
+				}
+				if (high - low < least && low > 62) {
+					least = high - low;
+					best = new BlockPos(at[0], (low + high) / 2, at[1]);
+				}
+			}
+			return best;
+		});
+		check(place != null, "Nowhere flat");
+		int x = place.getX(), y = place.getY(), z = place.getZ();
+		log("Working at " + place);
+		for (int s = -24; s < 24; s += 12) {
+			server.runCommand("fill " + (x + s) + " " + y + " " + (z - 24) + " " + (x + s + 11) + " " + (y + 24) + " " + (z + 24) + " air");
+			server.runCommand("fill " + (x + s) + " " + (y - 4) + " " + (z - 24) + " " + (x + s + 11) + " " + (y - 1) + " " + (z + 24) + " grass_block");
+		}
+		String[] all = {
+			// Field, north west.
+			"fill %d %d %d %d %d %d farmland[moisture=7]".formatted(x - 20, y - 1, z - 20, x - 10, y - 1, z - 10), "fill %d %d %d %d %d %d wheat[age=7]".formatted(x - 20, y, z - 20, x - 10, y, z - 16),
+			"fill %d %d %d %d %d %d carrots[age=7]".formatted(x - 20, y, z - 14, x - 10, y, z - 10), "fill %d %d %d %d %d %d water".formatted(x - 20, y - 1, z - 15, x - 10, y - 1, z - 15),
+			"fill %d %d %d %d %d %d air".formatted(x - 20, y, z - 15, x - 10, y, z - 15),
+			// Pond, north east.
+			"fill %d %d %d %d %d %d water".formatted(x + 10, y - 3, z - 20, x + 20, y - 1, z - 10),
+			// Pasture, south east.
+			"fill %d %d %d %d %d %d oak_fence".formatted(x + 9, y, z + 9, x + 21, y, z + 21), "fill %d %d %d %d %d %d air".formatted(x + 10, y, z + 10, x + 20, y, z + 20),
+			"setblock %d %d %d oak_fence_gate[facing=west]".formatted(x + 9, y, z + 15)};
+		for (String c : all) {
+			server.runCommand(c);
+		}
+		for (int i = 0; i < 6; i++) {
+			server.runCommand("place feature " + (i % 2 == 0 ? "oak" : "birch") + " " + (x - 20 + i % 3 * 5) + " " + y + " " + (z + 11 + i / 3 * 6));
+		}
+		for (String animal : new String[]{"sheep", "sheep", "sheep", "chicken", "chicken", "chicken", "cow", "cow", "cow"}) {
+			server.runCommand("summon " + animal + " " + (x + 15) + " " + y + " " + (z + 15));
+		}
+		for (int i = 0; i < 6; i++) {
+			server.runCommand("setblock " + (x - 3 + i) + " " + y + " " + (z + 18) + " sweet_berry_bush[age=3]");
+			server.runCommand("setblock " + (x - 3 + i) + " " + y + " " + (z + 20) + " " + (i % 2 == 0 ? "poppy" : "oxeye_daisy"));
+		}
+		on(server, p -> {
+			ServerLevel level = p.level();
+			p.setPos(x + 0.5, y, z - 14 + 0.5);
+			String refused = VillageBuilder.refuse(level, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
+			check(refused == null, "A storehouse fits here: " + refused);
+			BlockPos desk = VillageBuilder.build(level, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
+			check(level.getBlockState(desk).is(Work.DESK), "It has a desk at " + desk);
+			Work.placedDesk(p, desk, false);
+			Works works = Works.of(level.getServer(), town.id());
+			Object[][] posts = {{Job.FARMER, -15, -15, 7}, {Job.WOODCUTTER, -15, 14, 8}, {Job.FISHER, 9, -9, 8}, {Job.HERDER, 15, 15, 7}, {Job.GATHERER, 0, 19, 6}};
+			for (Object[] o : posts) {
+				BlockPos at = new BlockPos(x + (int) o[1], y, z + (int) o[2]);
+				level.setBlockAndUpdate(at, Work.POST.defaultBlockState().setValue(WorkPostBlock.JOB, (Job) o[0]));
+				works = works.with(new Post(at, (Job) o[0], (int) o[3], true));
+			}
+			works.save(level.getServer());
+			return 0;
+		});
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(40);
+	}
+
+	private List<Villager> hands(ServerPlayer p) {
+		return Work.workers(p.level(), town.id());
+	}
+
+	private void pages(ClientGameTestContext context, TestServerContext server) {
+		// One is hired the way a player does it.
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p resistance infinite 5 true");
+		server.runCommand("give @p emerald 40");
+		server.runCommand("give @p iron_hoe");
+		server.runCommand("give @p diamond_chestplate");
+		server.runCommand("give @p bread 32");
+		int id = on(server, p -> {
+			Villager v = HomeVillages.people(p.level().getServer(), town.id()).stream().filter(a -> !a.isBaby() && !Mayors.isMayor(a)).findFirst().orElseThrow();
+			v.stopSleeping();
+			p.teleportTo(place.getX() + 0.5, place.getY(), place.getZ() - 14 + 0.5);
+			v.snapTo(place.getX() + 0.5, place.getY(), place.getZ() - 12 + 0.5, 180, 0);
+			return v.getId();
+		});
+		context.waitTicks(20);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.WorkerAsk(id, WorkPayloads.WorkerAsk.Wish.OPEN, 0)));
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof WorkerScreen), "The page to hire someone");
+		shot(context, "work_hire", false);
+		click(context, 300, 53);
+		context.waitTicks(10);
+		check(on(server, p -> hands(p).size()) == 1, "Hired by a click");
+		check(on(server, p -> p.getInventory().countItem(Items.EMERALD)) == 28, "For 12 emeralds");
+		// The hoe and the chestplate, from the hotbar.
+		int hoe = on(server, p -> slot(p, Items.IRON_HOE)), plate = on(server, p -> slot(p, Items.DIAMOND_CHESTPLATE));
+		click(context, 226 + hoe * 18, 167);
+		context.waitTicks(8);
+		click(context, 226 + plate * 18, 167);
+		context.waitTicks(10);
+		shot(context, "work_worker", false);
+		check(on(server, p -> hands(p).getFirst().getAttachedOrElse(Work.TOOL, ItemStack.EMPTY).is(Items.IRON_HOE) && hands(p).getFirst().getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)), "Has a hoe and a chestplate");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		// The storehouse.
+		on(server, p -> {
+			Store store = store(p);
+			for (Object[] o : new Object[][]{{Items.OAK_LOG, 230}, {Items.WHEAT, 100}, {Items.COBBLESTONE, 1500}, {Items.BREAD, 90}, {Items.IRON_INGOT, 45}, {Items.WHITE_BED, 2}, {Items.TORCH, 170}}) {
+				for (int n = (int) o[1]; n > 0; n -= 64) {
+					store.put(new ItemStack((Item) o[0], Math.min(n, new ItemStack((Item) o[0]).getMaxStackSize())));
+				}
+			}
+			p.teleportTo(place.getX() + 0.5, place.getY() + 1, place.getZ() - 5 + 0.5);
+			return 0;
+		});
+		context.waitTicks(20);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.StoreAsk(WorkPayloads.StoreAsk.Wish.OPEN, ItemStack.EMPTY, 0)));
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof StoreScreen), "The page of the storehouse");
+		shot(context, "work_store", false);
+		context.getInput().typeChars("log");
+		context.waitTicks(6);
+		shot(context, "work_store_search", false);
+		click(context, 29, 67);
+		context.waitTicks(10);
+		check(on(server, p -> p.getInventory().countItem(Items.OAK_LOG)) == 64, "A stack by a click");
+		check(on(server, p -> store(p).count(Items.OAK_LOG)) == 166, "And the rest is still there");
+		int logs = on(server, p -> slot(p, Items.OAK_LOG));
+		click(context, 226 + logs * 18, 112);
+		context.waitTicks(10);
+		check(on(server, p -> p.getInventory().countItem(Items.OAK_LOG)) == 0, "Put away again by a click");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		// Orders.
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.BoardAsk(Items.AIR, -1)));
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof BoardScreen), "The job board");
+		click(context, 29, 75);
+		context.waitTicks(8);
+		click(context, 29, 75);
+		context.waitTicks(8);
+		shot(context, "work_board", false);
+		check(on(server, p -> Works.of(p.level().getServer(), town.id()).orders().equals(Map.of(Items.WHEAT, 64))), "64 wheat after two clicks");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		on(server, p -> {
+			p.teleportTo(place.getX() - 15 + 0.5, place.getY(), place.getZ() + 12 + 0.5);
+			Work.openPost(p, new BlockPos(place.getX() - 15, place.getY(), place.getZ() + 14));
+			return 0;
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof PostScreen), "The page of a post");
+		shot(context, "work_post", false);
+		click(context, 163, 113);
+		context.waitTicks(8);
+		check(on(server, p -> Works.of(p.level().getServer(), town.id()).post(new BlockPos(place.getX() - 15, place.getY(), place.getZ() + 14)).radius()) == 10, "Larger by a click");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.waitTicks(5);
+	}
+
+	private Store store(ServerPlayer p) {
+		return Store.of(p.level(), Works.of(p.level().getServer(), town.id()));
+	}
+
+	private static int slot(ServerPlayer p, Item item) {
+		for (int i = 0; i < 9; i++) {
+			if (p.getInventory().getItem(i).is(item)) {
+				return i;
+			}
+		}
+		throw new AssertionError("No " + item + " in the hotbar");
+	}
+
+	private void work(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			List<Villager> free = new ArrayList<>(HomeVillages.people(p.level().getServer(), town.id()).stream().filter(v -> !v.isBaby() && !v.hasAttached(Work.WORKER)).toList());
+			log(free.size() + " more can work");
+			Object[][] jobs = {{Job.WOODCUTTER, Items.IRON_AXE, 400}, {Job.FISHER, Items.FISHING_ROD, 0}, {Job.HERDER, Items.SHEARS, 400}, {Job.GATHERER, Items.SHEARS, 400}, {Job.STOREKEEPER, Items.AIR, 0}, {Job.FARMER, Items.DIAMOND_HOE, 400},
+				{Job.WOODCUTTER, Items.AIR, 0}};
+			for (int i = 0; i < Math.min(jobs.length, free.size()); i++) {
+				Job job = (Job) jobs[i][0];
+				free.get(i).setAttached(Work.WORKER, new Worker(job, Map.of(job, (int) jobs[i][2]), false, -1));
+				free.get(i).setAttached(Work.TOOL, new ItemStack((Item) jobs[i][1]));
+			}
+			store(p).put(new ItemStack(Items.STONE_AXE));
+			return 0;
+		});
+		int x = place.getX(), y = place.getY(), z = place.getZ();
+		int[][] views = {{x - 15, y + 3, z - 6, 180, 20}, {x - 15, y + 3, z + 5, 0, 15}, {x + 5, y + 3, z - 6, -120, 15}, {x + 5, y + 4, z + 8, -50, 20}, {x, y + 3, z + 12, 0, 20}, {x, y + 9, z - 22, 0, 25}};
+		server.runCommand("gamemode spectator @p");
+		for (int i = 0; i < 12; i++) {
+			int[] v = views[i % views.length];
+			server.runCommand("tp @p " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] + " " + v[4]);
+			context.waitTicks(300);
+			shot(context, "work_view_" + i, true);
+			on(server, p -> {
+				for (Villager w : hands(p)) {
+					Worker me = w.getAttachedOrThrow(Work.WORKER);
+					log("  " + People.of(w).fullName() + " " + me.job() + " xp " + me.xp() + " at " + w.blockPosition().subtract(place).toShortString() + ": " + Work.doing(w).getString() + " bag " + w.getAttachedOrElse(Work.BAG, List.of()));
+				}
+				return 0;
+			});
+		}
+		tell(server);
+		on(server, p -> {
+			for (Villager w : hands(p)) {
+				Worker me = w.getAttachedOrThrow(Work.WORKER);
+				check(me.xp(me.job()) > (me.job() == Job.FARMER || me.job() == Job.WOODCUTTER || me.job() == Job.HERDER || me.job() == Job.GATHERER ? 0 : 0), "Everyone has done something: " + People.of(w).fullName() + " " + me);
+			}
+			return 0;
+		});
+		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	private void away(ClientGameTestContext context, TestServerContext server) {
+		int before = on(server, p -> store(p).all());
+		List<Integer> xp = on(server, p -> hands(p).stream().map(v -> v.getAttachedOrThrow(Work.WORKER).xp().values().stream().mapToInt(i -> i).sum()).toList());
+		server.runCommand("tp @p " + (place.getX() + 900) + " 160 " + place.getZ());
+		context.waitTicks(1800);
+		int after = on(server, p -> Store.of(p.level(), Works.of(p.level().getServer(), town.id())) == null ? -1 : store(p).all());
+		List<Integer> more = on(server, p -> hands(p).stream().map(v -> v.getAttachedOrThrow(Work.WORKER).xp().values().stream().mapToInt(i -> i).sum()).toList());
+		log("Far away: " + before + " things, then " + after + "; experience " + xp + " then " + more + "; server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+		check(!xp.equals(more), "Work goes on while the player is far away");
+		tell(server);
+	}
+
+	private void tell(TestServerContext server) {
+		log("In the storehouse: " + on(server, p -> store(p).stock().stream().map(s -> s.count() + " " + s.one().getHoverName().getString()).toList()));
+	}
+
+	// --- Helpers ---
+
+	private static void shot(ClientGameTestContext context, String name, boolean clean) {
+		TestCompat.clearToasts(context);
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+		if (clean) {
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			context.waitTicks(3);
+		}
+		context.takeScreenshot(name);
+		if (clean) {
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			context.waitTicks(2);
+		}
+	}
+
+	private static void click(ClientGameTestContext context, int x, int y) {
+		double[] at = context.computeOnClient(mc -> {
+			int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+			double scale = Math.min(1, Math.min((w - 4) / 400.0, (h - 4) / 228.0)), gui = mc.getWindow().getScreenWidth() / (double) w;
+			return new double[]{((w - 400 * scale) / 2 + x * scale) * gui, ((h - 228 * scale) / 2 + y * scale) * gui};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(4);
+	}
+
+	private static <T> T on(TestServerContext server, Function<ServerPlayer, T> f) {
+		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
+	}
+
+	private static void log(String s) {
+		System.out.println("[WorkTest] " + s);
+	}
+
+	private static void check(boolean ok, String message) {
+		if (!ok) {
+			throw new AssertionError(message);
+		}
+	}
+}

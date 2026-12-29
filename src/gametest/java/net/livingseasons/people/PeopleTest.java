@@ -287,8 +287,11 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof HomeScreen), "The page of the village");
 		shot(context, "people_home_stranger", false);
-		click(context, 101, 195);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		askMayor(context, server, town);
+		shot(context, "people_mayor_no", false);
 		check(on(server, p -> HomeVillages.of(p)) == null, "A stranger can't move in");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		on(server, p -> {
 			Villages.founder(p, town, 950);
 			return 0;
@@ -298,7 +301,15 @@ public class PeopleTest implements FabricClientGameTest {
 		shot(context, "people_home_hero", false);
 		click(context, 101, 195);
 		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) == null), "The button looks for the mayor");
+		check(on(server, p -> HomeVillages.of(p)) == null, "Only the mayor lets you in");
+		context.takeScreenshot("people_mayor_found");
+		askMayor(context, server, town);
+		shot(context, "people_mayor_yes", false);
 		check(on(server, p -> HomeVillages.of(p)) != null, "A hero can");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
+		context.waitTicks(10);
 		shot(context, "people_home_yours", false);
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		context.waitTicks(120);
@@ -380,6 +391,42 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(300);
 		check(!on(server, p -> p.level().isPositionEntityTicking(town.center())), "Nobody's village sleeps again");
 		log("Without a home: " + on(server, p -> p.level().getChunkSource().getLoadedChunksCount() + " chunks loaded, server tick " + p.level().getServer().getAverageTickTimeNanos() / 1e6 + " ms"));
+	}
+
+	/** Brings the mayor and their partner here, and asks them. */
+	private static void askMayor(ClientGameTestContext context, TestServerContext server, Town town) {
+		on(server, p -> {
+			Villager mayor = Mayors.of(p.level(), town);
+			check(mayor != null, "The village has a mayor");
+			log("Mayor " + People.of(mayor) + ", partner " + People.of(mayor).partner());
+			mayor.stopSleeping();
+			p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(4)).forEach(v -> v.teleportTo(v.getX() + 12, v.getY(), v.getZ()));
+			mayor.setNoAi(true);
+			mayor.snapTo(p.getX(), p.getY(), p.getZ() + 2.5, 180, 0);
+			mayor.setYHeadRot(180);
+			mayor.setYBodyRot(180);
+			if (People.of(mayor).partner().isPresent() && People.find(p.level(), People.of(mayor).partner().get()) instanceof Villager partner) {
+				partner.stopSleeping();
+				partner.setNoAi(true);
+				partner.snapTo(p.getX() + 1.3, p.getY(), p.getZ() + 2.7, 180, 0);
+				partner.setYHeadRot(180);
+				partner.setYBodyRot(180);
+			}
+			return 0;
+		});
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 8");
+		context.waitTicks(20);
+		shot(context, "people_mayor", true);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof PersonScreen), "The mayor talks to you");
+		int id = on(server, p -> Mayors.of(p.level(), town).getId());
+		context.runOnClient(mc -> PeopleClient.say(id, PeoplePayloads.Say.Choice.LIVE));
+		context.waitTicks(10);
+		on(server, p -> {
+			p.level().getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(6)).forEach(v -> v.setNoAi(false));
+			return 0;
+		});
 	}
 
 	/** Only on request: the pictures of the guide. */
