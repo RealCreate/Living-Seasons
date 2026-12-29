@@ -30,6 +30,14 @@ public final class ElderConfig {
 	public float power = 1f;
 	/** How long it rests after it fell in battle at your side, in minutes. */
 	public int healMinutes = 10;
+	/** Days in the game until someone who has beaten it can fight it again. 0 = as soon as another one sleeps in the lair, below 0 = never. */
+	public int rematchDays = 7;
+	/** How much more it can take for every time that whoever woke it has beaten it: 0.15 is 15% more. */
+	public float rematchToughness = 0.15f;
+	/** How much harder it hits for every one of these times. */
+	public float rematchPower = 0.08f;
+	/** After so many wins it does not get any stronger. */
+	public int rematchMost = 10;
 
 	/** Which set of default numbers this file was written with. */
 	private int balance;
@@ -74,5 +82,9 @@ public final class ElderConfig {
 		toughnessPerPlayer = Math.clamp(toughnessPerPlayer, 0f, 100f);
 		power = Math.clamp(power, 0f, 20f);
 		healMinutes = Math.clamp(healMinutes, 0, 1440);
+		rematchDays = Math.clamp(rematchDays, -1, 1000);
+		rematchToughness = Math.clamp(rematchToughness, 0f, 10f);
+		rematchPower = Math.clamp(rematchPower, 0f, 10f);
+		rematchMost = Math.clamp(rematchMost, 0, 100);
 	}
 }

@@ -885,7 +885,7 @@ public class Dragon extends TamableAnimal {
 		if (breath % 7 != 0 || breathTicks() - breath < windUp()) {
 			return;
 		}
-		float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.4f;
+		float damage = breathDamage();
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach + 2), this::mayBurn)) {
 			Vec3 to = target.getBoundingBox().getCenter().subtract(mouth);
 			double far = to.dot(aim);
@@ -896,6 +896,11 @@ public class Dragon extends TamableAnimal {
 				}
 			}
 		}
+	}
+
+	/** How hard one moment of its breath hits. */
+	protected float breathDamage() {
+		return (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.4f;
 	}
 
 	/** Its breath spares everyone who is no enemy: villagers, animals, pets and friends. */

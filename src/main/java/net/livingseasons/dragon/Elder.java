@@ -53,7 +53,7 @@ public final class Elder {
 			if (late) {
 				player.sendSystemMessage(Component.translatable("livingseasons.owed.elder_dragon").withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
-			ElderFight.reward(player);
+			ElderFight.reward(player, about);
 			net.livingseasons.together.Company.paid(player, about, "elder_dragon");
 		});
 	}

@@ -52,6 +52,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 5. **Ride it.** It bows to whoever beats it and is theirs from then on, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
 
 - **Nobody comes too late.** Ten minutes after a win another wild one sleeps in the lair. Everyone who beats it gets an elder dragon of their own, and if you win together, each of you gets one.
+- **Fight it again, once a week.** Seven days of Minecraft after your win, hold its horn to the altar. It knows you now, so you need no chart and no potion. Each win leaves 16 elder scales, enough for one piece of armor. Every time it takes 15% more to beat and hits 8% harder, up to ten wins. Your own elder dragon stays out of this fight.
 - Yours cannot die. When it falls it heals in the sky, and hears the horn again after ten minutes.
 
 ## Spawn eggs for creative mode

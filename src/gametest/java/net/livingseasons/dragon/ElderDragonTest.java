@@ -87,6 +87,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 			lair(context, server);
 			fight(context, server);
 			friends(context, server);
+			rematch(context, server);
 		}
 		try (TestSingleplayerContext sp = save.open()) {
 			context.waitTicks(60);
@@ -286,7 +287,7 @@ public class ElderDragonTest implements FabricClientGameTest {
 			check(p.getVehicle() == elder, "Its friend must be able to ride it");
 			p.stopRiding();
 			p.getInventory().clearContent();
-			check("knows_you".equals(ElderLair.wake(p.level(), p, ItemStack.EMPTY)) && p.getInventory().contains(new ItemStack(ElderItems.HORN)), "The altar must give a friend a new horn");
+			check(ElderLair.wake(p.level(), p, ItemStack.EMPTY) == null && p.getInventory().contains(new ItemStack(ElderItems.HORN)), "The altar must give a friend a new horn");
 			ServerLevel home = p.level().getServer().overworld();
 			p.teleportTo(home, 0.5, 100, 0.5, Set.of(), 0, 0, true);
 			return 0;
@@ -311,6 +312,56 @@ public class ElderDragonTest implements FabricClientGameTest {
 		});
 		context.waitTicks(20);
 		log("its friends can call it");
+	}
+
+	/** After a week it can be fought again. It is stronger then, and leaves scales. */
+	private static void rematch(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			var game = p.level().getServer();
+			long week = ElderStory.untilRematch(game, p.getUUID());
+			check(ElderStory.wins(p) == 1 && week > 7 * 24000 - 6000 && week <= 7 * 24000, "One win, and a week to wait, not " + ElderStory.wins(p) + " and " + week);
+			ElderStory.State state = ElderStory.state(game);
+			ElderStory.Mount mine = state.mount(p.getUUID());
+			ElderStory.remember(game, state.mount(p.getUUID(), new ElderStory.Mount(mine.dragon(), 0, mine.wins(), 0)).beaten(0));
+			p.stopRiding();
+			ServerLevel end = game.getLevel(Level.END);
+			var to = ElderLair.arrival(end);
+			p.teleportTo(end, to.x, to.y, to.z, Set.of(), 180, 0, true);
+			p.setHealth(p.getMaxHealth());
+			p.removeAllEffects();
+			return 0;
+		});
+		for (int i = 0; i < 40 && !on(server, p -> ElderStory.dragon(p.level().getServer()) != null); i++) {
+			context.waitTicks(20);
+		}
+		on(server, p -> {
+			p.getCooldowns().removeCooldown(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ElderItems.HORN));
+			check(ElderStory.call(p) && count(p) == 2, "Before the fight their own can come to the lair");
+			check("rematch.ready".equals(ElderLair.wake(p.level(), p, ItemStack.EMPTY)), "The altar must ask for the horn");
+			String no = ElderLair.wake(p.level(), p, new ItemStack(ElderItems.HORN));
+			check(no == null && p.hasEffect(Elder.SIGHT), "The horn must wake it: " + no);
+			return 0;
+		});
+		context.waitTicks(140);
+		context.takeScreenshot("elder_rematch");
+		on(server, p -> {
+			ElderDragon wild = ElderStory.dragon(p.level().getServer());
+			check(wild.fight != null && Math.abs(wild.fight.power() - 1.08f) < 0.001f, "It must hit harder");
+			check(count(p) == 1 && !ElderStory.call(p), "Their own must stay out of it");
+			p.getInventory().clearContent();
+			while (wild.fight != null) {
+				wild.damageCooldownTime = 0;
+				wild.hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
+			}
+			check(wild.isRemoved() && ElderStory.wins(p) == 2, "Beaten again, it is gone");
+			check(ElderStory.untilRematch(p.level().getServer(), p.getUUID()) == 7 * 24000, "The next week starts");
+			int scales = p.getInventory().countItem(net.livingseasons.dragonarmor.DragonArmor.ELDER_SCALE);
+			check(scales == net.livingseasons.dragonarmor.DragonConfig.INSTANCE.elderScalesForWin && !p.getInventory().contains(new ItemStack(ElderItems.HORN)), "It leaves scales and no second horn, not " + scales);
+			check(ElderStory.call(p) && count(p) == 1, "Now their own comes again");
+			return 0;
+		});
+		context.waitTicks(30);
+		log("the rematch works");
 	}
 
 	private static void log(String s) {
