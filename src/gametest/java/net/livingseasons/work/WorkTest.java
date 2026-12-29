@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.livingseasons.skills.TreeFelling;
 import net.livingseasons.client.compat.ClientCompat;
 import net.livingseasons.client.people.BoardScreen;
 import net.livingseasons.client.people.PostScreen;
@@ -388,11 +389,45 @@ public class WorkTest implements FabricClientGameTest {
 		on(server, p -> {
 			for (Villager w : hands(p)) {
 				Worker me = w.getAttachedOrThrow(Work.WORKER);
-				check(me.xp(me.job()) > (me.job() == Job.FARMER || me.job() == Job.WOODCUTTER || me.job() == Job.HERDER || me.job() == Job.GATHERER ? 0 : 0), "Everyone has done something: " + People.of(w).fullName() + " " + me);
+				if (me.job() == Job.WOODCUTTER && me.xp(me.job()) == 0) {
+					// In a forest of giants an apprentice finds no tree of their size.
+					List<String> trees = trees(p.level());
+					log("Trees left (place, size, fits an apprentice): " + trees);
+					check(trees.stream().noneMatch(t -> t.endsWith("fits")), "A woodcutter without work, but there are trees: " + trees);
+					continue;
+				}
+				check(me.xp(me.job()) > 0, "Everyone has done something: " + People.of(w).fullName() + " " + me);
 			}
 			return 0;
 		});
 		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	/** The trees around the woodcutters' posts, and whether an apprentice may fell them. */
+	private List<String> trees(ServerLevel level) {
+		List<String> all = new ArrayList<>();
+		java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+		for (Works.Post post : Works.of(level.getServer(), town.id()).posts()) {
+			if (post.job() != Job.WOODCUTTER) {
+				continue;
+			}
+			int r = post.radius();
+			for (BlockPos q : BlockPos.betweenClosed(post.pos().offset(-r, 0, -r), post.pos().offset(r, 0, r))) {
+				BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q).below();
+				if (!level.getBlockState(at).is(net.minecraft.tags.BlockTags.LOGS)) {
+					continue;
+				}
+				while (level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.LOGS)) {
+					at = at.below();
+				}
+				if (!net.livingseasons.worldgen.WorldgenBlocks.isNatural(level.getBlockState(at.below())) || Towns.inHouse(level, at) || !seen.add(at)) {
+					continue;
+				}
+				var tree = TreeFelling.find(level, at, 60);
+				all.add(at.subtract(place).toShortString() + " " + (tree.logs().length > 1 ? tree.logs().length + " fits" : tree.tooBig() ? "too big" : "no tree"));
+			}
+		}
+		return all;
 	}
 
 	/** A mine and a smithy, with three miners and a smith: they dig, smelt, and look after the tools. */
@@ -626,9 +661,19 @@ public class WorkTest implements FabricClientGameTest {
 		check("".equals(context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview())), "It may stand there");
 		shot(context, "build_ghost", false);
 		if (System.getenv("LS_BIG") != null) {
-			server.runCommand("tp @p %d %d %d -25 28".formatted(x - 21, y + 9, z - 12));
-			context.waitTicks(20);
-			shot(context, "photo_ghost", true);
+			var mode = on(server, p -> p.gameMode.getGameModeForPlayer());
+			server.runCommand("gamemode creative @p");
+			on(server, p -> {
+				p.getAbilities().flying = true;
+				p.onUpdateAbilities();
+				return 0;
+			});
+			for (int[] v : new int[][]{{-18, 7, -20, 0, 20}, {-26, 8, -18, -25, 20}, {-14, 6, -16, 0, 18}}) {
+				server.runCommand("tp @p %d %d %d %d %d".formatted(x + v[0], y + v[1], z + v[2], v[3], v[4]));
+				context.waitTicks(30);
+				shot(context, "photo_ghost_" + v[2], true);
+			}
+			server.runCommand("gamemode " + mode.getName() + " @p");
 		}
 		server.runCommand("tp @p %d %d %d 0 24".formatted(x, y + 4, z - 18));
 		context.waitTicks(20);
