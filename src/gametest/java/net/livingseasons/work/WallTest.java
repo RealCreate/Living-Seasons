@@ -314,8 +314,12 @@ public class WallTest implements FabricClientGameTest {
 	}
 
 	/** Waits until the land is drawn, but not forever: while people build there is always something new. */
+	private boolean first = true;
+
 	private void drawn(ClientGameTestContext context) {
-		context.waitTicks(System.getenv("LS_BIG") == null ? 5 : 40);
+		// The land has to arrive first: what is not there yet counts as drawn.
+		context.waitTicks(System.getenv("LS_BIG") == null ? 5 : first ? 300 : 80);
+		first = false;
 		for (int i = 0; i < 40; i++) {
 			if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
 				return;
@@ -451,6 +455,10 @@ public class WallTest implements FabricClientGameTest {
 			});
 			boolean holds = on(server, p -> wall(p).health.stream().allMatch(h -> h > 0));
 			if (holds) {
+				String in = on(server, p -> marauders(p).stream().filter(m -> !wall(p).ring.isOutside(m.position())).map(m -> m.rank() + " " + m.position() + ", player " + p.position() + ", gates open " + wall(p).ring.gates.stream().map(g -> wall(p).ring.panes(g).stream().map(b -> { var s = p.level().getBlockState(b); return s.getBlock() instanceof GateBlock ? s.getValue(GateBlock.OPEN) ? "o" : "x" : "-"; }).collect(java.util.stream.Collectors.joining())).toList()).findFirst().orElse(""));
+				if (!in.isEmpty() && outside == 0) {
+					log("INSIDE: " + in);
+				}
 				outside = Math.max(outside, on(server, p -> (int) marauders(p).stream().filter(m -> !wall(p).ring.isOutside(m.position())).count()));
 			} else if (broken < 0) {
 				broken = t * 5;
