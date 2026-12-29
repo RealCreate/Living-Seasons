@@ -18,6 +18,14 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Villager breeders, trading halls and iron farms work as before.
 - For servers: `workers`, `workerPrice`, `mostWorkers`, `workSpeed`, `workLearning` and `workersEat` in `config/livingseasons-villagers.json`.
 
+## 1.61.2
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Spawn eggs for our dragons**, for creative mode: one for each of the seven varieties and one for the elder dragon. Click the ground for a grown, saddled dragon that is yours, sneak and click for a wild one, or click a dragon for a hatchling.
+- The elder dragon from an egg is tame and does not touch the one that sleeps in your world.
+- The pick key on a dragon gives you its egg.
+
 ## 1.61.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
