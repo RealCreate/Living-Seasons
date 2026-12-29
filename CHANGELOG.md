@@ -18,6 +18,12 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Villager breeders, trading halls and iron farms work as before.
 - For servers: `workers`, `workerPrice`, `mostWorkers`, `workSpeed`, `workLearning` and `workersEat` in `config/livingseasons-villagers.json`.
 
+## 1.61.1
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **The Star Compass has a new look:** a misty night sky with stars, a worn silver-violet ring with a star shard on each side, and a glowing needle that is easier to read.
+
 ## 1.61.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.
