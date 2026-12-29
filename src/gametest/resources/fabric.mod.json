@@ -48,6 +48,7 @@
 			"net.livingseasons.test.VillagersTest",
 			"net.livingseasons.people.PeopleTest",
 			"net.livingseasons.work.WorkTest",
+			"net.livingseasons.robbers.RobberTest",
 			"net.livingseasons.test.WitchFarmTest",
 			"net.livingseasons.test.DeedsTest",
 			"net.livingseasons.test.RunestoneTest",

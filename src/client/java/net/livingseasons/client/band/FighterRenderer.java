@@ -9,6 +9,7 @@ import net.livingseasons.band.Role;
 import net.livingseasons.client.band.FighterModel.Gear;
 import net.livingseasons.client.band.FighterModel.State;
 import net.livingseasons.warband.Clan;
+import net.livingseasons.robbers.Robber;
 import net.livingseasons.warband.Marauder;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.HumanoidModel;
@@ -39,7 +40,7 @@ import org.joml.Quaternionf;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Companions, soldiers and marauders. */
+/** Companions, soldiers, marauders and robbers. */
 public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
 	static final Identifier PLAIN = texture("band/footman_0");
 	private static final Identifier MARK = texture("band/mark");
@@ -63,6 +64,7 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 		var registry = (WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER;
 		EntityRenderers.register(registry, Ally.TYPE, Allies::new);
 		EntityRenderers.register(registry, Marauder.TYPE, Marauders::new);
+		EntityRenderers.register(registry, Robber.TYPE, Robbers::new);
 	}
 
 	static Identifier texture(String name) {
@@ -179,6 +181,27 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 			state.texture = texture("marauder/" + marauder.clan().id);
 			state.glow = texture("marauder/" + marauder.clan().id + "_glow");
 			state.gear = gear(marauder.clan(), marauder.rank());
+		}
+	}
+
+	private static final class Robbers extends FighterRenderer<Robber> {
+		Robbers(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void extractRenderState(Robber robber, State state, float partial) {
+			super.extractRenderState(robber, state, partial);
+			state.texture = texture("robber/" + switch (robber.rank()) {
+				case CUTTHROAT -> "cutthroat_" + robber.look();
+				case ARCHER -> "archer_" + robber.look();
+				case CHIEF -> "chief";
+			});
+			state.gear = switch (robber.rank()) {
+				case CUTTHROAT -> robber.look() == 1 ? EnumSet.of(Gear.PADS) : EnumSet.noneOf(Gear.class);
+				case ARCHER -> EnumSet.of(Gear.QUIVER, Gear.CAPE);
+				case CHIEF -> EnumSet.of(Gear.HAT, Gear.CAPE, Gear.PADS, Gear.BEARD);
+			};
 		}
 	}
 }

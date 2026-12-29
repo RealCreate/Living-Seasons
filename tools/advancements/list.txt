@@ -713,6 +713,15 @@ soldiers | first_friend | livingseasons:footman_oath | task | Raise Your Hand | 
 soldiers_many | soldiers | livingseasons:archer_oath | goal | Small Army, Big Feast | Swear in 12 soldiers | soldier x 12 | cooked_beef x 32
 dragon_home | first_friend | lead | goal | A Watchful Neighbour | Bring a village the dragon it wished for | village_dragon | golden_apple x 4
 dragon_homes | dragon_home | livingseasons:war_horn | challenge | Every Roof Its Dragon | Bring dragons to 3 villages | village_dragon x 3 | diamond x 8
+robber_camp | - | campfire | task | Smoke by the Road | Come upon a robber camp | robber_camp | bread x 8
+rescue | robber_camp | iron_bars | goal | You're Free! | Let someone out of the cage of a robber camp | rescue | emerald x 8
+robber_chief | robber_camp | tripwire_hook | goal | Keeper of the Key | Beat a robber chief | robber/chief | iron_axe
+robbers | robber_chief | crossbow | goal | The Roads Are Ours Again | Beat 50 robbers | robber x 50 | diamond x 4
+rescue_bold | rescue | golden_carrot | challenge | Under Their Noses | Open the cage while robbers are still in the camp | rescue_bold | golden_apple x 2
+rescue_year | rescue | clock | goal | No Season for Robbers | Free someone in each of the four seasons | rescue@spring, rescue@summer, rescue@fall, rescue@winter | lantern x 16
+rescue_home | rescue | oak_door | task | They Kept Your Bed Warm | Send someone you freed back to their village | rescue_to/home | emerald x 6
+rescue_us | rescue | bundle | goal | A Fresh Start | Have someone you freed move to your home village | rescue_to/us | cake
+rescue_many | rescue_home | bell | challenge | Nobody Left Behind | Free 15 people | rescue x 15 | diamond x 8
 band_done | all_six | livingseasons:war_horn | challenge | Songs About You | Finish every other page of this chapter | chapter | enchanted_golden_apple
 
 @ home | Hearth and Home | A village is its people. | red_bed | stripped_spruce_log
@@ -824,6 +833,7 @@ cart_two | - | livingseasons:cart | task | Shotgun! | Ride a rolling cart with a
 cart_four | cart_two | livingseasons:cart | goal | The Whole Gang | Have four players on one rolling cart | max/cart_crew x 4 | cake x 2 + emerald x 8
 cart_long | cart_two | clock | goal | Songs for the Road | Roll along for 20 minutes together | together_cart x 1200 | pumpkin_pie x 16 + skill:exploration x 300
 army_friends | - | shield | goal | Shoulder to Shoulder | Beat an army side by side with another player | together/army | iron_block x 3
+rescue_friends | army_friends | iron_bars | goal | You Hold Them, I Open It | Free someone from robbers together with another player | together/rescue | cake x 2
 army_friends_five | army_friends | iron_chestplate | challenge | They Brought Friends. So Did We | Beat 5 armies side by side with other players | together/army x 5 | diamond x 8
 dragon_friends | army_friends | dragon_head | challenge | One Tale, Many Tellers | Beat the Ender Dragon together with another player | together/ender_dragon | diamond_block
 elder_friends | dragon_friends | livingseasons:elder_horn | challenge | Two Horns in the Dark | Beat the elder dragon together with another player | together/elder_dragon | netherite_ingot x 2

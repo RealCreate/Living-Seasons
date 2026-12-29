@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/rescue","display":{"icon":{"id":"minecraft:golden_carrot"},"title":"Under Their Noses","description":"Open the cage while robbers are still in the camp","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

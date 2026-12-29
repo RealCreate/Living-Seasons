@@ -82,6 +82,11 @@ public final class People {
 		}
 	}
 
+	/** Someone who lives alone, from the land that their clothes are from. */
+	public static void lone(Villager villager) {
+		settle(List.of(villager), 0, folk(villager), villager.getRandom());
+	}
+
 	private static void marry(Villager one, Villager other) {
 		Person a = of(one), b = of(other);
 		String family = a.woman() ? b.family() : a.family();

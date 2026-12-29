@@ -16,6 +16,18 @@ For Minecraft 26.4.1. Works in worlds you already have.
 - **29 new advancements** in a chapter of their own: Plans and Mortar.
 - For servers: `mostHomes`, `mostSites`, `buildingCost` and `buildingUneven` in `config/livingseasons-villagers.json`.
 
+## 1.71.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Robber camps beside the roads.** While you travel between villages, you may hear someone call for help. Behind a palisade with a watchtower, robbers hold a villager in a barred wagon.
+- **Beat the chief and open the wagon.** The chief has the key, an archer keeps watch on the tower, and the chest under the awning holds what they stole. Everyone who helped gets emeralds and a rune.
+- **Send them home, or take them in.** Their village won't forget who helped. Or they move to your home village and can work there.
+- Camps stay far from villages, beds and places where you spend time. Robbers harm no villagers and no animals, and when they move on, the land is as it was. Iron, gold and dark room farms work as before.
+- **Only for Minecraft 26.4.1 from now on.** On 26.4, stay with 1.70.0 or update the game.
+- **10 new advancements**, and a spawn egg for robbers.
+- For servers: `robberCamps`, `robberMinutes`, `mostRobberCamps` and `rescued` in `config/livingseasons-villagers.json`.
+
 ## 1.70.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

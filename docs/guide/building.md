@@ -8,7 +8,7 @@ For developers.
 
 ```
 ./gradlew build              # for the newest Minecraft (set by `mc` in gradle.properties)
-./gradlew build -Pmc=26.4    # for another version: any file in versions/
+./gradlew build -Pmc=26.4.1  # for one version: any file in versions/
 ```
 
 The jar ends up in `build/libs/`. You need JDK 25.
@@ -45,7 +45,7 @@ Mod Menu, Sodium, Jade, Xaero's maps and JourneyMap are compiled against in the 
 
 ## Releases
 
-Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.4.0 for Minecraft 26.4 to 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](../../CHANGELOG.md) as the description.
+Every pull request is built for every Minecraft version in `versions/`. Every push to `main` is built by GitHub Actions too, and when `version` in `gradle.properties` has not been released yet, the workflow publishes a release named after the mod and Minecraft versions (for example `Living Seasons 1.4.0 for Minecraft 26.4.1`), with one jar per Minecraft version group attached and that version's section of [CHANGELOG.md](../../CHANGELOG.md) as the description.
 
 To make a release:
 1. Bump `version` in `gradle.properties`.

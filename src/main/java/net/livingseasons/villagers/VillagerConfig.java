@@ -76,6 +76,14 @@ public final class VillagerConfig {
 	/** How likely it is that robbers attack a caravan on its way to the next village while you are near. */
 	public float caravanRobbers = 0.35f;
 
+	/** Robbers camp beside the roads now and then, and hold someone from a village. */
+	public boolean robberCamps = true;
+	/** Minutes between two camps for someone who travels the roads, about, and how many there can be in a world. */
+	public int robberMinutes = 40;
+	public int mostRobberCamps = 6;
+	/** For someone who was freed and went back to their village. */
+	public int rescued = 80;
+
 	/** Friends of a village can hire a guide at its cartographer, and heroes guards at its smiths. Prices are in emeralds. */
 	public boolean guides = true;
 	public int guidePrice = 6;
@@ -158,6 +166,8 @@ public final class VillagerConfig {
 		guardPrice = Math.clamp(guardPrice, 1, 64);
 		guardDays = Math.max(1, guardDays);
 		mostGuards = Math.clamp(mostGuards, 0, 20);
+		robberMinutes = Math.max(1, robberMinutes);
+		mostRobberCamps = Math.clamp(mostRobberCamps, 0, 100);
 		caravanRobbers = Math.clamp(caravanRobbers, 0f, 1f);
 		forgivenPerDay = Math.max(0, forgivenPerDay);
 		mostHomesRunning = Math.clamp(mostHomesRunning, 0, 1000);
