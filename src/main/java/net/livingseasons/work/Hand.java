@@ -468,7 +468,7 @@ final class Hand {
 		for (BlockPos p : BlockPos.withinBoxByManhattanDistance(at, 2, 2, 2)) {
 			BlockState under = level.getBlockState(p.below());
 			if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getFluidState(p).isEmpty()
-				&& under.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
+				&& under.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && !under.hasBlockEntity()) {
 				self.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
 				return;
 			}
