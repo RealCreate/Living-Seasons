@@ -133,6 +133,20 @@ public final class Walls {
 		return wall.old.stream().anyMatch(o -> o.ring().all().get(pos) instanceof BlockState was && was.getBlock() == there.getBlock());
 	}
 
+	/** Whether a block belongs to the wall of any village. */
+	public static boolean isPart(ServerLevel level, BlockPos pos, BlockState there) {
+		for (Rampart wall : Rampart.all(level.getServer())) {
+			for (Ring ring : wall.rings()) {
+				BoundingBox b = ring.border;
+				if (pos.getX() >= b.minX() - 8 && pos.getX() <= b.maxX() + 8 && pos.getZ() >= b.minZ() - 8 && pos.getZ() <= b.maxZ() + 8 && ring.all().get(pos) instanceof BlockState want && want.getBlock() == there.getBlock()
+					&& level(level.getServer(), wall.town) == level) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** Whether something still has to happen for this. */
 	private static boolean isMissing(ServerLevel level, Rampart wall, Part part) {
 		BlockState there = level.getBlockState(part.pos()), want = part.state();

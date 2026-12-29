@@ -52,6 +52,14 @@ To make a release:
 2. Add a `## <version>` section to `CHANGELOG.md` saying what changed.
 3. Push to `main`.
 
+## The wiki
+
+The [wiki](https://github.com/RealCreate/Living-Seasons/wiki) is made from `docs/guide`. Change a page there, and every push to `main` brings the wiki up to date by itself. Changes made to these pages on the wiki itself are overwritten; pages you add there yourself stay.
+
+- **A new feature** goes into the page it belongs to, with pictures in `docs/pictures`.
+- **A new page** needs a line in `docs/guide/README.md`, which is the wiki's first page and its menu. The text of that link is the page's name.
+- `python3 tools/wiki/build.py <folder>` writes the wiki into a folder. It stops when a link or picture leads nowhere, or when a page, a biome or an option is missing from the guide. Every pull request is checked the same way.
+
 ## Performance
 
 The mod is built to be light on the game and on your PC:

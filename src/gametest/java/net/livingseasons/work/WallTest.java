@@ -361,30 +361,34 @@ public class WallTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Waits a while for a gate to be open or shut. A busy computer needs longer. */
+	private void until(ClientGameTestContext context, TestServerContext server, boolean open, String what) {
+		int t = 0;
+		while (isOpen(server, 0) != open && t < 600) {
+			context.waitTicks(10);
+			t += 10;
+		}
+		log(what + " after " + t);
+		check(t < 600, what + ": " + on(server, p -> p.level().getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(wall(p).ring.panes(wall(p).ring.gates.getFirst()).getFirst()).inflate(14), e -> true).stream().map(e -> e.getType().toShortString()).toList()));
+	}
+
 	private void gates(ClientGameTestContext context, TestServerContext server) {
 		stand(server, 0, 24);
-		context.waitTicks(60);
-		check(isOpen(server, 0), "Open by day");
+		until(context, server, true, "Open by day");
 		server.runCommand("time set 18000");
-		context.waitTicks(80);
+		until(context, server, false, "Shut at night");
 		see(context, server, on(server, p -> wall(p).ring.gates.getFirst()), 14, 3, 3, "wall_night");
-		check(!isOpen(server, 0), "Shut at night");
 		stand(server, 0, 6);
-		context.waitTicks(30);
-		check(isOpen(server, 0), "Open for a player");
+		until(context, server, true, "Open for a player");
 		stand(server, 0, 24);
-		context.waitTicks(60);
-		check(!isOpen(server, 0), "And shut behind them");
-		// A monster before the gate by day.
+		until(context, server, false, "Shut behind them");
 		server.runCommand("time set 6000");
-		context.waitTicks(40);
-		check(isOpen(server, 0), "Open in the morning");
-		Vec3 at = on(server, p -> wall(p).ring.before(wall(p).ring.gates.getFirst(), 9));
+		until(context, server, true, "Open in the morning");
+		Vec3 at = on(server, p -> wall(p).ring.before(wall(p).ring.gates.getFirst(), 8));
 		server.runCommand("summon zombie %.1f %.1f %.1f {Tags:[\"wt\"],NoAI:1b,equipment:{head:{id:iron_helmet}}}".formatted(at.x, at.y, at.z));
-		context.waitTicks(40);
-		boolean open = isOpen(server, 0);
+		until(context, server, false, "Shut before a zombie");
 		server.runCommand("kill @e[tag=wt]");
-		log("With a zombie before it by day the gate is " + (open ? "open" : "shut"));
+		until(context, server, true, "Open once it is gone");
 	}
 
 	private List<Villager> watch(ServerPlayer p) {

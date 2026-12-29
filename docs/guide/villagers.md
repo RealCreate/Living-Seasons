@@ -218,6 +218,8 @@ For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time)
 
 For families: `families` (false: children need beds and bread as in Minecraft), `babies` (1, how likely they are), `babyPause` (3 days between two of a couple), `childDays` (3 until they are grown up) and `mostPeople` (no more babies above 120).
 
+For walls: `walls` (false: none can be built), `wallCost` (0.5: half of what is in them), `gatesShut` (false: gates stay open) and `gateStrength` (1).
+
 ## What a village thinks of you
 
 ![Your reputation when you enter a village](../village-card.png)
@@ -304,5 +306,3 @@ People you can take along, once a village thinks well of you.
 - **Guides.** A friend of a village can buy a guide contract from its cartographer for 6 emeralds. Use it near a road, and a guide with a lantern walks ahead to the closest village you haven't been to. They wait when you fall behind, and go home once you are there.
 - **Guards.** Heroes can buy guard contracts from weaponsmiths and armorers for 24 emeralds. A guard follows you for 5 days and fights the monsters around you. Two can come along at once. Click one to have them wait, and again to go on.
 - `config/livingseasons-villagers.json`: `guides`, `guidePrice`, `guards`, `guardPrice`, `guardDays`, `mostGuards`.
-
-For walls: `walls` (false: none can be built), `wallCost` (0.5: half of what is in them), `gatesShut` (false: gates stay open) and `gateStrength` (1).

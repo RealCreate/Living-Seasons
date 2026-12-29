@@ -117,6 +117,17 @@ final class Rampart {
 		}
 	}
 
+	/** This wall and those before it, as far as they still stand. */
+	List<Ring> rings() {
+		List<Ring> out = new ArrayList<>();
+		if (ring != null) {
+			out.add(ring);
+		}
+		old.forEach(o -> out.add(o.ring()));
+		inner.forEach(o -> out.add(o.ring()));
+		return out;
+	}
+
 	/** Whether all of it stands. */
 	boolean isWhole() {
 		return ring != null && done.size() == ring.pieces.size();
