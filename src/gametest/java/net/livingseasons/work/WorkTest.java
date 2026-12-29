@@ -625,6 +625,11 @@ public class WorkTest implements FabricClientGameTest {
 		log("Preview: " + context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview()));
 		check("".equals(context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview())), "It may stand there");
 		shot(context, "build_ghost", false);
+		if (System.getenv("LS_BIG") != null) {
+			server.runCommand("tp @p %d %d %d -25 28".formatted(x - 21, y + 9, z - 12));
+			context.waitTicks(20);
+			shot(context, "photo_ghost", true);
+		}
 		server.runCommand("tp @p %d %d %d 0 24".formatted(x, y + 4, z - 18));
 		context.waitTicks(20);
 		check("in_the_way".equals(context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview())), "Not into the storehouse: " + context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview()));
@@ -674,13 +679,16 @@ public class WorkTest implements FabricClientGameTest {
 		server.runCommand("give @p oak_log 256");
 		server.runCommand("give @p cobblestone 640");
 		int[][] views = {{x - 21, y + 7, z - 9, -28, 20}, {x + 21, y + 9, z - 10, 32, 24}, {x, y + 20, z - 9, 0, 45}};
+		if (System.getenv("LS_BIG") != null) {
+			views = new int[][]{{x - 27, y + 6, z - 5, -48, 14}, {x + 26, y + 7, z - 6, 42, 14}, {x - 4, y + 9, z + 23, 145, 25}};
+		}
 		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
 		for (int i = 0; i < rounds && !on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty()); i++) {
 			int[] v = views[i % views.length];
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] + " " + v[4]);
 			server.runCommand("time set 2000");
-			context.waitTicks(i < 4 ? 160 : 400);
+			context.waitTicks(i < 4 || System.getenv("LS_BIG") != null ? 160 : 400);
 			shot(context, "build_view_" + (i < 10 ? "0" : "") + i, true);
 			on(server, p -> {
 				for (Plot q : Plot.of(p.level().getServer(), town.id())) {

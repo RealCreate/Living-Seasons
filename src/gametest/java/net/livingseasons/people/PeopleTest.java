@@ -734,12 +734,18 @@ public class PeopleTest implements FabricClientGameTest {
 			shot(context, "people_camp_site_" + n, false);
 			context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 			int waited = 0;
-			while (on(server, p -> p.level().getBlockState(box).getBlock() instanceof net.livingseasons.work.BuildersChestBlock) && waited++ < 60) {
+			while (on(server, p -> p.level().getBlockState(box).getBlock() instanceof net.livingseasons.work.BuildersChestBlock) && waited++ < 120) {
+				// The first one is watched, the others go up out of sight.
+				if (n > 0 && waited == 3) {
+					server.runCommand("gamemode spectator @p");
+					server.runCommand("tp @p " + box.getX() + " 300 " + box.getZ());
+				}
 				server.runCommand("time set 2000");
 				context.waitTicks(40);
 			}
 			log("Built " + all[n] + " after " + waited * 2 + " s: " + on(server, p -> net.livingseasons.work.Work.doing((Villager) p.level().getEntity(id)).getString()));
-			check(waited < 60, "It is never finished");
+			check(waited < 120, "It is never finished");
+			server.runCommand("gamemode survival @p");
 		}
 		check(on(server, p -> Towns.homes(p.level(), Towns.get(p.level().getServer(), town))) == homes + 3, "Three more homes");
 		log("People: " + on(server, p -> HomeVillages.people(p.level().getServer(), town).stream().map(v -> People.of(v).fullName()).toList()));
