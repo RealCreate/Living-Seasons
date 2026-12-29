@@ -1045,7 +1045,7 @@ public class DragonArmorTest implements FabricClientGameTest {
 	}
 
 	/** Armor stands next to each other, with these kinds on their armor. The last few also wear the scales of the elder dragon. */
-	private static void stands(TestServerContext server, DragonKind[][] rows, int elders, int turn) {
+	static void stands(TestServerContext server, DragonKind[][] rows, int elders, int turn) {
 		for (int i = 0; i < rows.length; i++) {
 			int k = i;
 			String tag = "look" + i;

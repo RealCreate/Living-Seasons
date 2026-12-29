@@ -142,7 +142,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		SkillsConfig own = SkillsConfig.INSTANCE;
 		float cost = SeasonsConfig.INSTANCE.runestoneCost;
 		var gson = new com.google.gson.Gson();
-		var seasons = new SeasonsConfig.Rules(cost + 2, 77, 88, false);
+		var seasons = new SeasonsConfig.Rules(cost + 2, 77, 88, false, true, true);
 		ServerRules.follow("{\"seasons\":" + gson.toJson(seasons) + ",\"skills\":{\"maxPrestige\":2},\"runes\":" + gson.toJson(net.livingseasons.carving.RuneConfig.INSTANCE)
 			+ ",\"dragons\":" + gson.toJson(net.livingseasons.dragonarmor.DragonConfig.INSTANCE) + ",\"bands\":" + gson.toJson(BandConfig.INSTANCE) + "}");
 		check(SkillsConfig.INSTANCE.maxPrestige == 2 && SeasonsConfig.INSTANCE.bookTravelLevel == 77, "The rules of the server must count");
