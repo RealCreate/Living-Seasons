@@ -465,7 +465,8 @@ public class TravelMapScreen extends DrawnScreen {
 		}
 		Seals.centered(g, font, Seals.heading(font, Component.literal(stone.name()), LIST_W), middle, 163, Seals.INK);
 		double distance = distance(stone);
-		Component where = isHere(stone) ? Component.translatable("livingseasons.runes.here") : stone.cost() < 0 ? Component.translatable("livingseasons.runes.far")
+		Component where = isHere(stone) ? Component.translatable("livingseasons.runes.here") : stone.cost() == Runestones.OTHER_WORLD ? Component.translatable("livingseasons.runes.great_only")
+			: stone.cost() < 0 ? Component.translatable("livingseasons.runes.far")
 			: distance < 0 ? dimensionName(stone.dimension()) : Component.translatable("livingseasons.runes.blocks", String.format(Locale.ROOT, "%,d", Math.round(distance)));
 		Seals.centered(g, font, where, middle, 176, Seals.FADED);
 	}
@@ -486,7 +487,8 @@ public class TravelMapScreen extends DrawnScreen {
 	}
 
 	private Component price(RunePayloads.Entry stone) {
-		return stone.cost() < 0 ? Component.translatable("livingseasons.runes.far").withStyle(ChatFormatting.RED)
+		return stone.cost() == Runestones.OTHER_WORLD ? Component.translatable("livingseasons.runes.other_world").withStyle(ChatFormatting.RED)
+			: stone.cost() < 0 ? Component.translatable("livingseasons.runes.far").withStyle(ChatFormatting.RED)
 			: stone.cost() == 0 ? Component.translatable("livingseasons.runes.free").withStyle(ChatFormatting.GREEN)
 			: Component.translatable(stone.cost() == 1 ? "livingseasons.runes.level" : "livingseasons.runes.levels", stone.cost()).withStyle(canTravel(stone) ? ChatFormatting.GREEN : ChatFormatting.RED);
 	}

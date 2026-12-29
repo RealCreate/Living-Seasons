@@ -32,7 +32,7 @@ public final class RunePayloads {
 	/**
 	 * A stone on the map.
 	 *
-	 * @param cost in levels, or -1 when it is too far for the stone you stand at
+	 * @param cost in levels, or {@link Runestones#TOO_FAR} or {@link Runestones#OTHER_WORLD} when the stone you stand at does not reach it
 	 * @param mine whether the player may name it
 	 */
 	public record Entry(UUID id, String name, ResourceKey<Level> dimension, BlockPos pos, RuneKind kind, RuneRock rock, int cost, boolean mine) {
@@ -43,13 +43,13 @@ public final class RunePayloads {
 			buf.writeBlockPos(pos);
 			buf.writeByte(kind.ordinal());
 			buf.writeByte(rock.ordinal());
-			buf.writeVarInt(cost + 1);
+			buf.writeVarInt(cost + 2);
 			buf.writeBoolean(mine);
 		}
 
 		private static Entry read(RegistryFriendlyByteBuf buf) {
 			return new Entry(UUIDUtil.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readResourceKey(Registries.DIMENSION), buf.readBlockPos(),
-				RuneKind.values()[buf.readByte()], RuneRock.values()[buf.readByte()], buf.readVarInt() - 1, buf.readBoolean());
+				RuneKind.values()[buf.readByte()], RuneRock.values()[buf.readByte()], buf.readVarInt() - 2, buf.readBoolean());
 		}
 	}
 
