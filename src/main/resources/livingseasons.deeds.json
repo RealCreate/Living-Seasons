@@ -12151,6 +12151,54 @@
     ]
    },
    {
+    "id": "elder_again",
+    "parent": "elder_won",
+    "icon": "livingseasons:elder_scale",
+    "frame": "challenge",
+    "title": "It Remembers You",
+    "description": "Beat the elder dragon in a rematch",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/again"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_rival",
+    "parent": "elder_again",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "Old Rivals",
+    "description": "Win five rematches against the elder dragon",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "elder/again"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "elder_ride",
     "parent": "elder_won",
     "icon": "minecraft:saddle",

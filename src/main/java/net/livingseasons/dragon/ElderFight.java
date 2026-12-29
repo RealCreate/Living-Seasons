@@ -71,6 +71,8 @@ import java.util.UUID;
  */
 final class ElderFight {
 	static final float BOLT_DAMAGE = 9;
+	/** What a winner who had won before is owed: which win it was, or 0 for one that does not count. */
+	private static final String REMATCH = "rematch";
 	static final int STAGES = DragonKind.values().length + 1;
 	/** Armor does not help, Protection does: otherwise good armor would make it easy. */
 	private static final ResourceKey<DamageType> WRATH = ResourceKey.create(Registries.DAMAGE_TYPE, LivingSeasons.id("elder_wrath"));
@@ -106,6 +108,8 @@ final class ElderFight {
 	private final Vec3 center;
 	private final UUID waker;
 	private final RandomSource random;
+	/** How often whoever woke it has beaten it before. Every time it is a little stronger. */
+	private final int round;
 	private final ServerBossEvent bar;
 	private final Set<UUID> fighters = new LinkedHashSet<>();
 	private final Set<UUID> seers = new HashSet<>();
@@ -130,6 +134,7 @@ final class ElderFight {
 		this.center = center;
 		this.waker = waker.getUUID();
 		random = level.getRandom();
+		round = ElderStory.wins(waker);
 		bar = new ServerBossEvent(Mth.createInsecureUUID(random), dragon.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 		bar.setDarkenScreen(true);
 		fighters.add(waker.getUUID());
@@ -142,8 +147,13 @@ final class ElderFight {
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 8, 0.5f);
 	}
 
-	private static float power() {
-		return ElderConfig.INSTANCE.power * (SeasonsConfig.INSTANCE.cozy() ? 0.5f : 1);
+	/** How hard it hits, 1 for the first time. */
+	float power() {
+		return ElderConfig.INSTANCE.power * (SeasonsConfig.INSTANCE.cozy() ? 0.5f : 1) * (1 + ElderConfig.INSTANCE.rematchPower * harder());
+	}
+
+	private int harder() {
+		return Math.min(round, ElderConfig.INSTANCE.rematchMost);
 	}
 
 	/** Those who are in the arena and can be hurt. */
@@ -151,7 +161,7 @@ final class ElderFight {
 		return level.getPlayers(p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && here(p));
 	}
 
-	private boolean here(ServerPlayer p) {
+	boolean here(ServerPlayer p) {
 		return Math.hypot(p.getX() - center.x, p.getZ() - center.z) < ElderLair.RADIUS + 26 && p.getY() > center.y - 14 && p.getY() < center.y + 60;
 	}
 
@@ -173,6 +183,9 @@ final class ElderFight {
 			return;
 		}
 		group = Math.clamp(players.size(), Math.max(1, group - (clock % 1200 == 0 ? 1 : 0)), 8);
+		if (clock % 10 == 1) {
+			sendAway();
+		}
 		if (clock % 10 == 0) {
 			bar(players);
 			for (ServerPlayer p : players) {
@@ -216,6 +229,23 @@ final class ElderFight {
 				p.sendSystemMessage(Component.translatable("livingseasons.elder.caught").withStyle(ChatFormatting.GRAY), true);
 				level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 0.5f);
 			}
+		}
+	}
+
+	/** The elder dragons of the players do not fight their own kind. They set down whoever sits on them, and come again when the horn calls. */
+	private void sendAway() {
+		for (ElderDragon other : level.getEntitiesOfClass(ElderDragon.class, net.minecraft.world.phys.AABB.ofSize(center.add(0, 23, 0), 2 * ElderLair.RADIUS + 52, 74, 2 * ElderLair.RADIUS + 52), d -> d != dragon && d.isTame() && d.isUnique() && !d.isRemoved())) {
+			for (net.minecraft.world.entity.Entity rider : List.copyOf(other.getPassengers())) {
+				rider.stopRiding();
+				if (rider instanceof ServerPlayer p) {
+					Vec3 to = ElderLair.arrival(level);
+					p.teleportTo(to.x, to.y, to.z);
+					p.resetFallDistance();
+					p.sendSystemMessage(Component.translatable("livingseasons.elder.not_against_its_own"), true);
+				}
+			}
+			level.sendParticles(ParticleTypes.END_ROD, true, true, other.getX(), other.getY(0.5), other.getZ(), 120, 3, 2, 3, 0.2);
+			other.discard();
 		}
 	}
 
@@ -561,7 +591,7 @@ final class ElderFight {
 		}
 		damage *= skill * (dragon.isFlying() ? IN_THE_AIR : 1) * (source.is(DamageTypeTags.IS_EXPLOSION) ? 0.4f : 1);
 		ElderConfig c = ElderConfig.INSTANCE;
-		return Math.min(MOST_PER_BLOW, damage / ((c.toughness + c.toughnessPerPlayer * (group - 1)) * (SeasonsConfig.INSTANCE.cozy() ? 0.5f : 1)));
+		return Math.min(MOST_PER_BLOW, damage / ((c.toughness + c.toughnessPerPlayer * (group - 1)) * (1 + c.rematchToughness * harder()) * (SeasonsConfig.INSTANCE.cozy() ? 0.5f : 1)));
 	}
 
 	// --- The end ---
@@ -591,7 +621,8 @@ final class ElderFight {
 
 	/**
 	 * Beaten: it bows, and everyone who fought has an elder dragon of their own from now on. The one that woke up follows
-	 * whoever woke it, more come down for the others, and after a while a wild one sleeps in the lair again.
+	 * whoever woke it, more come down for the others, and after a while a wild one sleeps in the lair again. For those who
+	 * have one already there are scales, once a week.
 	 */
 	void win() {
 		stop();
@@ -600,6 +631,8 @@ final class ElderFight {
 		boolean first = state.friends().isEmpty();
 		List<ServerPlayer> winners = new ArrayList<>();
 		List<ServerPlayer> fresh = new ArrayList<>();
+		Map<UUID, CompoundTag> about = new HashMap<>();
+		long again = ElderStory.nextRematch(server);
 		for (UUID id : fighters) {
 			if (server.getPlayerList().getPlayer(id) instanceof ServerPlayer p) {
 				winners.add(p);
@@ -607,14 +640,30 @@ final class ElderFight {
 					fresh.add(p);
 				}
 			}
-			state = state.friend(id);
+			CompoundTag tag = net.livingseasons.together.Company.won(new CompoundTag(), fighters.size());
+			ElderStory.Mount mount = state.mount(id);
+			if (!state.friends().contains(id)) {
+				state = state.friend(id).mount(id, mount.wonFirst(again));
+			} else if (ElderStory.untilRematch(server, id) == 0) {
+				mount = mount.won(again);
+				state = state.mount(id, mount);
+				tag.putInt(REMATCH, mount.wins());
+			} else {
+				tag.putInt(REMATCH, 0); // only helped the others
+			}
+			about.put(id, tag);
 		}
 		ElderStory.remember(server, state.beaten(server.overworld().getGameTime() + ElderConfig.INSTANCE.healMinutes * 1200L));
 		roar(List.of());
 		sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 8, 0.7f);
 		ServerPlayer rider = fresh.stream().filter(p -> p.getUUID().equals(waker)).findFirst().orElse(fresh.isEmpty() ? null : fresh.getFirst());
 		if (rider == null) {
-			dragon.discard(); // they all have one already
+			// They all have one already: it bows, and is gone.
+			for (int i = 0; i < 160; i++) {
+				double a = random.nextDouble() * Mth.TWO_PI;
+				fling(ElderDragon.puff(ElderDragon.color(i / 160f), 2.4f), dragon.position().add(4 * random.nextGaussian(), 5 * random.nextDouble(), 4 * random.nextGaussian()), 0.3 * Math.cos(a), 1, 0.3 * Math.sin(a), 0.9);
+			}
+			dragon.discard();
 		} else {
 			ElderStory.give(dragon, rider);
 			dragon.setOrderedToSit(true);
@@ -625,9 +674,9 @@ final class ElderFight {
 		for (int i = 0; i < winners.size(); i++) {
 			names.append(i == 0 ? "" : ", ").append(winners.get(i).getDisplayName());
 		}
-		fighters.forEach(id -> Owed.pay(server, id, "elder_dragon", net.livingseasons.together.Company.won(new CompoundTag(), fighters.size())));
+		about.forEach((id, tag) -> Owed.pay(server, id, "elder_dragon", tag));
 		if (!winners.isEmpty()) {
-			server.getPlayerList().broadcastSystemMessage(Component.translatable(first ? "livingseasons.elder.won.first" : "livingseasons.elder.won", names).withStyle(ChatFormatting.GOLD), false);
+			server.getPlayerList().broadcastSystemMessage(Component.translatable(first ? "livingseasons.elder.won.first" : rider == null ? "livingseasons.elder.won.again" : "livingseasons.elder.won", names).withStyle(ChatFormatting.GOLD), false);
 		}
 	}
 
@@ -640,7 +689,11 @@ final class ElderFight {
 		}
 	}
 
-	static void reward(ServerPlayer player) {
+	static void reward(ServerPlayer player, CompoundTag about) {
+		if (about.contains(REMATCH)) {
+			rematch(player, about.getIntOr(REMATCH, 0));
+			return;
+		}
 		player.getInventory().placeItemBackInInventory(new ItemStack(ElderItems.HORN), Prediction.SERVER_ONLY);
 		player.sendSystemMessage(Component.translatable("livingseasons.elder.friend").withStyle(ChatFormatting.LIGHT_PURPLE));
 		DragonSpoils.reward(player, 3);
@@ -660,6 +713,22 @@ final class ElderFight {
 		Deeds.event(player, "elder", "won", 1);
 	}
 
+	/** For someone who has beaten it before. No wins means that their week is not over yet. */
+	private static void rematch(ServerPlayer player, int wins) {
+		if (wins == 0) {
+			player.sendSystemMessage(Component.translatable("livingseasons.elder.rematch.helped").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		DragonSpoils.rewardElder(player);
+		int days = ElderConfig.INSTANCE.rematchDays;
+		player.sendSystemMessage((days > 0 ? Component.translatable("livingseasons.elder.rematch.won", wins, days) : Component.translatable("livingseasons.elder.rematch.won.now", wins)).withStyle(ChatFormatting.LIGHT_PURPLE));
+		if (SkillsConfig.INSTANCE.skills) {
+			Skills.addXp(player, MountDemand.bestWeapon(Skills.data(player)), 1000);
+			Skills.addXp(player, Skill.TOUGHNESS, 1000);
+		}
+		Deeds.event(player, "elder", "again", 1);
+	}
+
 	/** It was taken out of the world while it fought. */
 	void abandon() {
 		bar.removeAllPlayers();
@@ -671,6 +740,9 @@ final class ElderFight {
 	private void bar(List<ServerPlayer> players) {
 		boolean alpha = stage == STAGES - 1;
 		MutableComponent name = dragon.getDisplayName().copy().append(" · ").append(alpha ? Component.translatable("livingseasons.elder.alpha").withColor(0xffd27a) : DragonKind.of(stage).title());
+		if (round > 0) {
+			name.append(" · ").append(Component.translatable("livingseasons.elder.rematch", round));
+		}
 		bar.setName(name);
 		bar.setProgress(Math.clamp(dragon.getHealth() / dragon.getMaxHealth(), 0f, 1f));
 		bar.setColor(alpha ? BossEvent.BossBarColor.WHITE : switch (DragonKind.of(stage)) {
