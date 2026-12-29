@@ -43,6 +43,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.schedule.Activity;
@@ -138,6 +139,14 @@ public final class Work {
 				HELD.keySet().removeIf(v -> v.isRemoved() || !isHeld(v));
 				HomeVillages.all(server).forEach(town -> news(server, town));
 			}
+		});
+		// A mine is dangerous enough to look at. Nobody comes to harm by a push on the stair, or by rock that is put where they stand.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (!(entity instanceof Villager villager) || !villager.hasAttached(WORKER) || !(villager.level() instanceof ServerLevel level) || !(source.is(DamageTypes.FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CRAMMING))
+				|| !HomeVillages.isCitizen(villager)) {
+				return true;
+			}
+			return Works.of(level.getServer(), People.of(villager).home()).mines().stream().noneMatch(mine -> mine.isInside(villager.position()));
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			// Only where the settings let people of a home village die.

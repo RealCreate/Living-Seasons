@@ -276,6 +276,9 @@ record Mine(BlockPos top, Rotation rotation, List<Integer> dug) {
 			}
 			boolean alongX = Math.abs(c[1]) >= 5;
 			int along = alongX ? c[0] : c[1], side = alongX ? c[1] : c[0];
+			if (dig.count == 0 && c[0] == -4) {
+				put(level, at(c[0], c[1], floor - 3), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+			}
 			if (dig.count == 0 || Math.abs(along) > 4) {
 				continue;
 			}

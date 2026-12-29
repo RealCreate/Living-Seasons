@@ -429,7 +429,7 @@ public class WorkTest implements FabricClientGameTest {
 				}
 				v.setAttached(Work.TOOL, tool);
 				v.stopSleeping();
-				v.teleportTo(x - 6 + 2 * i, y, z + 1);
+				v.teleportTo(x - 6 + 2 * i, y, z + 4);
 			}
 			Store store = store(p);
 			for (Object[] o : new Object[][]{{Items.RAW_IRON, 60}, {Items.COAL, 20}, {Items.OAK_LOG, 32}, {Items.BREAD, 64}, {Items.SAND, 32}}) {
@@ -439,7 +439,7 @@ public class WorkTest implements FabricClientGameTest {
 			return works.mines().getFirst().top();
 		});
 		server.runCommand("gamemode spectator @p");
-		int[][] outside = {{x - 8, y + 4, z + 1, -40, 15}, {x - 15, y + 3, z - 7, 0, 15}, {x + 12, y + 7, z + 4, 60, 25}};
+		int[][] outside = {{x + 7, y + 4, z + 2, 35, 15}, {x - 15, y + 3, z - 7, 0, 15}, {x + 12, y + 7, z + 4, 60, 25}};
 		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
 		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
 		for (int i = 0; i < rounds; i++) {
@@ -479,6 +479,22 @@ public class WorkTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			shot(context, "mine_look_" + i, true);
 		}
+		if (System.getenv("LS_BIG") != null) {
+			portraits(context, server);
+			int sx = x - 19, sz = z + 3;
+			String[] smithy = {"tp @p %d %d %d -25 12".formatted(sx + 2, y + 1, sz - 5), "tp @p %d %d %d 25 15".formatted(sx + 8, y + 2, sz - 6), "tp @p %d.3 %d.2 %d.5 -50 20".formatted(sx + 1, y + 1, sz + 1)};
+			for (int i = 0; i < 9; i++) {
+				server.runCommand(smithy[i % 3]);
+				context.waitTicks(40);
+				shot(context, "photo_smithy_" + i, true);
+			}
+			String[] around = {"tp @p %d %d %d -25 15".formatted(top.getX() - 3, top.getY() + 2, top.getZ() - 8), "tp @p %d %d %d 35 25".formatted(top.getX() + 9, top.getY() + 5, top.getZ() - 10), "tp @p %d %d %d -30 50".formatted(top.getX() - 1, top.getY() + 3, top.getZ() - 4)};
+			for (int i = 0; i < around.length; i++) {
+				server.runCommand(around[i]);
+				context.waitTicks(20);
+				shot(context, "photo_mine_" + i, true);
+			}
+		}
 		server.runCommand("gamemode creative @p");
 		on(server, p -> {
 			BlockPos post = Works.of(p.level().getServer(), town.id()).posts().stream().filter(q -> q.job() == Job.MINER).findFirst().orElseThrow().pos();
@@ -496,6 +512,42 @@ public class WorkTest implements FabricClientGameTest {
 			return 0;
 		});
 		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	/** Every miner from the side, from where nothing is in the way. */
+	private void portraits(ClientGameTestContext context, TestServerContext server) {
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = 1;
+		context.runOnClient(mc -> mc.options.fov().set(60));
+		for (int round = 0; round < 5; round++) {
+			for (int n = 0; n < 4; n++) {
+				int who = n;
+				boolean seen = on(server, p -> {
+					List<Villager> all = hands(p).stream().filter(h -> h.getAttachedOrThrow(Work.WORKER).job() == (who < 3 ? Job.MINER : Job.SMITH)).toList();
+					if (who % 3 >= all.size()) {
+						return false;
+					}
+					Villager m = all.get(who % 3);
+					for (int turn : new int[]{45, -45, 75, -75, 110, -110, 150, -150}) {
+						for (double far = 3; far > 1.4; far -= 0.5) {
+							double a = Math.toRadians(m.yBodyRot + turn);
+							var eye = m.getEyePosition().add(-Math.sin(a) * far, 0.5, Math.cos(a) * far);
+							var hit = p.level().clip(new net.minecraft.world.level.ClipContext(m.getEyePosition(), eye.add(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, m));
+							if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+								p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), (float) Math.toDegrees(a) + 180, 15, true);
+								return true;
+							}
+						}
+					}
+					return false;
+				});
+				if (seen) {
+					context.waitTicks(4);
+					shot(context, "photo_" + (n < 3 ? "miner_" + n : "smith") + "_" + round, true);
+				}
+			}
+			context.waitTicks(100);
+		}
+		context.runOnClient(mc -> mc.options.fov().set(70));
 	}
 
 	private void away(ClientGameTestContext context, TestServerContext server) {
