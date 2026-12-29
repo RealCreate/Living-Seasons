@@ -42,7 +42,7 @@ final class Goods {
 	}
 
 	static List<Item> of(Job job) {
-		return BY_JOB.get(job);
+		return BY_JOB.getOrDefault(job, List.of());
 	}
 
 	/** Who brings such a thing, or null if nobody does. */
