@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.63.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Works with REI and JEI.** If you have one of them, look up any item of ours to see how to make it and what it is for.
+- **Everything special has its own pages:** the dragon forge, every step of every rune, runes from books, the cart workshop, and the fire opal at the smithing table. They say which skill level and how many experience levels each step takes.
+- **Where to find it.** Everything without a recipe says where it comes from.
+- The item list no longer covers the trading page and the book of a cart.
+- You don't need REI or JEI. Without them nothing changes. On a server, install the viewer there too to see all crafting recipes.
+
 ## 1.61.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

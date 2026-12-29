@@ -34,8 +34,8 @@ public final class TradingPage {
 	/** How far the book reaches beyond the window of the game. */
 	public static final int LEFT = 10;
 	public static final int TOP = 34;
-	private static final int WIDTH = 296;
-	private static final int HEIGHT = 210;
+	public static final int WIDTH = 296;
+	public static final int HEIGHT = 210;
 
 	private TradingPage() {
 	}

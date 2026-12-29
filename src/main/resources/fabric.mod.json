@@ -10,7 +10,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": ["net.livingseasons.LivingSeasons"],
-		"client": ["net.livingseasons.client.LivingSeasonsClient"]
+		"client": ["net.livingseasons.client.LivingSeasonsClient"],
+		"jei_mod_plugin": ["net.livingseasons.client.viewers.JeiPlugin"],
+		"rei_client": ["net.livingseasons.client.viewers.ReiPlugin"],
+		"rei_common": ["net.livingseasons.client.viewers.ReiComparators"]
 	},
 	"mixins": [
 		"livingseasons.mixins.json",

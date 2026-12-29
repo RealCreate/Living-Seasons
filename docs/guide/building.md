@@ -13,11 +13,26 @@ For developers.
 
 The jar ends up in `build/libs/`. You need JDK 25.
 
-The versions in `versions/paused/` are not built or released for now. Move a file back to `versions/` to pick it up again.
+The versions in `versions/paused/` are not built or released for now. Move a file back to `versions/` to pick it up again, and give it the versions of the item viewers as in the others.
 
 Each file in `versions/` names a Minecraft version, the Fabric API to build against and its version group. Almost all code is shared. The few things Minecraft changed between versions (command arguments, block sounds, the falling-leaf and fog-color hooks, the HUD callback) live in `src/compat/<group>`, where every group has the same classes (`Compat`, `ClientCompat`, `LeafFallMixin`, `FogColorMixin`, `TestCompat`). Vanilla blocks and mobs that only exist in some versions are looked up by id.
 
 `./gradlew runClientGameTest` starts the game, walks a world through the seasons and saves screenshots to `build/run/clientGameTest/screenshots`. With `LS_SMOKE=1` it only runs a quick check that every mixin applies and that fall and winter work, which is handy with `-Pmc=<version>`.
+
+### Item viewers
+
+JEI and REI show our special recipes through `client/viewers`. Both are only there to compile against (versions in `versions/`), nothing of theirs goes into the jar, and the mod runs without them.
+
+- Plain crafting recipes need nothing, both find those by themselves.
+- A new way to make something: add a page in `Pages`.
+- A new item without a recipe: add a line in `Sources` and a text `livingseasons.viewer.from.<name>`.
+- Something drawn outside the window of a container screen: `Beside`.
+
+`ViewersTest` fails when one of our items has no recipe and no text. Run it once for each viewer, with a folder that holds the viewer and what it needs:
+
+```
+JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder> LS_SMOKE=1 LS_ONLY=ViewersTest ./gradlew runClientGameTest
+```
 
 ## Releases
 
