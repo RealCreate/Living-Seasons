@@ -98,6 +98,7 @@ You can change all of them under Options, Controls, in the part *Living Seasons*
 | <kbd>J</kbd> | Keep the season dial down |
 | <kbd>H</kbd> | Whistle for your last mount, once you have that Riding perk |
 | <kbd>R</kbd> | Dragon breath, while you ride a dragon |
+| <kbd>E</kbd> | The saddlebags, while you ride a dragon with a [dragon saddle](dragons.md#dragon-saddles) |
 | <kbd>G</kbd> | Seven bolts, while you ride the elder dragon |
 
 ## Look up any item: REI and JEI

@@ -2,6 +2,7 @@ package net.livingseasons.client.dragon;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.DragonSaddle;
 import net.livingseasons.dragon.Dragons;
 import net.livingseasons.dragon.ElderDragon;
 import net.minecraft.client.Minecraft;
@@ -59,9 +60,21 @@ public final class DragonTouch {
 		return found;
 	}
 
+	/** Whether you look at the bags of your own dragon. */
+	private static boolean bags(Minecraft game, @Nullable Dragon dragon) {
+		LocalPlayer me = game.player;
+		if (dragon == null || me == null || me.isShiftKeyDown() || !dragon.opensBags(me)) {
+			return false;
+		}
+		Vec3 eye = me.getEyePosition(), way = me.getViewVector(1);
+		Vec3 at = dragon.touchedBags(eye, way, dragon.touchReach());
+		HitResult hit = game.hitResult;
+		return at != null && (hit == null || hit.getType() != HitResult.Type.BLOCK || hit.getLocation().distanceTo(eye) > at.distanceTo(eye));
+	}
+
 	/** A click of the use key. True if it went to a dragon that the game itself would have missed. */
 	public static boolean click(Minecraft game) {
-		if (game.player == null || game.hitResult instanceof EntityHitResult || game.player.isHandsBusy()) {
+		if (game.player == null || game.player.isHandsBusy()) {
 			return false;
 		}
 		Dragon dragon = find(game);
@@ -69,10 +82,14 @@ public final class DragonTouch {
 			return false;
 		}
 		ItemStack held = game.player.getMainHandItem();
+		boolean bags = bags(game, dragon) && !dragon.isFood(held) && !held.is(Items.BRUSH) && !held.is(Items.SHEARS) && !held.is(Items.SADDLE) && DragonSaddle.look(held) == null;
+		if (!bags && game.hitResult instanceof EntityHitResult) {
+			return false;
+		}
 		if (held.getUseDuration(game.player) > 0 && !dragon.isFood(held) && !held.is(Items.BRUSH)) {
 			return false; // a bow, a shield, a meal of your own
 		}
-		ClientPlayNetworking.send(new Dragons.Touch(dragon.getId()));
+		ClientPlayNetworking.send(new Dragons.Touch(dragon.getId(), bags));
 		game.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 		return true;
 	}
@@ -102,7 +119,7 @@ public final class DragonTouch {
 		List<Component> lines = new ArrayList<>();
 		Component use = game.options.keyUse.getTranslatedKeyMessage(), sneak = game.options.keyShift.getTranslatedKeyMessage();
 		if (dragon.isGrown() && dragon.isSaddled()) {
-			lines.add(Component.translatable("livingseasons.dragon.card.ride", use));
+			lines.add(Component.translatable(bags(game, dragon) ? "livingseasons.dragon_saddle.card" : "livingseasons.dragon.card.ride", use));
 		}
 		lines.add(Component.translatable(dragon.isOrderedToSit() ? "livingseasons.dragon.card.come" : "livingseasons.dragon.card.stay", sneak, use));
 		if (dragon.getHealth() < dragon.getMaxHealth()) {

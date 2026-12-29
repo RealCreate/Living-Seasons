@@ -227,6 +227,11 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 		return leader != null && level() instanceof ServerLevel level && level.getEntity(leader) instanceof ServerPlayer player ? player : null;
 	}
 
+	/** Whether they would get on behind this player: a companion who goes with them and has nothing else to do. */
+	public boolean comesAlong(Entity player) {
+		return follows(player) && isAlive() && role().companion && !waiting && post == null && !isPassenger();
+	}
+
 	public boolean follows(Entity player) {
 		return player.getUUID().equals(leader);
 	}

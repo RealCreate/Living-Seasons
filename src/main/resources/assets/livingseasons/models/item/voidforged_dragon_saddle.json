@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livingseasons:item/voidforged_dragon_saddle_cloth",
+    "layer1": "livingseasons:item/voidforged_dragon_saddle"
+  }
+}

@@ -3,9 +3,9 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.70.0
+## 1.72.0
 
-For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+For Minecraft 26.4.1. Works in worlds you already have.
 
 - **Builders for your home village.** Hire one and you get the Builder's Book: 16 kinds of buildings in all 33 styles, with 24 designs of each, and a picture of every one. Choose the wood, the color and the trade.
 - **See it before it is built.** The house stands see-through where you look. Right-click, and the builders fetch material from the storehouse and put it up block by block, with scaffolding.
@@ -15,6 +15,16 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - Other styles are learned by visiting villages. Better builders build larger houses.
 - **29 new advancements** in a chapter of their own: Plans and Mortar.
 - For servers: `mostHomes`, `mostSites`, `buildingCost` and `buildingUneven` in `config/livingseasons-villagers.json`.
+
+## 1.70.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Saddles made for dragons**, in four looks: Traveler's, Northern, Royal and Voidforged. All of them can be dyed.
+- **Bags with 27 slots.** Right-click them, or press the inventory key while you ride. What is in them stays in the saddle, also when your dragon falls.
+- **A real second seat.** A friend who sits there can aim the dragon's breath. When you ride alone, a companion gets on behind you.
+- A plain saddle still works as before.
+- **Six new advancements.**
 
 ## 1.69.0
 

@@ -602,6 +602,11 @@ bedtime | nap | red_bed | goal | Warmer Than Any Blanket | Go to bed with your d
 pile | nap | red_carpet | challenge | No Room on the Rug | Have 3 of your dragons lie down around you at once | max/dragons_resting x 3 | livingseasons:dragon_scale x 6
 guarded | young | shield | goal | You Should Not Have Done That | Let your dragon defeat a monster that hurt you | dragon_guarded | golden_apple x 2
 guarded_most | guarded | iron_sword | challenge | It Never Really Sleeps | Let your dragons defeat 50 monsters that hurt you | dragon_guarded x 50 | diamond_block x 2
+saddle_own | grown | livingseasons:traveler_dragon_saddle | goal | Room for Two and Lunch | Put a saddle made for dragons on your dragon | dragon_saddle | leather x 16
+saddle_dyed | saddle_own | purple_dye | task | It Has to Match the Eyes | Put a dyed dragon saddle on your dragon | dragon_saddle_dyed | white_dye x 16
+saddle_full | saddle_own | chest | goal | Packed for the Far Lands | Fill every slot of your dragon's saddlebags | max/saddlebags x 27 | golden_carrot x 16
+saddle_friend | saddle_own | bow | goal | Eyes in the Back | Have a companion ride on the second seat | dragon_companion | arrow x 64
+saddle_all | saddle_dyed | livingseasons:voidforged_dragon_saddle | challenge | A Saddle for Every Mood | Put all four dragon saddles on a dragon | kinds/dragon_saddle x 4 | diamond x 8
 wings_done | seven_flown | dragon_egg | challenge | The Dragons Know Your Name | Finish every other page of this chapter | chapter | netherite_block x 2
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
@@ -813,6 +818,7 @@ plans_done | city | nether_star | challenge | From the Ground Up | Finish every 
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16
 first_guest | - | lead | task | Mind the Tail | Take another player up on your dragon | together/pilot | cooked_beef x 16
+tail_gunner | second_seat | livingseasons:northern_dragon_saddle | goal | Back Seat Driver | Aim the breath of another player's dragon from the second seat | together/gunner | fire_charge x 16
 long_flight | first_guest | elytra | goal | Wake Me When We Land | Spend 20 minutes in the air on a dragon together | together_aloft x 1200 | golden_carrot x 16 + skill:riding x 300
 cart_two | - | livingseasons:cart | task | Shotgun! | Ride a rolling cart with another player | max/cart_crew x 2 | cookie x 16
 cart_four | cart_two | livingseasons:cart | goal | The Whole Gang | Have four players on one rolling cart | max/cart_crew x 4 | cake x 2 + emerald x 8
