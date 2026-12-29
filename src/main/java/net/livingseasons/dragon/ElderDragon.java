@@ -421,6 +421,16 @@ public class ElderDragon extends Dragon {
 		return 5.6;
 	}
 
+	@Override
+	protected float neckLength() {
+		return 49;
+	}
+
+	@Override
+	protected int tailBones() {
+		return 11;
+	}
+
 	/** On its own saddle, over the crystals on its shoulders. */
 	@Override
 	protected double seat() {

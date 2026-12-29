@@ -34,6 +34,9 @@ public class DragonRenderState extends LivingEntityRenderState {
 	float lean;
 	float sink;
 	final float[] stand = new float[4];
+	/** The ground under its neck and under its tail. */
+	final float[] before = new float[9];
+	final float[] behind = new float[16];
 	int gesture;
 	float gestureAt;
 	float gestureSide = 1;
