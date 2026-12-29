@@ -17,6 +17,6 @@
 | [Dragons](dragons.md) | Your own dragon, the elder dragon, and dragon armor |
 | [Playing together](together.md) | What is shared on a server, and what everyone has for themselves |
 | [Advancements](advancements.md) | The trophy hall and the leaderboard |
-| [Other mods](other-mods.md) | Settings in the game with Mod Menu, shaders with Sodium and Iris, Jade, and more |
+| [Other mods](other-mods.md) | Settings in the game with Mod Menu, shaders with Sodium and Iris, Jade, Xaero's maps, JourneyMap, and more |
 | [Commands and settings](settings.md) | Every command and every option, and help for mods and data packs |
 | [Building and releasing](building.md) | For developers |

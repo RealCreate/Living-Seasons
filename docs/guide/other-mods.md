@@ -31,6 +31,16 @@ With [Mod Menu](https://modrinth.com/mod/modmenu), open **Mods**, choose Living 
 
 Each part has a switch in Jade's own settings. The elder dragon stays hidden from those who can't see it.
 
+## Xaero's maps and JourneyMap: seasons on the map
+
+The land on your map changes with the seasons: forests turn yellow and red in fall and stand bare in winter, and the grass dries.
+
+<p align="center"><img src="../pictures/maps.jpg" alt="The same land on Xaero's World Map in summer, fall and winter" width="100%"></p>
+
+- Works with [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap), [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) and [JourneyMap](https://modrinth.com/mod/journeymap).
+- **Runestones** you have woken are marked with their names: on Xaero's World Map, if you have the minimap too, and on both maps of JourneyMap. Switch it off with `runestonesOnMaps` or the settings button.
+- JourneyMap draws land again when you are near. Far away places keep the season you last saw there.
+
 ## More
 
 - **JEI and REI** show every recipe of ours and where to find the rest. [More](start.md#look-up-any-item-rei-and-jei)
