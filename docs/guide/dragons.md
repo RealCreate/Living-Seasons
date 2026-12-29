@@ -54,6 +54,18 @@ There is one more dragon, older than all others: the first one, with the powers 
 - **Nobody comes too late.** Ten minutes after a win another wild one sleeps in the lair. Everyone who beats it gets an elder dragon of their own, and if you win together, each of you gets one.
 - Yours cannot die. When it falls it heals in the sky, and hears the horn again after ten minutes.
 
+## Spawn eggs for creative mode
+
+![The eight spawn eggs: void, ember, frost, bloom, sun, soul, tide and the elder dragon](../pictures/dragon-eggs.png)
+
+Each of the seven varieties has a spawn egg, and so does the elder dragon. They are in the creative inventory with the other spawn eggs. You can't find or craft them.
+
+- **Click the ground:** a grown dragon with a saddle, and it is yours.
+- **Sneak and click the ground:** a wild one that guards the place. It leaves players in creative mode alone.
+- **Click a dragon:** a hatchling of the egg's variety, yours too.
+- **The elder dragon** from an egg is always tame and yours. The one that sleeps in your world is not touched, and neither is its story.
+- The pick key gives you the egg of the dragon you look at. Spawners don't take these eggs.
+
 ## Dragon armor
 
 ![Dragon armor at level III, with its wings](../dragon-armor.png)

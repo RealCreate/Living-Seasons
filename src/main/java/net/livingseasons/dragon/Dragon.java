@@ -428,6 +428,17 @@ public class Dragon extends TamableAnimal {
 	}
 
 	@Override
+	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+		ItemStack stack = player.getItemInHand(hand);
+		return isAlive() && stack.getItem() instanceof DragonSpawnEggItem egg ? egg.hatchling(player, this, stack) : super.interact(player, hand, location);
+	}
+
+	@Override
+	public ItemStack getPickResult() {
+		return DragonSpawnEggItem.of(this);
+	}
+
+	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!isTame() || isWild()) {
