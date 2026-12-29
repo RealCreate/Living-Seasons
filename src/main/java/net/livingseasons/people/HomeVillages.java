@@ -133,6 +133,14 @@ public final class HomeVillages {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof Villager villager) || !fall(villager, source));
 	}
 
+	/** The border of a village has moved. */
+	static void moved(MinecraftServer server, Growth growth) {
+		Home home = homes(server).get(growth.town());
+		if (home != null && !home.land().equals(growth.border())) {
+			put(server, home.town(), new Home(home.town(), home.residents(), growth.border(), home.since()));
+		}
+	}
+
 	private static Map<String, Home> homes(MinecraftServer server) {
 		return server.overworld().getAttachedOrCreate(HOMES);
 	}
@@ -172,6 +180,10 @@ public final class HomeVillages {
 			ServerLevel level = town == null || !running.add(home.town()) ? null : server.getLevel(town.dimension());
 			if (level == null) {
 				continue;
+			}
+			Growth growth = server.getTickCount() % 6000 < 40 ? Growth.of(server, home.town()) : null;
+			if (growth != null) {
+				growth.look(level);
 			}
 			chunks(server, town, home.land()).forEach(chunk -> level.getChunkSource().addTicketWithRadius(TICKET, chunk, 2));
 		}
@@ -381,6 +393,8 @@ public final class HomeVillages {
 		Home home = homes(server).get(town.id());
 		List<Resident> residents = new ArrayList<>(home == null ? List.of() : home.residents());
 		residents.add(new Resident(player.getUUID(), player.getGameProfile().name()));
+		Growth growth = Growth.begin(level, town, land);
+		land = growth.border();
 		put(server, town.id(), new Home(town.id(), List.copyOf(residents), land, home == null ? level.getGameTime() : home.since()));
 		player.setAttached(RESIDENCE, new Residence(town.id(), town.name()));
 		for (Villager v : level.getEntitiesOfClass(Villager.class, AABB.of(land).inflate(AROUND, 24, AROUND), v -> People.of(v) != null)) {

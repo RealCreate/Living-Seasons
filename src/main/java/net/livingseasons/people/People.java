@@ -38,6 +38,8 @@ public final class People {
 		HomeVillages.init();
 		Talks.init();
 		Camps.init();
+		Growth.init();
+		Growing.init();
 		Mayors.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Person lost = of(entity);

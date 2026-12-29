@@ -482,7 +482,7 @@ public final class VillagePieces {
 	}
 
 	/** What people are called in a style of houses. */
-	private static Folk folk(String style) {
+	static Folk folk(String style) {
 		return switch (VillageStyles.get(style).form()) {
 			case TURF, ICE, LOG, CHALET -> Folk.NORTH;
 			case STONE, TIMBER -> Folk.MIDDLE;
@@ -504,6 +504,18 @@ public final class VillagePieces {
 			n += piece instanceof House h && (h.part.design().kind() == Kind.SMALL || h.part.design().kind() == Kind.HOME || h.part.design().kind() == Kind.LARGE) ? 1 : 0;
 		}
 		return n;
+	}
+
+	/** What a village of ours was built with from the start, apart from homes. */
+	public static Set<Blueprint.Model> models(StructureStart start) {
+		Set<Blueprint.Model> out = java.util.EnumSet.noneOf(Blueprint.Model.class);
+		for (StructurePiece piece : start.getPieces()) {
+			Blueprint.Model model = piece instanceof House h ? Blueprint.Model.of(h.part.design().kind()) : null;
+			if (model != null && !model.isHome()) {
+				out.add(model);
+			}
+		}
+		return out;
 	}
 
 	private static void spawn(WorldGenLevel level, EntityType<?> kind, BlockPos at) {

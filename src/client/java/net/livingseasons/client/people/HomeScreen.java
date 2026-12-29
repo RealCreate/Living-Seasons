@@ -7,6 +7,7 @@ import net.livingseasons.people.PeoplePayloads.HomePage;
 import net.livingseasons.people.PeoplePayloads.HomePage.Dweller;
 import net.livingseasons.people.PeoplePayloads.HomePage.May;
 import net.livingseasons.people.Person;
+import net.livingseasons.work.BuildPayloads.GrowAsk;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -47,7 +48,8 @@ public final class HomeScreen extends BookScreen {
 		} else if (page.may() == May.LIVES_HERE) {
 			addRenderableWidget(new WordButton(LEFT + 1, 164, 78, Component.translatable("livingseasons.store"), BLUE, () -> WorkPages.ask(WorkPages.openStore()), plain(Component.translatable("livingseasons.store.about"))));
 			addRenderableWidget(new WordButton(LEFT + 84, 164, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
-			addRenderableWidget(new WordButton(LEFT + 21, 186, 120, Component.translatable("livingseasons.home." + (leaving ? "sure" : "move_out")), leaving ? Seals.RED : Seals.FADED, () -> {
+			addRenderableWidget(new WordButton(LEFT + 1, 186, 78, Component.translatable("livingseasons.grow"), Seals.GREEN, () -> WorkPages.ask(new GrowAsk(GrowAsk.Wish.OPEN)), plain(Component.translatable("livingseasons.grow.about"))));
+			addRenderableWidget(new WordButton(LEFT + 84, 186, 78, Component.translatable("livingseasons.home." + (leaving ? "sure" : "move_out")), leaving ? Seals.RED : Seals.FADED, () -> {
 				if (leaving) {
 					PeopleClient.ask(HomeAsk.Wish.MOVE_OUT);
 				} else {
