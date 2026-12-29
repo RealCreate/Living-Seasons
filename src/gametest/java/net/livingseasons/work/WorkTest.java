@@ -78,7 +78,11 @@ public class WorkTest implements FabricClientGameTest {
 		server.runCommand("tp @p " + village.getX() + " 140 " + village.getZ());
 		context.runOnClient(mc -> mc.options.renderDistance().set(10));
 		context.waitTicks(200);
-		town = on(server, p -> Towns.at(p.level(), p.blockPosition()));
+		// A busy computer needs longer to load the middle of the village.
+		for (int i = 0; i < 40 && town == null; i++) {
+			town = on(server, p -> Towns.at(p.level(), p.blockPosition()));
+			context.waitTicks(20);
+		}
 		check(town != null, "This must be a village");
 		String answer = on(server, p -> {
 			Villages.founder(p, town, 950);
