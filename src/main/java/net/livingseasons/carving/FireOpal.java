@@ -3,6 +3,8 @@ package net.livingseasons.carving;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -77,12 +79,23 @@ public final class FireOpal {
 	}
 
 	static void init() {
+		if (FabricLoader.getInstance().isModLoaded("jei")) {
+			// JEI sends the game's own kinds of recipes to the players, but not those of other mods.
+			RecipeSynchronization.synchronizeRecipeSerializer(SETTING);
+		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(OPAL));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(ORE));
 	}
 
 	public static boolean isSet(ItemStack stack) {
 		return stack.has(SET);
+	}
+
+	/** The same gear with an opal in it. */
+	public static ItemStack set(ItemStack gear) {
+		ItemStack out = gear.copyWithCount(1);
+		out.set(SET, Unit.INSTANCE);
+		return out;
 	}
 
 	/** Smithing without a template: gear and an opal give the same gear with the opal in it. */
@@ -109,9 +122,7 @@ public final class FireOpal {
 			if (isSet(input.base()) || !Runes.carvable(input.base().copyWithCount(1)) || !RuneConfig.INSTANCE.runes) {
 				return ItemStack.EMPTY;
 			}
-			ItemStack out = input.base().copyWithCount(1);
-			out.set(SET, Unit.INSTANCE);
-			return out;
+			return set(input.base());
 		}
 
 		@Override
