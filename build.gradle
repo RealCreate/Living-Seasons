@@ -73,6 +73,8 @@ fabricApi {
 
 configurations {
 	clothConfig { transitive = false }
+	journeyMap { transitive = false }
+	xaeroWorldMap { transitive = false }
 }
 
 dependencies {
@@ -98,6 +100,14 @@ dependencies {
 	clientCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 	clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	clientCompileOnly "maven.modrinth:jade:${project.jade_version}"
+	// Season colors and runestones on the maps of other mods. Each has a part that we need in a jar inside its own.
+	clientCompileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
+	clientCompileOnly "maven.modrinth:xaeros-world-map:${project.xaero_world_map_version}"
+	clientCompileOnly "maven.modrinth:journeymap:${project.journeymap_version}"
+	xaeroWorldMap "maven.modrinth:xaeros-world-map:${project.xaero_world_map_version}"
+	clientCompileOnly files({ zipTree(configurations.xaeroWorldMap.singleFile).matching { include 'META-INF/jars/xaerolib-*.jar' } })
+	journeyMap "maven.modrinth:journeymap:${project.journeymap_version}"
+	clientCompileOnly files({ zipTree(configurations.journeyMap.singleFile).matching { include 'META-INF/jars/journeymap-api-*.jar' } })
 	configurations.gametestCompileOnly.extendsFrom configurations.clientCompileOnly
 }
 

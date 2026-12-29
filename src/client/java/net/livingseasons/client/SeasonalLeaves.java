@@ -91,6 +91,12 @@ public final class SeasonalLeaves {
 			return this.original != null;
 		}
 
+		/** How bright the gray copy is on average, from 0 to 1. */
+		public float brightness() {
+			float[] o = this.original;
+			return o == null ? 1f : o[3];
+		}
+
 		/** The tint for the gray copy that matches the original texture drawn with {@code tint}. */
 		public int matching(int tint) {
 			float[] o = this.original;
@@ -98,6 +104,15 @@ public final class SeasonalLeaves {
 				return tint;
 			}
 			return ARGB.color(255, channel(ARGB.red(tint) * o[0]), channel(ARGB.green(tint) * o[1]), channel(ARGB.blue(tint) * o[2]));
+		}
+
+		/** The other way around: the tint with which the original texture is this color on average. */
+		public int tintFor(int average) {
+			float[] o = this.original;
+			if (o == null) {
+				return average;
+			}
+			return ARGB.color(255, channel(ARGB.red(average) / (o[0] * o[3])), channel(ARGB.green(average) / (o[1] * o[3])), channel(ARGB.blue(average) / (o[2] * o[3])));
 		}
 
 		private static int channel(float v) {
@@ -155,7 +170,7 @@ public final class SeasonalLeaves {
 		}
 	}
 
-	/** Turns the image gray and stretches it to full brightness. Returns the original's average color relative to the result. */
+	/** Turns the image gray and stretches it to full brightness. Returns the original's average color relative to the result, and how bright the result is. */
 	private static float[] brighten(NativeImage image) {
 		int w = image.getWidth();
 		int h = image.getHeight();
@@ -189,7 +204,7 @@ public final class SeasonalLeaves {
 			}
 		}
 		gray = Math.max(gray, 1);
-		return new float[]{(float) (r / gray), (float) (g / gray), (float) (b / gray)};
+		return new float[]{(float) (r / gray), (float) (g / gray), (float) (b / gray), (float) (gray / Math.max(count, 1) / 255)};
 	}
 
 	private static int luminance(int p) {

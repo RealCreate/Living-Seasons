@@ -76,6 +76,27 @@ public final class RunePayloads {
 		}
 	}
 
+	/** Server to client: every stone this player has woken, for the maps of other mods. The costs mean nothing here. */
+	public record Known(List<Entry> stones) implements CustomPacketPayload {
+		public static final Type<Known> TYPE = id("known");
+		public static final StreamCodec<RegistryFriendlyByteBuf, Known> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeVarInt(p.stones.size());
+			p.stones.forEach(stone -> stone.write(buf));
+		}, buf -> {
+			int n = buf.readVarInt();
+			List<Entry> stones = new ArrayList<>();
+			for (int i = 0; i < n; i++) {
+				stones.add(Entry.read(buf));
+			}
+			return new Known(stones);
+		});
+
+		@Override
+		public Type<Known> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: take me there. */
 	public record Travel(UUID from, UUID to) implements CustomPacketPayload {
 		public static final Type<Travel> TYPE = id("travel");

@@ -206,6 +206,7 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 - **Biomes O' Plenty**: its biomes mix with ours on one map in new worlds, or only its blocks, as you choose.
 - **Sodium and Iris**: fall colors, bare trees, dragon breath and glowing runes show with both, also with shaders.
 - **Mod Menu**: opens our settings in the game.
+- **Xaero's maps and JourneyMap**: show the seasons and the runestones you have woken.
 - **Jade**: shows how far a dragon has grown, who a villager is, and whether a crop is in season.
 - **JEI and REI**: both show every recipe of ours, also the dragon forge, runes and carts, and where to find what you can't craft. [More](docs/guide/start.md#look-up-any-item-rei-and-jei)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
