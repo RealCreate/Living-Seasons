@@ -1,5 +1,6 @@
 package net.livingseasons.deeds;
 
+import net.livingseasons.challenges.Challenges;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.livingseasons.worldgen.villages.VillagePieces;
 import net.minecraft.core.BlockPos;
@@ -207,6 +208,7 @@ final class Explorer {
 		}
 		if (best != null) {
 			once(player, "spot", name(best));
+			Challenges.happened(player, "spotted", name(best), 1);
 		}
 	}
 

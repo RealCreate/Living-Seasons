@@ -18,6 +18,7 @@ import net.livingseasons.band.Role;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneDrops;
+import net.livingseasons.challenges.Challenges;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.danger.Danger;
 import net.livingseasons.deeds.Deeds;
@@ -511,6 +512,7 @@ public final class Stories {
 
 	/** A monster was beaten in a real fight, by the player or by those who are with them. */
 	public static void slew(ServerPlayer player, Entity monster) {
+		Challenges.slew(player, monster);
 		Step step = step(player, Kind.SLAY);
 		if (step != null && !player.isCreative() && (step.keys().isEmpty() || step.keys().contains(BuiltInRegistries.ENTITY_TYPE.getKey(monster.getType()).getPath()))
 			&& Danger.level(player.level(), monster.blockPosition()) >= danger(step)) {
