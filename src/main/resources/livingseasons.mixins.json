@@ -6,6 +6,8 @@
 		"FishingHookMixin",
 		"TradeMixin",
 		"PlayerListNameMixin",
+		"PlayerNameColorMixin",
+		"ChatTypeMixin",
 		"LootContextAccessor",
 		"DropExperienceBlockAccessor",
 		"BambooFeatureMixin",

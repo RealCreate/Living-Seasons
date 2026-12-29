@@ -11,9 +11,10 @@ Families, a home of your own, workers, reputation, quests, trading, caravans, gu
 Every villager is someone. They have a name, a nature, and hair and clothes that fit the land they live in. How they wear their hair differs from land to land too. Men and women can do every job.
 
 - **Couples** live in most houses, now and then with a child. They share a family name, and a child looks like its parents.
-- **Talk with them.** Sneak and click someone with a job, or press the speech bubble at the top of the trading page. Everyone else talks at a normal click. A normal click on someone with a job still opens trading.
+- **Talk with them.** Sneak and click someone with a job, or press **Talk** on the trading page. Everyone else talks at a normal click. A normal click on someone with a job still opens trading.
 - **Mood.** A talk, a good joke and a wish that comes true make people happier. Losing someone makes them sad. Not everybody laughs at every joke: a grumpy villager is hard work.
 - **Wishes.** Ask often, and they tell you what they would love to have. Bring it for a happier villager and a little reputation.
+- **Everyone has a color.** When people speak, their name is bold and their words have the color of their work: farmers yellow, fishermen blue, clerics violet. Rowan and the other companions have their own.
 - **News.** They know who you are looking for in the [quest line](quests.md#companions), and where.
 
 ![Talking with a farmer](../pictures/talk.jpg)
@@ -218,7 +219,7 @@ Every village has its own opinion of you. When you enter one, a parchment with i
 
 These are small jobs for a village. The long story from your first village to the End has [its own guide](quests.md).
 
-Every villager with a job is a master of it. Click the scroll at the top of the trading page to see their quests, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and the villages you know.
+Every villager with a job is a master of it. Press **Quests** on the trading page to see theirs, which pay emeralds, skill XP, reputation and sometimes more. New ones come every two days. Press V for your quests and the villages you know.
 
 ![The quests of a master](../village-quests.png)
 
@@ -226,7 +227,7 @@ Every villager with a job is a master of it. Click the scroll at the top of the 
 
 ![Trading](../trading.png)
 
-Trading has a page of the same book, with your reputation and the way to the quests at its top.
+Trading has a page of the same book, with your reputation beside it. **Talk** and **Quests** are right below the name.
 
 ### Librarians are rune carvers
 

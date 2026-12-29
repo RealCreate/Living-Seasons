@@ -276,6 +276,8 @@ friend | - | emerald | task | The Good Chair by the Fire | Become the friend of 
 friends | friend | bell | goal | Welcome in Five Villages | Be the friend of 5 villages | max/friends x 5 | emerald_block x 3
 hero | friend | golden_helmet | goal | They Named a Pig After You | Become the hero of a village | max/heroes | emerald_block x 4
 heroes | hero | totem_of_undying | challenge | Three Pigs, Three Villages | Be the hero of 3 villages | max/heroes x 3 | diamond_block x 2
+map_villages | map | bell | goal | Ten Names on the Map | Have 10 villages drawn on your map | max/map_villages x 10 | emerald x 24
+name_color | - | pink_dye | task | True Colors | Pick a color for your name beside the chat | name_color | red_dye x 4 + yellow_dye x 4 + blue_dye x 4
 styles_ten | friend | bricks | goal | Ten Kinds of Roof | Visit villages built in 10 styles | kinds/village_style x 10 | brick x 64 + emerald x 16
 styles_most | styles_ten | cut_copper | challenge | The Builder's Pilgrimage | Visit villages built in 20 styles | kinds/village_style x 20 | netherite_scrap x 4
 paths_done | path_all_more | nether_star | challenge | Signed, Sealed, Walked | Finish every other page of this chapter | chapter | netherite_block

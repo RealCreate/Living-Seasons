@@ -440,7 +440,7 @@ public final class Stories {
 		Bands.join(player, who, ally);
 		ally.playSound(SoundEvents.VILLAGER_YES, 1, 1);
 		player.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, ally.getX(), ally.getY(1), ally.getZ(), 16, 0.4, 0.5, 0.4, 0);
-		player.sendSystemMessage(Component.literal("<").append(who.title()).append("> ").append(Component.translatable("livingseasons.band." + who.getSerializedName() + ".hello")));
+		player.sendSystemMessage(net.livingseasons.chat.Voices.say(who, Component.translatable("livingseasons.band." + who.getSerializedName() + ".hello")));
 		news(player, "livingseasons.band." + who.getSerializedName(), "livingseasons.band.joined", "", Sign.FRIEND);
 		Deeds.event(player, "companion", who.getSerializedName(), 1);
 		if (who == Role.ROWAN) {

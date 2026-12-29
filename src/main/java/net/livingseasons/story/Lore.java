@@ -240,7 +240,7 @@ public final class Lore {
 	static void say(ServerPlayer player, StoryBook.Chapter chapter) {
 		Role who = SPEAKERS.get(chapter.id());
 		if (who != null && Bands.of(player).companion(who) != null) {
-			player.sendSystemMessage(Component.literal("<").append(who.title()).append("> ").append(Component.translatable(key("said." + chapter.id()))));
+			player.sendSystemMessage(net.livingseasons.chat.Voices.say(who, Component.translatable(key("said." + chapter.id()))));
 		}
 	}
 }

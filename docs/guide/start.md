@@ -42,6 +42,10 @@ You have two books with you from the start. They take no room in your bags:
 - <kbd>B</kbd> is your **traveler's book**: what to do next, the story, a guide, a map and recipes. If you ever wonder what to do, open it.
 - <kbd>K</kbd> is your **skills book**: what you are good at, and what gets better next.
 
+**Playing with friends?** Pick a color for your name: open the chat and press the small drop at the right. Everyone sees it.
+
+![The palette beside the chat, with a pink name](../pictures/name-color.png)
+
 ![The traveler's book, open at the quest line](../pictures/book-journey.jpg)
 
 ## 4. Your first day
@@ -51,7 +55,7 @@ You have two books with you from the start. They take no room in your bags:
 3. **Press <kbd>K</kbd>** and look around. Every skill grows by itself when you do its work. You never have to choose a class.
 4. **Press <kbd>B</kbd>.** The first step is to find a village. Follow a road if you see one: roads lead to villages.
 5. **Touch the standing stone on the village square.** It is a runestone. Now it is awake, and you can travel back to it from any other runestone in the same dimension. This one is a Great Runestone: from here you can go to other dimensions too.
-6. **Click a villager with a job, then the scroll at the top of the trading page.** That is where their quests are. They pay emeralds and make the village like you.
+6. **Click a villager with a job, then Quests on the trading page.** That is where their quests are. They pay emeralds and make the village like you.
 7. **Sneak and click a villager to talk.** Look for the golden mark over someone's head, too: that is Rowan, a knight who wants to come with you.
 8. **Stay within 800 blocks of where you started** until you have iron armor. Beyond that, monsters get [stronger with every step](danger.md#danger-by-distance), and the chests get better.
 

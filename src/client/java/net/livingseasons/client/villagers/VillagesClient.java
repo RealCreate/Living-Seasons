@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.livingseasons.caravans.CaravanNews;
 import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.DrawnButton;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.client.skills.SkillsClient;
 import net.livingseasons.villagers.Standing;
@@ -17,8 +16,6 @@ import net.livingseasons.villagers.VillagePayloads;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -73,11 +70,7 @@ public final class VillagesClient {
 			if (screen instanceof MerchantScreen) {
 				ScreenEvents.remove(screen).register(s -> counter = null);
 				// The game keeps the widgets when the window changes its size.
-				ScreenEvents.beforeExtract(screen).register((s, g) -> Screens.getWidgets(s).forEach(w -> {
-					if (w instanceof Tag tag) {
-						tag.place(s);
-					}
-				}));
+				ScreenEvents.beforeExtract(screen).register((s, g) -> CounterButton.placeAll(s));
 				ScreenEvents.afterExtract(screen).register((s, g) -> drawBar(client, s, g));
 				addTag(screen);
 			}
@@ -90,9 +83,8 @@ public final class VillagesClient {
 
 	private static void addTag(Screen screen) {
 		if (counter != null && counter.villager() >= 0 && Screens.getWidgets(screen).stream().noneMatch(w -> w instanceof Tag)) {
-			Tag tag = new Tag(counter.villager(), counter.waiting());
-			tag.place(screen);
-			Screens.getWidgets(screen).add(tag);
+			Screens.getWidgets(screen).add(new Tag(counter.villager(), counter.waiting()));
+			CounterButton.placeAll(screen);
 		}
 	}
 
@@ -119,22 +111,20 @@ public final class VillagesClient {
 		}
 	}
 
-	/** The scroll at the side of the trading window. */
-	private static final class Tag extends DrawnButton {
+	/** The scroll of the trading window. */
+	private static final class Tag extends CounterButton {
 		private final int villager;
 		private final boolean waiting;
 
 		Tag(int villager, boolean waiting) {
-			super(0, 0, 28, 24, Component.translatable("livingseasons.village.quests"));
+			super(1, Component.translatable("livingseasons.village.quests"), Seals.RED, 28, 24, -4, 12);
 			this.villager = villager;
 			this.waiting = waiting;
-			setTooltip(Tooltip.create(getMessage()));
 		}
 
-		/** At the head of our page, or at the side of the game's own window. */
-		void place(Screen screen) {
-			boolean page = TradingPage.on();
-			setPosition((screen.width - WINDOW_W) / 2 + WINDOW_W - (page ? 34 : 4), (screen.height - WINDOW_H) / 2 + (page ? -21 : 12));
+		@Override
+		protected boolean waiting() {
+			return waiting;
 		}
 
 		@Override
@@ -143,16 +133,8 @@ public final class VillagesClient {
 		}
 
 		@Override
-		protected void draw(GuiGraphicsExtractor g) {
-			VillageArt.tag(g, getX(), getY(), isHovered() || isFocused());
-			if (waiting) {
-				VillageScreen.seal(g, getX() + 19, getY() - 4);
-			}
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput output) {
-			defaultButtonNarrationText(output);
+		protected void picture(GuiGraphicsExtractor g, boolean lit) {
+			VillageArt.tag(g, 0, 0, lit);
 		}
 	}
 }

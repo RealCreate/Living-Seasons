@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.73.0
+## 1.74.0
 
 For Minecraft 26.4.1. Works in worlds you already have.
 
@@ -16,6 +16,19 @@ For Minecraft 26.4.1. Works in worlds you already have.
 - Fixed: a builder in a camp without a storehouse could stop for good once their bag was full of logs.
 - Only the people of your home village live like this. Breeders, iron farms and trading halls work as before.
 - For servers: `families`, `babies`, `babyPause`, `childDays` and `mostPeople` in `config/livingseasons-villagers.json`.
+
+## 1.73.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Easier to read chat.** Names are bold with a colon behind them, no more `<name>`. Rowan, the other companions and every kind of villager speak in a color of their own.
+- **Your name in your color.** Open the chat and press the small drop at the right, or use `/namecolor`. Everyone sees it, and the server remembers.
+- **A much finer map** in the traveler's book and at runestones: four times the detail, hills in light and shadow, and the villages you found.
+- **You on the map** are your own face, and its tip shows where you look. Marks no longer shake while you move the map.
+- **Talk and Quests are real buttons** on the trading page, right below the villager's name.
+- **The trophy hall says where you are**: a page number at the top, large arrows for the chapters, and small ones at the bottom for more shelves.
+- **Skills and Paths are tabs** at the top of the skills book, so you see that you can click them.
+- **2 new advancements**: True Colors and Ten Names on the Map.
 
 ## 1.72.1
 
