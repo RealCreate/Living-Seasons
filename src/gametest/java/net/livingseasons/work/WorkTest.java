@@ -317,6 +317,30 @@ public class WorkTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			shot(context, "photo_wide_" + i, true);
 		}
+		on(server, p -> {
+			Object[][] all = {{Items.BIRCH_LOG, 212}, {Items.SPRUCE_LOG, 640}, {Items.CARROT, 318}, {Items.POTATO, 150}, {Items.COD, 41}, {Items.SALMON, 27}, {Items.EGG, 33}, {Items.LEATHER, 24}, {Items.BEEF, 58}, {Items.SWEET_BERRIES, 96},
+				{Items.POPPY, 14}, {Items.OXEYE_DAISY, 21}, {Items.FEATHER, 47}, {Items.APPLE, 38}, {Items.STICK, 120}, {Items.COAL, 88}, {Items.RAIL, 30}, {Items.GLASS, 64}, {Items.LEAD, 5}, {Items.COMPASS, 1}, {Items.SUGAR_CANE, 77}, {Items.FLINT, 9}};
+			for (Object[] o : all) {
+				for (int left = (int) o[1]; left > 0; left -= 64) {
+					store(p).put(new ItemStack((Item) o[0], Math.min(left, new ItemStack((Item) o[0]).getMaxStackSize())));
+				}
+			}
+			Works works = Works.of(p.level().getServer(), town.id());
+			for (Object[] o : new Object[][]{{Items.WHEAT, 128}, {Items.CARROT, 256}, {Items.OAK_LOG, 512}, {Items.COD, 32}, {Items.LEATHER, 64}, {Items.BREAD, 64}, {Items.SUGAR_CANE, 64}}) {
+				works = works.order((Item) o[0], (int) o[1]);
+			}
+			works.save(p.level().getServer());
+			return 0;
+		});
+		server.runCommand("gamemode survival @p");
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.StoreAsk(WorkPayloads.StoreAsk.Wish.OPEN, ItemStack.EMPTY, 0)));
+		context.waitTicks(10);
+		context.getInput().setCursorPos(3, 3);
+		context.waitTicks(3);
+		shot(context, "photo_store", false);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.BoardAsk(Items.AIR, -1)));
+		context.waitTicks(10);
+		shot(context, "photo_board", false);
 	}
 
 	private void work(ClientGameTestContext context, TestServerContext server) {

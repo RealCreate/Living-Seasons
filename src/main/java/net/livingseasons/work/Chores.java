@@ -788,6 +788,20 @@ final class Chores {
 	}
 
 	/** What a storekeeper does next: put things in order, bake bread when food runs low, and look after the chests. */
+	/** Where someone stands who looks into a chest: on the floor in front of it, not on top. */
+	private static BlockPos before(ServerLevel level, BlockPos chest, BlockPos other) {
+		for (int down = 0; down < 4; down++) {
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				BlockPos p = chest.below(down).relative(side), floor = p.below();
+				if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+					&& level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP) && !level.getBlockState(floor).hasBlockEntity()) {
+					return p;
+				}
+			}
+		}
+		return other;
+	}
+
 	static Chore keep(Hand hand, Store store) {
 		if (store.level.getGameTime() - store.sorted > 6000 && store.all() > 0) {
 			return new Chore("sort", store.desk, 240, 20, 0, null) {
@@ -834,7 +848,7 @@ final class Chores {
 		}
 		List<BlockPos> places = store.places();
 		BlockPos chest = places.isEmpty() ? store.desk : places.get(hand.level.getRandom().nextInt(places.size()));
-		return new Chore("count", chest, 200, 4, 0, null) {
+		return new Chore("count", before(hand.level, chest, store.desk), 200, 4, 0, null) {
 			@Override
 			boolean ready(Hand h) {
 				return h.store() == store;
