@@ -100,6 +100,22 @@ You can change all of them under Options, Controls, in the part *Living Seasons*
 | <kbd>R</kbd> | Dragon breath, while you ride a dragon |
 | <kbd>G</kbd> | Seven bolts, while you ride the elder dragon |
 
+## Look up any item: REI and JEI
+
+With [JEI](https://modrinth.com/mod/jei) or [REI](https://modrinth.com/mod/rei) you see every item in a list beside your inventory. Click one, or press <kbd>R</kbd> over it, to see how to make it, and <kbd>U</kbd> for what it is good for. You don't need either of them, and one is enough.
+
+<p align="center"><img src="../pictures/item-viewers.png" alt="The dragon forge in JEI and the rune table in REI" width="720"></p>
+
+Both know everything of Living Seasons:
+
+- **Dragon forge**: scales, wings, shards, dust and elder gear, with the level each step needs.
+- **Rune table**: every step of every rune, and which runes a book gives.
+- **Cart workshop**: what each better cart costs.
+- **Fire opal** at the smithing table.
+- **Where to find it**, for everything that has no recipe: runes, contracts, dragon scales, plants of the End and more.
+
+On a server, install the viewer there too. Otherwise JEI can't show all crafting recipes.
+
 ## Help, what is going on?
 
 <details>

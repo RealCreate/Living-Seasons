@@ -2,7 +2,7 @@
 
 # Crafting recipes
 
-Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
+Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
 **Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 

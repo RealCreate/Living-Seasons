@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.62.0
+## 1.63.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
@@ -11,6 +11,24 @@ For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 - **All others stay in their own dimension**: runestones, wayshrines, the rune tablet, and travel with the book, also to waypoints.
 - **Every stone says what it does** when you point at it in your inventory, and the maps say when a place needs a Great Runestone.
 - **Two new advancements** for trips between dimensions.
+
+## 1.62.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Works with REI and JEI.** If you have one of them, look up any item of ours to see how to make it and what it is for.
+- **Everything special has its own pages:** the dragon forge, every step of every rune, runes from books, the cart workshop, and the fire opal at the smithing table. They say which skill level and how many experience levels each step takes.
+- **Where to find it.** Everything without a recipe says where it comes from.
+- The item list no longer covers the trading page and the book of a cart.
+- You don't need REI or JEI. Without them nothing changes. On a server, install the viewer there too to see all crafting recipes.
+
+## 1.61.2
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Spawn eggs for our dragons**, for creative mode: one for each of the seven varieties and one for the elder dragon. Click the ground for a grown, saddled dragon that is yours, sneak and click for a wild one, or click a dragon for a hatchling.
+- The elder dragon from an egg is tame and does not touch the one that sleeps in your world.
+- The pick key on a dragon gives you its egg.
 
 ## 1.61.1
 

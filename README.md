@@ -203,6 +203,7 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 <br>
 
 - **Biomes O' Plenty**: its biomes mix with ours on one map in new worlds, or only its blocks, as you choose.
+- **JEI and REI**: both show every recipe of ours, also the dragon forge, runes and carts, and where to find what you can't craft. [More](docs/guide/start.md#look-up-any-item-rei-and-jei)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
 - **YUNG's mods**: remove the originals of the ones we include, [listed here](yungs/README.md#what-is-in-here). Both cannot run together.
 
