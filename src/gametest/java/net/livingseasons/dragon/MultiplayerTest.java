@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.LivingSeasons;
@@ -71,7 +70,6 @@ public class MultiplayerTest implements FabricClientGameTest {
 		if (SmokeTest.skip(this)) {
 			return;
 		}
-		ServerTickEvents.END_SERVER_TICK.register(server -> Bot.tickAll());
 		if ("rules".matches(PART)) {
 			context.runOnClient(mc -> rules());
 		}

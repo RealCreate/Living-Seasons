@@ -152,7 +152,8 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	/** Reads a shape. It is not part of the resource packs, because the bones have to be the ones that this class moves. */
-	protected static LayerDefinition create(String file, int width, int height) {
+	/** Reads a shape that one of the tools in tools/dragon has written, whatever it belongs to. */
+	public static LayerDefinition create(String file, int width, int height) {
 		MeshDefinition mesh = new MeshDefinition();
 		Map<String, PartDefinition> parts = new HashMap<>();
 		for (JsonElement element : read(file)) {

@@ -34,7 +34,7 @@ House, farm and iron. First village, first runestone, first quests. Rowan the kn
 
 **Where:** 800 to 2,700 blocks
 
-Ride the roads with a [cart](travel.md#carts-and-caravans), wake runestones, open old chests. Tolk, Wren and Maren join you.
+Ride the roads with a [cart](travel.md#carts-and-caravans), wake runestones, open old chests. Tolk, Wren and Maren join you. Craft a [backpack](travel.md#backpacks) before you go.
 
 **You leave with:** diamond gear with runes up to III, friends in many villages.
 
@@ -123,7 +123,8 @@ The nine chapters of the [quest line](quests.md#the-quest-line) lead you through
 | Dragon scales I, II and III on armor | Dragoncraft 1, 15 and 40 |
 | Wings on a chestplate | Dragoncraft 20 |
 | Scales of all seven kinds on armor | Dragoncraft 40 for the first, 70 for the seventh |
-| Elder armor and elder tools | Dragoncraft 90 |
+| Elder armor, elder tools and the Elder Backpack | Dragoncraft 90 |
+| A Dragonscale Backpack | Dragoncraft 15 |
 | Buy soldiers, or a guide | Be a **Friend** of the village |
 | Buy guards | Be a **Hero** of the village |
 
@@ -151,6 +152,7 @@ There is a lot in the mod. This is what you use each part for:
 | **Runes** | find and carve them | The enchantments you want on your gear, up to XX | [Runes](skills.md#runes) |
 | **Runestones** | touch them | Fast travel | [Runestones](travel.md#runestones) |
 | **Dragoncraft** | work with dragon scales | Dragon armor, wings, flaming tools | [Dragon armor](dragons.md#dragon-armor) |
+| **Backpack** | make it better | Up to 108 slots, protection, a magnet and more | [Backpacks](travel.md#backpacks) |
 | **Advancements** | do almost anything | Small rewards, and a place on the leaderboard | [Advancements](advancements.md) |
 
 ## Your armor, from iron to elder
@@ -184,6 +186,6 @@ Tools go the same way.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 808 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 823 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

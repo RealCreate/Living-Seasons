@@ -24,6 +24,7 @@ import net.livingseasons.carts.CartItem;
 import net.livingseasons.carts.Carts;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.FireOpal;
+import net.livingseasons.client.backpack.PackScreen;
 import net.livingseasons.client.carts.CartScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -100,6 +101,7 @@ public final class JeiPlugin implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 		registration.addGuiContainerHandler(MerchantScreen.class, new Around<>());
 		registration.addGuiContainerHandler(CartScreen.class, new Around<>());
+		registration.addGuiContainerHandler(PackScreen.class, new Around<>());
 	}
 
 	private static final class Around<T extends AbstractContainerScreen<?>> implements IGuiContainerHandler<T> {

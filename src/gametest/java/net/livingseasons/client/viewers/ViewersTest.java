@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.backpack.Backpacks;
+import net.livingseasons.backpack.PackTier;
 import net.livingseasons.carts.Cart;
 import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
@@ -151,6 +153,8 @@ public class ViewersTest implements FabricClientGameTest {
 		show(context, viewer, name + "_table", mc -> new ItemStack(Items.ENCHANTING_TABLE), true, Pages.Kind.RUNE_TABLE);
 		show(context, viewer, name + "_opal_uses", mc -> new ItemStack(FireOpal.OPAL), true, null);
 		show(context, viewer, name + "_cart", mc -> Pages.cart(CartTier.values()[3]), false, null);
+		show(context, viewer, name + "_backpack", mc -> new ItemStack(Backpacks.ITEMS.get(PackTier.ROYAL)), false, Pages.Kind.BACKPACK);
+		show(context, viewer, name + "_backpack_scales", mc -> new ItemStack(Backpacks.ITEMS.get(PackTier.DRAGONSCALE)), true, Pages.Kind.BACKPACK);
 		show(context, viewer, name + "_amber", mc -> new ItemStack(BuiltInRegistries.ITEM.getValue(LivingSeasons.id("ender_amber"))), false, null);
 		show(context, viewer, name + "_runestone", mc -> new ItemStack(BuiltInRegistries.ITEM.getValue(LivingSeasons.id("runestone"))), false, null);
 		TestCompat.clearToasts(context);

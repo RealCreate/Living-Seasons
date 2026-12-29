@@ -1,0 +1,1 @@
+{"parent":"livingseasons:pack/root","display":{"icon":{"id":"livingseasons:traveler_backpack"},"title":"Everything I Own","description":"Put on a backpack","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.76.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Backpacks** that you wear beside any armor and dragon wings. **N** opens them.
+- **Six levels**, from the Traveler's Backpack with 18 slots to the Elder one with **108**.
+- **Every level adds an ability:** faster walking, less knockback, a magnet for items, half the damage from fire, walking up blocks, half the damage from falls.
+- **Extra protection**, from 2% to 16% less damage, and twice that from behind.
+- **Scales of the seven dragons** each add a power, such as keeping the backpack when you die or feeding you from it.
+- They can be dyed, and show every step in JEI and REI.
+- **15 new advancements** in a chapter of their own: Room for Everything.
+
 ## 1.75.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

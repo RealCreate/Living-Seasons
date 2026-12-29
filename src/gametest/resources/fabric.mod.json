@@ -37,6 +37,7 @@
 			"net.livingseasons.dragon.DragonGroundTest",
 			"net.livingseasons.dragon.DragonEggsTest",
 			"net.livingseasons.dragon.DragonSaddleTest",
+			"net.livingseasons.backpack.BackpackTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.AlchemyTest",
 			"net.livingseasons.test.DragonArmorTest",

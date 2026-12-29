@@ -15999,6 +15999,372 @@
   ]
  },
  {
+  "id": "pack",
+  "title": "Room for Everything",
+  "description": "Pack light, they said.",
+  "icon": "livingseasons:traveler_backpack",
+  "deeds": [
+   {
+    "id": "first",
+    "parent": null,
+    "icon": "livingseasons:traveler_backpack",
+    "frame": "task",
+    "title": "Everything I Own",
+    "description": "Put on a backpack",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dyed",
+    "parent": "first",
+    "icon": "minecraft:magenta_dye",
+    "frame": "task",
+    "title": "Matching Luggage",
+    "description": "Put on a dyed backpack",
+    "reward": [
+     {
+      "item": "minecraft:white_dye",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "backpack_dyed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "iron",
+    "parent": "first",
+    "icon": "livingseasons:ironbound_backpack",
+    "frame": "task",
+    "title": "Hoops and Rivets",
+    "description": "Make an Ironbound Backpack",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 2,
+      "steps": 2,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "royal",
+    "parent": "iron",
+    "icon": "livingseasons:royal_backpack",
+    "frame": "goal",
+    "title": "Fit for a King's Laundry",
+    "description": "Make a Royal Backpack",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:leather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "caught",
+    "parent": "royal",
+    "icon": "minecraft:hopper",
+    "frame": "goal",
+    "title": "Never Say Inventory Full",
+    "description": "Let your backpack pick up 500 things that your inventory has no room for",
+    "reward": [
+     {
+      "item": "minecraft:hopper",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "backpack_caught"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "black",
+    "parent": "royal",
+    "icon": "livingseasons:blackforged_backpack",
+    "frame": "goal",
+    "title": "It Has Seen Worse",
+    "description": "Make a Blackforged Backpack",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shield",
+    "parent": "iron",
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "Watch My Back",
+    "description": "Be hit from behind 100 times with a backpack on",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "backpack_shield"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon",
+    "parent": "black",
+    "icon": "livingseasons:dragonscale_backpack",
+    "frame": "challenge",
+    "title": "Horns Included",
+    "description": "Make a Dragonscale Backpack",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scale",
+    "parent": "dragon",
+    "icon": "livingseasons:void_scale",
+    "frame": "goal",
+    "title": "One Down, Six to Go",
+    "description": "Sew the scales of one of the seven dragons onto your backpack",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack_scales"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fed",
+    "parent": "scale",
+    "icon": "minecraft:cookie",
+    "frame": "goal",
+    "title": "It Packed My Lunch",
+    "description": "Be fed 50 times by a backpack with bloom scales",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "backpack_fed"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kept",
+    "parent": "scale",
+    "icon": "livingseasons:soul_scale",
+    "frame": "goal",
+    "title": "You Can't Take It with You. I Did",
+    "description": "Die, and keep your backpack because of its soul scales",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "backpack_kept"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scales_all",
+    "parent": "scale",
+    "icon": "livingseasons:sun_scale",
+    "frame": "challenge",
+    "title": "A Rainbow on Your Back",
+    "description": "Have the scales of all seven dragons on your backpack",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack_scales"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder",
+    "parent": "scales_all",
+    "icon": "livingseasons:elder_backpack",
+    "frame": "challenge",
+    "title": "The Kitchen Sink Fits Too",
+    "description": "Make the Elder Backpack",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "full",
+    "parent": "elder",
+    "icon": "minecraft:chest",
+    "frame": "challenge",
+    "title": "I Might Need It Later",
+    "description": "Fill 100 slots of your backpack",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/backpack_slots"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pack_done",
+    "parent": "elder",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Home Is What You Carry",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "wheels",
   "title": "Wheel and Rein",
   "description": "Slow is a fine way to go far.",
