@@ -71,7 +71,14 @@ def address(name):
 def convert(path, pages):
     text = read(path)
 
+    names = {page: file for file, page in pages.items()}
+
     def target(link):
+        wiki = re.fullmatch(re.escape(f"{SITE}/wiki") + r"(?:/([\w-]+))?(?:#(.+))?", link)
+        if wiki:
+            file = names.get(wiki[1] or "Home")
+            if not file or wiki[2] and wiki[2] not in anchors(read(file)):
+                problems.append(f"{path}: {link} is not in the wiki")
         if re.match(r"[a-z]+:", link):
             return link
         # Links to the repository's own pages, which only GitHub knows.
