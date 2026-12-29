@@ -288,7 +288,7 @@ final class Hand {
 		drop();
 		if (!what.begin(this)) {
 			if (where != null) {
-				where.leave(what.at, 6000);
+				where.leave(what.at, what.stays() ? 60 : 6000);
 				where.done(what);
 			}
 			return false;
@@ -298,6 +298,7 @@ final class Hand {
 		if (where != null) {
 			where.taken.add(what.at);
 			where.crew.add(this);
+			last = where.post.pos();
 		}
 		there = false;
 		travel = work = 0;
@@ -310,6 +311,9 @@ final class Hand {
 		Store store = store();
 		return store == null || level.getGameTime() - full < 600 ? null : Chores.deliver(store, () -> full = level.getGameTime());
 	}
+
+	/** The post where they worked last. */
+	private @Nullable BlockPos last;
 
 	private boolean pick() {
 		Worker me = me();
@@ -401,6 +405,10 @@ final class Hand {
 				long others = at.crew.stream().filter(h -> h != this).count();
 				for (Chore c : at.chores()) {
 					double far = Math.sqrt(self.distanceToSqr(c.where())) + others * 12 + c.later;
+					// Builders finish what they have begun, and don't run from house to house.
+					if (what == Job.BUILDER && post.pos().equals(last)) {
+						far -= 24;
+					}
 					if (isMissing(c.yield)) {
 						far = far * 0.25 - 30;
 					}

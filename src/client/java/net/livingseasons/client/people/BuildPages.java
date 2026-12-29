@@ -80,6 +80,7 @@ public final class BuildPages {
 			if (page.begun()) {
 				chosen = null;
 				aimed = null;
+				context.client().gui.hud.setOverlayMessage(Component.empty(), false);
 			} else if (page.spot().print().equals(chosen)) {
 				aimed = page;
 			}

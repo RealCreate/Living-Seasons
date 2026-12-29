@@ -81,7 +81,9 @@ final class Site {
 
 	void done(Chore chore) {
 		taken.remove(chore.at);
-		chores.remove(chore);
+		if (!chore.stays()) {
+			chores.remove(chore);
+		}
 	}
 
 	/** Looks around again the next time someone asks. */

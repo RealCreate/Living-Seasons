@@ -57,7 +57,7 @@ final class BuildChores {
 		for (double[] side : sides) {
 			double sx = Math.floor(side[0]) + 0.5, sz = Math.floor(side[1]) + 0.5;
 			int y = hand.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(sx), Mth.floor(sz));
-			double far = Math.hypot(sx - x, sz - z) + Math.abs(y - box.minY()) * 2 + Math.hypot(sx - hand.self.getX(), sz - hand.self.getZ()) * 0.2;
+			double far = Math.hypot(sx - x, sz - z) + Math.abs(y - box.minY()) * 2 + Math.hypot(sx - hand.self.getX(), sz - hand.self.getZ()) * 0.7;
 			if (far < least && hand.level.getFluidState(new BlockPos(Mth.floor(sx), y - 1, Mth.floor(sz))).isEmpty()) {
 				least = far;
 				best = new Vec3(sx, y, sz);
@@ -148,6 +148,11 @@ final class BuildChores {
 			stand = all.isEmpty() ? Vec3.atBottomCenterOf(chest) : beside(hand, plot.box(), x, z);
 			doing = Component.translatable("livingseasons.doing." + (columns.isEmpty() ? "build" : "level"), Component.translatable(plot.spot().print().model().key()));
 			reach = 3;
+			return true;
+		}
+
+		@Override
+		boolean stays() {
 			return true;
 		}
 
@@ -266,6 +271,11 @@ final class BuildChores {
 			Store store = hand.store();
 			desk = store == null ? null : Vec3.atBottomCenterOf(store.desk);
 			return desk != null;
+		}
+
+		@Override
+		boolean stays() {
+			return true;
 		}
 
 		@Override

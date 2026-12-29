@@ -577,7 +577,7 @@ public class WorkTest implements FabricClientGameTest {
 		int x = place.getX(), y = place.getY(), z = place.getZ();
 		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
 		// Free ground instead of the field and the pond.
-		for (String c : new String[]{"kill @e[type=!player,type=!villager,distance=..60]", "fill %d %d %d %d %d %d air".formatted(x - 24, y, z, x + 23, y + 10, z + 24), "fill %d %d %d %d %d %d grass_block".formatted(x - 24, y - 3, z - 24, x + 23, y - 1, z + 24),
+		for (String c : new String[]{"kill @e[type=!player,type=!villager,distance=..60]", "fill %d %d %d %d %d %d air".formatted(x - 24, y, z, x - 8, y + 10, z + 24), "fill %d %d %d %d %d %d air".formatted(x + 9, y, z, x + 23, y + 10, z + 24), "fill %d %d %d %d %d %d air".formatted(x - 7, y, z + 5, x + 8, y + 10, z + 24), "fill %d %d %d %d %d %d grass_block".formatted(x - 24, y - 3, z - 24, x + 23, y - 1, z + 24),
 			"fill %d %d %d %d %d %d air".formatted(x - 24, y, z - 24, x - 8, y + 4, z), "tp @p %d %d %d 0 10".formatted(x, y + 1, z + 1)}) {
 			server.runCommand(c);
 		}
@@ -645,7 +645,7 @@ public class WorkTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty() && p.level().getBlockState(first.chest()).isAir()), "Stopped");
 		// Now for real, with three builders.
-		Object[][] all = {{home, x - 14, z + 3}, {new Blueprint(Blueprint.Model.WELL, "none", own, "", "", 1), x - 2, z + 4}, {new Blueprint(Blueprint.Model.LARGE_HOME, "librarian", own, "", "blue", 5), x + 12, z + 3}};
+		Object[][] all = {{home, x - 14, z + 3}, {new Blueprint(Blueprint.Model.WELL, "none", own, "", "", 1), x - 1, z + 9}, {new Blueprint(Blueprint.Model.LARGE_HOME, "librarian", own, "", "blue", 5), x + 12, z + 3}};
 		for (Object[] o : all) {
 			server.runCommand("tp @p %d %d %d 0 24".formatted((int) o[1], y + 1, (int) o[2] - 3));
 			context.waitTicks(3);
@@ -667,13 +667,13 @@ public class WorkTest implements FabricClientGameTest {
 				v.setAttached(Work.WORKER, new Worker(Job.BUILDER, Map.of(Job.BUILDER, (int) jobs[i][1]), false, -1));
 				v.setAttached(Work.TOOL, new ItemStack((Item) jobs[i][0]));
 				v.stopSleeping();
-				v.teleportTo(x - 6 + 2 * i, y, z + 1);
+				v.teleportTo(x - 6 + 2 * i, y, z + 6);
 			}
 			return 0;
 		});
 		server.runCommand("give @p oak_log 256");
 		server.runCommand("give @p cobblestone 640");
-		int[][] views = {{x - 22, y + 5, z - 5, -45, 18}, {x + 1, y + 6, z - 3, -50, 20}, {x - 1, y + 10, z - 14, 0, 28}};
+		int[][] views = {{x - 21, y + 7, z - 9, -28, 20}, {x + 21, y + 9, z - 10, 32, 24}, {x, y + 20, z - 9, 0, 45}};
 		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
 		for (int i = 0; i < rounds && !on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty()); i++) {
 			int[] v = views[i % views.length];

@@ -200,7 +200,8 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 		plan.blocks().forEach((pos, state) -> parts.add(new Part(pos, state)));
 		// From the ground up. What hangs or stands on something comes once the walls are there, and water last.
 		parts.sort(Comparator.comparingInt((Part p) -> !p.state.getFluidState().isEmpty() ? 2 : p.state.isAir() || p.state.isSolidRender() || p.state.is(BlockTags.STAIRS) || p.state.is(BlockTags.SLABS) || p.state.is(BlockTags.WALLS) ? 0 : 1)
-			.thenComparingInt(p -> p.pos.getY()).thenComparingInt(p -> p.pos.getZ()).thenComparingInt(p -> (p.pos.getZ() & 1) == 0 ? p.pos.getX() : -p.pos.getX()));
+			.thenComparingInt(p -> Math.floorDiv(p.pos.getY(), 3)).thenComparingInt(p -> side(p.pos, plan.bounds())).thenComparingInt(p -> p.pos.getY()).thenComparingInt(p -> p.pos.getZ())
+			.thenComparingInt(p -> (p.pos.getZ() & 1) == 0 ? p.pos.getX() : -p.pos.getX()));
 		float[][] costs = new float[parts.size()][];
 		float[] sum = new float[Stuff.values().length];
 		for (int i = 0; i < costs.length; i++) {
@@ -213,6 +214,12 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 		int[] b = plan.bounds();
 		List<BlockPos> feet = plan.feet.stream().sorted(Comparator.comparingInt((BlockPos p) -> p.getZ()).thenComparingInt(BlockPos::getX)).toList();
 		return new Drawing(List.copyOf(parts), feet, Map.copyOf(plan.piles), costs, b, new BlockPos((b[0] + b[3]) / 2, 0, b[2] - 1), plan);
+	}
+
+	/** Builders go around the house once for every three blocks of height: which eighth of the way something is on. */
+	private static int side(BlockPos pos, int[] b) {
+		double turn = Math.atan2(pos.getZ() - (b[2] + b[5]) / 2.0, pos.getX() - (b[0] + b[3]) / 2.0) / Math.PI;
+		return Math.clamp((int) Math.floor((turn + 1) * 4), 0, 7);
 	}
 
 	// ---------------------------------------------------------------- what it takes

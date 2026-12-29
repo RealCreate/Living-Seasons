@@ -16,6 +16,7 @@ import net.livingseasons.band.Role;
 import net.livingseasons.story.Stories;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.villagers.Towns;
+import net.livingseasons.worldgen.villages.Blueprint;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.villagers.Villages;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
@@ -383,8 +384,8 @@ public class PeopleTest implements FabricClientGameTest {
 		context.runOnClient(mc -> PeopleClient.ask(PeoplePayloads.HomeAsk.Wish.OPEN));
 		context.waitTicks(10);
 		shot(context, "people_home_far", false);
-		click(context, 101, 195);
-		click(context, 101, 195);
+		click(context, 143, 195);
+		click(context, 143, 195);
 		context.waitTicks(10);
 		check(on(server, p -> HomeVillages.of(p)) == null, "Moved out after a second click");
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
@@ -669,6 +670,92 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		shot(context, "people_camp_home", false);
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		grow(context, server, at);
+	}
+
+	/** From a camp to a farmstead as a player does it: hire a builder, choose, give material by hand, and take the step. */
+	private void grow(ClientGameTestContext context, TestServerContext server, BlockPos at) {
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = 12;
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p resistance infinite 5 true");
+		String town = on(server, p -> HomeVillages.of(p).town());
+		int id = on(server, p -> {
+			p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 30));
+			Villager v = HomeVillages.people(p.level().getServer(), town).getFirst();
+			v.stopSleeping();
+			p.teleportTo(v.getX(), v.getY(), v.getZ() + 1.5);
+			return v.getId();
+		});
+		context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.livingseasons.work.WorkPayloads.WorkerAsk(id, net.livingseasons.work.WorkPayloads.WorkerAsk.Wish.HIRE, net.livingseasons.work.Job.BUILDER.ordinal())));
+		context.waitTicks(15);
+		check(on(server, p -> p.getInventory().contains(i -> i.is(net.livingseasons.work.Builds.BOOK))), "The builder brings the book");
+		shot(context, "people_camp_hire", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		String own = on(server, p -> Blueprint.style(p.level(), Towns.get(p.level().getServer(), town)));
+		int homes = on(server, p -> Towns.homes(p.level(), Towns.get(p.level().getServer(), town)));
+		log("Camp in the style " + own + " with " + homes + " homes, " + on(server, p -> Growth.of(p.level().getServer(), town).border()));
+		Blueprint.Model[] all = {Blueprint.Model.WELL, Blueprint.Model.SMALL_HOME, Blueprint.Model.SMALL_HOME, Blueprint.Model.SMALL_HOME};
+		for (int n = 0; n < all.length; n++) {
+			// The nearest place where it can stand, found the way a player would.
+			Blueprint print = new Blueprint(all[n], "none", own, "", "", n * 5);
+			BlockPos chest = on(server, p -> {
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.livingseasons.work.Builds.BOOK));
+				Growth growth = Growth.of(p.level().getServer(), town);
+				for (int r = 8; r < 46; r += 4) {
+					for (int a = 0; a < 16; a++) {
+						BlockPos q = p.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset((int) (Math.cos(a * Math.PI / 8) * r), 0, (int) (Math.sin(a * Math.PI / 8) * r)));
+						var spot = print.spot(p.level(), q, net.minecraft.core.Direction.SOUTH);
+						var b = spot.box();
+						var land = growth.border();
+						if (Blueprint.refuse(p.level(), spot, 5) == null && b.minX() > land.minX() && b.maxX() < land.maxX() && b.minZ() > land.minZ() && b.maxZ() < land.maxZ()
+							&& Math.hypot(b.getCenter().getX() - at.getX(), b.getCenter().getZ() - at.getZ()) > 16 && growth.built().stream().noneMatch(o -> o.box().inflatedBy(3).intersects(b))) {
+							p.teleportTo(q.getX() + 0.5, q.getY(), q.getZ() + 0.5);
+							return q;
+						}
+					}
+				}
+				return null;
+			});
+			check(chest != null, "No place for the building " + n);
+			context.waitTicks(5);
+			context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.livingseasons.work.BuildPayloads.Aim(print, chest, net.minecraft.core.Direction.SOUTH, true)));
+			context.waitTicks(10);
+			server.runCommand("give @p birch_planks 700");
+			server.runCommand("give @p andesite 400");
+			server.runCommand("give @p red_wool 40");
+			server.runCommand("give @p sand 20");
+			server.runCommand("give @p copper_ingot 20");
+			BlockPos box = on(server, p -> BlockPos.betweenClosedStream(p.blockPosition().offset(-14, -8, -14), p.blockPosition().offset(14, 8, 14)).filter(q -> p.level().getBlockState(q).getBlock() instanceof net.livingseasons.work.BuildersChestBlock).map(BlockPos::immutable).findFirst().orElse(null));
+			check(box != null, "A building site " + n);
+			server.runCommand("tp @p " + box.getX() + " " + (box.getY() + 1) + " " + box.getZ());
+			context.waitTicks(10);
+			context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.livingseasons.work.BuildPayloads.SiteAsk(box, net.livingseasons.work.BuildPayloads.SiteAsk.Wish.GIVE)));
+			context.waitTicks(15);
+			shot(context, "people_camp_site_" + n, false);
+			context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+			int waited = 0;
+			while (on(server, p -> p.level().getBlockState(box).getBlock() instanceof net.livingseasons.work.BuildersChestBlock) && waited++ < 60) {
+				server.runCommand("time set 2000");
+				context.waitTicks(40);
+			}
+			log("Built " + all[n] + " after " + waited * 2 + " s: " + on(server, p -> net.livingseasons.work.Work.doing((Villager) p.level().getEntity(id)).getString()));
+			check(waited < 60, "It is never finished");
+		}
+		check(on(server, p -> Towns.homes(p.level(), Towns.get(p.level().getServer(), town))) == homes + 3, "Three more homes");
+		log("People: " + on(server, p -> HomeVillages.people(p.level().getServer(), town).stream().map(v -> People.of(v).fullName()).toList()));
+		context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.livingseasons.work.BuildPayloads.GrowAsk(net.livingseasons.work.BuildPayloads.GrowAsk.Wish.UP)));
+		context.waitTicks(15);
+		shot(context, "people_camp_grown", false);
+		check(on(server, p -> Growth.of(p.level().getServer(), town).step()) == Step.FARMSTEAD, "The camp is a farmstead now");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		server.runCommand("gamemode spectator @p");
+		for (int turn = 0; turn < 4; turn++) {
+			double a = turn * Math.PI / 2;
+			server.runCommand("tp @p %d %d %d %d 28".formatted(at.getX() + (int) (Math.sin(a) * 38), at.getY() + 20, at.getZ() - (int) (Math.cos(a) * 38), turn * 90));
+			context.waitTicks(20);
+			shot(context, "people_farmstead_" + turn, true);
+		}
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = 1;
 	}
 
 	private void companion(ClientGameTestContext context, TestServerContext server) {

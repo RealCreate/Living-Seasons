@@ -43,6 +43,11 @@ abstract class Chore {
 
 	abstract void finish(Hand hand);
 
+	/** Whether there is more of it right away, once it is done. */
+	boolean stays() {
+		return false;
+	}
+
 	/** Something that has to be done even if nobody finds a way there. */
 	boolean must() {
 		return false;
