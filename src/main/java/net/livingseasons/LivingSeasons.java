@@ -69,6 +69,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.story.Stories.init();
 		net.livingseasons.story.Lore.init();
 		net.livingseasons.warband.Warbands.init();
+		net.livingseasons.robbers.RobberCamps.init();
 		net.livingseasons.wishes.VillageDragons.init();
 
 		net.livingseasons.together.Owed.init();

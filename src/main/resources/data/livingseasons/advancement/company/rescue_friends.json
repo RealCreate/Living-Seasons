@@ -1,0 +1,1 @@
+{"parent":"livingseasons:company/army_friends","display":{"icon":{"id":"minecraft:iron_bars"},"title":"You Hold Them, I Open It","description":"Free someone from robbers together with another player","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

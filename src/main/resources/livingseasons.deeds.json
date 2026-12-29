@@ -16403,6 +16403,246 @@
     ]
    },
    {
+    "id": "robber_camp",
+    "parent": null,
+    "icon": "minecraft:campfire",
+    "frame": "task",
+    "title": "Smoke by the Road",
+    "description": "Come upon a robber camp",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "robber_camp"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue",
+    "parent": "robber_camp",
+    "icon": "minecraft:iron_bars",
+    "frame": "goal",
+    "title": "You're Free!",
+    "description": "Let someone out of the cage of a robber camp",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "robber_chief",
+    "parent": "robber_camp",
+    "icon": "minecraft:tripwire_hook",
+    "frame": "goal",
+    "title": "Keeper of the Key",
+    "description": "Beat a robber chief",
+    "reward": [
+     {
+      "item": "minecraft:iron_axe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "robber/chief"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "robbers",
+    "parent": "robber_chief",
+    "icon": "minecraft:crossbow",
+    "frame": "goal",
+    "title": "The Roads Are Ours Again",
+    "description": "Beat 50 robbers",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "robber"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_bold",
+    "parent": "rescue",
+    "icon": "minecraft:golden_carrot",
+    "frame": "challenge",
+    "title": "Under Their Noses",
+    "description": "Open the cage while robbers are still in the camp",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue_bold"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_year",
+    "parent": "rescue",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "No Season for Robbers",
+    "description": "Free someone in each of the four seasons",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue@spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "rescue@summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "rescue@fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "rescue@winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_home",
+    "parent": "rescue",
+    "icon": "minecraft:oak_door",
+    "frame": "task",
+    "title": "They Kept Your Bed Warm",
+    "description": "Send someone you freed back to their village",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue_to/home"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_us",
+    "parent": "rescue",
+    "icon": "minecraft:bundle",
+    "frame": "goal",
+    "title": "A Fresh Start",
+    "description": "Have someone you freed move to your home village",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue_to/us"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_many",
+    "parent": "rescue_home",
+    "icon": "minecraft:bell",
+    "frame": "challenge",
+    "title": "Nobody Left Behind",
+    "description": "Free 15 people",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rescue"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "band_done",
     "parent": "all_six",
     "icon": "livingseasons:war_horn",
@@ -17789,6 +18029,30 @@
      {
       "stats": [
        "together/army"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rescue_friends",
+    "parent": "army_friends",
+    "icon": "minecraft:iron_bars",
+    "frame": "goal",
+    "title": "You Hold Them, I Open It",
+    "description": "Free someone from robbers together with another player",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/rescue"
       ],
       "need": 1,
       "steps": 1,
