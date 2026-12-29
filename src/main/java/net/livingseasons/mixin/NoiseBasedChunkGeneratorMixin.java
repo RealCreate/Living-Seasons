@@ -2,6 +2,7 @@ package net.livingseasons.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.livingseasons.worldgen.ground.GroundShape;
+import net.livingseasons.worldgen.rivers.RiverCaves;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -9,7 +10,9 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkTerrainBuilder;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.jspecify.annotations.Nullable;
@@ -25,6 +28,18 @@ public abstract class NoiseBasedChunkGeneratorMixin {
 		if (region != null) {
 			((GroundShape.Target) builder).livingseasons$shape(GroundShape.of(region, (ChunkGenerator) (Object) this, random, chunk.getPos()));
 		}
+		((GroundShape.Target) builder).livingseasons$caves(RiverCaves.of((ChunkGenerator) (Object) this, random));
 		fill.call(builder, chunk, noise, carving);
+	}
+
+	/** Whoever asks for the height of a column gets it with the caves of rivers. */
+	@ModifyReturnValue(method = "getBaseColumn", at = @At("RETURN"))
+	private NoiseColumn livingseasons$riverCaves(NoiseColumn column, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int z,
+			@Local(argsOnly = true) RandomState random) {
+		RiverCaves caves = RiverCaves.of((ChunkGenerator) (Object) this, random);
+		if (caves != null) {
+			caves.dig(null, column, x, z);
+		}
+		return column;
 	}
 }

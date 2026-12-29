@@ -87,6 +87,9 @@ Each world keeps `livingseasons/roads.json` (on or off, and the layout version) 
 `livingseasons/roads/`, so a half-explored road keeps its route after an update. A world without that file is older than
 roads and never gets any. If a change would move roads, raise `VillageRoads.LAYOUT` and keep the old rules for old worlds.
 
+A chunk next to a cutting may have grown its plants before the road took the land away below them. `RoadBuilder.tidy` removes what then hangs
+in the air. `LS_ONLY=LandTest LS_CUTS=6` visits the deepest cuttings and counts what floats, and springs on open slopes.
+
 `WorldSettings.villageRoads` is the choice for a new world. Check roads in game with
 RoadsVisualTest; `LS_ROADMAP=1` also draws `road_map.png`, and `LS_SEED` picks the seed.
 
@@ -108,6 +111,14 @@ raise `GROUND_SHAPES` for a change and keep the older shape working).
 - A chunk can only see structures that start up to 8 chunks away, so slopes end before that.
 - Check it with `LS_SMOKE=1 LS_ONLY=StructureGroundTest` and a mod with large structures: `JAVA_TOOL_OPTIONS=-Dfabric.addMods=<folder>`.
   `LS_SHAPES=0` shows the land without it.
+
+## Elbow room
+
+`Elbowroom` keeps structures of any mod from being built into each other. Each structure set of the overworld has a rank: villages first,
+then those that are further apart, then by name. A structure is turned down where its box, a little larger, would meet that of one with a
+higher rank. Sets closer than 4 chunks, such as mineshafts and buried treasure, do not count, and what lies below another building may stay.
+This is true for every world, because it only takes away what has not been started. Village against village is only looked at with
+`WorldSettings.villageRoom` 1 (new worlds), since roads were planned to the villages of older ones.
 
 ## How common structures are
 
@@ -221,6 +232,13 @@ keep it. `WorldSettings.nether` 0 puts the game's generator back into the preset
   until it is in the sea, and a spring that finds no way there gets no river. Rivers that meet share the rest of the way and get
   wider. The sea can be an inland one. `overworld/v2/rivers` (`river_functions`) cuts the valleys, also through mountains.
   `RIVER_SHAPES` works like `SLOPE_SHAPES`, and these files are frozen too.
+- `riverShapes` 3 (1.74.0) adds caves in which rivers go through mountains. `RiverNetwork.findUnder` measures the mountain over each
+  stretch as it would be without rivers (`rivers/mountains` or `rivers/peaks`), and where it is high enough the river does not cut a
+  valley. More springs lie in mountains, so more rivers cross them. Near a mouth the valley is narrow (`GORGE`), or mountains with gentle
+  slopes would only begin far behind it. `RiverCaves` digs the cave in the bare column (`ChunkTerrainBuilderMixin`), with a shell of rock
+  that keeps water in and other caves out, and furnishes it after the plants. Roads, mines and buildings stay out of it.
+  `LS_ONLY=RiverCaveTest` counts the caves and sails through the nearest ones; `LS_SEED`, `LS_VISITS` and `LS_SLOPES` choose which.
+- `SpringFeatureMixin` turns down springs on long open slopes, in every world. The water would run down in a cone as wide as the mountain.
 - Hillsides get their gullies, ribs, ledges and rough ground from `Relief.java` in worlds with `reliefShapes` 1 (no such line in the
   file means 0, up to 1.47.0). It measures the slope of the finished land and cuts stripes that run downhill, each size into the
   sides of the larger one. `SettingsPack.hillsides` puts `overworld/v2/relief/offset` in the place of the land height and adds

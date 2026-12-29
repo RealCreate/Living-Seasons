@@ -1,0 +1,1 @@
+{"parent":"livingseasons:lands/river_cave","display":{"icon":{"id":"minecraft:dark_oak_boat"},"title":"In One Side, Out the Other","description":"Sail right through a mountain, from one mouth of the cave to the other","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

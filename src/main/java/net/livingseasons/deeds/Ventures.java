@@ -16,6 +16,8 @@ import net.livingseasons.story.Lore;
 import net.livingseasons.villagers.Standing;
 import net.livingseasons.villagers.Villages;
 import net.livingseasons.world.SeasonServer;
+import net.livingseasons.worldgen.rivers.RiverCaves;
+import net.livingseasons.worldgen.rivers.RiverNetwork.Tunnel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +45,11 @@ final class Ventures {
 	private record Morning(long day, ResourceKey<Level> dimension, Vec3 place) {
 	}
 
+	/** Someone on a river inside a mountain: at which of its two mouths they came in, if they did not start in the middle. */
+	private record Sailing(Tunnel tunnel, boolean first, boolean fromMouth) {
+	}
+
+	private static final Map<ServerPlayer, Sailing> SAILING = new WeakHashMap<>();
 	private static final Map<ServerPlayer, Morning> MORNINGS = new WeakHashMap<>();
 
 	private Ventures() {
@@ -59,6 +67,7 @@ final class Ventures {
 		} else if (player.getVehicle() instanceof Dragon dragon && !(dragon instanceof ElderDragon)) {
 			flight(player, dragon, moved);
 		}
+		riverCave(player, level, pos, jumped);
 		if (player.tickCount / 20 % 5 == 1) {
 			now(player, level);
 		}
@@ -111,6 +120,38 @@ final class Ventures {
 				Explorer.once(player, "haul", BuiltInRegistries.ENTITY_TYPE.getKey(who.getType()).getPath());
 			}
 		}
+	}
+
+	/** By boat into the caves that rivers run through, and out at the other end. */
+	private static void riverCave(ServerPlayer player, ServerLevel level, BlockPos pos, boolean jumped) {
+		RiverCaves caves = level.dimension() == Level.OVERWORLD ? RiverCaves.of(level.getChunkSource().getGenerator(), level.getChunkSource().randomState()) : null;
+		if (caves == null || jumped || !(player.getVehicle() instanceof AbstractBoat)) {
+			SAILING.remove(player);
+			return;
+		}
+		Sailing sailing = SAILING.get(player);
+		if (caves.isOpen(pos.getX(), pos.getY() + 1, pos.getZ())) {
+			if (!level.canSeeSky(pos.above(2))) {
+				Deeds.add(player, "river_cave", 1);
+			}
+			if (sailing == null) {
+				Tunnel tunnel = caves.nearest(pos, 500);
+				if (tunnel != null) {
+					SAILING.put(player, new Sailing(tunnel, isFirst(tunnel, pos), tunnel.away(pos.getX(), pos.getZ()) < 40));
+				}
+			}
+		} else if (sailing != null) {
+			SAILING.remove(player);
+			Tunnel tunnel = sailing.tunnel;
+			if (sailing.fromMouth && isFirst(tunnel, pos) != sailing.first && tunnel.away(pos.getX(), pos.getZ()) < 60) {
+				Explorer.once(player, "river_cave_through", tunnel.x0() + "_" + tunnel.z0());
+				Deeds.max(player, "max/river_cave", tunnel.length());
+			}
+		}
+	}
+
+	private static boolean isFirst(Tunnel tunnel, BlockPos pos) {
+		return Math.hypot(tunnel.x0() - pos.getX(), tunnel.z0() - pos.getZ()) < Math.hypot(tunnel.x1() - pos.getX(), tunnel.z1() - pos.getZ());
 	}
 
 	private static void flight(ServerPlayer player, Dragon dragon, int moved) {

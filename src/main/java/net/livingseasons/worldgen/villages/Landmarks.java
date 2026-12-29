@@ -899,20 +899,25 @@ class Landmarks extends Homes {
 			}
 		}
 		if (style.form().flat() || style.form() == Form.ICE) {
-			plan.set(2, 4, 2, style.beam());
 			for (int x = 0; x <= 4; x++) {
 				for (int z = 0; z <= 4; z++) {
 					plan.set(x, 4, z, HousePlan.slab(style.form() == Form.ICE ? Blocks.SNOW_BRICK_SLAB : Blocks.WOOL_SLAB.pick((x + z & 1) == 0 ? style.color() : style.color2()), false));
 				}
 			}
+			// The chain needs more than a slab to hang from.
+			plan.set(2, 4, 2, style.beam());
 		} else {
 			pyramid(rim, 4);
+			// A beam from side to side rests on the lowest ring of the roof and carries the chain.
+			for (int x = 0; x <= 4; x++) {
+				plan.set(x, 4, 2, log(style.beam(), Direction.Axis.X));
+			}
 		}
-		plan.set(2, 4, 2, style.beam());
 		plan.set(2, 3, 2, Blocks.IRON_CHAIN);
 		plan.set(2, 2, 2, Blocks.IRON_CHAIN);
 		plan.set(2, 1, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 	}
+
 	/** A market stall under striped cloth. */
 	void stall() {
 		DyeColor[] cloths = {style.color(), style.color2(), DyeColor.RED, DyeColor.GREEN, DyeColor.BLUE};

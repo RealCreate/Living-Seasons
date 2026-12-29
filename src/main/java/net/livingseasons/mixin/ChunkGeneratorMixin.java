@@ -6,9 +6,11 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import net.livingseasons.worldgen.WildRuins;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.nether.NetherPlacer;
+import net.livingseasons.worldgen.rivers.RiverCaves;
 import net.livingseasons.worldgen.roads.VillageRoads;
 import net.livingseasons.worldgen.villages.VillagePieces;
 import net.livingseasons.worldgen.villages.VillageStructure;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -46,6 +48,12 @@ public abstract class ChunkGeneratorMixin {
 		step.set(next + 1);
 		if (next == GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() + 1) {
 			NetherPlacer.place(level, chunk, (ChunkGenerator) (Object) this, structures.shouldGenerateStructures());
+		}
+		if (next == GenerationStep.Decoration.VEGETAL_DECORATION.ordinal() + 1 && level.getLevel().dimension() == Level.OVERWORLD) {
+			RiverCaves caves = RiverCaves.of((ChunkGenerator) (Object) this, level.getLevel().getChunkSource().randomState());
+			if (caves != null) {
+				caves.furnish(level, chunk);
+			}
 		}
 		if (!structures.shouldGenerateStructures()) {
 			return;

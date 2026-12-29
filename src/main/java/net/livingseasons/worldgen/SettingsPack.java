@@ -152,6 +152,9 @@ final class SettingsPack implements PackResources {
 		rivers.addProperty("spacing", 500 * Math.pow(s.continentSize, 0.7));
 		rivers.addProperty("reach", reach);
 		rivers.addProperty("width", s.riverWidth);
+		if (s.riverShapes >= 3) {
+			rivers.addProperty("mountains", LivingSeasons.id("overworld/v2/rivers/" + (s.mountainSteepness < 1 && s.slopeShapes >= 3 ? "peaks" : "mountains")).toString());
+		}
 		put(id, json);
 		put(LivingSeasons.id(DENSITY + "v2/ridges.json"), read(LivingSeasons.id(DENSITY + "v2/rivers/ridges.json")));
 	}

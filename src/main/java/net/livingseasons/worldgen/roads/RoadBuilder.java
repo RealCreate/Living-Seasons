@@ -1,6 +1,8 @@
 package net.livingseasons.worldgen.roads;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.compat.Compat;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
@@ -78,6 +80,8 @@ final class RoadBuilder {
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private List<BoundingBox> buildings = List.of();
 	private List<Road> roads = List.of();
+	/** Where something was taken away. What grew on it or hung from it has to go too, see {@link #tidy}. */
+	private final LongOpenHashSet opened = new LongOpenHashSet();
 
 	RoadBuilder(RoadNetwork network, WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
 		this.network = network;
@@ -135,6 +139,73 @@ final class RoadBuilder {
 			}
 			lamps(roads, road);
 		}
+		tidy();
+	}
+
+	/**
+	 * Takes away what a cutting left in the air. The chunks around this one may have grown first, and their plants reach into it: grass and
+	 * vines on a slope that is gone now, or a bush whose trunk stood there.
+	 */
+	private void tidy() {
+		LongArrayFIFOQueue open = new LongArrayFIFOQueue();
+		LongOpenHashSet seen = new LongOpenHashSet();
+		opened.forEach(open::enqueue);
+		opened.clear();
+		while (!open.isEmpty()) {
+			BlockPos from = BlockPos.of(open.dequeueLong());
+			for (Direction side : Direction.values()) {
+				BlockPos at = from.relative(side);
+				if (!within(at)) {
+					continue;
+				}
+				BlockState state = level.getBlockState(at);
+				if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
+					if (seen.add(at.asLong())) {
+						for (BlockPos loose : loose(at, seen)) {
+							level.setBlock(loose, AIR, Block.UPDATE_CLIENTS);
+							open.enqueue(loose.asLong());
+						}
+					}
+				} else if (!state.isAir() && !state.liquid() && state.getCollisionShape(level, at).isEmpty() && !state.canSurvive(level, at)) {
+					level.setBlock(at, state.getFluidState().createLegacyBlock(), Block.UPDATE_CLIENTS);
+					open.enqueue(at.asLong());
+				}
+			}
+		}
+	}
+
+	/** Whether this chunk may change a block: it can write as far as the chunks next to it. */
+	private boolean within(BlockPos at) {
+		return at.getX() >= minX - 16 && at.getX() < minX + 32 && at.getZ() >= minZ - 16 && at.getZ() < minZ + 32;
+	}
+
+	/** The wood and leaves around a block, if none of that wood stands on the ground. Empty if it does, or might outside of what can be seen. */
+	private List<BlockPos> loose(BlockPos start, LongOpenHashSet seen) {
+		List<BlockPos> all = new ArrayList<>(List.of(start));
+		boolean held = false;
+		for (int i = 0; i < all.size(); i++) {
+			BlockPos at = all.get(i);
+			BlockState state = level.getBlockState(at);
+			BlockState below = level.getBlockState(at.below());
+			boolean wood = state.is(BlockTags.LOGS);
+			// Leaves that never fall are a hedge, not a tree.
+			held |= (wood || state.getValueOrElse(LeavesBlock.PERSISTENT, false)) && below.isSolid() && !below.is(BlockTags.LOGS) && !below.is(BlockTags.LEAVES);
+			for (BlockPos next : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+				if (!within(next)) {
+					held = true;
+					continue;
+				}
+				if (seen.contains(next.asLong())) {
+					continue;
+				}
+				BlockState there = level.getBlockState(next);
+				if (there.is(BlockTags.LEAVES) || there.is(BlockTags.LOGS)) {
+					seen.add(next.asLong());
+					all.add(next.immutable());
+				}
+			}
+		}
+		return held ? List.of() : all;
 	}
 
 	/** The bridges of a road that reach into a chunk or come close to it. */
@@ -244,6 +315,7 @@ final class RoadBuilder {
 				}
 			}
 		}
+		tidy();
 	}
 
 	// ---------------------------------------------------------------- columns
@@ -918,6 +990,9 @@ final class RoadBuilder {
 	}
 
 	void set(int x, int y, int z, BlockState state) {
+		if (state.isAir()) {
+			opened.add(BlockPos.asLong(x, y, z));
+		}
 		level.setBlock(pos.set(x, y, z), state, Block.UPDATE_CLIENTS);
 		if (state.is(Blocks.BARREL)) {
 			RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create((long) (hash(seed + y, x, z, 80) * Long.MAX_VALUE)), pos, MINERS_BARREL);
