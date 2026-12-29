@@ -64,7 +64,7 @@ public final class WorkerScreen extends BookScreen {
 				hint(LEFT + 8 + i * 30 + (i > 0 ? 4 : 0), GEAR + 11, stack.isEmpty() ? 18 : 0, 18, Component.translatable("livingseasons.work.slot." + places[i]));
 			}
 			for (Job job : Job.values()) {
-				addRenderableWidget(new JobButton(RIGHT + 4 + job.ordinal() * 27, 53, job));
+				addRenderableWidget(new JobButton(RIGHT + 1 + job.ordinal() * 20, 53, job));
 			}
 			pack(RIGHT, 97, place -> ask(WorkerAsk.Wish.GIVE, place), this::fits, plain(Component.translatable("livingseasons.work.give")));
 			addRenderableWidget(new WordButton(LEFT, 192, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
@@ -79,12 +79,12 @@ public final class WorkerScreen extends BookScreen {
 		} else {
 			for (Job job : Job.values()) {
 				boolean open = page.open().contains(job.ordinal());
-				WordButton hire = new WordButton(RIGHT + 24, 44 + job.ordinal() * 24, PAGE_W - 26, Component.translatable(job.key()), Seals.GREEN, () -> ask(WorkerAsk.Wish.HIRE, job.ordinal()),
+				WordButton hire = new WordButton(RIGHT + 24, 42 + job.ordinal() * 19, PAGE_W - 26, Component.translatable(job.key()), Seals.GREEN, () -> ask(WorkerAsk.Wish.HIRE, job.ordinal()),
 					plain(Component.translatable(job.key() + ".about")), open ? Component.translatable("livingseasons.work.price", page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
 				hire.active = open && page.why().isEmpty();
 				addRenderableWidget(hire);
 				if (!hire.active) {
-					hint(RIGHT, 44 + job.ordinal() * 24, PAGE_W, 18, plain(Component.translatable(job.key() + ".about")),
+					hint(RIGHT, 42 + job.ordinal() * 19, PAGE_W, 18, plain(Component.translatable(job.key() + ".about")),
 						open ? Component.translatable("livingseasons.work.refuse." + page.why(), page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
 				}
 			}
@@ -163,7 +163,7 @@ public final class WorkerScreen extends BookScreen {
 				: Component.translatable("livingseasons.work.xp_next", xp, next, Component.translatable(Rank.values()[rank.ordinal() + 1].key())));
 			text(g, page.doing(), LEFT + 6, 90, PAGE_W - 12, page.hungry() ? Seals.RED : Seals.INK, 2);
 			g.text(font, Component.translatable("livingseasons.work.gear"), LEFT + 6, GEAR, Seals.FADED, false);
-			text(g, Component.translatable(page.hungry() ? "livingseasons.work.is_hungry" : page.gear().getFirst().isEmpty() && page.job() != Job.STOREKEEPER ? "livingseasons.work.no_tool" : page.job().key() + ".about"),
+			text(g, Component.translatable(page.hungry() ? "livingseasons.work.is_hungry" : page.gear().getFirst().isEmpty() && page.job().usesTool() ? "livingseasons.work.no_tool" : page.job().key() + ".about"),
 				LEFT + 6, GEAR + 36, PAGE_W - 12, page.hungry() ? Seals.RED : Seals.FADED, 3);
 			Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.work.job"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 			part(g, RIGHT + 1, 31, 0, 160, 160, 7);
@@ -182,7 +182,7 @@ public final class WorkerScreen extends BookScreen {
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.work.hire"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);
 		for (Job job : Job.values()) {
-			g.item(new ItemStack(job.icon), RIGHT + 3, 45 + job.ordinal() * 24);
+			g.item(new ItemStack(job.icon), RIGHT + 3, 43 + job.ordinal() * 19);
 		}
 	}
 }

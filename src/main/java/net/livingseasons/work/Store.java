@@ -145,6 +145,17 @@ final class Store {
 		return counts.getInt(item);
 	}
 
+	int count(Predicate<ItemStack> which) {
+		count();
+		int all = 0;
+		for (Object2IntMap.Entry<Item> e : counts.object2IntEntrySet()) {
+			if (which.test(new ItemStack(e.getKey()))) {
+				all += e.getIntValue();
+			}
+		}
+		return all;
+	}
+
 	int all() {
 		count();
 		return counts.values().intStream().sum();

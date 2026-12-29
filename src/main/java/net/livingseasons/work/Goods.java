@@ -34,6 +34,8 @@ final class Goods {
 			Items.AZURE_BLUET, Items.LILY_OF_THE_VALLEY, Items.ALLIUM, Items.FLINT, Items.CLAY_BALL));
 		BY_JOB.put(Job.HERDER, List.of(Items.WOOL.pick(DyeColor.WHITE), Items.EGG, Items.FEATHER, Items.LEATHER, Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT, Items.RABBIT_HIDE));
 		BY_JOB.put(Job.STOREKEEPER, List.of(Items.BREAD));
+		BY_JOB.put(Job.MINER, List.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.COAL, Items.RAW_COPPER, Items.RAW_IRON, Items.RAW_GOLD, Items.REDSTONE, Items.LAPIS_LAZULI));
+		BY_JOB.put(Job.SMITH, List.of(Items.COPPER_INGOT, Items.IRON_INGOT, Items.GOLD_INGOT, Items.CHARCOAL, Items.STONE, Items.GLASS, Items.BRICK));
 	}
 
 	private Goods() {

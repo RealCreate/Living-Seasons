@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.69.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **A mine for your home village.** Mine Plans put it up in the style of your village. Hire miners and they dig: a stair down the walls of the shaft, with lanterns, and every 12 blocks a level with a tunnel all around. The better they are, the deeper they go.
+- It stays below its own plot, so nothing under your houses is touched. Water, lava and caves are walled up. It never runs dry, but diamonds are still yours to find.
+- **A smithy and a smith.** Smithy Plans build one. The smith smelts ore from the storehouse, makes tools for workers who have none or poor ones, and mends worn ones. Only for the village, and never with your diamonds.
+- Both need a home of at least the step Village.
+- The page of the mine shows how deep it is, and glass, stone, bricks, charcoal and metals can be ordered on the job board.
+- **15 new advancements** in a chapter of their own: Stone and Iron.
+- Buildings from plans now also find a place under trees.
+
 ## 1.68.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.

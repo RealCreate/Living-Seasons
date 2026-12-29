@@ -42,6 +42,7 @@ final class GuidePages {
 		new Topic("people", deed("bell", "home/talk"), deed("cookie", "home/wish"), deed("goat_horn", "home/joke"), deed("poppy", "home/natures")),
 		new Topic("home", deed("red_bed", "home/move_in"), new Step("livingseasons:settlers_banner", null), deed("spyglass", "home/away"), deed("cake", "home/happy")),
 		new Topic("work", deed("emerald", "hands/hire"), deed("livingseasons:work_post", "hands/post"), deed("livingseasons:storehouse_plans", "hands/desk"), deed("writable_book", "hands/ordered")),
+		new Topic("mine", deed("livingseasons:mine_plans", "below/mine"), deed("iron_pickaxe", "below/miner"), deed("livingseasons:smithy_plans", "below/smithy"), deed("anvil", "below/smith")),
 		new Topic("trees", deed("stone_axe", "woods/fell"), deed("iron_axe", "woods/big"), deed("diamond_axe", "woods/huge"), deed("jungle_sapling", "woods/colossal")),
 		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),

@@ -194,16 +194,19 @@ public final class WorkPayloads {
 		}
 	}
 
-	/** Server to client: a work post, with those who have this job. */
-	public record PostPage(BlockPos pos, Job job, int radius, boolean grow, List<String> workers) implements CustomPacketPayload {
+	/** Server to client: a work post, with those who have this job. For a mine also how deep it is, and how many of its levels are done; else the depth is -1. */
+	public record PostPage(BlockPos pos, Job job, int radius, boolean grow, int depth, int done, int levels, List<String> workers) implements CustomPacketPayload {
 		public static final Type<PostPage> TYPE = new Type<>(LivingSeasons.id("post_page"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PostPage> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.pos);
 			buf.writeEnum(p.job);
 			buf.writeVarInt(p.radius);
 			buf.writeBoolean(p.grow);
+			buf.writeVarInt(p.depth + 1);
+			buf.writeVarInt(p.done);
+			buf.writeVarInt(p.levels);
 			ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()).encode(buf, p.workers);
-		}, buf -> new PostPage(buf.readBlockPos(), buf.readEnum(Job.class), buf.readVarInt(), buf.readBoolean(), ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()).decode(buf)));
+		}, buf -> new PostPage(buf.readBlockPos(), buf.readEnum(Job.class), buf.readVarInt(), buf.readBoolean(), buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt(), ByteBufCodecs.STRING_UTF8.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()).decode(buf)));
 
 		@Override
 		public Type<PostPage> type() {

@@ -11,7 +11,7 @@ ASSETS = RES / "assets/livingseasons"
 WOOD = ((170, 126, 78), (148, 106, 62), (120, 84, 48), (88, 60, 34))
 DARK = ((112, 78, 48), (94, 64, 38), (74, 50, 30), (52, 34, 20))
 GOLD = ((255, 232, 140), (238, 194, 78), (196, 142, 44), (140, 94, 28))
-JOBS = ("farmer", "woodcutter", "fisher", "gatherer", "herder")
+JOBS = ("farmer", "woodcutter", "fisher", "gatherer", "herder", "miner", "smith")
 
 
 def save(im, name):
@@ -184,6 +184,28 @@ wWWwWWwkk.
 ..k....k..
 ..k....k..
 """, {"w": (212, 206, 194), "W": (246, 242, 232), "k": (66, 54, 48), "e": (240, 240, 240)}),
+    "miner": ("""
+..iiiii...
+.ii...dii.
+......wdii
+.....wd..i
+....wd...i
+...wd.....
+..wd...c..
+.wd...cgc.
+wd...cgCgc
+""", {"i": (206, 214, 222), "w": (170, 120, 70), "d": (110, 72, 40), "c": (96, 98, 106), "g": (142, 144, 150), "C": (240, 176, 120)}),
+    "smith": ("""
+......y...
+..y.....y.
+iiiiiiiii.
+siiiiiiiii
+.ssiiiiis.
+...sii....
+...sii....
+..siiii...
+.ssssssss.
+""", {"i": (126, 132, 146), "s": (78, 82, 96), "y": (255, 176, 60)}),
 }
 
 
@@ -224,28 +246,64 @@ def posts():
     write("items/work_post", {"model": {"type": "minecraft:model", "model": "livingseasons:block/work_post_farmer"}})
 
 
+PLANS = {"storehouse": """
+.....w.....
+....wbw....
+...wbbbw...
+..wwwwwww..
+...wbbbw...
+...wbwbw...
+...wbwbw...
+...wwwww...
+""", "mine": """
+..wwwww....
+.w...www...
+......www..
+.....ww.w..
+....ww..w..
+...ww...w..
+..ww....w..
+.ww........
+""", "smithy": """
+...........
+.wwwwwwww..
+wwwwwwwwww.
+..wwwwww...
+....ww.....
+....ww.....
+...wwww....
+..wwwwww...
+"""}
+
+
 def plans():
+    for name, art in PLANS.items():
+        plan(name + "_plans", art)
+
+
+def plan(name, art):
     im = paint(Image.new("RGBA", (16, 16)), """
 ................
 .kkkkkkkkkkkk...
 kpPPPPPPPPPPpk..
 kpkkkkkkkkkkkk..
 .kbbbbbbbbbbbbk.
-.kbbbbbwbbbbbbk.
-.kbbbbwbwbbbbbk.
-.kbbbwbbbwbbbbk.
-.kbbwwwwwwwbbbk.
-.kbbbwbbbwbbbbk.
-.kbbbwbwbwbbbbk.
-.kbbbwbwbwbbbbk.
-.kbbbwwwwwbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
+.kbbbbbbbbbbbbk.
 .kkkkkkkkkkkkkkk
 ..kpPPPPPrPPPPpk
 ...kkkkkkrkkkkk.
 """, {"k": (40, 44, 66), "p": (190, 172, 132), "P": (232, 218, 182), "b": (58, 96, 152), "w": (216, 232, 246), "r": (186, 54, 46)})
-    save(im, "item/storehouse_plans")
-    write("models/item/storehouse_plans", {"parent": "minecraft:item/generated", "textures": {"layer0": "livingseasons:item/storehouse_plans"}})
-    write("items/storehouse_plans", {"model": {"type": "minecraft:model", "model": "livingseasons:item/storehouse_plans"}})
+    paint(im, art, {"w": (216, 232, 246)}, 2, 5)
+    save(im, "item/" + name)
+    write("models/item/" + name, {"parent": "minecraft:item/generated", "textures": {"layer0": "livingseasons:item/" + name}})
+    write("items/" + name, {"model": {"type": "minecraft:model", "model": "livingseasons:item/" + name}})
 
 
 class Sheet:
