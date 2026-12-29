@@ -43,6 +43,38 @@ Carts, caravans and runestones.
 - **In flight**: ride a grown dragon and click the cage, and it hangs below you on ropes. The heavier it is, the slower you fly. Come down gently and the cage is set down by itself. If you lose your dragon in the air, the cage still lands safely.
 - Wild dragons, other players' pets and bosses can't be taken.
 
+## Backpacks
+
+![The six backpacks, from the Traveler's to the Elder one](../pictures/backpacks.jpg)
+
+Craft a [Traveler's Backpack](recipes.md#backpacks) and use it to put it on. It has a place of its own on your back, so armor and dragon wings stay on. <kbd>N</kbd> opens it, and so does the button in your inventory.
+
+You make it better step by step, on its second page. Every level adds two rows of slots and something new, and keeps what the ones before it can do:
+
+| Level | Slots | Less damage | What is new |
+|---|:---:|:---:|---|
+| Traveler's | 18 | 2% | You walk 3% faster, and 2% more with every level |
+| Ironbound | 36 | 4% | Hits push you back less |
+| Royal | 54 | 6% | A magnet for items, which also takes what your inventory has no room for |
+| Blackforged | 72 | 9% | Fire and lava hurt you half as much, and don't harm the backpack |
+| Dragonscale | 90 | 12% | You walk up blocks without jumping, and it takes dragon scales |
+| Elder | 108 | 16% | Falls hurt you half as much |
+
+**It guards your back:** what hits you from behind does less harm by twice that much.
+
+![The Elder Backpack is open, and a Dragonscale one at its workshop page](../pictures/backpack-page.jpg)
+
+**Scales of the seven kinds** of dragon each add a power of their own to a Dragonscale Backpack. Click one on the second page to let its power rest, and again to wake it:
+
+- **Void**: the magnet reaches 7 blocks instead of 3.
+- **Ember** and **frost**: cold and heat feel half as bad.
+- **Bloom**: feeds you with plain food from the backpack when you get hungry.
+- **Sun**: slowly mends the gear in it.
+- **Soul**: the backpack stays with you when you die.
+- **Tide**: your breath lasts four times as long under water.
+
+Without soul scales it drops where you die, with everything in it, and waits there for you. Sneak to stop the magnet. Shulker boxes and other backpacks don't go in.
+
 ## Runestones
 
 ![Runestones in fall](../runestones.png)

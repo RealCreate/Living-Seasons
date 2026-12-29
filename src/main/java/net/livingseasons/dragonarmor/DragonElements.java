@@ -3,6 +3,7 @@ package net.livingseasons.dragonarmor;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.backpack.PackPowers;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.survival.BodyTemperature;
@@ -135,7 +136,7 @@ public final class DragonElements {
 
 	/** How the weather feels through scales of frost and sun. */
 	public static float feels(ServerPlayer player, float feel) {
-		return feel * (1 - 0.25f * DragonEssence.worn(player, feel < 0 ? DragonKind.FROST : DragonKind.SUN));
+		return PackPowers.feels(player, feel) * (1 - 0.25f * DragonEssence.worn(player, feel < 0 ? DragonKind.FROST : DragonKind.SUN));
 	}
 
 	/** Whoever strikes someone in a full set meets the breath of one of its dragons. */

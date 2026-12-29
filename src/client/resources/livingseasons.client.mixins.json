@@ -29,6 +29,7 @@
 		"DragonWingsPoseMixin",
 		"DragonArmorIconMixin",
 		"CapeLayerMixin",
+		"ContainerScreenAccessor",
 		"CarriedPoseMixin",
 		"PullingPoseMixin",
 		"LayerRenderStateAccessor",

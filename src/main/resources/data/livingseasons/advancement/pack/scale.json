@@ -1,0 +1,1 @@
+{"parent":"livingseasons:pack/dragon","display":{"icon":{"id":"livingseasons:void_scale"},"title":"One Down, Six to Go","description":"Sew the scales of one of the seven dragons onto your backpack","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

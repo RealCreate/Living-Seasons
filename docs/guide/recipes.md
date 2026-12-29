@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -62,6 +62,41 @@ A cage takes an animal, a tame dragon or a weakened monster along, on a cart or 
 <td><b>Cage</b><br>4 × Iron Bars, Lead, 3 × any planks</td>
 </tr>
 </table>
+
+## Backpacks
+
+The first is a crafting recipe. For the others put the backpack on, press <kbd>N</kbd> and open its second page.
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/traveler_backpack.png" alt="Traveler's Backpack" width="300"></td>
+<td><b>Traveler's Backpack</b><br>2 × String, any wool, 5 × Leather, Chest</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/ironbound_backpack.png" alt="Ironbound Backpack" width="300"></td>
+<td><b>Ironbound Backpack</b><br>Traveler's Backpack, 2 × Block of Iron, 8 × Leather, Chest</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/royal_backpack.png" alt="Royal Backpack" width="300"></td>
+<td><b>Royal Backpack</b><br>Ironbound Backpack, 2 × Block of Gold, 6 × Diamond, 12 × Leather</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/blackforged_backpack.png" alt="Blackforged Backpack" width="300"></td>
+<td><b>Blackforged Backpack</b><br>Royal Backpack, 2 × Netherite Ingot, 8 × Blaze Rod, 16 × Leather</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/dragonscale_backpack.png" alt="Dragonscale Backpack" width="300"></td>
+<td><b>Dragonscale Backpack</b><br>Blackforged Backpack, 8 × Dragon Scale, 2 × Ender Amber, 16 × Leather<br>Beside a dragon forge, Dragoncraft 15, 15 experience levels</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/elder_backpack.png" alt="Elder Backpack" width="300"></td>
+<td><b>Elder Backpack</b><br>Dragonscale Backpack with the scales of all seven kinds, 16 × Elder Scale, 4 × Ender Amber<br>Beside a dragon forge, Dragoncraft 90, 50 experience levels</td>
+</tr>
+</table>
+
+**Scales of the seven kinds** go onto a Dragonscale Backpack beside a dragon forge: 2 scales of a kind, 1 Ender Amber, Dragoncraft 40 and 10 experience levels for the first, up to 5 scales, 2 amber, Dragoncraft 70 and 28 levels for the seventh.
+
+A dye colors the cloth. Whatever you do with a backpack, what is in it stays there. What they do is in [Getting around](travel.md#backpacks).
 
 ## Runestones
 

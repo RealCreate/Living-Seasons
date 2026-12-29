@@ -1,0 +1,1 @@
+{"parent":"livingseasons:pack/first","display":{"icon":{"id":"minecraft:magenta_dye"},"title":"Matching Luggage","description":"Put on a dyed backpack","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

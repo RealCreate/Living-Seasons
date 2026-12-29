@@ -1,0 +1,1 @@
+{"parent":"livingseasons:pack/scale","display":{"icon":{"id":"livingseasons:soul_scale"},"title":"You Can't Take It with You. I Did","description":"Die, and keep your backpack because of its soul scales","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

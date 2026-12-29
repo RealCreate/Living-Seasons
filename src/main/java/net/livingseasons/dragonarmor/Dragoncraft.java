@@ -56,7 +56,7 @@ public final class Dragoncraft {
 		return new DragonConfig.Step(step.level(), parts, step.glue(), xp);
 	}
 
-	static void xp(ServerPlayer player, int amount, boolean popup) {
+	public static void xp(ServerPlayer player, int amount, boolean popup) {
 		if (knows(Skills.data(player))) {
 			Skills.addXp(player, Skill.DRAGONCRAFT, amount, popup);
 		}
