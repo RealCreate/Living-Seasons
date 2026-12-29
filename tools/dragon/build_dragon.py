@@ -89,7 +89,7 @@ def shape():
     pair("brow_*", "head", (4, -4, -8), (0.15, -0.2, 0), [((-1, -1, -2), (3, 2, 7), "horn")])
     # Eyelids. They lie over the painted eyes, and DragonModel closes them.
     pair("lid_*", "head", (5, -4, -8), (0, 0, 0), [((-0.75, 0, 0), (1, 4, 5), "lid")])
-    pair("fang_*", "head", (3, 3, -16), (0, 0, 0), [((0, 0, 0), (1, 2, 1), "tooth"), ((0, 0, 4), (1, 1, 1), "tooth")])
+    pair("fang_*", "head", (2.75, 2.75, -16), (0, 0, 0), [((0, 0, 0), (1, 2, 1), "tooth"), ((0, 0, 4), (1, 1, 1), "tooth")])
     pair("cheek_*", "head", (5, 1, 0), (0, 0.45, 0), [((-1, -3, 0), (1, 7, 7), "fin", ["east"])])
     # Every variety has its own horns; the game shows one set.
     pair("swept_*", "head", (3.5, -4, 0), (0.45, 0.25, 0), [((-1.5, -1.5, -1), (3, 3, 8), "horn")])

@@ -124,7 +124,7 @@ def shape():
     box(head, (-3.5, -6.5, -8), (7, 2, 9), "armor")
     jaw = bone("jaw", "head", (0, 3, -2))
     box(jaw, (-4.5, 0, -5), (9, 4, 7), "jaw")
-    box(jaw, (-3.5, 0, -18), (7, 3, 13), "jaw")
+    box(jaw, (-3, 0, -18), (6, 3, 13), "jaw")
     # A beard of long strands, which DragonModel lets swing.
     for i, (x, z, long) in enumerate(((0, -16, 3), (2, -14, 3), (-2, -14, 2), (3, -10, 3), (-3, -10, 3), (1, -7, 2), (-2, -5, 2), (0, -11, 3), (0, -7, 3))):
         here, where = "jaw", (x, 3, z)
@@ -138,8 +138,9 @@ def shape():
     pair("brow_*", "head", (4, -4.5, -8.5), (0.34, -0.25, 0), [((-1, -2, -3), (3, 3, 8), "armor"), ((-0.5, -2.5, 4), (2, 2, 8), "horn"), ((0, -2, 11), (1, 1, 4), "ember")])
     # Eyelids. They lie over the painted eyes, and DragonModel closes them.
     pair("lid_*", "head", (5.5, -5, -10), (0, 0, 0), [((-0.75, 0, 0), (1, 5, 9), "lid")])
-    pair("teeth_*", "head", (3, 2.3, -20.5), (0, 0, 0), [((0, 0, 0), (1, 5, 1), "tooth"), ((0, 0, 3), (1, 2, 1), "tooth"), ((0, 0, 5), (1, 4, 1), "tooth"), ((0, 0, 8), (1, 2, 1), "tooth"), ((0, 0, 10), (1, 3, 1), "tooth")])
-    pair("under_*", "jaw", (2.4, 0, -17), (0, 0, 0), [((0, -2, 0), (1, 2, 1), "tooth"), ((0, -1, 4), (1, 1, 1), "tooth"), ((0, -2, 8), (1, 2, 1), "tooth")])
+    # A little inside of the lips: with both on one plane the teeth shone through the skin.
+    pair("teeth_*", "head", (2.75, 2, -20.5), (0, 0, 0), [((0, 0, 0), (1, 5, 1), "tooth"), ((0, 0, 3), (1, 2, 1), "tooth"), ((0, 0, 5), (1, 4, 1), "tooth"), ((0, 0, 8), (1, 2, 1), "tooth"), ((0, 0, 10), (1, 3, 1), "tooth")])
+    pair("under_*", "jaw", (1.7, 0, -17), (0, 0, 0), [((0, -2, 0), (1, 2, 1), "tooth"), ((0, -1, 4), (1, 1, 1), "tooth"), ((0, -2, 8), (1, 2, 1), "tooth")])
     pair("cheek_*", "head", (5.5, 0, 0), (0, 0.5, 0.1), [((-1, -6, 0), (1, 12, 13), "fin", ["east"])])
     nose = bone("nose", "head", (0, -3.5, -17), (-0.7, 0, 0))
     box(nose, (-1, -6, -1), (2, 7, 3), "horn")

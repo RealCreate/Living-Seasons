@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.72.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Dragons stay above the ground.** Head, neck, tail and beard follow the land when a dragon walks, lies down or sleeps, and when you look down while you ride. This goes for the elder dragon, all seven kinds and hatchlings.
+- **Calmer heads.** A walking dragon no longer swings its head from side to side. The larger the dragon, the slower it looks around.
+- **The elder dragon's teeth** sit inside its lips and no longer show through them.
+- Asleep, the ring of crystals floats over the elder dragon's head instead of sinking into the ground.
+
 ## 1.72.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

@@ -341,11 +341,13 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float nod = s.xRot * Mth.DEG_TO_RAD * mix(air, 1, 0.3f) * (1 - doze);
 		// Asleep the neck lies on the ground, with the head at its side.
 		float[] rest = {0.27f, 0.1f, -0.04f, -0.16f, -0.17f};
-		float swayed = body.yRot;
+		// The neck makes up for most of the turns of the body, so that the head at its end swings only a little.
+		float held = body.yRot * 0.6f;
+		float swayed = body.yRot - held;
 		float bowed = 0;
 		for (int i = 0; i < neck.length; i++) {
 			float wave = Mth.sin(time * 0.05f - i * 0.6f) * 0.025f + air * Mth.sin(beat - i * 0.5f) * 0.05f * power;
-			float weave = gait * 0.075f * Mth.sin(turn - 1.2f - i * 0.75f);
+			float weave = gait * 0.2f / neck.length * Mth.sin(turn - 1.2f - i * 0.75f);
 			float bow = gait * 0.04f * Mth.cos(2 * turn - 4.6f - i * 0.5f);
 			swayed += weave;
 			bowed += bow;
@@ -355,7 +357,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			up = Mth.lerp(doze, up, share(rest, i, neck.length));
 			// Before the eyes of its rider it holds its head lower, or they would see nothing else.
 			float duck = share(ducked(s), i, neck.length);
-			add(neck[i], duck + mix(air, up, share(fly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave + doze * 1.6f / neck.length, 0);
+			add(neck[i], duck + mix(air, up, share(fly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave - (i == 0 ? held : 0) + doze * 1.6f / neck.length, 0);
 		}
 		level(neck, body.xRot);
 		// The head keeps its eyes on the way while the neck moves under it.
@@ -389,10 +391,175 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 				lift(sides[i], s.gesture == Gesture.STRETCH ? on * 0.55f : on * 0.16f * (0.7f + 0.3f * Mth.sin(s.gestureAt * 25)));
 			}
 		}
+		rise(s, ground);
 		for (ModelPart lid : lids) {
 			lid.visible = s.lids > 0.05f;
 			lid.yScale = Math.max(0.05f, s.lids);
 		}
+	}
+
+	/** The lowest corners of the jaw, in its own place. */
+	private static final float[][] CHIN = {{-3, 2, -15}, {3, 2, -15}, {-4, 3, -5}, {4, 3, -5}, {-4, 3, 1}, {4, 3, 1}};
+
+	protected float[][] chin() {
+		return CHIN;
+	}
+
+	/** How long the last bone of the tail is, with what it ends in. */
+	protected float tailTip() {
+		return 18;
+	}
+
+	/** How far the end of the tail reaches down. */
+	protected float tailEnd(DragonRenderState s) {
+		return switch (FINERY.get(s.kind)[1]) {
+			case "tail_fan" -> 10;
+			case "tail_spikes" -> 6;
+			default -> 2;
+		};
+	}
+
+	/** The height of the ground at a distance from the first place where the dragon felt for it. Larger is lower, as in the model. */
+	protected static float floor(float[] felt, float far) {
+		float at = Math.clamp(far / Dragon.FEEL_STEP, 0, felt.length - 1.001f);
+		// The ground comes nearer while it walks, so it counts a little before it is there.
+		float next = Math.min(at + 0.6f, felt.length - 1.001f);
+		int i = (int) at, k = (int) next;
+		return GROUND - Math.max(Mth.lerp(at - i, felt[i], felt[i + 1]), Mth.lerp(next - k, felt[k], felt[k + 1]));
+	}
+
+	/** Places of the bones of a chain in the model, the last one is its end. */
+	private static void places(ModelPart[] chain, Matrix4f from, Vector3f[] places, Matrix4f[] turned) {
+		Matrix4f on = new Matrix4f(from);
+		for (int i = 0; i < chain.length; i++) {
+			hang(on, chain[i]);
+			on.getTranslation(places[i]);
+			turned[i].set(on);
+		}
+	}
+
+	/** Goes on to the place of a part that hangs on this one. In pixels, unlike what the game does to draw it. */
+	protected static Matrix4f hang(Matrix4f on, ModelPart part) {
+		return on.translate(part.x, part.y, part.z).rotateZYX(part.zRot, part.yRot, part.xRot).scale(part.xScale, part.yScale, part.zScale);
+	}
+
+	private static float across(Vector3f a, Vector3f b) {
+		return Mth.sqrt(Mth.square(a.x - b.x) + Mth.square(a.z - b.z));
+	}
+
+	/** Bends the neck and the tail up wherever they would go into the ground, however it stands and looks. The last thing to do to them. */
+	private void rise(DragonRenderState s, float ground) {
+		if (ground <= 0) {
+			return;
+		}
+		Matrix4f trunk = hang(new Matrix4f(), body);
+		int bones = neck.length;
+		ModelPart[] chain = java.util.Arrays.copyOf(neck, bones + 1);
+		chain[bones] = head;
+		Vector3f[] at = new Vector3f[Math.max(chain.length, tail.length + 1)];
+		Matrix4f[] turned = new Matrix4f[at.length];
+		for (int i = 0; i < at.length; i++) {
+			at[i] = new Vector3f();
+			turned[i] = new Matrix4f();
+		}
+		float was = head.xRot;
+		float[] old = new float[Math.max(bones, tail.length)];
+		for (int i = 0; i < bones; i++) {
+			old[i] = neck[i].xRot;
+		}
+		Vector3f corner = new Vector3f();
+		for (int pass = 0; pass < 10; pass++) {
+			places(chain, trunk, at, turned);
+			// The joint that is deepest in the ground for the length of the neck before it.
+			int worst = 0;
+			float turn = 0, deep = 0, far = 0;
+			for (int i = 1; i <= bones; i++) {
+				far += across(at[i - 1], at[i]);
+				float thick = Mth.lerp(i / (float) bones, 6.5f, 5);
+				float in = at[i].y + thick - floor(s.before, far);
+				float reach = reach(at, i);
+				if (in > 0.05f && in / reach > turn) {
+					worst = i;
+					turn = in / reach;
+				}
+			}
+			// The jaw hangs lower than the neck.
+			Matrix4f jawAt = hang(new Matrix4f(turned[bones]), jaw);
+			float tip = 0;
+			for (float[] c : chin()) {
+				jawAt.transformPosition(c[0], c[1], c[2], corner);
+				float along = across(at[bones], corner);
+				float in = corner.y - floor(s.before, far + along);
+				if (in > deep) {
+					deep = in;
+					// Behind the joint it would only go deeper if the head was lifted.
+					tip = c[2] < 0 ? Math.max(8, along) : 0;
+				}
+			}
+			if (deep > 0.05f) {
+				// The neck does one half of it and the head the other.
+				turn = Math.max(turn, deep * (tip > 0 ? 0.6f : 1) / reach(at, bones));
+				worst = bones;
+				if (tip > 0) {
+					head.xRot -= Math.min(0.3f, deep * 0.4f / tip);
+				}
+			}
+			if (worst == 0) {
+				break;
+			}
+			turn = Math.min(turn, 0.3f);
+			for (int i = 0; i < worst; i++) {
+				neck[i].xRot -= turn;
+			}
+			// The head goes on looking where it looked.
+			(worst == bones ? head : neck[worst]).xRot += turn * worst;
+		}
+		for (int i = 0; i < bones; i++) {
+			neck[i].xRot = Mth.lerp(ground, old[i], neck[i].xRot);
+		}
+		head.xRot = Mth.lerp(ground, was, head.xRot);
+
+		for (int i = 0; i < tail.length; i++) {
+			old[i] = tail[i].xRot;
+		}
+		for (int pass = 0; pass < 10; pass++) {
+			places(tail, trunk, at, turned);
+			turned[tail.length - 1].transformPosition(0, 0, tailTip(), at[tail.length]);
+			int worst = 0;
+			float turn = 0, far = 0;
+			for (int i = 1; i <= tail.length; i++) {
+				far += across(at[i - 1], at[i]);
+				float thick = i == tail.length ? tailEnd(s) : Mth.lerp(i / (float) tail.length, 6.5f, 2.5f);
+				float in = at[i].y + thick - floor(s.behind, far);
+				float reach = reach(at, i);
+				if (in > 0.05f && in / reach > turn) {
+					worst = i;
+					turn = in / reach;
+				}
+			}
+			if (worst == 0) {
+				break;
+			}
+			turn = Math.min(turn, 0.3f);
+			for (int i = 0; i < worst; i++) {
+				tail[i].xRot += turn;
+			}
+			if (worst < tail.length) {
+				tail[worst].xRot -= turn * worst;
+			}
+		}
+		for (int i = 0; i < tail.length; i++) {
+			tail[i].xRot = Mth.lerp(ground, old[i], tail[i].xRot);
+		}
+	}
+
+	/** By how much a joint moves up when every bone before it turns a little. */
+	private static float reach(Vector3f[] at, int joint) {
+		float sum = 0;
+		for (int i = 0; i < joint; i++) {
+			sum += Math.max(3, across(at[i], at[joint]));
+		}
+		return sum;
 	}
 
 	/** Opens a folded wing by a part, without beating it. */
@@ -543,7 +710,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float hipY = body.y + upper.y * cos - upper.z * sin + upper.x * Mth.sin(body.zRot);
 		float hipZ = upper.y * sin + upper.z * cos - upper.x * Mth.sin(body.yRot);
 		// With the toes down the ankle is lifted over them.
-		float toY = GROUND - ANKLE - high * (1 - air) - step.up - 6 * Math.max(0, Mth.sin(step.toes)) - hipY;
+		float toY = GROUND - ANKLE - high * (1 - air) - step.up - 9 * Math.max(0, Mth.sin(step.toes)) - hipY;
 		float toZ = z - 6 * (1 - Mth.cos(step.toes)) - hipZ;
 		float a = Mth.sqrt(lower.y * lower.y + lower.z * lower.z);
 		float b = Mth.sqrt(foot.y * foot.y + foot.z * foot.z);
@@ -551,6 +718,12 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float line = (float) Mth.atan2(toZ, toY);
 		float first = line + knee * (float) Math.acos(Math.clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1));
 		float second = line - knee * (float) Math.acos(Math.clamp((b * b + far * far - a * a) / (2 * b * far), -1, 1));
+		// Lying down, an elbow or a knee would go into the ground. It is put on the ground instead, and the foot in front of it.
+		float room = toY + ANKLE - 3.5f;
+		if (a * Mth.cos(first) > room) {
+			first = knee * (float) Math.acos(Math.clamp(room / a, -1, 1));
+			second = -knee * (float) Math.acos(Math.clamp((toY - a * Mth.cos(first)) / b, -1, 1));
+		}
 		first -= (float) Mth.atan2(lower.z, lower.y);
 		second -= (float) Mth.atan2(foot.z, foot.y);
 		upper.xRot = mix(air, first - body.xRot, flyUpper);
