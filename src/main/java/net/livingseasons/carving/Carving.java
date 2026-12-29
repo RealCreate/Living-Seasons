@@ -96,6 +96,7 @@ public final class Carving {
 		});
 		RuneDrops.init();
 		FireOpal.init();
+		RuneMill.init();
 	}
 
 	public static ItemStack stack(Holder<Enchantment> rune, boolean greater, int count) {
@@ -238,7 +239,7 @@ public final class Carving {
 		player.level().playSound(null, ask.table(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.7f, 1.2f);
 	}
 
-	private static void take(Inventory inventory, Predicate<ItemStack> what, int n) {
+	static void take(Inventory inventory, Predicate<ItemStack> what, int n) {
 		for (int i = 0; i < inventory.getContainerSize() && n > 0; i++) {
 			ItemStack s = inventory.getItem(i);
 			if (what.test(s)) {

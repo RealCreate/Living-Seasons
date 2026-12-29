@@ -51,6 +51,7 @@ final class GuidePages {
 		new Topic("backpack", new Step("livingseasons:traveler_backpack", p -> done("pack/first")), deed("livingseasons:royal_backpack", "pack/royal"), deed("livingseasons:dragonscale_backpack", "pack/dragon"), deed("livingseasons:elder_backpack", "pack/elder")),
 		new Topic("far", deed("leather_boots", "world/far"), deed("chest", "deeds/chest_many"), deed("diamond_chestplate", "world/far_more"), deed("netherite_helmet", "world/far_most")),
 		new Topic("runes", new Step("livingseasons:rune", p -> done("skills/carve_first")), deed("enchanting_table", "skills/carve_first"), deed("livingseasons:greater_rune", "skills/carve_ten"), deed("netherite_sword", "skills/carve_twenty")),
+		new Topic("mill", new Step("livingseasons:rune_mill", null), deed("iron_chestplate", "workshop/mill"), deed("anvil", "workshop/mill_whole"), new Step("amethyst_shard", null)),
 		new Topic("volcano", new Step("lava_bucket", null), new Step("livingseasons:fire_opal_ore", null), new Step("diamond_pickaxe", null), new Step("livingseasons:fire_opal", null)),
 		new Topic("nether", deed("netherrack", "beyond/fortress"), deed("blaze_rod", "beyond/blazes"), deed("gilded_blackstone", "beyond/bastion"), deed("ancient_debris", "beyond/debris")),
 		new Topic("gate", deed("ender_eye", "places/stronghold"), new Step("end_portal_frame", GuidePages::opensPortal), deed("end_crystal", "beyond/end"), deed("dragon_head", "hoard/dragon_egg")),

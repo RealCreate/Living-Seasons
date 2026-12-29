@@ -22,6 +22,7 @@
 		"DragonRiderMixin",
 		"FireBlockMixin",
 		"MobLootAccessor",
+		"MobDropsMixin",
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",
