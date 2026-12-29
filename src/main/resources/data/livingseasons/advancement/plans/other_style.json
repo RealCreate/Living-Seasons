@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/begin","display":{"icon":{"id":"minecraft:filled_map"},"title":"Souvenir House","description":"Build something in the style of another village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

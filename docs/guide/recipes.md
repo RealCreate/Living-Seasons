@@ -179,6 +179,7 @@ Plant it to [found a camp of your own](villagers.md#found-a-camp).
 <tr>
 <td width="33%" align="center" valign="top"><img src="../pictures/recipes/mine_plans.png" alt="Mine Plans: 2 × Paper, Iron Pickaxe, 2 × any log, Block of Emerald, 2 × Iron Chain, Lantern"><br><b>Mine Plans</b><br>2 × Paper, Iron Pickaxe, 2 × any log, Block of Emerald, 2 × Iron Chain, Lantern<br><i>Builds a mine for your miners to dig</i></td>
 <td width="33%" align="center" valign="top"><img src="../pictures/recipes/smithy_plans.png" alt="Smithy Plans: 2 × Paper, Block of Iron, 3 × Bricks, Block of Emerald, 2 × Furnace"><br><b>Smithy Plans</b><br>2 × Paper, Block of Iron, 3 × Bricks, Block of Emerald, 2 × Furnace<br><i>Builds a smithy with furnaces and an anvil</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/builders_book.png" alt="Builder's Book: Book, Paper, Blue Dye, Stick"><br><b>Builder's Book</b><br>Book, Paper, Blue Dye, Stick<br><i>All the houses your builders can build. Your first builder gives you one</i></td>
 </tr>
 </table>
 

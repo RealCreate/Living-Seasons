@@ -108,8 +108,8 @@ public final class VillagerConfig {
 	public int mostHomes = 60;
 	/** How many buildings can be going up at the same time in one village. */
 	public int mostSites = 4;
-	/** Multiplies what a building takes. 0 makes building free. */
-	public float buildingCost = 1f;
+	/** Multiplies what a building takes: 1 is everything that is in its walls. 0 makes building free. */
+	public float buildingCost = 0.5f;
 	/** How far builders may dig in or fill up, in blocks. */
 	public int buildingUneven = 5;
 

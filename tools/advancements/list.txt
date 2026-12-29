@@ -736,7 +736,7 @@ fisher | hire | fishing_rod | task | Gone Fishing, Paid | Hire a fisher | hired/
 gatherer | hire | sweet_berries | task | A Basket and Good Eyes | Hire a gatherer | hired/gatherer | glow_berries x 16
 herder | hire | shears | task | Good with Animals | Hire an animal keeper | hired/herder | lead x 4
 storekeeper | hire | writable_book | goal | Ask Me Where Anything Is | Hire a storekeeper | hired/storekeeper | barrel x 6
-all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/storekeeper, hired/miner, hired/smith | diamond x 6
+all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/storekeeper, hired/miner, hired/smith, hired/builder | diamond x 6
 post | - | livingseasons:work_post | task | This Spot, Please | Put up a Work Post | work/post | livingseasons:work_post x 2
 storehouse | post | livingseasons:storehouse_plans | goal | Raise the Roof | Build a storehouse from plans | work/storehouse | chest x 8
 desk | post | livingseasons:storekeeper_desk | task | A Place for Everything | Give your village a storehouse | work/desk | barrel x 4
@@ -778,6 +778,37 @@ mended | smith | grindstone | goal | Good as New | Have ten tools mended | work/
 ingots | smith | iron_ingot | goal | Iron Age | Get 500 things from your smith | goods/smith x 500 | gold_ingot x 16
 ingots_more | ingots | blast_furnace | challenge | The Fire Never Sleeps | Get 5,000 things from your smith | goods/smith x 5000 | netherite_scrap
 below_done | bottom | nether_star | challenge | Hammer and Pick | Finish every other page of this chapter | chapter | enchanted_golden_apple
+
+@ plans | Plans and Mortar | From a camp in the grass to a city with a hall. | livingseasons:builders_book | bricks
+builder | - | livingseasons:builders_book | task | Can We Build It? | Hire a builder | hired/builder | iron_axe + oak_log x 32
+begin | builder | brick | task | X Marks the House | Choose a design and a place for it | build/begin | cobblestone x 64
+help | begin | oak_log | task | An Extra Pair of Hands | Give a building site 100 things from your own bag | build/help x 100 | bread x 16
+done | begin | oak_stairs | task | Topping Out | See a building finished | build/done | lantern x 8
+family | done | oak_door | goal | New Neighbors | Build a home and welcome its family | build/home | cake
+families | family | white_bed | goal | A Street of Our Own | Build ten homes | build/home x 10 | emerald x 24
+families_many | families | red_bed | challenge | The Whole Quarter | Build 25 homes | build/home x 25 | diamond x 10
+large | family | dark_oak_door | goal | Room for Everyone | Build a large home | built/large_home | painting x 4
+well | done | water_bucket | task | Make a Wish | Build a well | built/well | iron_nugget x 32
+lamps | done | lantern | task | Light the Way | Build eight street lamps | built/lamp x 8 | glowstone x 8
+barn | done | hay_block | task | Were You Raised in One? | Build a barn | built/barn | wheat x 32
+tower | done | spyglass | goal | I Can See My House from Here | Build a watchtower | built/tower | spyglass
+stall | done | emerald | task | Fresh Fish! Fresh Fish! | Build a market stall | built/stall | emerald x 8
+landmark | done | campfire | goal | You Can't Miss It | Build a landmark | built/landmark | firework_rocket x 16
+chapel | tower | bell | goal | For Whom It Tolls | Build a chapel | built/chapel | bell
+hall | chapel | golden_helmet | challenge | City Hall | Build a village hall | built/hall | gold_block x 2
+buildings | landmark | bricks | challenge | Master Planner | Build 50 buildings of any kind | build/done x 50 | diamond_block
+other_style | begin | filled_map | goal | Souvenir House | Build something in the style of another village | build/other_style | compass
+styles | other_style | map | goal | Architecture Tour | Visit villages in five different styles | max/styles x 5 | golden_carrot x 16
+styles_many | styles | writable_book | challenge | Seen Every Roof There Is | Visit villages in twenty different styles | max/styles x 20 | diamond x 12
+colors | begin | purple_dye | task | It Has to Match | Build something in a wood and a color of your choice | build/own_colors | white_dye x 16
+border | - | oak_fence | task | Move the Fence Over There | Move the border of your home village | build/border | oak_fence x 32
+farmstead | border | wheat | task | First Smoke from the Chimney | See your camp become a farmstead | grown/farmstead | hay_block x 4
+hamlet | - | red_bed | goal | On the Map | See your home become a hamlet | grown/hamlet | emerald x 16
+village | hamlet | bell | goal | It Takes a While | See your home become a village | grown/village | iron_block x 4
+town | village | stone_bricks | challenge | Talk of the Town | See your home become a town | grown/town | diamond x 8
+city | town | gold_block | challenge | Rome Wasn't Built in a Day | See your home become a city | grown/city | netherite_ingot x 2
+homes | families | oak_sign | challenge | Fifty Front Doors | Live in a village with fifty homes | max/homes x 50 | diamond x 16
+plans_done | city | nether_star | challenge | From the Ground Up | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16

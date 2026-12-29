@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.livingseasons.people.Step;
+import net.livingseasons.skills.TreeFelling;
 import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.worldgen.WorldgenBlocks;
@@ -387,6 +388,34 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 	/** @return why it can't stand there, or null if it can */
 	public static @Nullable String refuse(ServerLevel level, Spot spot, int uneven) {
 		Drawing drawing = spot.print.drawing();
+		Set<BlockPos> logs = new java.util.HashSet<>();
+		for (Part part : drawing.parts) {
+			BlockPos at = spot.turned(part.pos);
+			if (!level.isLoaded(at)) {
+				return "far";
+			}
+			if (!isLand(level, at)) {
+				return "in_the_way";
+			}
+			if (level.getBlockState(at).is(BlockTags.LOGS)) {
+				logs.add(at);
+			}
+		}
+		// Trees may go. Logs that someone has built with may not.
+		Set<BlockPos> trees = new java.util.HashSet<>();
+		int built = 0;
+		for (BlockPos at : logs) {
+			if (trees.contains(at)) {
+				continue;
+			}
+			long[] tree = Towns.inHouse(level, at) ? new long[0] : TreeFelling.find(level, at, 600).logs();
+			for (long log : tree) {
+				trees.add(BlockPos.of(log));
+			}
+			if (tree.length == 0 && ++built > 3) {
+				return "in_the_way";
+			}
+		}
 		int floor = spot.origin.getY() - spot.print.raised();
 		List<BlockPos> stands = new ArrayList<>(drawing.feet);
 		stands.addAll(drawing.piles.keySet());
@@ -403,20 +432,7 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 				return "uneven";
 			}
 		}
-		Set<BlockPos> logs = new java.util.HashSet<>();
-		for (Part part : drawing.parts) {
-			BlockPos at = spot.turned(part.pos);
-			if (!level.isLoaded(at)) {
-				return "far";
-			}
-			if (!isLand(level, at)) {
-				return "in_the_way";
-			}
-			if (level.getBlockState(at).is(BlockTags.LOGS)) {
-				logs.add(at);
-			}
-		}
-		return logs.stream().anyMatch(at -> Towns.inHouse(level, at)) ? "in_the_way" : null;
+		return null;
 	}
 
 	/** The style that a village builds in: that of its houses, or of the land around it. */

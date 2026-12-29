@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/done","display":{"icon":{"id":"minecraft:oak_door"},"title":"New Neighbors","description":"Build a home and welcome its family","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

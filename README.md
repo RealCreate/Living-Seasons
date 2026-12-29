@@ -87,6 +87,10 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 **The people have lives of their own.** Couples and children live in the houses, each with a name, a nature and wishes. Talk with them, make them laugh, and choose one village as **your home**: it lives on while you travel. Or plant a banner and found your own camp. Ask the **mayor** in the top hat whether you may stay, then hire **workers** who farm, fell trees, fish and keep animals, and fill one shared storehouse. Give them a **mine** that goes deeper and deeper, and a **smith** who turns the ore into tools for everyone.
 
+<p><img src="docs/pictures/builders-book.jpg" alt="The builder's book, with a picture of every house" width="100%"></p>
+
+**And it grows.** Hire a **builder**, choose from thousands of designs in a picture book, see the house in its place before it is there, and watch it go up block by block. A new family moves in when it is done. With enough homes, happy people and the right buildings, your camp becomes a village, a town, and one day a city.
+
 **[Read more about villagers →](docs/guide/villagers.md)**
 
 ## ⚔️ Friends, armies and a story
@@ -141,7 +145,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **733 advancements** wait in a trophy hall of their own, each with a reward.
+- **762 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 

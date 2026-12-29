@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/root","display":{"icon":{"id":"minecraft:red_bed"},"title":"On the Map","description":"See your home become a hamlet","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

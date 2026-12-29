@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/done","display":{"icon":{"id":"minecraft:spyglass"},"title":"I Can See My House from Here","description":"Build a watchtower","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

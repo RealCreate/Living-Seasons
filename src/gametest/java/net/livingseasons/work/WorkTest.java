@@ -11,6 +11,7 @@ import net.livingseasons.client.people.BoardScreen;
 import net.livingseasons.client.people.PostScreen;
 import net.livingseasons.client.people.StoreScreen;
 import net.livingseasons.client.people.WorkerScreen;
+import net.livingseasons.people.Growth;
 import net.livingseasons.people.HomeVillages;
 import net.livingseasons.people.Mayors;
 import net.livingseasons.people.People;
@@ -20,6 +21,7 @@ import net.livingseasons.villagers.Towns;
 import net.livingseasons.villagers.Towns.Town;
 import net.livingseasons.villagers.Villages;
 import net.livingseasons.work.Works.Post;
+import net.livingseasons.worldgen.villages.Blueprint;
 import net.livingseasons.worldgen.villages.VillageBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,10 +62,18 @@ public class WorkTest implements FabricClientGameTest {
 			if (System.getenv("LS_BIG") != null) {
 				context.getInput().resizeWindow(1280, 720);
 			}
+			if (part.equals("designs")) {
+				designs(context);
+				return;
+			}
 			arrive(context, server);
 			prepare(context, server);
 			if (part.equals("mine")) {
 				mine(context, server);
+				return;
+			}
+			if (part.equals("build")) {
+				build(context, server);
 				return;
 			}
 			pages(context, server);
@@ -512,6 +522,223 @@ public class WorkTest implements FabricClientGameTest {
 			check(hands(p).stream().allMatch(w -> !w.getAttachedOrThrow(Work.WORKER).job().usesTool() || !w.getAttachedOrElse(Work.TOOL, ItemStack.EMPTY).isEmpty()), "Everyone has a tool from the smith");
 			return 0;
 		});
+		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	/** Pictures of all buildings in the builder's book, drawn without a village. LS_STYLES: only these. */
+	private void designs(ClientGameTestContext context) {
+		List<String> styles = System.getenv("LS_STYLES") == null ? Blueprint.styles() : List.of(System.getenv("LS_STYLES").split(":"));
+		int w = 192, h = 120;
+		context.runOnClient(mc -> {
+			Blueprint.Model[] models = Blueprint.Model.values();
+			for (int page = 0; page * 11 < styles.size(); page++) {
+				List<String> some = styles.subList(page * 11, Math.min(styles.size(), page * 11 + 11));
+				var sheet = new java.awt.image.BufferedImage(w * models.length, h * some.size(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+				for (int row = 0; row < some.size(); row++) {
+					for (Blueprint.Model model : models) {
+						Blueprint print = new Blueprint(model, model.isHome() ? Blueprint.TRADES.get((row + model.ordinal()) % Blueprint.TRADES.size()) : "none", some.get(row), "", "", row);
+						long start = System.nanoTime();
+						int[] picture = net.livingseasons.client.people.BuildPages.paint(print, w, h);
+						long ms = (System.nanoTime() - start) / 1000000;
+						if (ms > 120) {
+							log("Slow: " + print + " " + ms + " ms");
+						}
+						var drawing = print.drawing();
+						if (row == 0 || model == Blueprint.Model.HALL) {
+							StringBuilder costs = new StringBuilder();
+							for (Blueprint.Stuff stuff : Blueprint.Stuff.values()) {
+								costs.append(stuff).append(' ').append(drawing.cost(stuff, 1)).append("  ");
+							}
+							log(print.style() + " " + model + ": " + drawing.parts().size() + " blocks, " + java.util.Arrays.toString(drawing.bounds()) + " costs " + costs);
+						}
+						for (int i = 0; i < picture.length; i++) {
+							sheet.setRGB(model.ordinal() * w + i % w, row * h + i / w, picture[i] >>> 24 == 0 ? 0xE6D3A8 : picture[i]);
+						}
+					}
+				}
+				try {
+					java.nio.file.Path to = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots/designs_" + page + ".png");
+					java.nio.file.Files.createDirectories(to.getParent());
+					javax.imageio.ImageIO.write(sheet, "png", to.toFile());
+				} catch (java.io.IOException e) {
+					throw new AssertionError(e);
+				}
+			}
+		});
+	}
+
+	private void aim(ClientGameTestContext context, Blueprint print, BlockPos at, Direction ahead) {
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.Aim(print, at, ahead, true)));
+		context.waitTicks(8);
+	}
+
+	/** The builder's book, building sites, families that move in, and the border. */
+	private void build(ClientGameTestContext context, TestServerContext server) {
+		int x = place.getX(), y = place.getY(), z = place.getZ();
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
+		// Free ground instead of the field and the pond.
+		for (String c : new String[]{"kill @e[type=!player,type=!villager,distance=..60]", "fill %d %d %d %d %d %d air".formatted(x - 24, y, z, x + 23, y + 10, z + 24), "fill %d %d %d %d %d %d grass_block".formatted(x - 24, y - 3, z - 24, x + 23, y - 1, z + 24),
+			"fill %d %d %d %d %d %d air".formatted(x - 24, y, z - 24, x - 8, y + 4, z), "tp @p %d %d %d 0 10".formatted(x, y + 1, z + 1)}) {
+			server.runCommand(c);
+		}
+		String own = on(server, p -> Blueprint.style(p.level(), town));
+		log("Style " + own + ", " + on(server, p -> Growth.of(p.level().getServer(), town.id())));
+		// The page to grow.
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.OPEN)));
+		context.waitTicks(15);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.livingseasons.client.people.GrowScreen), "The page to grow");
+		shot(context, "build_grow_0", false);
+		Blueprint home = new Blueprint(Blueprint.Model.SMALL_HOME, "none", own, "", "", 3);
+		int before = on(server, p -> Towns.homes(p.level(), town)), people = on(server, p -> HomeVillages.people(p.level().getServer(), town.id()).size());
+		server.runCommand("give @p livingseasons:builders_book");
+		on(server, p -> {
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Builds.BOOK));
+			return 0;
+		});
+		for (int i = 0; i < 5; i++) {
+			context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.UP)));
+			context.waitTicks(10);
+			log("Now " + on(server, p -> Growth.of(p.level().getServer(), town.id()).step() + " " + Growth.of(p.level().getServer(), town.id()).border()));
+		}
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.BORDER, x - 40, z - 40, x + 40, z + 40)));
+		context.waitTicks(15);
+		shot(context, "build_grow_1", false);
+		check(on(server, p -> Growth.of(p.level().getServer(), town.id()).border().isInside(new BlockPos(x + 20, Growth.of(p.level().getServer(), town.id()).border().minY(), z + 20))), "The border goes around the new land");
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		// The book.
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.PlansAsk()));
+		context.waitTicks(15);
+		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.livingseasons.client.people.PlansScreen), "The book");
+		shot(context, "build_book_0", false);
+		int[][] clicks = {{71, 48}, {137, 69}, {115, 90}, {93, 90}, {27, 69}};
+		for (int i = 0; i < clicks.length; i++) {
+			click(context, clicks[i][0], clicks[i][1]);
+			context.getInput().setCursorPos(3, 3);
+			context.waitTicks(4);
+			shot(context, "build_book_" + (i + 1), false);
+		}
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		// See-through in the world.
+		server.runCommand("tp @p %d %d %d 0 24".formatted(x - 14, y + 4, z - 7));
+		context.runOnClient(mc -> net.livingseasons.client.people.BuildPages.choose(home));
+		context.waitTicks(20);
+		log("Preview: " + context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview()));
+		check("".equals(context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview())), "It may stand there");
+		shot(context, "build_ghost", false);
+		server.runCommand("tp @p %d %d %d 0 24".formatted(x, y + 4, z - 18));
+		context.waitTicks(20);
+		check("in_the_way".equals(context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview())), "Not into the storehouse: " + context.computeOnClient(mc -> net.livingseasons.client.people.BuildPages.preview()));
+		shot(context, "build_ghost_red", false);
+		server.runCommand("tp @p %d %d %d 0 24".formatted(x - 14, y + 4, z - 7));
+		context.waitTicks(20);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(10);
+		check(on(server, p -> Plot.of(p.level().getServer(), town.id()).size()) == 1, "A building site by a click");
+		Plot first = on(server, p -> Plot.of(p.level().getServer(), town.id()).getFirst());
+		log("Site " + first.box() + " chest " + first.chest() + " around " + place);
+		context.waitTicks(5);
+		shot(context, "build_site_0", false);
+		// Stopped again: everything as it was.
+		server.runCommand("tp @p %d %d %d 0 24".formatted(first.chest().getX(), first.chest().getY() + 1, first.chest().getZ() - 2));
+		context.waitTicks(5);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.SiteAsk(first.chest(), BuildPayloads.SiteAsk.Wish.STOP)));
+		context.waitTicks(10);
+		check(on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty() && p.level().getBlockState(first.chest()).isAir()), "Stopped");
+		// Now for real, with three builders.
+		Object[][] all = {{home, x - 14, z + 3}, {new Blueprint(Blueprint.Model.WELL, "none", own, "", "", 1), x - 2, z + 4}, {new Blueprint(Blueprint.Model.LARGE_HOME, "librarian", own, "", "blue", 5), x + 12, z + 3}};
+		for (Object[] o : all) {
+			server.runCommand("tp @p %d %d %d 0 24".formatted((int) o[1], y + 1, (int) o[2] - 3));
+			context.waitTicks(3);
+			aim(context, (Blueprint) o[0], new BlockPos((int) o[1], y, (int) o[2]), Direction.SOUTH);
+			log("Begun, now " + on(server, p -> Plot.of(p.level().getServer(), town.id()).stream().map(q -> q.spot().print().model() + " " + q.box()).toList()));
+		}
+		check(on(server, p -> Plot.of(p.level().getServer(), town.id()).size()) == 3, "Three building sites");
+		on(server, p -> {
+			Store store = store(p);
+			for (Object[] o : new Object[][]{{Items.OAK_LOG, 192}, {Items.COBBLESTONE, 256}, {Items.BREAD, 64}, {Items.SAND, 32}, {net.minecraft.world.level.block.Blocks.WOOL.white().asItem(), 24}, {Items.IRON_INGOT, 20}}) {
+				for (int n = (int) o[1]; n > 0; n -= 64) {
+					store.put(new ItemStack((Item) o[0], Math.min(n, 64)));
+				}
+			}
+			List<Villager> free = new ArrayList<>(HomeVillages.people(p.level().getServer(), town.id()).stream().filter(v -> !v.isBaby() && !Mayors.isMayor(v)).toList());
+			Object[][] jobs = {{Items.DIAMOND_AXE, 9000}, {Items.IRON_AXE, 400}, {Items.AIR, 0}};
+			for (int i = 0; i < jobs.length; i++) {
+				Villager v = free.get(i);
+				v.setAttached(Work.WORKER, new Worker(Job.BUILDER, Map.of(Job.BUILDER, (int) jobs[i][1]), false, -1));
+				v.setAttached(Work.TOOL, new ItemStack((Item) jobs[i][0]));
+				v.stopSleeping();
+				v.teleportTo(x - 6 + 2 * i, y, z + 1);
+			}
+			return 0;
+		});
+		server.runCommand("give @p oak_log 256");
+		server.runCommand("give @p cobblestone 640");
+		int[][] views = {{x - 22, y + 5, z - 5, -45, 18}, {x + 1, y + 6, z - 3, -50, 20}, {x - 1, y + 10, z - 14, 0, 28}};
+		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
+		for (int i = 0; i < rounds && !on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty()); i++) {
+			int[] v = views[i % views.length];
+			server.runCommand("gamemode spectator @p");
+			server.runCommand("tp @p " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] + " " + v[4]);
+			server.runCommand("time set 2000");
+			context.waitTicks(i < 4 ? 160 : 400);
+			shot(context, "build_view_" + (i < 10 ? "0" : "") + i, true);
+			on(server, p -> {
+				for (Plot q : Plot.of(p.level().getServer(), town.id())) {
+					log("Round: " + q.spot().print().model() + " " + q.done() + "% lacks " + java.util.Arrays.stream(Blueprint.Stuff.values()).map(q::lacks).toList());
+				}
+				for (Villager w : hands(p)) {
+					log("  " + People.of(w).fullName() + " at " + w.blockPosition().subtract(place).toShortString() + ": " + Work.doing(w).getString() + " xp " + w.getAttachedOrThrow(Work.WORKER).xp());
+				}
+				return 0;
+			});
+			if (i == 3) {
+				List<Plot> left = on(server, p -> Plot.of(p.level().getServer(), town.id()));
+				Plot site = left.getLast();
+				server.runCommand("gamemode survival @p");
+				server.runCommand("tp @p %d %d %d 0 24".formatted(site.chest().getX(), site.chest().getY(), site.chest().getZ() - 2));
+				context.waitTicks(10);
+				shot(context, "build_chest", false);
+				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+				context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.SiteAsk(site.chest(), BuildPayloads.SiteAsk.Wish.OPEN)));
+				context.waitTicks(10);
+				check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof net.livingseasons.client.people.SiteScreen), "The page of a building site");
+				shot(context, "build_page_0", false);
+				click(context, 290, 176);
+				context.waitTicks(10);
+				shot(context, "build_page_1", false);
+				check(on(server, p -> Plot.at(p.level().getServer(), site.chest()).lacks(Blueprint.Stuff.WOOD)) == 0, "All the wood given by a click");
+				context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+			}
+		}
+		check(on(server, p -> Plot.of(p.level().getServer(), town.id()).isEmpty()), "All is built");
+		check(on(server, p -> Towns.homes(p.level(), town)) == before + 2, "Two homes more than " + before);
+		int now = on(server, p -> HomeVillages.people(p.level().getServer(), town.id()).size());
+		check(now >= people + 4, "Two families moved in: " + people + " then " + now);
+		log("People " + people + " then " + now + ", " + on(server, p -> Growth.of(p.level().getServer(), town.id()).has(p.level(), town)));
+		for (int i = 0; i < views.length; i++) {
+			server.runCommand("gamemode spectator @p");
+			server.runCommand("tp @p " + views[i][0] + " " + views[i][1] + " " + views[i][2] + " " + views[i][3] + " " + views[i][4]);
+			context.waitTicks(30);
+			shot(context, "build_done_" + i, true);
+		}
+		server.runCommand("gamemode creative @p");
+		// The worker's page with all jobs, and the map once more.
+		int id = on(server, p -> {
+			Villager v = hands(p).getFirst();
+			p.teleportTo(v.getX(), v.getY(), v.getZ() + 1);
+			return v.getId();
+		});
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.WorkerAsk(id, WorkPayloads.WorkerAsk.Wish.OPEN, 0)));
+		context.waitTicks(10);
+		shot(context, "build_worker", false);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.OPEN)));
+		context.waitTicks(15);
+		shot(context, "build_grow_2", false);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.SHOW)));
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		server.runCommand("tp @p %d %d %d -90 15".formatted(x + 28, y + 4, z));
+		context.waitTicks(25);
+		shot(context, "build_border", true);
 		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
 	}
 

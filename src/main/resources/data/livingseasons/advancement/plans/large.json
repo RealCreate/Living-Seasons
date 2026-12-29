@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/family","display":{"icon":{"id":"minecraft:dark_oak_door"},"title":"Room for Everyone","description":"Build a large home","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

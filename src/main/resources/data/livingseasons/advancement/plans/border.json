@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/root","display":{"icon":{"id":"minecraft:oak_fence"},"title":"Move the Fence Over There","description":"Move the border of your home village","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

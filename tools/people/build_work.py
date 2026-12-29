@@ -118,6 +118,101 @@ def desk():
     write("items/storekeeper_desk", {"model": {"type": "minecraft:model", "model": "livingseasons:block/storekeeper_desk"}})
 
 
+def toolbox():
+    """The builder's chest: a long open box of tools with rolled plans standing in it."""
+    side = planks(WOOD, board=4)
+    for i in range(16):
+        side.putpixel((i, 15), (*WOOD[3], 255))
+        for a in (0, 1, 14, 15):
+            side.putpixel((a, i), (*DARK[1 if a in (1, 14) else 3], 255))
+    for x in (0, 15):
+        for y in (7, 13):
+            side.putpixel((x, y), (*GOLD[1], 255))
+    save(side, "block/builders_chest_side")
+    inside = Image.new("RGBA", (16, 16), (*DARK[3], 255))
+    for y in range(16):
+        for x in range(16):
+            if noise(x, y) == 0:
+                inside.putpixel((x, y), (*DARK[2], 255))
+    # A saw, a square and nails lying in it.
+    paint(inside, """
+................
+..hhh...........
+..h.hsssssssss..
+..hhhSsSsSsSsS..
+................
+...........bbb..
+..n..n.....b....
+....n...n..b....
+.n....n....b....
+................
+""", {"h": WOOD[1], "s": (214, 220, 228), "S": (140, 148, 158), "b": GOLD[1], "n": (176, 182, 190)}, 0, 2)
+    save(inside, "block/builders_chest_inside")
+    # Left: a rolled plan. Right: a wooden handle above iron.
+    things = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(8):
+            c = ((240, 230, 200), (226, 212, 176), (204, 186, 146), (184, 164, 124))[min(3, x // 2)]
+            if y in (6, 7):
+                c = (186, 54, 46) if x < 5 else (140, 36, 32)
+            things.putpixel((x, y), (*c, 255))
+        for x in range(8, 16):
+            iron = y < 6
+            t = ((206, 212, 220), (170, 178, 188), (122, 130, 142)) if iron else WOOD
+            things.putpixel((x, y), (*t[min(2, (x - 8) // 3)], 255))
+    save(things, "block/builders_chest_things")
+
+    def box(a, b, tex, uv=None, skip=(), turn=None):
+        faces = {}
+        for s in ("north", "south", "east", "west", "up", "down"):
+            if s not in skip:
+                faces[s] = {"texture": "#" + tex}
+                if uv:
+                    faces[s]["uv"] = uv
+        out = {"from": a, "to": b, "faces": faces}
+        if turn:
+            out["rotation"] = {"origin": turn[0], "axis": turn[1], "angle": turn[2]}
+        return out
+
+    plan, handle, head = [0, 0, 8, 16], [8, 6, 16, 16], [8, 0, 16, 6]
+    write("models/block/builders_chest", {"parent": "block/block", "textures": {"particle": "livingseasons:block/builders_chest_side", **{k: "livingseasons:block/builders_chest_" + k for k in ("side", "inside", "things")}}, "elements": [
+        box([0, 0, 3], [16, 8, 4], "side"), box([0, 0, 12], [16, 8, 13], "side"),
+        box([0, 0, 4], [1, 12, 12], "side"), box([15, 0, 4], [16, 12, 12], "side"),
+        {"from": [1, 0, 4], "to": [15, 5, 12], "faces": {"up": {"texture": "#inside", "uv": [1, 2, 15, 12]}, "down": {"texture": "#side"}}},
+        box([1, 10.5, 7.25], [15, 12, 8.75], "things", handle),
+        box([2.5, 4, 9], [4.5, 15, 11], "things", plan, turn=([3.5, 4, 10], "z", 22.5)),
+        box([5, 4, 9.5], [6.8, 13.5, 11.3], "things", plan, turn=([6, 4, 10], "x", -22.5)),
+        box([11, 4, 5], [12, 12.5, 6], "things", handle, turn=([11.5, 4, 5.5], "z", -22.5)),
+        box([9.8, 12, 4.6], [13.2, 13.8, 6.4], "things", head, turn=([11.5, 4, 5.5], "z", -22.5)),
+    ]})
+    turned("builders_chest", {"": "builders_chest"})
+
+
+def builders_book():
+    """A blue book with a golden house on it, and a pencil."""
+    im = paint(Image.new("RGBA", (16, 16)), """
+................
+...kkkkkkkkk....
+..kBBbbbbbbbk...
+..kBbbbbbbbbdk..
+..kdbbbbgbbbdk..
+..kdbbbgGgbbdk..
+..kdbbgGGGgbdk..
+..kdbgGGGGGgdk..
+..kdbbGGcGGbdkp.
+..kdbbGcccGbdpP.
+..kdbbGcccGbpPk.
+..kddddddddpPk..
+..kwWWWWWWpPkk..
+..kddddddpPddk..
+...kkkkknpkkk...
+................
+""", {"k": (28, 34, 58), "B": (104, 146, 208), "b": (62, 100, 168), "d": (42, 70, 128), "g": GOLD[0], "G": GOLD[1], "c": GOLD[3], "w": (206, 190, 152), "W": (240, 230, 200), "p": (238, 196, 80), "P": (190, 128, 40), "n": (60, 48, 44)})
+    save(im, "item/builders_book")
+    write("models/item/builders_book", {"parent": "minecraft:item/handheld", "textures": {"layer0": "livingseasons:item/builders_book"}})
+    write("items/builders_book", {"model": {"type": "minecraft:model", "model": "livingseasons:item/builders_book"}})
+
+
 def turned(name, states):
     variants = {}
     for extra, model in states.items():
@@ -442,6 +537,8 @@ def armor(name):
 desk()
 posts()
 plans()
+toolbox()
+builders_book()
 mayor()
 for metal in METALS:
     armor(metal)

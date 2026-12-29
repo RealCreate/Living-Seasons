@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/tower","display":{"icon":{"id":"minecraft:bell"},"title":"For Whom It Tolls","description":"Build a chapel","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

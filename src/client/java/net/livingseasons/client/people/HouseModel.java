@@ -58,7 +58,7 @@ final class HouseModel {
 		MADE.clear();
 	}
 
-	private HouseModel(Blueprint print) {
+	HouseModel(Blueprint print) {
 		Map<BlockPos, BlockState> blocks = new HashMap<>();
 		for (Part part : print.drawing().parts()) {
 			if (!part.state().isAir()) {

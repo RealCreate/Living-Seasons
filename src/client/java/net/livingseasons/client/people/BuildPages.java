@@ -97,7 +97,7 @@ public final class BuildPages {
 		return mc.player != null && mc.player.isHolding(Builds.BOOK);
 	}
 
-	static void choose(Blueprint print) {
+	public static void choose(Blueprint print) {
 		chosen = print;
 		aimed = null;
 		asked = null;
@@ -152,7 +152,7 @@ public final class BuildPages {
 		stack.rotate(Axis.YP.rotationDegrees(degrees(spot.rotation())));
 		stack.translate(-0.5, 0, -0.5);
 		TextureAtlasSprite blank = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(Blocks.CONCRETE.white().defaultBlockState()).sprite();
-		context.submitNodeCollector().submitCustomGeometry(stack, RenderTypes.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS), (pose, out) -> model.draw(pose, out, blank, good ? 0xFFD8FFD0 : 0xFFFF7060, 150));
+		context.submitNodeCollector().submitCustomGeometry(stack, RenderTypes.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS), (pose, out) -> model.draw(pose, out, blank, good ? 0xFFF0FFE8 : 0xFFFF7060, 185));
 		stack.popPose();
 	}
 
@@ -185,6 +185,11 @@ public final class BuildPages {
 			texture.close();
 			texture = null;
 		}
+	}
+
+	/** For tests: the picture of a building, as the page shows it. */
+	public static int[] paint(Blueprint print, int w, int h) {
+		return new HouseModel(print).picture(w, h);
 	}
 
 	/** For tests: whether a see-through building is shown, and why it can't be built there. */

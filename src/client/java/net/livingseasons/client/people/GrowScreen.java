@@ -22,7 +22,7 @@ import java.util.Arrays;
 
 /** How a village grows: what its next step takes on the left page, and the map with its border on the right. */
 public final class GrowScreen extends BookScreen {
-	private static final int MAP_X = RIGHT + 8, MAP_Y = 37, MAP = 146;
+	private static final int MAP_X = RIGHT + 11, MAP_Y = 37, MAP = 140;
 	private GrowPage page;
 	private @Nullable PaintedTexture texture;
 	/** The border as it is drawn right now, and the sides that are being moved: 1 west, 2 east, 4 north, 8 south, 16 all of it. */
@@ -63,7 +63,7 @@ public final class GrowScreen extends BookScreen {
 			grow.active = page.isReady() || minecraft.player.isCreative();
 			addRenderableWidget(grow);
 		}
-		addRenderableWidget(new WordButton(RIGHT + 41, 196, 80, Component.translatable("livingseasons.grow.show"), BLUE, () -> {
+		addRenderableWidget(new WordButton(RIGHT + 41, 190, 80, Component.translatable("livingseasons.grow.show"), BLUE, () -> {
 			WorkPages.ask(new GrowAsk(GrowAsk.Wish.SHOW));
 			onClose();
 		}, plain(Component.translatable("livingseasons.grow.show.about"))));
@@ -150,7 +150,7 @@ public final class GrowScreen extends BookScreen {
 				}
 			}
 		}
-		Seals.centered(g, font, Component.translatable("livingseasons.grow.size", border[2] - border[0], border[3] - border[1], page.widestX(), page.widestZ()), RIGHT + PAGE_W / 2, 186, Seals.FADED);
+		Seals.centered(g, font, Component.translatable("livingseasons.grow.size", border[2] - border[0], border[3] - border[1], page.widestX(), page.widestZ()), RIGHT + PAGE_W / 2, 180, Seals.FADED);
 	}
 
 	private int need(GuiGraphicsExtractor g, int y, ItemStack icon, Component text, boolean there) {

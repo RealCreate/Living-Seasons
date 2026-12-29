@@ -150,8 +150,12 @@ public final class PlansScreen extends BookScreen {
 			int n = drawing.cost(stuff, page.cost());
 			if (n > 0) {
 				n = stuff == Stuff.WOOD ? (n + 3) / 4 : n;
-				g.item(new ItemStack(stuff.icon), x, 151);
-				g.itemDecorations(font, new ItemStack(stuff.icon), x, 151, brief(Math.max(n, 1)).isEmpty() ? "1" : brief(n));
+				g.pose().pushMatrix();
+				g.pose().translate(x, 153);
+				g.pose().scale(0.75f, 0.75f);
+				g.item(new ItemStack(stuff.icon), 0, 0);
+				g.pose().popMatrix();
+				g.text(font, n < 1000 ? String.valueOf(n) : brief(n), x + 13, 155, Seals.INK, false);
 				x += 32;
 			}
 		}

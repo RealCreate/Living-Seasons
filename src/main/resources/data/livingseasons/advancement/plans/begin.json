@@ -1,0 +1,1 @@
+{"parent":"livingseasons:plans/builder","display":{"icon":{"id":"minecraft:brick"},"title":"X Marks the House","description":"Choose a design and a place for it","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
