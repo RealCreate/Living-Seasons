@@ -161,9 +161,21 @@ public final class HomeVillages {
 
 	// --- Running ---
 
+	/** Whoever moved in before villages could grow has a border from now on. */
+	private static void grow(MinecraftServer server, ServerPlayer player) {
+		Residence lives = of(player);
+		Town town = lives == null || Growth.of(server, lives.town()) != null ? null : Towns.get(server, lives.town());
+		ServerLevel level = town == null ? null : server.getLevel(town.dimension());
+		BoundingBox land = level == null ? null : Towns.land(level, town);
+		if (land != null) {
+			Growth.begin(level, town, land);
+		}
+	}
+
 	/** Keeps the villages of those who play awake. */
 	private static void run(MinecraftServer server) {
 		VillagerConfig cfg = VillagerConfig.INSTANCE;
+		server.getPlayerList().getPlayers().forEach(player -> grow(server, player));
 		if (!cfg.homeRuns) {
 			return;
 		}
