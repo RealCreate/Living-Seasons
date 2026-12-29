@@ -137,10 +137,11 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
+- **Three new challenges every season**, with diamonds and runes for those who finish them all.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **722 advancements** wait in a trophy hall of their own, each with a reward.
+- **733 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
@@ -203,9 +204,14 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 <br>
 
 - **Biomes O' Plenty**: its biomes mix with ours on one map in new worlds, or only its blocks, as you choose.
+- **Sodium and Iris**: fall colors, bare trees, dragon breath and glowing runes show with both, also with shaders.
+- **Mod Menu**: opens our settings in the game.
+- **Jade**: shows how far a dragon has grown, who a villager is, and whether a crop is in season.
 - **JEI and REI**: both show every recipe of ours, also the dragon forge, runes and carts, and where to find what you can't craft. [More](docs/guide/start.md#look-up-any-item-rei-and-jei)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
 - **YUNG's mods**: remove the originals of the ones we include, [listed here](yungs/README.md#what-is-in-here). Both cannot run together.
+
+**[More about other mods →](docs/guide/other-mods.md)**
 
 </details>
 
@@ -221,7 +227,7 @@ It is built to be light. Seasons look at only a couple of columns per loaded chu
 <summary><b>Can I turn parts of it off?</b></summary>
 <br>
 
-Yes. Most features have their own switch, and `cozy` difficulty keeps the seasons without the cold and heat. See [commands and settings](docs/guide/settings.md).
+Yes. Most features have their own switch, and `cozy` difficulty keeps the seasons without the cold and heat. With [Mod Menu](docs/guide/other-mods.md#mod-menu-change-settings-in-the-game) you change them in the game. See [commands and settings](docs/guide/settings.md).
 
 </details>
 

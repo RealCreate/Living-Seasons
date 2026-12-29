@@ -29,6 +29,15 @@ winter_night | winter | soul_lantern | task | The Longest Night | Spend 5 minute
 gale | leaf_pile | wind_charge | goal | Hold On to Your Hat | Stand outside for a minute while a gale blows | gale x 60 | wind_charge x 8
 winter_stroll | winter_walk | rabbit_foot | goal | Winter Wanderer | Walk 5,000 blocks in winter | walked@winter x 5000 | rabbit_foot
 postcards | one_year | painting | challenge | Postcards from Everywhere | Stand in a forest in all four seasons | forest@spring, forest@summer, forest@fall, forest@winter | painting x 4 + spyglass
+challenge | - | writable_book | task | Game On | Finish a season challenge | challenge | emerald x 4
+challenge_roam | challenge | compass | task | Out the Door | Finish five challenges that send you out into the world | challenge/roam x 5 | cooked_beef x 16
+challenge_dare | challenge | iron_sword | task | Nerves of Oak | Finish five challenges that take courage | challenge/dare x 5 | golden_apple
+challenge_work | challenge | wheat | task | In Good Time | Finish five challenges of what the season is good for | challenge/work x 5 | bone_meal x 32
+challenge_all | challenge | clock | goal | Three for Three | Finish all three challenges of a season | challenge_season | golden_carrot x 16
+challenge_early | challenge_all | rabbit_foot | goal | No Time to Lose | Finish all three before half of the season is over | challenge_early | experience_bottle x 8
+challenge_seasons | challenge_all | sunflower | goal | Good All Year | Finish all three in a spring, a summer, a fall and a winter | challenge_season@spring, challenge_season@summer, challenge_season@fall, challenge_season@winter | diamond x 3
+challenge_streak | challenge_seasons | blaze_powder | challenge | Not One Missed | Finish all three in four seasons in a row | max/challenge_streak x 4 | golden_apple x 4
+challenge_fifty | challenge_all | nether_star | challenge | What Else Have You Got? | Finish 50 season challenges | challenge x 50 | diamond x 8
 year_done | three_years | nether_star | challenge | Keeper of the Calendar | Finish every other page of this chapter | chapter | enchanted_golden_apple
 
 @ winter | Deep Winter | Storms want you indoors. | snow_block | spruce_planks
@@ -517,6 +526,8 @@ elder_memory | end | livingseasons:soul_memory | goal | It Was There Before Us |
 elder_memories | elder_memory | livingseasons:void_memory | challenge | What Seven Remember | Hear it from all seven kinds of dragon | elder/memory x 7 | diamond_block x 2
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4
 elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
+elder_again | elder_won | livingseasons:elder_scale | challenge | It Remembers You | Beat the elder dragon in a rematch | elder/again | netherite_ingot x 4
+elder_rival | elder_again | dragon_head | challenge | Old Rivals | Win five rematches against the elder dragon | elder/again x 5 | netherite_block x 2
 elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
 elder_breath | elder_ride | end_rod | challenge | Seven Colors, One Answer | Defeat 50 monsters with the breath of the elder dragon while you ride it | elder_breath x 50 | netherite_block
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | livingseasons:dragon_wings

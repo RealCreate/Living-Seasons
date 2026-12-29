@@ -15,9 +15,13 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.EnumSet;
@@ -61,6 +65,26 @@ public final class SeasonalLife {
 
 	private static boolean on() {
 		return SeasonClock.isActive() && SeasonsConfig.INSTANCE.seasonalCrops;
+	}
+
+	/** Something that grows and that the cold stops. */
+	public static boolean isPlant(BlockState state) {
+		return CROP_SEASONS.containsKey(state.getBlock()) || state.getBlock() instanceof CropBlock || state.getBlock() instanceof SaplingBlock;
+	}
+
+	/** Has nothing left to grow. */
+	public static boolean isRipe(BlockState state) {
+		return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)
+			|| state.is(Blocks.SWEET_BERRY_BUSH) && state.getValue(SweetBerryBushBlock.AGE) == SweetBerryBushBlock.MAX_AGE
+			|| state.is(Blocks.COCOA) && state.getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE;
+	}
+
+	/** The seasons in which it grows well here, or none if it does not care. */
+	public static Set<Season> seasons(Level level, BlockPos pos, BlockState state) {
+		if (!on() || Climate.isSheltered(level, pos) || Climate.zone(level, pos) == ClimateZone.TROPICAL) {
+			return Set.of();
+		}
+		return CROP_SEASONS.getOrDefault(state.getBlock(), Set.of());
 	}
 
 	/**

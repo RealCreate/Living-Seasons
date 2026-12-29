@@ -147,6 +147,7 @@ There is a lot in the mod. This is what you use each part for:
 | **Paths** | do anything at all | A gift for every level, quests and perks, without an end | [Paths](skills.md#paths) |
 | **Reputation** | help a village | Better prices, bigger quests, guides, soldiers and guards | [Villagers](villagers.md#reputation) |
 | **Quest line** | follow the book | Companions, more soldiers, emeralds, diamonds and runes | [Quest line](quests.md) |
+| **Season challenges** | finish the three of a season | Emeralds, diamonds, runes and path XP, and new ones every season | [Season challenges](quests.md#season-challenges) |
 | **Runes** | find and carve them | The enchantments you want on your gear, up to XX | [Runes](skills.md#runes) |
 | **Runestones** | touch them | Fast travel | [Runestones](travel.md#runestones) |
 | **Dragoncraft** | work with dragon scales | Dragon armor, wings, flaming tools | [Dragon armor](dragons.md#dragon-armor) |
@@ -181,7 +182,8 @@ Tools go the same way.
 - **Prestige:** a skill at 100 can start again five times, each time with points for upgrades.
 - **Paths** have no last level, and there is always a next gift.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
+- **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 722 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 733 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

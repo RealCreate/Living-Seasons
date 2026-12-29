@@ -37,6 +37,7 @@ final class GuidePages {
 	private static final List<Topic> TOPICS = List.of(
 		new Topic("skills", deed("writable_book", "skills/level_10"), deed("target", "skills/trial"), deed("blue_dye", "skills/perk"), deed("nether_star", "skills/prestige")),
 		new Topic("paths", new Step("map", p -> path(p) >= 2), new Step("name_tag", p -> Paths.main(p) != null), new Step("blaze_powder", p -> path(p) >= 5), new Step("netherite_scrap", p -> path(p) >= 50)),
+		new Topic("challenges", deed("clock", "year/challenge"), deed("emerald", "year/challenge"), deed("nether_star", "year/challenge_all"), new Step("compass", null)),
 		new Topic("villages", deed("bell", "places/village"), deed("writable_book", "places/quest"), deed("livingseasons:footman_oath", "band/soldiers"), deed("iron_sword", "places/guard")),
 		new Topic("people", deed("bell", "home/talk"), deed("cookie", "home/wish"), deed("goat_horn", "home/joke"), deed("poppy", "home/natures")),
 		new Topic("home", deed("red_bed", "home/move_in"), new Step("livingseasons:settlers_banner", null), deed("spyglass", "home/away"), deed("cake", "home/happy")),

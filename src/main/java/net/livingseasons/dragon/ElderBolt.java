@@ -41,7 +41,7 @@ public class ElderBolt extends Projectile {
 		setDeltaMovement(way);
 		this.target = target;
 		if (from.isWild()) {
-			damage = ElderFight.BOLT_DAMAGE;
+			damage = ElderFight.BOLT_DAMAGE * (from.fight == null ? 1 : from.fight.power());
 		}
 	}
 

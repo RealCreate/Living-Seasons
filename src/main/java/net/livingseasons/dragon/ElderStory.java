@@ -44,13 +44,33 @@ import java.util.UUID;
  * because it was left in a place that nobody visits, vanishes.
  */
 final class ElderStory {
-	/** The elder dragon of one player. No id while it is healing or was never called. */
-	record Mount(Optional<UUID> dragon, long healedAt) {
+	/**
+	 * The elder dragon of one player, and how often they have beaten the wild one.
+	 *
+	 * @param dragon  no id while it is healing or was never called
+	 * @param wins    0 for those who won before anyone counted
+	 * @param againAt when they can fight the wild one again
+	 */
+	record Mount(Optional<UUID> dragon, long healedAt, int wins, long againAt) {
 		static final Codec<Mount> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.optionalFieldOf("dragon").forGetter(Mount::dragon),
-			Codec.LONG.optionalFieldOf("healed_at", 0L).forGetter(Mount::healedAt)
+			Codec.LONG.optionalFieldOf("healed_at", 0L).forGetter(Mount::healedAt),
+			Codec.INT.optionalFieldOf("wins", 0).forGetter(Mount::wins),
+			Codec.LONG.optionalFieldOf("again_at", 0L).forGetter(Mount::againAt)
 		).apply(i, Mount::new));
-		static final Mount NEW = new Mount(Optional.empty(), 0);
+		static final Mount NEW = new Mount(Optional.empty(), 0, 0, 0);
+
+		Mount with(Optional<UUID> dragon, long healedAt) {
+			return new Mount(dragon, healedAt, wins, againAt);
+		}
+
+		Mount won(long againAt) {
+			return new Mount(dragon, healedAt, Math.max(1, wins) + 1, againAt);
+		}
+
+		Mount wonFirst(long againAt) {
+			return new Mount(dragon, healedAt, 1, againAt);
+		}
 	}
 
 	/**
@@ -213,7 +233,7 @@ final class ElderStory {
 		if (state.dragon.map(elder.getUUID()::equals).orElse(false)) {
 			state = state.wild(null);
 		}
-		remember(server, state.mount(player.getUUID(), new Mount(Optional.of(elder.getUUID()), 0)));
+		remember(server, state.mount(player.getUUID(), state.mount(player.getUUID()).with(Optional.of(elder.getUUID()), 0)));
 		elder.belongTo(player);
 	}
 
@@ -230,7 +250,23 @@ final class ElderStory {
 
 	/** A player's own one fell, and needs time to heal. */
 	static void fell(MinecraftServer server, UUID owner, long healedAt) {
-		remember(server, state(server).mount(owner, new Mount(Optional.empty(), healedAt)));
+		State state = state(server);
+		remember(server, state.mount(owner, state.mount(owner).with(Optional.empty(), healedAt)));
+	}
+
+	/** How often this player has beaten it. */
+	static int wins(ServerPlayer player) {
+		return isFriend(player) ? Math.max(1, state(player.level().getServer()).mount(player.getUUID()).wins) : 0;
+	}
+
+	/** Ticks until this friend can fight the wild one again. */
+	static long untilRematch(MinecraftServer server, UUID player) {
+		return Math.max(0, state(server).mount(player).againAt - server.overworld().getGameTime());
+	}
+
+	/** When someone who wins now can fight it again. */
+	static long nextRematch(MinecraftServer server) {
+		return server.overworld().getGameTime() + Math.max(0, ElderConfig.INSTANCE.rematchDays) * 24000L;
 	}
 
 	/** Brings their dragon to a friend who blows the horn. */
@@ -238,6 +274,9 @@ final class ElderStory {
 		MinecraftServer server = player.level().getServer();
 		if (!isFriend(player)) {
 			return say(player, "unknown");
+		}
+		if (ElderLair.isFightNear(player)) {
+			return say(player, "not_against_its_own");
 		}
 		long left = state(server).mount(player.getUUID()).healedAt - server.overworld().getGameTime();
 		if (left > 0) {

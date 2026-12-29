@@ -153,7 +153,10 @@ public final class OpenBook extends DrawnScreen {
 		for (Part part : Part.values()) {
 			pages.clear();
 			switch (part) {
-				case JOURNEY -> JourneyPages.add(this, pages);
+				case JOURNEY -> {
+					JourneyPages.add(this, pages);
+					ChallengePages.add(this, pages);
+				}
 				case STORY -> StoryPages.add(this, pages);
 				case GUIDE -> GuidePages.add(this, pages);
 				case BAND -> BandPages.add(this, pages);
