@@ -424,7 +424,8 @@ final class Hand {
 					arrive();
 				}
 			} else if (travel > 200 + way * 22) {
-				if (what.must()) {
+				// What is done in the storehouse belongs to no post, and never fails for a chest in the way.
+				if (what.must() || site == null) {
 					arrive();
 				} else {
 					site.leave(what.at, 4000);

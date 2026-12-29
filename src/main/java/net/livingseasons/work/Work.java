@@ -63,7 +63,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Function;
 
 /**
@@ -85,7 +84,7 @@ public final class Work {
 	private static final double REACH = 8;
 	/** How far from the desk a player can still use it, without a storekeeper. */
 	private static final double NEAR_DESK = 12;
-	private static final Map<Villager, Hand> HANDS = new WeakHashMap<>();
+	private static final Map<Villager, Hand> HANDS = new HashMap<>();
 	/** Whose borders are drawn, and until when. */
 	private static final Map<ServerPlayer, Border> BORDERS = new HashMap<>();
 
@@ -129,6 +128,7 @@ public final class Work {
 				borders();
 			}
 			if (server.getTickCount() % 200 == 77) {
+				HANDS.keySet().removeIf(Villager::isRemoved);
 				HomeVillages.all(server).forEach(town -> news(server, town));
 			}
 		});

@@ -49,7 +49,7 @@ Craft a [Settlers' Banner](recipes.md#settlers-banner) and plant it on flat grou
 
 The people of your home village can work for it. Everything they bring goes to one storehouse.
 
-![A farmer and a woodcutter at work](../pictures/workers.jpg)
+![The six workers: farmers, a woodcutter, a fisher, a herder, a gatherer and the storekeeper](../pictures/workers.jpg)
 
 ### In three steps
 
