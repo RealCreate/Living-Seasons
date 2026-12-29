@@ -51,6 +51,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -315,32 +316,45 @@ public final class RobberCamps {
 
 	/** Far from villages, and from whatever players have built or live in. */
 	static boolean isWild(ServerLevel level, BlockPos center, Trip trip) {
+		return tame(level, center, trip) == null;
+	}
+
+	/** What keeps robbers away from here, or null. */
+	static @Nullable String tame(ServerLevel level, BlockPos center, Trip trip) {
 		for (RoadTrips.Stop stop : List.of(trip.from(), trip.to())) {
 			if (Math.hypot(stop.x() - center.getX(), stop.z() - center.getZ()) < FROM_VILLAGE) {
-				return false;
+				return "village";
 			}
 		}
-		if (Towns.isNear(level, center, FROM_VILLAGE) || crowded(level, Vec3.atCenterOf(center))) {
-			return false;
+		if (Towns.isNear(level, center, FROM_VILLAGE)) {
+			return "known village";
+		}
+		if (crowded(level, Vec3.atCenterOf(center))) {
+			return "other camp";
 		}
 		int cx = center.getX() >> 4, cz = center.getZ() >> 4;
 		for (int x = cx - 2; x <= cx + 2; x++) {
 			for (int z = cz - 2; z <= cz + 2; z++) {
 				if (!level.hasChunk(x, z) || level.getChunk(x, z).getInhabitedTime() > LIVED_IN) {
-					return false;
+					return "lived in";
 				}
-				if (Math.abs(x - cx) <= 1 && Math.abs(z - cz) <= 1 && Compat.structuresAt(level.structureManager(), new ChunkPos(x, z)).stream().anyMatch(s -> s.getBoundingBox().maxY() > center.getY() - 12)) {
-					return false;
+				if (Math.abs(x - cx) <= 1 && Math.abs(z - cz) <= 1) {
+					for (StructureStart start : Compat.structuresAt(level.structureManager(), new ChunkPos(x, z))) {
+						// Its own parts count, not the whole box around a village or a mineshaft.
+						if (start.getPieces().stream().anyMatch(p -> p.getBoundingBox().maxY() > center.getY() - 6 && p.getBoundingBox().inflatedBy(4).intersects(center.getX() - 10, center.getZ() - 10, center.getX() + 10, center.getZ() + 10))) {
+							return "structure " + level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
+						}
+					}
 				}
 			}
 		}
 		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
 			ServerPlayer.RespawnConfig bed = player.getRespawnConfig();
 			if (bed != null && bed.respawnData().dimension() == level.dimension() && bed.respawnData().pos().closerThan(center, FROM_BED)) {
-				return false;
+				return "bed";
 			}
 		}
-		return level.getEntitiesOfClass(AbstractVillager.class, new AABB(center).inflate(FROM_VILLAGERS, 64, FROM_VILLAGERS)).isEmpty();
+		return level.getEntitiesOfClass(AbstractVillager.class, new AABB(center).inflate(FROM_VILLAGERS, 64, FROM_VILLAGERS)).isEmpty() ? null : "villagers";
 	}
 
 	static @Nullable Camp build(ServerLevel level, BlockPos center, Direction road, Origin origin) {

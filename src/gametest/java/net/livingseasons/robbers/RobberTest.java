@@ -303,14 +303,14 @@ public class RobberTest implements FabricClientGameTest {
 			server.runCommand("gamemode spectator @p");
 			context.runOnClient(mc -> mc.options.renderDistance().set(12));
 			Trip first = CaravanTest.trip(context, server);
-			var asked = on(server, p -> RoadTrips.from(p.level(), first.from().chunkX(), first.from().chunkZ(), first.from().x(), first.from().z()));
+			var asked = on(server, p -> RoadTrips.from(p.level(), first.to().chunkX(), first.to().chunkZ(), first.to().x(), first.to().z()));
 			for (int i = 0; i < 600 && !asked.isDone(); i++) {
 				context.waitTicks(5);
 			}
 			int camps = 0, stops = 0;
 			List<Trip> trips = asked.join().stream().sorted(java.util.Comparator.comparingInt(t -> -t.length())).limit(5).toList();
 			for (Trip trip : trips) {
-				for (int at = 160; at < trip.length() - 100 && camps < 3 && stops < 14; at += 90) {
+				for (int at = 160; at < trip.length() - 100 && camps < 3 && stops < 14; at += 150) {
 					int i = at;
 					stops++;
 					server.runCommand(String.format(Locale.ROOT, "tp @p %.1f %d %.1f", trip.x()[i], trip.y()[i] + 20, trip.z()[i]));
@@ -340,7 +340,7 @@ public class RobberTest implements FabricClientGameTest {
 				int x = (int) Math.floor(trip.x()[i] - dz / length * off), z = (int) Math.floor(trip.z()[i] + dx / length * off);
 				if (level.isPositionEntityTicking(new BlockPos(x + 16, 0, z + 16)) && level.isPositionEntityTicking(new BlockPos(x - 16, 0, z - 16))) {
 					BlockPos c = CampBuilder.ground(level, x, z);
-					String wrong = !RobberCamps.isWild(level, c, trip) ? "not wild" : Math.abs(c.getY() - trip.y()[i]) > 9 ? "too high or low"
+					String tame = RobberCamps.tame(level, c, trip), wrong = tame != null ? tame : Math.abs(c.getY() - trip.y()[i]) > 9 ? "too high or low"
 						: CampBuilder.wrong(level, c, net.minecraft.core.Direction.getApproximateNearest(trip.x()[i] - x, 0, trip.z()[i] - z));
 					n.merge(wrong == null ? "GOOD" : wrong, 1, Integer::sum);
 				}

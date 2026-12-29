@@ -91,12 +91,21 @@ final class CampBuilder {
 		return wrong(level, center, road) == null;
 	}
 
+	/** Whether something stands here. Trees may grow in between, and the stakes leave gaps for them. */
+	private static boolean isUsed(int r, int f) {
+		return r >= -8 && r <= -3 && f >= -3 && f <= 3 || Math.abs(r) <= 1 && f >= -7 && f <= -4 || r >= 5 && r <= 7 && f >= 1 && f <= 4
+			|| r >= 4 && r <= 8 && f >= -5 && f <= -2 || Math.abs(r) <= 2 && f >= -1 && f <= 3 || f == 5 && (r == -4 || r == 2);
+	}
+
 	/** What is in the way of a camp here, or null. */
 	static @Nullable String wrong(ServerLevel level, BlockPos center, Direction road) {
 		Direction right = road.getClockWise();
 		int low = center.getY(), high = low;
 		for (int f = -BACK; f <= FRONT; f++) {
 			for (int r = -WIDE; r <= WIDE; r++) {
+				if (!isUsed(r, f)) {
+					continue;
+				}
 				BlockPos at = center.relative(right, r).relative(road, f);
 				if (!level.isLoaded(at)) {
 					return "not loaded";
@@ -317,6 +326,9 @@ final class CampBuilder {
 	private void stakes(int r0, int r1, int f) {
 		for (int r = r0; r <= r1; r++) {
 			BlockPos foot = at(r, f);
+			if (!isLand(level.getBlockState(foot.below())) || Math.abs(foot.getY() - center.getY()) > UNEVEN) {
+				continue;
+			}
 			int high = 2 + random.nextInt(2);
 			for (int up = 0; up < high; up++) {
 				set(foot.above(up), log(random.nextInt(4) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG, Direction.UP));

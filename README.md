@@ -113,6 +113,10 @@ A quest line in nine chapters leads from your first village to the End. On the w
 
 Roads link the villages, cross rivers on bridges and go through mountains in mines. Drive your own **cart** along them, from a simple handcart to a dragon wagon with six horses, and meet trader **caravans** on the way. **Runestones** carry you between places you have already found, and their runes glow in the color of the season.
 
+<p><img src="docs/pictures/robber-camp.jpg" alt="A robber camp with a watchtower, a tent and a cage beside a road" width="100%"></p>
+
+**Robbers** camp beside the roads and hold someone from a village. Beat their chief, open the cage, and send them home or let them move in with you.
+
 <p><img src="docs/pictures/carts.jpg" alt="Carts of five levels, pulled by donkeys, horses and llamas, and one with friends on board" width="100%"></p>
 
 <table>
@@ -141,7 +145,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **718 advancements** wait in a trophy hall of their own, each with a reward.
+- **728 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
