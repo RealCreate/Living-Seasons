@@ -127,8 +127,8 @@ public class RobberTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		var road = on(server, p -> RobberCamps.all(p.level()).stream().filter(k -> k.center.equals(c)).findFirst().orElseThrow().road);
 		double yaw = Math.toRadians(road.toYRot());
-		double[][] spots = {{0, 17, 6, 0, -2}, {-11, 11, 5, 0, 0}, {1.5, -1.5, 2.2, 0, -6}, {13, 9, 9, 0, 0}};
-		String[] names = {"front", "side", "cage", "tower"};
+		double[][] spots = {{0, 21, 6, 0, -2}, {-17, 15, 11, 0, 0}, {2.5, 1.5, 3.2, 0, -6}, {17, 13, 12, 0, 0}, {5, 2, 3.4, -9, 0}, {0, -20, 12, 0, 0}, {0, 7, 3.4, 0, -4}};
+		String[] names = {"front", "side", "cage", "tower", "tent", "back", "inside"};
 		for (int i = 0; i < spots.length; i++) {
 			double[] s = spots[i];
 			double x = c.getX() + 0.5 - Math.sin(yaw) * s[1] - Math.cos(yaw) * s[0], z = c.getZ() + 0.5 + Math.cos(yaw) * s[1] - Math.sin(yaw) * s[0];
@@ -249,7 +249,7 @@ public class RobberTest implements FabricClientGameTest {
 			for (int i = 0; i < before.size(); i++) {
 				if (!before.get(i).is(after.get(i).getBlock())) {
 					wrong++;
-					log("At " + (-14 + i % 29) + " " + (146 + i / 29 % 17) + " " + (-32 + i / 29 / 17) + " was " + before.get(i) + ", is " + after.get(i));
+					log("At " + (-17 + i % 35) + " " + (146 + i / 35 % 25) + " " + (-32 + i / 35 / 25) + " was " + before.get(i) + ", is " + after.get(i));
 				}
 			}
 			check(wrong == 0, wrong + " blocks are not as they were");
@@ -387,7 +387,7 @@ public class RobberTest implements FabricClientGameTest {
 	private static List<BlockState> land(ServerPlayer p) {
 		ServerLevel level = p.level();
 		List<BlockState> out = new ArrayList<>();
-		for (BlockPos pos : BlockPos.betweenClosed(-14, 146, -32, 14, 162, -4)) {
+		for (BlockPos pos : BlockPos.betweenClosed(-17, 146, -32, 17, 170, 2)) {
 			out.add(level.getBlockState(pos));
 		}
 		return out;

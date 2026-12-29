@@ -1,0 +1,1 @@
+{"parent":"livingseasons:below/smithy","display":{"icon":{"id":"minecraft:anvil"},"title":"Strike While It's Hot","description":"Hire a smith","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

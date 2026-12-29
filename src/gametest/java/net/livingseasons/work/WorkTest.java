@@ -62,6 +62,10 @@ public class WorkTest implements FabricClientGameTest {
 			}
 			arrive(context, server);
 			prepare(context, server);
+			if (part.equals("mine")) {
+				mine(context, server);
+				return;
+			}
 			pages(context, server);
 			if (part.equals("photo")) {
 				photo(context, server);
@@ -150,9 +154,9 @@ public class WorkTest implements FabricClientGameTest {
 		on(server, p -> {
 			ServerLevel level = p.level();
 			p.setPos(x + 0.5, y, z - 14 + 0.5);
-			String refused = VillageBuilder.refuse(level, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
+			String refused = VillageBuilder.refuse(level, VillageBuilder.What.STOREHOUSE, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
 			check(refused == null, "A storehouse fits here: " + refused);
-			BlockPos desk = VillageBuilder.build(level, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
+			BlockPos desk = VillageBuilder.build(level, VillageBuilder.What.STOREHOUSE, town, new BlockPos(x, y, z - 10), Direction.SOUTH);
 			check(level.getBlockState(desk).is(Work.DESK), "It has a desk at " + desk);
 			Work.placedDesk(p, desk, false);
 			Works works = Works.of(level.getServer(), town.id());
@@ -242,9 +246,9 @@ public class WorkTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.BoardAsk(Items.AIR, -1)));
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof BoardScreen), "The job board");
-		click(context, 29, 75);
+		click(context, 29, 61);
 		context.waitTicks(8);
-		click(context, 29, 75);
+		click(context, 29, 61);
 		context.waitTicks(8);
 		shot(context, "work_board", false);
 		check(on(server, p -> Works.of(p.level().getServer(), town.id()).orders().equals(Map.of(Items.WHEAT, 64))), "64 wheat after two clicks");
@@ -379,6 +383,172 @@ public class WorkTest implements FabricClientGameTest {
 			return 0;
 		});
 		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	/** A mine and a smithy, with three miners and a smith: they dig, smelt, and look after the tools. */
+	private void mine(ClientGameTestContext context, TestServerContext server) {
+		int x = place.getX(), y = place.getY(), z = place.getZ();
+		BlockPos top = on(server, p -> {
+			ServerLevel level = p.level();
+			// Over the field, whose place is flat.
+			for (Object[] o : new Object[][]{{Plans.MINE, x - 2, z + 7}, {Plans.SMITHY, x - 15, z + 1}}) {
+				BlockPos at = new BlockPos((int) o[1], y, (int) o[2]);
+				ItemStack stack = new ItemStack((Item) o[0]);
+				p.setPos(at.getX() + 0.5, y, at.getZ() - 2);
+				p.setYRot(0);
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at.below()), Direction.UP, at.below(), false);
+				BlockPos shaft = VillageBuilder.shaft(level, town, at, Direction.SOUTH);
+				if (o[0] == Plans.MINE) {
+					// An old mineshaft would be in the way. Players just take another place.
+					Mine there = new Mine(shaft, net.minecraft.world.level.block.Rotation.NONE, List.of());
+					log("Below: " + there.refuse(level));
+					var b = there.bounds(level);
+					for (BlockPos q : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() - 2, b.maxZ())) {
+						if (!level.getBlockState(q).isAir() && !net.livingseasons.worldgen.WorldgenBlocks.isNatural(level.getBlockState(q))) {
+							level.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+						}
+					}
+				}
+				log("Step " + net.livingseasons.people.Step.of(level, town) + ", house refused: " + VillageBuilder.refuse(level, o[0] == Plans.MINE ? VillageBuilder.What.MINE : VillageBuilder.What.SMITHY, town, at, Direction.SOUTH)
+					+ ", mine refused: " + new Mine(shaft, net.minecraft.world.level.block.Rotation.NONE, List.of()).refuse(level));
+				stack.useOn(new net.minecraft.world.item.context.UseOnContext(level, p, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit));
+			}
+			Works works = Works.of(level.getServer(), town.id());
+			check(works.mines().size() == 1, "A mine from the plans: " + works.mines());
+			check(works.posts().stream().anyMatch(q -> q.job() == Job.MINER && works.mine(q.pos()) != null) && works.posts().stream().anyMatch(q -> q.job() == Job.SMITH), "Both have a post: " + works.posts());
+			List<Villager> free = new ArrayList<>(HomeVillages.people(level.getServer(), town.id()).stream().filter(v -> !v.isBaby()).toList());
+			Object[][] jobs = {{Job.MINER, Items.DIAMOND_PICKAXE, 9000}, {Job.MINER, Items.IRON_PICKAXE, 400}, {Job.MINER, Items.AIR, 0}, {Job.SMITH, Items.AIR, 400}, {Job.FARMER, Items.AIR, 0}, {Job.WOODCUTTER, Items.IRON_AXE, 0}};
+			for (int i = 0; i < jobs.length; i++) {
+				Villager v = free.get(i);
+				Job job = (Job) jobs[i][0];
+				v.setAttached(Work.WORKER, new Worker(job, Map.of(job, (int) jobs[i][2]), false, -1));
+				ItemStack tool = new ItemStack((Item) jobs[i][1]);
+				if (job == Job.WOODCUTTER) {
+					tool.setDamageValue(200);
+				}
+				v.setAttached(Work.TOOL, tool);
+				v.stopSleeping();
+				v.teleportTo(x - 6 + 2 * i, y, z + 4);
+			}
+			Store store = store(p);
+			for (Object[] o : new Object[][]{{Items.RAW_IRON, 60}, {Items.COAL, 20}, {Items.OAK_LOG, 32}, {Items.BREAD, 64}, {Items.SAND, 32}}) {
+				store.put(new ItemStack((Item) o[0], (int) o[1]));
+			}
+			works.order(Items.GLASS, 32).save(level.getServer());
+			return works.mines().getFirst().top();
+		});
+		server.runCommand("gamemode spectator @p");
+		int[][] outside = {{x + 7, y + 4, z + 2, 35, 15}, {x - 15, y + 3, z - 7, 0, 15}, {x + 12, y + 7, z + 4, 60, 25}};
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = Float.parseFloat(System.getenv().getOrDefault("LS_SPEED", "4"));
+		int rounds = Integer.parseInt(System.getenv().getOrDefault("LS_ROUNDS", "14"));
+		for (int i = 0; i < rounds; i++) {
+			int[] v = outside[i % outside.length];
+			server.runCommand("tp @p " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] + " " + v[4]);
+			server.runCommand("time set 2000");
+			context.waitTicks(600);
+			shot(context, "mine_out_" + i, true);
+			on(server, p -> {
+				Mine mine = Works.of(p.level().getServer(), town.id()).mines().getFirst();
+				log("Round: " + mine.dug() + " of " + mine.levels(p.level()) + " levels");
+				for (Villager w : hands(p)) {
+					Worker me = w.getAttachedOrThrow(Work.WORKER);
+					log("  " + People.of(w).fullName() + " " + me.job() + " xp " + me.xp() + " at " + w.blockPosition().subtract(mine.top()).toShortString() + ": " + Work.doing(w).getString() + " tool " + w.getAttachedOrElse(Work.TOOL, ItemStack.EMPTY)
+						+ " bag " + w.getAttachedOrElse(Work.BAG, List.of()));
+				}
+				return 0;
+			});
+			for (int side = 0; side < 3; side++) {
+				int who = side;
+				on(server, p -> {
+					Villager m = hands(p).stream().filter(h -> h.getAttachedOrThrow(Work.WORKER).job() == Job.MINER).toList().get(who);
+					double turn = Math.toRadians(m.yBodyRot + 180);
+					p.teleportTo(p.level(), m.getX() - Math.sin(turn) * 1.8, m.getY() + 0.6, m.getZ() + Math.cos(turn) * 1.8, java.util.Set.of(), m.yBodyRot, 15, true);
+					return 0;
+				});
+				context.waitTicks(5);
+				shot(context, "mine_in_" + i + "_" + side, true);
+			}
+		}
+		tell(server);
+		// Looking down the shaft, along the first level, and the page.
+		String[] looks = {"tp @p %d %d %d -45 60".formatted(top.getX() - 2, top.getY() + 1, top.getZ() - 2), "tp @p %d %d %d 135 40".formatted(top.getX() + 2, top.getY() - 5, top.getZ() + 2), "tp @p %d %d %d -45 -50".formatted(top.getX() - 1, top.getY() - 11, top.getZ() - 1), "tp @p %d %d %d -90 5".formatted(top.getX() - 5, top.getY() - 11, top.getZ() - 5),
+			"tp @p %d %d %d 0 5".formatted(top.getX() + 5, top.getY() - 11, top.getZ() - 5), "tp @p %d %d %d -45 20".formatted(top.getX() - 2, top.getY() - 11, top.getZ() - 2)};
+		for (int i = 0; i < looks.length; i++) {
+			server.runCommand(looks[i]);
+			context.waitTicks(10);
+			shot(context, "mine_look_" + i, true);
+		}
+		if (System.getenv("LS_BIG") != null) {
+			portraits(context, server);
+			int sx = x - 19, sz = z + 3;
+			String[] smithy = {"tp @p %d %d %d -25 12".formatted(sx + 2, y + 1, sz - 5), "tp @p %d %d %d 25 15".formatted(sx + 8, y + 2, sz - 6), "tp @p %d.3 %d.2 %d.5 -50 20".formatted(sx + 1, y + 1, sz + 1)};
+			for (int i = 0; i < 9; i++) {
+				server.runCommand(smithy[i % 3]);
+				context.waitTicks(40);
+				shot(context, "photo_smithy_" + i, true);
+			}
+			String[] around = {"tp @p %d %d %d 140 12".formatted(top.getX() + 10, top.getY() + 4, top.getZ() + 12), "tp @p %d %d %d 35 25".formatted(top.getX() + 9, top.getY() + 5, top.getZ() - 10), "tp @p %d %d %d -140 10".formatted(top.getX() - 9, top.getY() + 3, top.getZ() + 11),
+				"tp @p %d %d %d 180 35".formatted(top.getX(), top.getY() + 5, top.getZ() + 6)};
+			for (int i = 0; i < around.length; i++) {
+				server.runCommand(around[i]);
+				context.waitTicks(20);
+				shot(context, "photo_mine_" + i, true);
+			}
+		}
+		server.runCommand("gamemode creative @p");
+		on(server, p -> {
+			BlockPos post = Works.of(p.level().getServer(), town.id()).posts().stream().filter(q -> q.job() == Job.MINER).findFirst().orElseThrow().pos();
+			p.teleportTo(post.getX() + 0.5, post.getY(), post.getZ() - 1.5);
+			Work.openPost(p, post);
+			return 0;
+		});
+		context.waitTicks(10);
+		shot(context, "mine_page", false);
+		on(server, p -> {
+			Mine mine = Works.of(p.level().getServer(), town.id()).mines().getFirst();
+			check(mine.dug(0) > Mine.LOOP, "The shaft reaches the first level: " + mine.dug());
+			check(store(p).count(Items.IRON_INGOT) > 0, "Iron from the smith");
+			check(hands(p).stream().allMatch(w -> !w.getAttachedOrThrow(Work.WORKER).job().usesTool() || !w.getAttachedOrElse(Work.TOOL, ItemStack.EMPTY).isEmpty()), "Everyone has a tool from the smith");
+			return 0;
+		});
+		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
+	}
+
+	/** Every miner from the side, from where nothing is in the way. */
+	private void portraits(ClientGameTestContext context, TestServerContext server) {
+		net.livingseasons.villagers.VillagerConfig.INSTANCE.workSpeed = 1;
+		context.runOnClient(mc -> mc.options.fov().set(60));
+		for (int round = 0; round < 5; round++) {
+			for (int n = 0; n < 4; n++) {
+				int who = n;
+				boolean seen = on(server, p -> {
+					List<Villager> all = hands(p).stream().filter(h -> h.getAttachedOrThrow(Work.WORKER).job() == (who < 3 ? Job.MINER : Job.SMITH)).toList();
+					if (who % 3 >= all.size()) {
+						return false;
+					}
+					Villager m = all.get(who % 3);
+					for (int turn : new int[]{45, -45, 75, -75, 110, -110, 150, -150}) {
+						for (double far = 3; far > 1.4; far -= 0.5) {
+							double a = Math.toRadians(m.yBodyRot + turn);
+							var eye = m.getEyePosition().add(-Math.sin(a) * far, 0.5, Math.cos(a) * far);
+							var hit = p.level().clip(new net.minecraft.world.level.ClipContext(m.getEyePosition(), eye.add(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, m));
+							if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+								p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), (float) Math.toDegrees(a) + 180, 15, true);
+								return true;
+							}
+						}
+					}
+					return false;
+				});
+				if (seen) {
+					context.waitTicks(4);
+					shot(context, "photo_" + (n < 3 ? "miner_" + n : "smith") + "_" + round, true);
+				}
+			}
+			context.waitTicks(100);
+		}
+		context.runOnClient(mc -> mc.options.fov().set(70));
 	}
 
 	private void away(ClientGameTestContext context, TestServerContext server) {

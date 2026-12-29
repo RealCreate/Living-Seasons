@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "K": "minecraft:iron_pickaxe",
+    "L": "#minecraft:logs",
+    "E": "minecraft:emerald_block",
+    "C": "minecraft:iron_chain",
+    "N": "minecraft:lantern"
+  },
+  "pattern": [
+    "PKP",
+    "LEL",
+    "CNC"
+  ],
+  "result": {
+    "id": "livingseasons:mine_plans"
+  }
+}

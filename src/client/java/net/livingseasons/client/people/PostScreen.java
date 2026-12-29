@@ -8,6 +8,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Arrays;
+import java.util.List;
+
 /** A work post: who works here, and how far their place reaches. */
 public final class PostScreen extends BookScreen {
 	private PostPage page;
@@ -33,12 +36,17 @@ public final class PostScreen extends BookScreen {
 
 	@Override
 	void build() {
-		for (int i = 0; i < Job.OUTSIDE.length; i++) {
-			Job job = Job.OUTSIDE[i];
-			addRenderableWidget(new ItemButton(LEFT + 8 + i * 32, 58, new ItemStack(job.icon), null, (right, shift) -> set(job, page.radius(), job != Job.FARMER)) {
+		if (page.depth() >= 0) {
+			addRenderableWidget(new WordButton(RIGHT + 42, 192, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
+			return;
+		}
+		List<Job> jobs = Arrays.stream(Job.OUTSIDE).filter(j -> j != Job.MINER).toList();
+		for (int i = 0; i < jobs.size(); i++) {
+			Job job = jobs.get(i);
+			addRenderableWidget(new ItemButton(LEFT + 8 + i * 26, 58, new ItemStack(job.icon), null, (right, shift) -> set(job, page.radius(), job != Job.FARMER)) {
 				@Override
-				java.util.List<Component> lines() {
-					return java.util.List.of(gold(Component.translatable(job.key())), plain(Component.translatable(job.key() + ".place")));
+				List<Component> lines() {
+					return List.of(gold(Component.translatable(job.key())), plain(Component.translatable(job.key() + ".place")));
 				}
 
 				@Override
@@ -63,16 +71,11 @@ public final class PostScreen extends BookScreen {
 
 	@Override
 	void drawPages(GuiGraphicsExtractor g) {
-		title(g, Component.translatable("block.livingseasons.work_post"), LEFT);
-		g.text(font, Component.translatable("livingseasons.post.job"), LEFT + 6, 44, Seals.FADED, false);
-		g.text(font, Component.translatable("livingseasons.post.size"), LEFT + 6, 90, Seals.FADED, false);
-		int wide = page.radius() * 2 + 1;
-		Seals.centered(g, font, Component.translatable("livingseasons.post.blocks", wide, wide), LEFT + PAGE_W / 2, 109, Seals.INK);
-		if (grows()) {
-			g.text(font, Component.translatable("livingseasons.post.grow"), LEFT + 6, 132, Seals.FADED, false);
+		if (page.depth() >= 0) {
+			mine(g);
+		} else {
+			place(g);
 		}
-		text(g, Component.translatable("livingseasons.post.edge"), LEFT + 6, 172, PAGE_W - 12, Seals.FADED, 4);
-
 		title(g, Component.translatable(page.job().key()), RIGHT);
 		int y = text(g, Component.translatable(page.job().key() + ".place"), RIGHT + 6, 44, PAGE_W - 12, Seals.INK, 6) + 6;
 		if (page.workers().isEmpty()) {
@@ -84,5 +87,37 @@ public final class PostScreen extends BookScreen {
 		for (int i = 0; i < page.workers().size() && y < 180; i++, y += 10) {
 			g.text(font, Seals.cut(font, page.workers().get(i), PAGE_W - 16), RIGHT + 10, y, Seals.INK, false);
 		}
+	}
+
+	/** A drawing of the mine: its shaft as deep as it is, with the levels that are done. */
+	private void mine(GuiGraphicsExtractor g) {
+		title(g, Component.translatable("livingseasons.mine"), LEFT);
+		int top = 48, high = 142, x = LEFT + 26, all = Math.max(1, page.levels() * 12);
+		g.fill(LEFT + 6, top, LEFT + 60, top + high, 0xFF8E7D66);
+		g.fill(LEFT + 6, top, LEFT + 60, top + 3, 0xFF6E8A48);
+		int deep = Math.clamp((long) page.depth() * high / all, 0, high);
+		g.fill(x, top, x + 14, top + deep, 0xFF2E2620);
+		for (int i = 1; i <= page.levels(); i++) {
+			int y = top + i * high / page.levels();
+			if (page.depth() >= i * 12) {
+				g.fill(i <= page.done() ? LEFT + 10 : LEFT + 20, y - 5, i <= page.done() ? LEFT + 56 : x, y - 1, 0xFF2E2620);
+			}
+			g.text(font, Component.literal(String.valueOf(i)), LEFT + 64, y - 9, i <= page.done() ? Seals.GREEN : Seals.FADED, false);
+		}
+		int y = text(g, Component.translatable("livingseasons.mine.depth", page.depth()), LEFT + 78, 50, PAGE_W - 80, Seals.INK, 3) + 5;
+		y = text(g, Component.translatable("livingseasons.mine.levels", page.done(), page.levels()), LEFT + 78, y, PAGE_W - 80, Seals.INK, 3) + 5;
+		text(g, Component.translatable("livingseasons.mine.about"), LEFT + 78, y, PAGE_W - 80, Seals.FADED, 11);
+	}
+
+	private void place(GuiGraphicsExtractor g) {
+		title(g, Component.translatable("block.livingseasons.work_post"), LEFT);
+		g.text(font, Component.translatable("livingseasons.post.job"), LEFT + 6, 44, Seals.FADED, false);
+		g.text(font, Component.translatable("livingseasons.post.size"), LEFT + 6, 90, Seals.FADED, false);
+		int wide = page.radius() * 2 + 1;
+		Seals.centered(g, font, Component.translatable("livingseasons.post.blocks", wide, wide), LEFT + PAGE_W / 2, 109, Seals.INK);
+		if (grows()) {
+			g.text(font, Component.translatable("livingseasons.post.grow"), LEFT + 6, 132, Seals.FADED, false);
+		}
+		text(g, Component.translatable("livingseasons.post.edge"), LEFT + 6, 172, PAGE_W - 12, Seals.FADED, 4);
 	}
 }

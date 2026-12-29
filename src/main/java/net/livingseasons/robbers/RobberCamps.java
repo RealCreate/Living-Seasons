@@ -76,7 +76,7 @@ public final class RobberCamps {
 	private static final int APART = 500, FROM_VILLAGE = 130, FROM_BED = 160, FROM_VILLAGERS = 72;
 	/** How far away from the player it comes up. */
 	private static final int NEAR = 60, FAR = 150;
-	private static final int FROM_ROAD = 14, FROM_ROAD_MOST = 34;
+	private static final int FROM_ROAD = 17, FROM_ROAD_MOST = 36;
 	/** Land where players have spent more than this many ticks is theirs. */
 	private static final int LIVED_IN = 20 * 60 * 25;
 	private static final int SEEN = 46, HEARD = 220;

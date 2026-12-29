@@ -583,6 +583,99 @@ class Landmarks extends Homes {
 		window(7, 2, 0, Direction.NORTH, 1, false);
 	}
 
+	/** What stands over the shaft of a mine: a roof on posts, with a railing around the hole. Its middle is at 5, 5, and the floor is as high as the ground. */
+	void mine() {
+		Box box = new Box(1, 1, 9, 9);
+		for (int x = 1; x <= 9; x++) {
+			for (int z = 1; z <= 9; z++) {
+				plan.foot(x, z);
+				int r = Math.max(Math.abs(x - 5), Math.abs(z - 5));
+				if (r > 2) {
+					plan.set(x, -1, z, style.foot().at(plan.patch(x, -1, z, 1)));
+				}
+				if (r == 3 && !(x == 3 && z == 2)) {
+					plan.set(x, 0, z, style.fence());
+				}
+			}
+		}
+		around(box, (x, z, i, length, out) -> {
+			if (i == 0 || i == length - 1) {
+				plan.set(x, 0, z, style.foot().at(plan.patch(x, 0, z, 1)));
+				for (int y = 1; y <= 4; y++) {
+					plan.set(x, y, z, log(style.post(), Direction.Axis.Y));
+				}
+			} else {
+				plan.set(x, 4, z, log(style.beam(), out.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z));
+				if (i == 1 || i == length - 2) {
+					Direction side = out.getAxis() == Direction.Axis.Z ? i == 1 ? Direction.WEST : Direction.EAST : i == 1 ? Direction.NORTH : Direction.SOUTH;
+					plan.set(x, 3, z, HousePlan.stair(style.vergeStairs(), side, true));
+				}
+			}
+		});
+		roofs.add(new Roof(box, 4, false, true, true));
+		roof();
+		for (int x = 1; x <= 9; x++) {
+			plan.set(x, 4, 5, log(style.beam(), Direction.Axis.X));
+		}
+		// The rope for the baskets hangs from the beam, all the way down.
+		for (int y = 0; y <= 3; y++) {
+			plan.set(5, y, 5, Blocks.IRON_CHAIN);
+		}
+		hang(3, 3, 5);
+		hang(7, 3, 5);
+		plan.set(7, 0, 1, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.MINER));
+	}
+
+	/** A forge that is open to the street: furnaces under a chimney, an anvil in the middle, tools along the walls. */
+	void smithy() {
+		Box box = new Box(0, 0, 8, 6);
+		base(box);
+		storey(box, 1, 3, style.lower(), true);
+		for (int x = 1; x <= 7; x++) {
+			for (int z = 1; z <= 5; z++) {
+				plan.set(x, 0, z, style.foot().at(plan.patch(x, 0, z, 1)));
+			}
+			if (x != 4) {
+				for (int y = 1; y <= 3; y++) {
+					plan.set(x, y, 0, y == 1 && x != 3 && x != 5 ? style.fence().defaultBlockState() : Blocks.AIR.defaultBlockState());
+				}
+			} else {
+				for (int y = 1; y <= 3; y++) {
+					plan.set(x, y, 0, Blocks.AIR);
+				}
+			}
+		}
+		roofs.add(new Roof(box, 4, true, true, true));
+		roof();
+		for (int x = 3; x <= 5; x++) {
+			plan.set(x, 0, 0, style.foot().at(plan.patch(x, 0, 0, 1)));
+			plan.set(x, 0, -1, HousePlan.stair(style.lintel(), Direction.SOUTH, false));
+			plan.foot(x, -1);
+		}
+		chimney(3, 7, Direction.SOUTH, 9);
+		for (int x = 2; x <= 4; x++) {
+			for (int y = 1; y <= 3; y++) {
+				plan.set(x, y, 6, style.chimney().at(plan.patch(x, y, 6, 5)));
+			}
+		}
+		plan.set(2, 1, 5, Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.NORTH));
+		plan.set(3, 1, 5, style.chimney().at(0.5));
+		plan.set(4, 1, 5, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.NORTH));
+		for (int x = 2; x <= 4; x++) {
+			plan.set(x, 2, 5, HousePlan.slab(style.lintelSlab(), false));
+		}
+		plan.set(5, 1, 3, Blocks.ANVIL.defaultBlockState().setValue(net.minecraft.world.level.block.AnvilBlock.FACING, Direction.NORTH));
+		plan.set(7, 1, 5, Blocks.SMITHING_TABLE);
+		plan.set(6, 1, 5, Blocks.CRAFTING_TABLE);
+		plan.set(7, 1, 3, Blocks.GRINDSTONE.defaultBlockState().setValue(net.minecraft.world.level.block.GrindstoneBlock.FACING, Direction.WEST)
+			.setValue(net.minecraft.world.level.block.GrindstoneBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+		plan.set(1, 1, 3, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+		window(0, 2, 3, Direction.WEST, 1, true);
+		window(8, 2, 3, Direction.EAST, 1, true);
+		hang(4, 3, 2);
+		plan.set(7, 1, 1, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.SMITH));
+	}
+
 	/** A storehouse: the walls of a barn, with shelves of barrels on one side, chests on the other and a desk at the end. */
 	void store() {
 		int w = 9, d = 11;

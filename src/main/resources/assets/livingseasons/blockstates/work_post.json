@@ -74,6 +74,36 @@
 		"facing=west,job=herder": {
 			"model": "livingseasons:block/work_post_herder",
 			"y": 270
+		},
+		"facing=north,job=miner": {
+			"model": "livingseasons:block/work_post_miner"
+		},
+		"facing=east,job=miner": {
+			"model": "livingseasons:block/work_post_miner",
+			"y": 90
+		},
+		"facing=south,job=miner": {
+			"model": "livingseasons:block/work_post_miner",
+			"y": 180
+		},
+		"facing=west,job=miner": {
+			"model": "livingseasons:block/work_post_miner",
+			"y": 270
+		},
+		"facing=north,job=smith": {
+			"model": "livingseasons:block/work_post_smith"
+		},
+		"facing=east,job=smith": {
+			"model": "livingseasons:block/work_post_smith",
+			"y": 90
+		},
+		"facing=south,job=smith": {
+			"model": "livingseasons:block/work_post_smith",
+			"y": 180
+		},
+		"facing=west,job=smith": {
+			"model": "livingseasons:block/work_post_smith",
+			"y": 270
 		}
 	}
 }

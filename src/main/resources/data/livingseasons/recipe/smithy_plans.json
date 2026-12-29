@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "B": "minecraft:bricks",
+    "I": "minecraft:iron_block",
+    "E": "minecraft:emerald_block",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "PIP",
+    "BEB",
+    "FBF"
+  ],
+  "result": {
+    "id": "livingseasons:smithy_plans"
+  }
+}

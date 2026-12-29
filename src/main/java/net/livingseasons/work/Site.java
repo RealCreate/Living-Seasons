@@ -17,6 +17,7 @@ final class Site {
 	private static final int MOST = 500;
 
 	final ServerLevel level;
+	final String town;
 	Post post;
 	private List<Chore> chores = List.of();
 	private long looked = -1000;
@@ -27,7 +28,8 @@ final class Site {
 	/** Those who work here now. */
 	final Set<Hand> crew = new HashSet<>();
 
-	private Site(ServerLevel level, Post post) {
+	private Site(ServerLevel level, Post post, String town) {
+		this.town = town;
 		this.level = level;
 		this.post = post;
 	}
@@ -36,10 +38,14 @@ final class Site {
 		OPEN.clear();
 	}
 
-	static Site of(ServerLevel level, Post post) {
-		Site site = OPEN.computeIfAbsent(level.dimension().identifier() + "/" + post.pos().asLong(), k -> new Site(level, post));
-		if (site.level != level) {
-			site = new Site(level, post);
+	Works works() {
+		return Works.of(level.getServer(), town);
+	}
+
+	static Site of(ServerLevel level, Post post, String town) {
+		Site site = OPEN.computeIfAbsent(level.dimension().identifier() + "/" + post.pos().asLong(), k -> new Site(level, post, town));
+		if (site.level != level || !site.town.equals(town)) {
+			site = new Site(level, post, town);
 			OPEN.put(level.dimension().identifier() + "/" + post.pos().asLong(), site);
 		}
 		if (!site.post.equals(post)) {
@@ -76,6 +82,11 @@ final class Site {
 	void done(Chore chore) {
 		taken.remove(chore.at);
 		chores.remove(chore);
+	}
+
+	/** Looks around again the next time someone asks. */
+	void again() {
+		looked = -1000;
 	}
 
 	void leave(BlockPos pos, int ticks) {

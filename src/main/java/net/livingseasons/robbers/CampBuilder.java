@@ -14,7 +14,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -45,7 +48,7 @@ import java.util.Map;
  * It only stands on untouched ground, and remembers every block it replaced.
  */
 final class CampBuilder {
-	static final int WIDE = 9, BACK = 9, FRONT = 6;
+	static final int WIDE = 12, BACK = 10, FRONT = 9;
 	private static final int UNEVEN = 4;
 	static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, LivingSeasons.id("chests/robber_camp"));
 
@@ -93,8 +96,8 @@ final class CampBuilder {
 
 	/** Whether something stands here. Trees may grow in between, and the stakes leave gaps for them. */
 	private static boolean isUsed(int r, int f) {
-		return r >= -8 && r <= -3 && f >= -3 && f <= 3 || Math.abs(r) <= 1 && f >= -7 && f <= -4 || r >= 5 && r <= 7 && f >= 1 && f <= 4
-			|| r >= 4 && r <= 8 && f >= -5 && f <= -2 || Math.abs(r) <= 2 && f >= -1 && f <= 3 || f == 5 && (r == -4 || r == 2);
+		return r >= -10 && r <= -4 && f >= -3 && f <= 3 || Math.abs(r) <= 3 && f >= -8 && f <= 3 || r >= 5 && r <= 7 && f >= 3 && f <= 5
+			|| r >= 5 && r <= 9 && f >= -5 && f <= -1;
 	}
 
 	/** What is in the way of a camp here, or null. */
@@ -185,174 +188,430 @@ final class CampBuilder {
 	}
 
 	List<Placed> build() {
-		set(center.below(), Blocks.HAY_BLOCK.defaultBlockState());
-		set(center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
-		tent();
-		cage();
+		wear();
+		fire();
+		chiefsTent();
+		wagon();
 		tower();
 		stash();
-		// Logs to sit on.
-		for (int i = -1; i <= 1; i++) {
-			set(at(i, 3), log(Blocks.STRIPPED_SPRUCE_LOG, right));
-		}
-		set(at(-2, 1), Blocks.CAULDRON.defaultBlockState());
-		stakes(-8, -4, -8);
-		stakes(3, 8, -8);
-		stakes(-9, -9, -6);
-		stakes(9, 9, -7);
-		banner(at(-4, 5));
-		banner(at(2, 5));
+		smallTent();
+		gate();
+		palisade();
 		shapes();
 		return List.copyOf(placed.values());
 	}
 
-	/** Patched cloth over a ridge pole, open toward the fire. */
-	private void tent() {
-		int y = level(-8, -4, -3, 3);
-		Block[] cloth = {Blocks.WOOL.pick(DyeColor.BROWN), Blocks.WOOL.pick(DyeColor.GRAY), Blocks.WOOL.pick(DyeColor.BROWN), Blocks.WOOL.pick(DyeColor.GREEN)};
-		Block[] steps = {Blocks.WOOL_STAIRS.pick(DyeColor.BROWN), Blocks.WOOL_STAIRS.pick(DyeColor.GRAY), Blocks.WOOL_STAIRS.pick(DyeColor.BROWN), Blocks.WOOL_STAIRS.pick(DyeColor.GREEN)};
-		for (int r = -8; r <= -4; r++) {
+	private Direction left() {
+		return right.getOpposite();
+	}
+
+	private Direction back() {
+		return road.getOpposite();
+	}
+
+	/** Stairs that are high on one side. */
+	private static BlockState stairs(Block block, Direction high, boolean upsideDown) {
+		return block.defaultBlockState().setValue(StairBlock.FACING, high).setValue(StairBlock.HALF, upsideDown ? Half.TOP : Half.BOTTOM);
+	}
+
+	/** A trapdoor that lies flat against something, and shows to one side. */
+	private static BlockState shutter(Block block, Direction to) {
+		return block.defaultBlockState().setValue(TrapDoorBlock.FACING, to).setValue(TrapDoorBlock.OPEN, true);
+	}
+
+	private static BlockState carpet(DyeColor color) {
+		return Blocks.CARPET.pick(color).defaultBlockState();
+	}
+
+	private static BlockState fence() {
+		return Blocks.DARK_OAK_FENCE.defaultBlockState();
+	}
+
+	private static BlockState lantern(boolean hanging) {
+		return Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, hanging);
+	}
+
+	private Block pick(Block... blocks) {
+		return blocks[random.nextInt(blocks.length)];
+	}
+
+	/** Sailcloth: dirty at the hem, bleached at the top. */
+	private DyeColor canvas(int up) {
+		return up <= 0 ? DyeColor.BROWN : up == 1 || random.nextInt(9) == 0 ? DyeColor.LIGHT_GRAY : DyeColor.WHITE;
+	}
+
+	/** Feet and carts have worn the grass down around the fire and out to the gate. */
+	private void wear() {
+		for (int f = -BACK; f <= FRONT + 2; f++) {
+			for (int r = -WIDE; r <= WIDE; r++) {
+				double way = f > 0 ? Math.abs(r) / 2.4 : 9, around = Math.hypot(r / 1.25, f + 0.5) / 5.6;
+				double worn = Math.min(way, around) + random.nextDouble() * 0.5;
+				BlockPos top = at(r, f);
+				if (worn > 1.15 || !level.getBlockState(top.below()).is(BlockTags.GRASS_BLOCKS)) {
+					continue;
+				}
+				Block ground = worn < 0.75 ? pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL) : pick(Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.DIRT_PATH);
+				for (BlockPos p = top.above(); p.getY() >= top.getY(); p = p.below()) {
+					if (!level.getBlockState(p).isAir() && !level.getBlockState(p).is(BlockTags.LEAVES)) {
+						set(p, Blocks.AIR.defaultBlockState());
+					}
+				}
+				set(top.below(), ground.defaultBlockState());
+			}
+		}
+	}
+
+	/** A ring of stones, a spit over the flames, and seats all around. */
+	private void fire() {
+		set(center.below(), Blocks.HAY_BLOCK.defaultBlockState());
+		set(center, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+		for (int r = -1; r <= 1; r++) {
+			for (int f = -1; f <= 1; f++) {
+				if (r != 0 && f != 0) {
+					set(at(r, f), slab(pick(Blocks.COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.ANDESITE_SLAB), false));
+				} else if (f != 0) {
+					set(at(r, f), pick(Blocks.COBBLESTONE_SLAB, Blocks.ANDESITE_SLAB).defaultBlockState());
+				}
+			}
+		}
+		for (int r : new int[]{-1, 1}) {
+			for (int up = 0; up < 2; up++) {
+				set(center.relative(right, r).above(up), Blocks.SPRUCE_FENCE.defaultBlockState());
+			}
+		}
+		for (int r = -1; r <= 1; r++) {
+			set(center.relative(right, r).above(2), log(Blocks.STRIPPED_SPRUCE_LOG, right));
+		}
+		set(center.above(), Blocks.IRON_CHAIN.defaultBlockState());
+		// A felled trunk, a bench and two stumps.
+		for (int r = -1; r <= 1; r++) {
+			set(at(r, 3), log(r == 1 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG, right));
+		}
+		set(at(3, 1), stairs(Blocks.SPRUCE_STAIRS, right, false));
+		set(at(3, 0), stairs(Blocks.SPRUCE_STAIRS, right, false));
+		set(at(-3, 2), log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.UP));
+		set(at(-2, -2), Blocks.CAULDRON.defaultBlockState());
+		set(at(3, -2), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+	}
+
+	/** A tall tent of sailcloth over a timber frame, with the chief's seat inside. Its ridge runs from the gable at the fire to the back. */
+	private void chiefsTent() {
+		int y = level(-10, -4, -3, 3);
+		for (int r = -10; r <= -4; r++) {
 			for (int f = -3; f <= 3; f++) {
 				fill(r, f, y);
-				int patch = Math.floorMod(r * 5 + f * 3 + random.nextInt(2), 4), side = Math.abs(f);
-				for (int up = 0; up <= 3; up++) {
-					BlockPos pos = up(r, f, y + up);
-					if (up == 3 - side && side > 0) {
-						// Stairs that climb toward the ridge.
-						set(pos, steps[patch].defaultBlockState().setValue(StairBlock.FACING, f > 0 ? road.getOpposite() : road));
-					} else if (up == 3 && side == 0) {
-						set(pos, slab(Blocks.WOOL_SLAB.pick(patch == 1 ? DyeColor.GRAY : DyeColor.BROWN), false));
-					} else if (r == -8 && up < 3 - side) {
-						set(pos, cloth[patch].defaultBlockState());
-					} else if (up < 3 - side) {
-						if (!level.getBlockState(pos).isAir()) {
-							set(pos, Blocks.AIR.defaultBlockState());
-						}
+				clear(up(r, f, y), 5);
+				int side = Math.abs(f);
+				boolean timber = r == -10 || r == -4, band = r == -6 || r == -8;
+				Direction in = f > 0 ? back() : road;
+				if (side == 3) {
+					set(up(r, f, y), timber ? log(Blocks.DARK_OAK_LOG, Direction.UP) : Blocks.WOOL.pick(canvas(0)).defaultBlockState());
+				}
+				if (side > 0) {
+					DyeColor color = band ? DyeColor.RED : canvas(4 - side);
+					set(up(r, f, y + 4 - side), stairs(timber ? Blocks.DARK_OAK_STAIRS : Blocks.WOOL_STAIRS.pick(color), in, false));
+					if (timber && side < 3) {
+						// The rafters are as thick as a beam.
+						set(up(r, f, y + 3 - side), stairs(Blocks.DARK_OAK_STAIRS, in.getOpposite(), true));
 					}
+				}
+				// The wall at the back, and two flaps drawn aside at the front.
+				if (r == -9) {
+					for (int up = 0; up < 4 - Math.max(side, 1) + (side == 0 ? 1 : 0); up++) {
+						set(up(r, f, y + up), Blocks.WOOL.pick(canvas(up)).defaultBlockState());
+					}
+				}
+				if (r == -5 && side == 2) {
+					set(up(r, f, y), Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
+					set(up(r, f, y + 1), Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
+				}
+				if (r > -9 && r < -4 && side < 2) {
+					set(up(r, f, y), carpet(side == 0 ? DyeColor.RED : DyeColor.BROWN));
 				}
 			}
 		}
-		// The ridge pole sticks out in front, on two posts.
-		BlockPos pole = at(-3, 0);
-		for (BlockPos p = pole; p.getY() < Math.max(y, pole.getY()) + 3; p = p.above()) {
-			set(p, Blocks.SPRUCE_FENCE.defaultBlockState());
+		for (int r = -11; r <= -3; r++) {
+			set(up(r, 0, y + 4), log(Blocks.STRIPPED_DARK_OAK_LOG, right));
 		}
-		for (int f : new int[]{-1, 1}) {
-			set(up(-6, f, y), Blocks.CARPET.pick(f > 0 ? DyeColor.RED : DyeColor.LIGHT_GRAY).defaultBlockState());
-			set(up(-7, f, y), Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
+		set(up(-3, 0, y + 3), lantern(true));
+		set(up(-7, 0, y + 3), lantern(true));
+		set(up(-8, 0, y), stairs(Blocks.DARK_OAK_STAIRS, left(), false));
+		set(up(-8, 1, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		set(up(-8, -1, y), Blocks.BOOKSHELF.defaultBlockState());
+		for (int r = -7; r <= -6; r++) {
+			set(up(r, 2, y), log(Blocks.HAY_BLOCK, right));
+			set(up(r, 2, y + 1), carpet(r == -7 ? DyeColor.WHITE : DyeColor.RED));
 		}
-		set(up(-7, 0, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-		set(up(-6, 0, y + 2), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		set(up(-7, -2, y), Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+		set(up(-6, -2, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, road));
 	}
 
-	private void cage() {
-		int y = level(-1, 1, -7, -5);
-		for (int r = -1; r <= 1; r++) {
+	/** A barred wagon, with the captive inside. */
+	private void wagon() {
+		int y = level(-3, 3, -8, -3);
+		for (int r = -3; r <= 3; r++) {
+			for (int f = -8; f <= -4; f++) {
+				fill(r, f, y);
+				clear(up(r, f, y), 5);
+			}
+		}
+		for (int r = -3; r <= 3; r++) {
 			for (int f = -7; f <= -5; f++) {
-				fill(r, f, y);
-				boolean post = r != 0 && f != -6, middle = r == 0 && f == -6;
-				set(up(r, f, y), Blocks.SPRUCE_PLANKS.defaultBlockState());
-				for (int up = 1; up <= 2; up++) {
-					set(up(r, f, y + up), middle ? Blocks.AIR.defaultBlockState() : post ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState());
+				boolean end = Math.abs(r) == 3, edge = end || f != -6;
+				boolean post = end && f != -6;
+				set(up(r, f, y + 1), end ? log(Blocks.STRIPPED_DARK_OAK_LOG, road) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+				for (int up = 2; up <= 3; up++) {
+					set(up(r, f, y + up), !edge ? Blocks.AIR.defaultBlockState() : post ? log(Blocks.DARK_OAK_LOG, Direction.UP) : Blocks.IRON_BARS.defaultBlockState());
 				}
-				set(up(r, f, y + 3), middle ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : slab(Blocks.DARK_OAK_SLAB, false));
+				set(up(r, f, y + 4), f == -6 ? slab(Blocks.DARK_OAK_SLAB, true) : stairs(Blocks.DARK_OAK_STAIRS, f > -6 ? back() : road, false));
+				if (f == -6) {
+					set(up(r, f, y + 5), slab(Blocks.SPRUCE_SLAB, false));
+				}
 			}
 		}
-		set(up(0, -4, y), Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, road.getOpposite()));
-		cage = up(0, -6, y + 1);
+		// Two axles with a wheel at each end. Four stairs with their corners out make a round one.
+		for (int axle : new int[]{-3, 2}) {
+			for (int f = -7; f <= -5; f++) {
+				set(up(axle == -3 ? -2 : 2, f, y), log(Blocks.STRIPPED_SPRUCE_LOG, road));
+			}
+			for (int f : new int[]{-8, -4}) {
+				for (int up = 0; up < 2; up++) {
+					set(up(axle, f, y + up), stairs(Blocks.SPRUCE_STAIRS, right, up == 0));
+					set(up(axle + 1, f, y + up), stairs(Blocks.SPRUCE_STAIRS, left(), up == 0));
+				}
+			}
+		}
+		// Steps up to the door.
+		set(up(0, -4, y), Blocks.SPRUCE_PLANKS.defaultBlockState());
+		set(up(0, -4, y + 1), stairs(Blocks.SPRUCE_STAIRS, back(), false));
+		BlockPos step = at(0, -3);
+		if (step.getY() <= y) {
+			set(up(0, -3, y), stairs(Blocks.SPRUCE_STAIRS, back(), false));
+		}
+		set(up(-1, -6, y + 2), carpet(DyeColor.BROWN));
+		// The shafts lie on the ground, the horses are long sold.
+		for (int f : new int[]{-7, -5}) {
+			for (int r = 4; r <= 5; r++) {
+				BlockPos p = at(r, f);
+				if (isLand(level.getBlockState(p.below()))) {
+					set(p, log(Blocks.STRIPPED_SPRUCE_LOG, right));
+				}
+			}
+		}
+		set(up(-3, -4, y + 3), shutter(Blocks.SPRUCE_TRAPDOOR, road));
+		set(up(3, -4, y + 3), shutter(Blocks.SPRUCE_TRAPDOOR, road));
+		cage = up(0, -6, y + 2);
 	}
 
+	/** Four braced legs on stone, a platform that sticks out, and a hipped roof. */
 	private void tower() {
-		int y = level(5, 7, 2, 4), footing = at(6, 2).getY();
-		BlockPos foot = at(6, 1);
-		for (int r = 5; r <= 7; r++) {
-			for (int f = 2; f <= 4; f++) {
-				boolean post = r != 6 && f != 3;
-				if (post) {
-					for (BlockPos p = at(r, f); p.getY() < y + 4; p = p.above()) {
-						set(p, log(Blocks.SPRUCE_LOG, Direction.UP));
-					}
-				}
-				set(up(r, f, y + 4), Blocks.SPRUCE_PLANKS.defaultBlockState());
-				if (r != 6 || f != 3) {
-					boolean ladder = r == 6 && f == 2;
-					if (!ladder) {
-						set(up(r, f, y + 5), Blocks.SPRUCE_FENCE.defaultBlockState());
-					}
-				}
-				if (post) {
-					set(up(r, f, y + 6), Blocks.SPRUCE_FENCE.defaultBlockState());
-				}
-				set(up(r, f, y + 7), slab(Blocks.WOOL_SLAB.pick((r + f) % 2 == 0 ? DyeColor.BROWN : DyeColor.GRAY), false));
-			}
-		}
-		// The ladder, with logs behind it.
-		for (BlockPos p = up(6, 2, footing); p.getY() < y + 4; p = p.above()) {
-			set(p, log(Blocks.SPRUCE_LOG, Direction.UP));
-		}
-		for (BlockPos p = foot; p.getY() < y + 5; p = p.above()) {
-			set(p, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, road.getOpposite()));
-		}
-		set(up(6, 3, y + 6), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-		watch = up(6, 3, y + 5);
-	}
-
-	/** What they took from others, under a cloth on posts. */
-	private void stash() {
-		int y = level(4, 8, -5, -2);
+		int y = level(5, 7, 3, 5);
 		for (int r = 4; r <= 8; r++) {
-			for (int f = -5; f <= -2; f++) {
-				fill(r, f, y);
-				boolean post = (r == 4 || r == 8) && (f == -5 || f == -2);
-				for (int up = 0; post && up < 3; up++) {
-					set(up(r, f, y + up), Blocks.SPRUCE_FENCE.defaultBlockState());
+			for (int f = 2; f <= 6; f++) {
+				int dr = r - 6, df = f - 4, far = Math.max(Math.abs(dr), Math.abs(df));
+				boolean corner = Math.abs(dr) == Math.abs(df);
+				Direction in = Math.abs(dr) >= Math.abs(df) ? dr > 0 ? left() : right : df > 0 ? back() : road;
+				if (far == 1 && corner) {
+					for (BlockPos p = at(r, f); p.getY() < y + 6; p = p.above()) {
+						set(p, p.getY() <= y ? pick(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE).defaultBlockState() : log(Blocks.SPRUCE_LOG, Direction.UP));
+					}
+				} else if (far == 1) {
+					// Beams halfway up, and brackets below the platform.
+					Direction along = dr == 0 ? right : road;
+					set(up(r, f, y + 3), log(Blocks.STRIPPED_SPRUCE_LOG, along));
+					set(up(r, f, y + 5), log(Blocks.STRIPPED_SPRUCE_LOG, along));
+					set(up(r, f, y + 4), fence());
 				}
-				set(up(r, f, y + 3), slab(Blocks.WOOL_SLAB.pick(f % 2 == 0 ? DyeColor.RED : DyeColor.LIGHT_GRAY), false));
+				// The platform.
+				if (far == 2) {
+					set(up(r, f, y + 6), stairs(Blocks.SPRUCE_STAIRS, in, true));
+					set(up(r, f, y + 7), corner ? log(Blocks.STRIPPED_SPRUCE_LOG, Direction.UP) : fence());
+					if (corner) {
+						set(up(r, f, y + 8), fence());
+						set(up(r, f, y + 9), fence());
+					}
+					set(up(r, f, y + 10), stairs(Blocks.DARK_OAK_STAIRS, in, false));
+				} else if (far == 1) {
+					set(up(r, f, y + 6), Blocks.SPRUCE_PLANKS.defaultBlockState());
+					set(up(r, f, y + 11), stairs(Blocks.DARK_OAK_STAIRS, in, false));
+				}
 			}
 		}
-		Direction open = right.getOpposite();
-		BlockPos chest = up(6, -4, y);
-		set(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, road));
+		set(up(6, 4, y + 11), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+		set(up(6, 4, y + 12), slab(Blocks.DARK_OAK_SLAB, false));
+		set(up(6, 4, y + 10), Blocks.IRON_CHAIN.defaultBlockState());
+		set(up(6, 4, y + 9), lantern(true));
+		// The ladder goes up inside, along a pole at the back.
+		for (BlockPos p = at(6, 5); p.getY() < y + 6; p = p.above()) {
+			set(p, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.UP));
+		}
+		set(up(6, 5, y + 6), Blocks.SPRUCE_PLANKS.defaultBlockState());
+		for (BlockPos p = at(6, 4); p.getY() < y + 7; p = p.above()) {
+			set(p, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, back()));
+		}
+		set(up(7, 5, y + 7), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		flag(up(6, 7, y + 7), road);
+		watch = up(5, 4, y + 7);
+	}
+
+	/** What they took from others, under a cloth that slopes away from the fire. */
+	private void stash() {
+		int y = level(5, 9, -5, -1);
+		for (int r = 5; r <= 9; r++) {
+			for (int f = -5; f <= -1; f++) {
+				fill(r, f, y);
+				clear(up(r, f, y), 4);
+				boolean edge = f == -5 || f == -1;
+				DyeColor color = edge ? DyeColor.BROWN : f == -3 ? DyeColor.RED : canvas(r < 8 ? 2 : 1);
+				set(up(r, f, y + (r <= 6 ? 3 : 2)), slab(Blocks.WOOL_SLAB.pick(color), r == 5 || r == 7));
+				if (edge && (r == 5 || r == 9)) {
+					for (int up = 0; up < (r == 5 ? 3 : 2); up++) {
+						set(up(r, f, y + up), fence());
+					}
+				}
+			}
+		}
+		Direction open = left();
+		BlockPos chest = up(7, -3, y);
+		set(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, open));
 		RandomizableContainer.setBlockEntityLootTable(level, random, chest, LOOT);
-		set(up(5, -5, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, open));
-		set(up(5, -4, y), Blocks.HAY_BLOCK.defaultBlockState());
-		set(up(7, -5, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-		set(up(7, -5, y + 1), Blocks.DECORATED_POT.defaultBlockState());
-		set(up(7, -4, y), log(Blocks.HAY_BLOCK, right));
-		set(up(8, -4, y), Blocks.WOOL.pick(DyeColor.BLUE).defaultBlockState());
-		set(up(8, -3, y), Blocks.DECORATED_POT.defaultBlockState());
+		set(up(6, -3, y), carpet(DyeColor.BROWN));
+		set(up(7, -4, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, open));
+		set(up(8, -4, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		set(up(8, -4, y + 1), Blocks.DECORATED_POT.defaultBlockState());
+		set(up(7, -5, y), log(Blocks.HAY_BLOCK, road));
+		set(up(8, -5, y), log(Blocks.HAY_BLOCK, Direction.UP));
+		set(up(8, -5, y + 1), log(Blocks.HAY_BLOCK, right));
+		set(up(8, -3, y), Blocks.SPRUCE_PLANKS.defaultBlockState());
+		set(up(8, -2, y), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, open));
+		set(up(8, -2, y + 1), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, open));
+		set(up(7, -1, y), Blocks.DECORATED_POT.defaultBlockState());
+		set(up(7, -2, y), Blocks.COMPOSTER.defaultBlockState());
+		set(up(5, -3, y + 2), lantern(true));
 	}
 
-	private void stakes(int r0, int r1, int f) {
-		for (int r = r0; r <= r1; r++) {
-			BlockPos foot = at(r, f);
-			if (!isLand(level.getBlockState(foot.below())) || Math.abs(foot.getY() - center.getY()) > UNEVEN) {
-				continue;
+	/** A low tent for the others, where there is room for it. */
+	private void smallTent() {
+		if (!isFree(-8, -4, 5, 8)) {
+			return;
+		}
+		int y = level(-8, -4, 5, 8);
+		for (int r = -8; r <= -4; r++) {
+			for (int f = 5; f <= 8; f++) {
+				fill(r, f, y);
+				clear(up(r, f, y), 3);
+				boolean front = f < 7, eave = f == 5 || f == 8, timber = r == -4 || r == -8;
+				Direction in = front ? road : back();
+				Block block = timber ? Blocks.SPRUCE_STAIRS : Blocks.WOOL_STAIRS.pick(r == -6 ? DyeColor.GRAY : DyeColor.BROWN);
+				if (eave) {
+					set(up(r, f, y), stairs(block, in, false));
+				} else {
+					set(up(r, f, y + 1), stairs(block, in, false));
+					if (r == -7) {
+						set(up(r, f, y), Blocks.WOOL.pick(DyeColor.BROWN).defaultBlockState());
+					} else if (r > -7) {
+						set(up(r, f, y), carpet(f == 6 ? DyeColor.GRAY : DyeColor.LIGHT_GRAY));
+					}
+				}
 			}
-			int high = 2 + random.nextInt(2);
-			for (int up = 0; up < high; up++) {
-				set(foot.above(up), log(random.nextInt(4) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG, Direction.UP));
-			}
-			set(foot.above(high), Blocks.SPRUCE_FENCE.defaultBlockState());
 		}
 	}
 
-	/** Black, with a skull over crossed bones. */
-	private void banner(BlockPos foot) {
-		set(foot, Blocks.SPRUCE_FENCE.defaultBlockState());
-		set(foot.above(), Blocks.SPRUCE_FENCE.defaultBlockState());
-		BlockPos top = foot.above(2);
-		Block block = Blocks.BANNER.pick(DyeColor.BLACK);
-		set(top, block.defaultBlockState().setValue(BannerBlock.ROTATION, Math.floorMod(Math.round(road.toYRot() / 22.5f), 16)));
+	/** Two tall posts with a beam, skulls and the flags of the gang. */
+	private void gate() {
+		if (!isFree(-3, -3, FRONT, FRONT) || !isFree(3, 3, FRONT, FRONT)) {
+			return;
+		}
+		int y = Math.max(at(-3, FRONT).getY(), at(3, FRONT).getY());
+		for (int r : new int[]{-3, 3}) {
+			for (BlockPos p = at(r, FRONT); p.getY() < y + 5; p = p.above()) {
+				set(p, p.getY() == y ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : log(Blocks.DARK_OAK_LOG, Direction.UP));
+			}
+			set(up(r, FRONT, y + 5), Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, facing(road)));
+			// Struts below the beam.
+			set(up(r > 0 ? r - 1 : r + 1, FRONT, y + 3), stairs(Blocks.DARK_OAK_STAIRS, r > 0 ? right : left(), true));
+			flag(up(r, FRONT + 1, y + 3), road);
+		}
+		for (int r = -4; r <= 4; r++) {
+			if (Math.abs(r) != 3) {
+				set(up(r, FRONT, y + 4), log(Blocks.STRIPPED_DARK_OAK_LOG, right));
+			}
+		}
+		for (int r : new int[]{-1, 1}) {
+			set(up(r, FRONT, y + 3), Blocks.IRON_CHAIN.defaultBlockState());
+			set(up(r, FRONT, y + 2), lantern(true));
+		}
+	}
+
+	/** Sharpened trunks around the back and the sides, with gaps for trees. */
+	private void palisade() {
+		int[][] corners = {{-4, FRONT}, {-9, FRONT}, {-12, 5}, {-12, -7}, {-8, -10}, {8, -10}, {12, -6}, {12, 5}, {9, FRONT}, {4, FRONT}};
+		int last = 0;
+		for (int i = 0; i + 1 < corners.length; i++) {
+			int[] a = corners[i], b = corners[i + 1];
+			int steps = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+			for (int s = i == 0 ? 0 : 1; s <= steps; s++) {
+				int r = Math.round(a[0] + (b[0] - a[0]) * (float) s / steps), f = Math.round(a[1] + (b[1] - a[1]) * (float) s / steps);
+				BlockPos foot = at(r, f);
+				if (!isLand(level.getBlockState(foot.below())) || Math.abs(foot.getY() - center.getY()) > UNEVEN + 2 || !level.getFluidState(foot).isEmpty() || placed.containsKey(foot)) {
+					continue;
+				}
+				// Never two of the same height side by side.
+				int high = 2 + random.nextInt(3);
+				if (high == last) {
+					high = high == 4 ? 2 : high + 1;
+				}
+				last = high;
+				Block trunk = random.nextInt(5) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : random.nextInt(4) == 0 ? Blocks.DARK_OAK_LOG : Blocks.SPRUCE_LOG;
+				for (int up = 0; up < high; up++) {
+					set(foot.above(up), log(trunk, Direction.UP));
+				}
+				set(foot.above(high), Blocks.POINTED_DRIPSTONE.defaultBlockState());
+			}
+		}
+	}
+
+	private boolean isFree(int r0, int r1, int f0, int f1) {
+		int low = center.getY(), high = low;
+		for (int r = r0; r <= r1; r++) {
+			for (int f = f0; f <= f1; f++) {
+				BlockPos top = at(r, f);
+				low = Math.min(low, top.getY());
+				high = Math.max(high, top.getY());
+				if (!isLand(level.getBlockState(top.below())) || !level.getFluidState(top).isEmpty()) {
+					return false;
+				}
+			}
+		}
+		return high - low <= UNEVEN;
+	}
+
+	/** Takes plants and leaves out of a room. */
+	private void clear(BlockPos from, int high) {
+		for (int up = 0; up < high; up++) {
+			BlockPos pos = from.above(up);
+			if (!level.getBlockState(pos).isAir() && isLoose(level.getBlockState(pos))) {
+				set(pos, Blocks.AIR.defaultBlockState());
+			}
+		}
+	}
+
+	private static int facing(Direction side) {
+		return Math.floorMod(Math.round(side.toYRot() / 22.5f), 16);
+	}
+
+	/** Black, with a skull over red points. It hangs on whatever is behind it. */
+	private void flag(BlockPos pos, Direction side) {
+		set(pos, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(WallBannerBlock.FACING, side));
 		var patterns = level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
-		ItemStack stack = new ItemStack(block);
-		stack.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder().addIfRegistered(patterns, BannerPatterns.SKULL, DyeColor.WHITE)
-			.addIfRegistered(patterns, BannerPatterns.TRIANGLES_BOTTOM, DyeColor.RED).build());
-		BlockEntity entity = level.getBlockEntity(top);
+		ItemStack stack = new ItemStack(Blocks.BANNER.pick(DyeColor.BLACK));
+		BannerPatternLayers.Builder layers = new BannerPatternLayers.Builder().addIfRegistered(patterns, BannerPatterns.SKULL, DyeColor.WHITE).addIfRegistered(patterns, BannerPatterns.TRIANGLES_BOTTOM, DyeColor.RED);
+		stack.set(DataComponents.BANNER_PATTERNS, layers.build());
+		BlockEntity entity = level.getBlockEntity(pos);
 		if (entity != null) {
 			entity.applyComponentsFromItemStack(stack);
 			entity.setChanged();
-			level.sendBlockUpdated(top, block.defaultBlockState(), level.getBlockState(top), Block.UPDATE_CLIENTS);
+			level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), Block.UPDATE_CLIENTS);
 		}
 	}
 
@@ -424,7 +683,7 @@ final class CampBuilder {
 	}
 
 	private static boolean isSoil(BlockState state) {
-		return state.is(BlockTags.GRASS_BLOCKS) || state.is(Blocks.DIRT);
+		return state.is(BlockTags.GRASS_BLOCKS) || state.is(Blocks.DIRT) || state.is(Blocks.DIRT_PATH);
 	}
 
 	private static void clear(@Nullable BlockEntity entity) {
