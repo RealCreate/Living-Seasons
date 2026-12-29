@@ -17,7 +17,7 @@ The land, the villages and the roads that new worlds are made with, and how to c
 </tr>
 </table>
 
-- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that join on their way to the sea and cut right through some of the mountains, tablelands and canyons, gullies and bare rock on the slopes, and 48 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats.
+- New worlds get their own terrain: mountain ranges up to about y 450 with wide valleys, rivers that join on their way to the sea and cut right through some of the mountains, tablelands and canyons, gullies and bare rock on the slopes, and 48 new biomes on top of vanilla's, from elder groves and redwood forests to karst jungles, bluebell woods and salt flats. [All of them, and the village styles →](biomes.md)
 - Biomes O' Plenty is supported, not required: with it installed, a new world mixes its overworld biomes with ours on one climate map. Make the world with it from the start. Added to a world that already exists, it places its biomes its own way, in patches.
 - Towns and Towers is supported, not required: with it installed, a new world also puts its villages and outposts in our biomes, and our roads link its villages and go round its towers.
 - Every tree is our own. Each one is grown from a set of rules for its species, so no two are alike, and there are more than 50 kinds, from krummholz to redwoods. Saplings grow into them too.
@@ -130,3 +130,5 @@ The new End has [its own chapter](danger.md#the-end).
 | `fallenPetals` | true | Pink petals under cherry trees. Off in worlds from 1.4.1 and older. |
 | `yungsStructures` | all | Which of the remade dungeons, mineshafts, strongholds and other structures there are. An empty list is none. |
 | `daysPerSeason` | 0 | Season length in this world. 0 uses the config. |
+
+The file has a few more lines, such as `rockShapes` and `riverShapes`. They only remember which version made the land, so leave them as they are.
