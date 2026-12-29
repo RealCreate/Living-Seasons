@@ -33,8 +33,11 @@ final class BuildChores {
 		if (plot == null) {
 			return;
 		}
+		// It takes one who knows how. Then everyone can help.
+		int needed = plot.spot().print().model().rank;
+		Rank from = Builds.rank(site.level, site.town) >= needed ? Rank.APPRENTICE : Rank.values()[needed];
 		for (int i = 0; i < 4; i++) {
-			found.accept(new Raise(chest, i, Rank.values()[plot.spot().print().model().rank]));
+			found.accept(new Raise(chest, i, from));
 			found.accept(new Fetch(chest, i));
 		}
 		found.accept(new Finish(chest));

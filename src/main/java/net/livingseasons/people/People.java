@@ -78,7 +78,7 @@ public final class People {
 			Villager child = household.get(i);
 			// From a few days old to nearly grown up.
 			child.setAge(-2000 - random.nextInt(22000));
-			born(child, household.get(0), grown > 1 ? household.get(1) : household.get(0), random);
+			born(child, household.get(0), grown > 1 ? household.get(1) : household.get(0), household.subList(0, i), random);
 		}
 	}
 
@@ -89,7 +89,7 @@ public final class People {
 		set(other, b.marry(one.getUUID(), a.name(), family));
 	}
 
-	private static void born(Villager child, Villager one, Villager other, RandomSource random) {
+	private static void born(Villager child, Villager one, Villager other, List<Villager> others, RandomSource random) {
 		Person a = of(one), b = of(other);
 		if (a == null || b == null) {
 			return;
@@ -97,13 +97,20 @@ public final class People {
 		Person mother = a.woman() || !b.woman() ? a : b, father = mother == a ? b : a;
 		boolean girl = random.nextBoolean();
 		Person fresh = someone(girl, folk(child), "", random);
+		// Everyone in a family has a name of their own.
+		java.util.Set<String> names = new java.util.HashSet<>(List.of(a.name(), b.name()));
+		others.stream().map(People::of).filter(java.util.Objects::nonNull).forEach(p -> names.add(p.name()));
+		for (int i = 0; i < 12 && names.contains(fresh.name()); i++) {
+			fresh = someone(girl, folk(child), "", random);
+		}
 		String home = a.home().equals(b.home()) ? a.home() : "";
 		set(child, new Person(girl, fresh.name(), father.family(), Looks.child(mother.look(), father.look(), folk(child).style(girl, random), random), fresh.trait(), Optional.empty(), "", mother.name(), father.name(), 70, Person.Tale.NONE, home));
 	}
 
 	/** Two villagers have a baby. */
 	public static void baby(Villager child, Villager one, Villager other) {
-		born(child, one, other, child.getRandom());
+		String family = of(one) == null ? "" : of(one).family();
+		born(child, one, other, one.level().getEntitiesOfClass(Villager.class, one.getBoundingBox().inflate(48), v -> of(v) != null && of(v).family().equals(family)), child.getRandom());
 	}
 
 	private static Folk folk(Villager villager) {
@@ -122,7 +129,7 @@ public final class People {
 			for (Villager v : near) {
 				Person p = of(v);
 				if (p != null && p.partner().isPresent() && level.getEntity(p.partner().get()) instanceof Villager w && of(w) != null) {
-					born(villager, v, w, random);
+					baby(villager, v, w);
 					return;
 				}
 			}

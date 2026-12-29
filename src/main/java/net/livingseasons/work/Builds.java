@@ -243,7 +243,8 @@ public final class Builds {
 		}
 	}
 
-	private static int rank(ServerLevel level, String town) {
+	/** That of the best builder in a village, or -1. */
+	static int rank(ServerLevel level, String town) {
 		return Work.workers(level, town).stream().map(v -> v.getAttachedOrThrow(Work.WORKER)).filter(w -> w.job() == Job.BUILDER).mapToInt(w -> w.rank(Job.BUILDER).ordinal()).max().orElse(-1);
 	}
 
@@ -378,6 +379,9 @@ public final class Builds {
 			BlockState under = level.getBlockState(p.below());
 			if (!under.is(Blocks.SCAFFOLDING) && !under.isFaceSturdy(level, p.below(), Direction.UP)) {
 				continue;
+			}
+			while (level.getBlockState(p).is(Blocks.SCAFFOLDING)) {
+				p.move(Direction.UP);
 			}
 			for (; p.getY() <= height && level.getBlockState(p).canBeReplaced() && level.getFluidState(p).isEmpty(); p.move(Direction.UP)) {
 				level.setBlock(p, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

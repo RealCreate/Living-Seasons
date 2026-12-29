@@ -736,8 +736,13 @@ public class WorkTest implements FabricClientGameTest {
 		shot(context, "build_grow_2", false);
 		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.SHOW)));
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
-		server.runCommand("tp @p %d %d %d -90 15".formatted(x + 28, y + 4, z));
-		context.waitTicks(25);
+		on(server, p -> {
+			BoundingBox b = Growth.of(p.level().getServer(), town.id()).border();
+			int bx = b.maxX() - 12, bz = z;
+			p.teleportTo(p.level(), bx, p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) + 3, bz, java.util.Set.of(), -70, 15, true);
+			return 0;
+		});
+		context.waitTicks(45);
 		shot(context, "build_border", true);
 		log("Server tick " + on(server, p -> p.level().getServer().getAverageTickTimeNanos() / 1e6) + " ms");
 	}

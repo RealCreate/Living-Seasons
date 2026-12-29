@@ -120,7 +120,7 @@ Hire a builder, and they hand you the **Builder's Book**. Hold it and right-clic
 
 ![A house is being built](../pictures/builders-at-work.jpg)
 
-- **Better builders build more.** An apprentice builds small homes and simple things, a skilled one family homes, barns, mines and watchtowers, and an expert large homes, chapels and halls. More builders work on one house together.
+- **Better builders build more.** An apprentice builds small homes and simple things, a skilled one family homes, barns, mines and watchtowers, and an expert large homes, chapels and halls. One who knows how is enough, then all builders help.
 - **Your village's own style is free.** You learn others by visiting villages that look like that.
 - **Any wood and any plain stone will do**, whatever the house looks like. Sand becomes glass, and wool is dyed for you.
 - **Changed your mind?** Stop it at the chest, and everything is taken down and given back.
