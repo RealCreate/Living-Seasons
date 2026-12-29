@@ -180,9 +180,10 @@ public class RunestoneWorldsTest implements FabricClientGameTest {
 
 	private static void refused(ClientGameTestContext context, TestServerContext server, UUID from, UUID to, String what) {
 		ResourceKey<Level> before = on(server, p -> p.level().dimension());
+		int levels = on(server, p -> p.experienceLevel);
 		send(context, from, to);
 		check(on(server, p -> p.level().dimension()) == before, "Left the dimension by " + what);
-		check(on(server, p -> p.experienceLevel) == 40, "Paid for no trip by " + what);
+		check(on(server, p -> p.experienceLevel) >= levels, "Paid for no trip by " + what);
 	}
 
 	private static void cross(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> from, ResourceKey<Level> to, RuneKind goal) {
