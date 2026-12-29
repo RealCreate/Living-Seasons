@@ -1,0 +1,49 @@
+name: Wiki
+
+# Fills the GitHub wiki from docs/guide (see tools/wiki/build.py). Pull requests are only checked.
+# GitHub makes a wiki when its first page is saved on the website. That (gollum) also starts this.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  gollum:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-${{ github.ref }}
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the guide
+        run: python3 tools/wiki/build.py "$RUNNER_TEMP/check"
+
+      - name: Update the wiki
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          wiki="$RUNNER_TEMP/wiki"
+          if ! git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" "$wiki"; then
+            echo "::warning::The wiki has no first page yet. Save one at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/wiki/_new"
+            exit 0
+          fi
+          python3 tools/wiki/build.py "$wiki"
+          cd "$wiki"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update from ${GITHUB_SHA::8}"
+          git push

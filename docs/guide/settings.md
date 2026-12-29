@@ -60,17 +60,98 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
-`config/livingseasons-runes.json` holds the runes: `runes` (off = enchanting as in Minecraft), `steps` (level, prestige, runes, experience and material of every step), `dustPerRune`, and the chances to find runes and greater runes.
+### Runes
 
-`config/livingseasons-villagers.json` holds the villages: `reputation`, `quests` and `seasonalTrades` switch each part off, `librariansSellBooks` (false) brings the enchanted books back, and the rest are the numbers: where each level begins, what every deed is worth, prices and rewards.
+`config/livingseasons-runes.json`
+
+| Option | Default | |
+|---|---|---|
+| `runes` | true | Off = enchanting as in Minecraft. |
+| `steps` | 20 steps | Level, prestige, runes, experience and material of every step. |
+| `dustPerRune` | 3 | Rune dust that stands in for a missing rune. |
+| `chestRuneChance`, `chestRuneChancePerLevel` | 0.6, 0.07 | Chance of a rune in a treasure chest near the start, and how much more with every danger level. |
+| `monsterRuneChance`, `monsterRuneChancePerLevel` | 0.04, 0.006 | The same for a monster you fought yourself. |
+| `greaterRunesFromLevel` | 3 | The danger level where greater runes begin. |
+| `greaterRuneChance` | 0.15 | How many runes are greater there. Further out it is up to three times that. |
+
+### Villages
+
+`config/livingseasons-villagers.json`. The options for home villages, workers, building and families are in [the guide about villagers](villagers.md#for-servers).
+
+| Option | Default | |
+|---|---|---|
+| `reputation`, `quests`, `seasonalTrades` | true | Switch each part off. |
+| `librariansSellBooks` | false | Librarians sell enchanted books again. |
+| `start` | 500 | The reputation of a stranger, from 0 to 1000. |
+| `distrustedFrom`, `strangerFrom`, `friendFrom`, `heroFrom` | 150, 350, 650, 900 | Where each level begins. |
+| `trade`, `mostFromTradesPerDay` | 2, 20 | For every trade, and the most in a day. |
+| `monster`, `mostFromMonstersPerDay` | 4, 40 | For every monster you beat near the village, and the most in a day. |
+| `quest` | 30, 45, 60 | For easy, harder and master quests. |
+| `amends` | 80 | For a quest that makes up for what you did. |
+| `raidWon`, `villagerCured`, `rescued` | 200, 100, 80 | For a raid won, a villager cured, and someone freed from robbers. |
+| `villagerHurt`, `villagerKilled`, `golemKilled`, `stolen` | -40, -160, -120, -30 | What bad deeds cost. |
+| `forgivenPerDay` | 10 | What every new day brings back, up to where strangers begin. |
+| `newsTravels`, `newsShare` | 1200, 0.2 | How many blocks news travels to other villages, and how much of a deed counts there. |
+| `distrustedPrice`, `friendPrice`, `heroPrice` | 0.35, -0.1, -0.2 | The part of a price that is added or taken off. |
+| `mostQuests`, `questDays` | 6, 2 | Quests at the same time, and days until there are new ones. |
+| `questRewards` | 1 | Multiplies the skill XP and emeralds of quests. |
+| `giftDays` | 3 | Days between the gifts for a hero. |
+| `caravans`, `caravanMinutes` | true, 20 | Trader caravans, and the minutes between two of them near a road. |
+| `caravanHelp`, `mostFromCaravan` | 10, 100 | For every monster you beat near a caravan, and the most for one trip. |
+| `caravanRobbers` | 0.35 | How likely robbers attack a caravan. |
+| `robberCamps`, `robberMinutes`, `mostRobberCamps` | true, 40, 6 | Robber camps, the minutes between two of them, and how many a world can have. |
+| `guides`, `guidePrice` | true, 6 | Guides for hire, and their price in emeralds. |
+| `guards`, `guardPrice`, `guardDays`, `mostGuards` | true, 24, 5, 2 | Guards for hire, their price, how many days they stay and how many come along. |
+
+### Quests and armies
 
 `config/livingseasons-quests.json` holds the [quest line, companions, soldiers and armies](quests.md): `story`, `seasonChallenges`, `soldiers`, `armies` and `villageDragons` switch each part off, `armyDays` (6), `armyWarning` (90 seconds) and `armySize` (1) shape the armies, and the rest are prices and how many can come with you.
 
-`config/livingseasons-dragon.json` holds the ender dragon: `portalAsksForSkills` and the four `portal…` levels, `hardDragon` (off = the dragon of Minecraft), `scalesStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power`, `powerPerPlayer`, `strongerEachWin` and `eggEachWin`.
+### The Ender Dragon
+
+`config/livingseasons-dragon.json`
+
+| Option | Default | |
+|---|---|---|
+| `portalAsksForSkills` | true | The End portal asks for skills. |
+| `portalStrength`, `portalToughness`, `portalExploration`, `portalEnchanting` | 30, 30, 25, 20 | The levels it asks for. |
+| `hardDragon` | true | Off = the dragon of Minecraft. |
+| `scalesStrength` | 45 | The weapon skill for full damage. |
+| `toughness`, `toughnessPerPlayer` | 4, 3 | How many times harder it is to beat, and how much more for each further player. |
+| `power`, `powerPerPlayer` | 2, 0.2 | The same for how hard it hits. |
+| `strongerEachWin` | 0.15 | How much stronger each win makes the next one, for up to five wins. |
+| `eggEachWin` | true | Every win leaves an egg. |
+
+### Dragon armor and scales
+
+`config/livingseasons-dragonarmor.json`. A step is the Dragoncraft level, how many scales, wings or shards it takes, pieces of ender amber, and experience levels.
+
+| Option | Default | |
+|---|---|---|
+| `scales`, `wings`, `shards`, `elements`, `elder`, `dust` | | The steps of [dragon armor](dragons.md#dragon-armor), wings, the seven kinds, elder gear and dust. |
+| `splitLevel`, `shardsPerScale` | 10, 3 | The level to split a scale, and the shards it gives. |
+| `grindLevel`, `dustPerShard` | 15, 2 | The level to grind a shard, and the dust it gives. |
+| `fusionLevel` | 50 | The level for a second kind of dust in one tool. Each kind after that needs 5 more. |
+| `minutesPerBrush`, `minutesPerElderBrush` | 20, 30 | Minutes until a dragon can be brushed again. |
+| `elderScalesForWin`, `elderScalesPerBrush` | 16, 4 | Scales of the elder dragon for a win and for a brushing. |
+| `scalesFirstDragon`, `scalesMin`, `scalesMax` | 8, 6, 9 | Scales of your first Ender Dragon, and the least and most of later ones. |
+| `wingsFromFirstDragon` | true | Your first Ender Dragon always gives wings. |
+| `wingsChance`, `wingsAtLatest` | 0.25, 4 | The chance of wings after that, and the win on which they come for certain. |
+| `minutesPerShedScale` | 60 | Minutes in the air until a living dragon loses a scale, on average. |
+| `scrollChance` | 0.1 | Chance of a Dragonsmith's Scroll in an end city chest. |
+| `elytraInWorld` | false | New land and chests hold Minecraft's elytra again. |
+| `guardPerElement`, `guardPerElder` | 0.01, 0.1 | How much less harm each scale of a kind, and each elder piece, lets through. |
+| `elderRiseMinutes` | 10 | Minutes until elder armor can save you from death again. |
+| `wingbeats`, `wingbeatRest` | 3, 160 | Wingbeats before the wings are tired, and ticks until one comes back. |
+| `guard`, `guardRest` | 3, 5, 8, 12 and 40 | Arrows the wings stop, without shards and with I to III, and ticks until one comes back. |
+
+### The elder dragon
 
 `config/livingseasons-elder.json` holds the elder dragon: `learnAlchemy` and `brewAlchemy` (the levels for the potion), `hideStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power` and `healMinutes`. For the rematch: `rematchDays` (7, 0 = always, -1 = never), and `rematchToughness` (0.15), `rematchPower` (0.08) and `rematchMost` (10), which say how much stronger it gets with every win, and for how many wins.
 
-`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `mountDemands` (off = everyone may ride everything), `paths` (off = no paths), `mainPathBonus` (0.5 = the main path grows half as fast again). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
+### Skills and tree felling
+
+`config/livingseasons-skills.json` holds tree felling and skills: `treeFelling`, `fellingSizes` (the biggest tree in logs you can fell from level 1, 20, 40, 60 and 80), `fellingTimeAtLevel1`, `fellingTimeAtLevel100`, `skills`, `trials` (off = level straight to 100), `xpCurveMultiplier` (0.5 makes levels come twice as fast), `seasonalXpBonus`, `xpPopups`, `maxPrestige` (0 turns prestige off), `prestigeXpStep` (0.5 = each prestige asks for half the first climb more), `pointsPerPrestige`, `miningSpeedAtMax`, `combatDamageAtMax`, `extraCropChanceAtMax`, `armorProtectionAtMax`, `coldResistanceAtMax`, `luckyFindChanceAtMax`, `biteSpeedAtMax`, `twinChanceAtMax`, `moveSpeedAtMax`, `fallProtectionAtMax`, `shieldReturnAtMax`, `hungerSavingAtMax`, `mountSpeedAtMax`, `potionTimeAtMax`, `carvingSavingAtMax` (0.3) and `graftingSavingAtMax` (0.5, how much less experience carving runes and working with dragon scales takes at level 100), `mountDemands` (off = everyone may ride everything), `paths` (off = no paths), `mainPathBonus` (0.5 = the main path grows half as fast again). On a server, give players the same file as the server, or felling and mining can look slower or faster on their screen than they really are.
 
 ## For mods and data packs
 
