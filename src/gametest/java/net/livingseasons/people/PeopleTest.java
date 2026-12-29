@@ -459,7 +459,7 @@ public class PeopleTest implements FabricClientGameTest {
 		check(on(server, p -> {
 			List<Villager> people = HomeVillages.people(p.level().getServer(), id).stream().filter(v -> !v.isBaby() && !v.isSleeping()).toList();
 			people.forEach(v -> v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 24)));
-			long ready = people.stream().filter(Villager::canBreed).count();
+			long ready = people.stream().filter(Villager::canBreed).peek(v -> log("  " + People.of(v).fullName() + " at " + v.position() + ", on the ground " + v.onGround() + ", on " + p.level().getBlockState(v.blockPosition().below()) + " in " + p.level().getBlockState(v.blockPosition()))).count();
 			log("With bread, " + ready + " of " + people.size() + " would have children as in the game");
 			people.forEach(v -> v.getInventory().clearContent());
 			return ready;
@@ -514,10 +514,11 @@ public class PeopleTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		// The wedding at noon.
 		server.runCommand("gamemode spectator @p");
-		int high = on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().getX() + 2, town.center().getZ() + 2));
+		BlockPos square = on(server, p -> Families.square(p.level(), town));
+		log("They marry at " + square + ", the middle is " + town.center());
 		// From where nothing is in the way, from the open side if possible.
 		double[] eye = on(server, p -> {
-			var couple = new net.minecraft.world.phys.Vec3(town.center().getX() + 3, high + 1.2, town.center().getZ() + 2.5);
+			var couple = new net.minecraft.world.phys.Vec3(square.getX() + 1, square.getY() + 1.2, square.getZ() + 0.5);
 			double[] best = null;
 			double most = 0;
 			for (int turn : new int[]{0, 25, -25, 50, -50, 75, -75, 100, -100, 130, -130, 180}) {
@@ -598,6 +599,8 @@ public class PeopleTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		click(context, 250, 72);
 		context.waitTicks(5);
+		context.getInput().setCursorPos(2, 2);
+		context.waitTicks(3);
 		shot(context, "people_families_children", false);
 		ask(context, FamilyPayloads.FamilyAsk.Wish.DAY, 2, 0);
 		check(on(server, p -> Customs.of(p.level().getServer(), id).day()) == Customs.Day.LONG, "A long working day");

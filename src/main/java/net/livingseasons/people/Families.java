@@ -81,6 +81,12 @@ public final class Families {
 	private static final Map<String, Wedding> WEDDINGS = new HashMap<>();
 	private static final Map<Villager, long[]> SHUT_IN = new java.util.WeakHashMap<>();
 
+	/** From where someone was last seen to set out, and when they had come further than any breeder is wide, or -1. */
+	private record Roamed(BlockPos from, long when) {
+	}
+
+	private static final Map<Villager, Roamed> ROAMED = new java.util.WeakHashMap<>();
+
 	private Families() {
 	}
 
@@ -100,6 +106,7 @@ public final class Families {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WEDDINGS.clear();
 			SHUT_IN.clear();
+			ROAMED.clear();
 		});
 	}
 
@@ -114,6 +121,13 @@ public final class Families {
 	 */
 	public static boolean isShutIn(Villager v) {
 		long now = v.level().getGameTime();
+		if (!v.onGround() && !v.isInWater()) {
+			return false; // no way is ever found in the air
+		}
+		Roamed roamed = ROAMED.get(v);
+		if (roamed != null && roamed.when >= 0 && now - roamed.when < DAY) {
+			return false;
+		}
 		long[] known = SHUT_IN.get(v);
 		if (known != null && now < known[0]) {
 			return known[1] == 1;
@@ -207,7 +221,7 @@ public final class Families {
 			for (Villager v : people) {
 				Villager other = Kin.of(v).promised().map(who -> People.find(level, who)).orElse(null);
 				if (other != null && !v.hasAttached(People.RESTS) && !other.hasAttached(People.RESTS)) {
-					BlockPos square = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().offset(2, 0, 2));
+					BlockPos square = square(level, town);
 					WEDDINGS.put(id, new Wedding(v, other, square, level.getGameTime()));
 					tell(server, id, Component.translatable("livingseasons.family.wedding_now", People.of(v).name(), People.of(other).name()), null);
 					break;
@@ -361,6 +375,12 @@ public final class Families {
 
 	/** Every five seconds, for everyone on the list. */
 	static void stroll(ServerLevel level, Villager v, Person person) {
+		Roamed roamed = ROAMED.get(v);
+		if (v.isPassenger()) {
+			ROAMED.remove(v); // brought here, perhaps into a breeder
+		} else if (roamed == null || roamed.from.distSqr(v.blockPosition()) > 14 * 14) {
+			ROAMED.put(v, new Roamed(v.blockPosition(), roamed == null ? -1 : level.getGameTime()));
+		}
 		if (v.isSleeping() || v.isTrading() || v.isNoAi() || v.isPassenger() || Work.isWorking(v) || !isOurs(v)) {
 			return;
 		}
@@ -474,6 +494,33 @@ public final class Families {
 			Deeds.event(player, "family", "against_odds", 1);
 		}
 		return Component.translatable("livingseasons.family.spark", x, y);
+	}
+
+	private static boolean isRoof(net.minecraft.world.level.block.state.BlockState state) {
+		return state.is(net.minecraft.tags.BlockTags.STAIRS) || state.is(net.minecraft.tags.BlockTags.SLABS) || state.is(net.minecraft.tags.BlockTags.PLANKS) || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.WOOL);
+	}
+
+	/** Where people marry: the most open and even place near the middle of the village. */
+	static BlockPos square(ServerLevel level, Town town) {
+		BlockPos best = null;
+		double least = Double.MAX_VALUE;
+		for (int dx = -14; dx <= 14; dx += 2) {
+			for (int dz = -14; dz <= 14; dz += 2) {
+				BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().offset(dx, 0, dz));
+				double bad = Math.hypot(dx, dz) * 1.5;
+				for (int x = -4; x <= 5; x++) {
+					for (int z = -6; z <= 4; z++) {
+						int off = Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX() + x, at.getZ() + z) - at.getY());
+						bad += Math.min(off, 4) * (Math.abs(x) < 3 && Math.abs(z) < 3 ? 3 : 1);
+					}
+				}
+				if (bad < least && level.getFluidState(at.below()).isEmpty() && !isRoof(level.getBlockState(at.below()))) {
+					least = bad;
+					best = at;
+				}
+			}
+		}
+		return best == null ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().offset(2, 0, 2)) : best;
 	}
 
 	/** @return whether it is over */
