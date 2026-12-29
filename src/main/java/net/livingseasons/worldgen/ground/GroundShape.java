@@ -49,6 +49,8 @@ public final class GroundShape {
 	/** On the game's ChunkTerrainBuilder. */
 	public interface Target {
 		void livingseasons$shape(@Nullable GroundShape shape);
+
+		void livingseasons$caves(net.livingseasons.worldgen.rivers.@Nullable RiverCaves caves);
 	}
 
 	/** What is known about the structures that are loaded. */
@@ -198,7 +200,7 @@ public final class GroundShape {
 	}
 
 	/** Gives a column the biome that it has further up. Otherwise cave biomes would come to light where much land goes. */
-	private static void surfaceBiome(ChunkAccess chunk, int x, int z, int from, int top, int above) {
+	public static void surfaceBiome(ChunkAccess chunk, int x, int z, int from, int top, int above) {
 		Holder<Biome> biome = chunk.getBiome(x, above, z);
 		for (int y = Math.max(chunk.getMinY(), from); y <= Math.min(chunk.getMaxY(), top); y++) {
 			if (chunk.getBiome(x, y, z) != biome

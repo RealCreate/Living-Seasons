@@ -1878,6 +1878,9 @@ final class RoadPlanner {
 				// Under the village it leads to, only to come back up on the other side.
 				return null;
 			}
+			if (here - 4 <= network.caveTop(x, z)) {
+				return null;
+			}
 			before = there;
 			highest = Math.max(highest, there);
 			if (there - here <= length * 0.14) {
@@ -2183,7 +2186,9 @@ final class RoadPlanner {
 			if (tunnel == MAX_TUNNEL / 2) {
 				trouble = line.get(i);
 			}
-			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (deep[i] || network.climbs() && bridge[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP && !mine[i] || y[i] + 8 > network.maxY()) {
+			if (tunnel > MAX_TUNNEL || y[i] - floor[i] > (deep[i] || network.climbs() && bridge[i] ? MAX_LEAP_DROP : MAX_DROP) || floor[i] - y[i] > MAX_DROP && !mine[i] || y[i] + 8 > network.maxY()
+					// A river has its cave to itself.
+					|| kind[i] != Road.BRIDGE && y[i] - 3 <= network.caveTop(line.get(i)[0], line.get(i)[1])) {
 				trouble = line.get(i);
 				return null;
 			}

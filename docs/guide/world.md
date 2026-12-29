@@ -28,6 +28,23 @@ The land, the villages and the roads that new worlds are made with, and how to c
 - Dungeons, mineshafts, strongholds, temples, witch huts, ocean monuments and Nether fortresses are changed copies of [YUNG's mods](../../yungs/README.md), larger and fitted to our biomes. If you use the originals, remove them.
 - Worlds you already have keep the terrain they were made with.
 
+## Rivers through mountains
+
+New worlds only, made in 1.74.0 or later.
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/river-cave.jpg" alt="A river runs into a wide cave in a mountain"></td>
+<td width="50%"><img src="../pictures/river-cave-inside.jpg" alt="Inside: glow berries, amethyst and moss above the water"></td>
+</tr>
+</table>
+
+- Some rivers run into a mountain on one side and out on the other. The cave is wide and high enough for a boat all the way.
+- Inside, glow berries and amethyst hang from the roof, and moss grows on the banks.
+- To find one, follow a river up to where it meets mountains. Most worlds have dozens within a few thousand blocks.
+- Operators can type `/season rivercave` to learn where the nearest one begins.
+- Four advancements wait there, from the first cave to five mountains crossed by boat.
+
 ## Volcanoes and fire opals
 
 <table>
@@ -58,6 +75,7 @@ New worlds only. How villagers behave is in [the guide about villagers](villager
 
 - Farmsteads, hamlets, villages, towns and cities in 33 styles that suit the climate and biome they stand in, from turf houses in the tundra to Japanese villages under cherry trees. No two houses are the same.
 - They follow the land: streets bend with the hills, houses stand at the height of the street, and docks reach out where a street meets water.
+- Buildings keep away from each other: where a temple or a ruin would stand in a village or in another building, it is left out.
 - Minecraft's own villages can be chosen instead on the world settings page.
 
 ## Roads, bridges and mines

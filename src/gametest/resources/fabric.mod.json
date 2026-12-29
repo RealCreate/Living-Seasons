@@ -91,6 +91,8 @@
 			"net.livingseasons.worldgen.villages.HouseShowroomTest",
 			"net.livingseasons.worldgen.villages.VillageTest",
 			"net.livingseasons.worldgen.roads.RoadTreesTest",
+			"net.livingseasons.worldgen.roads.LandTest",
+			"net.livingseasons.worldgen.rivers.RiverCaveTest",
 			"net.livingseasons.worldgen.roads.OldStonesTest",
 			"net.livingseasons.worldgen.roads.RoadsVisualTest"
 		]

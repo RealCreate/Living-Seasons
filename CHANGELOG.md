@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.74.0
+
+For Minecraft 26.4.1. Works in worlds you already have. The river caves need a new world.
+
+- **Rivers now run through mountains.** Take a boat in on one side and come out on the other, under glow berries and amethyst. Follow a river up to the mountains to find one, or type `/season rivercave` as an operator. New worlds only.
+- **Buildings no longer stand in each other**, such as a jungle temple in the tree house of a village.
+- **Nothing floats where a road cuts through a hill.** Vines, leaves and shrubs go with the ground they grew on.
+- **No more huge cones of water or lava** on open mountain sides.
+- **Wells are whole again:** all four posts reach the roof, and the chain hangs from a beam. Lookout towers got the same fix for their posts.
+- **4 new advancements** for boats under mountains.
+- In worlds you already have, all this counts for land and buildings that are not there yet.
+
 ## 1.73.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

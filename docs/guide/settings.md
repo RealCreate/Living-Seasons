@@ -33,6 +33,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 | `/army call [warlord]` | Sends an army at you. `/army stop` ends it, `/army off` and `/army on` switch armies for everyone. |
 | `/dragonwish ask [kind]` | Has the village you are in ask for a dragon. `/dragonwish stop` ends the wish, `/dragonwish heal` brings a beaten dragon back. |
 | `/danger` | Shows how dangerous the place is where you stand. |
+| `/season rivercave` | Shows where the nearest river runs through a mountain. |
 | `/season stats <radius>` | Counts snow, ice, leaf piles, water and scorched ground around you. |
 
 ## Config

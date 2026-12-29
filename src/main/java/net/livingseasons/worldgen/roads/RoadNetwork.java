@@ -6,6 +6,7 @@ import net.livingseasons.worldgen.BiomeLookup;
 import net.livingseasons.worldgen.TerrainDensity;
 import net.livingseasons.worldgen.WorldSettings;
 import net.livingseasons.worldgen.ground.GroundShape;
+import net.livingseasons.worldgen.rivers.RiverCaves;
 import net.livingseasons.worldgen.trees.GiantTreeStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -85,6 +86,7 @@ final class RoadNetwork {
 	private final ChunkGeneratorStructureState state;
 	private final RandomState random;
 	private final @Nullable TerrainDensity density;
+	private final @Nullable RiverCaves caves;
 	private final Path folder;
 	/** The rules the world was made with, see {@link VillageRoads}. */
 	private final int layout;
@@ -169,6 +171,7 @@ final class RoadNetwork {
 		state = level.getChunkSource().getGeneratorState();
 		random = level.getChunkSource().randomState();
 		density = Compat.terrainDensity(generator, random);
+		caves = RiverCaves.of(generator, random);
 		for (Holder<StructureSet> set : state.possibleStructureSets()) {
 			boolean village = set.value().structures().stream().anyMatch(entry -> entry.structure().is(StructureTags.VILLAGE));
 			if (village && set.value().placement() instanceof RandomSpreadStructurePlacement) {
@@ -258,6 +261,11 @@ final class RoadNetwork {
 			return exactGround(x, z);
 		}
 		return density.ground(x, z, near, level.getMinY(), maxY());
+	}
+
+	/** The top of the cave that a river runs through under a place, or far below everything where there is none. */
+	int caveTop(double x, double z) {
+		return caves == null ? Integer.MIN_VALUE : caves.top((int) Math.floor(x), (int) Math.floor(z));
 	}
 
 	/**

@@ -55,7 +55,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 
 <table>
 <tr>
-<td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> that cut through the mountains</td>
+<td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> between the mountains, and some that run <a href="docs/guide/world.md#rivers-through-mountains">right through them</a></td>
 <td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with fire opals under the lava</td>
 </tr>
 <tr>
@@ -149,7 +149,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **780 advancements** wait in a trophy hall of their own, each with a reward.
+- **784 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 

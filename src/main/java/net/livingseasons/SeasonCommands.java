@@ -7,16 +7,24 @@ import net.livingseasons.compat.Compat;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.SeasonServer;
+import net.livingseasons.worldgen.rivers.RiverCaves;
+import net.livingseasons.worldgen.rivers.RiverNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 
 
 /**
  * /season                          what season and day it is, and the wind
  * /season set (spring|summer|fall|winter) [day]
  * /season wind (degrees) (0-1)
+ * /season rivercave                where the nearest river runs through a mountain
  */
 public final class SeasonCommands {
 	private SeasonCommands() {
@@ -38,11 +46,37 @@ public final class SeasonCommands {
 				.requires(Compat.operators())
 				.then(Commands.argument("radius", Compat.integer(1, 128))
 					.executes(c -> stats(c, Compat.getInteger(c, "radius")))))
+			.then(Commands.literal("rivercave")
+				.requires(Compat.operators())
+				.executes(SeasonCommands::riverCave))
 			.then(Commands.literal("wind")
 				.requires(Compat.operators())
 				.then(Commands.argument("degrees", Compat.floatArg(0f, 360f))
 					.then(Commands.argument("strength", Compat.floatArg(0f, 1f))
 						.executes(SeasonCommands::wind)))));
+	}
+
+	private static int riverCave(CommandContext<CommandSourceStack> c) {
+		ServerLevel level = c.getSource().getLevel();
+		BlockPos here = BlockPos.containing(c.getSource().getPosition());
+		RiverCaves caves = level.dimension() == Level.OVERWORLD ? RiverCaves.of(level.getChunkSource().getGenerator(), level.getChunkSource().randomState()) : null;
+		if (caves == null) {
+			c.getSource().sendFailure(Component.literal("No river runs through a mountain here. They come with worlds made in 1.74.0 or later."));
+			return 0;
+		}
+		RiverNetwork.Tunnel tunnel = caves.nearest(here, 6000);
+		if (tunnel == null) {
+			c.getSource().sendFailure(Component.literal("No river runs through a mountain within 6,000 blocks."));
+			return 0;
+		}
+		boolean first = Math.hypot(tunnel.x0() - here.getX(), tunnel.z0() - here.getZ()) <= Math.hypot(tunnel.x1() - here.getX(), tunnel.z1() - here.getZ());
+		int x = first ? tunnel.x0() : tunnel.x1(), z = first ? tunnel.z0() : tunnel.z1();
+		String place = x + " ~ " + z;
+		Component link = Component.literal("[" + place + "]").withStyle(s -> s.withColor(ChatFormatting.GREEN)
+			.withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + x + " " + (level.getSeaLevel() + 1) + " " + z)));
+		c.getSource().sendSuccess(() -> Component.literal("The nearest river through a mountain begins at ").append(link)
+			.append(" (" + (int) tunnel.away(here.getX(), here.getZ()) + " blocks away) and is " + tunnel.length() + " blocks long."), false);
+		return 1;
 	}
 
 	private static String compass(float radians) {
