@@ -83,6 +83,12 @@ public final class TreeFelling {
 	private static final class Haul {
 		private final List<ItemStack> stacks = new ArrayList<>();
 		private final List<Integer> counts = new ArrayList<>();
+		/** Who gets it all, if someone else than a player is at work. */
+		private final java.util.function.@Nullable Consumer<ItemStack> worker;
+
+		Haul(java.util.function.@Nullable Consumer<ItemStack> worker) {
+			this.worker = worker;
+		}
 
 		void add(List<ItemStack> drops) {
 			for (ItemStack drop : drops) {
@@ -104,6 +110,10 @@ public final class TreeFelling {
 				for (int left = counts.get(i); left > 0; ) {
 					ItemStack stack = stacks.get(i).copyWithCount(Math.min(left, stacks.get(i).getMaxStackSize()));
 					left -= stack.getCount();
+					if (worker != null) {
+						worker.accept(stack);
+						continue;
+					}
 					give(level, pos, stack, carrier);
 				}
 			}
@@ -119,7 +129,7 @@ public final class TreeFelling {
 		final ItemStack axe;
 		final @Nullable ServerPlayer carrier;
 		final BlockPos stump;
-		final Haul haul = new Haul();
+		final Haul haul;
 		int left;
 		/** The crown from the top down, found in the tick after the chop. */
 		long @Nullable [] leaves;
@@ -129,7 +139,8 @@ public final class TreeFelling {
 		/** Leaves that still had wood close by when their turn came. */
 		final LongArrayList held = new LongArrayList();
 
-		Fall(ServerLevel level, long[] logs, ItemStack axe, @Nullable ServerPlayer carrier, BlockPos stump) {
+		Fall(ServerLevel level, long[] logs, ItemStack axe, @Nullable ServerPlayer carrier, BlockPos stump, java.util.function.@Nullable Consumer<ItemStack> worker) {
+			haul = new Haul(worker);
 			this.level = level;
 			this.logs = logs;
 			this.axe = axe;
@@ -171,7 +182,7 @@ public final class TreeFelling {
 			}
 			haul.deliver(level, stump, carrier != null && !carrier.isRemoved() ? carrier : null);
 			held.addElements(held.size(), leaves, nextLeaf, leaves.length - nextLeaf);
-			addCrown(level, held.toLongArray(), stump);
+			addCrown(level, held.toLongArray(), stump, haul.worker);
 			thud(level, stump);
 			return true;
 		}
@@ -408,7 +419,7 @@ public final class TreeFelling {
 		Set<Block> saplings = data.has(Perk.REPLANTER) ? saplings(level, logs, firstLog) : Set.of();
 
 		if (logs.length > AT_ONCE) {
-			FALLS.add(new Fall(level, logs, usedAxe, carrier, base));
+			FALLS.add(new Fall(level, logs, usedAxe, carrier, base, null));
 			level.playSound(null, base.above(2), SoundEvents.BIG_DRIPLEAF_TILT_DOWN, SoundSource.BLOCKS, 2f, 0.4f);
 		} else {
 			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -423,7 +434,7 @@ public final class TreeFelling {
 				}
 				level.destroyBlock(p, false, player, 512);
 			}
-			addCrown(level, crownOf(level, logs, isStem(firstLog) ? CORNERS : SIDES), base);
+			addCrown(level, crownOf(level, logs, isStem(firstLog) ? CORNERS : SIDES), base, null);
 			thud(level, base);
 		}
 		// The axe wears by the work done, not by every twig that comes down. The first log already took its share.
@@ -433,6 +444,34 @@ public final class TreeFelling {
 		}
 		replant(level, logs, saplings);
 		Skills.onTreeFelled(player, treeKind(firstLog), logs.length);
+	}
+
+	/** Someone from a village fells a tree. All of it goes to them, the leaves a little later, and a young tree stays in its place. */
+	public static void fellFor(ServerLevel level, long[] logs, ItemStack axe, java.util.function.Consumer<ItemStack> worker) {
+		BlockPos base = BlockPos.of(logs[0]);
+		BlockState firstLog = level.getBlockState(base);
+		Set<Block> saplings = saplings(level, logs, firstLog);
+		Haul haul = new Haul(worker);
+		haul.add(Block.getDrops(firstLog, level, base, level.getBlockEntity(base), null, axe));
+		if (logs.length > AT_ONCE) {
+			level.destroyBlock(base, false, null, 512);
+			FALLS.add(new Fall(level, logs, axe.copy(), null, base, worker));
+		} else {
+			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+			for (int i = logs.length - 1; i >= 0; i--) {
+				BlockState state = level.getBlockState(p.set(logs[i]));
+				if (isWood(state)) {
+					if (i > 0) {
+						haul.add(Block.getDrops(state, level, p, level.getBlockEntity(p), null, axe));
+					}
+					level.destroyBlock(p, false, null, 512);
+				}
+			}
+			addCrown(level, crownOf(level, logs, isStem(firstLog) ? CORNERS : SIDES), base, worker);
+			thud(level, base);
+		}
+		haul.deliver(level, base, null);
+		replant(level, logs, saplings);
 	}
 
 	private static void thud(ServerLevel level, BlockPos base) {
@@ -562,9 +601,9 @@ public final class TreeFelling {
 		return leaves.toLongArray();
 	}
 
-	private static void addCrown(ServerLevel level, long[] leaves, BlockPos stump) {
+	private static void addCrown(ServerLevel level, long[] leaves, BlockPos stump, java.util.function.@Nullable Consumer<ItemStack> worker) {
 		if (leaves.length > 0) {
-			CROWNS.add(new Crown(level, leaves, level.getGameTime(), stump, new Haul()));
+			CROWNS.add(new Crown(level, leaves, level.getGameTime(), stump, new Haul(worker)));
 		}
 	}
 
@@ -627,13 +666,14 @@ public final class TreeFelling {
 					continue;
 				}
 				budget -= 2;
-				if (big) {
+				boolean gathered = big || crown.haul.worker != null;
+				if (gathered) {
 					crown.haul.add(Block.getDrops(s, crown.level, p, null, null, ItemStack.EMPTY));
 				}
 				if (big && broken++ >= SPLINTERS_PER_TICK) {
 					crown.level.removeBlock(p, false);
 				} else {
-					crown.level.destroyBlock(p, !big, null, 512);
+					crown.level.destroyBlock(p, !gathered, null, 512);
 				}
 			}
 			if (done >= leaves.length || age > 400) {

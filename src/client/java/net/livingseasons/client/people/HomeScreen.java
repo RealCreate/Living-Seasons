@@ -36,10 +36,17 @@ public final class HomeScreen extends BookScreen {
 	@Override
 	void build() {
 		first = Math.clamp(first, 0, Math.max(0, page.people().size() - SHOWN));
-		if (page.may() == May.MOVE_IN || page.may() == May.MOVE_HERE) {
+		if (!page.mayor().isEmpty() && page.may() != May.NOT_HERE && page.may() != May.LIVES_HERE) {
+			addRenderableWidget(new WordButton(LEFT + 21, 186, 120, Component.translatable("livingseasons.home.find_mayor"), Seals.GREEN, () -> {
+				onClose();
+				PeopleClient.ask(HomeAsk.Wish.FIND_MAYOR);
+			}, plain(Component.translatable("livingseasons.home.find_mayor.about", page.mayor()))));
+		} else if (page.may() == May.MOVE_IN || page.may() == May.MOVE_HERE) {
 			addRenderableWidget(new WordButton(LEFT + 21, 186, 120, Component.translatable("livingseasons.home." + (page.may() == May.MOVE_IN ? "move_in" : "move_here")), Seals.GREEN, () -> PeopleClient.ask(HomeAsk.Wish.MOVE_IN),
 				plain(page.may() == May.MOVE_IN ? Component.translatable("livingseasons.home.move_in.about") : Component.translatable("livingseasons.home.move_here.about", page.home()))));
 		} else if (page.may() == May.LIVES_HERE) {
+			addRenderableWidget(new WordButton(LEFT + 1, 164, 78, Component.translatable("livingseasons.store"), BLUE, () -> WorkPages.ask(WorkPages.openStore()), plain(Component.translatable("livingseasons.store.about"))));
+			addRenderableWidget(new WordButton(LEFT + 84, 164, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
 			addRenderableWidget(new WordButton(LEFT + 21, 186, 120, Component.translatable("livingseasons.home." + (leaving ? "sure" : "move_out")), leaving ? Seals.RED : Seals.FADED, () -> {
 				if (leaving) {
 					PeopleClient.ask(HomeAsk.Wish.MOVE_OUT);
@@ -90,7 +97,10 @@ public final class HomeScreen extends BookScreen {
 			case NEEDS_HERO -> Component.translatable("livingseasons.home.needs_hero");
 			default -> page.residents().isEmpty() ? Component.translatable("livingseasons.home.free") : Component.translatable("livingseasons.home.shared", String.join(", ", page.residents()));
 		};
-		text(g, note, LEFT + 6, y, PAGE_W - 12, page.may() == May.LIVES_HERE ? Seals.GREEN : page.may() == May.NEEDS_FRIEND || page.may() == May.NEEDS_HERO ? Seals.RED : Seals.FADED, 5);
+		if (!page.mayor().isEmpty()) {
+			y = text(g, Component.translatable("livingseasons.home.mayor", page.mayor()), LEFT + 6, y, PAGE_W - 12, Seals.GOLD_INK, 1);
+		}
+		text(g, note, LEFT + 6, y, PAGE_W - 12, page.may() == May.LIVES_HERE ? Seals.GREEN : page.may() == May.NEEDS_FRIEND || page.may() == May.NEEDS_HERO ? Seals.RED : Seals.FADED, page.may() == May.LIVES_HERE ? 2 : 4);
 
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.home.list"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);

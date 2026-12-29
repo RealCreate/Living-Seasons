@@ -12,6 +12,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -205,6 +206,96 @@ abstract class BookScreen extends DrawnScreen {
 			g.outline(bookX, bookY, bookW, bookH, ink);
 			Seals.centered(g, font, Component.literal(Seals.cut(font, getMessage().getString(), bookW - 6)), bookX + bookW / 2, bookY + 5, ink);
 		}
+	}
+
+	/** A thing in a small frame, with how many there are. */
+	class ItemButton extends BookButton {
+		final ItemStack stack;
+		private final String count;
+		private final ItemPress press;
+		private final List<Component> about;
+
+		ItemButton(int x, int y, ItemStack stack, String count, ItemPress press, Component... about) {
+			super(x, y, 18, 18, stack.isEmpty() ? Component.empty() : stack.getHoverName());
+			this.stack = stack;
+			this.count = count;
+			this.press = press;
+			this.about = List.of(about);
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			press.with(false, input.hasShiftDown());
+		}
+
+		@Override
+		List<Component> lines() {
+			List<Component> all = new ArrayList<>();
+			if (!stack.isEmpty()) {
+				all.add(gold(stack.getHoverName()));
+			}
+			all.addAll(about);
+			return all;
+		}
+
+		int edge() {
+			return TROUGH_EDGE;
+		}
+
+		@Override
+		void drawInBook(GuiGraphicsExtractor g) {
+			g.fill(bookX, bookY, bookX + 18, bookY + 18, lit() ? 0xB0F6D676 : 0x50B89C6C);
+			g.outline(bookX, bookY, 18, 18, edge());
+			if (!stack.isEmpty()) {
+				g.item(stack, bookX + 1, bookY + 1);
+				g.itemDecorations(font, stack, bookX + 1, bookY + 1, count);
+			}
+		}
+	}
+
+	interface ItemPress {
+		/** @param right the right mouse button */
+		void with(boolean right, boolean shift);
+	}
+
+	/** A number that fits on an item. */
+	static String brief(int count) {
+		return count < 1000 ? count == 1 ? "" : String.valueOf(count) : count < 10000 ? count / 1000 + "." + count / 100 % 10 + "k" : count / 1000 + "k";
+	}
+
+	/** What the player carries, as in every chest: three rows, and the hotbar below. */
+	void pack(int x, int y, java.util.function.IntConsumer press, java.util.function.Predicate<ItemStack> good, Component... about) {
+		for (int i = 0; i < 36; i++) {
+			int place = i < 27 ? i + 9 : i - 27;
+			ItemStack stack = minecraft.player.getInventory().getItem(place);
+			ItemButton button = new ItemButton(x + i % 9 * 18, y + i / 9 * 18 + (i < 27 ? 0 : 4), stack, null, (right, shift) -> press.accept(place), about);
+			button.active = !stack.isEmpty() && good.test(stack);
+			addRenderableWidget(button);
+		}
+	}
+
+	/** Changes whenever the player's things do, so that a page can be drawn again. */
+	int packed() {
+		int hash = 1;
+		for (int i = 0; i < 36; i++) {
+			ItemStack stack = minecraft.player.getInventory().getItem(i);
+			hash = hash * 31 + (stack.isEmpty() ? 0 : ItemStack.hashItemAndComponents(stack) * 67 + stack.getCount());
+		}
+		return hash;
+	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean twice) {
+		if (!event.isLeftMouse()) {
+			for (var child : children()) {
+				if (child instanceof ItemButton b && b.active && b.isMouseOver(event.x(), event.y())) {
+					minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK));
+					b.press.with(true, event.hasShiftDown());
+					return true;
+				}
+			}
+		}
+		return super.mouseClicked(event, twice);
 	}
 
 	private final class CloseRibbon extends BookButton {

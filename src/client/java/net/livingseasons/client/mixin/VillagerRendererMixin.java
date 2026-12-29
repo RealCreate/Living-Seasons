@@ -1,16 +1,22 @@
 package net.livingseasons.client.mixin;
 
 import net.livingseasons.client.people.PeopleClient;
+import net.livingseasons.people.Mayors;
 import net.livingseasons.people.People;
 import net.livingseasons.people.Person;
+import net.livingseasons.work.Work;
+import net.livingseasons.work.Worker;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -22,12 +28,22 @@ public abstract class VillagerRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V", at = @At("TAIL"))
 	private void livingseasons$person(Villager villager, VillagerRenderState state, float partial, CallbackInfo ci) {
 		Person person = People.of(villager);
-		state.setData(PeopleClient.SHOWN, person == null ? null : new PeopleClient.Shown(person));
+		state.setData(PeopleClient.SHOWN, person == null ? null : new PeopleClient.Shown(person, villager.getAttachedOrElse(Mayors.OFFICE, 0),
+			PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.HEAD)), PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.CHEST)), villager.getSwingAnimation(partial)));
 		Minecraft client = Minecraft.getInstance();
 		if (person != null && state.nameTag == null && !villager.isInvisible() && !client.gui.hud.isHidden() && client.crosshairPickEntity == villager) {
-			state.nameTag = Component.literal(person.fullName());
+			state.nameTag = livingseasons$title(villager, person);
 			state.nameTagAttachment = villager.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, villager.getYRot(partial));
 		}
+	}
+
+	@Unique
+	private static Component livingseasons$title(Villager villager, Person person) {
+		int office = villager.getAttachedOrElse(Mayors.OFFICE, 0);
+		Worker worker = villager.getAttached(Work.WORKER);
+		return office == Mayors.MAYOR ? Component.translatable("livingseasons.mayor.title", person.fullName()).withStyle(ChatFormatting.GOLD)
+			: office == Mayors.PARTNER ? Component.translatable("livingseasons.mayor." + (person.woman() ? "wife" : "husband"), person.fullName())
+			: worker != null ? Component.translatable("livingseasons.work.title", person.fullName(), Component.translatable(worker.job().key())) : Component.literal(person.fullName());
 	}
 
 	@Inject(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)

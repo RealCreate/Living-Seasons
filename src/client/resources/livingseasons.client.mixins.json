@@ -21,6 +21,7 @@
 		"ToastInstanceMixin",
 		"ToastManagerMixin",
 		"VillagerRendererMixin",
+		"VillagerModelMixin",
 		"VillagerProfessionLayerMixin",
 		"MerchantScreenAccessor",
 		"MerchantScreenMixin",

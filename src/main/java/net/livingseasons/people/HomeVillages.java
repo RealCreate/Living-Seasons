@@ -111,6 +111,8 @@ public final class HomeVillages {
 	private static final int AROUND = 10;
 	/** How far from its houses its people still belong to it, on a stroll or in the fields. */
 	private static final int STROLL = 32;
+	/** The same for those who work, as fields and woods lie further out. */
+	public static final int FIELDS = 96;
 	private static final double SEEN = 128;
 	/** Out of sight they think every so many ticks. Tests change it. */
 	static int pace = 4;
@@ -171,7 +173,7 @@ public final class HomeVillages {
 			if (level == null) {
 				continue;
 			}
-			chunks(town, home.land()).forEach(chunk -> level.getChunkSource().addTicketWithRadius(TICKET, chunk, 2));
+			chunks(server, town, home.land()).forEach(chunk -> level.getChunkSource().addTicketWithRadius(TICKET, chunk, 2));
 		}
 	}
 
@@ -189,15 +191,48 @@ public final class HomeVillages {
 			&& !villager.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY) && !level.hasNearbyAlivePlayer(villager.getX(), villager.getY(), villager.getZ(), SEEN);
 	}
 
-	private static List<ChunkPos> chunks(Town town, BoundingBox land) {
+	private static java.util.Collection<ChunkPos> chunks(MinecraftServer server, Town town, BoundingBox land) {
 		int reach = VillagerConfig.INSTANCE.homeReach, cx = town.center().getX() >> 4, cz = town.center().getZ() >> 4;
-		List<ChunkPos> out = new ArrayList<>();
+		Set<ChunkPos> out = new java.util.LinkedHashSet<>();
 		for (int x = Math.max(cx - reach, land.minX() - AROUND >> 4); x <= Math.min(cx + reach, land.maxX() + AROUND >> 4); x++) {
 			for (int z = Math.max(cz - reach, land.minZ() - AROUND >> 4); z <= Math.min(cz + reach, land.maxZ() + AROUND >> 4); z++) {
 				out.add(new ChunkPos(x, z));
 			}
 		}
-		return out;
+		// Where its workers are, as far as a village may reach.
+		for (BoundingBox place : net.livingseasons.work.Work.places(town.id(), server)) {
+			for (int x = Math.max(cx - reach, place.minX() >> 4); x <= Math.min(cx + reach, place.maxX() >> 4); x++) {
+				for (int z = Math.max(cz - reach, place.minZ() >> 4); z <= Math.min(cz + reach, place.maxZ() >> 4); z++) {
+					out.add(new ChunkPos(x, z));
+				}
+			}
+		}
+		return List.copyOf(out);
+	}
+
+	/** Those who live in a village and are playing now. */
+	public static List<ServerPlayer> residents(MinecraftServer server, String town) {
+		Home home = homes(server).get(town);
+		return home == null ? List.of() : home.residents().stream().map(r -> server.getPlayerList().getPlayer(r.id())).filter(java.util.Objects::nonNull).toList();
+	}
+
+	/** The land of a home village, or null if nobody lives there. */
+	public static @Nullable BoundingBox land(MinecraftServer server, String town) {
+		Home home = homes(server).get(town);
+		return home == null ? null : home.land();
+	}
+
+	/** All villages that players live in. */
+	public static List<String> all(MinecraftServer server) {
+		return List.copyOf(homes(server).keySet());
+	}
+
+	/** Everyone on the list of a village who is in the world now. */
+	public static List<Villager> people(MinecraftServer server, String town) {
+		Home home = homes(server).get(town);
+		Town at = home == null ? null : Towns.get(server, town);
+		ServerLevel level = at == null ? null : server.getLevel(at.dimension());
+		return level == null ? List.of() : level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(FIELDS, 40, FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(town));
 	}
 
 	// --- Those on the list ---
@@ -211,8 +246,9 @@ public final class HomeVillages {
 		Home home = homes(level.getServer()).get(person.home());
 		Town town = home == null ? null : Towns.get(level.getServer(), person.home());
 		BlockPos at = villager.blockPosition();
-		return town != null && town.dimension() == level.dimension() && at.getX() >= home.land().minX() - STROLL && at.getX() <= home.land().maxX() + STROLL
-			&& at.getZ() >= home.land().minZ() - STROLL && at.getZ() <= home.land().maxZ() + STROLL;
+		int far = villager.hasAttached(net.livingseasons.work.Work.WORKER) ? FIELDS : STROLL;
+		return town != null && town.dimension() == level.dimension() && at.getX() >= home.land().minX() - far && at.getX() <= home.land().maxX() + far
+			&& at.getZ() >= home.land().minZ() - far && at.getZ() <= home.land().maxZ() + far;
 	}
 
 	/** Those who live in a village when a player moves in become its people. Whoever comes later has to be asked. */
@@ -229,7 +265,7 @@ public final class HomeVillages {
 	}
 
 	private static List<Villager> people(ServerLevel level, Home home) {
-		return level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(STROLL, 24, STROLL), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
+		return level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(FIELDS, 40, FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
 	}
 
 	/** A player who lives here asks someone to belong to the village, or lets them go. */
@@ -238,6 +274,10 @@ public final class HomeVillages {
 		Residence lives = of(player);
 		Town town = Towns.at(player.level(), villager.blockPosition());
 		if (person != null && lives != null && town != null && town.id().equals(lives.town())) {
+			if (!on) {
+				net.livingseasons.work.Work.dismiss(player, villager);
+				Mayors.leave(villager);
+			}
 			People.set(villager, person.livesIn(on ? lives.town() : NOWHERE));
 			if (!on && villager.hasAttached(People.RESTS)) {
 				getUp(villager);
@@ -380,6 +420,21 @@ public final class HomeVillages {
 		}
 	}
 
+	private static net.minecraft.core.Direction toward(ServerPlayer player, Villager villager) {
+		return net.minecraft.core.Direction.getApproximateNearest(villager.getX() - player.getX(), 0, villager.getZ() - player.getZ());
+	}
+
+	/** A player asks a mayor whether they may live there. @return the last part of the key of the answer */
+	static String request(ServerPlayer player, Town town) {
+		May may = may(player, town, Step.of(player.level(), town));
+		return switch (may) {
+			case MOVE_IN, MOVE_HERE -> moveIn(player, town) ? "yes" : "not_now";
+			case LIVES_HERE -> "already";
+			case NEEDS_HERO -> "needs_hero";
+			default -> "needs_friend";
+		};
+	}
+
 	// --- The page ---
 
 	private static void asked(ServerPlayer player, HomeAsk.Wish wish) {
@@ -387,11 +442,22 @@ public final class HomeVillages {
 			return;
 		}
 		Town here = Towns.at(player.level(), player.blockPosition());
-		if (wish == HomeAsk.Wish.MOVE_IN && here != null && !player.isSpectator()) {
+		// Where there is a mayor, one asks them.
+		if (wish == HomeAsk.Wish.MOVE_IN && here != null && !player.isSpectator() && Mayors.name(player.level().getServer(), here).isEmpty()) {
 			May may = may(player, here, Step.of(player.level(), here));
 			if (may == May.MOVE_IN || may == May.MOVE_HERE) {
 				moveIn(player, here);
 			}
+		} else if (wish == HomeAsk.Wish.FIND_MAYOR && here != null) {
+			Villager mayor = Mayors.of(player.level(), here);
+			if (mayor != null) {
+				mayor.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 400, 0, false, false));
+				player.sendSystemMessage(Component.translatable("livingseasons.home.mayor_there", People.of(mayor).fullName(), (int) mayor.distanceTo(player),
+					Component.translatable("livingseasons.direction." + toward(player, mayor).getSerializedName())), true);
+			} else {
+				player.sendSystemMessage(Component.translatable("livingseasons.home.mayor_away"), true);
+			}
+			return;
 		} else if (wish == HomeAsk.Wish.MOVE_OUT) {
 			moveOut(player, true);
 		}
@@ -409,7 +475,7 @@ public final class HomeVillages {
 		ServerLevel level = town == null ? null : server.getLevel(town.dimension());
 		HomePage page;
 		if (level == null) {
-			page = new HomePage("", Step.CAMP, 0, May.NOT_HERE, lives == null ? "" : lives.name(), List.of(), List.of());
+			page = new HomePage("", Step.CAMP, 0, May.NOT_HERE, lives == null ? "" : lives.name(), "", List.of(), List.of());
 		} else {
 			Home home = homes(server).get(town.id());
 			BoundingBox land = home != null ? home.land() : Towns.land(level, town);
@@ -424,7 +490,7 @@ public final class HomeVillages {
 			if (home != null && lives != null && lives.town().equals(town.id()) && ours.size() >= 4 && ours.stream().mapToInt(Dweller::mood).average().orElse(0) >= 80) {
 				Deeds.event(player, "home", "happy", 1);
 			}
-			page = new HomePage(town.name(), Step.of(level, town), Towns.homes(level, town), may(player, town, Step.of(level, town)), lives == null ? "" : lives.name(),
+			page = new HomePage(town.name(), Step.of(level, town), Towns.homes(level, town), may(player, town, Step.of(level, town)), lives == null ? "" : lives.name(), Mayors.name(server, town),
 				home == null ? List.of() : home.residents().stream().map(Resident::name).toList(), people);
 		}
 		if (ServerPlayNetworking.canSend(player, HomePage.TYPE)) {

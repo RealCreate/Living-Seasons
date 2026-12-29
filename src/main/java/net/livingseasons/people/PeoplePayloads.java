@@ -64,7 +64,7 @@ public final class PeoplePayloads {
 	}
 
 	public enum Choice {
-		OPEN, CHAT, JOKE, NEWS, GIVE, TRADE, QUESTS, JOIN, LEAVE
+		OPEN, CHAT, JOKE, NEWS, GIVE, TRADE, QUESTS, JOIN, LEAVE, LIVE
 	}
 
 	/** Client to server: what the player says to someone. */
@@ -86,9 +86,10 @@ public final class PeoplePayloads {
 	 *
 	 * @param town      empty if there is none here
 	 * @param home      the name of the village where the player lives, or empty
+	 * @param mayor     whom to ask about living here, or empty
 	 * @param residents the players who live in this one
 	 */
-	public record HomePage(String town, Step step, int homes, May may, String home, List<String> residents, List<Dweller> people) implements CustomPacketPayload {
+	public record HomePage(String town, Step step, int homes, May may, String home, String mayor, List<String> residents, List<Dweller> people) implements CustomPacketPayload {
 		public enum May {
 			MOVE_IN, MOVE_HERE, LIVES_HERE, NEEDS_FRIEND, NEEDS_HERO, NOT_HERE
 		}
@@ -115,9 +116,10 @@ public final class PeoplePayloads {
 			buf.writeVarInt(p.homes);
 			buf.writeEnum(p.may);
 			buf.writeUtf(p.home);
+			buf.writeUtf(p.mayor);
 			NAMES.encode(buf, p.residents);
 			Dweller.CODEC.apply(ByteBufCodecs.list()).encode(buf, p.people);
-		}, buf -> new HomePage(buf.readUtf(), buf.readEnum(Step.class), buf.readVarInt(), buf.readEnum(May.class), buf.readUtf(), NAMES.decode(buf),
+		}, buf -> new HomePage(buf.readUtf(), buf.readEnum(Step.class), buf.readVarInt(), buf.readEnum(May.class), buf.readUtf(), buf.readUtf(), NAMES.decode(buf),
 			Dweller.CODEC.apply(ByteBufCodecs.list()).decode(buf)));
 
 		@Override
@@ -129,7 +131,7 @@ public final class PeoplePayloads {
 	/** Client to server. */
 	public record HomeAsk(Wish wish) implements CustomPacketPayload {
 		public enum Wish {
-			OPEN, MOVE_IN, MOVE_OUT
+			OPEN, MOVE_IN, MOVE_OUT, FIND_MAYOR
 		}
 
 		public static final Type<HomeAsk> TYPE = new Type<>(LivingSeasons.id("home_ask"));

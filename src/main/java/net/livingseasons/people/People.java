@@ -29,7 +29,7 @@ public final class People {
 	public static final AttachmentType<Person> PERSON = AttachmentRegistry.<Person>create(LivingSeasons.id("person"), b -> b
 		.persistent(Person.CODEC).copyOnDeath().syncWith(Person.STREAM_CODEC, AttachmentSyncPredicate.all()));
 	/** Until when someone lies in bed after a fight that they lost, in game time. */
-	static final AttachmentType<Long> RESTS = AttachmentRegistry.<Long>create(LivingSeasons.id("rests"), b -> b.persistent(Codec.LONG));
+	public static final AttachmentType<Long> RESTS = AttachmentRegistry.<Long>create(LivingSeasons.id("rests"), b -> b.persistent(Codec.LONG));
 
 	private People() {
 	}
@@ -38,6 +38,7 @@ public final class People {
 		HomeVillages.init();
 		Talks.init();
 		Camps.init();
+		Mayors.init();
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Person lost = of(entity);
 			if (lost != null && entity.level() instanceof ServerLevel level && lost.partner().isPresent() && level.getEntity(lost.partner().get()) instanceof Villager left && of(left) != null) {
@@ -50,7 +51,7 @@ public final class People {
 		return entity.getAttached(PERSON);
 	}
 
-	static void set(Villager villager, Person person) {
+	public static void set(Villager villager, Person person) {
 		villager.setAttached(PERSON, person);
 	}
 
@@ -58,7 +59,7 @@ public final class People {
 
 	private static Person someone(boolean woman, Folk folk, String family, RandomSource random) {
 		Trait trait = Trait.values()[random.nextInt(Trait.values().length)];
-		return new Person(woman, folk.name(woman, random), family, folk.look(random), trait, Optional.empty(), "", "", "", 50 + random.nextInt(25), Person.Tale.NONE, "");
+		return new Person(woman, folk.name(woman, random), family, folk.look(woman, random), trait, Optional.empty(), "", "", "", 50 + random.nextInt(25), Person.Tale.NONE, "");
 	}
 
 	/** Those who live in one house: a couple first, if there are two grown-ups, and then their children. Not in the world yet. */
@@ -95,7 +96,7 @@ public final class People {
 		boolean girl = random.nextBoolean();
 		Person fresh = someone(girl, folk(child), "", random);
 		String home = a.home().equals(b.home()) ? a.home() : "";
-		set(child, new Person(girl, fresh.name(), father.family(), Looks.child(mother.look(), father.look(), random), fresh.trait(), Optional.empty(), "", mother.name(), father.name(), 70, Person.Tale.NONE, home));
+		set(child, new Person(girl, fresh.name(), father.family(), Looks.child(mother.look(), father.look(), folk(child).style(girl, random), random), fresh.trait(), Optional.empty(), "", mother.name(), father.name(), 70, Person.Tale.NONE, home));
 	}
 
 	/** Two villagers have a baby. */
@@ -165,7 +166,7 @@ public final class People {
 		}
 	}
 
-	static void cheer(Villager villager, int by) {
+	public static void cheer(Villager villager, int by) {
 		Person person = of(villager);
 		if (person != null) {
 			set(villager, person.feels(person.mood() + by));
@@ -181,7 +182,7 @@ public final class People {
 		}).stream().map(v -> of(v).name()).limit(4).toList();
 	}
 
-	static @Nullable Town town(LivingEntity entity) {
+	public static @Nullable Town town(LivingEntity entity) {
 		return entity.level() instanceof ServerLevel level ? Towns.at(level, entity.blockPosition()) : null;
 	}
 

@@ -1,0 +1,79 @@
+{
+	"variants": {
+		"facing=north,job=farmer": {
+			"model": "livingseasons:block/work_post_farmer"
+		},
+		"facing=east,job=farmer": {
+			"model": "livingseasons:block/work_post_farmer",
+			"y": 90
+		},
+		"facing=south,job=farmer": {
+			"model": "livingseasons:block/work_post_farmer",
+			"y": 180
+		},
+		"facing=west,job=farmer": {
+			"model": "livingseasons:block/work_post_farmer",
+			"y": 270
+		},
+		"facing=north,job=woodcutter": {
+			"model": "livingseasons:block/work_post_woodcutter"
+		},
+		"facing=east,job=woodcutter": {
+			"model": "livingseasons:block/work_post_woodcutter",
+			"y": 90
+		},
+		"facing=south,job=woodcutter": {
+			"model": "livingseasons:block/work_post_woodcutter",
+			"y": 180
+		},
+		"facing=west,job=woodcutter": {
+			"model": "livingseasons:block/work_post_woodcutter",
+			"y": 270
+		},
+		"facing=north,job=fisher": {
+			"model": "livingseasons:block/work_post_fisher"
+		},
+		"facing=east,job=fisher": {
+			"model": "livingseasons:block/work_post_fisher",
+			"y": 90
+		},
+		"facing=south,job=fisher": {
+			"model": "livingseasons:block/work_post_fisher",
+			"y": 180
+		},
+		"facing=west,job=fisher": {
+			"model": "livingseasons:block/work_post_fisher",
+			"y": 270
+		},
+		"facing=north,job=gatherer": {
+			"model": "livingseasons:block/work_post_gatherer"
+		},
+		"facing=east,job=gatherer": {
+			"model": "livingseasons:block/work_post_gatherer",
+			"y": 90
+		},
+		"facing=south,job=gatherer": {
+			"model": "livingseasons:block/work_post_gatherer",
+			"y": 180
+		},
+		"facing=west,job=gatherer": {
+			"model": "livingseasons:block/work_post_gatherer",
+			"y": 270
+		},
+		"facing=north,job=herder": {
+			"model": "livingseasons:block/work_post_herder"
+		},
+		"facing=east,job=herder": {
+			"model": "livingseasons:block/work_post_herder",
+			"y": 90
+		},
+		"facing=south,job=herder": {
+			"model": "livingseasons:block/work_post_herder",
+			"y": 180
+		},
+		"facing=west,job=herder": {
+			"model": "livingseasons:block/work_post_herder",
+			"y": 270
+		}
+	}
+}

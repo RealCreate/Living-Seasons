@@ -16,7 +16,7 @@ public enum Step {
 		this.from = from;
 	}
 
-	static Step of(ServerLevel level, Town town) {
+	public static Step of(ServerLevel level, Town town) {
 		int homes = Towns.homes(level, town);
 		Step step = CAMP;
 		for (Step s : values()) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "E": "minecraft:emerald",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "PPP",
+    "PEP",
+    " L "
+  ],
+  "result": {
+    "id": "livingseasons:work_post",
+    "count": 2
+  }
+}
