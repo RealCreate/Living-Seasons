@@ -107,6 +107,7 @@ public final class Talks {
 	}
 
 	private static void open(ServerPlayer player, Villager villager, Component line) {
+		net.livingseasons.work.Work.hold(villager);
 		Person person = People.of(villager);
 		ServerLevel level = player.level();
 		Town town = People.town(villager);

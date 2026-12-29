@@ -285,27 +285,36 @@ def mayor():
         if side == "bottom":
             return None
         spots = (60, 52, 50)
-        if side == "top" or y < 2:
-            return spots if noise(x, y) == 3 else fur[noise(x, y) % 2]
         if side == "front":
             # The golden chain with its medal, over the open robe.
-            chain = {2: (1, 6), 3: (1, 6), 4: (2, 5), 5: (2, 5)}
+            chain = {0: (0, 7), 1: (1, 6), 2: (1, 6), 3: (2, 5)}
             if y in chain and x in chain[y]:
                 return GOLD[0] if y % 2 else GOLD[2]
-            if y in (6, 7) and x in (3, 4):
+            if y in (3, 4) and x in (3, 4):
                 return GOLD[0] if (x + y) % 2 else GOLD[1]
-            if y == 8 and x in (3, 4):
+            if y == 5 and x in (3, 4):
                 return GOLD[3]
+            if y < 3:
+                return spots if noise(x, y) == 3 else fur[noise(x, y) % 2]
             if x in (0, 7):
                 return robe[1] if x == 0 else robe[2]
             if x in (1, 6):
                 return spots if y % 5 == 4 else fur[y % 2]
             return None
+        if side == "top" or y < 2:
+            return GOLD[1 + (x + y) % 2] if side == "back" and y == 1 or side == "top" and x in (0, w - 1) else spots if noise(x, y) == 3 else fur[noise(x, y) % 2]
         if y >= h - 2:
             return spots if (x * 3 + y) % 7 == 0 else fur[y % 2]
         return robe[0] if x % 4 == 1 else robe[2] if x % 4 == 3 else robe[1]
 
     s.box(PLATE, coat)
+
+    def sleeve(side, x, y, w, h):
+        if side == "bottom":
+            return None
+        return fur[y % 2] if y >= h - 2 and side != "top" else robe[0] if x == 1 else robe[2] if x == w - 1 else robe[1]
+
+    s.box((44, 22, 4, 8, 4), sleeve)
     s.im.save(ASSETS / "textures/entity/people/office_mayor.png")
 
     # Whoever is at their side: a red sash with a golden brooch, and a short chain.

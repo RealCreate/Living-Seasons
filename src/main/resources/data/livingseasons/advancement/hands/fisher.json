@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/hire","display":{"icon":{"id":"minecraft:fishing_rod"},"title":"Gone Fishing, Paid","description":"Hire a fisher","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -324,7 +324,7 @@ public class PeopleTest implements FabricClientGameTest {
 		});
 		// Beaten, but not dead. Not even by a zombie.
 		java.util.UUID hurt = on(server, p -> {
-			Villager v = all(p).stream().filter(w -> !w.isBaby()).findFirst().orElseThrow();
+			Villager v = all(p).stream().filter(w -> !w.isBaby() && HomeVillages.isCitizen(w)).findFirst().orElseThrow();
 			net.minecraft.world.entity.monster.zombie.Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
 			v.hurtServer(p.level(), p.damageSources().mobAttack(zombie), 1000);
 			check(v.isAlive() && v.isInvulnerable() && v.hasAttached(People.RESTS), "Someone of the list rests instead of dying");

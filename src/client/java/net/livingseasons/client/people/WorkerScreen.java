@@ -66,7 +66,7 @@ public final class WorkerScreen extends BookScreen {
 			for (Job job : Job.values()) {
 				addRenderableWidget(new JobButton(RIGHT + 4 + job.ordinal() * 27, 53, job));
 			}
-			pack(RIGHT, 100, place -> ask(WorkerAsk.Wish.GIVE, place), this::fits, plain(Component.translatable("livingseasons.work.give")));
+			pack(RIGHT, 97, place -> ask(WorkerAsk.Wish.GIVE, place), this::fits, plain(Component.translatable("livingseasons.work.give")));
 			addRenderableWidget(new WordButton(LEFT, 192, 78, Component.translatable("livingseasons.board"), BLUE, () -> WorkPages.ask(WorkPages.openBoard()), plain(Component.translatable("livingseasons.board.about"))));
 			addRenderableWidget(new WordButton(LEFT + 84, 192, 78, Component.translatable("livingseasons.work." + (leaving ? "sure" : "dismiss")), leaving ? Seals.RED : Seals.FADED, () -> {
 				if (leaving) {
@@ -168,8 +168,8 @@ public final class WorkerScreen extends BookScreen {
 			Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.work.job"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 			part(g, RIGHT + 1, 31, 0, 160, 160, 7);
 			g.text(font, Component.translatable("livingseasons.work.change"), RIGHT + 4, 42, Seals.FADED, false);
-			g.text(font, Component.translatable("livingseasons.work.give.title"), RIGHT + 4, 88, Seals.FADED, false);
-			text(g, Component.translatable("livingseasons.work.give.about"), RIGHT + 4, 184, PAGE_W - 8, Seals.FADED, 3);
+			g.text(font, Component.translatable("livingseasons.work.give.title"), RIGHT + 4, 85, Seals.FADED, false);
+			text(g, Component.translatable("livingseasons.work.give.about"), RIGHT + 4, 180, PAGE_W - 8, Seals.FADED, 2);
 			return;
 		}
 		g.text(font, Component.translatable("livingseasons.work.none"), x, 48, Seals.INK, false);

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/desk","display":{"icon":{"id":"minecraft:hopper"},"title":"Straight from the Shelf","description":"Take something from the page of the storehouse","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

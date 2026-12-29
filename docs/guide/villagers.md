@@ -2,13 +2,13 @@
 
 # Villagers
 
-Families, a home of your own, reputation, quests, trading, caravans, guides and guards.
+Families, a home of your own, workers, reputation, quests, trading, caravans, guides and guards.
 
 ## The people of a village
 
 ![Couples and children in a village](../pictures/village-people.jpg)
 
-Every villager is someone. They have a name, a nature, and hair and clothes that fit the land they live in. Men and women can do every job.
+Every villager is someone. They have a name, a nature, and hair and clothes that fit the land they live in. How they wear their hair differs from land to land too. Men and women can do every job.
 
 - **Couples** live in most houses, now and then with a child. They share a family name, and a child looks like its parents.
 - **Talk with them.** Sneak and click someone with a job, or press the speech bubble at the top of the trading page. Everyone else talks at a normal click. A normal click on someone with a job still opens trading.
@@ -20,11 +20,15 @@ Every villager is someone. They have a name, a nature, and hair and clothes that
 
 ## A home village
 
-Pick one village to live in. Go there, press **V**, then **Home village**, and move in.
+Pick one village to live in, and ask its **mayor** whether you may.
+
+![A mayor with top hat, robe and golden chain, and the partner at their side](../pictures/mayor.jpg)
+
+Every village has a mayor, a man or a woman, usually with a partner. You know them by the black top hat, the red robe and the golden chain. Press **V**, then **Home village**, then **Find the mayor**, and the mayor glows for a while. Click them and ask.
 
 ![The page of your home village](../pictures/home-village.jpg)
 
-| Place | Homes | Who may move in |
+| Place | Homes | Who the mayor lets in |
 |---|---|---|
 | Camp | 2 tents | You found it yourself |
 | Farmstead, hamlet, village | up to 16 | A **Friend** |
@@ -41,6 +45,49 @@ Pick one village to live in. Go there, press **V**, then **Home village**, and m
 
 Craft a [Settlers' Banner](recipes.md#settlers-banner) and plant it on flat ground, well away from other villages. You get a fire, two tents and a couple to start with, and the camp is your home.
 
+## Workers
+
+The people of your home village can work for it. Everything they bring goes to one storehouse.
+
+![A farmer and a woodcutter at work](../pictures/workers.jpg)
+
+### In three steps
+
+1. **Hire someone.** Talk with a grown-up from your home village, choose **Work** and pick a job. It costs 12 emeralds, once. After that they only need a home and food.
+2. **Show them where.** Put a [Work Post](recipes.md#work-in-a-village) in a field, among trees, at the shore or in a pasture. The first one of each kind is a gift. Click it to set the job and the size; sparks show the edge.
+3. **Give them a storehouse.** [Storehouse Plans](recipes.md#work-in-a-village) build one in the style of your village, right in front of you. Or put a Storekeeper's Desk into a house of your own: the chests and barrels within 9 blocks of it belong to the storehouse.
+
+They only work inside the edge of a post, and never take down a house.
+
+### Jobs
+
+| Job | Does | Tool | From |
+|---|---|---|---|
+| Farmer | Harvests and sows. Skilled ones make new fields. | Hoe | Camp |
+| Woodcutter | Fells trees. Skilled ones plant new ones. | Axe | Camp |
+| Fisher | Catches fish, now and then something else | Fishing rod | Camp |
+| Gatherer | Berries, mushrooms, flowers, canes, a little flint and clay | Shears help | Camp |
+| Animal keeper | Wool, eggs, feeding, and meat when there are plenty | Shears | Hamlet |
+| Storekeeper | Sorts the chests, bakes bread, and opens the storehouse to you from anywhere in the village | none | Hamlet |
+
+- **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
+- **Together it goes faster.** Two at one place take half the time and a tenth less on top. It adds up to four people.
+- **Tools and armor.** Give them better ones on their page. Tools wear out; they fetch the next one from the storehouse.
+- **Food.** Each worker eats one meal a day from the storehouse. Without it everything takes twice as long. They work in the morning and in the afternoon, with a break at noon.
+- They go on while you are far away, as long as you are in the game.
+
+### The storehouse
+
+![Everything in the storehouse on one page, with a search](../pictures/storehouse-page.jpg)
+
+Click the desk, or press **V**, **Home village**, **Storehouse**. All things are on one page, with a search. Click one to take a stack, right-click for a single one, and click your own things to put them away. The chests stay ordinary chests that you can open by hand.
+
+### The job board
+
+![The job board](../pictures/job-board.jpg)
+
+Click a thing that should always be there, and how many. When it runs low, everyone who has nothing else to do helps to bring it. The board also shows what each worker is doing and how many days the food lasts.
+
 ### Your farms and trading halls
 
 Villager breeders, trading halls and iron farms work as they always did, inside a home village too. Whoever is not on the list is an ordinary villager with Minecraft's own rules. Is someone in your farm on the list by accident, say when you want to turn them into a zombie for better prices? Talk to them and choose **You are free to go**.
@@ -48,6 +95,8 @@ Villager breeders, trading halls and iron farms work as they always did, inside 
 ### For servers
 
 One home village runs for each player who is in the game, 8 at most. In `config/livingseasons-villagers.json`: `homeRuns` (false: villages rest when nobody is near), `mostHomesRunning` (8), `homeReach` (8 chunks from the middle at most) and `homeSafe` (false: people die as in Minecraft).
+
+For workers: `workers` (false: nobody can be hired), `workerPrice` (12), `mostWorkers` (24 in each village), `workSpeed` and `workLearning` (1 is normal, 2 twice as fast) and `workersEat`.
 
 ## What a village thinks of you
 

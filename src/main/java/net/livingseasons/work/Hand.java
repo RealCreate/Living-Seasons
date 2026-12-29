@@ -52,6 +52,8 @@ final class Hand {
 	private double way;
 	private boolean there, showing, citizen;
 	private long full = -1000, noTool = -10000;
+	/** Until when they wait for a player who looks at their page. */
+	long held;
 
 	Hand(Villager self, ServerLevel level) {
 		this.self = self;
@@ -178,6 +180,11 @@ final class Hand {
 	void tick() {
 		if (!isFit()) {
 			stop("rest");
+			return;
+		}
+		if (level.getGameTime() < held) {
+			self.getNavigation().stop();
+			self.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			return;
 		}
 		boolean time = isWorkTime(level);

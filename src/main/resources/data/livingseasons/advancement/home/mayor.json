@@ -1,0 +1,1 @@
+{"parent":"livingseasons:home/talk","display":{"icon":{"id":"minecraft:black_wool"},"title":"With the Mayor's Blessing","description":"Ask a mayor whether you may live in their village, and hear a yes","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

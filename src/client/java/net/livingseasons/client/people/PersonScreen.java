@@ -177,10 +177,11 @@ public final class PersonScreen extends BookScreen {
 		state.pose = Pose.STANDING;
 		state.walkAnimationSpeed = 0;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-4));
-		float size = (villager.isBaby() ? 58 : 35) * scale;
+		boolean hat = Mayors.isMayor(villager);
+		float size = (villager.isBaby() ? 58 : hat ? 29 : 35) * scale;
 		// This one is placed on the screen and not in the book.
 		int x0 = originX + Math.round((LEFT + 3) * scale), y0 = originY + Math.round(43 * scale);
-		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + 0.04f, 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));
+		g.entity(state, size, new Vector3f(0, villager.getBbHeight() / 2 + (hat ? 0.28f : 0.04f), 0), rotation, null, x0, y0, x0 + Math.round((PORTRAIT_W - 2) * scale), y0 + Math.round((PORTRAIT_H - 2) * scale));
 	}
 
 	/** Something to say. */

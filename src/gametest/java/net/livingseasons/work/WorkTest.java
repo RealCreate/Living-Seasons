@@ -192,9 +192,9 @@ public class WorkTest implements FabricClientGameTest {
 		check(on(server, p -> p.getInventory().countItem(Items.EMERALD)) == 28, "For 12 emeralds");
 		// The hoe and the chestplate, from the hotbar.
 		int hoe = on(server, p -> slot(p, Items.IRON_HOE)), plate = on(server, p -> slot(p, Items.DIAMOND_CHESTPLATE));
-		click(context, 226 + hoe * 18, 167);
+		click(context, 226 + hoe * 18, 164);
 		context.waitTicks(8);
-		click(context, 226 + plate * 18, 167);
+		click(context, 226 + plate * 18, 164);
 		context.waitTicks(10);
 		shot(context, "work_worker", false);
 		check(on(server, p -> hands(p).getFirst().getAttachedOrElse(Work.TOOL, ItemStack.EMPTY).is(Items.IRON_HOE) && hands(p).getFirst().getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)), "Has a hoe and a chestplate");

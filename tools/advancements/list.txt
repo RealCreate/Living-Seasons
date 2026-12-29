@@ -707,12 +707,47 @@ joke_bad | joke | rotten_flesh | task | Tough Crowd | Tell three jokes that nobo
 wish | talk | cookie | task | You Remembered | Bring a villager what they wish for | wish/grown | emerald x 4
 wish_child | wish | slime_ball | task | Best Friend of the Children | Make the wishes of five children come true | wish/child x 5 | egg x 16
 wish_more | wish | chest | challenge | Thirty Happy Faces | Make 30 wishes of villagers come true | wish/grown x 30 | diamond x 6
+mayor | talk | black_wool | goal | With the Mayor's Blessing | Ask a mayor whether you may live in their village, and hear a yes | home/mayor | emerald x 8
 move_in | talk | red_bed | goal | A Place to Come Home To | Move into a village | home/village | golden_carrot x 8
 camp | move_in | livingseasons:settlers_banner | goal | Two Tents and a Fire | Found a camp of your own | home/camp | emerald x 16
 away | move_in | spyglass | task | They Manage Without You | Be far from your home village for 30 minutes while it goes on without you | home/away x 30 | compass
 happy | move_in | sunflower | challenge | The Happiest Place | Look at your home village when its people are very happy | home/happy | golden_apple x 3
 city | move_in | diamond | challenge | City Folk | Live in a city | home_size/city | diamond x 8
 home_done | happy | nether_star | challenge | Heart of the Village | Finish every other page of this chapter | chapter | enchanted_golden_apple
+
+@ hands | Many Hands | A village that works, and you with it. | livingseasons:work_post | spruce_planks
+hire | - | emerald | task | You're Hired | Hire someone in your home village | work/hire | iron_hoe + iron_axe
+farmer | hire | iron_hoe | task | Early Riser | Hire a farmer | hired/farmer | bone_meal x 32
+woodcutter | hire | iron_axe | task | The Trees Won't Fell Themselves | Hire a woodcutter | hired/woodcutter | oak_sapling x 16
+fisher | hire | fishing_rod | task | Gone Fishing, Paid | Hire a fisher | hired/fisher | cooked_cod x 12
+gatherer | hire | sweet_berries | task | A Basket and Good Eyes | Hire a gatherer | hired/gatherer | glow_berries x 16
+herder | hire | shears | task | Good with Animals | Hire an animal keeper | hired/herder | lead x 4
+storekeeper | hire | writable_book | goal | Ask Me Where Anything Is | Hire a storekeeper | hired/storekeeper | barrel x 6
+all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/storekeeper | diamond x 4
+post | - | livingseasons:work_post | task | This Spot, Please | Put up a Work Post | work/post | livingseasons:work_post x 2
+storehouse | post | livingseasons:storehouse_plans | goal | Raise the Roof | Build a storehouse from plans | work/storehouse | chest x 8
+desk | post | livingseasons:storekeeper_desk | task | A Place for Everything | Give your village a storehouse | work/desk | barrel x 4
+take | desk | hopper | task | Straight from the Shelf | Take something from the page of the storehouse | store/take | cookie x 8
+stock | desk | chest | goal | Ready for Winter | Have 1,000 things in the storehouse | max/stock x 1000 | iron_ingot x 16
+stock_large | stock | barrel | challenge | The Shelves Are Groaning | Have 10,000 things in the storehouse | max/stock x 10000 | diamond x 8
+ordered | desk | paper | task | Put It on the List | Ask for something on the job board | work/ordered | paper x 16
+order | ordered | filled_map | goal | As You Wished | Have an order filled by your workers | work/order | emerald x 12
+orders | order | clock | challenge | Nothing Is Ever Missing | Have 25 orders filled | work/order x 25 | emerald_block x 3
+tool | hire | iron_shovel | task | The Right Tool | Give a worker a tool | work/tool | iron_ingot x 6
+diamond | tool | diamond_axe | goal | Only the Best for My People | Give a worker a diamond axe or a diamond hoe | work/diamond | golden_carrot x 16
+armor | tool | iron_chestplate | goal | Safety First | Dress a worker in armor from head to toe | work/armor | shield
+team | hire | cake | goal | Four Friends, One Field | Have four workers at the same place at once | work/team | cake x 2
+workers | hire | bread | goal | Payday | Have eight workers | max/workers x 8 | bread x 32
+workers_many | workers | hay_block | challenge | The Whole Village Turned Out | Have sixteen workers | max/workers x 16 | diamond x 6
+skilled | hire | copper_ingot | task | Getting the Hang of It | See a worker become skilled | work_rank/skilled | emerald x 6
+expert | skilled | iron_ingot | goal | Ask an Expert | See a worker become an expert | work_rank/expert | emerald x 16
+master | expert | gold_ingot | challenge | Masterpiece | See a worker become a master | work_rank/master | diamond x 6
+wheat | farmer | wheat | goal | Bread for All | Get 2,000 things from your farmers | goods/farmer x 2000 | golden_apple x 2
+wood | woodcutter | oak_log | goal | A Forest's Worth | Get 2,000 things from your woodcutters | goods/woodcutter x 2000 | diamond_axe
+fish | fisher | cod | goal | Friday Every Day | Get 500 fish and finds from your fishers | goods/fisher x 500 | nautilus_shell x 3
+berries | gatherer | poppy | goal | Pockets Full of Petals | Get 500 things from your gatherers | goods/gatherer x 500 | honey_bottle x 8
+wool | herder | white_wool | goal | Counting Sheep | Get 500 things from your animal keepers | goods/herder x 500 | saddle
+hands_done | master | nether_star | challenge | It Takes a Village | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16

@@ -3,6 +3,21 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.63.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Hire the people of your home village.** Talk with someone, choose Work and pick a job: farmer, woodcutter, fisher, gatherer, animal keeper or storekeeper. It costs emeralds once. After that they need a home and a meal a day.
+- **Work Posts** show them where to work. Nobody touches anything outside the edge of a post, and no house is ever taken down.
+- **One storehouse for all.** Storehouse Plans build one in the style of your village, or a Storekeeper's Desk makes one of your own chests. Everything in it is on one page with a search. The chests can still be opened by hand.
+- **A job board.** Say what should always be there, and everyone with free hands helps to bring it. It warns you when food runs low.
+- **They get better**: Apprentice, Skilled, Expert and Master. Up to four who work together are faster than each alone, and a master teaches the others. Give them better tools, and armor to wear.
+- **Every village has a mayor**, a man or a woman, with a top hat, a red robe and a golden chain, and usually a partner. Ask them whether you may live there: press V, Home village, Find the mayor.
+- **Hairstyles fit the land** people live in, as their skin, hair colors and clothes already do.
+- **33 new advancements**, 32 of them in a chapter of their own: Many Hands.
+- Villager breeders, trading halls and iron farms work as before.
+- For servers: `workers`, `workerPrice`, `mostWorkers`, `workSpeed`, `workLearning` and `workersEat` in `config/livingseasons-villagers.json`.
+
 ## 1.61.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.

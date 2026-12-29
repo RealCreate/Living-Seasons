@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -167,6 +167,18 @@ It leads your [companions and soldiers](quests.md#soldiers-and-the-war-horn).
 </table>
 
 Plant it to [found a camp of your own](villagers.md#found-a-camp).
+
+## Work in a village
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/work_post.png" alt="Work Post × 2: 5 × any planks, Emerald, any log"><br><b>Work Post × 2</b><br>5 × any planks, Emerald, any log<br><i>Shows workers where to work</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/storekeeper_desk.png" alt="Storekeeper's Desk: Book and Quill, 5 × any planks, Chest"><br><b>Storekeeper's Desk</b><br>Book and Quill, 5 × any planks, Chest<br><i>Makes a storehouse of the chests around it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/storehouse_plans.png" alt="Storehouse Plans: 2 × Paper, Cobblestone, 2 × any log, Block of Emerald, 2 × Barrel, Chest"><br><b>Storehouse Plans</b><br>2 × Paper, Cobblestone, 2 × any log, Block of Emerald, 2 × Barrel, Chest<br><i>Builds a whole storehouse, desk and chests included</i></td>
+</tr>
+</table>
+
+What they are for is in [the guide about workers](villagers.md#workers).
 
 ## Dragon forge
 

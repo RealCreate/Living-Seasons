@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/hire","display":{"icon":{"id":"minecraft:iron_axe"},"title":"The Trees Won't Fell Themselves","description":"Hire a woodcutter","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

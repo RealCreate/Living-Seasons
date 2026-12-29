@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/hire","display":{"icon":{"id":"minecraft:iron_hoe"},"title":"Early Riser","description":"Hire a farmer","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

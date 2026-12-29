@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/desk","display":{"icon":{"id":"minecraft:paper"},"title":"Put It on the List","description":"Ask for something on the job board","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

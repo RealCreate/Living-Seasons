@@ -1,0 +1,1 @@
+{"parent":"livingseasons:hands/post","display":{"icon":{"id":"livingseasons:storehouse_plans"},"title":"Raise the Roof","description":"Build a storehouse from plans","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

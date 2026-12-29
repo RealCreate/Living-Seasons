@@ -64,9 +64,12 @@ final class PersonModels {
 	static LayerDefinition gear() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition head = body(mesh, 0);
-		box(head, "brim", 0, 0, -6, -10.6f, -6, 12, 1, 12, 0.05f);
-		box(head, "crown", 0, 14, -4, -18, -4, 8, 8, 8, 0.35f);
+		box(head, "brim", 0, 0, -6, -9.6f, -6, 12, 1, 12, 0.05f);
+		box(head, "crown", 0, 14, -4, -17, -4, 8, 8, 8, 0.6f);
 		box(head, "helmet", 32, 14, -4, -10, -4, 8, 6, 8, 0.75f);
+		// The sleeves of the robe, a little wider than those below.
+		mesh.getRoot().addOrReplaceChild("arms", CubeListBuilder.create().texOffs(44, 22).addBox(-8, -2, -2, 4, 8, 4, new CubeDeformation(0.3f)).texOffs(44, 22).mirror().addBox(4, -2, -2, 4, 8, 4, new CubeDeformation(0.3f)),
+			PartPose.offsetAndRotation(0, 3, -1, -0.75f, 0, 0));
 		mesh.getRoot().addOrReplaceChild("plate", CubeListBuilder.create().texOffs(0, 38).addBox(-4, 0, -3, 8, 20, 6, new CubeDeformation(0.75f)), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 64, 64);
 	}
@@ -87,13 +90,14 @@ final class PersonModels {
 	}
 
 	private static final class Piece extends VillagerModel {
-		private final ModelPart head, plate;
+		private final ModelPart head, plate, sleeves;
 		private final int what;
 
 		Piece(ModelPart root, int what) {
 			super(root);
 			head = root.getChild("head");
 			plate = root.getChild("plate");
+			sleeves = root.getChild("arms");
 			this.what = what;
 		}
 
@@ -104,6 +108,7 @@ final class PersonModels {
 			head.getChild("crown").visible = what == 0;
 			head.getChild("helmet").visible = what == 1;
 			plate.visible = what != 1;
+			sleeves.visible = what == 0;
 			PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
 			if (what == 0 && shown != null && shown.office() == 2) {
 				head.getChild("brim").visible = false;

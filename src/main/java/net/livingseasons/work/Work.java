@@ -282,6 +282,14 @@ public final class Work {
 		}
 	}
 
+	/** They stay where they are for a moment, because a player looks at their page. */
+	public static void hold(Villager villager) {
+		Hand hand = HANDS.get(villager);
+		if (hand != null) {
+			hand.held = villager.level().getGameTime() + 60;
+		}
+	}
+
 	private static void askedWorker(ServerPlayer player, WorkerAsk ask) {
 		if (!player.isAlive() || player.isSpectator() || !(player.level().getEntity(ask.villager()) instanceof Villager villager) || !villager.isAlive() || villager.isBaby() || villager.distanceTo(player) > REACH
 			|| !isOwn(player, villager) || !VillagerConfig.INSTANCE.workers) {
@@ -387,6 +395,7 @@ public final class Work {
 	}
 
 	private static void openWorker(ServerPlayer player, Villager villager) {
+		hold(villager);
 		Worker worker = villager.getAttached(WORKER), known = worker != null ? worker : villager.getAttached(LEARNED);
 		Hand hand = HANDS.get(villager);
 		List<ItemStack> gear = new ArrayList<>();
