@@ -414,10 +414,11 @@ def item(rows, colors, name):
     im.save(ASSETS / "item" / f"{name}.png")
 
 
-companions()
-soldiers()
-marauders()
-item(HORN_ITEM, {"s": (62, 44, 34), "h": (232, 216, 182), "d": (190, 164, 122), "g": (146, 98, 30), "G": (240, 200, 96), "H": (92, 66, 44), "r": (176, 48, 40)}, "war_horn")
-for name, seal in (("footman_oath", (62, 96, 152)), ("archer_oath", (74, 128, 62))):
-    paper = {"e": (120, 90, 50), "p": (232, 214, 170), "i": (84, 62, 44), "#": seal, "r": tuple(int(c * 0.7) for c in seal), "R": seal, "w": (240, 226, 190)}
-    item(OATH_ITEM, paper, name)
+if __name__ == "__main__":
+    companions()
+    soldiers()
+    marauders()
+    item(HORN_ITEM, {"s": (62, 44, 34), "h": (232, 216, 182), "d": (190, 164, 122), "g": (146, 98, 30), "G": (240, 200, 96), "H": (92, 66, 44), "r": (176, 48, 40)}, "war_horn")
+    for name, seal in (("footman_oath", (62, 96, 152)), ("archer_oath", (74, 128, 62))):
+        paper = {"e": (120, 90, 50), "p": (232, 214, 170), "i": (84, 62, 44), "#": seal, "r": tuple(int(c * 0.7) for c in seal), "R": seal, "w": (240, 226, 190)}
+        item(OATH_ITEM, paper, name)

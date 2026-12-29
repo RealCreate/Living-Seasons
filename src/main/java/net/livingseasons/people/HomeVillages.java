@@ -274,6 +274,14 @@ public final class HomeVillages {
 		return level.getEntitiesOfClass(Villager.class, around(level, home.land(), FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
 	}
 
+	/** Someone who was invited has arrived, and belongs to the village from now on. Nothing happens if no player lives there any more. */
+	public static void welcome(MinecraftServer server, String town, Villager villager) {
+		Person person = People.of(villager);
+		if (person != null && homes(server).containsKey(town)) {
+			People.set(villager, person.livesIn(town).feels(85));
+		}
+	}
+
 	/** A player who lives here asks someone to belong to the village, or lets them go. */
 	static void list(ServerPlayer player, Villager villager, boolean on) {
 		Person person = People.of(villager);

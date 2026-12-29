@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/robber_camp","display":{"icon":{"id":"minecraft:tripwire_hook"},"title":"Keeper of the Key","description":"Beat a robber chief","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

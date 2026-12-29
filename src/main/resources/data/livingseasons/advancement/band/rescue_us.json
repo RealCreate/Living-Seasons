@@ -1,0 +1,1 @@
+{"parent":"livingseasons:band/rescue","display":{"icon":{"id":"minecraft:bundle"},"title":"A Fresh Start","description":"Have someone you freed move to your home village","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
