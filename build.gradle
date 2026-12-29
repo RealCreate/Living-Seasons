@@ -23,7 +23,7 @@ repositories {
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
 
-	// Only to compile the pages for the item viewers JEI and REI. Nothing from here goes into the jar.
+	// Only to compile what we have for other mods. Nothing from here goes into the jar.
 	exclusiveContent {
 		forRepository {
 			maven {
@@ -94,6 +94,10 @@ dependencies {
 	compileOnly "maven.modrinth:architectury-api:${project.architectury_version}"
 	clothConfig "maven.modrinth:cloth-config:${project.cloth_config_version}"
 	clientCompileOnly files({ zipTree(configurations.clothConfig.singleFile).matching { include 'META-INF/jars/basic-math-*.jar' } })
+	// Mod Menu opens our settings, Sodium builds the chunks itself, Jade shows our lines. All optional.
+	clientCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	clientCompileOnly "maven.modrinth:jade:${project.jade_version}"
 	configurations.gametestCompileOnly.extendsFrom configurations.clientCompileOnly
 }
 
