@@ -61,7 +61,6 @@ public class RunestoneWorldsTest implements FabricClientGameTest {
 			}
 			context.waitTicks(100);
 			on(server, p -> {
-				Set<UUID> all = new HashSet<>();
 				for (ResourceKey<Level> world : java.util.List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
 					ServerLevel level = p.level().getServer().getLevel(world);
 					for (BlockPos pos : BlockPos.betweenClosed(-9, Y - 1, -5, 9, Y + 4, 6)) {
@@ -71,13 +70,20 @@ public class RunestoneWorldsTest implements FabricClientGameTest {
 						BlockPos pos = kind == RuneKind.GREAT ? GREAT : kind == RuneKind.WAYSHRINE ? SHRINE : SMALL;
 						var block = Runestones.BLOCKS.get(kind).get(RuneRock.STONE);
 						level.setBlockAndUpdate(pos, block.defaultBlockState());
-						block.setPlacedBy(level, pos, block.defaultBlockState(), p, new ItemStack(block));
-						UUID id = RunestoneTest.stoneAt(level, pos);
-						check(id != null, "No stone in " + world);
-						all.add(id);
-						STONES.put(key(world, kind), id);
+						// By nobody, because a player places stones only where they are.
+						block.setPlacedBy(level, pos, block.defaultBlockState(), null, new ItemStack(block));
 					}
 				}
+				return 0;
+			});
+			context.waitTicks(10);
+			on(server, p -> {
+				Set<UUID> all = new HashSet<>();
+				for (StoneBook.Stone stone : Runestones.book(p.level().getServer()).all()) {
+					all.add(stone.id());
+					STONES.put(key(stone.dimension(), stone.kind()), stone.id());
+				}
+				check(STONES.size() == 9, "Only these stones stand: " + STONES.keySet());
 				p.setAttached(Runestones.WOKEN, all);
 				return 0;
 			});
