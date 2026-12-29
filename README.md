@@ -9,7 +9,7 @@
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-c9b48a?style=for-the-badge)](https://fabricmc.net/use/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4a90b8?style=for-the-badge)](#credits-and-license)
 
-**[Start here](docs/guide/start.md)** · **[Install](#install)** · **[How progression works](docs/guide/progression.md)** · **[Crafting recipes](docs/guide/recipes.md)** · **[Guides](docs/guide/README.md)** · **[What's new](CHANGELOG.md)** · **[Report a bug](../../issues)**
+**[Start here](https://github.com/RealCreate/Living-Seasons/wiki/Start-here)** · **[Install](#install)** · **[How progression works](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Crafting recipes](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Wiki](https://github.com/RealCreate/Living-Seasons/wiki)** · **[What's new](CHANGELOG.md)** · **[Report a bug](../../issues)**
 
 </div>
 
@@ -19,11 +19,11 @@ Around those seasons lies a whole new world: villages joined by real roads, 21 s
 
 ## 👋 New here?
 
-1. **[Start here](docs/guide/start.md)**: install it, make a world, and get through your first day and your first winter.
-2. **[How progression works](docs/guide/progression.md)**: the road from your first village to the last dragon, and what each step asks of you.
-3. **[Every recipe](docs/guide/recipes.md)**: all of them in pictures, and where to find what you can't craft.
+1. **[Start here](https://github.com/RealCreate/Living-Seasons/wiki/Start-here)**: install it, make a world, and get through your first day and your first winter.
+2. **[How progression works](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)**: the road from your first village to the last dragon, and what each step asks of you.
+3. **[Every recipe](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)**: all of them in pictures, and where to find what you can't craft.
 
-In the game, press <kbd>B</kbd>. Your book always knows what to do next.
+Everything else is in the **[wiki](https://github.com/RealCreate/Living-Seasons/wiki)**. In the game, press <kbd>B</kbd>. Your book always knows what to do next.
 
 <p><img src="docs/pictures/book-journey.jpg" alt="The traveler's book, open at the quest line, with the next step and the way to it" width="100%"></p>
 
@@ -49,13 +49,13 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 
 <p><img src="docs/season-dial.png" alt="The season dial in spring, summer, fall and winter" width="100%"></p>
 
-**[Read more about the seasons →](docs/guide/seasons.md)**
+**[Read more about the seasons →](https://github.com/RealCreate/Living-Seasons/wiki/The-seasons)**
 
 ## 🏔️ A new world to cross
 
 <table>
 <tr>
-<td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> between the mountains, and some that run <a href="docs/guide/world.md#rivers-through-mountains">right through them</a></td>
+<td width="50%"><img src="docs/pictures/river.jpg" alt="A river cutting through mountains in fall"><br><b>Rivers</b> between the mountains, and some that run <a href="https://github.com/RealCreate/Living-Seasons/wiki/The-world#rivers-through-mountains">right through them</a></td>
 <td width="50%"><img src="docs/pictures/volcano.jpg" alt="A volcano with a stream of lava"><br><b>Volcanoes</b> with fire opals under the lava</td>
 </tr>
 <tr>
@@ -66,7 +66,7 @@ Crops, animals, mobs and your own body temperature follow the year too. A golden
 
 48 new biomes join Minecraft's own, and every tree is grown from rules for its species, so no two are alike. Giant ones reach 120 blocks. Mountains rise to about y 450, and you set their height, the rivers, the trees and much more when you create the world.
 
-**[Read more about the world →](docs/guide/world.md)**
+**[Read more about the world →](https://github.com/RealCreate/Living-Seasons/wiki/The-world)**
 
 ## 🏘️ Villages that belong where they stand
 
@@ -95,7 +95,7 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 **Families.** Introduce two people, and if they like each other, there is a wedding on the square at noon. Happy couples with a home have children, who learn a job from their parents or at the **school** and grow up to work beside them. You decide how long the working day is.
 
-**[Read more about villagers →](docs/guide/villagers.md)**
+**[Read more about villagers →](https://github.com/RealCreate/Living-Seasons/wiki/Villagers)**
 
 ## ⚔️ Friends, armies and a story
 
@@ -108,7 +108,7 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 A quest line in nine chapters leads from your first village to the End. On the way you find **six companions** in villages near and far, swear in soldiers and lead them with a war horn, because **armies** march on you in every season. Some villages ask for a **dragon**: win its trust, bring it home, and it guards them.
 
-**[Read more about the quest line →](docs/guide/quests.md)**
+**[Read more about the quest line →](https://github.com/RealCreate/Living-Seasons/wiki/Quests-companions-and-armies)**
 
 ## 🛤️ Roads worth travelling
 
@@ -136,7 +136,7 @@ Roads link the villages, cross rivers on bridges and go through mountains in min
 
 Take animals and young dragons along on the cart, or let a grown dragon carry them through the air in a **cage**.
 
-**[Read more about getting around →](docs/guide/travel.md)**
+**[Read more about getting around →](https://github.com/RealCreate/Living-Seasons/wiki/Getting-around)**
 
 ## 📖 Skills and runes
 
@@ -155,7 +155,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
 - **808 advancements** wait in a trophy hall of their own, each with a reward.
 
-**[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
+**[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
 ## 🌋 A new Nether and a new End
 
@@ -172,7 +172,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 
 Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Beyond the main island of the End lie six new lands, with villages, observatories, crystal sanctums and dragon nests. The Ender Dragon fights in stages now, and it is hard.
 
-**[Read more about the End →](docs/guide/danger.md#the-end)**
+**[Read more about the End →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-end)**
 
 ## 🐉 Raise a dragon
 
@@ -184,7 +184,7 @@ The dragon egg hatches. What you feed your dragon decides which of **seven varie
 
 Far out in the End sleeps the **elder dragon**. There is only one wild one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to get an elder dragon of your own.
 
-**[Read more about dragons →](docs/guide/dragons.md)**
+**[Read more about dragons →](https://github.com/RealCreate/Living-Seasons/wiki/Dragons)**
 
 ## 🔨 Crafting recipes
 
@@ -198,11 +198,11 @@ Far out in the End sleeps the **elder dragon**. There is only one wild one, and 
 
 The rune table is Minecraft's enchanting table, so you craft it as always.
 
-**[See every recipe, and where to find the rest →](docs/guide/recipes.md)**
+**[See every recipe, and where to find the rest →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)**
 
 ## Install
 
-Never installed a mod before? [Start here](docs/guide/start.md#1-install) explains every step.
+Never installed a mod before? [Start here](https://github.com/RealCreate/Living-Seasons/wiki/Start-here#1-install) explains every step.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft **26.4.1**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
@@ -220,11 +220,11 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 - **Mod Menu**: opens our settings in the game.
 - **Xaero's maps and JourneyMap**: show the seasons and the runestones you have woken.
 - **Jade**: shows how far a dragon has grown, who a villager is, and whether a crop is in season.
-- **JEI and REI**: both show every recipe of ours, also the dragon forge, runes and carts, and where to find what you can't craft. [More](docs/guide/start.md#look-up-any-item-rei-and-jei)
+- **JEI and REI**: both show every recipe of ours, also the dragon forge, runes and carts, and where to find what you can't craft. [More](https://github.com/RealCreate/Living-Seasons/wiki/Start-here#look-up-any-item-rei-and-jei)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
 - **YUNG's mods**: remove the originals of the ones we include, [listed here](yungs/README.md#what-is-in-here). Both cannot run together.
 
-**[More about other mods →](docs/guide/other-mods.md)**
+**[More about other mods →](https://github.com/RealCreate/Living-Seasons/wiki/Other-mods)**
 
 </details>
 
@@ -232,7 +232,7 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 <summary><b>Will it slow down my game?</b></summary>
 <br>
 
-It is built to be light. Seasons look at only a couple of columns per loaded chunk each tick, the same budget Minecraft uses for snow and ice, and slow calculations run in the background. A higher build limit does need a stronger computer. [How it works](docs/guide/building.md#performance).
+It is built to be light. Seasons look at only a couple of columns per loaded chunk each tick, the same budget Minecraft uses for snow and ice, and slow calculations run in the background. A higher build limit does need a stronger computer. [How it works](https://github.com/RealCreate/Living-Seasons/wiki/Building-and-releasing#performance).
 
 </details>
 
@@ -240,7 +240,7 @@ It is built to be light. Seasons look at only a couple of columns per loaded chu
 <summary><b>Can I turn parts of it off?</b></summary>
 <br>
 
-Yes. Most features have their own switch, and `cozy` difficulty keeps the seasons without the cold and heat. With [Mod Menu](docs/guide/other-mods.md#mod-menu-change-settings-in-the-game) you change them in the game. See [commands and settings](docs/guide/settings.md).
+Yes. Most features have their own switch, and `cozy` difficulty keeps the seasons without the cold and heat. With [Mod Menu](https://github.com/RealCreate/Living-Seasons/wiki/Other-mods#mod-menu-change-settings-in-the-game) you change them in the game. See [commands and settings](https://github.com/RealCreate/Living-Seasons/wiki/Commands-and-settings).
 
 </details>
 
@@ -263,4 +263,4 @@ Living Seasons is [MIT licensed](LICENSE), except for two parts made by others:
 - The dungeons, mineshafts, strongholds and other structures in [`yungs`](yungs) are changed copies of [YUNG's mods](https://github.com/YUNG-GANG/YUNGs-Mods) by **YUNGNICKYOUNG** and **Acarii**, under the [LGPL-3.0](yungs/LICENSE). They are a jar of their own inside ours. [What was changed](yungs/README.md).
 - The boulder shapes in `src/main/resources/data/livingseasons/boulders` are from [Huge Rock/Boulder Pack v2](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) by **Dannypan**, made from 3D models by **ashkan.fancy**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed, see `CREDITS.txt` there.
 
-Want to build it yourself? See [building and releasing](docs/guide/building.md).
+Want to build it yourself? See [building and releasing](https://github.com/RealCreate/Living-Seasons/wiki/Building-and-releasing).
