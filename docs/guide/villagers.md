@@ -189,18 +189,20 @@ Where villages are joined by roads, traders travel them in a cart with two llama
 
 ![A robber camp beside a road](../pictures/robber-camp.jpg)
 
-Robbers camp beside the roads between villages, and they have locked someone up. A line in the chat tells you when someone calls for help, and from which direction.
+Robbers camp beside the roads between villages, and they have locked someone up in a barred wagon. A line in the chat tells you when someone calls for help, and from which direction.
 
 ![The chief, the archers and the others](../pictures/robbers.jpg)
 
+![The fire, the wagon and the chief's tent](../pictures/robber-camp-inside.jpg)
+
 - **The gang**: a chief, an archer on the watchtower and one or two more by the fire. There are more of them where the [danger](danger.md) is higher or friends are near. By night they see only half as far.
 - **The chief has the key.** Beat the chief, then click the prisoner to open the cage. The others don't have to be beaten first.
-- **Everyone who helped is paid**: emeralds, a rune and Fighter's path. What the robbers stole is in the chest under the striped cloth.
+- **Everyone who helped is paid**: emeralds, a rune and Fighter's path. What the robbers stole is in the chest under the awning, across from the tent.
 - **Where to now?** The person you freed asks you. Send them home, and their village won't forget it, even if you have never been there. Or invite them to your [home village](#a-home-village), where they can learn a job like everyone else.
 
 ![The page of someone you freed](../pictures/rescue-page.png)
 
-- Camps only stand on wild land, far from villages, beds and places where you spend time. They harm no villagers and no animals. After some days the robbers move on, and the land is as it was before. If you built something there, it stays.
+- Camps only stand on wild land, far from villages, beds and places where you spend time. They harm no villagers and no animals. After some days the robbers move on, and the land is as it was before, also where they dug into a slope. If you built something there, it stays.
 - `config/livingseasons-villagers.json`: `robberCamps`, `robberMinutes` (40 on average), `mostRobberCamps` (6 at a time), `rescued` (what it is worth to a village). Operators can call one near a road with `/robbers camp`.
 
 ### Guides and guards for hire

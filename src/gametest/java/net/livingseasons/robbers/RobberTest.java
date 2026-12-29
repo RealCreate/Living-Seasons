@@ -72,6 +72,11 @@ public class RobberTest implements FabricClientGameTest {
 		server.runCommand("fill -12 150 -30 -5 150 -10 grass_block");
 		server.runCommand("fill -12 149 -30 -5 149 -10 dirt");
 		server.runCommand("fill -4 150 -20 10 150 -19 short_grass");
+		server.runCommand("fill 6 149 -30 16 150 -6 dirt");
+		server.runCommand("fill 6 151 -30 16 151 -6 grass_block");
+		server.runCommand("fill 9 151 -30 16 151 -12 dirt");
+		server.runCommand("fill 9 152 -30 16 152 -12 coal_ore");
+		server.runCommand("fill 9 153 -30 16 153 -12 grass_block");
 		server.runCommand("setblock 5 150 -14 dandelion");
 		put(server, 0.5, 150, 0.5, 180, 10);
 		context.waitTicks(60);
@@ -127,7 +132,7 @@ public class RobberTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		var road = on(server, p -> RobberCamps.all(p.level()).stream().filter(k -> k.center.equals(c)).findFirst().orElseThrow().road);
 		double yaw = Math.toRadians(road.toYRot());
-		double[][] spots = {{0, 21, 6, 0, -2}, {-17, 15, 11, 0, 0}, {2.5, 1.5, 3.2, 0, -6}, {17, 13, 12, 0, 0}, {5, 2, 3.4, -9, 0}, {0, -20, 12, 0, 0}, {0, 7, 3.4, 0, -4}};
+		double[][] spots = {{0, 21, 6, 0, -2}, {-17, 15, 11, 0, 0}, {2.5, 1.5, 3.2, 0, -6}, {17, 13, 12, 0, 0}, {3, 6, 3.4, -2, 0}, {0, -20, 12, 0, 0}, {0, 7, 3.4, 0, -4}};
 		String[] names = {"front", "side", "cage", "tower", "tent", "back", "inside"};
 		for (int i = 0; i < spots.length; i++) {
 			double[] s = spots[i];
@@ -158,6 +163,7 @@ public class RobberTest implements FabricClientGameTest {
 				Camp camp = only(p);
 				List<Robber> gang = RobberCamps.robbers(p.level(), camp);
 				check(gang.size() == 4, "A chief and three more, but " + gang.size());
+				check(gang.stream().filter(r -> r.getY() > camp.center.getY() + 3).count() == 1, "Only the lookout is up high: " + gang.stream().map(Robber::position).toList());
 				check(gang.stream().filter(r -> r.rank() == Rank.CHIEF).count() == 1, "One chief");
 				check(Fights.rewardLevel(gang.getFirst()) >= 0, "Robbers are worth their loot");
 				Villager captive = RobberCamps.captive(p.level(), camp);
@@ -335,12 +341,16 @@ public class RobberTest implements FabricClientGameTest {
 	private static String places(ServerLevel level, Trip trip, int at) {
 		java.util.Map<String, Integer> n = new java.util.TreeMap<>();
 		for (int i = Math.max(4, at - 120); i < Math.min(trip.length() - 4, at + 120); i += 8) {
+			if (!trip.onLand(i)) {
+				n.merge("mine or bridge", 8, Integer::sum);
+				continue;
+			}
 			double dx = trip.x()[i + 4] - trip.x()[i - 4], dz = trip.z()[i + 4] - trip.z()[i - 4], length = Math.max(1, Math.hypot(dx, dz));
 			for (int off : new int[]{-34, -28, -21, -14, 14, 21, 28, 34}) {
 				int x = (int) Math.floor(trip.x()[i] - dz / length * off), z = (int) Math.floor(trip.z()[i] + dx / length * off);
 				if (level.isPositionEntityTicking(new BlockPos(x + 16, 0, z + 16)) && level.isPositionEntityTicking(new BlockPos(x - 16, 0, z - 16))) {
 					BlockPos c = CampBuilder.ground(level, x, z);
-					String tame = RobberCamps.tame(level, c, trip), wrong = tame != null ? tame : Math.abs(c.getY() - trip.y()[i]) > 9 ? "too high or low"
+					String tame = RobberCamps.tame(level, c, trip), wrong = tame != null ? tame : Math.abs(c.getY() - trip.y()[i]) > 13 ? "too high or low"
 						: CampBuilder.wrong(level, c, net.minecraft.core.Direction.getApproximateNearest(trip.x()[i] - x, 0, trip.z()[i] - z));
 					n.merge(wrong == null ? "GOOD" : wrong, 1, Integer::sum);
 				}

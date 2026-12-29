@@ -49,7 +49,7 @@ import java.util.Map;
  */
 final class CampBuilder {
 	static final int WIDE = 12, BACK = 10, FRONT = 9;
-	private static final int UNEVEN = 4;
+	private static final int UNEVEN = 3, DIG = 5, HEAP = 4;
 	static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, LivingSeasons.id("chests/robber_camp"));
 
 	private final ServerLevel level;
@@ -84,51 +84,102 @@ final class CampBuilder {
 		return state.getFluidState().isEmpty() && (state.canBeReplaced() || state.is(Blocks.SNOW) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.LEAVES) || state.is(net.livingseasons.block.ModBlocks.LEAF_PILE));
 	}
 
-	private static boolean isLand(BlockState state) {
-		return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.TERRACOTTA)
-			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.CALCITE);
+	private static boolean isRoad(BlockState state) {
+		return state.is(Blocks.DIRT_PATH) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE) || state.is(BlockTags.PLANKS) || state.is(BlockTags.SLABS) || state.is(BlockTags.STAIRS);
 	}
 
-	/** Whether a camp fits here: even, dry, untouched, and without trees. */
-	static boolean fits(ServerLevel level, BlockPos center, Direction road) {
-		return wrong(level, center, road) == null;
+	private static boolean isLand(BlockState state) {
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.TERRACOTTA)
+			|| state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY) || state.is(Blocks.CALCITE)
+			|| state.is(Blocks.PACKED_ICE) || state.is(BlockTags.COAL_ORES) || state.is(BlockTags.IRON_ORES) || state.is(BlockTags.COPPER_ORES);
 	}
 
 	/** Whether something stands here. Trees may grow in between, and the stakes leave gaps for them. */
 	private static boolean isUsed(int r, int f) {
-		return r >= -10 && r <= -4 && f >= -3 && f <= 3 || Math.abs(r) <= 3 && f >= -8 && f <= 3 || r >= 5 && r <= 7 && f >= 3 && f <= 5
+		return r >= -10 && r <= -4 && f >= -3 && f <= 3 || Math.abs(r) <= 3 && f >= -8 && f <= 3 || Math.abs(r) <= 2 && f > 3 && f <= FRONT || r >= 5 && r <= 7 && f >= 3 && f <= 5
 			|| r >= 5 && r <= 9 && f >= -5 && f <= -1;
+	}
+
+	/** The middle of a camp here, once the ground is leveled, or null if there is no room for one. */
+	static @Nullable BlockPos site(ServerLevel level, BlockPos center, Direction road) {
+		int[] heights = new int[1];
+		String wrong = survey(level, center, road, heights);
+		return wrong == null ? center.atY(heights[0]) : null;
 	}
 
 	/** What is in the way of a camp here, or null. */
 	static @Nullable String wrong(ServerLevel level, BlockPos center, Direction road) {
+		return survey(level, center, road, new int[1]);
+	}
+
+	private static @Nullable String survey(ServerLevel level, BlockPos center, Direction road, int[] height) {
 		Direction right = road.getClockWise();
-		int low = center.getY(), high = low;
+		List<Integer> tops = new ArrayList<>();
 		for (int f = -BACK; f <= FRONT; f++) {
 			for (int r = -WIDE; r <= WIDE; r++) {
-				if (!isUsed(r, f)) {
-					continue;
-				}
 				BlockPos at = center.relative(right, r).relative(road, f);
 				if (!level.isLoaded(at)) {
 					return "not loaded";
 				}
 				BlockPos top = ground(level, at.getX(), at.getZ());
-				low = Math.min(low, top.getY());
-				high = Math.max(high, top.getY());
 				BlockState under = level.getBlockState(top.below());
+				if (isRoad(under)) {
+					return "road";
+				}
+				if (!isUsed(r, f)) {
+					continue;
+				}
+				tops.add(top.getY());
 				if (!under.getFluidState().isEmpty() || !level.getFluidState(top).isEmpty()) {
 					return "water";
 				}
 				if (!isLand(under)) {
 					return under.is(BlockTags.LOGS) ? "tree" : under.getBlock().getDescriptionId();
 				}
-				if (high - low > UNEVEN) {
-					return "slope";
+			}
+		}
+		tops.sort(null);
+		int middle = tops.get(tops.size() / 2);
+		height[0] = middle;
+		return tops.getLast() - middle > DIG || middle - tops.getFirst() > HEAP ? "slope" : null;
+	}
+
+	/** Digs into the slope and heaps up what is missing, so the camp stands on even ground, with a ramp out of the gate. */
+	private void even() {
+		for (int f = -BACK + 1; f <= FRONT + 5; f++) {
+			for (int r = -WIDE + 1; r < WIDE; r++) {
+				int out = Math.max(0, f - FRONT);
+				// The corners are cut off, as the palisade does.
+				if (out > 0 && Math.abs(r) > 2 || out == 0 && f > 5 && Math.abs(r) > 9 + (FRONT - f) || f < -7 && Math.abs(r) > 8 + (f + BACK)) {
+					continue;
+				}
+				BlockPos top = at(r, f);
+				BlockState soil = level.getBlockState(top.below());
+				int y = Math.clamp(top.getY(), center.getY() - out, center.getY() + out);
+				if (!isLand(soil) || Math.abs(top.getY() - y) > DIG + 2) {
+					continue;
+				}
+				if (top.getY() < y) {
+					fill(r, f, y);
+				} else if (top.getY() > y) {
+					clear(top, 2);
+					for (BlockPos p = top.below(); p.getY() >= y; p = p.below()) {
+						dig(p, Blocks.AIR.defaultBlockState());
+					}
+					dig(up(r, f, y - 1), soil);
 				}
 			}
 		}
-		return null;
+	}
+
+	/** Like set, but it goes through whatever the ground is made of. */
+	private void dig(BlockPos pos, BlockState state) {
+		BlockState there = level.getBlockState(pos);
+		if (level.getBlockEntity(pos) != null || !there.getFluidState().isEmpty()) {
+			return;
+		}
+		placed.put(pos, new Placed(pos, there, state));
+		level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 	}
 
 	private BlockPos at(int r, int f) {
@@ -188,6 +239,7 @@ final class CampBuilder {
 	}
 
 	List<Placed> build() {
+		even();
 		wear();
 		fire();
 		chiefsTent();
@@ -242,15 +294,18 @@ final class CampBuilder {
 
 	/** Feet and carts have worn the grass down around the fire and out to the gate. */
 	private void wear() {
-		for (int f = -BACK; f <= FRONT + 2; f++) {
+		for (int f = -BACK; f <= FRONT + 12; f++) {
 			for (int r = -WIDE; r <= WIDE; r++) {
 				double way = f > 0 ? Math.abs(r) / 2.4 : 9, around = Math.hypot(r / 1.25, f + 0.5) / 5.6;
 				double worn = Math.min(way, around) + random.nextDouble() * 0.5;
 				BlockPos top = at(r, f);
+				if (f > FRONT && Math.abs(top.getY() - center.getY()) > UNEVEN + 2) {
+					continue;
+				}
 				if (worn > 1.15 || !level.getBlockState(top.below()).is(BlockTags.GRASS_BLOCKS)) {
 					continue;
 				}
-				Block ground = worn < 0.75 ? pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL) : pick(Blocks.COARSE_DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.DIRT_PATH);
+				Block ground = worn < 0.75 ? pick(Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT) : pick(Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.DIRT_PATH);
 				for (BlockPos p = top.above(); p.getY() >= top.getY(); p = p.below()) {
 					if (!level.getBlockState(p).isAir() && !level.getBlockState(p).is(BlockTags.LEAVES)) {
 						set(p, Blocks.AIR.defaultBlockState());
@@ -280,7 +335,7 @@ final class CampBuilder {
 			}
 		}
 		for (int r = -1; r <= 1; r++) {
-			set(center.relative(right, r).above(2), log(Blocks.STRIPPED_SPRUCE_LOG, right));
+			set(center.relative(right, r).above(2), Blocks.SPRUCE_FENCE.defaultBlockState());
 		}
 		set(center.above(), Blocks.IRON_CHAIN.defaultBlockState());
 		// A felled trunk, a bench and two stumps.
@@ -302,13 +357,13 @@ final class CampBuilder {
 				fill(r, f, y);
 				clear(up(r, f, y), 5);
 				int side = Math.abs(f);
-				boolean timber = r == -10 || r == -4, band = r == -6 || r == -8;
+				boolean timber = r == -10 || r == -4, band = r == -7;
 				Direction in = f > 0 ? back() : road;
 				if (side == 3) {
 					set(up(r, f, y), timber ? log(Blocks.DARK_OAK_LOG, Direction.UP) : Blocks.WOOL.pick(canvas(0)).defaultBlockState());
 				}
 				if (side > 0) {
-					DyeColor color = band ? DyeColor.RED : canvas(4 - side);
+					DyeColor color = band ? DyeColor.RED : r == -5 || r == -9 ? DyeColor.BROWN : canvas(4 - side);
 					set(up(r, f, y + 4 - side), stairs(timber ? Blocks.DARK_OAK_STAIRS : Blocks.WOOL_STAIRS.pick(color), in, false));
 					if (timber && side < 3) {
 						// The rafters are as thick as a beam.
@@ -331,7 +386,7 @@ final class CampBuilder {
 			}
 		}
 		for (int r = -11; r <= -3; r++) {
-			set(up(r, 0, y + 4), log(Blocks.STRIPPED_DARK_OAK_LOG, right));
+			set(up(r, 0, y + 4), slab(Blocks.DARK_OAK_SLAB, false));
 		}
 		set(up(-3, 0, y + 3), lantern(true));
 		set(up(-7, 0, y + 3), lantern(true));
@@ -376,8 +431,8 @@ final class CampBuilder {
 			}
 			for (int f : new int[]{-8, -4}) {
 				for (int up = 0; up < 2; up++) {
-					set(up(axle, f, y + up), stairs(Blocks.SPRUCE_STAIRS, right, up == 0));
-					set(up(axle + 1, f, y + up), stairs(Blocks.SPRUCE_STAIRS, left(), up == 0));
+					set(up(axle, f, y + up), stairs(Blocks.DARK_OAK_STAIRS, right, up == 0));
+					set(up(axle + 1, f, y + up), stairs(Blocks.DARK_OAK_STAIRS, left(), up == 0));
 				}
 			}
 		}
@@ -462,7 +517,7 @@ final class CampBuilder {
 				fill(r, f, y);
 				clear(up(r, f, y), 4);
 				boolean edge = f == -5 || f == -1;
-				DyeColor color = edge ? DyeColor.BROWN : f == -3 ? DyeColor.RED : canvas(r < 8 ? 2 : 1);
+				DyeColor color = edge ? DyeColor.BROWN : canvas(r < 7 ? 2 : 1);
 				set(up(r, f, y + (r <= 6 ? 3 : 2)), slab(Blocks.WOOL_SLAB.pick(color), r == 5 || r == 7));
 				if (edge && (r == 5 || r == 9)) {
 					for (int up = 0; up < (r == 5 ? 3 : 2); up++) {
@@ -510,7 +565,7 @@ final class CampBuilder {
 					if (r == -7) {
 						set(up(r, f, y), Blocks.WOOL.pick(DyeColor.BROWN).defaultBlockState());
 					} else if (r > -7) {
-						set(up(r, f, y), carpet(f == 6 ? DyeColor.GRAY : DyeColor.LIGHT_GRAY));
+						set(up(r, f, y), carpet(f == 6 ? DyeColor.GRAY : DyeColor.BROWN));
 					}
 				}
 			}
@@ -534,7 +589,7 @@ final class CampBuilder {
 		}
 		for (int r = -4; r <= 4; r++) {
 			if (Math.abs(r) != 3) {
-				set(up(r, FRONT, y + 4), log(Blocks.STRIPPED_DARK_OAK_LOG, right));
+				set(up(r, FRONT, y + 4), log(Blocks.DARK_OAK_LOG, right));
 			}
 		}
 		for (int r : new int[]{-1, 1}) {
@@ -566,7 +621,7 @@ final class CampBuilder {
 				for (int up = 0; up < high; up++) {
 					set(foot.above(up), log(trunk, Direction.UP));
 				}
-				set(foot.above(high), Blocks.POINTED_DRIPSTONE.defaultBlockState());
+				set(foot.above(high), (trunk == Blocks.DARK_OAK_LOG ? Blocks.DARK_OAK_FENCE : Blocks.SPRUCE_FENCE).defaultBlockState());
 			}
 		}
 	}
@@ -665,7 +720,8 @@ final class CampBuilder {
 		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 		// Everything that stands on something first, or it would drop.
 		for (Placed p : all) {
-			if (isStill(level.getBlockState(p.pos()), p.after()) && !p.before().is(p.after().getBlock())) {
+			BlockState now = level.getBlockState(p.pos());
+			if (isStill(now, p.after()) && !now.is(p.before().getBlock())) {
 				clear(level.getBlockEntity(p.pos()));
 				level.setBlock(p.pos(), Blocks.AIR.defaultBlockState(), flags);
 			}

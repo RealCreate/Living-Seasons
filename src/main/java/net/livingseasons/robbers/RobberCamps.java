@@ -284,7 +284,7 @@ public final class RobberCamps {
 			return false;
 		}
 		RandomSource random = level.getRandom();
-		for (int tries = 0; tries < 200 && !trips.isEmpty(); tries++) {
+		for (int tries = 0; tries < 400 && !trips.isEmpty(); tries++) {
 			Trip trip = trips.get(random.nextInt(trips.size()));
 			int i = Math.clamp(trip.nearest(player.getX(), player.getZ()) + random.nextIntBetweenInclusive(-FAR, FAR), 0, trip.length() - 1);
 			double away = Math.hypot(trip.x()[i] - player.getX(), trip.z()[i] - player.getZ());
@@ -303,7 +303,11 @@ public final class RobberCamps {
 				continue;
 			}
 			BlockPos center = CampBuilder.ground(level, x, z);
-			if (Math.abs(center.getY() - trip.y()[i]) > 9 || Math.hypot(x - player.getX(), z - player.getZ()) < NEAR - 5 || !isWild(level, center, trip) || !CampBuilder.fits(level, center, road)) {
+			if (Math.abs(center.getY() - trip.y()[i]) > 13 || Math.hypot(x - player.getX(), z - player.getZ()) < NEAR - 5 || !isWild(level, center, trip)) {
+				continue;
+			}
+			center = CampBuilder.site(level, center, road);
+			if (center == null) {
 				continue;
 			}
 			RoadTrips.Stop stop = i < trip.length() / 2 ? trip.from() : trip.to();
@@ -382,8 +386,9 @@ public final class RobberCamps {
 		enter(level, camp, Rank.CHIEF, look, false, Guard.placeNear(level, center.relative(road.getOpposite(), 2), 1));
 		enter(level, camp, Rank.ARCHER, look, true, Vec3.atBottomCenterOf(builder.watch));
 		for (int i = 1; i < many; i++) {
-			BlockPos spot = center.relative(right, random.nextIntBetweenInclusive(-3, 4)).relative(road, random.nextIntBetweenInclusive(-2, 5));
-			enter(level, camp, i % 3 == 0 ? Rank.ARCHER : Rank.CUTTHROAT, look + i, false, Guard.placeNear(level, CampBuilder.ground(level, spot.getX(), spot.getZ()), 2));
+			// On the open ground between the fire and the gate, where nothing is overhead.
+			BlockPos spot = center.relative(right, random.nextIntBetweenInclusive(-2, 2)).relative(road, random.nextIntBetweenInclusive(4, 7));
+			enter(level, camp, i % 3 == 0 ? Rank.ARCHER : Rank.CUTTHROAT, look + i, false, Guard.placeNear(level, CampBuilder.ground(level, spot.getX(), spot.getZ()), 1));
 		}
 		for (ServerPlayer player : level.players()) {
 			if (player.blockPosition().closerThan(center, HEARD)) {
@@ -431,8 +436,8 @@ public final class RobberCamps {
 		ServerPlayer player = source.getPlayerOrException();
 		Direction ahead = player.getDirection();
 		BlockPos at = player.blockPosition().relative(ahead, 16);
-		BlockPos center = CampBuilder.ground(player.level(), at.getX(), at.getZ());
-		if (player.level().dimension() != Level.OVERWORLD || !CampBuilder.fits(player.level(), center, ahead.getOpposite())) {
+		BlockPos center = player.level().dimension() != Level.OVERWORLD ? null : CampBuilder.site(player.level(), CampBuilder.ground(player.level(), at.getX(), at.getZ()), ahead.getOpposite());
+		if (center == null) {
 			source.sendFailure(Component.translatable("livingseasons.robbers.no_place"));
 			return 0;
 		}

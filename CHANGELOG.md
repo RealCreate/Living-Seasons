@@ -7,8 +7,8 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
 
-- **Robber camps beside the roads.** While you travel between villages, you may hear someone call for help. Robbers with a tent, a watchtower and a cage hold a villager there.
-- **Beat the chief and open the cage.** The chief has the key, an archer keeps watch on the tower, and the chest under the striped cloth holds what they stole. Everyone who helped gets emeralds and a rune.
+- **Robber camps beside the roads.** While you travel between villages, you may hear someone call for help. Behind a palisade with a watchtower, robbers hold a villager in a barred wagon.
+- **Beat the chief and open the wagon.** The chief has the key, an archer keeps watch on the tower, and the chest under the awning holds what they stole. Everyone who helped gets emeralds and a rune.
 - **Send them home, or take them in.** Their village won't forget who helped. Or they move to your home village and can work there.
 - Camps stay far from villages, beds and places where you spend time. Robbers harm no villagers and no animals, and when they move on, the land is as it was. Iron, gold and dark room farms work as before.
 - **10 new advancements**, and a spawn egg for robbers.
