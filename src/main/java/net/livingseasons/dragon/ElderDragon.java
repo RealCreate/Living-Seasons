@@ -131,6 +131,10 @@ public class ElderDragon extends Dragon {
 		setPersistenceRequired();
 	}
 
+	boolean isUnique() {
+		return unique;
+	}
+
 	/** It has always been grown. */
 	@Override
 	public void setGrowth(float to) {
@@ -395,6 +399,11 @@ public class ElderDragon extends Dragon {
 	@Override
 	protected int windUp() {
 		return WIND_UP;
+	}
+
+	@Override
+	protected float breathDamage() {
+		return super.breathDamage() * (fight == null ? 1 : fight.power());
 	}
 
 	@Override

@@ -526,6 +526,8 @@ elder_memory | end | livingseasons:soul_memory | goal | It Was There Before Us |
 elder_memories | elder_memory | livingseasons:void_memory | challenge | What Seven Remember | Hear it from all seven kinds of dragon | elder/memory x 7 | diamond_block x 2
 elder_lair | elder_memory | livingseasons:elder_chart | goal | Higher Than Birds Go | Let the Elder Chart carry you to its lair | elder/lair | golden_apple x 4
 elder_won | elder_lair | livingseasons:elder_horn | challenge | The Alpha of Seven | Beat the elder dragon | elder/won | netherite_ingot x 4
+elder_again | elder_won | livingseasons:elder_scale | challenge | It Remembers You | Beat the elder dragon in a rematch | elder/again | netherite_ingot x 4
+elder_rival | elder_again | dragon_head | challenge | Old Rivals | Win five rematches against the elder dragon | elder/again x 5 | netherite_block x 2
 elder_ride | elder_won | saddle | challenge | On the Oldest Back | Ride the elder dragon | elder/ridden | diamond_block x 4
 elder_breath | elder_ride | end_rod | challenge | Seven Colors, One Answer | Defeat 50 monsters with the breath of the elder dragon while you ride it | elder_breath x 50 | netherite_block
 beyond_done | debris | end_crystal | challenge | Beyond the Calendar | Finish every other page of this chapter | chapter | livingseasons:dragon_wings
