@@ -6,6 +6,9 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,6 +91,23 @@ public class ElderModel extends DragonModel {
 		return ((ElderState) s).ridden ? DUCKED : NO;
 	}
 
+	private static final float[][] CHIN = {{-3, 3, -18}, {3, 3, -18}, {0, 8, -11}, {-4.5f, 4, -5}, {4.5f, 4, -5}, {-11.5f, 4.6f, 12}, {11.5f, 4.6f, 12}};
+
+	@Override
+	protected float[][] chin() {
+		return CHIN;
+	}
+
+	@Override
+	protected float tailTip() {
+		return 38;
+	}
+
+	@Override
+	protected float tailEnd(DragonRenderState s) {
+		return 9;
+	}
+
 	/** So much later the lower wings beat than the upper ones, in radians. */
 	private static final float LATE = 0.45f;
 
@@ -145,9 +165,23 @@ public class ElderModel extends DragonModel {
 
 		// Hair hangs down however the head is held, and streams back in flight.
 		float bow = body.xRot + jaw.xRot + head.xRot;
+		Matrix4f skull = hang(new Matrix4f(), body);
+		float far = 0;
+		Vector3f from = null;
 		for (ModelPart part : neck) {
 			bow += part.xRot;
+			hang(skull, part);
+			Vector3f to = skull.getTranslation(new Vector3f());
+			far += from == null ? 0 : Mth.sqrt(Mth.square(to.x - from.x) + Mth.square(to.z - from.z));
+			from = to;
 		}
+		hang(skull, head);
+		float floor = floor(s.before, far + 8);
+		float ground = 1 - air;
+		if (ground > 0) {
+			floats(skull, floor, ground);
+		}
+		Matrix4f chin = hang(new Matrix4f(skull), jaw);
 		for (int i = 0; i < beard.size(); i++) {
 			ModelPart[] strand = beard.get(i);
 			for (int k = 0; k < strand.length; k++) {
@@ -158,6 +192,9 @@ public class ElderModel extends DragonModel {
 				strand[k].xRot += sway + air * 0.12f;
 				strand[k].zRot += Mth.sin(time * 0.05f + i * 2.1f - k) * 0.06f;
 			}
+			if (ground > 0) {
+				lay(strand, chin, bow, floor, ground);
+			}
 		}
 		for (int side = 0; side < 2; side++) {
 			for (int k = 0; k < 3; k++) {
@@ -166,6 +203,45 @@ public class ElderModel extends DragonModel {
 			}
 		}
 		star.zRot = Mth.sin(time * 0.04f) * 0.15f - air * s.roll * Mth.DEG_TO_RAD * 0.5f;
+	}
+
+	/** The ring hangs in the air by itself: near the ground it comes up over the head and draws together. */
+	private void floats(Matrix4f skull, float floor, float ground) {
+		ModelPart halo = head.getChild("halo");
+		Vector3f middle = hang(new Matrix4f(skull), halo).getTranslation(new Vector3f());
+		float long1 = RING * ring.xScale;
+		float in = middle.y + long1 + 1 - floor;
+		if (in <= 0) {
+			return;
+		}
+		float small = Math.max(0.55f, 1 - in / long1 * 0.6f);
+		in = Math.max(0, in - long1 * (1 - small));
+		ring.xScale = ring.yScale = Mth.lerp(ground, ring.xScale, ring.xScale * small);
+		Vector3f up = skull.get3x3(new Matrix3f()).invert().transform(new Vector3f(0, -in * ground, 0));
+		halo.x += up.x;
+		halo.y += up.y;
+		halo.z += up.z;
+	}
+
+	/** From the middle of the ring to the ends of its crystals. */
+	private static final float RING = 30;
+
+	/** Hair that reaches the ground lies down on it. */
+	private static void lay(ModelPart[] strand, Matrix4f chin, float bow, float floor, float ground) {
+		Matrix4f on = new Matrix4f(chin);
+		float angle = bow;
+		for (int k = 0; k < strand.length; k++) {
+			angle += strand[k].xRot;
+			float high = floor - 0.6f - on.transformPosition(strand[k].x, strand[k].y, strand[k].z, new Vector3f()).y;
+			float down = (float) Math.acos(Math.clamp(high / 6, -0.2f, 1));
+			float more = Math.max(0, down - Math.abs(angle)) * ground;
+			strand[k].xRot += more;
+			angle += more;
+			if (k + 1 < strand.length) {
+				strand[k + 1].xRot -= more;
+			}
+			hang(on, strand[k]);
+		}
 	}
 
 	private static void sweep(Wing w, float t, float much) {
