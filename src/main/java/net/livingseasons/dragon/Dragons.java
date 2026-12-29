@@ -140,6 +140,7 @@ public final class Dragons {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(DRAGON, Dragon.createAttributes());
 		Elder.init();
+		DragonSpawnEggItem.init();
 		PayloadTypeRegistry.serverboundPlay().register(Breathe.TYPE, Breathe.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Breathe.TYPE, (payload, context) -> {
 			if (context.player().getVehicle() instanceof Dragon dragon && dragon.getControllingPassenger() == context.player()) {

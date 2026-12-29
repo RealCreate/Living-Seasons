@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.61.2
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Spawn eggs for our dragons**, for creative mode: one for each of the seven varieties and one for the elder dragon. Click the ground for a grown, saddled dragon that is yours, sneak and click for a wild one, or click a dragon for a hatchling.
+- The elder dragon from an egg is tame and does not touch the one that sleeps in your world.
+- The pick key on a dragon gives you its egg.
+
 ## 1.61.1
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
