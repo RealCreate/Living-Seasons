@@ -73,7 +73,7 @@ public class WorkTest implements FabricClientGameTest {
 				mine(context, server);
 				return;
 			}
-			if (part.equals("build")) {
+			if (part.equals("build") || part.equals("border")) {
 				build(context, server);
 				return;
 			}
@@ -640,6 +640,29 @@ public class WorkTest implements FabricClientGameTest {
 		shot(context, "build_grow_1", false);
 		check(on(server, p -> Growth.of(p.level().getServer(), town.id()).border().isInside(new BlockPos(x + 20, Growth.of(p.level().getServer(), town.id()).border().minY(), z + 20))), "The border goes around the new land");
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		if (System.getenv().getOrDefault("LS_PART", "").equals("border")) {
+			// The border across the open field, as Show Me draws it.
+			context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.BORDER, x - 40, z - 40, x + 10, z + 12)));
+			context.waitTicks(10);
+			log("Border " + on(server, p -> Growth.of(p.level().getServer(), town.id()).border()) + " around " + place);
+			context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.GrowAsk(BuildPayloads.GrowAsk.Wish.SHOW)));
+			context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+			BoundingBox b = on(server, p -> Growth.of(p.level().getServer(), town.id()).border());
+			int[] far = {b.maxZ() - z, x - b.minX(), z - b.minZ(), b.maxX() - x};
+			int side = 0;
+			for (int i = 1; i < 4; i++) {
+				side = far[i] < far[side] ? i : side;
+			}
+			int[] out = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}}[side];
+			int back = far[side] - 11;
+			for (int[] v : new int[][]{{5, 20, 25}, {2, 6, -20}}) {
+				server.runCommand("gamemode spectator @p");
+				server.runCommand("tp @p %d %d %d %d %d".formatted(x + out[0] * back, y + v[0], z + out[1] * back, side * 90 + v[2], v[1]));
+				context.waitTicks(45);
+				shot(context, "border_" + v[0], true);
+			}
+			return;
+		}
 		// The book.
 		context.runOnClient(mc -> ClientPlayNetworking.send(new BuildPayloads.PlansAsk()));
 		context.waitTicks(15);
