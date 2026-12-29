@@ -17842,7 +17842,7 @@
      },
      {
       "stats": [
-       "hired/storekeeper"
+       "hired/defender"
       ],
       "need": 1,
       "steps": 1,
@@ -17850,7 +17850,7 @@
      },
      {
       "stats": [
-       "hired/miner"
+       "hired/storekeeper"
       ],
       "need": 1,
       "steps": 1,
@@ -17858,7 +17858,7 @@
      },
      {
       "stats": [
-       "hired/smith"
+       "hired/miner"
       ],
       "need": 1,
       "steps": 1,
@@ -17866,11 +17866,19 @@
      },
      {
       "stats": [
-       "hired/builder"
+       "hired/smith"
       ],
       "need": 1,
       "steps": 1,
       "name": "8_"
+     },
+     {
+      "stats": [
+       "hired/builder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "9_"
      }
     ]
    },
@@ -20082,6 +20090,564 @@
     "icon": "minecraft:nether_star",
     "frame": "challenge",
     "title": "And They Lived Happily",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "walls",
+  "title": "Stone and Watchfire",
+  "description": "Something worth keeping is worth a wall.",
+  "icon": "minecraft:iron_bars",
+  "deeds": [
+   {
+    "id": "begin",
+    "parent": null,
+    "icon": "minecraft:oak_fence",
+    "frame": "task",
+    "title": "Good Fences",
+    "description": "Have your builders begin a wall around your home village",
+    "reward": [
+     {
+      "item": "minecraft:oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/begin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fence",
+    "parent": "begin",
+    "icon": "minecraft:ladder",
+    "frame": "task",
+    "title": "Make Good Neighbors",
+    "description": "Finish a fence with watchtowers",
+    "reward": [
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walled/fence"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "logs",
+    "parent": "begin",
+    "icon": "minecraft:spruce_log",
+    "frame": "goal",
+    "title": "Knock on Wood",
+    "description": "Finish a log wall",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walled/logs"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stone",
+    "parent": "logs",
+    "icon": "minecraft:stone_bricks",
+    "frame": "goal",
+    "title": "Written in Stone",
+    "description": "Finish a stone wall",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walled/stone"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "towers",
+    "parent": "stone",
+    "icon": "minecraft:iron_bars",
+    "frame": "challenge",
+    "title": "None Shall Pass",
+    "description": "Finish a city wall with towers",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "walled/towers"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "long",
+    "parent": "logs",
+    "icon": "minecraft:string",
+    "frame": "goal",
+    "title": "It Goes On and On",
+    "description": "Have a wall 400 blocks long",
+    "reward": [
+     {
+      "item": "minecraft:leather_boots",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/wall"
+      ],
+      "need": 400,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "longest",
+    "parent": "long",
+    "icon": "minecraft:map",
+    "frame": "challenge",
+    "title": "Visible from the Moon",
+    "description": "Have a wall 900 blocks long",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/wall"
+      ],
+      "need": 900,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gate",
+    "parent": "begin",
+    "icon": "minecraft:oak_fence_gate",
+    "frame": "task",
+    "title": "Use the Front Door",
+    "description": "Choose a place for one more gate",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/gate"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "moved",
+    "parent": "begin",
+    "icon": "minecraft:iron_shovel",
+    "frame": "task",
+    "title": "One Size Up",
+    "description": "Move your wall to a new border",
+    "reward": [
+     {
+      "item": "minecraft:cobblestone",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/moved"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "inner",
+    "parent": "moved",
+    "icon": "minecraft:bricks",
+    "frame": "goal",
+    "title": "Walls Within Walls",
+    "description": "Keep the old wall and finish a new one around it",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/inner"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "defender",
+    "parent": null,
+    "icon": "minecraft:bow",
+    "frame": "task",
+    "title": "Who Goes There?",
+    "description": "Hire a defender",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/defender"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "defenders",
+    "parent": "defender",
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "The Night's Watch Is Full",
+    "description": "Have ten defenders",
+    "reward": [
+     {
+      "item": "minecraft:iron_chestplate",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:iron_helmet",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/defenders"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slew",
+    "parent": "defender",
+    "icon": "minecraft:arrow",
+    "frame": "task",
+    "title": "Not on My Watch",
+    "description": "See a defender beat a monster",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/slew"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slew_many",
+    "parent": "slew",
+    "icon": "minecraft:skeleton_skull",
+    "frame": "goal",
+    "title": "Let Them Come",
+    "description": "See your defenders beat 100 monsters",
+    "reward": [
+     {
+      "item": "minecraft:emerald_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/slew"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "soldiers",
+    "parent": "defender",
+    "icon": "livingseasons:war_horn",
+    "frame": "task",
+    "title": "All Hands to the Wall",
+    "description": "Send your own soldiers to the wall",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/soldiers"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "siege",
+    "parent": "defender",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "At the Gates",
+    "description": "Beat an army that came to your wall",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/siege"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sieges",
+    "parent": "siege",
+    "icon": "minecraft:iron_axe",
+    "frame": "challenge",
+    "title": "They Never Learn",
+    "description": "Beat ten armies at your wall",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/siege"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "held",
+    "parent": "siege",
+    "icon": "minecraft:iron_door",
+    "frame": "goal",
+    "title": "You Shall Not Pass Either",
+    "description": "Beat an army before it breaks your gate",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/held"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "held_many",
+    "parent": "held",
+    "icon": "minecraft:obsidian",
+    "frame": "challenge",
+    "title": "The Gate Still Stands",
+    "description": "Beat five armies before they break your gate",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/held"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "broken",
+    "parent": "siege",
+    "icon": "minecraft:oak_planks",
+    "frame": "task",
+    "title": "They Could Have Knocked",
+    "description": "See an army break your gate",
+    "reward": [
+     {
+      "item": "minecraft:oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/broken"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mended",
+    "parent": "broken",
+    "icon": "minecraft:iron_ingot",
+    "frame": "task",
+    "title": "Hinges, Meet Hammer",
+    "description": "Have a gate mended",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/mended"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "marauders",
+    "parent": "slew",
+    "icon": "minecraft:crossbow",
+    "frame": "goal",
+    "title": "Return to Sender",
+    "description": "See your defenders beat 50 marauders",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wall/slew_marauder"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "walls_done",
+    "parent": "towers",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Safe and Sound",
     "description": "Finish every other page of this chapter",
     "reward": [
      {

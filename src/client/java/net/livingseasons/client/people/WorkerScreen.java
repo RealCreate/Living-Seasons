@@ -18,7 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 
 /** Someone as a worker: their job, how good they are at it, and what they use and wear. */
 public final class WorkerScreen extends BookScreen {
-	private static final int GEAR = 122, ROW = 18;
+	private static final int GEAR = 122, ROW = 17, FIRST = 40;
 	private WorkerPage page;
 	private int carried, age;
 	/** To let someone go takes a second click. */
@@ -65,7 +65,7 @@ public final class WorkerScreen extends BookScreen {
 				hint(LEFT + 8 + i * 30 + (i > 0 ? 4 : 0), GEAR + 11, stack.isEmpty() ? 18 : 0, 18, Component.translatable("livingseasons.work.slot." + places[i]));
 			}
 			for (Job job : Job.values()) {
-				addRenderableWidget(new JobButton(RIGHT + job.ordinal() * 18, 53, job));
+				addRenderableWidget(new JobButton(RIGHT + job.ordinal() * 16, 53, job));
 			}
 			pack(RIGHT, 97, place -> ask(WorkerAsk.Wish.GIVE, place), this::fits, plain(Component.translatable("livingseasons.work.give")));
 			if (page.job() == Job.BUILDER) {
@@ -84,12 +84,12 @@ public final class WorkerScreen extends BookScreen {
 		} else {
 			for (Job job : Job.values()) {
 				boolean open = page.open().contains(job.ordinal());
-				WordButton hire = new WordButton(RIGHT + 24, 42 + job.ordinal() * ROW, PAGE_W - 26, Component.translatable(job.key()), Seals.GREEN, () -> ask(WorkerAsk.Wish.HIRE, job.ordinal()),
+				WordButton hire = new WordButton(RIGHT + 24, FIRST + job.ordinal() * ROW, PAGE_W - 26, Component.translatable(job.key()), Seals.GREEN, () -> ask(WorkerAsk.Wish.HIRE, job.ordinal()),
 					plain(Component.translatable(job.key() + ".about")), open ? page.price() == 0 ? Component.translatable("livingseasons.work.free") : Component.translatable("livingseasons.work.price", page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
 				hire.active = open && page.why().isEmpty();
 				addRenderableWidget(hire);
 				if (!hire.active) {
-					hint(RIGHT, 42 + job.ordinal() * ROW, PAGE_W, 18, plain(Component.translatable(job.key() + ".about")),
+					hint(RIGHT, FIRST + job.ordinal() * ROW, PAGE_W, 18, plain(Component.translatable(job.key() + ".about")),
 						open ? Component.translatable("livingseasons.work.refuse." + page.why(), page.price()) : Component.translatable("livingseasons.work.from", Component.translatable(job.from.key())));
 				}
 			}
@@ -187,7 +187,7 @@ public final class WorkerScreen extends BookScreen {
 		Seals.centered(g, font, Seals.heading(font, Component.translatable("livingseasons.work.hire"), 130), RIGHT + PAGE_W / 2, 20, Seals.RED);
 		part(g, RIGHT + 1, 31, 0, 160, 160, 7);
 		for (Job job : Job.values()) {
-			g.item(new ItemStack(job.icon), RIGHT + 3, 43 + job.ordinal() * ROW);
+			g.item(new ItemStack(job.icon), RIGHT + 3, FIRST + job.ordinal() * ROW);
 		}
 	}
 }

@@ -206,6 +206,13 @@ public final class Work {
 		return who instanceof Villager villager && villager.hasAttached(WORKER) && villager.getAttachedOrThrow(WORKER).job() == Job.DEFENDER && villager.getBrain().isActive(Hand.LABOR);
 	}
 
+	/** How someone holds their arms: 0 folded, 1 with a sword in the hand, 2 with a bow, 3 with a drawn bow. */
+	public static int arms(Villager villager) {
+		Worker worker = villager.getAttached(WORKER);
+		ItemStack held = villager.getMainHandItem();
+		return worker == null || worker.job() != Job.DEFENDER || !Watch.isWeapon(held) ? 0 : !Watch.isBow(held) ? 1 : villager.isAggressive() ? 3 : 2;
+	}
+
 	static java.util.stream.Stream<Hand> hands() {
 		return HANDS.values().stream();
 	}
@@ -460,6 +467,9 @@ public final class Work {
 			Deeds.max(player, "max/workers", workers(player.level(), People.of(villager).home()).size());
 		}
 		Deeds.event(player, "hired", job.getSerializedName(), 1);
+		if (job == Job.DEFENDER) {
+			Deeds.max(player, "max/defenders", (int) workers(player.level(), People.of(villager).home()).stream().filter(v -> v.getAttachedOrThrow(WORKER).job() == Job.DEFENDER).count());
+		}
 		// The first one of a kind brings the sign for the place where they will work.
 		Works works = Works.of(player.level().getServer(), People.of(villager).home());
 		if (job == Job.BUILDER) {

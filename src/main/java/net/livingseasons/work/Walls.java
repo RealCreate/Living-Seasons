@@ -769,7 +769,8 @@ public final class Walls {
 			}
 		}
 		if (why != null) {
-			player.sendSystemMessage(Component.translatable("livingseasons.wall.refuse." + why).withStyle(ChatFormatting.RED), true);
+			Kind kind = Kind.values()[Math.clamp(ask.kind(), 0, Kind.values().length - 1)];
+			player.sendSystemMessage(Component.translatable("livingseasons.wall.refuse." + why, Component.translatable(kind.from.key()), Component.translatable(Rank.values()[kind.rank].key())).withStyle(ChatFormatting.RED), true);
 		}
 		Work.send(player, page(player, level, town, growth));
 	}

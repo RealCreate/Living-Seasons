@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.76.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Walls around your home village.** Choose one on the new Wall page and your builders put it up along the border, over hills and through water: a fence with watchtowers, a log wall, a stone wall, or a city wall with towers.
+- **Gates where the roads come in**, and wherever you click on the map. They shut at night and when enemies are near, and always open for you.
+- **The wall moves with the border.** The old one is taken down and used again, or stays as an inner wall.
+- **Defenders**, a new job: with bows on the wall, with swords behind the gates, by day and by night. You can send your own soldiers to the wall too.
+- **Armies march to a gate** and have to break it before they get in. They break nothing else, and builders mend it.
+- **23 new advancements** in a chapter of their own: Stone and Watchfire.
+- Defenders leave the monsters in your farms alone. Mob farms, breeders, iron farms and trading halls work as before.
+- For servers: `walls`, `wallCost`, `gatesShut` and `gateStrength` in `config/livingseasons-villagers.json`.
+
 ## 1.75.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

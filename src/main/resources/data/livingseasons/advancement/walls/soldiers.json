@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/defender","display":{"icon":{"id":"livingseasons:war_horn"},"title":"All Hands to the Wall","description":"Send your own soldiers to the wall","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

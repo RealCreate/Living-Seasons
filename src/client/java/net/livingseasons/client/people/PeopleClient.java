@@ -45,8 +45,10 @@ public final class PeopleClient {
 	 * @param office 1 for a mayor, 2 for their partner, see {@link net.livingseasons.people.Mayors}
 	 * @param helmet what it is made of, or empty
 	 * @param swing  from 0 to 1, how far a stroke of work is
+	 * @param arms   0 when they are folded, 1 when a sword is in the hand, 2 for a bow, 3 for one that is drawn
+	 * @param held   what is in the hand, if the arms aren't folded
 	 */
-	public record Shown(Person person, int office, String helmet, String armor, float swing) {
+	public record Shown(Person person, int office, String helmet, String armor, float swing, int arms, net.minecraft.client.renderer.item.@org.jspecify.annotations.Nullable ItemStackRenderState held) {
 	}
 
 	public static final RenderStateDataKey<Shown> SHOWN = RenderStateDataKey.create(() -> "livingseasons person");
@@ -65,6 +67,7 @@ public final class PeopleClient {
 		ModelLayerRegistry.registerModelLayer(PersonModels.SMALL, PersonModels::small);
 		ModelLayerRegistry.registerModelLayer(PersonModels.HAIR, PersonModels::hair);
 		ModelLayerRegistry.registerModelLayer(PersonModels.GEAR, PersonModels::gear);
+		ModelLayerRegistry.registerModelLayer(PersonModels.ARMS, PersonModels::arms);
 		ModelLayerRegistry.registerModelLayer(PersonModels.SMALL_HAIR, PersonModels::smallHair);
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (type == EntityTypes.VILLAGER && renderer instanceof VillagerRenderer villagers) {
@@ -165,6 +168,7 @@ public final class PeopleClient {
 		private final VillagerModel dress, tunic, small;
 		private final PersonModels.Hair hair, smallHair;
 		private final PersonModels.Gear gear;
+		private final PersonModels.Arms arms;
 
 		Clothes(RenderLayerParent<VillagerRenderState, VillagerModel> parent, EntityRendererProvider.Context context) {
 			super(parent);
@@ -173,6 +177,7 @@ public final class PeopleClient {
 			small = new VillagerModel(context.bakeLayer(PersonModels.SMALL));
 			hair = new PersonModels.Hair(context.bakeLayer(PersonModels.HAIR), false);
 			gear = new PersonModels.Gear(context.bakeLayer(PersonModels.GEAR));
+			arms = new PersonModels.Arms(context.bakeLayer(PersonModels.ARMS));
 			smallHair = new PersonModels.Hair(context.bakeLayer(PersonModels.SMALL_HAIR), true);
 		}
 
@@ -189,6 +194,20 @@ public final class PeopleClient {
 			out.order(1).submitModel(state.isBaby ? smallHair : hair, state, pose, RenderTypes.entityCutout(texture("hair_" + Looks.hair(person.look(), state.isBaby))), light, overlay, state.outlineColor);
 			if (state.isBaby) {
 				return;
+			}
+			if (shown.arms > 0) {
+				out.order(1).submitModel(arms, state, pose, RenderTypes.entityCutout(skin(person, false)), light, overlay, state.outlineColor);
+				out.order(2).submitModel(arms, state, pose, RenderTypes.entityCutout(texture("cloth_" + kind(person, false) + "_" + Looks.cloth(person.look()))), light, overlay, state.outlineColor);
+				if (shown.held != null && !shown.held.isEmpty()) {
+					pose.pushPose();
+					arms.setupAnim(state);
+					arms.toHand(pose);
+					pose.rotateDegrees(com.mojang.math.Axis.XP, -90);
+					pose.rotateDegrees(com.mojang.math.Axis.YP, 180);
+					pose.translate(1 / 16f, 2 / 16f, -10 / 16f);
+					shown.held.submit(pose, out, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, state.outlineColor);
+					pose.popPose();
+				}
 			}
 			// One piece of the same model for each thing they wear, as each has its own sheet.
 			String[] worn = {shown.office == 0 ? null : shown.office == 1 ? "office_mayor" : "office_partner", shown.helmet.isEmpty() || shown.office == 1 ? null : "armor_" + shown.helmet,

@@ -1,0 +1,32 @@
+{
+	"variants": {
+		"axis=x,open=false,top=false": {
+			"model": "livingseasons:block/village_portcullis"
+		},
+		"axis=x,open=false,top=true": {
+			"model": "livingseasons:block/village_portcullis"
+		},
+		"axis=x,open=true,top=false": {
+			"model": "livingseasons:block/village_portcullis_gone"
+		},
+		"axis=x,open=true,top=true": {
+			"model": "livingseasons:block/village_portcullis_up"
+		},
+		"axis=z,open=false,top=false": {
+			"model": "livingseasons:block/village_portcullis",
+			"y": 90
+		},
+		"axis=z,open=false,top=true": {
+			"model": "livingseasons:block/village_portcullis",
+			"y": 90
+		},
+		"axis=z,open=true,top=false": {
+			"model": "livingseasons:block/village_portcullis_gone",
+			"y": 90
+		},
+		"axis=z,open=true,top=true": {
+			"model": "livingseasons:block/village_portcullis_up",
+			"y": 90
+		}
+	}
+}

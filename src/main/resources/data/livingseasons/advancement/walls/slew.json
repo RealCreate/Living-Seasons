@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/defender","display":{"icon":{"id":"minecraft:arrow"},"title":"Not on My Watch","description":"See a defender beat a monster","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

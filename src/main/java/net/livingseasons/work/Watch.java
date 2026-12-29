@@ -142,6 +142,7 @@ final class Watch {
 		if (!isTime(alarm != null)) {
 			called = false;
 			target = null;
+			self.setAggressive(false);
 			hand.stop(isNight() ? "watches_at_night" : "watches_by_day");
 			return;
 		}
@@ -167,6 +168,7 @@ final class Watch {
 			}
 		}
 		Mob foe = target;
+		self.setAggressive(foe != null && foe.isAlive() && !foe.isRemoved());
 		if (foe != null && foe.isAlive() && !foe.isRemoved()) {
 			hand.doing = Component.translatable("livingseasons.doing.fights").withStyle(net.minecraft.ChatFormatting.RED);
 			fight(foe, bow);

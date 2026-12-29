@@ -111,7 +111,7 @@ final class Ring {
 	final BoundingBox border;
 	final List<Gate> gates;
 	/** The height of the land under every column, and in the end under the four corners: four times that, and what kind of land it is. */
-	private final int[] ground;
+	final int[] ground;
 	private final int[] top;
 	final List<Piece> pieces;
 	private final WallStyle look;

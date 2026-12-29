@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/siege","display":{"icon":{"id":"minecraft:oak_planks"},"title":"They Could Have Knocked","description":"See an army break your gate","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

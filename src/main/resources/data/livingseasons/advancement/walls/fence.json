@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/begin","display":{"icon":{"id":"minecraft:ladder"},"title":"Make Good Neighbors","description":"Finish a fence with watchtowers","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

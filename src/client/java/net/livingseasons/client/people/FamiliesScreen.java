@@ -62,7 +62,7 @@ public final class FamiliesScreen extends BookScreen {
 		Pupil p = chosen();
 		if (children && p != null && page.school()) {
 			for (Job job : Job.values()) {
-				addRenderableWidget(new ItemButton(LEFT + job.ordinal() * 18, 188, new ItemStack(job.icon), null, (right, shift) -> ask(FamilyAsk.Wish.LEARN, p.id(), job.ordinal()), plain(Component.translatable(job.key()))) {
+				addRenderableWidget(new ItemButton(LEFT + job.ordinal() * 16, 188, new ItemStack(job.icon), null, (right, shift) -> ask(FamilyAsk.Wish.LEARN, p.id(), job.ordinal()), plain(Component.translatable(job.key()))) {
 					@Override
 					List<Component> lines() {
 						return List.of(gold(Component.translatable(job.key())));

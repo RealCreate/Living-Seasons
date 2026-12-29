@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/moved","display":{"icon":{"id":"minecraft:bricks"},"title":"Walls Within Walls","description":"Keep the old wall and finish a new one around it","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

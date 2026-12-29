@@ -95,6 +95,10 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 **Families.** Introduce two people, and if they like each other, there is a wedding on the square at noon. Happy couples with a home have children, who learn a job from their parents or at the **school** and grow up to work beside them. You decide how long the working day is.
 
+<p><img src="docs/pictures/village-wall.jpg" alt="A stone wall with a gate around a village" width="100%"></p>
+
+**Walls and defenders.** Your builders put a wall around the village, over hills and through water, with gates where the roads come in. They shut at night and open for you. **Defenders** stand on the wall with bows and at the gates with swords, and when an army marches on your home, it has to break a gate first.
+
 **[Read more about villagers →](docs/guide/villagers.md)**
 
 ## ⚔️ Friends, armies and a story
@@ -153,7 +157,7 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **808 advancements** wait in a trophy hall of their own, each with a reward.
+- **831 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](docs/guide/progression.md)** · **[Skills, runes and trees →](docs/guide/skills.md)** · **[Crafting recipes →](docs/guide/recipes.md)** · **[Danger →](docs/guide/danger.md)** · **[Advancements →](docs/guide/advancements.md)**
 
