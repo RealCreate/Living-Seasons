@@ -141,6 +141,9 @@ Press **V**, **Home village**, **Families**.
 - **A home first.** If there are more couples than homes, the young ones wait, and the village tells you. The next home your builders finish is theirs.
 - **Children grow up in three days.** Until then they follow a parent who works and learn that job. Once they are grown up they know a little of it, and work for you for free.
 - **Build a school** (from step Hamlet on), and you choose what each child learns, twice as fast.
+
+![Children at their desks in the school](../pictures/village-school.jpg)
+
 - **Short, normal or long working days.** In their free time couples meet and people get happier. Long days bring in more, but workers get unhappy, and unhappy couples have no children.
 
 This is only for the people of your home village. Everyone else, and every breeder, iron farm and trading hall, works as in Minecraft. A breeder in your home village keeps working too: whoever is shut in has children by the rules of the game.

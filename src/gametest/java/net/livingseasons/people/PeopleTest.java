@@ -407,7 +407,7 @@ public class PeopleTest implements FabricClientGameTest {
 		server.runCommand("gamemode spectator @p");
 		server.runCommand("time set 3000");
 		int x = town.center().getX(), y = 180, z = town.center().getZ();
-		server.runCommand("fill " + (x - 14) + " " + (y - 1) + " " + (z - 14) + " " + (x + 14) + " " + (y - 1) + " " + (z + 14) + " grass_block");
+		server.runCommand("fill " + (x - 28) + " " + (y - 1) + " " + (z - 28) + " " + (x + 28) + " " + (y - 1) + " " + (z + 28) + " grass_block");
 		BlockPos in = on(server, p -> {
 			var spot = new Blueprint(Blueprint.Model.SCHOOL, "none", Blueprint.style(p.level(), town), "", "", 0).spot(p.level(), new BlockPos(x, y, z), net.minecraft.core.Direction.SOUTH);
 			spot.print().drawing().parts().forEach(part -> p.level().setBlock(spot.turned(part.pos()), spot.turned(part.state()), 18));
@@ -430,16 +430,16 @@ public class PeopleTest implements FabricClientGameTest {
 				p.level().addFreshEntity(v);
 			}
 			BlockPos eye = spot.turned(new BlockPos(7, 1, 8)), at = spot.turned(new BlockPos(2, 1, 3));
-			p.teleportTo(eye.getX() + 0.5, eye.getY() + 1.2, eye.getZ() + 0.5);
+			p.teleportTo(eye.getX() + 0.5, eye.getY() + 1.6, eye.getZ() + 0.5);
 			p.setYRot((float) Math.toDegrees(Math.atan2(eye.getX() - at.getX(), at.getZ() - eye.getZ())));
 			return box.getCenter();
 		});
 		float yaw = on(server, p -> p.getYRot());
-		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ " + yaw + " 20");
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ " + yaw + " 24");
 		context.waitTicks(80);
 		shot(context, "people_school_inside", true);
-		for (int[] d : new int[][]{{11, 11, 135}, {-11, 11, -135}, {-11, -11, -45}, {11, -11, 45}}) {
-			server.runCommand("tp @p " + (in.getX() + d[0]) + " " + (y + 5) + " " + (in.getZ() + d[1]) + " " + d[2] + " 14");
+		for (int[] d : new int[][]{{15, 15, 135}, {-15, 15, -135}, {-15, -15, -45}, {15, -15, 45}}) {
+			server.runCommand("tp @p " + (in.getX() + d[0]) + " " + (y + 11) + " " + (in.getZ() + d[1]) + " " + d[2] + " 12");
 			context.waitTicks(30);
 			shot(context, "people_school_" + d[2], true);
 		}
@@ -515,7 +515,23 @@ public class PeopleTest implements FabricClientGameTest {
 		// The wedding at noon.
 		server.runCommand("gamemode spectator @p");
 		int high = on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, town.center().getX() + 2, town.center().getZ() + 2));
-		server.runCommand("tp @p " + (town.center().getX() + 3) + " " + (high + 2.2) + " " + (town.center().getZ() - 3.5) + " 0 28");
+		// From where nothing is in the way, from the open side if possible.
+		double[] eye = on(server, p -> {
+			var couple = new net.minecraft.world.phys.Vec3(town.center().getX() + 3, high + 1.2, town.center().getZ() + 2.5);
+			double[] best = null;
+			double most = 0;
+			for (int turn : new int[]{0, 25, -25, 50, -50, 75, -75, 100, -100, 130, -130, 180}) {
+				double a = Math.toRadians(turn);
+				var from = couple.add(Math.sin(a) * 6.5, 2.6, -Math.cos(a) * 6.5);
+				double free = p.level().clip(new net.minecraft.world.level.ClipContext(couple, from.add(Math.sin(a), 0, -Math.cos(a)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getLocation().distanceTo(couple);
+				if (free > most + 0.5) {
+					most = free;
+					best = new double[]{from.x, from.y - 1.62, from.z, turn};
+				}
+			}
+			return best;
+		});
+		server.runCommand("tp @p " + eye[0] + " " + eye[1] + " " + eye[2] + " " + (int) eye[3] + " 20");
 		server.runCommand("time set 5250");
 		int waited = 0;
 		while (waited++ < 60 && !on(server, p -> People.of((Villager) p.level().getEntity(ids[0])).partner().isPresent())) {
@@ -760,6 +776,22 @@ public class PeopleTest implements FabricClientGameTest {
 				if (home) {
 					context.waitTicks(200);
 					check(on(server, p -> p.level().getEntitiesOfClass(Villager.class, pen).stream().allMatch(HomeVillages::isCitizen)), "They must be on the list, as newcomers are right after moving in");
+					// Those who are on the list have to go on too.
+					on(server, p -> {
+						p.level().getEntitiesOfClass(Villager.class, pen).forEach(v -> {
+							if (v.isBaby()) {
+								v.discard();
+							} else {
+								v.setAge(0);
+								v.getInventory().addItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 24));
+							}
+						});
+						return 0;
+					});
+					server.runCommand("time set 2000");
+					int again = wait(context, server, 6000, p -> p.level().getEntitiesOfClass(Villager.class, pen, Villager::isBaby).size() > 0);
+					log("Breeder with people of the list: a child after " + again + " ticks");
+					check(again < 6000, "A breeder with people of the list must go on");
 				}
 				check(bred < 6000, "Villagers must have children " + where);
 				server.runCommand("kill @e[type=villager,x=" + (x - 5) + ",y=" + (y - 1) + ",z=" + (z - 5) + ",dx=11,dy=5,dz=11]");
