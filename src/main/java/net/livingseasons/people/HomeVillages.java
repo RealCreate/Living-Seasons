@@ -232,7 +232,13 @@ public final class HomeVillages {
 		Home home = homes(server).get(town);
 		Town at = home == null ? null : Towns.get(server, town);
 		ServerLevel level = at == null ? null : server.getLevel(at.dimension());
-		return level == null ? List.of() : level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(FIELDS, 40, FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(town));
+		return level == null ? List.of() : level.getEntitiesOfClass(Villager.class, around(level, home.land(), FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(town));
+	}
+
+	/** The land of a village and what lies around it, down to the bottom of its mine. */
+	private static AABB around(ServerLevel level, BoundingBox land, int far) {
+		AABB box = AABB.of(land).inflate(far, 40, far);
+		return box.setMinY(Math.min(box.minY, level.getMinY()));
 	}
 
 	// --- Those on the list ---
@@ -265,7 +271,7 @@ public final class HomeVillages {
 	}
 
 	private static List<Villager> people(ServerLevel level, Home home) {
-		return level.getEntitiesOfClass(Villager.class, AABB.of(home.land()).inflate(FIELDS, 40, FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
+		return level.getEntitiesOfClass(Villager.class, around(level, home.land(), FIELDS), v -> v.isAlive() && People.of(v) != null && People.of(v).home().equals(home.town()));
 	}
 
 	/** A player who lives here asks someone to belong to the village, or lets them go. */
@@ -480,7 +486,7 @@ public final class HomeVillages {
 			Home home = homes(server).get(town.id());
 			BoundingBox land = home != null ? home.land() : Towns.land(level, town);
 			Town at = town;
-			List<Dweller> people = land == null ? List.of() : level.getEntitiesOfClass(Villager.class, AABB.of(land).inflate(AROUND, 24, AROUND), v -> v.isAlive() && People.of(v) != null).stream()
+			List<Dweller> people = land == null ? List.of() : level.getEntitiesOfClass(Villager.class, around(level, land, AROUND), v -> v.isAlive() && People.of(v) != null).stream()
 				.sorted(Comparator.<Villager, String>comparing(v -> People.of(v).family()).thenComparing(Villager::isBaby).thenComparing(v -> People.of(v).name()))
 				.map(v -> {
 					Person p = People.of(v);

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:below/smith","display":{"icon":{"id":"minecraft:stone_pickaxe"},"title":"Made for You","description":"Have your smith make a tool for another worker","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

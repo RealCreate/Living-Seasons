@@ -17396,7 +17396,7 @@
     "reward": [
      {
       "item": "minecraft:diamond",
-      "amount": 4
+      "amount": 6
      }
     ],
     "goals": [
@@ -17447,6 +17447,22 @@
       "need": 1,
       "steps": 1,
       "name": "5_"
+     },
+     {
+      "stats": [
+       "hired/miner"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     },
+     {
+      "stats": [
+       "hired/smith"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "7_"
      }
     ]
    },
@@ -18013,6 +18029,372 @@
      {
       "item": "minecraft:enchanted_golden_apple",
       "amount": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "below",
+  "title": "Stone and Iron",
+  "description": "Your village digs deep, and the forge never goes out.",
+  "icon": "minecraft:iron_pickaxe",
+  "deeds": [
+   {
+    "id": "mine",
+    "parent": null,
+    "icon": "livingseasons:mine_plans",
+    "frame": "task",
+    "title": "A Hole with a Future",
+    "description": "Build a mine for your home village",
+    "reward": [
+     {
+      "item": "minecraft:ladder",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/mine"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "miner",
+    "parent": "mine",
+    "icon": "minecraft:iron_pickaxe",
+    "frame": "task",
+    "title": "Heigh-Ho",
+    "description": "Hire a miner",
+    "reward": [
+     {
+      "item": "minecraft:stone_pickaxe",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/miner"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "level",
+    "parent": "miner",
+    "icon": "minecraft:spruce_stairs",
+    "frame": "goal",
+    "title": "First Floor, Going Down",
+    "description": "Have your miners finish the first level of a mine",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/mine"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "levels",
+    "parent": "level",
+    "icon": "minecraft:iron_chain",
+    "frame": "goal",
+    "title": "Mind the Gap",
+    "description": "Have four levels of a mine finished",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/mine"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bottom",
+    "parent": "levels",
+    "icon": "minecraft:deepslate",
+    "frame": "challenge",
+    "title": "Nothing Below but Bedrock",
+    "description": "Have eight levels of a mine finished",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/mine"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stone",
+    "parent": "miner",
+    "icon": "minecraft:cobblestone",
+    "frame": "goal",
+    "title": "Rock Solid Work",
+    "description": "Get 2,000 things from your miners",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/miner"
+      ],
+      "need": 2000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stone_more",
+    "parent": "stone",
+    "icon": "minecraft:coal_block",
+    "frame": "challenge",
+    "title": "A Mountain, Moved",
+    "description": "Get 20,000 things from your miners",
+    "reward": [
+     {
+      "item": "minecraft:diamond_pickaxe",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/miner"
+      ],
+      "need": 20000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "smithy",
+    "parent": null,
+    "icon": "livingseasons:smithy_plans",
+    "frame": "task",
+    "title": "Where There's Smoke",
+    "description": "Build a smithy for your home village",
+    "reward": [
+     {
+      "item": "minecraft:coal",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/smithy"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "smith",
+    "parent": "smithy",
+    "icon": "minecraft:anvil",
+    "frame": "task",
+    "title": "Strike While It's Hot",
+    "description": "Hire a smith",
+    "reward": [
+     {
+      "item": "minecraft:raw_iron",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/smith"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "forged",
+    "parent": "smith",
+    "icon": "minecraft:stone_pickaxe",
+    "frame": "task",
+    "title": "Made for You",
+    "description": "Have your smith make a tool for another worker",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/forged"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "forged_more",
+    "parent": "forged",
+    "icon": "minecraft:iron_axe",
+    "frame": "goal",
+    "title": "Everyone Gets One",
+    "description": "Have 25 tools made for your workers",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/forged"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mended",
+    "parent": "smith",
+    "icon": "minecraft:grindstone",
+    "frame": "goal",
+    "title": "Good as New",
+    "description": "Have ten tools mended",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/mended"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ingots",
+    "parent": "smith",
+    "icon": "minecraft:iron_ingot",
+    "frame": "goal",
+    "title": "Iron Age",
+    "description": "Get 500 things from your smith",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/smith"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ingots_more",
+    "parent": "ingots",
+    "icon": "minecraft:blast_furnace",
+    "frame": "challenge",
+    "title": "The Fire Never Sleeps",
+    "description": "Get 5,000 things from your smith",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "goods/smith"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "below_done",
+    "parent": "bottom",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Hammer and Pick",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 1
      }
     ]
    }

@@ -64,7 +64,7 @@ public class HouseShowroomTest implements FabricClientGameTest {
 				int z0 = ++row * 160;
 				List<Design> designs = new ArrayList<>();
 				Trade[] trades = Trade.values();
-				for (Kind kind : new Kind[] {Kind.STORE, Kind.SMALL, Kind.SMALL, Kind.HOME, Kind.HOME, Kind.HOME, Kind.LARGE, Kind.LARGE, Kind.HALL, Kind.CHAPEL, Kind.TOWER, Kind.TOUCH, Kind.BARN, Kind.WELL,
+				for (Kind kind : new Kind[] {Kind.MINE, Kind.SMITHY, Kind.STORE, Kind.SMALL, Kind.SMALL, Kind.HOME, Kind.HOME, Kind.HOME, Kind.LARGE, Kind.LARGE, Kind.HALL, Kind.CHAPEL, Kind.TOWER, Kind.TOUCH, Kind.BARN, Kind.WELL,
 					Kind.STALL, Kind.FIELD, Kind.PEN, Kind.DOCK, Kind.GATE, Kind.LAMP}) {
 					if (kind.name().toLowerCase(Locale.ROOT).matches(kinds)) {
 						int i = designs.size();

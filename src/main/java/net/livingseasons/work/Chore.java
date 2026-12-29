@@ -48,6 +48,14 @@ abstract class Chore {
 		return false;
 	}
 
+	/** Counts like so many blocks more to walk, for what can wait until there is nothing better. */
+	int later;
+
+	/** The next place on the way there. */
+	Vec3 way(Hand hand) {
+		return hand.way(where());
+	}
+
 	Vec3 where() {
 		return Vec3.atBottomCenterOf(at);
 	}

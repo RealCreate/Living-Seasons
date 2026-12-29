@@ -22,9 +22,10 @@ import java.util.Optional;
  *
  * @param desk   where its storehouse is run from
  * @param orders how many of a thing should always be in the storehouse
+ * @param mines  the mines that belong to it
  * @param told   the day of the world when the players last heard what is missing
  */
-record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, Integer> orders, long told) {
+record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, Integer> orders, long told, List<Mine> mines) {
 	/**
 	 * A place where people work: a square around a post.
 	 *
@@ -48,7 +49,8 @@ record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, I
 		BlockPos.CODEC.optionalFieldOf("desk").forGetter(Works::desk),
 		Post.CODEC.listOf().optionalFieldOf("posts", List.of()).forGetter(Works::posts),
 		Codec.unboundedMap(BuiltInRegistries.ITEM.byNameCodec(), Codec.INT).optionalFieldOf("orders", Map.of()).forGetter(Works::orders),
-		Codec.LONG.optionalFieldOf("told", -1L).forGetter(Works::told)
+		Codec.LONG.optionalFieldOf("told", -1L).forGetter(Works::told),
+		Mine.CODEC.listOf().optionalFieldOf("mines", List.of()).forGetter(Works::mines)
 	).apply(i, Works::new));
 
 	private static final AttachmentType<Map<String, Works>> ALL = AttachmentRegistry.create(LivingSeasons.id("village_works"), b -> b.persistent(
@@ -63,7 +65,7 @@ record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, I
 
 	static Works of(MinecraftServer server, String town) {
 		Works works = server.overworld().getAttachedOrCreate(ALL).get(town);
-		return works == null ? new Works(town, Optional.empty(), List.of(), Map.of(), -1) : works;
+		return works == null ? new Works(town, Optional.empty(), List.of(), Map.of(), -1, List.of()) : works;
 	}
 
 	Works save(MinecraftServer server) {
@@ -78,7 +80,7 @@ record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, I
 	}
 
 	Works at(@Nullable BlockPos desk) {
-		return new Works(town, Optional.ofNullable(desk), posts, orders, told);
+		return new Works(town, Optional.ofNullable(desk), posts, orders, told, mines);
 	}
 
 	/** Adds a post, or changes the one that is there. */
@@ -86,11 +88,24 @@ record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, I
 		List<Post> all = new ArrayList<>(posts);
 		all.removeIf(p -> p.pos().equals(post.pos()));
 		all.add(post);
-		return new Works(town, desk, List.copyOf(all), orders, told);
+		return new Works(town, desk, List.copyOf(all), orders, told, mines);
 	}
 
 	Works without(BlockPos pos) {
-		return new Works(town, desk, posts.stream().filter(p -> !p.pos().equals(pos)).toList(), orders, told);
+		return new Works(town, desk, posts.stream().filter(p -> !p.pos().equals(pos)).toList(), orders, told, mines);
+	}
+
+	/** The mine that a post stands beside, or null. */
+	@Nullable Mine mine(BlockPos post) {
+		return mines.stream().filter(m -> Math.abs(m.top().getX() - post.getX()) <= 6 && Math.abs(m.top().getZ() - post.getZ()) <= 6 && Math.abs(m.top().getY() - post.getY()) <= 5).findFirst().orElse(null);
+	}
+
+	/** Adds a mine, or changes the one that is there. */
+	Works with(Mine mine) {
+		List<Mine> all = new ArrayList<>(mines);
+		all.removeIf(m -> m.top().equals(mine.top()));
+		all.add(mine);
+		return new Works(town, desk, posts, orders, told, List.copyOf(all));
 	}
 
 	Works order(Item item, int count) {
@@ -100,10 +115,10 @@ record Works(String town, Optional<BlockPos> desk, List<Post> posts, Map<Item, I
 		} else {
 			all.remove(item);
 		}
-		return new Works(town, desk, posts, java.util.Collections.unmodifiableMap(all), told);
+		return new Works(town, desk, posts, java.util.Collections.unmodifiableMap(all), told, mines);
 	}
 
 	Works tell(long day) {
-		return new Works(town, desk, posts, orders, day);
+		return new Works(town, desk, posts, orders, day, mines);
 	}
 }
