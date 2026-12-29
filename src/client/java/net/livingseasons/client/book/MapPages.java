@@ -185,10 +185,10 @@ public final class MapPages {
 	}
 
 	private int cost(Waypoint point) {
-		return Runestones.price(book.player(), point.dimension(), point.pos(), book.waypointPrice());
+		return point.dimension() != book.player().level().dimension() ? Runestones.OTHER_WORLD : Runestones.price(book.player(), point.dimension(), point.pos(), book.waypointPrice());
 	}
 
-	/** What the trip to the picked place costs, or -1 if nothing is picked. */
+	/** What the trip to the picked place costs, or less than 0 if nothing is picked or the book does not lead there. */
 	private int cost() {
 		Waypoint point = point();
 		Entry stone = picked();
@@ -343,7 +343,7 @@ public final class MapPages {
 	}
 
 	private Component price(Entry stone) {
-		return stone.cost() <= 0 ? Component.translatable("livingseasons.runes.free")
+		return stone.cost() < 0 ? Component.translatable("livingseasons.runes.other_world") : stone.cost() == 0 ? Component.translatable("livingseasons.runes.free")
 			: Component.translatable(stone.cost() == 1 ? "livingseasons.runes.level" : "livingseasons.runes.levels", stone.cost());
 	}
 
@@ -727,7 +727,7 @@ public final class MapPages {
 			} else if (stone != null) {
 				add(new Choice(MIDDLE - 35, 70, "follow", Seals.GOLD_INK));
 			}
-			if (isUnlocked() && (!marks || point != null)) {
+			if (isUnlocked() && (!marks || point != null) && cost() != Runestones.OTHER_WORLD) {
 				add(new Go());
 			}
 		}
@@ -814,6 +814,8 @@ public final class MapPages {
 				Art.bar(g, from, 189, right - from - 5, 7, level / (float) level(), Seals.GREEN);
 				g.text(font, of, right, 189, Seals.INK, false);
 				Seals.centered(g, font, Component.translatable("livingseasons.book.map.locked"), MIDDLE, 178, Seals.FADED);
+			} else if (cost() == Runestones.OTHER_WORLD) {
+				writeCentered(g, Component.translatable("livingseasons.runes.other_world"), 178, W - 16, Seals.FADED);
 			}
 		}
 
@@ -899,7 +901,7 @@ public final class MapPages {
 
 			@Override
 			Component end() {
-				return isUnlocked() ? Component.literal(String.valueOf(stone.cost())).withColor((canPay(stone.cost()) ? Seals.GREEN : Seals.RED) & 0xFFFFFF) : Component.empty();
+				return isUnlocked() && stone.cost() >= 0 ? Component.literal(String.valueOf(stone.cost())).withColor((canPay(stone.cost()) ? Seals.GREEN : Seals.RED) & 0xFFFFFF) : Component.empty();
 			}
 		}
 

@@ -3,6 +3,15 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.62.0
+
+For Minecraft 26.4 and 26.4.1. Works in worlds you already have.
+
+- **Only a Great Runestone leads to other dimensions.** From one you can go to every stone you woke, in the Overworld, the Nether and the End, and trips cost half. The stone you leave from decides.
+- **All others stay in their own dimension**: runestones, wayshrines, the rune tablet, and travel with the book, also to waypoints.
+- **Every stone says what it does** when you point at it in your inventory, and the maps say when a place needs a Great Runestone.
+- **Two new advancements** for trips between dimensions.
+
 ## 1.61.0
 
 For Minecraft 26.4 and 26.4.1. Works in worlds you already have, but couples and children live only in villages that are new.

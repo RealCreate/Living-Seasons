@@ -55,13 +55,15 @@ Carts, caravans and runestones.
 
 | | Made of | Trips | Reach |
 |---|---|---|---|
-| Runestone | 5 stone bricks, 2 obsidian, amethyst shard, ender pearl | full price | everywhere |
-| Great Runestone | a runestone, 3 stone bricks, 2 amethyst blocks, 2 diamonds, eye of ender | half price | everywhere |
+| Runestone | 5 stone bricks, 2 obsidian, amethyst shard, ender pearl | full price | its own dimension |
+| **Great Runestone** | a runestone, 3 stone bricks, 2 amethyst blocks, 2 diamonds, eye of ender | half price | **every dimension** |
 | Wayshrine | 4 stone bricks, 2 amethyst shards, lantern | half price | 1,500 blocks |
-| Rune Tablet | 2 smooth stone, 4 gold ingots, 2 amethyst shards, eye of ender | 1.5 times the price, from anywhere | everywhere, then rests 5 minutes |
+| Rune Tablet | 2 smooth stone, 4 gold ingots, 2 amethyst shards, eye of ender | 1.5 times the price, from anywhere | the dimension you are in, then rests 5 minutes |
+
+- **Only a Great Runestone leads to other dimensions.** The stone you leave from decides: from a Great Runestone you can go to any stone you woke, also a small one. A runestone, a wayshrine, the tablet and the book stay in the dimension you are in. The old stones in the Nether are all Great Runestones, and the End has some too, so there is a way back.
 
 - [All recipes in pictures](recipes.md#runestones). Use other stone instead of stone bricks for 11 more looks: mossy, frosted, sandstone, red sandstone, deepslate, blackstone, basalt, crimson, warped, end stone and purpur.
-- A trip costs one experience level for about 600 blocks, 15 at most, and 8 to another dimension. The Exploration skill lowers that by up to 60%.
+- A trip costs one experience level for about 600 blocks, 15 at most. A trip to another dimension counts as 8. A Great Runestone asks half of all that. The Exploration skill lowers that by up to 60%.
 - The travel map shows only land you have seen, and land around stones you woke. Drag to move it, scroll to zoom. The quill gives a stone of yours a new name.
 
 ![Travel map](../travel-map.png)
@@ -70,7 +72,7 @@ Carts, caravans and runestones.
 
 ![The map in the book](../pictures/book-map.jpg)
 
-The book (**B**) has the same map. From **Exploration 40** on it takes you to every runestone you have woken, from anywhere, with no stone and nothing in your hand. That costs twice as much as from a runestone, and then the book rests for 5 minutes together with the rune tablet. So the stones stay the cheap way, and the only one until your skill is high enough. A blue flag shows where the quest line leads.
+The book (**B**) has the same map. From **Exploration 40** on it takes you to every runestone you have woken in the dimension you are in, with no stone and nothing in your hand. That costs twice as much as from a runestone, and then the book rests for 5 minutes together with the rune tablet. So the stones stay the cheap way, and the only one until your skill is high enough. A blue flag shows where the quest line leads.
 
 The map grows as you explore: whatever comes within 176 blocks of you is drawn, in every dimension, and the rest stays blank. Drag to move it, scroll to zoom.
 
@@ -80,7 +82,7 @@ The map grows as you explore: whatever comes within 176 blocks of you is drawn, 
 
 - **Mark a place**: open the tab *Waypoints* and press *Mark where I stand*, or right-click anywhere on the map. Write a name, press Enter, and pick a color. You can have 100 of them, and only you see them.
 - **Follow** one, or a runestone, and the ring at the top of the screen leads you there. It lets go when you arrive.
-- **Travel** to a waypoint from **Exploration 60** on, if you have seen the place. It costs three times as much as a trip between runestones, and the book rests for 5 minutes.
+- **Travel** to a waypoint from **Exploration 60** on, if you have seen the place and are in the same dimension. It costs three times as much as a trip between runestones, and the book rests for 5 minutes.
 
 ![The compass ring](../pictures/compass-ring.jpg)
 
