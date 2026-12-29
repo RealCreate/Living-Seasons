@@ -42,8 +42,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -85,6 +87,8 @@ public final class Work {
 	/** How far from the desk a player can still use it, without a storekeeper. */
 	private static final double NEAR_DESK = 12;
 	private static final Map<Villager, Hand> HANDS = new HashMap<>();
+	/** Who waits for a player that looks at their page, and until when. */
+	private static final Map<Villager, Long> HELD = new HashMap<>();
 	/** Whose borders are drawn, and until when. */
 	private static final Map<ServerPlayer, Border> BORDERS = new HashMap<>();
 
@@ -129,6 +133,7 @@ public final class Work {
 			}
 			if (server.getTickCount() % 200 == 77) {
 				HANDS.keySet().removeIf(Villager::isRemoved);
+				HELD.keySet().removeIf(v -> v.isRemoved() || !isHeld(v));
 				HomeVillages.all(server).forEach(town -> news(server, town));
 			}
 		});
@@ -142,6 +147,7 @@ public final class Work {
 			Site.clear();
 			Store.clear();
 			HANDS.clear();
+			HELD.clear();
 			BORDERS.clear();
 		});
 	}
@@ -149,6 +155,9 @@ public final class Work {
 	// --- Every tick ---
 
 	public static void tick(Villager villager) {
+		if (!HELD.isEmpty() && !villager.hasAttached(WORKER) && isHeld(villager)) {
+			stand(villager);
+		}
 		if (!villager.hasAttached(WORKER) || !(villager.level() instanceof ServerLevel level) || !VillagerConfig.INSTANCE.workers) {
 			return;
 		}
@@ -284,10 +293,17 @@ public final class Work {
 
 	/** They stay where they are for a moment, because a player looks at their page. */
 	public static void hold(Villager villager) {
-		Hand hand = HANDS.get(villager);
-		if (hand != null) {
-			hand.held = villager.level().getGameTime() + 60;
-		}
+		HELD.put(villager, villager.level().getGameTime() + 60);
+	}
+
+	/** Whether a player looks at their page. Nobody waits for that when there is danger. */
+	static boolean isHeld(Villager villager) {
+		return HELD.getOrDefault(villager, 0L) > villager.level().getGameTime() && !villager.getBrain().isActive(Activity.PANIC);
+	}
+
+	static void stand(Villager villager) {
+		villager.getNavigation().stop();
+		villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 	}
 
 	private static void askedWorker(ServerPlayer player, WorkerAsk ask) {

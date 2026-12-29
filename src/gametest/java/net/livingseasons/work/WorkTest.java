@@ -80,7 +80,8 @@ public class WorkTest implements FabricClientGameTest {
 		context.waitTicks(200);
 		// A busy computer needs longer to load the middle of the village.
 		for (int i = 0; i < 40 && town == null; i++) {
-			town = on(server, p -> Towns.at(p.level(), p.blockPosition()));
+			// On the ground: high up may be above the village, if it lies in a valley.
+			town = on(server, p -> Towns.at(p.level(), p.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, village.offset(3, 0, 3))));
 			context.waitTicks(20);
 		}
 		check(town != null, "This must be a village");
@@ -192,10 +193,14 @@ public class WorkTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		check(context.computeOnClient(mc -> ClientCompat.screen(mc) instanceof WorkerScreen), "The page to hire someone");
 		shot(context, "work_hire", false);
+		// Advancements for becoming a friend pay in emeralds too, and may come late on a busy computer.
+		context.waitTicks(60);
+		int emeralds = on(server, p -> p.getInventory().countItem(Items.EMERALD));
 		click(context, 300, 53);
 		context.waitTicks(10);
 		check(on(server, p -> hands(p).size()) == 1, "Hired by a click");
-		check(on(server, p -> p.getInventory().countItem(Items.EMERALD)) == 28, "For 12 emeralds");
+		int left = on(server, p -> p.getInventory().countItem(Items.EMERALD));
+		check(left == emeralds - 12, "For 12 emeralds, not from " + emeralds + " to " + left);
 		// The hoe and the chestplate, from the hotbar.
 		int hoe = on(server, p -> slot(p, Items.IRON_HOE)), plate = on(server, p -> slot(p, Items.DIAMOND_CHESTPLATE));
 		click(context, 226 + hoe * 18, 164);
