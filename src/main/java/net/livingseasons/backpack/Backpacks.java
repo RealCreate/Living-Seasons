@@ -16,6 +16,7 @@ import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragon.Dragons;
 import net.livingseasons.dragonarmor.Dragoncraft;
 import net.livingseasons.skills.Skills;
+import net.livingseasons.storage.FarLedger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -288,6 +289,8 @@ public final class Backpacks {
 			case SEW -> sew(player, pack, DragonKind.of(ask.about()));
 			case TURN -> turn(player, pack, DragonKind.of(ask.about()));
 			case SORT -> menu.sort();
+			case UNLOAD, REFILL -> FarLedger.ask(player, ask.ask() == PackPayloads.Ask.UNLOAD ? FarLedger.What.UNLOAD : FarLedger.What.REFILL, menu.load());
+			case LEDGER -> FarLedger.ask(player, FarLedger.What.OPEN, null);
 			case TAKE_OFF -> {
 				player.closeContainer();
 				wear(player, ItemStack.EMPTY);

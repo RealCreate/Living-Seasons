@@ -155,7 +155,7 @@ public class TravelMapScreen extends DrawnScreen {
 		return out;
 	}
 
-	private static Component dimensionName(ResourceKey<Level> dimension) {
+	public static Component dimensionName(ResourceKey<Level> dimension) {
 		String path = dimension.identifier().getPath();
 		return path.equals("overworld") || path.equals("the_nether") || path.equals("the_end") ? Component.translatable("livingseasons.runes." + path)
 			: Component.literal(Character.toUpperCase(path.charAt(0)) + path.substring(1).replace('_', ' '));

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/ledger","display":{"icon":{"id":"livingseasons:recipe_scroll"},"title":"Write It Down This Time","description":"Write a Recipe Scroll","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

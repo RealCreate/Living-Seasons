@@ -92,6 +92,8 @@ public class LedgerMenu extends AbstractContainerMenu {
 	private final Set<ItemVariant> dirty = new LinkedHashSet<>();
 	private final Consumer<ItemVariant> watcher = dirty::add;
 	private int age;
+	/** While a recipe is laid out nobody needs to know what half of it would make. */
+	private boolean laying;
 
 	LedgerMenu(int id, Inventory inventory, boolean sends) {
 		super(Vaults.LEDGER_MENU, id);
@@ -448,6 +450,13 @@ public class LedgerMenu extends AbstractContainerMenu {
 
 	/** Lays a recipe into the grid, out of the storage first and out of the inventory after that. */
 	void lay(List<ItemVariant> recipe, boolean most) {
+		laying = true;
+		put(recipe, most);
+		laying = false;
+		slotsChanged(grid);
+	}
+
+	private void put(List<ItemVariant> recipe, boolean most) {
 		connect((ServerPlayer) player);
 		if (net == null || recipe.size() != 9) {
 			return;
@@ -469,16 +478,14 @@ public class LedgerMenu extends AbstractContainerMenu {
 							grid.getItem(j).shrink(1);
 							give(back, 1);
 						}
-						slotsChanged(grid);
 						return;
 					}
 					continue;
 				}
-				grid.getItems().set(i, what.toStack(there.getCount() + 1));
+				grid.setItem(i, what.toStack(there.getCount() + 1));
 				laid.add(i);
 			}
 		}
-		slotsChanged(grid);
 	}
 
 	private boolean bag(ItemVariant what) {
@@ -495,7 +502,7 @@ public class LedgerMenu extends AbstractContainerMenu {
 
 	@Override
 	public void slotsChanged(Container container) {
-		if (!(player instanceof ServerPlayer p)) {
+		if (!(player instanceof ServerPlayer p) || laying) {
 			return;
 		}
 		CraftingInput input = grid.asCraftInput();

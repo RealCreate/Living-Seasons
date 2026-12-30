@@ -3,6 +3,7 @@ package net.livingseasons.storage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -16,6 +17,12 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragon.Dragons;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -48,6 +55,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -116,9 +124,14 @@ public final class Vaults {
 	public static final MenuType<LedgerMenu> LEDGER_MENU = Registry.register(BuiltInRegistries.MENU, LivingSeasons.id("ledger"), new ExtendedMenuType<>(LedgerMenu::new, ByteBufCodecs.BOOL));
 
 	/** The ledger that a player used last. Their backpack opens it from afar. */
-	static final AttachmentType<GlobalPos> MINE = AttachmentRegistry.create(LivingSeasons.id("ledger"), b -> b.persistent(GlobalPos.CODEC).copyOnDeath());
+	static final AttachmentType<GlobalPos> MINE = AttachmentRegistry.create(LivingSeasons.id("ledger"), b -> b.persistent(GlobalPos.CODEC).copyOnDeath().syncWith(GlobalPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	private Vaults() {
+	}
+
+	/** Whether a player has used a ledger, so that a backpack can reach it. Known on both sides. */
+	public static boolean hasLedger(net.minecraft.world.entity.player.Player player) {
+		return player.hasAttached(MINE);
 	}
 
 	private static BlockBehaviour.Properties wood() {
@@ -136,8 +149,26 @@ public final class Vaults {
 	private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties p) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, LivingSeasons.id(name));
 		Block block = Registry.register(BuiltInRegistries.BLOCK, key, make.apply(p.setId(key)));
-		item(name, q -> new BlockItem(block, q), new Item.Properties().useBlockDescriptionPrefix());
+		item(name, q -> new Told(block, q), new Item.Properties().useBlockDescriptionPrefix());
 		return block;
+	}
+
+	/** What it does stands below its name. */
+	private static final class Told extends BlockItem {
+		Told(Block block, Properties properties) {
+			super(block, properties);
+		}
+
+		@SuppressWarnings("deprecation")
+		@Override
+		public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+			super.appendHoverText(stack, context, display, lines, flag);
+			lines.accept(Component.translatable("livingseasons.storage.what." + BuiltInRegistries.ITEM.getKey(this).getPath()).withStyle(ChatFormatting.GRAY));
+			CaskEntity.Fill fill = stack.get(FILL);
+			if (fill != null) {
+				lines.accept(Component.translatable("livingseasons.storage.cask", FluidVariantAttributes.getName(fill.fluid()), fill.amount() / FluidConstants.BUCKET).withStyle(ChatFormatting.GOLD));
+			}
+		}
 	}
 
 	private static Item item(String name, Function<Item.Properties, Item> make, Item.Properties p) {

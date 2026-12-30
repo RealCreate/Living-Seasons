@@ -11,27 +11,38 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Whose ledger it is, and where hoppers put things into the storage. */
 public class LedgerEntity extends BlockEntity implements Owned {
+	private record Coming(ItemVariant what, long count) {
+		private static final Codec<Coming> CODEC = RecordCodecBuilder.create(i -> i.group(ItemVariant.CODEC.fieldOf("item").forGetter(Coming::what), Codec.LONG.fieldOf("count").forGetter(Coming::count)).apply(i, Coming::new));
+	}
+
 	private @Nullable UUID owner;
+	private final List<Coming> coming = new ArrayList<>();
 	final Storage<ItemVariant> inlet = new Inlet<>(1024) {
 		@Override
 		long room(ItemVariant what) {
 			Net net = net();
-			return net == null ? 0 : net.room(what, 1024);
+			long waiting = 0;
+			for (Coming c : coming) {
+				waiting += c.count;
+			}
+			return net == null ? 0 : Math.max(0, net.room(what, 1024 + waiting) - waiting);
 		}
 
 		@Override
 		void arrive(ItemVariant what, long n) {
-			Net net = net();
-			long in = net == null ? 0 : net.put(what, n);
-			if (in < n) {
-				LedgerMenu.drop((ServerLevel) level, worldPosition.above(), what, n - in);
-			}
+			// It is stored on the next tick: right now a hopper is not done with it yet.
+			coming.add(new Coming(what, n));
+			setChanged();
 		}
 	};
 
@@ -55,8 +66,28 @@ public class LedgerEntity extends BlockEntity implements Owned {
 	}
 
 	void tick(ServerLevel level) {
+		if (!coming.isEmpty()) {
+			Net net = net();
+			for (Coming c : coming) {
+				long in = net == null ? 0 : net.put(c.what, c.count);
+				if (in < c.count) {
+					LedgerMenu.drop(level, worldPosition.above(), c.what, c.count - in);
+				}
+			}
+			coming.clear();
+			setChanged();
+		}
 		if ((level.getGameTime() + worldPosition.hashCode()) % 20 == 0) {
 			Crafts.finish(this);
+		}
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level instanceof ServerLevel server) {
+			coming.forEach(c -> LedgerMenu.drop(server, pos, c.what, c.count));
+			coming.clear();
 		}
 	}
 
@@ -80,11 +111,17 @@ public class LedgerEntity extends BlockEntity implements Owned {
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
+		coming.clear();
+		input.listOrEmpty("coming", Coming.CODEC).stream().forEach(coming::add);
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		output.storeNullable("owner", UUIDUtil.CODEC, owner);
+		if (!coming.isEmpty()) {
+			ValueOutput.TypedOutputList<Coming> list = output.list("coming", Coming.CODEC);
+			coming.forEach(list::add);
+		}
 	}
 }

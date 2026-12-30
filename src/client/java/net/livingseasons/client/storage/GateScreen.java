@@ -59,7 +59,7 @@ public final class GateScreen extends DrawnScreen {
 		if (end.at().dimension() == here.dimension()) {
 			return StorageScreen.t("gate.blocks", Math.round(Math.sqrt(end.at().pos().distSqr(here.pos()))));
 		}
-		return StorageScreen.t("gate.world", Component.translatableWithFallback(end.at().dimension().identifier().toLanguageKey("dimension"), end.at().dimension().identifier().getPath()));
+		return StorageScreen.t("gate.world", net.livingseasons.client.runes.TravelMapScreen.dimensionName(end.at().dimension()));
 	}
 
 	@Override

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/rune_pipe","display":{"icon":{"id":"livingseasons:rune_gate"},"title":"Through the Looking Gate","description":"Open the way between two Rune Gates","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

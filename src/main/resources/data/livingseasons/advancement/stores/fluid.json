@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/pipe","display":{"icon":{"id":"livingseasons:fluid_pipe"},"title":"It Won't Drip. Probably.","description":"Build a Fluid Pipe","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

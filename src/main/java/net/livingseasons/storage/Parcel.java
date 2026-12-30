@@ -47,6 +47,8 @@ public final class Parcel {
 	public int progress, speed = NORMAL;
 	/** Whether it waits at the end for room. */
 	public boolean held;
+	/** Whether it was put in by someone who is not done yet, and has to be looked at on the next tick. */
+	boolean fresh;
 	/** Where the network sends it. */
 	@Nullable GlobalPos target;
 

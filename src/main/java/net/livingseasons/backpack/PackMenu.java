@@ -113,6 +113,11 @@ public class PackMenu extends AbstractContainerMenu {
 		}
 	}
 
+	/** Only what is worn can be filled from afar. */
+	@Nullable Container load() {
+		return pack != null && isWorn() ? items : null;
+	}
+
 	@Override
 	public ItemStack quickMoveStack(Player player, int index) {
 		Slot slot = slots.get(index);

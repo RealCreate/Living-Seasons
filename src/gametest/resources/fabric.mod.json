@@ -38,6 +38,7 @@
 			"net.livingseasons.dragon.DragonEggsTest",
 			"net.livingseasons.dragon.DragonSaddleTest",
 			"net.livingseasons.backpack.BackpackTest",
+			"net.livingseasons.storage.StorageTest",
 			"net.livingseasons.test.CarvingTest",
 			"net.livingseasons.test.RuneMillTest",
 			"net.livingseasons.test.AlchemyTest",

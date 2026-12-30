@@ -100,7 +100,7 @@ public class PipeEntity extends BlockEntity implements Owned {
 
 			@Override
 			void arrive(ItemVariant what, long n) {
-				accept(Parcel.of(what, n), null);
+				arrives(Parcel.of(what, n));
 			}
 		};
 		fluidInlet = !kind().fluid() ? null : new Inlet<>(FluidConstants.BUCKET) {
@@ -111,7 +111,7 @@ public class PipeEntity extends BlockEntity implements Owned {
 
 			@Override
 			void arrive(FluidVariant what, long n) {
-				accept(Parcel.of(what, n), null);
+				arrives(Parcel.of(what, n));
 			}
 		};
 	}
@@ -207,6 +207,14 @@ public class PipeEntity extends BlockEntity implements Owned {
 		return parcels.size() < ROOM;
 	}
 
+	/** Out of a hopper or a machine that is not done with it yet, so where it goes is decided on the next tick. */
+	private void arrives(Parcel parcel) {
+		parcel.progress = parcel.speed / 2;
+		parcel.fresh = true;
+		parcels.add(parcel);
+		setChanged();
+	}
+
 	/** Something comes in from a side, or appears here. */
 	void accept(Parcel parcel, @Nullable Direction from) {
 		parcel.from = from;
@@ -249,6 +257,12 @@ public class PipeEntity extends BlockEntity implements Owned {
 		}
 		boolean moved = false;
 		for (Parcel parcel : List.copyOf(parcels)) {
+			if (parcel.fresh) {
+				parcel.fresh = false;
+				parcels.remove(parcel);
+				accept(parcel, null);
+				continue;
+			}
 			if (parcel.to == null) {
 				if (parcel.progress < parcel.speed / 2) {
 					parcel.progress++;

@@ -107,10 +107,12 @@ final class ChestSource implements Source {
 		return onlyMore ? has || filter.wants(what) ? 5 : 0 : filter.wants(what) ? 6 : has ? 4 : 2;
 	}
 
+	/** Also asked while a hopper is about to put something into the ledger. */
+	@SuppressWarnings("deprecation")
 	@Override
 	public long room(ItemVariant what) {
 		Storage<ItemVariant> storage = chest.get();
-		return storage == null ? 0 : StorageUtil.simulateInsert(storage, what, Long.MAX_VALUE, null);
+		return storage == null ? 0 : StorageUtil.simulateInsert(storage, what, Long.MAX_VALUE, Transaction.getCurrentUnsafe());
 	}
 
 	@Override

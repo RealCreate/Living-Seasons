@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/pipe","display":{"icon":{"id":"livingseasons:copper_pipe"},"title":"Come Out, Come Out","description":"Build a Copper Pipe","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
