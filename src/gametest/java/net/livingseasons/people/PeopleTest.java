@@ -46,7 +46,7 @@ public class PeopleTest implements FabricClientGameTest {
 		net.livingseasons.worldgen.villages.VillageStructure.only(System.getenv("LS_SIZE"));
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
 			TestServerContext server = sp.getServer();
-			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set summer", "difficulty normal",
+			for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 2000", "weather clear", "season set " + System.getenv().getOrDefault("LS_SEASON", "summer"), "difficulty normal",
 				"gamemode spectator @p"}) {
 				server.runCommand(c);
 			}
