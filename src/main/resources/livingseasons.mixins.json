@@ -5,6 +5,7 @@
 	"mixins": [
 		"VillagerPanicTriggerMixin",
 		"FishingHookMixin",
+		"MerchantOfferMixin",
 		"TradeMixin",
 		"PlayerListNameMixin",
 		"PlayerNameColorMixin",
@@ -23,6 +24,7 @@
 		"DragonRiderMixin",
 		"FireBlockMixin",
 		"MobLootAccessor",
+		"MobDropsMixin",
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",

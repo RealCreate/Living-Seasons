@@ -174,6 +174,28 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 
 - Gear that is already enchanted keeps everything and can be carved further. Anvils still repair and rename. A repair never makes the next one dearer, it costs 30 levels at most, and nothing is "Too Expensive!" any more. Anvils put no books on gear, though, and no longer make V out of two times IV.
 
+## Rune mill
+
+<img src="../pictures/rune-mill.jpg" alt="A rune mill in a workshop" width="480">
+
+Armor you don't need any more goes into the rune mill ([how to craft it](recipes.md#rune-mill)). It takes the piece apart, and shows you first what you get. There is no luck in it.
+
+![The book of the rune mill, with netherite armor about to be taken apart](../pictures/rune-mill-page.jpg)
+
+| Grind | Takes | Material | Runes and dragon scales |
+|---|---|---|---|
+| **Coarse** | nothing | 50% | 35% |
+| **Fine** | 4 amethyst shards | 75% | 50% |
+| **Flawless** | 1 Ender Amber | 100% | 70% |
+
+- **Worn armor gives less**: half its durability left means half of everything. Repair it first to get more.
+- **Runes** come back as whole runes, and what is left over as rune dust.
+- **Netherite armor** gives netherite scrap and diamonds, chainmail half as much iron as iron armor.
+- **Dragon armor** gives scales and shards back, also those of the seven kinds and of the elder dragon. Dragon wings and a fire opal always come back whole.
+- **All plain** takes everything apart at once that has no runes, name, dye, trim or dragon scales, with the coarse grind. What you wear stays on.
+- **From mob farms and villagers** you get the material, but no runes. Runes come from chests, fights and quests. What you carve on such a piece yourself counts as usual.
+- It takes only armor for players, no weapons, tools or horse armor.
+
 ## Tree felling
 
 - Chop the bottom log of a natural tree with an axe and the whole tree comes down, logs, leaves, saplings and apples. A big tree is real work, but its many branches come down with the trunk: 100 logs take as long as chopping 40.

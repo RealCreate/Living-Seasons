@@ -10,7 +10,9 @@ import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
+import net.livingseasons.carving.RuneMill;
 import net.livingseasons.carving.Runes;
+import net.livingseasons.carving.Salvage;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.dragonarmor.DragonConfig;
@@ -44,7 +46,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table,
+ * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table, the rune mill,
  * the workshop of a cart and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
  * knows either viewer, so it is the one place to add something new.
  */
@@ -53,6 +55,7 @@ public final class Pages {
 	public enum Kind {
 		DRAGON_FORGE(DragonArmor.FORGE, DragonArmor.FORGE),
 		RUNE_TABLE(Items.ENCHANTING_TABLE, Items.ENCHANTING_TABLE),
+		RUNE_MILL(RuneMill.BLOCK, RuneMill.BLOCK),
 		ENCHANTED_BOOK(Items.ENCHANTED_BOOK, null),
 		CART_WORKSHOP(Carts.ITEM, Carts.ITEM),
 		BACKPACK(Backpacks.ITEMS.get(PackTier.TRAVELER), null);
@@ -124,6 +127,7 @@ public final class Pages {
 		if (RuneConfig.INSTANCE.runes) {
 			runes(out, registries);
 		}
+		mill(out);
 		carts(out);
 		backpacks(out);
 		return out;
@@ -345,6 +349,33 @@ public final class Pages {
 			runes.add(Carving.fromBook(book).getFirst());
 		}
 		return new Content(List.of(new Place(books, true)), List.of(new Place(runes, true), Place.of(Items.BOOK, 1).unlisted()), lines(text("open_book")));
+	}
+
+	// --- The rune mill ---
+
+	/** What each piece of armor gives when it is like new, one page for each grind. */
+	private static void mill(List<Page> out) {
+		for (ItemStack armor : items(Salvage::fits)) {
+			Identifier id = BuiltInRegistries.ITEM.getKey(armor.getItem());
+			for (int i = 0; i < RuneConfig.INSTANCE.mill.size(); i++) {
+				int which = i;
+				if (!Salvage.of(armor, Salvage.Rules.current(), RuneConfig.INSTANCE.mill.get(i)).isEmpty()) {
+					add(out, Kind.RUNE_MILL, (id.getNamespace().equals("minecraft") ? "" : id.getNamespace() + "/") + id.getPath() + "_" + i, () -> grind(armor, which));
+				}
+			}
+		}
+	}
+
+	private static Content grind(ItemStack armor, int which) {
+		RuneConfig.Grind grind = RuneConfig.INSTANCE.mill.get(which);
+		List<Place> in = new ArrayList<>();
+		in.add(new Place(List.of(armor), true));
+		if (grind.asks()) {
+			in.add(Place.of(grind.item(), grind.amount()).unlisted());
+		}
+		// Not listed as a way to make iron: that would bury the others.
+		List<Place> made = Salvage.of(armor, Salvage.Rules.current(), grind).stream().map(s -> new Place(List.of(s), false)).toList();
+		return new Content(in, made, lines(text("mill", Component.translatable("livingseasons.mill.grind." + which), grind.materials()), text("mill.runes", grind.runes()), text("mill.worn")));
 	}
 
 	// --- Carts ---

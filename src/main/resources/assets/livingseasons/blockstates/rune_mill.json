@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "livingseasons:block/rune_mill"
+		},
+		"facing=east": {
+			"model": "livingseasons:block/rune_mill",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "livingseasons:block/rune_mill",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "livingseasons:block/rune_mill",
+			"y": 270
+		}
+	}
+}
