@@ -148,6 +148,10 @@ Take animals and young dragons along on the cart, or let a grown dragon carry th
 
 Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your back and draws in items, and dragon scales give it more powers. You improve it step by step.
 
+<p><img src="docs/pictures/storage.jpg" alt="Two Vaults with coffers, a Ledger between them, and pipes to chests and a crafting table" width="100%"></p>
+
+**All your things on one page.** Keep them in **Vaults**, search and craft in the **Ledger**, and let **pipes** bring, sort and make things, from any distance and without any power. [Read more →](https://github.com/RealCreate/Living-Seasons/wiki/Vault-Ledger-and-pipes)
+
 **[Read more about getting around →](https://github.com/RealCreate/Living-Seasons/wiki/Getting-around)**
 
 ## 📖 Skills and runes
@@ -165,7 +169,7 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX. The **rune mill** gets some of them back out of old armor.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **882 advancements** wait in a trophy hall of their own, each with a reward.
+- **913 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 

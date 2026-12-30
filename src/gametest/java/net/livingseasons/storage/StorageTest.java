@@ -46,7 +46,7 @@ import static net.livingseasons.test.DragonTest.on;
 
 /**
  * Far away storage: LS_ONLY=StorageTest. LS_PART picks parts by name: pipes, vault, ledger, craft, fluids, gates, pack, players, speed;
- * looks and photos take pictures, only by their names.
+ * looks, photos and recipes take pictures, only by their names.
  */
 public class StorageTest implements FabricClientGameTest {
 	private static final int Y = 191;
@@ -72,6 +72,7 @@ public class StorageTest implements FabricClientGameTest {
 					switch (part) {
 						case "looks" -> looks(context, server);
 						case "photos" -> StoragePhotos.take(context, server);
+						case "recipes" -> StoragePhotos.recipes(context, server);
 						case "pipes" -> pipes(context, server);
 						case "vault" -> vault(context, server);
 						case "ledger" -> ledger(context, server);
@@ -94,7 +95,7 @@ public class StorageTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void ground(TestServerContext server) {
+	static void ground(TestServerContext server) {
 		on(server, p -> {
 			p.closeContainer();
 			for (BlockPos b : BlockPos.betweenClosed(-28, Y - 4, -28, 28, Y + 10, 28)) {
@@ -407,7 +408,7 @@ public class StorageTest implements FabricClientGameTest {
 
 	// --- Orders ---
 
-	private static ItemStack scroll(ServerPlayer p, boolean smelt, Item... grid) {
+	static ItemStack scroll(ServerPlayer p, boolean smelt, Item... grid) {
 		List<ItemStack> in = new ArrayList<>();
 		for (int i = 0; i < 9; i++) {
 			in.add(i < grid.length && grid[i] != null ? new ItemStack(grid[i]) : ItemStack.EMPTY);

@@ -322,7 +322,7 @@ public final class LedgerScreen extends StorageScreen<LedgerMenu> {
 	private void right(GuiGraphicsExtractor g) {
 		heading(g, t(menu.sends ? "bring" : "craft"), SECOND + W / 2, PAGE_W);
 		// An arrow to the result.
-		int ax = SECOND + 89, ay = 49;
+		int ax = SECOND + 106, ay = 49;
 		g.fill(ax, ay + 3, ax + 14, ay + 6, TROUGH_EDGE);
 		for (int i = 0; i < 5; i++) {
 			g.fill(ax + 14 + i, ay + i, ax + 15 + i, ay + 9 - i, TROUGH_EDGE);

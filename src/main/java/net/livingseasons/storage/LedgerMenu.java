@@ -50,7 +50,7 @@ import java.util.function.Consumer;
  */
 public class LedgerMenu extends AbstractContainerMenu {
 	/** Where the right page begins, and what lies on it. */
-	public static final int SECOND = 190, CRAFT_X = SECOND + 27, CRAFT_Y = 27, RESULT_X = SECOND + 119, RESULT_Y = 45;
+	public static final int SECOND = 190, CRAFT_X = SECOND + 45, CRAFT_Y = 27, RESULT_X = SECOND + 136, RESULT_Y = 45;
 	public static final int INVENTORY_X = SECOND + 17, INVENTORY_Y = 142;
 	private static final int GRID = 1, BAG = 10, END = 46, PART = 400;
 

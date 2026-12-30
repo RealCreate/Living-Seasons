@@ -106,7 +106,7 @@ abstract class StorageScreen<T extends AbstractContainerMenu> extends AbstractCo
 	}
 
 	void heading(GuiGraphicsExtractor g, Component text, int middle, int w) {
-		Seals.centered(g, font, Seals.heading(font, text, w), middle, 12, Seals.RED);
+		Seals.centered(g, font, Seals.heading(font, text, w), middle, 13, Seals.RED);
 	}
 
 	/** Text over several lines. Returns where the next line would be. */
