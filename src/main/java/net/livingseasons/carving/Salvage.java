@@ -7,6 +7,7 @@ import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.dragonarmor.DragonConfig;
 import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
+import net.livingseasons.dragonarmor.Tempering;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -56,11 +57,11 @@ public final class Salvage {
 	}
 
 	/** The numbers of the server that the mill works with. */
-	public record Rules(boolean runes, int dustPerRune, List<RuneConfig.Step> steps, List<RuneConfig.Grind> grinds, int[] scales, int[] shards, int[] elements, int elder, int shardsPerScale) {
+	public record Rules(boolean runes, int dustPerRune, List<RuneConfig.Step> steps, List<RuneConfig.Grind> grinds, int[] scales, int[] shards, int[] elements, int elder, int shardsPerScale, float stepCost) {
 		public static Rules current() {
 			RuneConfig c = RuneConfig.INSTANCE;
 			DragonConfig d = DragonConfig.INSTANCE;
-			return new Rules(c.runes, c.dustPerRune, c.steps, c.mill, parts(d.scales), parts(d.shards), parts(d.elements), d.elder.parts(), d.shardsPerScale);
+			return new Rules(c.runes, c.dustPerRune, c.steps, c.mill, parts(d.scales), parts(d.shards), parts(d.elements), d.elder.parts(), d.shardsPerScale, d.stepCost);
 		}
 
 		private static int[] parts(DragonConfig.Step[] steps) {
@@ -79,6 +80,7 @@ public final class Salvage {
 			buf.writeVarIntArray(elements);
 			buf.writeVarInt(elder);
 			buf.writeVarInt(shardsPerScale);
+			buf.writeFloat(stepCost);
 		}
 
 		static Rules read(RegistryFriendlyByteBuf buf) {
@@ -92,7 +94,7 @@ public final class Salvage {
 			for (int left = buf.readVarInt(); left > 0; left--) {
 				grinds.add(RuneConfig.Grind.read(buf));
 			}
-			return new Rules(runes, dust, steps, grinds, buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarInt(), buf.readVarInt());
+			return new Rules(runes, dust, steps, grinds, buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarInt(), buf.readVarInt(), buf.readFloat());
 		}
 	}
 
@@ -179,6 +181,7 @@ public final class Salvage {
 			runes(out, gear, rules, share);
 		}
 		dragons(out, gear, rules, share);
+		Tempering.back(gear, rules.stepCost, condition * grind.materials() / 100, share).forEach(c -> add(out, c.item(), c.count()));
 		if (FireOpal.isSet(gear)) {
 			out.add(new ItemStack(FireOpal.OPAL));
 		}

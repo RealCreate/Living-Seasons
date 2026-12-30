@@ -23,7 +23,9 @@ public enum Work {
 	/** Dust of a kind into a tool or a weapon. */
 	INFUSE,
 	/** Takes the dust of a kind off a tool again. */
-	SCRAPE;
+	SCRAPE,
+	/** One step more on netherite armor, see {@link Tempering}. */
+	TEMPER;
 
 	/** Whether this makes one material into another, and needs no gear. */
 	public boolean isMill() {
@@ -57,6 +59,7 @@ public enum Work {
 			// Counted over all kinds: each one on the same piece is harder than the one before.
 			case ELEMENT -> essence.has(kind) ? 0 : essence.size() + 1;
 			case ELDER -> essence.elder() ? 0 : 1;
+			case TEMPER -> Tempering.next(stack);
 			default -> 0;
 		};
 	}
@@ -69,7 +72,7 @@ public enum Work {
 		DragonGear gear = DragonGear.of(stack);
 		DragonEssence essence = DragonEssence.of(stack);
 		return switch (this) {
-			case SCALES, SPLIT, GRIND, SCRAPE, INFUSE -> true;
+			case SCALES, SPLIT, GRIND, SCRAPE, INFUSE, TEMPER -> true;
 			case WINGS -> gear.scales() > 0;
 			case SHARDS -> gear.wings();
 			case ELEMENT -> gear.scales() >= DragonGear.MAX;

@@ -18,6 +18,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.livingseasons.dragonarmor.Tempering;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
@@ -123,6 +125,9 @@ final class MobArmor {
 		ItemStack prize = EnchantmentHelper.enchantItem(random, new ItemStack(item), Math.min(39, 5 + danger * 3 / 2), level.registryAccess(),
 			level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.ON_RANDOM_LOOT));
 		prize.setDamageValue((int) (prize.getMaxDamage() * (0.4f + 0.5f * random.nextFloat())));
+		if (Tempering.netherite(prize)) {
+			prize.set(Tempering.WON, Unit.INSTANCE);
+		}
 		return prize;
 	}
 }

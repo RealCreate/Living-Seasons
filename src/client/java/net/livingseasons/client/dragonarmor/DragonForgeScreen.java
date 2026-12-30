@@ -13,6 +13,7 @@ import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonPayloads;
 import net.livingseasons.dragonarmor.DragonTools;
 import net.livingseasons.dragonarmor.Dragoncraft;
+import net.livingseasons.dragonarmor.Tempering;
 import net.livingseasons.dragonarmor.Work;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -115,7 +116,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		ItemStack gear = gear();
 		DragonEssence essence = DragonEssence.of(gear);
 		if (isArmor()) {
-			work = DragonGear.of(gear).scales() < DragonGear.MAX ? Work.SCALES : essence.whole() ? Work.ELDER : Work.ELEMENT;
+			work = DragonGear.of(gear).scales() < DragonGear.MAX ? Work.SCALES : essence.elder() && Tempering.netherite(gear) ? Work.TEMPER : essence.whole() ? Work.ELDER : Work.ELEMENT;
 			if (work == Work.ELEMENT) {
 				kind = likely(essence, false);
 			}
@@ -181,6 +182,9 @@ public class DragonForgeScreen extends WorkshopScreen {
 		for (DragonKind k : essence.kinds()) {
 			lines.add(DragonArmorClient.name(k).append(armor ? "" : " " + DragonArmorClient.roman(essence.level(k))).withColor(EssenceLook.color(k)));
 		}
+		if (Tempering.steps(stack) > 0) {
+			lines.addFirst(Component.translatable("livingseasons.temper", Tempering.steps(stack)).withStyle(ChatFormatting.GOLD));
+		}
 		if (essence.elder()) {
 			lines.add(Component.translatable("livingseasons.essence.elder").withStyle(ChatFormatting.GOLD));
 		}
@@ -220,6 +224,9 @@ public class DragonForgeScreen extends WorkshopScreen {
 			addRenderableWidget(new Socket(k));
 		}
 		addRenderableWidget(new ElderSocket());
+		if (Tempering.netherite(gear())) {
+			addRenderableWidget(new TemperSocket());
+		}
 		if (isArmor()) {
 			boolean chest = DragonGear.slot(gear()) == EquipmentSlot.CHEST;
 			Work[] tabs = chest ? new Work[]{Work.SCALES, Work.WINGS, Work.SHARDS} : new Work[]{Work.SCALES};
@@ -232,7 +239,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		if (next > 0) {
 			boolean possible = missing(next) == null;
 			if (possible) {
-				prices = prices(Dragoncraft.price(step(next), work, data()));
+				prices = prices(Dragoncraft.price(step(next), work, data()), next);
 				priceHints(prices);
 			}
 			boolean affordable = creative() || prices.stream().allMatch(p -> p.color() == GREEN);
@@ -243,8 +250,11 @@ public class DragonForgeScreen extends WorkshopScreen {
 		}
 	}
 
-	private List<Price> prices(DragonConfig.Step price) {
+	private List<Price> prices(DragonConfig.Step price, int next) {
 		List<Price> out = new ArrayList<>();
+		if (work == Work.TEMPER) {
+			Tempering.cost(next, DragonGear.slot(gear()), forge.stepCost()).forEach(c -> add(out, c.item(), c.count()));
+		}
 		add(out, DragonArmor.part(work, kind), price.parts());
 		add(out, DragonArmor.glue(), price.glue());
 		if (price.xp() > 0) {
@@ -324,6 +334,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		int end = switch (work) {
 			case ELEMENT -> paintElement(g);
 			case ELDER -> paintElder(g);
+			case TEMPER -> paintTemper(g, next);
 			case INFUSE, SCRAPE -> paintDust(g, next);
 			default -> paintLevels(g);
 		};
@@ -424,6 +435,21 @@ public class DragonForgeScreen extends WorkshopScreen {
 			}
 		}
 		return y + 12;
+	}
+
+	/** What the next step brings, and which boss it asks for. */
+	private int paintTemper(GuiGraphicsExtractor g, int next) {
+		title(g, "Step +" + next);
+		int worn = Tempering.worn(minecraft.player);
+		int y = lines(g, Component.translatable("livingseasons.temper.set", less(worn)), SHEET, 47, INK);
+		y = lines(g, Component.translatable("livingseasons.temper.about"), SHEET, y + 3, FADED);
+		int left = Tempering.LOOK - (next - 1) % Tempering.LOOK;
+		y = lines(g, left == 1 ? Component.translatable("livingseasons.temper.look.now") : Component.translatable("livingseasons.temper.look", next - 1 + left), SHEET, y + 3, left == 1 ? GOLD_INK : BLUE);
+		return lines(g, Component.translatable("livingseasons.temper.boss", Tempering.boss(DragonGear.slot(gear())).title()), SHEET, y + 3, INK);
+	}
+
+	private String less(int steps) {
+		return String.format(Locale.ROOT, "%.1f", 100 - 100 * Tempering.through(steps, forge.guardPerStep()));
 	}
 
 	private int paintDust(GuiGraphicsExtractor g, int next) {
@@ -607,6 +633,39 @@ public class DragonForgeScreen extends WorkshopScreen {
 		}
 	}
 
+	/** The steps of netherite armor, beside the fire. */
+	private final class TemperSocket extends WorkButton {
+		private final int steps = Tempering.steps(gear());
+
+		TemperSocket() {
+			super(MIDDLE + 29, ELDER_Y - 12, 24, 24, Component.translatable("livingseasons.dragon_forge.temper"));
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			choose(Work.TEMPER, null);
+		}
+
+		@Override
+		protected List<Component> lines() {
+			int have = count(DragonArmor.BATTLE_SCRAP);
+			return List.of(getMessage().copy().withStyle(ChatFormatting.GOLD), Component.translatable("livingseasons.dragon_forge.temper.about").withStyle(ChatFormatting.WHITE),
+				have > 0 ? text("You have " + have + " battle scrap") : plain("You have no battle scrap"));
+		}
+
+		@Override
+		protected void paint(GuiGraphicsExtractor g) {
+			part(g, left, top, steps > 0 ? 26 : 0, 28, 24, 24);
+			g.item(new ItemStack(DragonArmor.BATTLE_SCRAP), left + 4, top + 4);
+			if (steps > 0) {
+				centered(g, Component.literal("+" + steps), left + 12, top + 25, EMBER);
+			}
+			if (work == Work.TEMPER || lit()) {
+				part(g, left - 2, top - 2, 52, 28, 28, 28, work == Work.TEMPER ? EMBER : 0x90FFFFFF);
+			}
+		}
+	}
+
 	/** What comes from the Ender Dragon: scales, wings and shards. */
 	private final class TabButton extends WorkButton {
 		private final Work which;
@@ -688,7 +747,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		private final int level;
 
 		ForgeButton(int level, int w, boolean possible) {
-			super(SHEET, BUTTON_Y, w, 18, Component.translatable("livingseasons.dragon_forge.do." + key(work), work == Work.ELEMENT ? DragonArmorClient.name(kind) : DragonArmorClient.roman(level)));
+			super(SHEET, BUTTON_Y, w, 18, Component.translatable("livingseasons.dragon_forge.do." + key(work), work == Work.ELEMENT ? DragonArmorClient.name(kind) : work == Work.TEMPER ? String.valueOf(level) : DragonArmorClient.roman(level)));
 			this.level = level;
 			this.active = possible;
 		}
