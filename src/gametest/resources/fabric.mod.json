@@ -33,6 +33,7 @@
 			"net.livingseasons.test.DragonTest",
 			"net.livingseasons.dragon.ElderDragonTest",
 			"net.livingseasons.dragon.MultiplayerTest",
+			"net.livingseasons.dragon.StrongerWorldTest",
 			"net.livingseasons.dragon.DragonLifeTest",
 			"net.livingseasons.dragon.DragonGroundTest",
 			"net.livingseasons.dragon.DragonEggsTest",

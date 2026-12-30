@@ -115,6 +115,10 @@ public class WitchFarmTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=!player]");
 		context.waitTicks(25);
 		server.runCommand("kill @e[type=item]");
+		on(server, p -> {
+			net.livingseasons.dragon.StrongerWorldTest.setWins(p, Integer.parseInt(System.getenv().getOrDefault("LS_WINS", "0")));
+			return 0;
+		});
 		int x = b.minX() - 24, y = stand(b), z = b.minZ(), witches = 0;
 		check(on(server, p -> Danger.level(p.level(), p.blockPosition())) == danger, "The hut must be at danger " + danger);
 		for (int round = 0; round < ROUNDS; round++) {

@@ -25,6 +25,7 @@ The trophy hall and the leaderboard.
 - **Plans and Mortar**: what your builders put up, the families that move in, and the way from a camp to a city.
 - **Hearts and Cradles**: matches, weddings, babies, and children who go to school.
 - **Stone and Watchfire**: walls, gates, defenders, and armies that find the door shut.
+- **The World Wakes**: danger up to C, and monsters with the mark of a dragon.
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 - **The Four Beasts**: the season bosses, their tricks, and what you make from them.
 - **Side by Side**: what you do with other players, such as riding behind a friend on a dragon, filling a cart or beating an army together.

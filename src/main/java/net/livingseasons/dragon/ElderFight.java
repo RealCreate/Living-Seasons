@@ -1,5 +1,6 @@
 package net.livingseasons.dragon;
 
+import net.livingseasons.danger.Danger;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
@@ -710,6 +711,7 @@ final class ElderFight {
 			Skills.addXp(player, MountDemand.bestWeapon(Skills.data(player)), 2000);
 			Skills.addXp(player, Skill.TOUGHNESS, 2000);
 		}
+		tellStronger(player);
 		Deeds.event(player, "elder", "won", 1);
 	}
 
@@ -726,7 +728,16 @@ final class ElderFight {
 			Skills.addXp(player, MountDemand.bestWeapon(Skills.data(player)), 1000);
 			Skills.addXp(player, Skill.TOUGHNESS, 1000);
 		}
+		tellStronger(player);
 		Deeds.event(player, "elder", "again", 1);
+	}
+
+	/** Out in the world its fall is felt. */
+	private static void tellStronger(ServerPlayer player) {
+		int most = Danger.feltBy(player, Danger.MAX);
+		if (most > Danger.MAX) {
+			player.sendSystemMessage(Component.translatable("livingseasons.elder.stronger", Danger.roman(most)).withStyle(ChatFormatting.DARK_PURPLE));
+		}
 	}
 
 	/** It was taken out of the world while it fought. */
