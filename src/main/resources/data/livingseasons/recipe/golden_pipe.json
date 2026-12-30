@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:wooden_pipe",
+		"minecraft:gold_ingot",
+		"minecraft:feather"
+	],
+	"result": {
+		"id": "livingseasons:golden_pipe"
+	}
+}

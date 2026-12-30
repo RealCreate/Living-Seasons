@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "minecraft:gold_block",
+	"base": "livingseasons:ironbound_coffer",
+	"addition": "minecraft:diamond",
+	"result": {
+		"id": "livingseasons:royal_coffer"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:fluid_pipe",
+		"minecraft:copper_ingot",
+		"minecraft:redstone"
+	],
+	"result": {
+		"id": "livingseasons:fluid_pull_pipe"
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"P": "#minecraft:planks",
+		"I": "minecraft:iron_ingot",
+		"C": "#c:chests/wooden",
+		"D": "livingseasons:rune_dust"
+	},
+	"pattern": [
+		"PIP",
+		"PCP",
+		"PDP"
+	],
+	"result": {
+		"id": "livingseasons:oak_coffer"
+	}
+}

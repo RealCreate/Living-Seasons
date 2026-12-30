@@ -1,0 +1,110 @@
+{
+	"multipart": [
+		{
+			"when": {
+				"north": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut"
+			}
+		},
+		{
+			"when": {
+				"north": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open"
+			}
+		},
+		{
+			"when": {
+				"east": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"east": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open",
+				"y": 90
+			}
+		},
+		{
+			"when": {
+				"south": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"south": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open",
+				"y": 180
+			}
+		},
+		{
+			"when": {
+				"west": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"west": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open",
+				"y": 270
+			}
+		},
+		{
+			"when": {
+				"up": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"up": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open",
+				"x": 270
+			}
+		},
+		{
+			"when": {
+				"down": "false"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_shut",
+				"x": 90
+			}
+		},
+		{
+			"when": {
+				"down": "true"
+			},
+			"apply": {
+				"model": "livingseasons:block/storage/dragon_pipe_open",
+				"x": 90
+			}
+		}
+	]
+}

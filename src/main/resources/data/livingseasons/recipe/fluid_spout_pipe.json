@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:fluid_pipe",
+		"minecraft:dropper"
+	],
+	"result": {
+		"id": "livingseasons:fluid_spout_pipe"
+	}
+}

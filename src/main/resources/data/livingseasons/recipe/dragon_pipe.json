@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:copper_pipe",
+		"livingseasons:dragon_scale",
+		"minecraft:diamond"
+	],
+	"result": {
+		"id": "livingseasons:dragon_pipe"
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "minecraft:blaze_rod",
+	"base": "livingseasons:royal_coffer",
+	"addition": "minecraft:netherite_ingot",
+	"result": {
+		"id": "livingseasons:blackforged_coffer"
+	}
+}
