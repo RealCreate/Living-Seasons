@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.CarvingPayloads;
 import net.livingseasons.carving.FireOpal;
+import net.livingseasons.carving.MillPayloads;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneItem;
 import net.livingseasons.client.compat.ClientCompat;
@@ -12,7 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
-/** The looks of runes and the book of the rune table. */
+/** The looks of runes, and the books of the rune table and the rune mill. */
 public final class CarvingClient {
 	private CarvingClient() {
 	}
@@ -26,6 +27,16 @@ public final class CarvingClient {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CarvingPayloads.Done.TYPE, (payload, context) -> {
 			if (ClientCompat.screen(context.client()) instanceof CarvingScreen screen) {
+				screen.flash();
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(MillPayloads.Open.TYPE, (payload, context) -> {
+			if (ClientCompat.screen(context.client()) == null) {
+				ClientCompat.setScreen(context.client(), new MillScreen(payload));
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(MillPayloads.Done.TYPE, (payload, context) -> {
+			if (ClientCompat.screen(context.client()) instanceof MillScreen screen) {
 				screen.flash();
 			}
 		});

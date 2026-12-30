@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/mill_kinds","display":{"icon":{"id":"minecraft:diamond_chestplate"},"title":"Not a Crumb Lost","description":"Give armor without a scratch the flawless grind","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

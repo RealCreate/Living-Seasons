@@ -15983,6 +15983,198 @@
     ]
    },
    {
+    "id": "mill",
+    "parent": "enchant",
+    "icon": "livingseasons:rune_mill",
+    "frame": "task",
+    "title": "Back to Bits",
+    "description": "Take a piece of armor apart at a rune mill",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mill_many",
+    "parent": "mill",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "goal",
+    "title": "Secondhand Steel",
+    "description": "Take 50 pieces of armor apart",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mill_kinds",
+    "parent": "mill",
+    "icon": "minecraft:golden_chestplate",
+    "frame": "goal",
+    "title": "A Coat of Every Kind",
+    "description": "Take apart leather, copper, chainmail, iron, gold, diamond and netherite armor",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill/leather"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "mill/copper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "mill/chainmail"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "mill/iron"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "mill/gold"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "mill/diamond"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "mill/netherite"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     }
+    ]
+   },
+   {
+    "id": "mill_runes",
+    "parent": "mill_many",
+    "icon": "livingseasons:rune",
+    "frame": "challenge",
+    "title": "The Stones Remember",
+    "description": "Get 100 runes back out of armor",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 48
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill_runes"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mill_whole",
+    "parent": "mill_kinds",
+    "icon": "minecraft:diamond_chestplate",
+    "frame": "goal",
+    "title": "Not a Crumb Lost",
+    "description": "Give armor without a scratch the flawless grind",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill_whole"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "mill_scales",
+    "parent": "mill_whole",
+    "icon": "livingseasons:dragon_scale",
+    "frame": "challenge",
+    "title": "Dragon in Pieces",
+    "description": "Take armor with dragon scales apart",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mill_scales"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "workshop_done",
     "parent": "beacon",
     "icon": "minecraft:netherite_upgrade_smithing_template",

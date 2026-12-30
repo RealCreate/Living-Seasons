@@ -1,0 +1,1 @@
+{"parent":"livingseasons:workshop/enchant","display":{"icon":{"id":"livingseasons:rune_mill"},"title":"Back to Bits","description":"Take a piece of armor apart at a rune mill","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

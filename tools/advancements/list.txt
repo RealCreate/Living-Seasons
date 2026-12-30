@@ -677,6 +677,12 @@ minecart | rails | minecart | goal | Rattle and Roll | Ride a minecart for 2,000
 pots | bricks | flower_pot | task | A Bit of Green | Plant 10 flower pots | mc/custom/pot_flower x 10 | flower_pot x 8
 ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an ender chest | mc/crafted/ender_chest | ender_eye x 4
 fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
+mill | enchant | livingseasons:rune_mill | task | Back to Bits | Take a piece of armor apart at a rune mill | mill | amethyst_shard x 8
+mill_many | mill | iron_chestplate | goal | Secondhand Steel | Take 50 pieces of armor apart | mill x 50 | iron_block x 4
+mill_kinds | mill | golden_chestplate | goal | A Coat of Every Kind | Take apart leather, copper, chainmail, iron, gold, diamond and netherite armor | mill/leather, mill/copper, mill/chainmail, mill/iron, mill/gold, mill/diamond, mill/netherite | livingseasons:ender_amber x 2
+mill_runes | mill_many | livingseasons:rune | challenge | The Stones Remember | Get 100 runes back out of armor | mill_runes x 100 | experience_bottle x 48
+mill_whole | mill_kinds | diamond_chestplate | goal | Not a Crumb Lost | Give armor without a scratch the flawless grind | mill_whole | livingseasons:ender_amber
+mill_scales | mill_whole | livingseasons:dragon_scale | challenge | Dragon in Pieces | Take armor with dragon scales apart | mill_scales | livingseasons:dragon_scale x 3
 workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2
 
 @ pack | Room for Everything | Pack light, they said. | livingseasons:traveler_backpack | spruce_planks
