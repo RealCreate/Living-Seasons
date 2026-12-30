@@ -413,7 +413,7 @@ public final class Pages {
 		}
 	}
 
-	private static ItemStack ship(ShipTier tier) {
+	static ItemStack ship(ShipTier tier) {
 		ItemStack stack = new ItemStack(Ships.ITEM);
 		stack.set(Ships.LOOK, ShipLook.DEFAULT.withTier(tier));
 		return stack;

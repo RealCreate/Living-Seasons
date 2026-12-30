@@ -154,6 +154,7 @@ public class ViewersTest implements FabricClientGameTest {
 		show(context, viewer, name + "_mill", mc -> new ItemStack(Items.DIAMOND_CHESTPLATE), true, Pages.Kind.RUNE_MILL);
 		show(context, viewer, name + "_opal_uses", mc -> new ItemStack(FireOpal.OPAL), true, null);
 		show(context, viewer, name + "_cart", mc -> Pages.cart(CartTier.values()[3]), false, null);
+		show(context, viewer, name + "_ship", mc -> Pages.ship(net.livingseasons.ships.ShipTier.values()[5]), false, null);
 		show(context, viewer, name + "_backpack", mc -> new ItemStack(Backpacks.ITEMS.get(PackTier.ROYAL)), false, Pages.Kind.BACKPACK);
 		show(context, viewer, name + "_backpack_scales", mc -> new ItemStack(Backpacks.ITEMS.get(PackTier.DRAGONSCALE)), true, Pages.Kind.BACKPACK);
 		show(context, viewer, name + "_amber", mc -> new ItemStack(BuiltInRegistries.ITEM.getValue(LivingSeasons.id("ender_amber"))), false, null);
