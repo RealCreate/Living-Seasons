@@ -137,11 +137,36 @@ Whoever strikes you while you wear all four of a kind meets the breath of that d
 
 ![Elder armor, front and back](../pictures/elder-armor.jpg)
 
-The best armor there is. It goes only on a piece that has all seven kinds, and takes **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 16 of its scales to everyone who beats it, and gives 4 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
+The last scales there are. They go only on a piece that has all seven kinds, and take **16 elder scales** for each piece, Dragoncraft 90 and 50 experience levels. The elder dragon leaves 16 of its scales to everyone who beats it, and gives 4 to each of its friends who brushes it, every 30 minutes. It loses one in flight now and then.
 
 - Each piece: another -10% harm from anything, +1 heart, +1 armor, +1 toughness, much less knockback, and it never breaks.
 - Seven shards circle over the helmet as a crown.
 - All four pieces: a blow that would kill you doesn't. You rise with half your health and a roar of all seven dragons, once in 10 minutes.
+
+### Steps without an end
+
+![Netherite armor without a step, and at +10, +20, +30, +40 and +50](../pictures/armor-steps.jpg)
+
+Netherite armor can always go **one step further**: +1, +2, +3 and on, with no last one. You add steps at the dragon forge, with or without dragon scales on the armor. A step never fails, and runes, scales and wings stay on.
+
+- **What it does:** all the steps you wear count together, against any harm. Four pieces at +10 keep off 29% of it, at +25 half, at +50 two thirds. It never becomes all of it.
+- **A new look every ten steps**, in the colors of the boss whose heart went in. After +50 the metal changes its color each time, and more shards float around you.
+
+![The dragon forge with the next step of a helmet](../pictures/armor-steps-forge.png)
+
+| Step | Battle scrap | Runes | Dragon scales | Season boss | Levels |
+|---|---|---|---|---|---|
+| +1 | 1 | 4 rune dust | 1 | | 6 |
+| +5 | 2 | 12 rune dust | 1 | 4 of its material | 10 |
+| +10 | 3 | 22 rune dust | 1 | 6 of its material, 1 heart | 15 |
+| +20 | 5 | 10 greater rune dust | 2 | 10 of its material, 2 hearts | 25 |
+| +50 | 11 | 25 greater rune dust | 3 | 22 of its material, 5 hearts | 40 |
+
+Every 5th step asks for the material of a [season boss](danger.md#the-season-bosses), and every 10th for its heart too. Each piece has its own: the helmet the Frost Matriarch, the chestplate the Cinder Giant, the leggings the Thorn Stag, the boots the Hollow Reaper.
+
+**Battle scrap** comes only from netherite armor that you won from mobs you fought yourself. They begin to wear it at danger XIV, about 20,000 blocks out. Take it apart at the [rune mill](skills.md#rune-mill): the better the grind and the less worn the piece, the more you get, up to 16. Mob farms give none, and mined netherite makes the armor itself but no steps.
+
+The mill also gives part of the steps back when you take such armor apart: the finer the grind, the more.
 
 ### Dragon dust
 

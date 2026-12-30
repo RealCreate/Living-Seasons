@@ -284,6 +284,10 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 <td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 6 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
 </tr>
 <tr>
+<td align="center"><img src="../pictures/recipes/forge_step.png" alt="A step for netherite armor" width="300"></td>
+<td><b>A step for netherite armor</b>, here the 4th<br>Battle Scrap, Rune Dust, Dragon Scale<br>More with every step, and what a season boss leaves at every 5th. <a href="dragons.md#steps-without-an-end">All about steps</a></td>
+</tr>
+<tr>
 <td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
 <td><b>Splitting a scale of any kind</b><br>The scale of a kind<br>Dragoncraft 10</td>
 </tr>

@@ -175,7 +175,9 @@ final class TemperShape extends ArmorOrnament {
 		float z = 3.1f + out;
 		push();
 		at.translate(1f * side, 0, 0);
-		band(3.1f + out, 6.8f, 8.4f, z);
+		// Close to the bare arm, or around the plate that the scales have there.
+		float wrist = out > 0 ? 3.9f : 2.45f;
+		band(wrist, 6.6f, 8.6f, wrist);
 		if (look >= 2) {
 			plate(side, -2.4f, -3.9f - out, -z - 0.3f, 3.9f + out, -2.6f - out, z + 0.3f);
 			plate(side, 3f + out, -3.9f - out, -z - 0.3f, 3.9f + out, 0.4f, z + 0.3f);

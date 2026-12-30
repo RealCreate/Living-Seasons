@@ -442,7 +442,7 @@ public class DragonForgeScreen extends WorkshopScreen {
 		title(g, "Step +" + next);
 		int worn = Tempering.worn(minecraft.player);
 		int y = lines(g, Component.translatable("livingseasons.temper.set", less(worn)), SHEET, 47, INK);
-		y = lines(g, Component.translatable("livingseasons.temper.about"), SHEET, y + 3, FADED);
+		y = lines(g, Component.translatable("livingseasons.temper.about", less(worn + 1)), SHEET, y + 3, FADED);
 		int left = Tempering.LOOK - (next - 1) % Tempering.LOOK;
 		y = lines(g, left == 1 ? Component.translatable("livingseasons.temper.look.now") : Component.translatable("livingseasons.temper.look", next - 1 + left), SHEET, y + 3, left == 1 ? GOLD_INK : BLUE);
 		return lines(g, Component.translatable("livingseasons.temper.boss", Tempering.boss(DragonGear.slot(gear())).title()), SHEET, y + 3, INK);
