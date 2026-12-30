@@ -178,6 +178,23 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 
 **[Read more about the End →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-end)**
 
+## 🍂 Four season bosses
+
+<table>
+<tr>
+<td><img src="docs/pictures/thorn-stag.jpg" alt="The Thorn Stag, with blossoms on its antlers and thorns coming out of the ground"></td>
+<td><img src="docs/pictures/cinder-giant.jpg" alt="The Cinder Giant at sunset, about to slam the ground"></td>
+</tr>
+<tr>
+<td><img src="docs/pictures/hollow-reaper.jpg" alt="The Hollow Reaper swings its scythe"></td>
+<td><img src="docs/pictures/frost-matriarch.jpg" alt="The Frost Matriarch, a mammoth of ice, calls icicles"></td>
+</tr>
+</table>
+
+Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a reaper or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
+
+**[Read more about the season bosses →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-season-bosses)**
+
 ## 🐉 Raise a dragon
 
 <p><img src="docs/pictures/dragon-breath.webp" alt="Dragons of all seven varieties breathing, one after the other" width="100%"></p>

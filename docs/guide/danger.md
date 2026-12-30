@@ -77,6 +77,8 @@ Lay the [offering of the season](recipes.md#season-bosses) on the altar, and the
 They give new powers instead of higher numbers. Every piece of gear holds **one**, in a place of its own, and it takes up none of the other slots. Each goes up to III at the
 rune table, for more of the same rune and what its boss leaves. Nothing can stand in for them.
 
+<img src="../pictures/legendary-rune.png" alt="Eruption on a Frost Tusk at the rune table: the next step takes a rune and a Cinderheart" width="480">
+
 | Boss | On weapons | On armor |
 |---|---|---|
 | Thorn Stag | **Bramble:** roots hold what you hit, and hurt it | **Second Spring:** close to death you heal fast, every 90 seconds |
