@@ -177,6 +177,9 @@ final class Hand {
 	}
 
 	void tick() {
+		if (me().job() == Job.TRADER && chore == null && citizenNow() && isFit() && Errands.waits(this)) {
+			take(null, Errands.leave(this));
+		}
 		if (!isFit()) {
 			stop("rest");
 			return;
@@ -229,6 +232,10 @@ final class Hand {
 		}
 		begin();
 		go();
+	}
+
+	private boolean citizenNow() {
+		return self.tickCount % 10 == 0;
 	}
 
 	// --- For those who keep watch ---
@@ -288,6 +295,14 @@ final class Hand {
 		if (!brain.isActive(LABOR)) {
 			brain.addActivity(LABOR, ImmutableList.of(), Set.of(), Set.of());
 			brain.setActiveActivityIfPossible(LABOR);
+		}
+		// Without a profession they would run to every free barrel they see instead, also to one they can't get to.
+		if (brain.hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE)) {
+			self.releasePoi(MemoryModuleType.POTENTIAL_JOB_SITE);
+			brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			// So that they are sent to their work again right away.
+			travel -= travel % 10;
 		}
 		ItemStack tool = fittingTool();
 		if (!ItemStack.isSameItemSameComponents(self.getMainHandItem(), tool)) {
@@ -420,6 +435,10 @@ final class Hand {
 					job = me.job();
 				}
 			}
+		}
+		if (me.job() == Job.TRADER && works.posts().stream().anyMatch(p -> p.job() == Job.TRADER)) {
+			doing = TradeChores.idle(this);
+			return false;
 		}
 		if (job == Job.BUILDER && helps(works)) {
 			return true;

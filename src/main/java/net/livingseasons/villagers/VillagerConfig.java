@@ -142,6 +142,15 @@ public final class VillagerConfig {
 	/** Multiplies how much a gate endures before an army breaks it. */
 	public float gateStrength = 1f;
 
+	/** Traders of a home village travel to others and sell what the storehouse has too much of. */
+	public boolean trading = true;
+	/** How many traders of one village can be on the road on the same day. */
+	public int mostTraders = 3;
+	/** Multiplies how many emeralds one trip can bring: 24 for an apprentice, 64 for a master. */
+	public float tradeLimit = 1f;
+	/** Dragon keepers feed, heal and brush the dragons that stay at a roost. */
+	public boolean dragonKeepers = true;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -198,6 +207,8 @@ public final class VillagerConfig {
 		childDays = Math.clamp(childDays, 1, 1000);
 		mostPeople = Math.clamp(mostPeople, 0, 1000);
 		workerPrice = Math.clamp(workerPrice, 0, 64);
+		mostTraders = Math.clamp(mostTraders, 0, 100);
+		tradeLimit = Math.clamp(tradeLimit, 0f, 100f);
 		mostWorkers = Math.clamp(mostWorkers, 0, 1000);
 		workSpeed = Math.clamp(workSpeed, 0.05f, 50f);
 		workLearning = Math.clamp(workLearning, 0f, 100f);
