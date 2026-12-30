@@ -472,6 +472,7 @@ public final class HallPlan {
 				Room riddle = rooms.stream().filter(o -> o.kind == Kind.DIALS && o.y == r.y).findFirst().orElse(null);
 				if (riddle != null) {
 					int side = random.nextBoolean() ? 1 : -1;
+					int up = get(r.x, r.y + 2, r.z + side * (h + 1)).isAir() ? 5 : 3; // above the doorway if there is one
 					for (int i = 0; i < 4; i++) {
 						// Seen from inside the room, the first is on the left.
 						int x = r.x + (-3 + 2 * i) * -side, z = r.z + side * (h + 1);
@@ -480,8 +481,7 @@ public final class HallPlan {
 							set(x + 1, r.y + y, z, style.trim());
 							set(x - 1, r.y + y, z, style.trim());
 						}
-						// Above the doorway if there is one.
-						set(x, r.y + (get(r.x, r.y + 2, r.z + side * (h + 1)).isAir() ? 5 : 3), z, HallBlocks.mural(answers.get(riddle.index)[i]));
+						set(x, r.y + up, z, HallBlocks.mural(answers.get(riddle.index)[i]));
 					}
 					for (int s = -1; s <= 1; s++) {
 						for (int y = 1; y <= (s == 0 ? 4 : 3); y++) {

@@ -183,7 +183,7 @@ public class Keeper extends Monster {
 		return act() == OWN && form() == House.HOLLOW && isInvisible();
 	}
 
-	private void begin(int act) {
+	void begin(int act) {
 		time = 0;
 		lastAct = act;
 		caught = false;
