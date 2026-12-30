@@ -98,6 +98,8 @@ final class Ring {
 	static final int LOOKOUT = 6;
 	/** So close to a corner there is no gate, because its stairs need room. */
 	private static final int CORNER = 20;
+	/** Level ground right behind a gate, and the longest steps up to it. */
+	private static final int LANDING = 3, STEPS = 8, ROWS = LANDING + STEPS * 2, WIDE = HALF * 2 + 1;
 	private static final int LAND = 0, WATER = 1, BLOCKED = 2;
 
 	static final Codec<Ring> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -105,8 +107,9 @@ final class Ring {
 		Codec.STRING.fieldOf("style").forGetter(r -> r.style),
 		BoundingBox.CODEC.fieldOf("border").forGetter(r -> r.border),
 		Gate.CODEC.listOf().fieldOf("gates").forGetter(r -> r.gates),
-		Codec.INT_STREAM.fieldOf("ground").forGetter(r -> IntStream.of(r.ground))
-	).apply(i, (kind, style, border, gates, ground) -> new Ring(kind, style, border, gates, ground.toArray())));
+		Codec.INT_STREAM.fieldOf("ground").forGetter(r -> IntStream.of(r.ground)),
+		Codec.INT_STREAM.optionalFieldOf("ways", IntStream.empty()).forGetter(r -> IntStream.of(r.ways))
+	).apply(i, (kind, style, border, gates, ground, ways) -> new Ring(kind, style, border, gates, ground.toArray(), ways.toArray())));
 
 	final Kind kind;
 	final String style;
@@ -114,13 +117,16 @@ final class Ring {
 	final List<Gate> gates;
 	/** The height of the land under every column, and in the end under the four corners: four times that, and what kind of land it is. */
 	final int[] ground;
+	/** The same for the way to every gate: row by row, first inward and then outward. */
+	private final int[] ways;
 	private final int[] top;
 	final List<Piece> pieces;
 	private final WallStyle look;
 	private final Map<Integer, List<Part>> drawn = new HashMap<>();
 	private @Nullable Map<BlockPos, BlockState> all;
 
-	Ring(Kind kind, String style, BoundingBox border, List<Gate> gates, int[] ground) {
+	Ring(Kind kind, String style, BoundingBox border, List<Gate> gates, int[] ground, int[] ways) {
+		this.ways = ways;
 		this.kind = kind;
 		this.style = style;
 		this.border = border;
@@ -256,26 +262,35 @@ final class Ring {
 
 	// ---------------------------------------------------------------- the land
 
-	/** Looks at the land around a border. Where the wall stood before, it remembers what was there. @return null while not all of it can be seen */
-	static int @Nullable [] measure(ServerLevel level, BoundingBox border, Kind kind, List<Ring> known) {
-		// Where a wall stands already, the land is what it was before that: over its whole width, or it would be in its own way.
-		Map<Long, Integer> before = new HashMap<>();
-		for (Ring ring : known) {
-			for (int side = 0; side < 4; side++) {
-				for (int s = 0; s < ring.length(side); s++) {
-					for (int d = -4; d <= 7; d++) {
-						remember(before, ring.at(side, s, d, 0), ring.ground[ring.index(side, s)]);
-					}
-				}
-			}
-			for (int c = 0; c < 4; c++) {
-				for (int u = 1; u <= 7; u++) {
-					for (int v = 1; v <= 7; v++) {
-						remember(before, corner(ring.border, c, u, v, 0), ring.ground[ring.cornerIndex(c)]);
-					}
+	/** How far out a row of the way to a gate is. */
+	private static int row(Kind kind, int row) {
+		return row < LANDING + STEPS ? -row : row - LANDING - STEPS + (kind == Kind.FENCE ? 4 : 7);
+	}
+
+	/** How far below the gate it is. */
+	private static int below(int row) {
+		return row < LANDING ? 0 : row < LANDING + STEPS ? row - LANDING + 1 : row - LANDING - STEPS + 1;
+	}
+
+	/** Looks at the land before and behind the gates, for the steps up to them. */
+	static int[] ways(ServerLevel level, BoundingBox border, Kind kind, List<Gate> gates, List<Ring> known) {
+		Map<Long, Integer> before = before(known);
+		int[] out = new int[gates.size() * ROWS * WIDE];
+		int i = 0;
+		for (Gate gate : gates) {
+			for (int row = 0; row < ROWS; row++) {
+				for (int k = -HALF; k <= HALF; k++) {
+					Integer land = look(level, at(border, gate.side, gate.at + k, row(kind, row), 0), before, List.of());
+					out[i++] = land == null ? BLOCKED : land;
 				}
 			}
 		}
+		return out;
+	}
+
+	/** Looks at the land around a border. Where the wall stood before, it remembers what was there. @return null while not all of it can be seen */
+	static int @Nullable [] measure(ServerLevel level, BoundingBox border, Kind kind, List<Ring> known) {
+		Map<Long, Integer> before = before(known);
 		List<BlockPos> roads = net.livingseasons.worldgen.roads.RoadTrips.crossings(level, border);
 		int[] out = new int[(border.getXSpan() + border.getZSpan()) * 2 + 4];
 		int i = 0;
@@ -310,6 +325,31 @@ final class Ring {
 		return out;
 	}
 
+	/** Where a wall stands already, the land is what it was before that: over its whole width, or it would be in its own way. */
+	private static Map<Long, Integer> before(List<Ring> known) {
+		Map<Long, Integer> before = new HashMap<>();
+		for (Ring ring : known) {
+			for (int side = 0; side < 4; side++) {
+				for (int s = 0; s < ring.length(side); s++) {
+					for (int d = ring.kind == Kind.FENCE ? -2 : 1; d <= (ring.kind == Kind.FENCE ? 3 : 7); d++) {
+						remember(before, ring.at(side, s, d, 0), ring.ground[ring.index(side, s)]);
+					}
+				}
+			}
+			for (int c = 0; c < 4; c++) {
+				for (int u = 1; u <= 7; u++) {
+					for (int v = 1; v <= 7; v++) {
+						remember(before, corner(ring.border, c, u, v, 0), ring.ground[ring.cornerIndex(c)]);
+					}
+				}
+			}
+			for (int i = 0; i < ring.ways.length; i++) {
+				Gate gate = ring.gates.get(i / (ROWS * WIDE));
+				remember(before, ring.at(gate.side, gate.at + i % WIDE - HALF, row(ring.kind, i / WIDE % ROWS), 0), ring.ways[i]);
+			}
+		}
+		return before;
+	}
 	private static void remember(Map<Long, Integer> before, BlockPos p, int ground) {
 		// There was no wall where something was in its way, so one has to look again.
 		if ((ground & 3) != BLOCKED) {
@@ -719,6 +759,13 @@ final class Ring {
 
 		private void gate(Gate g) {
 			int floor = floor(g), side = g.side, open = kind.open, lintel = floor + open + 1;
+			// Steps up to it, where the land is lower.
+			for (int i = gates.indexOf(g) * ROWS * WIDE, end = i + ROWS * WIDE; i >= 0 && i < Math.min(end, ways.length); i++) {
+				int row = i / WIDE % ROWS, y = floor - below(row);
+				if ((ways[i] & 3) != BLOCKED && ways[i] >> 2 < y) {
+					ground(at(side, g.at + i % WIDE - HALF, row(kind, row), 0), y);
+				}
+			}
 			Direction out = SIDES[side], along = along(side);
 			BlockState pane = (stone ? Walls.PORTCULLIS : Walls.GATE).defaultBlockState().setValue(GateBlock.AXIS, along.getAxis());
 			if (kind == Kind.FENCE) {

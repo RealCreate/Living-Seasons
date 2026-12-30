@@ -138,7 +138,7 @@ public final class Walls {
 		for (Rampart wall : Rampart.all(level.getServer())) {
 			for (Ring ring : wall.rings()) {
 				BoundingBox b = ring.border;
-				if (pos.getX() >= b.minX() - 8 && pos.getX() <= b.maxX() + 8 && pos.getZ() >= b.minZ() - 8 && pos.getZ() <= b.maxZ() + 8 && ring.all().get(pos) instanceof BlockState want && want.getBlock() == there.getBlock()
+				if (pos.getX() >= b.minX() - 16 && pos.getX() <= b.maxX() + 16 && pos.getZ() >= b.minZ() - 16 && pos.getZ() <= b.maxZ() + 16 && ring.all().get(pos) instanceof BlockState want && want.getBlock() == there.getBlock()
 					&& level(level.getServer(), wall.town) == level) {
 					return true;
 				}
@@ -434,19 +434,20 @@ public final class Walls {
 		boolean want = !VillagerConfig.INSTANCE.gatesShut;
 		AABB way = AABB.encapsulatingFullBlocks(panes.getFirst(), panes.getLast());
 		if (!want) {
-			boolean player = false, close = false, friend = false, foe = false, within = false;
+			boolean alarm = isAlarm(level, wall.town), player = false, close = false, friend = false, foe = false, within = false;
 			for (Entity e : level.getEntities((Entity) null, way.inflate(8, 4, 8), e -> e.isAlive() && !e.isSpectator() && (e instanceof ServerPlayer || e instanceof Mob || isFriend(e)))) {
 				double far = Math.sqrt(way.distanceToSqr(e.position()));
 				player |= e instanceof ServerPlayer && far < 4.5;
 				close |= e instanceof ServerPlayer && far < 1.8;
-				friend |= isFriend(e) && far < 3.5 && e.getY() < way.maxY - 0.5;
+				// Those who guard it from within want nowhere, while an army is near.
+				friend |= isFriend(e) && far < 3.5 && e.getY() < way.maxY - 0.5 && (!alarm || ring.isOutside(e.position()));
 				foe |= e instanceof Enemy && e instanceof Mob mob && !Ally.isKept(mob) && (ring.isOutside(e.getX(), e.getZ()) || mob instanceof Marauder);
 				within |= way.intersects(e.getBoundingBox());
 			}
 			long clock = level.getOverworldClockTime() % 24000;
 			boolean day = clock < 12600 || clock > 23300;
 			// With enemies before it, it opens only for someone who walks right up to it.
-			want = close || player && !foe || !foe && (day && !isAlarm(level, wall.town) || friend) || open && within && !foe;
+			want = close || player && !foe || !foe && (day && !alarm || friend) || open && within && !foe;
 		}
 		if (want != open) {
 			move(level, panes, want);
@@ -687,7 +688,8 @@ public final class Walls {
 		if (ground == null) {
 			return "far";
 		}
-		Ring ring = new Ring(kind, Blueprint.style(level, town), growth.border(), gates != null ? gates : gates(level, growth.border(), ground, before), ground);
+		List<Gate> ways = gates != null ? gates : gates(level, growth.border(), ground, before);
+		Ring ring = new Ring(kind, Blueprint.style(level, town), growth.border(), ways, ground, Ring.ways(level, growth.border(), kind, ways, known));
 		if (before != null && !wall.done.isEmpty()) {
 			Old old = new Old(before, new TreeSet<>(wall.done));
 			if (keep && !before.border.equals(ring.border)) {

@@ -178,7 +178,7 @@ public class Marauder extends Monster implements RangedAttackMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon || target instanceof net.minecraft.world.entity.animal.wolf.Wolf) && (army == null || rank() == Rank.ARCHER || !army.isShutOut(this, target)) && super.canAttack(target);
+		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon || target instanceof net.minecraft.world.entity.animal.wolf.Wolf) && (army == null || !army.isShutOut(this, target) || rank() == Rank.ARCHER && hasLineOfSight(target)) && super.canAttack(target);
 	}
 
 	@Override
@@ -278,7 +278,7 @@ public class Marauder extends Monster implements RangedAttackMob {
 
 		@Override
 		public boolean canUse() {
-			return army != null && getTarget() == null && distanceToSqr(army.goal()) > army.close() * army.close();
+			return army != null && getTarget() == null && distanceToSqr(army.goal()) > army.close(rank()) * army.close(rank());
 		}
 
 		@Override

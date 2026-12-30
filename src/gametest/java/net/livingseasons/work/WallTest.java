@@ -208,7 +208,7 @@ public class WallTest implements FabricClientGameTest {
 			Ring r = wall(p).ring;
 			int[] ground = Ring.measure(p.level(), r.border, kind, List.of());
 			long u = System.nanoTime();
-			new Ring(kind, r.style, r.border, r.gates, ground).all();
+			new Ring(kind, r.style, r.border, r.gates, ground, Ring.ways(p.level(), r.border, kind, r.gates, List.of())).all();
 			long v = System.nanoTime();
 			net.livingseasons.worldgen.roads.RoadTrips.crossings(p.level(), r.border);
 			log("Looking at the land " + (u - t) / 1000000 + " ms, drawing it " + (v - u) / 1000000 + " ms, roads " + (System.nanoTime() - v) / 1000000 + " ms");
@@ -458,7 +458,7 @@ public class WallTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		server.runCommand("execute as @p at @s run army call");
 		boolean seen = false;
-		int broken = -1, outside = 0;
+		int broken = -1, outside = 0, open = 0;
 		for (int t = 0; t < 1500 && on(server, p -> Warbands.of(p) != null); t++) {
 			context.waitTicks(5);
 			String now = on(server, p -> {
@@ -479,17 +479,33 @@ public class WallTest implements FabricClientGameTest {
 				log("The gate broke after " + broken + " ticks");
 				shot(context, "wall_broken", true);
 			}
+			String ajar = on(server, p -> {
+				Ring r = wall(p).ring;
+				for (int i = 0; i < r.gates.size(); i++) {
+					Gate g = r.gates.get(i);
+					if (r.panes(g).stream().anyMatch(b -> p.level().getBlockState(b).getBlock() instanceof GateBlock && p.level().getBlockState(b).getValue(GateBlock.OPEN)) && marauders(p).stream().anyMatch(m -> r.before(g, 3).distanceTo(m.position()) < 6)) {
+						return "gate " + i + " " + p.level().getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(r.panes(g).getFirst()).inflate(12), e -> e instanceof net.minecraft.world.entity.LivingEntity).stream().map(e -> e.getType().toShortString() + " " + e.position()).toList();
+					}
+				}
+				return "";
+			});
+			open = ajar.isEmpty() ? 0 : open + 1;
+			if (open == 1) {
+				log("Open before the army: " + ajar);
+			}
+			check(open < 12, "A gate stays open before the army");
 			if (t % 40 == 0) {
 				log("After " + t * 5 + ": " + now);
 				log("  " + on(server, p -> marauders(p).stream().map(m -> m.rank() + " " + Math.round(m.getHealth()) + " at " + m.blockPosition().toShortString() + (m.getTarget() == null ? "" : " after " + m.getTarget().getType().toShortString() + " " + Math.round(m.distanceTo(m.getTarget())))).toList()));
 				log("  " + on(server, p -> watch(p).stream().map(v -> (Watch.isBow(v.getMainHandItem()) ? "bow" : "sword") + " " + v.blockPosition().toShortString() + (v.isAggressive() ? " fights" : "")).toList()));
 			}
-			if (!seen && on(server, p -> wall(p).health.stream().anyMatch(h -> h < Walls.most(wall(p).ring) * 9 / 10))) {
+			if (!seen && on(server, p -> marauders(p).stream().filter(m -> wall(p).ring.gates.stream().anyMatch(g -> wall(p).ring.before(g, 3).distanceTo(m.position()) < 9)).count() >= 3)) {
 				seen = true;
-				int g = on(server, p -> java.util.stream.IntStream.range(0, wall(p).health.size()).boxed().min(java.util.Comparator.comparingInt(i -> wall(p).health.get(i))).orElse(0));
+				int g = on(server, p -> java.util.stream.IntStream.range(0, wall(p).health.size()).boxed().min(java.util.Comparator.comparingDouble(i -> marauders(p).stream().mapToDouble(m -> m.distanceToSqr(wall(p).ring.before(wall(p).ring.gates.get(i), 3))).min().orElse(9e9))).orElse(0));
 				server.runCommand("gamemode creative @p");
 				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), 16, 9, 10, "wall_siege");
 				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), -10, 8, -6, "wall_siege_inside");
+				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), 7, 9, 9, "wall_siege_close");
 				stand(server, g, -8);
 				server.runCommand("gamemode survival @p");
 			}

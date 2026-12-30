@@ -259,8 +259,9 @@ public final class Warband {
 	}
 
 	/** How near to the goal is near enough: at a gate they come right up to it. */
-	double close() {
-		return siege != null && siege.holds() ? 2.5 : 7;
+	double close(Rank rank) {
+		// Archers keep back from it: under the arch nobody could shoot at them, nor they at anyone.
+		return siege == null || !siege.holds() ? 7 : rank == Rank.ARCHER ? 11 : 2.5;
 	}
 
 	/** Whether the wall is between one of them and someone else. */
@@ -285,7 +286,7 @@ public final class Warband {
 			return;
 		}
 		boolean busy = m.getTarget() != null && m.distanceToSqr(m.getTarget()) < 16 * 16;
-		if (last == null || busy || m.position().distanceToSqr(goal) < (siege != null && siege.holds() ? 5 * 5 : 14 * 14) || last.distanceToSqr(m.position()) > 0.6) {
+		if (last == null || busy || m.position().distanceToSqr(goal) < (siege != null && siege.holds() && m.rank() != Rank.ARCHER ? 5 * 5 : 14 * 14) || last.distanceToSqr(m.position()) > 0.6) {
 			stuck.put(m, 0);
 			return;
 		}

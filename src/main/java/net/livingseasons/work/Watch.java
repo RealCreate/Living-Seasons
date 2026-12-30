@@ -268,7 +268,10 @@ final class Watch {
 			}
 			return;
 		}
-		if (self.distanceToSqr(foe) > 2.4 * 2.4) {
+		// Through the bars, and up or down a step, they have to reach a little further.
+		Rampart wall = Rampart.of(hand.level.getServer(), hand.town());
+		double reach = wall != null && wall.ring != null && wall.ring.isOutside(foe.position()) && !wall.ring.isOutside(self.position()) ? 3.6 : 2.4;
+		if (self.distanceToSqr(foe) > reach * reach) {
 			if (self.tickCount % 5 == 0) {
 				brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(foe, false), 0.8f, 1));
 			}
