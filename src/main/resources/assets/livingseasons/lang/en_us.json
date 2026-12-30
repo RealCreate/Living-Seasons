@@ -1199,7 +1199,7 @@
   "livingseasons.temper.boss": "Boss: %s",
   "item.livingseasons.battle_scrap": "Battle Scrap",
   "item.livingseasons.battle_scrap.about": "Pays for the steps of netherite armor. Comes from netherite armor that you won in a fight, at the rune mill",
-  "livingseasons.viewer.temper": "Every step costs a little more. Every 5th asks for a boss's material, every 10th for its heart",
+  "livingseasons.viewer.temper": "There is always a next step",
   "livingseasons.viewer.battle_scrap": "Only from netherite armor that you won in a fight",
   "livingseasons.viewer.battle_scrap.worn": "The flawless grind gives this much",
   "livingseasons.viewer.from.battle_scrap": "Win netherite armor from mobs that you fight yourself, far from the start, and take it apart at a rune mill. Mob farms give none.",
