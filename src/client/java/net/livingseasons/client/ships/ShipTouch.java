@@ -14,8 +14,6 @@ import org.jspecify.annotations.Nullable;
 
 /** Clicks on a ship count from bow to stern. The game itself knows only a box around its middle. And the key for the cannons. */
 public final class ShipTouch {
-	private static boolean held;
-
 	private ShipTouch() {
 	}
 
@@ -49,11 +47,14 @@ public final class ShipTouch {
 		return true;
 	}
 
+	/** Every press counts, also one that is over before the tick. Presses from before boarding are thrown away as they come. */
 	static void tick(Minecraft game) {
-		boolean now = game.player != null && game.gui.screen() == null && game.options.keyJump.isDown();
-		if (now && !held && game.player.getVehicle() instanceof Ship ship && ship.tier().cannons() > 0) {
+		boolean pressed = false;
+		while (game.options.keyJump.consumeClick()) {
+			pressed = true;
+		}
+		if (pressed && game.player != null && game.gui.screen() == null && game.player.getVehicle() instanceof Ship ship && ship.tier().cannons() > 0) {
 			ClientPlayNetworking.send(new ShipPayloads.Fire());
 		}
-		held = now;
 	}
 }

@@ -19,19 +19,19 @@ import java.util.Locale;
 public enum ShipTier {
 	ROWBOAT(3, 1, 1.0f, 3.2f, 1.5f, 0.28f, 0.36f, 0.42f, 4.2f, new Hold(0.35f, 1.25f, 0.95f, 1.3f), List.of(),
 		List.of(at(0, -0.25), at(0, -1.0)), List.of()),
-	FISHING_BOAT(6, 1, 1.15f, 5.0f, 2.0f, 0.34f, 0.44f, 0.5f, 3.6f, new Hold(0.2f, 1.75f, 1.5f, 2.2f), List.of(new Mast(-0.05f, 4.4f, 2.5f)),
+	FISHING_BOAT(6, 1, 1.15f, 5.0f, 2.0f, 0.34f, 0.44f, 0.5f, 3.6f, new Hold(0.2f, 1.75f, 1.5f, 2.2f), List.of(new Mast(-0.05f, 5.2f, 3.3f)),
 		List.of(at(0, -1.75), at(0.45, -0.95), at(-0.45, -0.95)), List.of(planks(48), wool(8), of(Items.IRON_INGOT, 8), of(Items.LEAD, 2))),
-	RIVER_BARGE(12, 3, 1.3f, 7.6f, 2.9f, 0.36f, 0.46f, 0.55f, 3.0f, new Hold(-1.4f, 2.7f, 2.3f, 2.4f), List.of(new Mast(-1.6f, 5.4f, 3.6f)),
+	RIVER_BARGE(12, 3, 1.3f, 7.6f, 2.9f, 0.36f, 0.46f, 0.55f, 3.0f, new Hold(-1.4f, 2.7f, 2.3f, 2.4f), List.of(new Mast(-1.6f, 6.7f, 4.7f)),
 		List.of(at(0, -3.0), at(0.85, -2.2), at(-0.85, -2.2), at(0, -2.2)), List.of(planks(96), wool(12), of(Items.IRON_INGOT, 24), of(Items.CHEST, 2))),
 	TRADING_SHIP(15, 4, 1.5f, 9.4f, 3.3f, 0.5f, 0.62f, 0.85f, 2.6f, new Hold(-1.9f, 2.3f, 2.5f, 2.4f), List.of(new Mast(2.45f, 7.6f, 5.0f)),
 		List.of(at(0, -3.9), at(0.9, -3.0), at(-0.9, -3.0), at(0, -3.0), at(0.5, 3.2), at(-0.5, 3.2)),
 		List.of(planks(128), wool(24), of(Items.IRON_BLOCK, 6), of(Items.GOLD_INGOT, 16), of(Items.CHEST, 3))),
 	LONGSHIP(18, 4, 1.75f, 11.6f, 3.0f, 0.5f, 0.62f, 0.7f, 2.4f, new Hold(-2.0f, 2.2f, 2.3f, 2.4f), List.of(new Mast(2.4f, 8.4f, 5.8f)),
-		List.of(at(0, -4.6), at(0.75, -3.8), at(-0.75, -3.8), at(0.75, -2.9), at(-0.75, -2.9), at(0.65, 3.9), at(-0.65, 3.9), at(0, 4.6)),
+		List.of(at(0, -4.6), at(0.75, -3.8), at(-0.75, -3.8), at(0.75, -2.9), at(-0.75, -2.9), at(0.55, 3.35), at(-0.55, 3.35), at(0, 4.25)),
 		List.of(planks(160), wool(32), of(Items.IRON_BLOCK, 12), of(Items.GOLD_BLOCK, 6), of(Items.DIAMOND, 8))),
 	/** With a deck wide and long enough for a small dragon. */
 	DRAGON_SHIP(24, 6, 2.0f, 13.6f, 3.7f, 0.55f, 0.68f, 0.85f, 2.2f, new Hold(-2.7f, 2.7f, 3.0f, 2.9f), List.of(new Mast(2.95f, 9.8f, 6.6f), new Mast(-3.0f, 7.6f, 4.4f)),
-		List.of(at(0, -5.5), at(0.95, -4.6), at(-0.95, -4.6), at(0.95, -3.7), at(-0.95, -3.7), at(0.9, 3.75), at(-0.9, 3.75), at(0.75, 4.6), at(-0.75, 4.6), at(0, 5.3)),
+		List.of(at(0, -5.5), at(0.95, -4.6), at(-0.95, -4.6), at(0.95, -3.7), at(-0.95, -3.7), at(0.9, 3.75), at(-0.9, 3.75), at(0.6, 4.6), at(-0.6, 4.6), at(0, 5.3)),
 		List.of(planks(256), wool(48), of(Items.IRON_BLOCK, 20), of(Items.DIAMOND_BLOCK, 3), of(DragonArmor.SCALE, 4)));
 
 	/** Where the load and the animals are: from z to z, how wide, and how high someone there may be. */

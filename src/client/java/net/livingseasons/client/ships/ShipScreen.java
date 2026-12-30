@@ -345,7 +345,7 @@ public class ShipScreen extends AbstractContainerScreen<ShipMenu> {
 			g.pose().translate(x, 158);
 			g.item(new ItemStack(cost.item()), 0, 2);
 			g.pose().popMatrix();
-			g.text(font, String.valueOf(cost.count()), x + 16, 164, cost.owned(minecraft.player) >= cost.count() ? Seals.GREEN : Seals.RED, false);
+			g.text(font, String.valueOf(cost.count()), x + (cost.count() > 99 ? 15 : 17), 164, cost.owned(minecraft.player) >= cost.count() ? Seals.GREEN : Seals.RED, false);
 		}
 	}
 

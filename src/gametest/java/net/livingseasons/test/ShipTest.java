@@ -89,6 +89,13 @@ public class ShipTest implements FabricClientGameTest {
 			if ("crew".matches(PART)) {
 				crew(context, server);
 			}
+			if ("storm".matches(PART)) {
+				storm(context, server);
+			}
+			// Only when asked for by name.
+			if (PART.contains("photos")) {
+				photos(context, server);
+			}
 			if ("cannon".matches(PART)) {
 				cannon(context, server);
 			}
@@ -192,7 +199,10 @@ public class ShipTest implements FabricClientGameTest {
 	private static void photo(ClientGameTestContext context, TestServerContext server, String name, double x, double y, double z, double atX, double atY, double atZ) {
 		double yaw = Math.toDegrees(Math.atan2(-(atX - x), atZ - z));
 		double pitch = Math.toDegrees(Math.atan2(y - atY, Math.hypot(atX - x, atZ - z)));
-		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.2f %.2f", x, Y + y - 1.62, z, yaw, pitch));
+		on(server, p -> {
+			p.connection.teleport(x, Y + y - 1.62, z, (float) yaw, (float) pitch);
+			return 0;
+		});
 		context.waitTicks(10);
 		context.takeScreenshot(name);
 	}
@@ -460,8 +470,175 @@ public class ShipTest implements FabricClientGameTest {
 			bot("Stranger").leave();
 			check(kept(ship, ShipTier.MOST_SLOTS), "Nothing may be lost");
 		});
-		// A big wave in a winter storm: off a small one, never off a large one.
 		clean(context, server);
+	}
+
+	/** A big wave in a winter storm: it washes people off a small one, never off a large one, and the animals and the load stay. */
+	private static void storm(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("fillbiome -8 " + (Y - 4) + " 10 8 " + (Y + 6) + " 30 minecraft:ocean");
+		server.runCommand("season set winter");
+		server.runCommand("weather thunder");
+		context.waitTicks(130);
+		for (int i : new int[]{0, 3}) {
+			on(server, p -> {
+				Ship ship = put(p, LOOKS[i], 0, 20, 0);
+				ship.setCrew(Crew.of(p));
+				full(ship);
+				check(ship.stow(animal(p, "sheep", 2, -12)) && click(p, ship), "Both on board");
+				return 0;
+			});
+			context.waitTicks(5);
+			on(server, p -> {
+				Ship ship = ship(p);
+				log("Season " + net.livingseasons.season.SeasonClock.season() + ", thunder " + p.level().isThundering() + ", " + p.level().getBiome(ship.blockPosition()).getRegisteredName());
+				check(p.level().isThundering() && net.livingseasons.survival.TerrainEffects.isRoughSea(p.level(), ship), "The sea must be rough");
+				try {
+					var tick = java.util.Arrays.stream(net.livingseasons.survival.TerrainEffects.class.getDeclaredMethods()).filter(m -> m.getName().equals("tick")).findFirst().orElseThrow();
+					p.tickCount = 1000 - p.getId() % 10;
+					for (int n = 0; n < 3000 && p.getVehicle() == ship; n++) {
+						tick.invoke(null, p.level(), p);
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new AssertionError(e);
+				}
+				check((p.getVehicle() == ship) == (i == 3), LOOKS[i].tier() + " in a storm");
+				check(ship.cargo().size() == 1 && kept(ship, ship.tier().slots), "The sheep and the load must stay on board");
+				return 0;
+			});
+			clean(context, server);
+		}
+		server.runCommand("season set summer");
+		server.runCommand("weather clear");
+		context.waitTicks(20);
+	}
+
+	// --- Pictures for the guide ---
+
+	private static void photos(ClientGameTestContext context, TestServerContext server) {
+		context.getInput().resizeWindow(1280, 800);
+		// A wooded shore behind the water instead of the wall.
+		server.runCommand("fill -31 " + (Y - 4) + " -30 31 " + (Y - 1) + " -12 grass_block");
+		for (int[] t : new int[][]{{-24, -20}, {-17, -15}, {-9, -22}, {-3, -16}, {5, -21}, {11, -15}, {18, -20}, {25, -16}, {-28, -14}, {29, -23}, {-13, -27}, {1, -27}, {14, -27}, {-21, -28}, {22, -28}}) {
+			server.runCommand("place feature minecraft:" + (t[0] % 2 == 0 ? "spruce " : "oak ") + t[0] + " " + Y + " " + t[1]);
+		}
+		server.runCommand("time set 2000");
+		server.runCommand("gamemode spectator @p");
+		context.runOnClient(mc -> {
+			if (!mc.gui.hud.isHidden()) {
+				mc.gui.hud.toggle();
+			}
+		});
+		for (int i = 0; i < LOOKS.length; i++) {
+			ShipLook look = LOOKS[i];
+			float l = look.tier().length;
+			on(server, p -> {
+				laden(put(p, look, 0, 2, 55));
+				return 0;
+			});
+			sails(context);
+			photo(context, server, "photo_" + (i + 1), -l * 0.3, 1.6 + l * 0.22, 3.4 + l * 0.8, 0, 0.6 + l * 0.2, 2);
+			clean(context, server);
+		}
+		// The whole fleet.
+		on(server, p -> {
+			double[] x = {-13.5, -10.5, -6.4, -1, 5.2, 12.2}, z = {8, 6.5, 5, 3, 1, -1};
+			for (int i = 0; i < LOOKS.length; i++) {
+				laden(put(p, LOOKS[i], x[i], z[i], 8));
+			}
+			return 0;
+		});
+		sails(context);
+		photo(context, server, "photo_fleet", -5, 5.4, 21, -2.4, 2.6, 2);
+		clean(context, server);
+		// With friends and animals on board.
+		on(server, p -> {
+			Ship ship = laden(put(p, LOOKS[4], 0, 2, 60));
+			for (String kind : new String[]{"horse", "cow", "sheep", "pig"}) {
+				check(ship.stow(animal(p, kind, 2, -12)), kind);
+			}
+			for (String name : new String[]{"Rowan", "Maren", "Tolk", "Wren", "Birk", "Ylva"}) {
+				ServerPlayer b = Bot.join(p.level().getServer(), name).player();
+				b.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				ship.setCrew(ship.crew().toggle(new Crew.Mate(b.getUUID(), name)));
+				check(b.startRiding(ship), name);
+				b.setYRot(55);
+				b.setYHeadRot(55);
+			}
+			return 0;
+		});
+		sails(context);
+		photo(context, server, "photo_crew", 2.5, 5, 12, 0, 1.9, 2);
+		on(server, p -> {
+			for (String name : new String[]{"Rowan", "Maren", "Tolk", "Wren", "Birk", "Ylva"}) {
+				bot(name).leave();
+			}
+			return 0;
+		});
+		clean(context, server);
+		// A small dragon on deck, and a shot from the side.
+		on(server, p -> {
+			Ship ship = put(p, LOOKS[5], 0, 2, -50);
+			var d = net.livingseasons.dragon.Dragons.DRAGON.create(p.level(), EntitySpawnReason.COMMAND);
+			d.snapTo(2, Y, -12, 0, 0);
+			d.setKind(net.livingseasons.dragon.DragonKind.EMBER);
+			d.setGrowth(0.62f);
+			d.tame(p);
+			p.level().addFreshEntity(d);
+			check(ship.stow(d), "The dragon must fit");
+			return 0;
+		});
+		sails(context);
+		photo(context, server, "photo_dragon", -4, 6.2, 12.5, 0, 2.2, 2);
+		clean(context, server);
+		on(server, p -> {
+			Ship ship = put(p, LOOKS[5], 0, 3, 90);
+			ship.setCrew(Crew.of(p));
+			Bot gunner = Bot.join(p.level().getServer(), "Rowan");
+			ServerPlayer b = gunner.player();
+			b.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+			ship.setCrew(ship.crew().toggle(new Crew.Mate(b.getUUID(), "Rowan")));
+			b.startRiding(ship);
+			b.setYRot(0);
+			b.setYHeadRot(0);
+			return 0;
+		});
+		sails(context);
+		photo(context, server, "photo_x", 5.5, 3.6, 16, 0, 2.6, 3);
+		on(server, p -> {
+			ServerPlayer b = bot("Rowan").player();
+			b.setYRot(0);
+			b.setXRot(-8);
+			try {
+				var fire = Ship.class.getDeclaredMethod("fire", ServerPlayer.class);
+				fire.setAccessible(true);
+				fire.invoke(b.getVehicle(), b);
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+			return 0;
+		});
+		context.waitTicks(3);
+		context.takeScreenshot("photo_cannon");
+		on(server, p -> {
+			bot("Rowan").leave();
+			return 0;
+		});
+		clean(context, server);
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		server.runCommand("gamemode survival @p");
+	}
+
+	private static Ship laden(Ship ship) {
+		for (int s = 0; s < ship.getContainerSize() * 2 / 3; s++) {
+			ship.setItem(s, new ItemStack(Items.WHEAT, 5));
+		}
+		return ship;
+	}
+
+	private static void sails(ClientGameTestContext context) {
+		context.waitTicks(15);
+		context.runOnClient(mc -> mc.level.getEntitiesOfClass(Ship.class, mc.player.getBoundingBox().inflate(80)).forEach(ship -> ship.showOff = true));
+		context.waitTicks(35);
 	}
 
 	private static Bot bot(String name) {

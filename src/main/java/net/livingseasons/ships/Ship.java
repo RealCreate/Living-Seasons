@@ -598,6 +598,8 @@ public class Ship extends VehicleEntity implements HasCustomInventoryScreen, Con
 		double water = surface(getX(), getZ(), getY());
 		boolean afloat = !Double.isNaN(water) && getY() < water - tier.draft + 0.3;
 		double top = afloat ? topSpeed() : onGround() ? OVER_LAND : 0;
+		// The bigger the ship, the more way it loses in a turn. So its circle stays small enough for a river.
+		top *= 1 - 0.07 * tier.ordinal() * Math.min(1, Math.abs(rudder) / tier.turn);
 		double wanted = throttle >= 0 ? top * throttle : throttle * top * 0.3;
 		if (throttle == 0) {
 			speed *= afloat ? 0.975 : 0.6;
