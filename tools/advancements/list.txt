@@ -918,7 +918,7 @@ hundred | seventy | wither_skeleton_skull | challenge | C Is for Courage | Go wh
 slay_awake | stirs | iron_axe | goal | It Fought Back | Beat a monster at danger XXV | max/kill_danger x 25 | golden_apple x 4
 slay_fifty | slay_awake | diamond_axe | challenge | Fifty Shades of Trouble | Beat a monster at danger L | max/kill_danger x 50 | netherite_ingot x 3
 slay_hundred | slay_fifty | netherite_axe | challenge | Now It Is Afraid of You | Beat a monster at danger C | max/kill_danger x 100 | netherite_block x 2
-marked | - | livingseasons:ember_scale | goal | Those Are Not Its Scales | Beat a monster with the mark of a dragon | marked | experience_bottle x 24
+marked | - | livingseasons:ember_scale | goal | Cracks in the Dark | Beat a monster with the mark of a dragon | marked | experience_bottle x 24
 marked_many | marked | livingseasons:void_scale | goal | Scale Collector | Beat 25 monsters with the mark of a dragon | marked x 25 | livingseasons:dragon_scale x 4
 marked_most | marked_many | livingseasons:dragon_scale | challenge | The Dragons Send Regards | Beat 250 monsters with the mark of a dragon | marked x 250 | livingseasons:dragon_scale x 16
 marked_seven | marked | livingseasons:frost_scale | challenge | Seven Kinds of Bad Breath | Beat a monster with the mark of each of the seven kinds | kinds/marked x 7 | netherite_ingot x 2

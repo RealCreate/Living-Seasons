@@ -22,6 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -41,15 +42,24 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Mobs with the mark of a dragon. They come near players who have beaten the elder dragon, outside the home lands. Scales of
- * one of the seven kinds glow on them, and they breathe what that kind breathes. The mark is only a look until a player
- * fights them for real, so a farm that catches one works as with any other.
+ * Mobs with the mark of a dragon. They come near players who have beaten the elder dragon, outside the home lands. Cracks
+ * glow in their skin in the color of one of the seven kinds, from the feet up and higher with more wins, and they breathe
+ * what that kind breathes. The mark is only a look until a player fights them for real, so a farm that catches one works
+ * as with any other.
  */
 public final class DragonMarks {
 	private static final TagKey<EntityType<?>> CAN_BE_MARKED = TagKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("can_be_dragon_marked"));
-	/** The kind of dragon whose mark a mob has. Clients know it too, to draw the scales. */
+	/** The kind of dragon whose mark a mob has. Clients know it too, to draw the cracks. */
 	public static final AttachmentType<DragonKind> MARK = AttachmentRegistry.create(LivingSeasons.id("dragon_mark"),
 		b -> b.persistent(DragonKind.CODEC).syncWith(DragonKind.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** How far it has turned, from 0 with burnt feet to {@link #STEPS} - 1 for all of it. */
+	public static final AttachmentType<Integer> STEP = AttachmentRegistry.create(LivingSeasons.id("dragon_mark_step"),
+		b -> b.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** The wins over the elder dragon from which each step is seen. */
+	private static final int[] STEP_FROM = {1, 2, 4, 7, 11, 16};
+	public static final int STEPS = STEP_FROM.length;
+	/** While it draws breath and breathes, for clients: the cracks flare up. */
+	public static final AttachmentType<Boolean> BREATHING = AttachmentRegistry.create(LivingSeasons.id("dragon_mark_breathing"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	/** Set once it was decided, so that a mob does not get another chance every time it loads. */
 	private static final AttachmentType<Boolean> DECIDED = AttachmentRegistry.<Boolean>create(LivingSeasons.id("dragon_mark_decided"), b -> b.persistent(Codec.BOOL));
 
@@ -115,11 +125,6 @@ public final class DragonMarks {
 		return best;
 	}
 
-	/** How dangerous the place of a mob is for the player it will meet. */
-	static int feltNear(Mob mob, ServerLevel level) {
-		return Danger.feltBy(nearest(mob, level), Danger.level(level, mob.blockPosition()));
-	}
-
 	/** One in seventeen after the first win, and one in five after fifteen. */
 	static float chance(int wins) {
 		return wins <= 0 ? 0 : Math.min(0.2f, 0.05f + 0.01f * wins);
@@ -143,11 +148,21 @@ public final class DragonMarks {
 		if (random.nextFloat() >= chance(wins)) {
 			return false;
 		}
-		give(mob, DragonKind.of(random.nextInt(DragonKind.values().length)));
+		give(mob, DragonKind.of(random.nextInt(DragonKind.values().length)), step(wins));
 		return true;
 	}
 
-	public static void give(Mob mob, DragonKind kind) {
+	/** How far mobs have turned near someone with so many wins. */
+	public static int step(int wins) {
+		int step = 0;
+		while (step + 1 < STEPS && wins >= STEP_FROM[step + 1]) {
+			step++;
+		}
+		return step;
+	}
+
+	public static void give(Mob mob, DragonKind kind, int step) {
+		mob.setAttached(STEP, step);
 		mob.setAttached(MARK, kind);
 		LOADED.put(mob, new Breath());
 	}
@@ -168,6 +183,7 @@ public final class DragonMarks {
 			if (--breath.rest <= 0 && mob.tickCount % 5 == 0 && Fights.isFighting(mob) && isFoe(target)
 				&& mob.distanceToSqr(target) < (REACH - 1) * (REACH - 1) && mob.hasLineOfSight(target)) {
 				breath.at = 1;
+				mob.setAttached(BREATHING, true);
 				mob.playSound(kind.roar(), 1f, 0.6f);
 			}
 			return;
@@ -183,7 +199,7 @@ public final class DragonMarks {
 				breath.aim = target.getEyePosition().subtract(0, 0.4, 0).subtract(mouth).normalize();
 			}
 			if (breath.aim == Vec3.ZERO || !Fights.isFighting(mob)) {
-				end(breath);
+				end(mob, breath);
 				return;
 			}
 			RandomSource random = mob.getRandom();
@@ -205,11 +221,12 @@ public final class DragonMarks {
 			burn(level, mob, kind, mouth, breath.aim);
 		}
 		if (++breath.at > DRAW + BREATHE) {
-			end(breath);
+			end(mob, breath);
 		}
 	}
 
-	private static void end(Breath breath) {
+	private static void end(Mob mob, Breath breath) {
+		mob.removeAttached(BREATHING);
 		breath.at = 0;
 		breath.rest = REST;
 		breath.aim = Vec3.ZERO;
