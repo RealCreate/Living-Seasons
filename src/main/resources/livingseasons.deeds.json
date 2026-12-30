@@ -21353,6 +21353,324 @@
   ]
  },
  {
+  "id": "awake",
+  "title": "The World Wakes",
+  "description": "It fell, and everything out there felt it.",
+  "icon": "livingseasons:elder_horn",
+  "deeds": [
+   {
+    "id": "stirs",
+    "parent": null,
+    "icon": "minecraft:spyglass",
+    "frame": "goal",
+    "title": "Something Has Changed",
+    "description": "Go where the danger is XXV. Only those who beat the elder dragon can",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/danger"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "thirty",
+    "parent": "stirs",
+    "icon": "minecraft:iron_sword",
+    "frame": "challenge",
+    "title": "The Map Ends Here",
+    "description": "Go where the danger is XXXV",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/danger"
+      ],
+      "need": 35,
+      "steps": 35,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fifty",
+    "parent": "thirty",
+    "icon": "minecraft:diamond_sword",
+    "frame": "challenge",
+    "title": "Halfway to the Worst",
+    "description": "Go where the danger is L",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/danger"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seventy",
+    "parent": "fifty",
+    "icon": "minecraft:netherite_sword",
+    "frame": "challenge",
+    "title": "The Dark Knows Your Name",
+    "description": "Go where the danger is LXXV",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/danger"
+      ],
+      "need": 75,
+      "steps": 75,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hundred",
+    "parent": "seventy",
+    "icon": "minecraft:wither_skeleton_skull",
+    "frame": "challenge",
+    "title": "C Is for Courage",
+    "description": "Go where the danger is C",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     },
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/danger"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slay_awake",
+    "parent": "stirs",
+    "icon": "minecraft:iron_axe",
+    "frame": "goal",
+    "title": "It Fought Back",
+    "description": "Beat a monster at danger XXV",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/kill_danger"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slay_fifty",
+    "parent": "slay_awake",
+    "icon": "minecraft:diamond_axe",
+    "frame": "challenge",
+    "title": "Fifty Shades of Trouble",
+    "description": "Beat a monster at danger L",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/kill_danger"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "slay_hundred",
+    "parent": "slay_fifty",
+    "icon": "minecraft:netherite_axe",
+    "frame": "challenge",
+    "title": "Now It Is Afraid of You",
+    "description": "Beat a monster at danger C",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/kill_danger"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "marked",
+    "parent": null,
+    "icon": "livingseasons:ember_scale",
+    "frame": "goal",
+    "title": "Those Are Not Its Scales",
+    "description": "Beat a monster with the mark of a dragon",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "marked"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "marked_many",
+    "parent": "marked",
+    "icon": "livingseasons:void_scale",
+    "frame": "goal",
+    "title": "Scale Collector",
+    "description": "Beat 25 monsters with the mark of a dragon",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "marked"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "marked_most",
+    "parent": "marked_many",
+    "icon": "livingseasons:dragon_scale",
+    "frame": "challenge",
+    "title": "The Dragons Send Regards",
+    "description": "Beat 250 monsters with the mark of a dragon",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "marked"
+      ],
+      "need": 250,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "marked_seven",
+    "parent": "marked",
+    "icon": "livingseasons:frost_scale",
+    "frame": "challenge",
+    "title": "Seven Kinds of Bad Breath",
+    "description": "Beat a monster with the mark of each of the seven kinds",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/marked"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "awake_done",
+    "parent": "hundred",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Still the Bigger Dragon",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:totem_of_undying",
+      "amount": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "company",
   "title": "Side by Side",
   "description": "Bring a friend. Bring two.",
@@ -22852,6 +23170,316 @@
      {
       "item": "minecraft:enchanted_golden_apple",
       "amount": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "temper",
+  "title": "One Step More",
+  "description": "There is no last step. There never was.",
+  "icon": "livingseasons:battle_scrap",
+  "deeds": [
+   {
+    "id": "scrap",
+    "parent": null,
+    "icon": "livingseasons:battle_scrap",
+    "frame": "task",
+    "title": "Won, Not Mined",
+    "description": "Get battle scrap out of netherite armor that you won in a fight",
+    "reward": [
+     {
+      "item": "livingseasons:rune_dust",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "battle_scrap"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scrap_many",
+    "parent": "scrap",
+    "icon": "minecraft:netherite_scrap",
+    "frame": "goal",
+    "title": "A Pile of Old Enemies",
+    "description": "Get 100 battle scrap at the rune mill",
+    "reward": [
+     {
+      "item": "livingseasons:greater_rune_dust",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "battle_scrap"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scrap_most",
+    "parent": "scrap_many",
+    "icon": "minecraft:netherite_block",
+    "frame": "challenge",
+    "title": "They Keep Lending You Armor",
+    "description": "Get 1,000 battle scrap at the rune mill",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "battle_scrap"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step",
+    "parent": "scrap",
+    "icon": "minecraft:anvil",
+    "frame": "task",
+    "title": "Plus One",
+    "description": "Forge the first step onto netherite armor",
+    "reward": [
+     {
+      "item": "livingseasons:dragon_scale",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step_five",
+    "parent": "step",
+    "icon": "livingseasons:ember_slag",
+    "frame": "goal",
+    "title": "Something Borrowed, Something Beastly",
+    "description": "Bring a piece of armor to step +5 with what a season boss left",
+    "reward": [
+     {
+      "item": "livingseasons:greater_rune_dust",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step_ten",
+    "parent": "step_five",
+    "icon": "livingseasons:cinderheart",
+    "frame": "challenge",
+    "title": "A Heart of Its Own",
+    "description": "Bring a piece of armor to step +10",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step_twenty_five",
+    "parent": "step_ten",
+    "icon": "minecraft:netherite_helmet",
+    "frame": "challenge",
+    "title": "It Used to Be a Helmet",
+    "description": "Bring a piece of armor to step +25",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step_fifty",
+    "parent": "step_twenty_five",
+    "icon": "minecraft:netherite_chestplate",
+    "frame": "challenge",
+    "title": "More Step Than Armor",
+    "description": "Bring a piece of armor to step +50",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "step_hundred",
+    "parent": "step_fifty",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Still Not the Last One",
+    "description": "Bring a piece of armor to step +100",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 9
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "set_one",
+    "parent": "step",
+    "icon": "minecraft:netherite_boots",
+    "frame": "goal",
+    "title": "Head to Toe",
+    "description": "Wear four pieces of armor with a step on each",
+    "reward": [
+     {
+      "item": "livingseasons:ender_amber",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps_set"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "set_ten",
+    "parent": "set_one",
+    "icon": "livingseasons:frostheart",
+    "frame": "challenge",
+    "title": "Four Beasts, One Coat",
+    "description": "Wear four pieces of armor at step +10",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps_set"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "set_twenty_five",
+    "parent": "set_ten",
+    "icon": "minecraft:shield",
+    "frame": "challenge",
+    "title": "Half as Bad as It Looks",
+    "description": "Wear four pieces of armor at step +25",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/armor_steps_set"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "temper_done",
+    "parent": "set_twenty_five",
+    "icon": "minecraft:enchanted_golden_apple",
+    "frame": "challenge",
+    "title": "And One More",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 8
      }
     ]
    }

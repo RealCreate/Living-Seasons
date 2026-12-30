@@ -103,3 +103,13 @@ for boss, (_, material, heart, offering, weapon, *_rest) in BOSSES.items():
     save(im, f"recipes/{weapon}.png")
     for name in (material, heart):
         icon("livingseasons:" + name).resize((96, 96), 0).save(OUT / f"items/{name}.png", optimize=True)
+
+# A step of netherite armor at the dragon forge.
+im = panel(508, 128)
+for i, (what, n) in enumerate((("netherite_chestplate", 1), ("livingseasons:battle_scrap", 1), ("livingseasons:rune_dust", 10), ("livingseasons:dragon_scale", 1))):
+    cell(im, 20 + i * 76, 28, icon(what))
+    if n > 1:
+        ImageDraw.Draw(im).text((52 + i * 76, 72), str(n), (255, 255, 255), font_size=22, stroke_width=2, stroke_fill=(40, 30, 24))
+arrow(im, 332, 64)
+cell(im, 396, 20, icon("netherite_chestplate"), 84)
+save(im, "recipes/forge_step.png")

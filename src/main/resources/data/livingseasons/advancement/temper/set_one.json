@@ -1,0 +1,1 @@
+{"parent":"livingseasons:temper/step","display":{"icon":{"id":"minecraft:netherite_boots"},"title":"Head to Toe","description":"Wear four pieces of armor with a step on each","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

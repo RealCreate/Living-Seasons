@@ -15,7 +15,7 @@ public final class DragonPayloads {
 
 	/** Server to client: open the forge, with the server's prices. */
 	public record Open(BlockPos forge, DragonConfig.Step[] scales, DragonConfig.Step wings, DragonConfig.Step[] shards, DragonConfig.Step[] elements, DragonConfig.Step elder, DragonConfig.Step[] dust,
-		int fusionLevel, int splitLevel, int shardsPerScale, int grindLevel, int dustPerShard) implements CustomPacketPayload {
+		int fusionLevel, int splitLevel, int shardsPerScale, int grindLevel, int dustPerShard, float stepCost, float guardPerStep) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(LivingSeasons.id("dragon_forge_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.forge);
@@ -26,8 +26,9 @@ public final class DragonPayloads {
 			write(buf, p.elder);
 			write(buf, p.dust);
 			buf.writeVarInt(p.fusionLevel).writeVarInt(p.splitLevel).writeVarInt(p.shardsPerScale).writeVarInt(p.grindLevel).writeVarInt(p.dustPerShard);
+			buf.writeFloat(p.stepCost).writeFloat(p.guardPerStep);
 		}, buf -> new Open(buf.readBlockPos(), read(buf, DragonGear.MAX), read(buf, 1)[0], read(buf, DragonGear.MAX), read(buf, DragonKind.values().length), read(buf, 1)[0], read(buf, DragonEssence.MAX),
-			buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+			buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat()));
 
 		private static void write(RegistryFriendlyByteBuf buf, DragonConfig.Step... steps) {
 			for (DragonConfig.Step s : steps) {
@@ -62,6 +63,8 @@ public final class DragonPayloads {
 					yield others > 0 ? new DragonConfig.Step(Math.max(step.level(), Math.min(100, fusionLevel + 5 * (others - 1))), step.parts(), step.glue(), step.xp()) : step;
 				}
 				case SCRAPE -> new DragonConfig.Step(1, 0, 0, 0);
+				// What else it takes is in Tempering.cost.
+				case TEMPER -> new DragonConfig.Step(1, 0, 0, Tempering.xp(level));
 			};
 		}
 

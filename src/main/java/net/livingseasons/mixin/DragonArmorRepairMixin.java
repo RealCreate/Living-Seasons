@@ -2,6 +2,7 @@ package net.livingseasons.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.livingseasons.dragonarmor.DragonArmor;
+import net.livingseasons.dragonarmor.Tempering;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RepairItemRecipe;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,6 @@ public abstract class DragonArmorRepairMixin {
 
 	@Unique
 	private static boolean livingseasons$isForged(ItemStack stack) {
-		return stack.has(DragonArmor.GEAR) || stack.has(DragonArmor.ESSENCE);
+		return stack.has(DragonArmor.GEAR) || stack.has(DragonArmor.ESSENCE) || stack.has(Tempering.STEPS) || stack.has(Tempering.WON);
 	}
 }

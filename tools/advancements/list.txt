@@ -909,6 +909,21 @@ mended | broken | iron_ingot | task | Hinges, Meet Hammer | Have a gate mended |
 marauders | slew | crossbow | goal | Return to Sender | See your defenders beat 50 marauders | wall/slew_marauder x 50 | diamond x 8
 walls_done | towers | nether_star | challenge | Safe and Sound | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
+@ awake | The World Wakes | It fell, and everything out there felt it. | livingseasons:elder_horn | deepslate_tiles
+stirs | - | spyglass | goal | Something Has Changed | Go where the danger is XXV. Only those who beat the elder dragon can | max/danger x 25 | diamond x 8
+thirty | stirs | iron_sword | challenge | The Map Ends Here | Go where the danger is XXXV | max/danger x 35 | netherite_ingot
+fifty | thirty | diamond_sword | challenge | Halfway to the Worst | Go where the danger is L | max/danger x 50 | netherite_ingot x 3
+seventy | fifty | netherite_sword | challenge | The Dark Knows Your Name | Go where the danger is LXXV | max/danger x 75 | netherite_block
+hundred | seventy | wither_skeleton_skull | challenge | C Is for Courage | Go where the danger is C | max/danger x 100 | netherite_block x 2 + enchanted_golden_apple x 2
+slay_awake | stirs | iron_axe | goal | It Fought Back | Beat a monster at danger XXV | max/kill_danger x 25 | golden_apple x 4
+slay_fifty | slay_awake | diamond_axe | challenge | Fifty Shades of Trouble | Beat a monster at danger L | max/kill_danger x 50 | netherite_ingot x 3
+slay_hundred | slay_fifty | netherite_axe | challenge | Now It Is Afraid of You | Beat a monster at danger C | max/kill_danger x 100 | netherite_block x 2
+marked | - | livingseasons:ember_scale | goal | Those Are Not Its Scales | Beat a monster with the mark of a dragon | marked | experience_bottle x 24
+marked_many | marked | livingseasons:void_scale | goal | Scale Collector | Beat 25 monsters with the mark of a dragon | marked x 25 | livingseasons:dragon_scale x 4
+marked_most | marked_many | livingseasons:dragon_scale | challenge | The Dragons Send Regards | Beat 250 monsters with the mark of a dragon | marked x 250 | livingseasons:dragon_scale x 16
+marked_seven | marked | livingseasons:frost_scale | challenge | Seven Kinds of Bad Breath | Beat a monster with the mark of each of the seven kinds | kinds/marked x 7 | netherite_ingot x 2
+awake_done | hundred | nether_star | challenge | Still the Bigger Dragon | Finish every other page of this chapter | chapter | netherite_block x 4 + totem_of_undying x 2
+
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16
 first_guest | - | lead | task | Mind the Tail | Take another player up on your dragon | together/pilot | cooked_beef x 16
@@ -975,3 +990,18 @@ boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angr
 boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
 boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
 wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
+
+@ temper | One Step More | There is no last step. There never was. | livingseasons:battle_scrap | polished_blackstone_bricks
+scrap | - | livingseasons:battle_scrap | task | Won, Not Mined | Get battle scrap out of netherite armor that you won in a fight | battle_scrap | livingseasons:rune_dust x 16
+scrap_many | scrap | netherite_scrap | goal | A Pile of Old Enemies | Get 100 battle scrap at the rune mill | battle_scrap x 100 | livingseasons:greater_rune_dust x 8
+scrap_most | scrap_many | netherite_block | challenge | They Keep Lending You Armor | Get 1,000 battle scrap at the rune mill | battle_scrap x 1000 | netherite_block
+step | scrap | anvil | task | Plus One | Forge the first step onto netherite armor | max/armor_steps | livingseasons:dragon_scale x 2
+step_five | step | livingseasons:ember_slag | goal | Something Borrowed, Something Beastly | Bring a piece of armor to step +5 with what a season boss left | max/armor_steps x 5 | livingseasons:greater_rune_dust x 8
+step_ten | step_five | livingseasons:cinderheart | challenge | A Heart of Its Own | Bring a piece of armor to step +10 | max/armor_steps x 10 | netherite_ingot x 2
+step_twenty_five | step_ten | netherite_helmet | challenge | It Used to Be a Helmet | Bring a piece of armor to step +25 | max/armor_steps x 25 | netherite_ingot x 4
+step_fifty | step_twenty_five | netherite_chestplate | challenge | More Step Than Armor | Bring a piece of armor to step +50 | max/armor_steps x 50 | netherite_block x 2
+step_hundred | step_fifty | nether_star | challenge | Still Not the Last One | Bring a piece of armor to step +100 | max/armor_steps x 100 | netherite_block x 9
+set_one | step | netherite_boots | goal | Head to Toe | Wear four pieces of armor with a step on each | max/armor_steps_set | livingseasons:ender_amber x 4
+set_ten | set_one | livingseasons:frostheart | challenge | Four Beasts, One Coat | Wear four pieces of armor at step +10 | max/armor_steps_set x 10 | enchanted_golden_apple x 2
+set_twenty_five | set_ten | shield | challenge | Half as Bad as It Looks | Wear four pieces of armor at step +25 | max/armor_steps_set x 25 | netherite_block x 4
+temper_done | set_twenty_five | enchanted_golden_apple | challenge | And One More | Finish every other page of this chapter | chapter | enchanted_golden_apple x 8

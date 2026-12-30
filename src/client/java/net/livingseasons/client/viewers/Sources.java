@@ -32,7 +32,7 @@ public final class Sources {
 		{"fire_opal", "fire_opal"}, {"fire_opal_ore", "fire_opal_ore"},
 		{"footman_oath", "footman_oath"}, {"archer_oath", "archer_oath"}, {"guide_contract", "guide_contract"}, {"guard_contract", "guard_contract"},
 		{"star_shard", "star_shard"}, {"lumen_fruit", "lumen_fruit"}, {"ender_amber", "ender_amber"}, {"gale_heart", "gale_heart"}, {"star_compass", "star_compass"},
-		{"dragon_scroll", "dragon_scroll"}, {"dragon_scale", "dragon_scale"}, {"dragon_wings", "dragon_wings"},
+		{"dragon_scroll", "dragon_scroll"}, {"dragon_scale", "dragon_scale"}, {"dragon_wings", "dragon_wings"}, {"battle_scrap", "battle_scrap"},
 		{"elder_scale", "elder_scale"}, {"elder_horn", "elder_horn"}, {"waking_dragon_egg", "waking_dragon_egg"},
 		{"voidstone", "voidstone"}, {"turf", "chorus_moss", "starlit_turf", "amber_turf"},
 		{"duskwood", "duskwood_log"}, {"amberwood", "amberwood_log"}, {"stripped", "stripped_duskwood_log", "stripped_amberwood_log"},
