@@ -151,6 +151,8 @@ public class ViewersTest implements FabricClientGameTest {
 		show(context, viewer, name + "_rune", mc -> Carving.stack(Pages.runes(mc.level.registryAccess()).getFirst(), false, 1), false, Pages.Kind.ENCHANTED_BOOK);
 		show(context, viewer, name + "_rune_uses", mc -> Carving.stack(Pages.runes(mc.level.registryAccess()).getFirst(), false, 1), true, Pages.Kind.RUNE_TABLE);
 		show(context, viewer, name + "_table", mc -> new ItemStack(Items.ENCHANTING_TABLE), true, Pages.Kind.RUNE_TABLE);
+		show(context, viewer, name + "_legendary_uses", mc -> Carving.stack(Pages.runes(mc.level.registryAccess()).stream().filter(net.livingseasons.carving.Runes::isLegendary).findFirst().orElseThrow(), true, 1), true, Pages.Kind.RUNE_TABLE);
+		show(context, viewer, name + "_heart_uses", mc -> new ItemStack(net.livingseasons.bosses.BossItems.heart(net.livingseasons.bosses.BossKind.THORN_STAG)), true, null);
 		show(context, viewer, name + "_opal_uses", mc -> new ItemStack(FireOpal.OPAL), true, null);
 		show(context, viewer, name + "_cart", mc -> Pages.cart(CartTier.values()[3]), false, null);
 		show(context, viewer, name + "_backpack", mc -> new ItemStack(Backpacks.ITEMS.get(PackTier.ROYAL)), false, Pages.Kind.BACKPACK);

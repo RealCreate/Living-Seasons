@@ -98,6 +98,7 @@ public final class Lore {
 		page("cinder", Items.BANNER.pick(DyeColor.ORANGE), "army/cinder"),
 		page("hollow", Items.BANNER.pick(DyeColor.PURPLE), "army/hollow"),
 		page("frost", Items.BANNER.pick(DyeColor.LIGHT_BLUE), "army/frost"),
+		page("beasts", Items.WITHER_ROSE, "offering", "boss"),
 		page("far", Items.FILLED_MAP, "story/far"),
 		page("doors", Items.CRYING_OBSIDIAN, "sites/ruined_portal"),
 		page("ember", Items.BLAZE_POWDER, "story/ember"),

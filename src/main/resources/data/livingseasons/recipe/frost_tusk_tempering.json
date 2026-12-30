@@ -1,0 +1,5 @@
+{
+  "type": "livingseasons:season_tempering",
+  "base": "livingseasons:frost_tusk",
+  "addition": "livingseasons:frostheart"
+}

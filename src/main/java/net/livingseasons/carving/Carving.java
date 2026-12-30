@@ -89,7 +89,7 @@ public final class Carving {
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			for (RuneItem item : new RuneItem[]{SIMPLE, GREATER}) {
-				output.getContext().holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(e -> !Runes.isCurse(e)).forEach(e -> output.accept(stack(e, item.greater, 1)));
+				output.getContext().holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(e -> !Runes.isCurse(e) && (item.greater || !Runes.isLegendary(e))).forEach(e -> output.accept(stack(e, item.greater, 1)));
 			}
 			output.accept(DUST);
 			output.accept(GREATER_DUST);
@@ -136,7 +136,7 @@ public final class Carving {
 		}
 		ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(gear);
 		SkillData data = Skills.data(player);
-		if (!Runes.compatible(rune, on) || ask.level() == 0 && Runes.used(gear) >= Runes.slots(gear, data)) {
+		if (!Runes.compatible(rune, on) || ask.level() == 0 && !Runes.hasRoom(rune, gear, data)) {
 			return;
 		}
 		if (!player.isCreative()) {
@@ -197,7 +197,7 @@ public final class Carving {
 	private static boolean pay(ServerPlayer player, SkillData data, Holder<Enchantment> rune, RuneConfig.Step step) {
 		Inventory inventory = player.getInventory();
 		Predicate<ItemStack> runes = isRune(rune, step.greater());
-		Runes.Price price = Runes.price(step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
+		Runes.Price price = Runes.price(rune, step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
 		take(inventory, Runes.material(price.material()), price.amount());
 		player.giveExperienceLevels(-price.xp());
 		if (player.getRandom().nextFloat() < data.value(Upgrade.STEADY_HAND)) {

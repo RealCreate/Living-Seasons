@@ -1,5 +1,8 @@
 package net.livingseasons.client.viewers;
 
+import net.livingseasons.bosses.BossPowers;
+import net.livingseasons.bosses.BossKind;
+import net.livingseasons.bosses.BossItems;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.backpack.Backpacks;
 import net.livingseasons.backpack.PackScales;
@@ -286,7 +289,9 @@ public final class Pages {
 			}
 		}
 		for (Holder.Reference<Enchantment> rune : all) {
-			add(out, Kind.ENCHANTED_BOOK, name(rune), () -> open(rune));
+			if (!Runes.isLegendary(rune)) {
+				add(out, Kind.ENCHANTED_BOOK, name(rune), () -> open(rune));
+			}
 		}
 	}
 
@@ -319,11 +324,14 @@ public final class Pages {
 		if (step.runes() > 0) {
 			in.add(new Place(List.of(Carving.stack(rune, step.greater(), step.runes())), true));
 		}
-		if (step.amount() > 0 && step.item() != Items.AIR) {
+		BossKind boss = BossPowers.bossOf(rune);
+		if (boss != null) {
+			in.add(Place.of(step.item() == Items.AIR ? BossItems.material(boss) : BossItems.heart(boss), step.amount()));
+		} else if (step.amount() > 0 && step.item() != Items.AIR) {
 			// Iron and gold are in a hundred of these steps, which would bury what else they are for.
 			in.add(Place.of(step.item(), step.amount()).unlisted());
 		}
-		Component dust = level == 1 && Runes.fromChambers(rune) ? text("rune.real") : text("rune.dust", cfg.dustPerRune, new ItemStack(Carving.dust(step.greater())).getHoverName());
+		Component dust = boss != null ? text("rune.legendary") : level == 1 && Runes.fromChambers(rune) ? text("rune.real") : text("rune.dust", cfg.dustPerRune, new ItemStack(Carving.dust(step.greater())).getHoverName());
 		return new Content(in, List.of(new Place(after, false)), lines(Enchantment.getFullname(rune, level).copy().setStyle(Style.EMPTY), price(Skill.ENCHANTING, step.level(), step.prestige(), step.xp()), dust));
 	}
 

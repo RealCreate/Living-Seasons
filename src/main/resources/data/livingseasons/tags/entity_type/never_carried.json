@@ -4,6 +4,11 @@
     "minecraft:wither",
     "minecraft:warden",
     "minecraft:elder_guardian",
-    "livingseasons:elder_dragon"
+    "livingseasons:elder_dragon",
+    "livingseasons:thorn_stag",
+    "livingseasons:cinder_giant",
+    "livingseasons:hollow_reaper",
+    "livingseasons:frost_matriarch",
+    "livingseasons:boss_prop"
   ]
 }
