@@ -8,6 +8,9 @@ import net.livingseasons.backpack.PackWork;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
+import net.livingseasons.ships.ShipLook;
+import net.livingseasons.ships.ShipTier;
+import net.livingseasons.ships.Ships;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneMill;
@@ -47,7 +50,7 @@ import java.util.function.Supplier;
 
 /**
  * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table, the rune mill,
- * the workshop of a cart and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
+ * the workshops of a cart and a ship and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
  * knows either viewer, so it is the one place to add something new.
  */
 public final class Pages {
@@ -58,6 +61,7 @@ public final class Pages {
 		RUNE_MILL(RuneMill.BLOCK, RuneMill.BLOCK),
 		ENCHANTED_BOOK(Items.ENCHANTED_BOOK, null),
 		CART_WORKSHOP(Carts.ITEM, Carts.ITEM),
+		SHIP_WORKSHOP(Ships.ITEM, Ships.ITEM),
 		BACKPACK(Backpacks.ITEMS.get(PackTier.TRAVELER), null);
 
 		public final ItemLike icon;
@@ -129,6 +133,7 @@ public final class Pages {
 		}
 		mill(out);
 		carts(out);
+		ships(out);
 		backpacks(out);
 		return out;
 	}
@@ -392,6 +397,26 @@ public final class Pages {
 				});
 			}
 		}
+	}
+
+	private static void ships(List<Page> out) {
+		for (ShipTier tier : ShipTier.values()) {
+			ShipTier next = tier.next();
+			if (next != null) {
+				add(out, Kind.SHIP_WORKSHOP, next.name().toLowerCase(Locale.ROOT), () -> {
+					List<Place> in = new ArrayList<>();
+					in.add(new Place(List.of(ship(tier)), true));
+					next.costs.forEach(cost -> in.add(place(cost)));
+					return new Content(in, List.of(new Place(List.of(ship(next)), true)), lines(next.title(), text("ship")));
+				});
+			}
+		}
+	}
+
+	private static ItemStack ship(ShipTier tier) {
+		ItemStack stack = new ItemStack(Ships.ITEM);
+		stack.set(Ships.LOOK, ShipLook.DEFAULT.withTier(tier));
+		return stack;
 	}
 
 	private static Place place(CartTier.Cost cost) {

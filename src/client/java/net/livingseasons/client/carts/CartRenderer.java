@@ -78,24 +78,28 @@ public class CartRenderer extends EntityRenderer<Cart, CartRenderState> {
 		rope(cart, state, partial);
 	}
 
-	static TextureAtlasSprite sprite(String name) {
+	public static TextureAtlasSprite sprite(String name) {
 		return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.withDefaultNamespace("block/" + name));
 	}
 
-	private static TextureAtlasSprite sprite(Block block) {
+	public static TextureAtlasSprite sprite(Block block) {
 		return Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState()).sprite();
+	}
+
+	public static TextureAtlasSprite metal(CartLook.Metal metal) {
+		return sprite(switch (metal) {
+			case IRON -> "iron_block";
+			case COPPER -> "copper_block";
+			case GOLD -> "gold_block";
+			case NETHERITE -> "netherite_block";
+		});
 	}
 
 	/** Finds the textures for a look. Also used for the picture in the book, which has no cart in the world. */
 	static void skins(CartRenderState state, CartLook look) {
 		state.look = look;
 		state.wood = sprite(look.wood());
-		state.metal = sprite(switch (look.metal()) {
-			case IRON -> "iron_block";
-			case COPPER -> "copper_block";
-			case GOLD -> "gold_block";
-			case NETHERITE -> "netherite_block";
-		});
+		state.metal = metal(look.metal());
 		state.cloth = sprite(Blocks.WOOL.pick(look.cloth()));
 		state.stripes = sprite(Blocks.WOOL.pick(look.stripes()));
 		state.leather = sprite("brown_wool");

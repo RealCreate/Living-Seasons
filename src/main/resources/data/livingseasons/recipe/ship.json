@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "S": "minecraft:stick",
+    "B": "#minecraft:boats"
+  },
+  "pattern": [
+    "SCS",
+    "PBP",
+    "PPP"
+  ],
+  "result": {
+    "id": "livingseasons:ship"
+  }
+}

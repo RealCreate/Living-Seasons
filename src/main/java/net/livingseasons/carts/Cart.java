@@ -367,7 +367,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 	}
 
 	/** Not into the empty hand, because the next click with it is meant for the bench. */
-	static void giveLead(Player player, Entity from) {
+	public static void giveLead(Player player, Entity from) {
 		Inventory pack = player.getInventory();
 		ItemStack lead = new ItemStack(Items.LEAD);
 		for (int pass = 0; pass < 2; pass++) {
@@ -1263,7 +1263,7 @@ public class Cart extends VehicleEntity implements HasCustomInventoryScreen, Con
 		}
 	}
 
-	static void say(Player player, String key) {
+	public static void say(Player player, String key) {
 		if (player instanceof ServerPlayer sp) {
 			sp.sendSystemMessage(Component.translatable("livingseasons.cart.say." + key), true);
 		}

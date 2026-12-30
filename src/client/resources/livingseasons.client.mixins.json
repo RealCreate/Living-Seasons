@@ -36,6 +36,8 @@
 		"ItemStackRenderStateAccessor",
 		"ItemModelResolverMixin",
 		"UseDragonMixin",
+		"ShipTouchMixin",
+		"ShipGuestMixin",
 		"CameraShakeMixin",
 		"DragonBagsMixin"
 	],

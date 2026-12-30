@@ -24,6 +24,7 @@ import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.client.backpack.PackScreen;
 import net.livingseasons.client.carts.CartScreen;
+import net.livingseasons.client.ships.ShipScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
@@ -83,6 +84,7 @@ public final class ReiPlugin implements REIClientPlugin {
 	public void registerExclusionZones(ExclusionZones zones) {
 		zones.register(MerchantScreen.class, ReiPlugin::around);
 		zones.register(CartScreen.class, ReiPlugin::around);
+		zones.register(ShipScreen.class, ReiPlugin::around);
 		zones.register(PackScreen.class, ReiPlugin::around);
 	}
 

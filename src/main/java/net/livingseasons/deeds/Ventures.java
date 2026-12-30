@@ -18,6 +18,7 @@ import net.livingseasons.villagers.Villages;
 import net.livingseasons.world.SeasonServer;
 import net.livingseasons.worldgen.rivers.RiverCaves;
 import net.livingseasons.worldgen.rivers.RiverNetwork.Tunnel;
+import net.livingseasons.ships.Ship;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -64,6 +65,8 @@ final class Ventures {
 		danger(player, level, pos);
 		if (player.getVehicle() instanceof Cart cart) {
 			cart(player, cart, moved);
+		} else if (player.getVehicle() instanceof Ship ship) {
+			ship(player, level, ship, moved);
 		} else if (player.getVehicle() instanceof Dragon dragon && !(dragon instanceof ElderDragon)) {
 			flight(player, dragon, moved);
 		}
@@ -122,10 +125,35 @@ final class Ventures {
 		}
 	}
 
+	private static void ship(ServerPlayer player, ServerLevel level, Ship ship, int moved) {
+		if (moved == 0 || ship.getControllingPassenger() != player) {
+			return;
+		}
+		Deeds.add(player, "sail", moved);
+		Deeds.max(player, "max/ship", ship.tier().level());
+		Deeds.max(player, "max/ship_pace", moved);
+		if (ship.load() >= 8) {
+			Deeds.add(player, "ship_full", moved);
+		}
+		if (ship.tailwind() > 0.25) {
+			Deeds.add(player, "tailwind", moved);
+		}
+		if (level.isDarkOutside()) {
+			Deeds.add(player, "sail_night", moved);
+		}
+		Deeds.max(player, "max/ship_animals", ship.cargo().size());
+		for (Entity cargo : ship.cargo()) {
+			Entity who = cargo instanceof Cage cage ? cage.occupant() : cargo;
+			if (who != null) {
+				Explorer.once(player, "ferry", BuiltInRegistries.ENTITY_TYPE.getKey(who.getType()).getPath());
+			}
+		}
+	}
+
 	/** By boat into the caves that rivers run through, and out at the other end. */
 	private static void riverCave(ServerPlayer player, ServerLevel level, BlockPos pos, boolean jumped) {
 		RiverCaves caves = level.dimension() == Level.OVERWORLD ? RiverCaves.of(level.getChunkSource().getGenerator(), level.getChunkSource().randomState()) : null;
-		if (caves == null || jumped || !(player.getVehicle() instanceof AbstractBoat)) {
+		if (caves == null || jumped || !(player.getVehicle() instanceof AbstractBoat || player.getVehicle() instanceof Ship)) {
 			SAILING.remove(player);
 			return;
 		}
