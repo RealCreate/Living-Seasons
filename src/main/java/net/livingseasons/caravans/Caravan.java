@@ -561,8 +561,13 @@ final class Caravan {
 
 	/** Some come out of the bushes beside the road. */
 	void robbers(ServerLevel level) {
+		ambush(level, cart, trader());
+	}
+
+	/** @return how many came */
+	static int ambush(ServerLevel level, Cart cart, net.minecraft.world.entity.@Nullable LivingEntity prey) {
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {
-			return;
+			return 0;
 		}
 		int n = 3 + level.getRandom().nextInt(2);
 		double side = level.getRandom().nextBoolean() ? 1 : -1;
@@ -580,7 +585,7 @@ final class Caravan {
 			Mob robber = type.spawn(level, at, EntitySpawnReason.EVENT);
 			if (robber != null) {
 				came++;
-				robber.setTarget(trader());
+				robber.setTarget(prey);
 				// No farm makes these, wherever they stand and whoever hit them first.
 				Fights.setFought(robber, Danger.level(level, at));
 			}
@@ -593,6 +598,7 @@ final class Caravan {
 			}
 			cart.playSound(SoundEvents.PILLAGER_CELEBRATE, 1.5f, 1);
 		}
+		return came;
 	}
 
 	/** New ones come when the old ones are dead, or it would stand there forever. */

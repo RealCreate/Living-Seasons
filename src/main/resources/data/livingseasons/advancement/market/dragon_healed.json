@@ -1,0 +1,1 @@
+{"parent":"livingseasons:market/dragon_fed","display":{"icon":{"id":"minecraft:golden_apple"},"title":"Good as New Again","description":"See a keeper heal a dragon","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

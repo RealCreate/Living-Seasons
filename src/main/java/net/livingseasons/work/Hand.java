@@ -177,6 +177,9 @@ final class Hand {
 	}
 
 	void tick() {
+		if (me().job() == Job.TRADER && chore == null && citizenNow() && isFit() && Errands.waits(this)) {
+			take(null, Errands.leave(this));
+		}
 		if (!isFit()) {
 			stop("rest");
 			return;
@@ -229,6 +232,10 @@ final class Hand {
 		}
 		begin();
 		go();
+	}
+
+	private boolean citizenNow() {
+		return self.tickCount % 10 == 0;
 	}
 
 	// --- For those who keep watch ---
@@ -420,6 +427,10 @@ final class Hand {
 					job = me.job();
 				}
 			}
+		}
+		if (me.job() == Job.TRADER && works.posts().stream().anyMatch(p -> p.job() == Job.TRADER)) {
+			doing = TradeChores.idle(this);
+			return false;
 		}
 		if (job == Job.BUILDER && helps(works)) {
 			return true;

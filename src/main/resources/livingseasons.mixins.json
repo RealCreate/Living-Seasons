@@ -3,6 +3,7 @@
 	"package": "net.livingseasons.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AwayTraderMixin",
 		"VillagerPanicTriggerMixin",
 		"FishingHookMixin",
 		"TradeMixin",
