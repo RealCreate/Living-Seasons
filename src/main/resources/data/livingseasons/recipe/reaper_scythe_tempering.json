@@ -1,0 +1,5 @@
+{
+  "type": "livingseasons:season_tempering",
+  "base": "livingseasons:reaper_scythe",
+  "addition": "livingseasons:hollowheart"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "livingseasons:hollow_wood",
+  "base": "minecraft:netherite_sword",
+  "addition": "livingseasons:hollowheart",
+  "result": {
+    "id": "livingseasons:reaper_scythe"
+  }
+}

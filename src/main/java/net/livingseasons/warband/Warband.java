@@ -398,6 +398,7 @@ public final class Warband {
 		if (warlord) {
 			Deeds.event(p, "warlord", clan, 1);
 		}
+		Stories.give(p, List.of(net.livingseasons.bosses.CircleMap.loot(p, warlord)));
 		Town town = Towns.get(level.getServer(), about.getStringOr("town", ""));
 		if (town != null) {
 			Villages.thank(p, town, 150, "army");

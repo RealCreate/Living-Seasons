@@ -95,6 +95,9 @@ public class MillScreen extends WorkshopScreen {
 		if (s.has(Salvage.FARMED)) {
 			lines.add(plain("From a mob farm or a trader: the runes it came with give nothing"));
 		}
+		if (Salvage.legendary(s)) {
+			lines.add(plain("Its legendary rune gives nothing back"));
+		}
 		return lines;
 	}
 
@@ -181,6 +184,8 @@ public class MillScreen extends WorkshopScreen {
 		}
 		if (yield.isEmpty()) {
 			wrapped(g, Component.literal("Nothing. It is too worn."), SHEET + SHEET_W / 2, 90, SHEET_W, RED);
+		} else if (Salvage.legendary(gear()) && yield.size() <= COLUMNS * 2) {
+			wrapped(g, Component.literal("Its legendary rune is lost!"), SHEET + SHEET_W / 2, 124, SHEET_W, RED);
 		} else if (gear().has(Salvage.FARMED) && yield.size() <= COLUMNS * 2) {
 			wrapped(g, Component.literal("Runes from a mob farm or a trader give nothing."), SHEET + SHEET_W / 2, 124, SHEET_W, FADED);
 		}

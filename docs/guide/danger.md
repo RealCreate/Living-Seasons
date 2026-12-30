@@ -42,6 +42,55 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
 - **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
 
+## The season bosses
+
+![The Thorn Stag in its stone circle](../pictures/thorn-stag.jpg)
+
+Old **stone circles** stand in the wild, from about 2,000 blocks from the start, in land that nobody has walked yet. Each one has a season altar in the middle.
+The first [army](quests.md#armies) you beat leaves you a map to one, and so does every warlord.
+
+Lay the [offering of the season](recipes.md#season-bosses) on the altar, and the beast of that season wakes:
+
+| | Comes in | Watch out for | How to beat it |
+|---|---|---|---|
+| **Thorn Stag** | Spring | Thorns from the ground, a charge across the whole circle | Stand in front of a stone when it charges, so that it runs into it. Cut down the flowers that feed it |
+| **Cinder Giant** | Summer | Slams that send a wave of fire, burning rocks | Jump over the waves. Hide behind a stone when its heart opens. Water bottles, snowballs and rain cool its rock until it stands still |
+| **Hollow Reaper** | Fall | A wide scythe, crows, and a pull towards it | Run when it draws you in. In the fog only the real one has light in its eyes |
+| **Frost Matriarch** | Winter | Tusks, ice from below and from above | Move out of the rings. Stay close to a campfire in the blizzard |
+
+<table>
+<tr>
+<td width="33%"><img src="../pictures/cinder-giant.jpg" alt="The Cinder Giant"></td>
+<td width="33%"><img src="../pictures/hollow-reaper.jpg" alt="The Hollow Reaper"></td>
+<td width="33%"><img src="../pictures/frost-matriarch.jpg" alt="The Frost Matriarch"></td>
+</tr>
+</table>
+
+- **Every attack shows itself first**, as a ring on the ground or a move you learn to know. Their blows go through armor, but not through Protection.
+- **Three stages.** At two thirds and one third of its health a boss gets faster and does more.
+- **One win per season** for each player. The next year it comes back stronger, and leaves more. It also grows with your weapon skill and with every player who fights.
+- **Everyone who helps gets their own reward:** its material, its heart, and a **legendary rune**. The first win gives the one for weapons, the second the one for armor, and every win after that both.
+- They never break a block, and only players can hurt them. If everybody leaves, the boss goes back to sleep and the offering is lost.
+
+### Legendary runes
+
+They give new powers instead of higher numbers. Every piece of gear holds **one**, in a place of its own, and it takes up none of the other slots. Each goes up to III at the
+rune table, for more of the same rune and what its boss leaves. Nothing can stand in for them.
+
+<img src="../pictures/legendary-rune.png" alt="Eruption on a Frost Tusk at the rune table: the next step takes a rune and a Cinderheart" width="480">
+
+| Boss | On weapons | On armor |
+|---|---|---|
+| Thorn Stag | **Bramble:** roots hold what you hit, and hurt it | **Second Spring:** close to death you heal fast, every 90 seconds |
+| Cinder Giant | **Eruption:** every fourth blow bursts into fire | **Ember Skin:** whoever hits you burns, and fire goes out on you |
+| Hollow Reaper | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
+| Frost Matriarch | **Rime:** frost slows what you hit and jumps to those around | **Ice Shell:** below 60% health, ice takes the next blows, every minute |
+
+### Season weapons
+
+A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
+it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X.
+
 ## The End
 
 <table>

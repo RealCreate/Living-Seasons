@@ -3,6 +3,21 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.81.0
+
+For Minecraft 26.4.1. Works in worlds you already have. Season circles stand in new land only.
+
+- **Four season bosses:** the Thorn Stag in spring, the Cinder Giant in summer, the Hollow Reaper in fall and the Frost Matriarch in winter. Each has its own look, attacks and weak spot.
+- **Season circles**, old rings of stone from about 2,000 blocks from the start. Lay the offering of the season on the altar to call its boss. The first army you beat and every warlord leave a map to one.
+- **They grow with you.** Every win makes the next fight harder and its drops better. Each boss pays you once per season, and everyone who helps gets their own. Bosses break no blocks.
+- **Eight legendary runes** with new powers, such as roots that hold what you hit. One on each piece, in a place of its own, up to III at the rune table.
+- **Four season weapons**, made with a boss's heart, up to level X with more of them.
+- **21 new advancements** in a chapter of their own: The Four Beasts. And a new page of the old story.
+- JEI and REI show the new recipes, and where everything comes from.
+- The Rune Mill can't save a legendary rune, and warns you before you take such armor apart.
+- Mob farms work as before.
+- For servers: `config/livingseasons-bosses.json`.
+
 ## 1.80.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

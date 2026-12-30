@@ -1,5 +1,6 @@
 package net.livingseasons.test;
 
+import net.livingseasons.LivingSeasons;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -118,6 +119,11 @@ public class RuneMillTest implements FabricClientGameTest {
 			gives(p, "protection VIII", carved(p, Items.DIAMOND_HELMET, "protection", 8), 1, "diamond 3, greater_rune 3, rune 7, rune_dust 2");
 			ItemStack cursed = carved(p, Items.DIAMOND_HELMET, "binding_curse", 1);
 			gives(p, "a curse", cursed, 2, "diamond 5");
+			// What a season boss gave never comes back, whatever else is on the piece.
+			ItemStack legendary = carved(p, Items.DIAMOND_HELMET, "protection", 5);
+			EnchantmentHelper.updateEnchantments(legendary, e -> e.set(p.registryAccess().getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, LivingSeasons.id("second_spring"))), 3));
+			check(Salvage.legendary(legendary) && !Salvage.legendary(carved), "The mill must know a legendary rune");
+			gives(p, "a legendary rune", legendary, 2, "diamond 5, rune 10, rune_dust 2");
 			ItemStack bright = FireOpal.set(new ItemStack(Items.DIAMOND_BOOTS));
 			bright.setDamageValue(bright.getMaxDamage() - 1);
 			gives(p, "a fire opal", bright, 0, "fire_opal 1");
@@ -149,7 +155,7 @@ public class RuneMillTest implements FabricClientGameTest {
 		check(got.equals(expected), what + " gives " + got + ", not " + expected);
 	}
 
-	/** Whatever is carved to whatever step, the mill gives back less than it took, dust counted as the part of a rune it is. */
+	/** Whatever is carved to whatever step, the mill gives back less than it took, dust counted as the part of a rune it is. Legendary runes give nothing. */
 	private static void noProfit(TestServerContext server) {
 		on(server, p -> {
 			var cfg = RuneConfig.INSTANCE;
@@ -169,7 +175,7 @@ public class RuneMillTest implements FabricClientGameTest {
 						gave[1] += s.is(Carving.GREATER) ? s.getCount() : s.is(Carving.GREATER_DUST) ? s.getCount() / (double) cfg.dustPerRune : 0;
 					}
 					for (int i = 0; i < 2; i++) {
-						check(took[i] == 0 ? gave[i] == 0 : gave[i] < took[i] * 0.8 && gave[i] > 0, rune.getRegisteredName() + " " + level + " took " + took[i] + " and gave " + gave[i]);
+						check(took[i] == 0 || Runes.isLegendary(rune) ? gave[i] == 0 : gave[i] < took[i] * 0.8 && gave[i] > 0, rune.getRegisteredName() + " " + level + " took " + took[i] + " and gave " + gave[i]);
 					}
 				}
 			}

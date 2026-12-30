@@ -952,3 +952,26 @@ dragon_raised | dragon_fed | dragon_egg | goal | They Grow Up So Large | See a d
 scales | keeper | livingseasons:void_scale | goal | Brushed and Polished | Get 10 scales from your keepers | work/scales x 10 | brush + diamond x 2
 scales_many | scales | netherite_chestplate | challenge | A Shine You Can Wear | Get 100 scales from your keepers | work/scales x 100 | netherite_ingot
 market_done | earned_most | nether_star | challenge | Trade and Treasure | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
+@ wrath | The Four Beasts | They only wanted a thank you. | livingseasons:season_altar | chiseled_deepslate
+circle_map | - | filled_map | task | X Marks the Altar | Take the map to a season circle from a beaten army | circle_map | golden_carrot x 8
+offering | - | livingseasons:blossom_wreath | goal | Not Quite a Thank You | Lay the offering of the season on the altar of a season circle | offering | golden_apple x 2
+boss | offering | nether_star | challenge | Bigger Than the Weather | Beat a season boss | boss | diamond x 8
+boss_spring | boss | livingseasons:thornheart | challenge | Trim the Hedge | Beat the Thorn Stag | boss/thorn_stag | netherite_scrap x 4
+boss_summer | boss | livingseasons:cinderheart | challenge | Heat Wave, Over | Beat the Cinder Giant | boss/cinder_giant | netherite_scrap x 4
+boss_fall | boss | livingseasons:hollowheart | challenge | You Reap What It Sows | Beat the Hollow Reaper | boss/hollow_reaper | netherite_scrap x 4
+boss_winter | boss | livingseasons:frostheart | challenge | The Ice Is Broken | Beat the Frost Matriarch | boss/frost_matriarch | netherite_scrap x 4
+boss_year | boss | clock | challenge | A Year to Remember | Beat all four season bosses | boss/thorn_stag, boss/cinder_giant, boss/hollow_reaper, boss/frost_matriarch | netherite_ingot x 4
+trick_spring | boss_spring | mossy_cobblestone | goal | Mind the Pillar | Let the Thorn Stag run into a standing stone | boss_trick/thorn_stag | experience_bottle x 16
+trick_summer | boss_summer | water_bucket | goal | Cooler Heads | Cool the Cinder Giant down until its rock goes dark | boss_trick/cinder_giant | experience_bottle x 16
+trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Hollow Reaper among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+trick_winter | boss_winter | campfire | goal | Snowed In, Warmed Up | Stay warm through a whole blizzard of the Frost Matriarch | boss_trick/frost_matriarch | experience_bottle x 16
+boss_friends | boss | cake | challenge | Safety in Numbers | Beat a season boss together with another player | together/season_boss | diamond x 8
+legend | boss | livingseasons:greater_rune | challenge | One of a Kind | Put a legendary rune on something | rune/bramble|rune/second_spring|rune/eruption|rune/ember_skin|rune/harvest|rune/fading|rune/rime|rune/ice_shell | amethyst_block x 16
+season_weapon | boss | livingseasons:thornlance | challenge | Made of Weather | Strike with a weapon made of the heart of a season boss | max/season_weapon | diamond x 8
+season_weapon_five | season_weapon | livingseasons:reaper_scythe | challenge | Five Hearts Beat as One | Strike with a season weapon of level V | max/season_weapon x 5 | netherite_ingot x 2
+season_weapon_ten | season_weapon_five | livingseasons:frost_tusk | challenge | All the Weather in One Hand | Strike with a season weapon of level X | max/season_weapon x 10 | netherite_block x 4
+boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angry | Beat a season boss for the third time | max/boss_rank x 3 | netherite_ingot x 2
+boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
+boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
+wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4

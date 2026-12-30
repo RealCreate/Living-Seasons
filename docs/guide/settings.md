@@ -146,6 +146,11 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 | `wingbeats`, `wingbeatRest` | 3, 160 | Wingbeats before the wings are tired, and ticks until one comes back. |
 | `guard`, `guardRest` | 3, 5, 8, 12 and 40 | Arrows the wings stop, without shards and with I to III, and ticks until one comes back. |
 
+### Season bosses
+
+`config/livingseasons-bosses.json`: `seasonBosses` (off = the altars sleep), `power` and `toughness` (1 = as they are made), and `oncePerSeason` (off = as many wins as you have offerings).
+What the steps of legendary runes take are the last three steps in `config/livingseasons-runes.json`.
+
 ### The elder dragon
 
 `config/livingseasons-elder.json` holds the elder dragon: `learnAlchemy` and `brewAlchemy` (the levels for the potion), `hideStrength` (the weapon skill for full damage), `toughness`, `toughnessPerPlayer`, `power` and `healMinutes`. For the rematch: `rematchDays` (7, 0 = always, -1 = never), and `rematchToughness` (0.15), `rematchPower` (0.08) and `rematchMost` (10), which say how much stronger it gets with every win, and for how many wins.

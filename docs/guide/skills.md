@@ -190,6 +190,7 @@ Armor you don't need any more goes into the rune mill ([how to craft it](recipes
 
 - **Worn armor gives less**: half its durability left means half of everything. Repair it first to get more.
 - **Runes** come back as whole runes, and what is left over as rune dust.
+- **Legendary runes** and what you paid for them are lost. The book warns you before you take such a piece apart.
 - **Netherite armor** gives netherite scrap and diamonds, chainmail half as much iron as iron armor.
 - **Dragon armor** gives scales and shards back, also those of the seven kinds and of the elder dragon. Dragon wings and a fire opal always come back whole.
 - **All plain** takes everything apart at once that has no runes, name, dye, trim or dragon scales, with the coarse grind. What you wear stays on.

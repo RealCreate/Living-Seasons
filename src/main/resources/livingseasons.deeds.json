@@ -22323,5 +22323,538 @@
     ]
    }
   ]
+ },
+ {
+  "id": "wrath",
+  "title": "The Four Beasts",
+  "description": "They only wanted a thank you.",
+  "icon": "livingseasons:season_altar",
+  "deeds": [
+   {
+    "id": "circle_map",
+    "parent": null,
+    "icon": "minecraft:filled_map",
+    "frame": "task",
+    "title": "X Marks the Altar",
+    "description": "Take the map to a season circle from a beaten army",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "circle_map"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "offering",
+    "parent": null,
+    "icon": "livingseasons:blossom_wreath",
+    "frame": "goal",
+    "title": "Not Quite a Thank You",
+    "description": "Lay the offering of the season on the altar of a season circle",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "offering"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss",
+    "parent": "offering",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Bigger Than the Weather",
+    "description": "Beat a season boss",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_spring",
+    "parent": "boss",
+    "icon": "livingseasons:thornheart",
+    "frame": "challenge",
+    "title": "Trim the Hedge",
+    "description": "Beat the Thorn Stag",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss/thorn_stag"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_summer",
+    "parent": "boss",
+    "icon": "livingseasons:cinderheart",
+    "frame": "challenge",
+    "title": "Heat Wave, Over",
+    "description": "Beat the Cinder Giant",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss/cinder_giant"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_fall",
+    "parent": "boss",
+    "icon": "livingseasons:hollowheart",
+    "frame": "challenge",
+    "title": "You Reap What It Sows",
+    "description": "Beat the Hollow Reaper",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss/hollow_reaper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_winter",
+    "parent": "boss",
+    "icon": "livingseasons:frostheart",
+    "frame": "challenge",
+    "title": "The Ice Is Broken",
+    "description": "Beat the Frost Matriarch",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss/frost_matriarch"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_year",
+    "parent": "boss",
+    "icon": "minecraft:clock",
+    "frame": "challenge",
+    "title": "A Year to Remember",
+    "description": "Beat all four season bosses",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss/thorn_stag"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "boss/cinder_giant"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "boss/hollow_reaper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "boss/frost_matriarch"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "trick_spring",
+    "parent": "boss_spring",
+    "icon": "minecraft:mossy_cobblestone",
+    "frame": "goal",
+    "title": "Mind the Pillar",
+    "description": "Let the Thorn Stag run into a standing stone",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss_trick/thorn_stag"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trick_summer",
+    "parent": "boss_summer",
+    "icon": "minecraft:water_bucket",
+    "frame": "goal",
+    "title": "Cooler Heads",
+    "description": "Cool the Cinder Giant down until its rock goes dark",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss_trick/cinder_giant"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trick_fall",
+    "parent": "boss_fall",
+    "icon": "minecraft:ender_eye",
+    "frame": "goal",
+    "title": "The Real One, Please",
+    "description": "Find the Hollow Reaper among its false copies",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss_trick/hollow_reaper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trick_winter",
+    "parent": "boss_winter",
+    "icon": "minecraft:campfire",
+    "frame": "goal",
+    "title": "Snowed In, Warmed Up",
+    "description": "Stay warm through a whole blizzard of the Frost Matriarch",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss_trick/frost_matriarch"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_friends",
+    "parent": "boss",
+    "icon": "minecraft:cake",
+    "frame": "challenge",
+    "title": "Safety in Numbers",
+    "description": "Beat a season boss together with another player",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/season_boss"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "legend",
+    "parent": "boss",
+    "icon": "livingseasons:greater_rune",
+    "frame": "challenge",
+    "title": "One of a Kind",
+    "description": "Put a legendary rune on something",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rune/bramble",
+       "rune/second_spring",
+       "rune/eruption",
+       "rune/ember_skin",
+       "rune/harvest",
+       "rune/fading",
+       "rune/rime",
+       "rune/ice_shell"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "season_weapon",
+    "parent": "boss",
+    "icon": "livingseasons:thornlance",
+    "frame": "challenge",
+    "title": "Made of Weather",
+    "description": "Strike with a weapon made of the heart of a season boss",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/season_weapon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "season_weapon_five",
+    "parent": "season_weapon",
+    "icon": "livingseasons:reaper_scythe",
+    "frame": "challenge",
+    "title": "Five Hearts Beat as One",
+    "description": "Strike with a season weapon of level V",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/season_weapon"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "season_weapon_ten",
+    "parent": "season_weapon_five",
+    "icon": "livingseasons:frost_tusk",
+    "frame": "challenge",
+    "title": "All the Weather in One Hand",
+    "description": "Strike with a season weapon of level X",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/season_weapon"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_rank",
+    "parent": "boss_year",
+    "icon": "livingseasons:ember_bowl",
+    "frame": "challenge",
+    "title": "It Came Back Angry",
+    "description": "Beat a season boss for the third time",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/boss_rank"
+      ],
+      "need": 3,
+      "steps": 3,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_rank_five",
+    "parent": "boss_rank",
+    "icon": "livingseasons:eternal_ice",
+    "frame": "challenge",
+    "title": "It Came Back Furious",
+    "description": "Beat a season boss for the fifth time",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/boss_rank"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boss_many",
+    "parent": "boss_year",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "Weather the Weather",
+    "description": "Beat season bosses 20 times",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "boss"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wrath_done",
+    "parent": "boss_many",
+    "icon": "minecraft:enchanted_golden_apple",
+    "frame": "challenge",
+    "title": "Thank You, Come Again",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 4
+     }
+    ]
+   }
+  ]
  }
 ]
