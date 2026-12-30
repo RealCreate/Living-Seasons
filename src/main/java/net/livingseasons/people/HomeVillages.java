@@ -240,6 +240,12 @@ public final class HomeVillages {
 		return home == null ? List.of() : home.residents().stream().map(r -> server.getPlayerList().getPlayer(r.id())).filter(java.util.Objects::nonNull).toList();
 	}
 
+	/** Whether a player lives in a village, also while they are not in the game. */
+	public static boolean livesIn(MinecraftServer server, String town, UUID player) {
+		Home home = homes(server).get(town);
+		return home != null && home.residents().stream().anyMatch(r -> r.id().equals(player));
+	}
+
 	/** The land of a home village, or null if nobody lives there. */
 	public static @Nullable BoundingBox land(MinecraftServer server, String town) {
 		Home home = homes(server).get(town);

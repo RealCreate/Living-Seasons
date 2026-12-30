@@ -116,6 +116,9 @@ public final class Work {
 
 	public static void init() {
 		Works.init();
+		Errands.init();
+		TradeChores.init();
+		Roost.init();
 		Plans.init();
 		Builds.init();
 		Registry.register(BuiltInRegistries.ACTIVITY, LivingSeasons.id("labor"), Hand.LABOR);
@@ -174,6 +177,8 @@ public final class Work {
 			Site.clear();
 			Store.clear();
 			Builds.clear();
+			Errands.clear();
+			TradeChores.clear();
 			HANDS.clear();
 			HELD.clear();
 			BORDERS.clear();
@@ -183,6 +188,10 @@ public final class Work {
 	// --- Every tick ---
 
 	public static void tick(Villager villager) {
+		if (villager.hasAttached(Errands.AWAY)) {
+			Errands.tick(villager);
+			return;
+		}
 		if (!HELD.isEmpty() && !villager.hasAttached(WORKER) && isHeld(villager)) {
 			stand(villager);
 		}
@@ -211,6 +220,11 @@ public final class Work {
 		Worker worker = villager.getAttached(WORKER);
 		ItemStack held = villager.getMainHandItem();
 		return worker == null || worker.job() != Job.DEFENDER || !Watch.isWeapon(held) ? 0 : !Watch.isBow(held) ? 1 : villager.isAggressive() ? 3 : 2;
+	}
+
+	/** A player has told a dragon to stay where it is. */
+	public static void stays(ServerPlayer player, net.livingseasons.dragon.Dragon dragon) {
+		Roost.stays(player, dragon);
 	}
 
 	static java.util.stream.Stream<Hand> hands() {
@@ -522,14 +536,13 @@ public final class Work {
 	private static void openWorker(ServerPlayer player, Villager villager) {
 		hold(villager);
 		Worker worker = villager.getAttached(WORKER), known = worker != null ? worker : villager.getAttached(LEARNED);
-		Hand hand = HANDS.get(villager);
 		List<ItemStack> gear = new ArrayList<>();
 		gear.add(villager.getAttachedOrElse(TOOL, ItemStack.EMPTY));
 		for (EquipmentSlot slot : WORN) {
 			gear.add(villager.getItemBySlot(slot));
 		}
 		send(player, new WorkerPage(villager.getId(), worker != null, known == null ? Job.FARMER : known.job(), worker != null && worker.hungry(), price(villager), open(player), gear,
-			Arrays.stream(Job.values()).map(j -> known == null ? 0 : known.xp(j)).toList(), hand == null ? Component.translatable("livingseasons.doing.rest") : hand.doing, refuse(player, villager)));
+			Arrays.stream(Job.values()).map(j -> known == null ? 0 : known.xp(j)).toList(), doing(villager), refuse(player, villager)));
 	}
 
 	static void send(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload page) {
@@ -693,8 +706,7 @@ public final class Work {
 		send(player, new BoardPage(lives.name(), store != null, meals, orders, workers.stream().sorted(java.util.Comparator.comparing(v -> v.getAttachedOrThrow(WORKER).job())).limit(200).map(v -> {
 			Person p = People.of(v);
 			Worker w = v.getAttachedOrThrow(WORKER);
-			Hand hand = HANDS.get(v);
-			return new BoardPage.Someone(v.getId(), p.fullName(), p.woman(), p.look(), w.job(), w.rank(w.job()), hand == null ? Component.translatable("livingseasons.doing.rest") : hand.doing);
+			return new BoardPage.Someone(v.getId(), p.fullName(), p.woman(), p.look(), w.job(), w.rank(w.job()), doing(v));
 		}).toList()));
 	}
 
@@ -793,9 +805,10 @@ public final class Work {
 		});
 	}
 
-	/** For tests: what someone does right now. */
+	/** What someone does right now. */
 	public static Component doing(Villager villager) {
+		Component away = Errands.doing(villager);
 		Hand hand = HANDS.get(villager);
-		return hand == null ? Component.literal("nothing") : hand.doing;
+		return away != null ? away : hand == null ? Component.translatable("livingseasons.doing.rest") : hand.doing;
 	}
 }

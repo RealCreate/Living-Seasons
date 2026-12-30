@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:season_altar"
+		},
+		"title": "The Four Beasts",
+		"description": "They only wanted a thank you.",
+		"background": "minecraft:block/chiseled_deepslate",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -3,6 +3,7 @@ package net.livingseasons.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.livingseasons.carving.RuneConfig;
+import net.livingseasons.carving.Salvage;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
@@ -82,6 +83,9 @@ public abstract class AnvilRunesMixin extends ItemCombinerMenu {
 					all.set(e, Math.max(a.getLevel(e), b.getLevel(e)));
 				}
 			});
+		}
+		Salvage.join(result, input, addition);
+		if (wrong || result.has(Salvage.FARMED)) {
 			resultSlots.setItem(0, result);
 			broadcastChanges();
 		}

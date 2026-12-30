@@ -57,6 +57,7 @@ public class LivingSeasons implements ModInitializer {
 		// Last, so that nothing above doubles the runes that a mob drops.
 		net.livingseasons.carving.Carving.init();
 		net.livingseasons.dragonarmor.DragonArmor.init();
+		net.livingseasons.bosses.Bosses.init();
 		net.livingseasons.backpack.Backpacks.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
@@ -65,6 +66,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.villagers.Villages.init();
 		net.livingseasons.people.People.init();
 		net.livingseasons.work.Work.init();
+		net.livingseasons.festive.Festive.init();
 		net.livingseasons.dragonfight.DragonFights.init();
 		net.livingseasons.caravans.Caravans.init();
 		net.livingseasons.band.Bands.init();

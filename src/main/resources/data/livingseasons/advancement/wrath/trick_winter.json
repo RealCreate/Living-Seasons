@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss_winter","display":{"icon":{"id":"minecraft:campfire"},"title":"Snowed In, Warmed Up","description":"Stay warm through a whole blizzard of the Frost Matriarch","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

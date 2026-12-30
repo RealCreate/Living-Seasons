@@ -100,7 +100,7 @@ public class CarvingTest implements FabricClientGameTest {
 			if (Runes.step(rune(p, "mending"), 1) != 5 || Runes.step(rune(p, "sharpness"), 13) != 13 || Runes.step(rune(p, "looting"), 3) != 3) {
 				out.append("steps\n");
 			}
-			for (RuneConfig.Step s : RuneConfig.INSTANCE.steps) {
+			for (RuneConfig.Step s : RuneConfig.INSTANCE.steps.subList(0, Runes.HIGHEST)) { // the rest are for legendary runes, which take what their boss leaves
 				if (s.item() == Items.AIR) {
 					out.append("no material ").append(s.material()).append('\n');
 				}

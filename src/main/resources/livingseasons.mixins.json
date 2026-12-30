@@ -3,8 +3,10 @@
 	"package": "net.livingseasons.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AwayTraderMixin",
 		"VillagerPanicTriggerMixin",
 		"FishingHookMixin",
+		"MerchantOfferMixin",
 		"TradeMixin",
 		"PlayerListNameMixin",
 		"PlayerNameColorMixin",
@@ -23,6 +25,7 @@
 		"DragonRiderMixin",
 		"FireBlockMixin",
 		"MobLootAccessor",
+		"MobDropsMixin",
 		"FlowingFluidMixin",
 		"GrowthMixin",
 		"LivingEntityDamageMixin",

@@ -43,7 +43,7 @@ public final class PostScreen extends BookScreen {
 		List<Job> jobs = Arrays.stream(Job.OUTSIDE).filter(j -> j != Job.MINER).toList();
 		for (int i = 0; i < jobs.size(); i++) {
 			Job job = jobs.get(i);
-			addRenderableWidget(new ItemButton(LEFT + 8 + i * 26, 58, new ItemStack(job.icon), null, (right, shift) -> set(job, page.radius(), job != Job.FARMER)) {
+			addRenderableWidget(new ItemButton(LEFT + 5 + i * 19, 58, new ItemStack(job.icon), null, (right, shift) -> set(job, page.radius(), job != Job.FARMER)) {
 				@Override
 				List<Component> lines() {
 					return List.of(gold(Component.translatable(job.key())), plain(Component.translatable(job.key() + ".place")));
@@ -61,6 +61,12 @@ public final class PostScreen extends BookScreen {
 		}
 		addRenderableWidget(new WordButton(LEFT + 8, 104, 22, Component.literal("-"), Seals.RED, () -> set(page.job(), page.radius() - 2, page.grow())));
 		addRenderableWidget(new WordButton(LEFT + 132, 104, 22, Component.literal("+"), Seals.GREEN, () -> set(page.job(), page.radius() + 2, page.grow())));
+		if (page.job() == Job.TRADER || page.job() == Job.DRAGON_KEEPER) {
+			boolean trade = page.job() == Job.TRADER;
+			String key = trade ? "livingseasons.trade" : "livingseasons.roost";
+			addRenderableWidget(new WordButton(LEFT + 8, 146, 146, Component.translatable(key), Seals.GREEN, () -> WorkPages.ask(trade ? new net.livingseasons.work.TradePayloads.TradeAsk() : new net.livingseasons.work.TradePayloads.RoostAsk(-1, -1)),
+				plain(Component.translatable(key + ".about"))));
+		}
 		if (grows()) {
 			String key = "livingseasons.post.grow." + page.job().getSerializedName();
 			addRenderableWidget(new WordButton(LEFT + 8, 146, 146, Component.translatable(key + (page.grow() ? ".on" : ".off")), page.grow() ? Seals.GREEN : Seals.FADED, () -> set(page.job(), page.radius(), !page.grow()),

@@ -21,8 +21,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /** The shape of a creature as tools/end/build_creatures.py wrote it down, next to the skin that it painted for it. */
-final class CreatureShape {
-	final ModelPart root;
+public final class CreatureShape {
+	public final ModelPart root;
 	private final Map<String, ModelPart> parts = new HashMap<>();
 
 	private CreatureShape(JsonObject json) {
@@ -54,7 +54,7 @@ final class CreatureShape {
 		return a.get(i).getAsFloat();
 	}
 
-	static CreatureShape read(String name) {
+	public static CreatureShape read(String name) {
 		try (Reader in = new InputStreamReader(Objects.requireNonNull(CreatureShape.class.getResourceAsStream("/assets/livingseasons/creatures/" + name + ".json")), StandardCharsets.UTF_8)) {
 			return new CreatureShape(JsonParser.parseReader(in).getAsJsonObject());
 		} catch (IOException e) {
@@ -62,7 +62,7 @@ final class CreatureShape {
 		}
 	}
 
-	ModelPart part(String name) {
+	public ModelPart part(String name) {
 		return Objects.requireNonNull(parts.get(name), name);
 	}
 }

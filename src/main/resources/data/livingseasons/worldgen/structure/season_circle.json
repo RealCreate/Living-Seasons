@@ -1,0 +1,7 @@
+{
+  "type": "livingseasons:season_circle",
+  "biomes": "#livingseasons:has_structure/season_circle",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

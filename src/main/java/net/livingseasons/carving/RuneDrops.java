@@ -156,7 +156,7 @@ public final class RuneDrops {
 	/** Any enchantment but a curse. The common ones of the game are common here too. */
 	public static @Nullable Holder<Enchantment> random(ServerLevel level, boolean chamber, RandomSource random) {
 		List<Holder.Reference<Enchantment>> all = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
-			.filter(e -> !Runes.isCurse(e) && (chamber || !Runes.fromChambers(e))).toList();
+			.filter(e -> !Runes.isCurse(e) && !Runes.isLegendary(e) && (chamber || !Runes.fromChambers(e))).toList();
 		int left = 0;
 		for (Holder<Enchantment> e : all) {
 			left += e.value().getWeight();

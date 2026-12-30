@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.livingseasons.eruption"
+  },
+  "supported_items": "#livingseasons:holds_weapon_legends",
+  "weight": 1,
+  "max_level": 3,
+  "min_cost": {
+    "base": 60,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 120,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#livingseasons:legendary"
+}

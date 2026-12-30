@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"livingseasons:thornheart"},"title":"Trim the Hedge","description":"Beat the Thorn Stag","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

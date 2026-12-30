@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss_fall","display":{"icon":{"id":"minecraft:ender_eye"},"title":"The Real One, Please","description":"Find the Hollow Reaper among its false copies","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

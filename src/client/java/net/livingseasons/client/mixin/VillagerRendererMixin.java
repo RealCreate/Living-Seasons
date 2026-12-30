@@ -29,7 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class VillagerRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V", at = @At("TAIL"))
 	private void livingseasons$person(Villager villager, VillagerRenderState state, float partial, CallbackInfo ci) {
-		Person person = People.of(villager);
+		// Nothing of a trader who is on the road, not even the hat.
+		Person person = villager.hasAttached(net.livingseasons.work.Errands.AWAY) ? null : People.of(villager);
 		int arms = person == null || villager.isBaby() ? 0 : Work.arms(villager);
 		ItemStackRenderState held = null;
 		if (arms > 0) {

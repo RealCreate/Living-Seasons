@@ -116,6 +116,7 @@ Both know everything of Living Seasons:
 
 - **Dragon forge**: scales, wings, shards, dust and elder gear, with the level each step needs.
 - **Rune table**: every step of every rune, and which runes a book gives.
+- **Rune mill**: what comes out of every piece of armor.
 - **Cart workshop**: what each better cart costs.
 - **Fire opal** at the smithing table.
 - **Where to find it**, for everything that has no recipe: runes, contracts, dragon scales, plants of the End and more.

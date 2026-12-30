@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:blaze_powder",
+    "minecraft:sunflower",
+    "minecraft:blaze_powder",
+    "minecraft:magma_cream",
+    "minecraft:bowl",
+    "minecraft:fire_charge",
+    "minecraft:gold_block"
+  ],
+  "result": {
+    "id": "livingseasons:ember_bowl"
+  }
+}

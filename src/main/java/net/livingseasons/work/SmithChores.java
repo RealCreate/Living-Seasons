@@ -193,6 +193,7 @@ final class SmithChores {
 			case WOODCUTTER, BUILDER -> List.of(new Plan(Items.IRON_AXE, IRON, 3, 2), new Plan(Items.STONE_AXE, STONE, 3, 2));
 			case MINER -> List.of(new Plan(Items.IRON_PICKAXE, IRON, 3, 2), new Plan(Items.STONE_PICKAXE, STONE, 3, 2));
 			case FISHER -> List.of(new Plan(Items.FISHING_ROD, s -> s.is(Items.STRING), 2, 3));
+			case DRAGON_KEEPER -> List.of(new Plan(Items.BRUSH, s -> s.is(Items.COPPER_INGOT), 1, 1));
 			case GATHERER, HERDER -> List.of(new Plan(Items.SHEARS, IRON, 2, 0));
 			default -> List.of();
 		};
@@ -202,7 +203,7 @@ final class SmithChores {
 
 	/** What mends a tool. Diamonds stay yours: good iron will do. */
 	private static Predicate<ItemStack> patch(ItemStack tool) {
-		return tool.getItem() instanceof FishingRodItem ? s -> s.is(Items.STRING) || s.is(Items.STICK) : tool.is(Items.STONE_HOE) || tool.is(Items.STONE_AXE) || tool.is(Items.STONE_PICKAXE) || tool.is(Items.WOODEN_HOE)
+		return tool.is(Items.BRUSH) ? s -> s.is(Items.COPPER_INGOT) : tool.getItem() instanceof FishingRodItem ? s -> s.is(Items.STRING) || s.is(Items.STICK) : tool.is(Items.STONE_HOE) || tool.is(Items.STONE_AXE) || tool.is(Items.STONE_PICKAXE) || tool.is(Items.WOODEN_HOE)
 			|| tool.is(Items.WOODEN_AXE) || tool.is(Items.WOODEN_PICKAXE) ? STONE : IRON;
 	}
 

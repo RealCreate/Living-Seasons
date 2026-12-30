@@ -89,13 +89,14 @@ public final class Carving {
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			for (RuneItem item : new RuneItem[]{SIMPLE, GREATER}) {
-				output.getContext().holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(e -> !Runes.isCurse(e)).forEach(e -> output.accept(stack(e, item.greater, 1)));
+				output.getContext().holders().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(e -> !Runes.isCurse(e) && (item.greater || !Runes.isLegendary(e))).forEach(e -> output.accept(stack(e, item.greater, 1)));
 			}
 			output.accept(DUST);
 			output.accept(GREATER_DUST);
 		});
 		RuneDrops.init();
 		FireOpal.init();
+		RuneMill.init();
 	}
 
 	public static ItemStack stack(Holder<Enchantment> rune, boolean greater, int count) {
@@ -136,7 +137,7 @@ public final class Carving {
 		}
 		ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(gear);
 		SkillData data = Skills.data(player);
-		if (!Runes.compatible(rune, on) || ask.level() == 0 && Runes.used(gear) >= Runes.slots(gear, data)) {
+		if (!Runes.compatible(rune, on) || ask.level() == 0 && !Runes.hasRoom(rune, gear, data)) {
 			return;
 		}
 		if (!player.isCreative()) {
@@ -158,6 +159,7 @@ public final class Carving {
 		if (kept > 0) {
 			player.sendSystemMessage(Component.literal("Steady hand: your runes are still good" + (kept > 1 ? " from " + kept + " steps." : ".")).withStyle(ChatFormatting.AQUA));
 		}
+		Salvage.settle(gear);
 		EnchantmentHelper.updateEnchantments(gear, e -> e.set(rune, ask.to()));
 		player.getInventory().setChanged();
 		player.inventoryMenu.broadcastChanges();
@@ -197,7 +199,7 @@ public final class Carving {
 	private static boolean pay(ServerPlayer player, SkillData data, Holder<Enchantment> rune, RuneConfig.Step step) {
 		Inventory inventory = player.getInventory();
 		Predicate<ItemStack> runes = isRune(rune, step.greater());
-		Runes.Price price = Runes.price(step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
+		Runes.Price price = Runes.price(rune, step, RuneConfig.INSTANCE.dustPerRune, data, Runes.count(inventory, runes));
 		take(inventory, Runes.material(price.material()), price.amount());
 		player.giveExperienceLevels(-price.xp());
 		if (player.getRandom().nextFloat() < data.value(Upgrade.STEADY_HAND)) {
@@ -238,7 +240,7 @@ public final class Carving {
 		player.level().playSound(null, ask.table(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.7f, 1.2f);
 	}
 
-	private static void take(Inventory inventory, Predicate<ItemStack> what, int n) {
+	static void take(Inventory inventory, Predicate<ItemStack> what, int n) {
 		for (int i = 0; i < inventory.getContainerSize() && n > 0; i++) {
 			ItemStack s = inventory.getItem(i);
 			if (what.test(s)) {

@@ -53,9 +53,42 @@ public final class RuneConfig {
 		}
 	}
 
+	/** Stand for what the boss of a legendary rune leaves. */
+	private static final String MATERIAL = "minecraft:air", HEART = "minecraft:nether_star";
+
+	/**
+	 * One way to take armor apart at the rune mill.
+	 *
+	 * @param materials how much of the material comes back from a piece like new, in percent
+	 * @param runes     the same for runes and dragon scales
+	 * @param material  what the mill takes for it, or air for nothing
+	 */
+	public record Grind(int materials, int runes, String material, int amount) {
+		public Item item() {
+			Identifier id = Identifier.tryParse(material);
+			return id == null ? Items.AIR : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
+		}
+
+		/** Whether it takes anything. */
+		public boolean asks() {
+			return amount > 0 && item() != Items.AIR;
+		}
+
+		void write(RegistryFriendlyByteBuf buf) {
+			buf.writeVarInt(materials);
+			buf.writeVarInt(runes);
+			buf.writeUtf(material);
+			buf.writeVarInt(amount);
+		}
+
+		static Grind read(RegistryFriendlyByteBuf buf) {
+			return new Grind(buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readVarInt());
+		}
+	}
+
 	/** Runes instead of random enchanting. Off = the enchanting table, books and anvils work as in Minecraft. */
 	public boolean runes = true;
-	/** Steps I to XX. */
+	/** Steps I to XX, and then I to III of the legendary runes, whose materials come from their boss. */
 	public List<Step> steps = defaults();
 	/** Dust that stands in for a missing rune. A rune crushed in the crafting grid gives one dust of its kind. */
 	public int dustPerRune = 3;
@@ -68,6 +101,8 @@ public final class RuneConfig {
 	/** The danger level where greater runes begin, and the chance there that a rune is greater. Two levels further out it is twice that, four levels three times. */
 	public int greaterRunesFromLevel = 3;
 	public float greaterRuneChance = 0.15f;
+	/** The coarse, the fine and the flawless grind of the rune mill. */
+	public List<Grind> mill = grinds();
 
 	/** Which set of default numbers this file was written with. */
 	private int balance;
@@ -83,6 +118,13 @@ public final class RuneConfig {
 			greaterRunesFromLevel = greaterRunesFromLevel == 5 ? now.greaterRunesFromLevel : greaterRunesFromLevel;
 		}
 		balance = 1;
+	}
+
+	private static List<Grind> grinds() {
+		return new ArrayList<>(List.of(
+			new Grind(50, 35, "minecraft:air", 0),
+			new Grind(75, 50, "minecraft:amethyst_shard", 4),
+			new Grind(100, 70, "livingseasons:ender_amber", 1)));
 	}
 
 	private static List<Step> defaults() {
@@ -110,7 +152,11 @@ public final class RuneConfig {
 			new Step(1, 4, true, 8, 40, "minecraft:iron_block", 64),
 			new Step(1, 4, true, 9, 43, "minecraft:gold_block", 64),
 			new Step(1, 5, true, 9, 46, "minecraft:diamond_block", 8),
-			new Step(1, 5, true, 10, 50, "minecraft:netherite_ingot", 4)));
+			new Step(1, 5, true, 10, 50, "minecraft:netherite_ingot", 4),
+			// Legendary runes, I to III: first the material of their boss, then its hearts.
+			new Step(30, 0, true, 1, 15, MATERIAL, 6),
+			new Step(60, 0, true, 1, 30, HEART, 1),
+			new Step(90, 0, true, 2, 45, HEART, 3)));
 	}
 
 	public static void load() {
@@ -140,11 +186,20 @@ public final class RuneConfig {
 		for (int i = 0; steps != null && i < Math.min(steps.size(), all.size()); i++) {
 			Step s = steps.get(i);
 			if (s != null) {
+				boolean legendary = i >= Runes.HIGHEST;
 				all.set(i, new Step(Math.clamp(s.level, 1, 100), Math.clamp(s.prestige, 0, 10), s.greater, Math.clamp(s.runes, 0, 64), Math.clamp(s.xp, 0, 1000),
-					s.material == null ? "minecraft:air" : s.material, Math.clamp(s.amount, 0, 2304)));
+					legendary ? all.get(i).material : s.material == null ? "minecraft:air" : s.material, Math.clamp(s.amount, 0, 2304)));
 			}
 		}
 		steps = all;
+		List<Grind> ways = grinds();
+		for (int i = 0; mill != null && i < Math.min(mill.size(), ways.size()); i++) {
+			Grind g = mill.get(i);
+			if (g != null) {
+				ways.set(i, new Grind(Math.clamp(g.materials, 0, 100), Math.clamp(g.runes, 0, 100), g.material == null ? "minecraft:air" : g.material, Math.clamp(g.amount, 0, 64)));
+			}
+		}
+		mill = ways;
 		dustPerRune = Math.clamp(dustPerRune, 1, 64);
 		chestRuneChance = Math.clamp(chestRuneChance, 0f, 1f);
 		chestRuneChancePerLevel = Math.clamp(chestRuneChancePerLevel, 0f, 1f);
