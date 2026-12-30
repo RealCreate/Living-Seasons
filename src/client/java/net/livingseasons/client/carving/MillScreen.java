@@ -32,6 +32,8 @@ public class MillScreen extends WorkshopScreen {
 	private static final int YIELD_Y = 66;
 	private static final int COLUMNS = 6;
 	private static final int CELL = 19;
+	/** How wide the names of the three grinds are. */
+	private static final int[] TABS = {43, 34, 52};
 
 	private final MillPayloads.Open mill;
 	private int grind;
@@ -91,7 +93,7 @@ public class MillScreen extends WorkshopScreen {
 			lines.add(plain("Has dragon scales"));
 		}
 		if (s.has(Salvage.FARMED)) {
-			lines.add(plain("From a mob farm: the runes it came with are too weak to give anything"));
+			lines.add(plain("From a mob farm or a trader: the runes it came with give nothing"));
 		}
 		return lines;
 	}
@@ -126,9 +128,10 @@ public class MillScreen extends WorkshopScreen {
 		if (slot < 0) {
 			return;
 		}
-		int n = mill.rules().grinds().size();
-		for (int i = 0; i < n; i++) {
-			addRenderableWidget(new GrindTab(i, CENTER_X - n * 23 + i * 46));
+		int x = CENTER_X - 66;
+		for (int i = 0; i < mill.rules().grinds().size(); i++) {
+			addRenderableWidget(new GrindTab(i, x));
+			x += TABS[i] + 2;
 		}
 		yield = Salvage.of(gear(), mill.rules(), chosenGrind());
 		for (int i = 0; i < yield.size(); i++) {
@@ -168,7 +171,7 @@ public class MillScreen extends WorkshopScreen {
 		g.fill(SHEET + 8, 45, SHEET + SHEET_W - 8, 50, TROUGH_EDGE);
 		g.fill(SHEET + 9, 46, SHEET + SHEET_W - 9, 49, TROUGH);
 		g.fill(SHEET + 9, 46, SHEET + 9 + (SHEET_W - 18) * left / 100, 49, left > 60 ? 0xFF7CA83C : left > 25 ? GOLD : 0xFFC8503A);
-		centered(g, Component.literal(left + "% whole, so you get"), SHEET + SHEET_W / 2, 54, INK);
+		centered(g, Component.literal(left + "% whole. You get"), SHEET + SHEET_W / 2, 54, INK);
 		for (int i = 0; i < yield.size(); i++) {
 			int x = cellX(i);
 			int y = cellY(i);
@@ -179,7 +182,7 @@ public class MillScreen extends WorkshopScreen {
 		if (yield.isEmpty()) {
 			wrapped(g, Component.literal("Nothing. It is too worn."), SHEET + SHEET_W / 2, 90, SHEET_W, RED);
 		} else if (gear().has(Salvage.FARMED) && yield.size() <= COLUMNS * 2) {
-			wrapped(g, Component.literal("Runes on armor from a mob farm give nothing."), SHEET + SHEET_W / 2, 124, SHEET_W, FADED);
+			wrapped(g, Component.literal("Runes from a mob farm or a trader give nothing."), SHEET + SHEET_W / 2, 124, SHEET_W, FADED);
 		}
 		RuneConfig.Grind grind = chosenGrind();
 		if (grind.asks()) {
@@ -216,7 +219,7 @@ public class MillScreen extends WorkshopScreen {
 		private final int which;
 
 		GrindTab(int which, int x) {
-			super(x, 186, 44, 18, name(which));
+			super(x, 186, TABS[which], 18, name(which));
 			this.which = which;
 		}
 
@@ -299,7 +302,7 @@ public class MillScreen extends WorkshopScreen {
 
 		@Override
 		protected List<Component> lines() {
-			return List.of(gold("All plain armor"), text("Takes all " + plain + " pieces you carry apart that have no runes, name, dye, trim or dragon scales, with the coarse grind."),
+			return List.of(gold("All plain armor"), text("Takes " + plain + " apart with the coarse grind: all without runes, name, dye, trim or dragon scales."),
 				sureOfAll ? Component.literal("Click again. They are gone then.").withStyle(ChatFormatting.RED) : plain("Not what you wear."));
 		}
 

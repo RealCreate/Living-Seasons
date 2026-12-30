@@ -28,7 +28,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
@@ -38,10 +44,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 
-/** The rune mill: what comes out of armor, that nobody gains by it, what it takes, and that mob farms give no runes. LS_PART=acts or looks for one half. */
+/** The rune mill: what comes out of armor, that nobody gains by it, what it takes, and that mob farms give no runes. LS_PART=acts, looks or photo for one part, photo only by its name. */
 public class RuneMillTest implements FabricClientGameTest {
 	private static final int Y = 150;
 	private static final BlockPos MILL = new BlockPos(0, Y, 2);
@@ -61,11 +68,18 @@ public class RuneMillTest implements FabricClientGameTest {
 				server.runCommand(c);
 			}
 			context.waitTicks(120);
+			if ("photo".equals(System.getenv("LS_PART"))) {
+				photo(context, server);
+				return;
+			}
 			if (!"looks".equals(System.getenv("LS_PART"))) {
 				yields(server);
 				noProfit(server);
 				work(context, server);
 				farm(context, server);
+				trade(server);
+				together(context, server);
+				System.out.println("[LivingSeasonsTest] rune mill: all passed");
 			}
 			if (!"acts".equals(System.getenv("LS_PART"))) {
 				looks(context, server);
@@ -247,7 +261,7 @@ public class RuneMillTest implements FabricClientGameTest {
 				context.waitTicks(5);
 				ItemStack drop = on(server, p -> {
 					var box = p.getBoundingBox().inflate(12);
-					Zombie zombie = p.level().getEntitiesOfClass(Zombie.class, box).getFirst();
+					Zombie zombie = p.level().getEntitiesOfClass(Zombie.class, box, Zombie::isAlive).getFirst();
 					zombie.setItemSlot(EquipmentSlot.CHEST, carved(p, Items.IRON_CHESTPLATE, "protection", 4));
 					if (pickedUp) {
 						zombie.setGuaranteedDrop(EquipmentSlot.CHEST);
@@ -283,6 +297,70 @@ public class RuneMillTest implements FabricClientGameTest {
 			}
 		}
 		server.runCommand("kill @e[type=item]");
+	}
+
+	/** An armorer's enchanted armor gives no runes, not even by way of an anvil, and what a player carves later counts again. */
+	private static void trade(TestServerContext server) {
+		on(server, p -> {
+			RuneConfig.Grind best = RuneConfig.INSTANCE.mill.get(2);
+			ItemStack sold = new MerchantOffer(new ItemCost(Items.EMERALD, 20), carved(p, Items.DIAMOND_CHESTPLATE, "protection", 4), 3, 1, 0).assemble();
+			check(runes(Salvage.of(sold, Salvage.Rules.current(), best)) == 0, "Bought armor must give no runes");
+			check(Salvage.of(sold, Salvage.Rules.current(), best).stream().anyMatch(s -> s.is(Items.DIAMOND) && s.getCount() == 8), "Bought armor must give its diamonds");
+			check(!new MerchantOffer(new ItemCost(Items.EMERALD, 20), new ItemStack(Items.IRON_CHESTPLATE), 3, 1, 0).assemble().has(Salvage.FARMED), "Plain armor stays plain");
+
+			AnvilMenu anvil = new AnvilMenu(0, p.getInventory(), ContainerLevelAccess.NULL);
+			for (boolean turned : new boolean[]{false, true}) {
+				ItemStack own = carved(p, Items.DIAMOND_CHESTPLATE, "unbreaking", 3);
+				anvil.getSlot(0).set(turned ? sold.copy() : own);
+				anvil.getSlot(1).set(turned ? own : sold.copy());
+				ItemStack joined = anvil.getSlot(2).getItem();
+				check(joined.isEnchanted() && EnchantmentHelper.getEnchantmentsForCrafting(joined).getLevel(rune(p, "protection")) == 4, "The anvil must join them, not " + joined);
+				int runes = runes(Salvage.of(joined, Salvage.Rules.current(), best));
+				check(runes == 4, "Only the 6 runes of Unbreaking III count after the anvil, which gives 4 and not " + runes);
+			}
+			anvil.getSlot(0).set(ItemStack.EMPTY);
+			anvil.getSlot(1).set(ItemStack.EMPTY);
+
+			EnchantmentHelper.updateEnchantments(sold, e -> e.set(rune(p, "protection"), 0));
+			Salvage.settle(sold);
+			check(!sold.has(Salvage.FARMED), "What was scraped off is forgotten");
+			return 0;
+		});
+	}
+
+	// --- Several players ---
+
+	/** Two others at the same mill in the same tick: each gets their own, and nobody grinds from afar. */
+	private static void together(ClientGameTestContext context, TestServerContext server) {
+		clear(server);
+		Bot[] bots = server.computeOnServer(s -> new Bot[]{Bot.join(s, "Anna"), Bot.join(s, "Ben"), Bot.join(s, "Cara")});
+		server.runOnServer(s -> {
+			for (Bot bot : bots) {
+				bot.player().teleportTo(s.overworld(), bot == bots[2] ? 9.5 : 1.5, Y, bot == bots[2] ? -9.5 : 1, Set.of(), 0, 0, true);
+				bot.player().setGameMode(GameType.SURVIVAL);
+				bot.player().getInventory().clearContent();
+				bot.player().getInventory().setItem(0, carved(bot.player(), Items.DIAMOND_HELMET, "protection", 5));
+			}
+		});
+		context.waitTicks(5);
+		server.runOnServer(s -> {
+			for (int twice = 0; twice < 2; twice++) {
+				for (Bot bot : bots) {
+					bot.player().connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new MillPayloads.Mill(MILL, 0, 0, Item.getId(Items.DIAMOND_HELMET))));
+				}
+			}
+		});
+		context.waitTicks(5);
+		server.runOnServer(s -> {
+			for (Bot bot : bots) {
+				var inventory = bot.player().getInventory();
+				boolean far = bot == bots[2];
+				check(inventory.countItem(Items.DIAMOND_HELMET) == (far ? 1 : 0) && inventory.countItem(Items.DIAMOND) == (far ? 0 : 2) && inventory.countItem(Carving.SIMPLE) == (far ? 0 : 5),
+					bot.name + " has " + inventory.countItem(Items.DIAMOND_HELMET) + " helmets, " + inventory.countItem(Items.DIAMOND) + " diamonds and " + inventory.countItem(Carving.SIMPLE) + " runes");
+				bot.leave();
+			}
+		});
+		check(count(server, Items.DIAMOND) == 0, "Nothing may go to somebody else");
 	}
 
 	private static int runes(List<ItemStack> made) {
@@ -361,6 +439,50 @@ public class RuneMillTest implements FabricClientGameTest {
 		context.takeScreenshot("mill_farmed");
 		hover(context, 50, 193);
 		context.takeScreenshot("mill_all");
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
+	}
+
+	/** The mill in a workshop, and what the picture of its recipe is made from. */
+	private static void photo(ClientGameTestContext context, TestServerContext server) {
+		clear(server);
+		int f = Y - 1;
+		for (String c : new String[]{
+			"fill -5 " + f + " -4 5 " + f + " 6 spruce_planks", "fill -1 " + f + " 0 1 " + f + " 4 polished_andesite",
+			"fill -5 " + Y + " 6 5 " + (Y + 4) + " 6 stone_bricks", "fill -5 " + Y + " -4 -5 " + (Y + 4) + " 6 stone_bricks", "fill 5 " + Y + " -4 5 " + (Y + 4) + " 6 stone_bricks",
+			"fill -5 " + Y + " 6 -5 " + (Y + 4) + " 6 stripped_spruce_log", "fill 5 " + Y + " 6 5 " + (Y + 4) + " 6 stripped_spruce_log",
+			"fill -5 " + (Y + 4) + " 5 5 " + (Y + 4) + " 5 stripped_spruce_log[axis=x]", "fill -1 " + (Y + 1) + " 6 1 " + (Y + 2) + " 6 light_blue_stained_glass_pane",
+			"setblock 0 " + Y + " 2 livingseasons:rune_mill[facing=north]", "setblock -3 " + Y + " 5 barrel[facing=up]", "setblock -4 " + Y + " 5 barrel[facing=north]", "setblock -4 " + (Y + 1) + " 5 lantern",
+			"setblock 3 " + Y + " 5 anvil[facing=west]", "setblock 4 " + Y + " 5 bookshelf", "setblock 4 " + (Y + 1) + " 5 bookshelf", "setblock 4 " + Y + " 4 enchanting_table",
+			"setblock -2 " + (Y + 3) + " 5 lantern[hanging=true]", "setblock 2 " + (Y + 3) + " 5 lantern[hanging=true]", "setblock 4 " + (Y + 2) + " 5 amethyst_cluster[facing=up]",
+			"summon armor_stand -2.2 " + Y + " 4.3 {Rotation:[155f,0f],ShowArms:1b,equipment:{head:{id:\"minecraft:iron_helmet\"},chest:{id:\"minecraft:iron_chestplate\"},legs:{id:\"minecraft:iron_leggings\"},feet:{id:\"minecraft:iron_boots\"}}}",
+			"summon armor_stand 2.2 " + Y + " 4.3 {Rotation:[205f,0f],ShowArms:1b,equipment:{head:{id:\"minecraft:netherite_helmet\"},chest:{id:\"minecraft:netherite_chestplate\"},legs:{id:\"minecraft:diamond_leggings\"},feet:{id:\"minecraft:diamond_boots\"}}}",
+			"tp @p 1.3 " + Y + " -0.9 22 24"}) {
+			server.runCommand(c);
+		}
+		context.getInput().resizeWindow(1600, 900);
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(4);
+			mc.gui.hud.toggle();
+		});
+		context.waitTicks(60);
+		TestCompat.clearToasts(context);
+		context.takeScreenshot("mill_photo");
+		context.runOnClient(mc -> mc.gui.hud.toggle());
+		on(server, p -> {
+			p.getInventory().setItem(9, new ItemStack(Items.IRON_INGOT));
+			p.getInventory().setItem(10, new ItemStack(Items.GRINDSTONE));
+			p.getInventory().setItem(11, new ItemStack(Items.STONE_BRICKS));
+			p.getInventory().setItem(12, new ItemStack(Carving.DUST));
+			p.getInventory().setItem(13, new ItemStack(RuneMill.BLOCK));
+			return 0;
+		});
+		context.waitTicks(5);
+		context.runOnClient(mc -> ClientCompat.setScreen(mc, new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		context.waitTicks(10);
+		context.getInput().setCursorPos(5, 5);
+		context.waitTicks(3);
+		TestCompat.clearToasts(context);
+		context.takeScreenshot("mill_icons");
 		context.runOnClient(mc -> ClientCompat.setScreen(mc, null));
 	}
 

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
 import net.livingseasons.worldgen.WorldSettings;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class RoadsVisualTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (System.getenv("LS_SMOKE") != null && !getClass().getSimpleName().equals(System.getenv("LS_ONLY"))) {
+		if (SmokeTest.skip(this)) {
 			return;
 		}
 		List<String> failures = new ArrayList<>();

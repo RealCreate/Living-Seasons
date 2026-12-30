@@ -154,10 +154,10 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **21 skills** grow with what you do, from Woodcutting to Alchemy, with trials, perks and five prestiges.
 - **Five paths without an end**, for fighters, explorers, settlers, riders and traders, each with its own quests, gifts and perks.
 - **Three new challenges every season**, with diamonds and runes for those who finish them all.
-- **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX.
+- **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX. The **rune mill** gets some of them back out of old armor.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **823 advancements** wait in a trophy hall of their own, each with a reward.
+- **829 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 

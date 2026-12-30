@@ -25,6 +25,8 @@ import net.minecraft.world.item.enchantment.Repairable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -34,7 +36,8 @@ import java.util.stream.Stream;
  */
 public final class Salvage {
 	/**
-	 * The enchantments that a piece already had when a mob in a farm dropped it. They give no runes, as mobs in farms never do.
+	 * The enchantments that a piece already had when a mob in a farm dropped it or a trader sold it. They give no runes, as mobs
+	 * in farms and librarians never do.
 	 * Whatever a player carves on top of them counts as usual.
 	 */
 	public static final DataComponentType<ItemEnchantments> FARMED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, LivingSeasons.id("farmed_enchantments"),
@@ -117,7 +120,49 @@ public final class Salvage {
 	/** Remembers the enchantments of armor that a mob is about to drop, if it is a mob in a farm. */
 	public static void mark(Mob mob, ItemStack stack) {
 		if (!stack.isEmpty() && stack.isEnchanted() && fits(stack) && mob instanceof Enemy && Fights.rewardLevel(mob) < 0) {
+			mark(stack);
+		}
+	}
+
+	/** Remembers the enchantments that a piece of armor has now as ones that give no runes. */
+	public static void mark(ItemStack stack) {
+		if (stack.isEnchanted() && fits(stack)) {
 			stack.set(FARMED, EnchantmentHelper.getEnchantmentsForCrafting(stack));
+		}
+	}
+
+	/** Forgets what was scraped or ground off since, before a player carves a piece anew. */
+	public static void settle(ItemStack gear) {
+		ItemEnchantments farmed = gear.get(FARMED);
+		if (farmed != null) {
+			ItemEnchantments now = EnchantmentHelper.getEnchantmentsForCrafting(gear);
+			keep(gear, farmed.keySet(), e -> Math.min(farmed.getLevel(e), now.getLevel(e)));
+		}
+	}
+
+	/** Two pieces became one at an anvil: each rune is worth what it was on the piece it came from. */
+	public static void join(ItemStack result, ItemStack one, ItemStack other) {
+		ItemEnchantments farmed = one.getOrDefault(FARMED, ItemEnchantments.EMPTY);
+		ItemEnchantments farmedToo = other.getOrDefault(FARMED, ItemEnchantments.EMPTY);
+		if (farmed.isEmpty() && farmedToo.isEmpty()) {
+			return;
+		}
+		ItemEnchantments a = EnchantmentHelper.getEnchantmentsForCrafting(one);
+		ItemEnchantments b = EnchantmentHelper.getEnchantmentsForCrafting(other);
+		keep(result, EnchantmentHelper.getEnchantmentsForCrafting(result).keySet(), e -> {
+			int by = a.getLevel(e) - b.getLevel(e);
+			return by > 0 ? farmed.getLevel(e) : by < 0 ? farmedToo.getLevel(e) : Math.min(farmed.getLevel(e), farmedToo.getLevel(e));
+		});
+	}
+
+	private static void keep(ItemStack stack, Set<Holder<Enchantment>> runes, ToIntFunction<Holder<Enchantment>> level) {
+		ItemEnchantments.Mutable left = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+		runes.forEach(e -> left.set(e, level.applyAsInt(e)));
+		ItemEnchantments all = left.toImmutable();
+		if (all.isEmpty()) {
+			stack.remove(FARMED);
+		} else {
+			stack.set(FARMED, all);
 		}
 	}
 

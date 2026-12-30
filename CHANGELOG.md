@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.78.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The Rune Mill** takes armor you don't need apart, into its material, its runes and its dragon scales. It shows you first what you get, and there is no luck in it.
+- **Three grinds:** coarse costs nothing, fine takes 4 amethyst shards and gives more, flawless takes 1 Ender Amber and gives all of the material and 70% of the runes and scales.
+- **Worn armor gives less.** Dragon wings and fire opals always come back whole.
+- **All plain armor at once**, for what a mob farm leaves behind.
+- Armor from mob farms and villagers gives its material, but no runes.
+- JEI and REI show what comes out of every piece.
+- **6 new advancements** in The Workshop.
+- For servers: `mill` in `config/livingseasons-runes.json`.
+
 ## 1.76.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

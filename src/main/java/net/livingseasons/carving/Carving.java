@@ -159,6 +159,7 @@ public final class Carving {
 		if (kept > 0) {
 			player.sendSystemMessage(Component.literal("Steady hand: your runes are still good" + (kept > 1 ? " from " + kept + " steps." : ".")).withStyle(ChatFormatting.AQUA));
 		}
+		Salvage.settle(gear);
 		EnchantmentHelper.updateEnchantments(gear, e -> e.set(rune, ask.to()));
 		player.getInventory().setChanged();
 		player.inventoryMenu.broadcastChanges();
