@@ -307,13 +307,18 @@ public class StrongerWorldTest implements FabricClientGameTest {
 
 	private static void look(ClientGameTestContext context, TestServerContext server) {
 		// From the first win on the left to fully turned on the right.
-		String[][] rows = {{"zombie"}, {"skeleton"}, {"spider"}, {"piglin_brute"}, {"enderman"}, {"drowned", "stray", "bogged", "husk", "wither_skeleton", "zombie_villager"}};
+		String[][] rows = {{"zombie"}, {"skeleton"}, {"spider"}, {"piglin_brute"}, {"enderman"}, {"drowned", "stray", "bogged", "husk", "wither_skeleton", "zombie_villager"},
+			{"zombie", "zombie", "skeleton", "skeleton", "spider", "spider"}};
 		for (int row = 0; row < rows.length; row++) {
 			String[] types = rows[row];
+			int at = row;
 			int x = stage(context, server, 5);
 			on(server, p -> {
 				for (int i = 0; i < 6; i++) {
 					Mob mob = pose(p.level(), types[i % types.length], x + 5 - i * 2, 6, DragonKind.of(types.length == 1 ? java.util.List.of("zombie", "skeleton", "spider", "piglin_brute", "enderman").indexOf(types[0]) : i), types.length == 1 ? i : 4);
+					if (at == 6 && i % 2 == 1) {
+						mob.setAttached(DragonMarks.BREATHING, true);
+					}
 					for (var slot : net.livingseasons.dragonarmor.DragonGear.SLOTS) {
 						mob.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
 					}

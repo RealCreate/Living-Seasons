@@ -1,7 +1,6 @@
 package net.livingseasons.client.danger;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.livingseasons.LivingSeasons;
@@ -31,7 +30,7 @@ import java.util.Map;
 public final class MarkLayer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
 	private static final RenderStateDataKey<Look> MARK = RenderStateDataKey.create(() -> "livingseasons dragon mark");
 	/** What is known of a marked mob in one frame. */
-	private record Look(DragonKind kind, int step, boolean flares) {
+	private record Look(DragonKind kind, int step, boolean flares, int color) {
 	}
 
 	/** Of the mobs that wear rags the cracks go through those: {@link net.livingseasons.client.mixin.MarkedRagsMixin}. */
@@ -68,6 +67,28 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 		};
 	}
 
+	/** The cracks glow in a brighter shade of the mob's own skin or eyes. */
+	private static int color(String mob) {
+		return switch (mob) {
+			case "zombie" -> 0xFF7BDC55;
+			case "zombie_villager" -> 0xFF8FD060;
+			case "husk" -> 0xFFE9B766;
+			case "drowned" -> 0xFF45D9C0;
+			case "frostbite" -> 0xFF8FDCFF;
+			case "skeleton" -> 0xFFEDE6CC;
+			case "stray" -> 0xFFA9D3EA;
+			case "bogged" -> 0xFFA5C95A;
+			case "parched" -> 0xFFE3C98F;
+			case "wither_skeleton" -> 0xFFAEB2C2;
+			case "piglin", "piglin_brute" -> 0xFFFFA078;
+			case "zombified_piglin" -> 0xFFF08A92;
+			case "spider" -> 0xFFFF4B38;
+			case "cave_spider" -> 0xFF35B5C4;
+			case "enderman" -> 0xFFD66BFF;
+			default -> 0xFFFFFFFF;
+		};
+	}
+
 	private static Identifier texture(String name) {
 		return LivingSeasons.id("textures/entity/dragon_mark/" + name + ".png");
 	}
@@ -80,19 +101,6 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 				((LivingEntityRenderLayerRegistrationCallback.RegistrationHelper) helper).register(new MarkLayer((RenderLayerParent) renderer, new Marks(shape(id.getPath()))));
 			}
 		});
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.level == null || client.player == null || client.isPaused()) {
-				return;
-			}
-			for (var entity : client.level.entitiesForRendering()) {
-				if (entity instanceof Mob mob && (mob.tickCount + mob.getId()) % 6 == 0 && mob.isAlive() && !mob.isInvisible() && mob.distanceToSqr(client.player) < 1024) {
-					DragonKind kind = mob.getAttached(DragonMarks.MARK);
-					if (kind != null) {
-						client.level.addParticle(kind.breath(), mob.getRandomX(0.7), mob.getRandomY(), mob.getRandomZ(0.7), 0, 0.02, 0);
-					}
-				}
-			}
-		});
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
@@ -101,7 +109,8 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 			state.setData(MARK, null);
 			return;
 		}
-		state.setData(MARK, new Look(kind, Math.clamp(entity.getAttachedOrElse(DragonMarks.STEP, 0), 0, DragonMarks.STEPS - 1), entity.getAttachedOrElse(DragonMarks.BREATHING, false)));
+		state.setData(MARK, new Look(kind, Math.clamp(entity.getAttachedOrElse(DragonMarks.STEP, 0), 0, DragonMarks.STEPS - 1), entity.getAttachedOrElse(DragonMarks.BREATHING, false),
+			color(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath())));
 	}
 
 	/** Draws the cracks over the rags of a mob. */
@@ -123,10 +132,11 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 			return;
 		}
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
-		int color = 0xFF000000 | look.kind.color, hot = 0xFF000000 | look.kind.hot;
+		// Before it breathes the color of its dragon breaks through, so that you see what is coming.
+		int color = look.flares ? 0xFF000000 | look.kind.color : look.color, hot = 0xFF000000 | look.kind.hot;
 		float pulse = look.flares ? 1 : 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.09f);
 		out.order(1).submitModel(model, state, stack, RenderTypes.entityTranslucent(marks.burnt[look.step]), light, overlay, -1, null, state.outlineColor);
 		out.order(2).submitModel(model, state, stack, RenderTypes.eyes(marks.halo[look.step]), LightCoordsUtil.FULL_BRIGHT, overlay, ARGB.scaleRGB(color, pulse * 0.8f), null, state.outlineColor);
-		out.order(3).submitModel(model, state, stack, RenderTypes.eyes(marks.core[look.step]), LightCoordsUtil.FULL_BRIGHT, overlay, look.flares ? hot : ARGB.scaleRGB(ARGB.linearLerp(0.2f, color, hot), pulse), null, state.outlineColor);
+		out.order(3).submitModel(model, state, stack, RenderTypes.eyes(marks.core[look.step]), LightCoordsUtil.FULL_BRIGHT, overlay, look.flares ? hot : ARGB.scaleRGB(color, pulse), null, state.outlineColor);
 	}
 }

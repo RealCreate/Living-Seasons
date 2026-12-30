@@ -8,7 +8,7 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 For Minecraft 26.4.1. Works in worlds you already have, and elder dragons you beat before count.
 
 - **The world wakes.** Every elder dragon you beat makes the lands far from home more dangerous for you, by five levels each time, up to danger C. Friends who have not beaten one meet the same mobs as before. The home lands stay as they are.
-- **Dragon-marked monsters** come near you. Glowing cracks open in their skin, a few at the feet after your first win, and more and higher with every step until your sixteenth. They breathe fire, frost, void or whatever their kind of dragon breathes. Their cracks flare up first, so step aside.
+- **Dragon-marked monsters** come near you. Glowing cracks open in their skin, a few at the feet after your first win, and more and higher with every step until your sixteenth. They breathe fire, frost, void or whatever their kind of dragon breathes. Before that, their cracks flare up in the color of that dragon, so step aside.
 - **More armor further out.** Marked monsters wear better pieces the further from home they live.
 - **Better loot:** four new levels of treasure in fights and chests. Marked monsters drop scales, greater runes and worn netherite armor.
 - **13 new advancements** in a chapter of their own: The World Wakes.
