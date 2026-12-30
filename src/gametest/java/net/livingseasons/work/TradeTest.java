@@ -78,6 +78,10 @@ public class TradeTest implements FabricClientGameTest {
 			if ("roost".matches(PART)) {
 				roost(context, server);
 			}
+			if ("photo".equals(PART)) {
+				photo(context, server);
+				return;
+			}
 			if ("walk".equals(PART)) {
 				server.runCommand("gamemode creative @p");
 				page(context, new TradeAsk(Items.WHEAT, false, 256));
@@ -224,6 +228,39 @@ public class TradeTest implements FabricClientGameTest {
 		p.level().addFreshEntity(d);
 		d.setOrderedToSit(true);
 		return d;
+	}
+
+	/** Only on request: the roost and the stall, from close by. */
+	private void photo(ClientGameTestContext context, TestServerContext server) {
+		on(server, p -> {
+			DragonKind[] kinds = DragonKind.values();
+			dragon(p, p, kinds[2], 0.8f, 5.5, 6.5, "Frost");
+			dragon(p, p, kinds[3], 0.35f, 1, 5, "Moss").setHealth(3);
+			dragon(p, p, kinds[1], 1.1f, -1.5, 8, "Ember").setHealth(5);
+			hire(p, Job.DRAGON_KEEPER, Items.BRUSH, roost);
+			hire(p, Job.TRADER, Items.AIR, stall);
+			return 0;
+		});
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(40);
+		page(context, new RoostAsk(-1, -1));
+		shot(context, "roost_page", false);
+		page(context, new TradeAsk(Items.WHEAT, false, 256));
+		page(context, new TradeAsk(Items.LANTERN, true, 16));
+		shot(context, "trade_page", false);
+		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+		context.runOnClient(mc -> mc.options.fov().set(60));
+		int[][] views = {{2, 5, -8, 0, 22}, {10, 4, -5, 35, 18}, {-6, 4, -4, -40, 18}};
+		for (int round = 0; round < 2; round++) {
+			for (int i = 0; i < 3; i++) {
+				view(server, views[i][0], views[i][1], views[i][2], views[i][3], views[i][4]);
+				context.waitTicks(70);
+				shot(context, "photo_roost_" + round + "_" + i, true);
+			}
+			server.runCommand("tp @p %.1f %.1f %.1f %d %d".formatted(stall.getX() - 3.5, stall.getY() + 0.8, stall.getZ() - 6.5, -25, 8));
+			context.waitTicks(20);
+			shot(context, "photo_stall_" + round, true);
+		}
 	}
 
 	private void roost(ClientGameTestContext context, TestServerContext server) {

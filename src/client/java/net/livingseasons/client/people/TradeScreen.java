@@ -101,7 +101,7 @@ public final class TradeScreen extends BookScreen {
 		void drawInBook(GuiGraphicsExtractor g) {
 			super.drawInBook(g);
 			if (chosen()) {
-				g.outline(bookX + 1, bookY + 1, 16, 16, edge());
+				g.outline(bookX, bookY, 18, 18, edge());
 			} else if (!lit()) {
 				g.fill(bookX + 1, bookY + 1, bookX + 17, bookY + 17, 0x70D8C49A);
 			}
