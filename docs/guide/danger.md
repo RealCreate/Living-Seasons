@@ -50,7 +50,7 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
   | C | 8.5 times | 4.1 times |
 
 - **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in the color of one of the seven kinds, and spread the more you hurt them. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
-![A zombie with the mark of an ember dragon breathes at a player](../pictures/dragon-marks-breath.jpg)
+![The cracks of a marked zombie flare up before it breathes at a player](../pictures/dragon-marks-breath.jpg)
 
 - **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up. It breathes where you stood last.
 - **Better loot.** Four new levels of treasure, in fights and in chests. Marked monsters drop scales of their kind, dragon scales, greater runes and worn netherite armor.
