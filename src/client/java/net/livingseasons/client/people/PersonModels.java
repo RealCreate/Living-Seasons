@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 
 /** What people wear over the body of the game's villager. Positions on the sheets must match tools/people/build_people.py. */
 final class PersonModels {
-	static final ModelLayerLocation DRESS = layer("dress"), TUNIC = layer("tunic"), SMALL = layer("small_clothes"), HAIR = layer("hair"), SMALL_HAIR = layer("small_hair"), GEAR = layer("gear");
+	static final ModelLayerLocation DRESS = layer("dress"), TUNIC = layer("tunic"), SMALL = layer("small_clothes"), HAIR = layer("hair"), SMALL_HAIR = layer("small_hair"), GEAR = layer("gear"), ARMS = layer("arms");
 
 	private PersonModels() {
 	}
@@ -74,6 +74,53 @@ final class PersonModels {
 		return LayerDefinition.create(mesh, 64, 64);
 	}
 
+	/** Arms that aren't folded, from the same places on the sheets as those that are. */
+	static LayerDefinition arms() {
+		MeshDefinition mesh = new MeshDefinition();
+		body(mesh, 0);
+		mesh.getRoot().addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(44, 22).addBox(-3, -2, -2, 4, 8, 4).texOffs(40, 38).addBox(-3, 6, -2, 4, 4, 4), PartPose.offset(-5, 2, 0));
+		mesh.getRoot().addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(44, 22).addBox(-1, -2, -2, 4, 8, 4).texOffs(40, 38).addBox(-1, 6, -2, 4, 4, 4), PartPose.offset(5, 2, 0));
+		return LayerDefinition.create(mesh, 64, 64);
+	}
+
+	static final class Arms extends VillagerModel {
+		private final ModelPart right, left;
+
+		Arms(ModelPart root) {
+			super(root);
+			right = root.getChild("right_arm");
+			left = root.getChild("left_arm");
+		}
+
+		@Override
+		public void setupAnim(VillagerRenderState state) {
+			super.setupAnim(state);
+			PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
+			if (shown == null) {
+				return;
+			}
+			float walk = net.minecraft.util.Mth.cos(state.walkAnimationPos * 0.6662f) * state.walkAnimationSpeed, turn = state.yRot * net.minecraft.util.Mth.DEG_TO_RAD, nod = state.xRot * net.minecraft.util.Mth.DEG_TO_RAD;
+			if (shown.arms() == 3) {
+				right.yRot = -0.1f + turn;
+				right.xRot = -net.minecraft.util.Mth.HALF_PI + nod;
+				left.xRot = -0.94f + nod;
+				left.yRot = turn - 0.4f;
+				left.zRot = net.minecraft.util.Mth.HALF_PI;
+				return;
+			}
+			right.xRot = -walk - 0.25f;
+			left.xRot = walk;
+			if (shown.swing() > 0 && shown.arms() == 1) {
+				right.xRot = -2.2f + 1.9f * shown.swing();
+			}
+		}
+
+		void toHand(com.mojang.blaze3d.vertex.PoseStack pose) {
+			root.translateAndRotate(pose);
+			right.translateAndRotate(pose);
+		}
+	}
+
 	/** The model is drawn when the frame ends, so there is one for each way it can look. */
 	static final class Gear {
 		private final Piece[] pieces = new Piece[3];
@@ -108,8 +155,8 @@ final class PersonModels {
 			head.getChild("crown").visible = what == 0;
 			head.getChild("helmet").visible = what == 1;
 			plate.visible = what != 1;
-			sleeves.visible = what == 0;
 			PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
+			sleeves.visible = what == 0 && (shown == null || shown.arms() == 0);
 			if (what == 0 && shown != null && shown.office() == 2) {
 				head.getChild("brim").visible = false;
 				head.getChild("crown").visible = false;

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/logs","display":{"icon":{"id":"minecraft:stone_bricks"},"title":"Written in Stone","description":"Finish a stone wall","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

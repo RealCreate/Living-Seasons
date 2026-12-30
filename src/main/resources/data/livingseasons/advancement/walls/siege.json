@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/defender","display":{"icon":{"id":"minecraft:iron_sword"},"title":"At the Gates","description":"Beat an army that came to your wall","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

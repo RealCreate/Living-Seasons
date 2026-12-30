@@ -224,10 +224,15 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 
 	// ---------------------------------------------------------------- what it takes
 
-	private record Price(@Nullable Stuff stuff, float much) {
+	/** What a block takes, or null if it costs nothing. */
+	public record Price(@Nullable Stuff stuff, float much) {
 	}
 
 	private static final Map<Block, Price> PRICES = new java.util.concurrent.ConcurrentHashMap<>();
+
+	public static Price priceOf(Block block) {
+		return PRICES.computeIfAbsent(block, Blueprint::price);
+	}
 
 	private static Price price(Block block) {
 		BlockState state = block.defaultBlockState();
@@ -386,7 +391,7 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 	}
 
 	/** What the land has by itself, and what may go for a building. */
-	private static boolean isLand(ServerLevel level, BlockPos at) {
+	public static boolean isLand(ServerLevel level, BlockPos at) {
 		BlockState there = level.getBlockState(at);
 		return level.getBlockEntity(at) == null && (there.isAir() || there.canBeReplaced() || there.is(BlockTags.LEAVES) || there.is(BlockTags.LOGS) || there.is(BlockTags.DIRT) || there.is(BlockTags.GRASS_BLOCKS)
 			|| there.is(BlockTags.FLOWERS) || WorldgenBlocks.isNatural(there) || there.is(Blocks.DIRT_PATH) || there.is(Blocks.SCAFFOLDING));

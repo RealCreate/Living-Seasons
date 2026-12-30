@@ -168,6 +168,8 @@ There is a lot in the mod. This is what you use each part for:
 6. **Scales of the seven kinds** of dragon that you raise. Each kind guards against its own element.
 7. **Elder scales.** A whole set brings you back from a deadly blow.
 
+Old armor goes into the [rune mill](skills.md#rune-mill): it gives part of the material, the runes and the scales back.
+
 ## Your weapon, from iron to elder
 
 <img src="../pictures/dragon-tools.png" alt="Swords of every kind and level, and other tools" width="480">
@@ -188,6 +190,6 @@ Tools go the same way.
 - **The four [season bosses](danger.md#the-season-bosses)** come back stronger every year, and their hearts raise a season weapon up to level X.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 844 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 873 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

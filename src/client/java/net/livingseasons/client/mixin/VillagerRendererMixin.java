@@ -10,11 +10,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,8 +30,15 @@ public abstract class VillagerRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/npc/villager/Villager;Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;F)V", at = @At("TAIL"))
 	private void livingseasons$person(Villager villager, VillagerRenderState state, float partial, CallbackInfo ci) {
 		Person person = People.of(villager);
+		int arms = person == null || villager.isBaby() ? 0 : Work.arms(villager);
+		ItemStackRenderState held = null;
+		if (arms > 0) {
+			held = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(held, villager.getMainHandItem(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, villager);
+			state.heldItem.clear();
+		}
 		state.setData(PeopleClient.SHOWN, person == null ? null : new PeopleClient.Shown(person, villager.getAttachedOrElse(Mayors.OFFICE, 0),
-			PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.HEAD)), PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.CHEST)), villager.getSwingAnimation(partial)));
+			PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.HEAD)), PeopleClient.metal(villager.getItemBySlot(EquipmentSlot.CHEST)), villager.getSwingAnimation(partial), arms, held));
 		Minecraft client = Minecraft.getInstance();
 		if (person != null && state.nameTag == null && !villager.isInvisible() && !client.gui.hud.isHidden() && client.crosshairPickEntity == villager) {
 			state.nameTag = livingseasons$title(villager, person);

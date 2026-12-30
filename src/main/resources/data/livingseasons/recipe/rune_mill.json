@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"G": "minecraft:grindstone",
+		"D": "livingseasons:rune_dust",
+		"S": "minecraft:stone_bricks"
+	},
+	"pattern": [
+		"IGI",
+		"SDS",
+		"SSS"
+	],
+	"result": {
+		"id": "livingseasons:rune_mill"
+	}
+}

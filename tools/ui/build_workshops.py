@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draws the screens of the dragon forge and the rune table: their backgrounds, the fire, and the parts they share.
+"""Draws the screens of the dragon forge, the rune table and the rune mill: their backgrounds, the fire, and the parts they share.
 
 Run from anywhere: python3 tools/ui/build_workshops.py   (needs Pillow and numpy)
 Drawn at half size and doubled, like everything in build_ui.py. Positions must match client/workshop/*.java,
-DragonForgeScreen.java and CarvingScreen.java.
+DragonForgeScreen.java, CarvingScreen.java and MillScreen.java.
 """
 import math
 
@@ -194,7 +194,8 @@ def glyph(d, x, y, i, color):
                 d.point((x + c, y + r), fill=color)
 
 
-def rune_table():
+def slate_wall():
+    """What the rune table and the rune mill share: a wall of slate in a golden frame, with the rack on its left."""
     im = Image.new("RGB", (256, 128))
     d = ImageDraw.Draw(im)
     own = np.random.default_rng(12)
@@ -226,6 +227,11 @@ def rune_table():
     for _ in range(130):
         x, y = int(own.integers(RACK[0] + 2, RACK[2] - 3)), int(own.integers(RACK[1] + 2, RACK[3] - 2))
         d.line((x, y, x + int(own.integers(0, 3)), y), fill=SLATE[3])
+    return im, d
+
+
+def rune_table():
+    im, d = slate_wall()
     plate(d, MIDDLE, SLATE, (20, 24, 38))
     circle(im)
     sheet(im, SHEET, 33, (GOLD_L, GOLD, GOLD, GOLD_D))
@@ -264,6 +270,59 @@ def circle(im):
     for i in range(24):
         a = 2 * math.pi * (i + 0.5) / 24
         glyph(d, round(cx + 27 * math.cos(a)) - 1, round(cy + 27 * math.sin(a)) - 1, i * 5, RUNE[2] if i % 2 else RUNE[3])
+
+
+STONE = ((196, 192, 184), (164, 160, 154), (138, 134, 130), (112, 108, 108), (80, 77, 82), (52, 50, 58))
+
+
+def mill():
+    im, d = slate_wall()
+    plate(d, MIDDLE, SLATE, (24, 28, 42))
+    millstone(im)
+    sheet(im, SHEET, 47, (GOLD_L, GOLD, GOLD, GOLD_D))
+    finish(im, "mill")
+
+
+def millstone(im):
+    """A great millstone seen from above. Its furrows glow toward the middle, where the armor lies."""
+    l, t, r, b = MIDDLE
+    cx, cy = (l + r) / 2, 52.0
+    yy, xx = np.mgrid[0:im.height, 0:im.width]
+    dx, dy = xx - cx, yy - cy
+    far = np.hypot(dx, dy)
+    turn = (np.arctan2(dy, dx) / (2 * math.pi) * 10 + far * 0.035) % 1
+    dither = BAYER[yy % 4, xx % 4]
+    own = np.random.default_rng(8)
+    px = np.array(im)
+    box = (yy > t + 1) & (yy < b - 1) & (xx > l + 1) & (xx < r - 1)
+    # Lit from the top left.
+    light = np.clip(np.floor(2.1 + (dx + dy) / 42 + dither * 0.9 - 0.2 + own.random(far.shape) * 0.5), 1, 4).astype(int)
+    tones = np.array(STONE, np.uint8)
+    body = box & (far < 32.5)
+    px[body] = tones[light[body]]
+    width = 1.6 / np.maximum(far, 1) * 10 / (2 * math.pi)
+    groove = body & (far > 17) & (far < 30) & (turn < width)
+    edge = body & (far > 17) & (far < 30) & (turn >= width) & (turn < width * 1.7)
+    px[edge] = tones[0]
+    near = groove & (far + dither * 5 < 25)
+    px[groove] = tones[5]
+    px[near] = RUNE[2]
+    px[body & (far > 31.2)] = tones[5]
+    px[body & (abs(far - 30.4) < 0.6)] = tones[1]
+    # The eye of the stone: dark, in a ring of gold.
+    px[box & (far < 16.8)] = GOLD_D
+    px[box & (far < 16) & (dx + dy < 6)] = GOLD
+    px[box & (far < 15)] = (26, 34, 56)
+    px[box & (far < 13) & (dither < 0.5)] = (38, 54, 90)
+    px[box & (far < 10)] = (44, 64, 108)
+    im.paste(Image.fromarray(px), (0, 0))
+    d = ImageDraw.Draw(im)
+    # Grit that has fallen out below it.
+    for _ in range(60):
+        x = int(cx + own.normal(0, 15))
+        y = int(own.integers(87, 92))
+        if l + 2 < x < r - 2:
+            d.point((x, y), fill=STONE[int(own.integers(1, 4))] if own.random() < 0.7 else RUNE[1])
 
 
 def parts():
@@ -321,5 +380,6 @@ def parts():
 if __name__ == "__main__":
     forge()
     rune_table()
+    mill()
     fire()
     parts()

@@ -109,6 +109,7 @@ Marauders march in four clans, one for each season: Thorn in spring, Cinder in s
 - A warning tells you who comes and from where, 90 seconds before they arrive. They attack in waves, and the bar at the top shows how many are left.
 - They grow stronger the further out you are, and pay better there: emeralds, runes, diamonds and experience.
 - **They break no blocks, harm no villagers and trample no fields.** In a village that likes you, your victory also raises your reputation.
+- Is there a [wall](villagers.md#walls-and-defenders) around your home village? Then they march to one of its gates and have to break it first.
 - They come only while you play in the overworld at the surface, never in creative mode or on peaceful, and never while you stand still for long. `/army off` stops them for good.
 
 ## A dragon for a village

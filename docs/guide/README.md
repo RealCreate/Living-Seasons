@@ -22,7 +22,7 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 
 ## Villages and quests
 
-- **[Villagers](villagers.md)**: families, your home village, workers, building and growing, reputation, quests, trading, caravans, robber camps, guides and guards
+- **[Villagers](villagers.md)**: families, your home village, workers, building and growing, walls and defenders, reputation, quests, trading, caravans, robber camps, guides and guards
 - **[Quests, companions and armies](quests.md)**: the story, season challenges, your band, the armies that come, and dragons for villages
 
 ## Skills and dragons

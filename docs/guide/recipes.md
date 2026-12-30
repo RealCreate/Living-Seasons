@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -19,6 +19,17 @@ The **rune table** is Minecraft's enchanting table with a new name and a new boo
 </table>
 
 Any rune gives its dust. What you carve at the table, and what each step takes, is in [the guide about runes](skills.md#runes).
+
+## Rune mill
+
+The **rune mill** takes armor apart into its material and its runes. [What comes back](skills.md#rune-mill)
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/rune_mill.png" alt="Rune Mill" width="250"></td>
+<td><b>Rune Mill</b><br>2 × Iron Ingot, Grindstone, Rune Dust, 5 × Stone Bricks<br><i>Turns armor you don't need back into material, runes and dragon scales</i></td>
+</tr>
+</table>
 
 ## Cart
 

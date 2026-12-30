@@ -89,6 +89,32 @@ public final class RoadTrips {
 		return false;
 	}
 
+	/** Where roads that are known by now cross the edge of a square of land, at the height of the road. Never waits. */
+	public static List<net.minecraft.core.BlockPos> crossings(ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox land) {
+		RoadNetwork roads = VillageRoads.network(level);
+		if (roads == null) {
+			return List.of();
+		}
+		Set<Road> near = new java.util.LinkedHashSet<>();
+		for (int cx = land.minX() - 1 >> 4; cx <= land.maxX() + 1 >> 4; cx++) {
+			for (int cz = land.minZ() - 1 >> 4; cz <= land.maxZ() + 1 >> 4; cz++) {
+				near.addAll(roads.known(cx, cz));
+			}
+		}
+		List<net.minecraft.core.BlockPos> out = new ArrayList<>();
+		for (Road road : near) {
+			boolean before = false;
+			for (int i = 0; i < road.length; i++) {
+				boolean in = road.x[i] >= land.minX() && road.x[i] <= land.maxX() + 1 && road.z[i] >= land.minZ() && road.z[i] <= land.maxZ() + 1;
+				if (i > 0 && in != before && road.kind[i] != Road.TUNNEL) {
+					out.add(new net.minecraft.core.BlockPos((int) Math.floor(road.x[i]), road.y[i], (int) Math.floor(road.z[i])));
+				}
+				before = in;
+			}
+		}
+		return out;
+	}
+
 	/** Every trip that comes within some blocks of a place, each in one direction only. */
 	public static CompletableFuture<List<Trip>> passing(ServerLevel level, double x, double z, double within) {
 		RoadNetwork roads = VillageRoads.network(level);

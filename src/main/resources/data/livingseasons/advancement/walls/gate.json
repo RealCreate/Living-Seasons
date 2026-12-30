@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/begin","display":{"icon":{"id":"minecraft:oak_fence_gate"},"title":"Use the Front Door","description":"Choose a place for one more gate","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

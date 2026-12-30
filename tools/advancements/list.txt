@@ -677,6 +677,12 @@ minecart | rails | minecart | goal | Rattle and Roll | Ride a minecart for 2,000
 pots | bricks | flower_pot | task | A Bit of Green | Plant 10 flower pots | mc/custom/pot_flower x 10 | flower_pot x 8
 ender_chest | beacon | ender_chest | goal | The Same Chest, Everywhere | Make an ender chest | mc/crafted/ender_chest | ender_eye x 4
 fireworks | target | firework_rocket | goal | Harvest Night | Launch 50 firework rockets | mc/used/firework_rocket x 50 | gunpowder x 32
+mill | enchant | livingseasons:rune_mill | task | Back to Bits | Take a piece of armor apart at a rune mill | mill | amethyst_shard x 8
+mill_many | mill | iron_chestplate | goal | Secondhand Steel | Take 50 pieces of armor apart | mill x 50 | iron_block x 4
+mill_kinds | mill | golden_chestplate | goal | A Coat of Every Kind | Take apart leather, copper, chainmail, iron, gold, diamond and netherite armor | mill/leather, mill/copper, mill/chainmail, mill/iron, mill/gold, mill/diamond, mill/netherite | livingseasons:ender_amber x 2
+mill_runes | mill_many | livingseasons:rune | challenge | The Stones Remember | Get 100 runes back out of armor | mill_runes x 100 | experience_bottle x 48
+mill_whole | mill_kinds | diamond_chestplate | goal | Not a Crumb Lost | Give armor without a scratch the flawless grind | mill_whole | livingseasons:ender_amber
+mill_scales | mill_whole | livingseasons:dragon_scale | challenge | Dragon in Pieces | Take armor with dragon scales apart | mill_scales | livingseasons:dragon_scale x 3
 workshop_done | beacon | netherite_upgrade_smithing_template | challenge | Master Builder of the Realm | Finish every other page of this chapter | chapter | netherite_ingot x 2
 
 @ pack | Room for Everything | Pack light, they said. | livingseasons:traveler_backpack | spruce_planks
@@ -773,7 +779,7 @@ fisher | hire | fishing_rod | task | Gone Fishing, Paid | Hire a fisher | hired/
 gatherer | hire | sweet_berries | task | A Basket and Good Eyes | Hire a gatherer | hired/gatherer | glow_berries x 16
 herder | hire | shears | task | Good with Animals | Hire an animal keeper | hired/herder | lead x 4
 storekeeper | hire | writable_book | goal | Ask Me Where Anything Is | Hire a storekeeper | hired/storekeeper | barrel x 6
-all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/storekeeper, hired/miner, hired/smith, hired/builder | diamond x 6
+all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/defender, hired/storekeeper, hired/miner, hired/smith, hired/builder | diamond x 6
 post | - | livingseasons:work_post | task | This Spot, Please | Put up a Work Post | work/post | livingseasons:work_post x 2
 storehouse | post | livingseasons:storehouse_plans | goal | Raise the Roof | Build a storehouse from plans | work/storehouse | chest x 8
 desk | post | livingseasons:storekeeper_desk | task | A Place for Everything | Give your village a storehouse | work/desk | barrel x 4
@@ -872,6 +878,31 @@ day_short | - | clock | task | Early Weekend | Give your people a short working 
 day_long | - | campfire | task | No Rest for the Weary | Ask your people for a long working day | family/day_long | torch x 32
 people | born_many | emerald | challenge | Everybody Knows Your Name | Live in a village of a hundred people | max/people x 100 | diamond x 16
 hearts_done | people | nether_star | challenge | And They Lived Happily | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
+@ walls | Stone and Watchfire | Something worth keeping is worth a wall. | iron_bars | stone_bricks
+begin | - | oak_fence | task | Good Fences | Have your builders begin a wall around your home village | wall/begin | oak_log x 32
+fence | begin | ladder | task | Make Good Neighbors | Finish a fence with watchtowers | walled/fence | torch x 32
+logs | begin | spruce_log | goal | Knock on Wood | Finish a log wall | walled/logs | iron_ingot x 16
+stone | logs | stone_bricks | goal | Written in Stone | Finish a stone wall | walled/stone | iron_block x 2
+towers | stone | iron_bars | challenge | None Shall Pass | Finish a city wall with towers | walled/towers | diamond x 12
+long | logs | string | goal | It Goes On and On | Have a wall 400 blocks long | max/wall x 400 | leather_boots + bread x 16
+longest | long | map | challenge | Visible from the Moon | Have a wall 900 blocks long | max/wall x 900 | diamond_block
+gate | begin | oak_fence_gate | task | Use the Front Door | Choose a place for one more gate | wall/gate | lantern x 4
+moved | begin | iron_shovel | task | One Size Up | Move your wall to a new border | wall/moved | cobblestone x 64
+inner | moved | bricks | goal | Walls Within Walls | Keep the old wall and finish a new one around it | wall/inner | golden_apple
+defender | - | bow | task | Who Goes There? | Hire a defender | hired/defender | arrow x 32
+defenders | defender | shield | goal | The Night's Watch Is Full | Have ten defenders | max/defenders x 10 | iron_chestplate + iron_helmet
+slew | defender | arrow | task | Not on My Watch | See a defender beat a monster | wall/slew | arrow x 32
+slew_many | slew | skeleton_skull | goal | Let Them Come | See your defenders beat 100 monsters | wall/slew x 100 | emerald_block
+soldiers | defender | livingseasons:war_horn | task | All Hands to the Wall | Send your own soldiers to the wall | wall/soldiers | cooked_beef x 16
+siege | defender | iron_sword | goal | At the Gates | Beat an army that came to your wall | wall/siege | golden_carrot x 16
+sieges | siege | iron_axe | challenge | They Never Learn | Beat ten armies at your wall | wall/siege x 10 | diamond x 16
+held | siege | iron_door | goal | You Shall Not Pass Either | Beat an army before it breaks your gate | wall/held | golden_apple x 2
+held_many | held | obsidian | challenge | The Gate Still Stands | Beat five armies before they break your gate | wall/held x 5 | enchanted_golden_apple
+broken | siege | oak_planks | task | They Could Have Knocked | See an army break your gate | wall/broken | oak_log x 32
+mended | broken | iron_ingot | task | Hinges, Meet Hammer | Have a gate mended | wall/mended | iron_ingot x 8
+marauders | slew | crossbow | goal | Return to Sender | See your defenders beat 50 marauders | wall/slew_marauder x 50 | diamond x 8
+walls_done | towers | nether_star | challenge | Safe and Sound | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16

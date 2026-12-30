@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/begin","display":{"icon":{"id":"minecraft:iron_shovel"},"title":"One Size Up","description":"Move your wall to a new border","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

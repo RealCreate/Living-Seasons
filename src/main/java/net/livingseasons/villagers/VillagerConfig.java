@@ -131,6 +131,14 @@ public final class VillagerConfig {
 	/** How far builders may dig in or fill up, in blocks. */
 	public int buildingUneven = 5;
 
+	/** Builders put walls around a home village. Multiplies what they take: 1 is everything that is in them, 0 makes them free. */
+	public boolean walls = true;
+	public float wallCost = 0.5f;
+	/** The gates shut at night and when enemies come near. They always open for players. */
+	public boolean gatesShut = true;
+	/** Multiplies how much a gate endures before an army breaks it. */
+	public float gateStrength = 1f;
+
 	public static void load() {
 		Path path = FabricLoader.getInstance().getConfigDir().resolve(LivingSeasons.MOD_ID + "-villagers.json");
 		try {
@@ -193,6 +201,8 @@ public final class VillagerConfig {
 		mostHomes = Math.clamp(mostHomes, 0, 500);
 		mostSites = Math.clamp(mostSites, 1, 50);
 		buildingCost = Math.clamp(buildingCost, 0f, 20f);
+		wallCost = Math.clamp(wallCost, 0f, 20f);
+		gateStrength = Math.clamp(gateStrength, 0.01f, 1000f);
 		buildingUneven = Math.clamp(buildingUneven, 0, 10);
 	}
 }

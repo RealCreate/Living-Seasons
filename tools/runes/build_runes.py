@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds everything about carving runes that is not code: the rune stones, dust, the rune table, recipes and the
+"""Builds everything about carving runes that is not code: the rune stones, dust, the rune table, the rune mill, recipes and the
 enchantments that get something else above their old limit.
 
 Run from anywhere: python3 tools/runes/build_runes.py   (needs Pillow and numpy)
@@ -178,6 +178,83 @@ def items():
             "fallback": entries[0]["model"]}})
 
 
+def mill():
+    """Two round millstones on a carved foot, with runes that glow in the lower one and a golden pin through both."""
+    glow = ((214, 240, 255), (120, 190, 246), (62, 116, 190))
+    foot = stone(SLATE, 21)
+    for i in range(16):
+        for x, y, c in ((i, 0, SLATE[0]), (0, i, SLATE[1]), (i, 15, SLATE[4]), (15, i, SLATE[4])):
+            foot.putpixel((x, y), (*c, 255))
+    side = stone(SLATE, 22)
+    for x in range(16):
+        for y, c in ((9, SLATE[0]), (15, SLATE[4]), (10, GOLD[1 if x % 4 else 0]), (11, GOLD[3])):
+            side.putpixel((x, y), (*c, 255))
+    # The upper stone, seen from above: furrows that lead what is ground to its edge.
+    light = ((186, 184, 178), (160, 157, 152), (136, 133, 130), (112, 109, 108), (84, 81, 84))
+    top = stone(light, 23)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            far = float(np.hypot(dx, dy))
+            turn = (np.arctan2(dy, dx) / (2 * np.pi) * 8 + far * 0.09) % 1
+            if far > 2.4 and turn < 0.2:
+                top.putpixel((x, y), (*light[4], 255))
+            elif far > 2.4 and turn < 0.36:
+                top.putpixel((x, y), (*light[0], 255))
+            if far < 2.4:
+                top.putpixel((x, y), (*GOLD[0 if dx + dy < -1 else 1 if dx + dy < 1 else 2], 255))
+            if far < 1:
+                top.putpixel((x, y), (*GOLD[3], 255))
+    rim = stone(light, 24)
+    for x in range(16):
+        rim.putpixel((x, 0), (*light[0], 255))
+        for y in range(16):
+            if x % 4 == 1:
+                rim.putpixel((x, y), (*light[4], 255))
+    marks = Image.new("RGBA", (16, 16))
+    for k, rows in enumerate((("#.", "##", "#."), (".#", "##", "#."), ("##", ".#", "##"), ("#.", "##", ".#"))):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c == "#":
+                    marks.putpixel((1 + k * 4 + x, 12 + y), (*glow[(x + y + k) % 2], 255))
+    for name, im in (("foot", foot), ("side", side), ("top", top), ("rim", rim), ("runes", marks)):
+        save(ASSETS / f"textures/block/rune_mill_{name}.png", im)
+
+    def box(a, b, up, sides, down="#foot", light_=0, only=None):
+        (x0, y0, z0), (x1, y1, z1) = a, b
+        uvs = {"up": (x0, z0, x1, z1), "down": (x0, z0, x1, z1), "north": (x0, 16 - y1, x1, 16 - y0), "south": (x0, 16 - y1, x1, 16 - y0),
+               "east": (z0, 16 - y1, z1, 16 - y0), "west": (z0, 16 - y1, z1, 16 - y0)}
+        out = {"from": list(a), "to": list(b), "faces": {f: {"uv": [min(16, max(0, v)) for v in uv], "texture": up if f == "up" else down if f == "down" else sides}
+            for f, uv in uvs.items() if only is None or f in only}}
+        return out | ({"light_emission": light_} if light_ else {})
+
+    around = ("north", "south", "east", "west")
+    elements = [box((1, 0, 1), (15, 7, 15), "#foot", "#side"), box((0.95, 0, 0.95), (15.05, 4, 15.05), "#runes", "#runes", light_=12, only=around)]
+    # Round stones: two boxes across each other.
+    elements += [box((2, 7, 4), (14, 12, 12), "#top", "#rim", "#rim"), box((4, 7, 2), (12, 11.98, 14), "#top", "#rim", "#rim"),
+                 box((3, 7, 3), (13, 11.96, 13), "#top", "#rim", "#rim"), box((7, 11, 7), (9, 14, 9), "#pin", "#pin", "#pin"),
+                 # The handle.
+                 box((11, 12, 3.5), (12.5, 16, 5), "#wood", "#wood", "#wood")]
+    write(ASSETS / "models/block/rune_mill.json", {"parent": "minecraft:block/block", "textures": {"particle": "livingseasons:block/rune_mill_foot", "pin": "minecraft:block/gold_block",
+        "wood": "minecraft:block/spruce_planks", **{k: f"livingseasons:block/rune_mill_{k}" for k in ("foot", "side", "top", "rim", "runes")}}, "elements": elements})
+    write(ASSETS / "blockstates/rune_mill.json", {"variants": {f"facing={f}": {"model": "livingseasons:block/rune_mill"} | ({"y": y} if y else {})
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    write(ASSETS / "items/rune_mill.json", {"model": {"type": "minecraft:model", "model": "livingseasons:block/rune_mill"}})
+    write(DATA / "livingseasons/loot_table/blocks/rune_mill.json", {"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"},
+        "entries": [{"type": "minecraft:item", "name": "livingseasons:rune_mill"}], "rolls": 1}], "random_sequence": "livingseasons:blocks/rune_mill"})
+    write(DATA / "livingseasons/recipe/rune_mill.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+        "key": {"I": "minecraft:iron_ingot", "G": "minecraft:grindstone", "D": "livingseasons:rune_dust", "S": "minecraft:stone_bricks"},
+        "pattern": ["IGI", "SDS", "SSS"], "result": {"id": "livingseasons:rune_mill"}})
+    write(DATA / "livingseasons/advancement/recipes/rune_mill.json", {"parent": "minecraft:recipes/root", "criteria": {
+        "has_part": {"conditions": {"items": [{"items": ["livingseasons:rune_dust", "livingseasons:rune", "minecraft:grindstone"]}]}, "trigger": "minecraft:inventory_changed"},
+        "has_the_recipe": {"conditions": {"recipes": "livingseasons:rune_mill"}, "trigger": "minecraft:recipe_unlocked"}},
+        "requirements": [["has_the_recipe", "has_part"]], "rewards": {"recipes": ["livingseasons:rune_mill"]}})
+    tag = DATA / "minecraft/tags/block/mineable/pickaxe.json"
+    values = json.loads(tag.read_text())["values"]
+    if "livingseasons:rune_mill" not in values:
+        tag.write_text(json.dumps({"replace": False, "values": values + ["livingseasons:rune_mill"]}, indent=2) + "\n")
+
+
 def recipes():
     for rune, dust_ in (("rune", "rune_dust"), ("greater_rune", "greater_rune_dust")):
         write(DATA / f"livingseasons/recipe/{dust_}.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
@@ -222,6 +299,7 @@ def names():
 
 items()
 table()
+mill()
 recipes()
 enchantments()
 names()
