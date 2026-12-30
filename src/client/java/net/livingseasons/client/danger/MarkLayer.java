@@ -33,6 +33,8 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 	/** Those whose texture is half as high. */
 	private static final Set<String> FLAT = Set.of("skeleton", "stray", "bogged", "parched", "wither_skeleton", "spider", "cave_spider", "enderman");
 	private static final Identifier HORN = texture("horn");
+	/** Rings along a horn that sweeps out, back and up: x, y, z and how thick, in pixels of the model. */
+	private static final float[][] HORNS = {{3.4f, -6.6f, -1.2f, 1.5f}, {5.6f, -7.8f, 0, 1.25f}, {6.9f, -9.8f, 1.6f, 0.95f}, {6.7f, -12f, 3, 0.6f}, {5.9f, -13.8f, 3.4f, 0.12f}};
 	private final Identifier scales, glow;
 
 	private MarkLayer(RenderLayerParent<S, M> renderer, boolean flat) {
@@ -84,31 +86,33 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 		float pulse = 0.72f + 0.28f * Mth.sin(state.ageInTicks * 0.09f);
 		out.order(1).submitModel(getParentModel(), state, stack, RenderTypes.entityCutout(scales), light, overlay, dark, null, state.outlineColor);
 		out.order(2).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucentEmissive(glow), LightCoordsUtil.FULL_BRIGHT, overlay, ARGB.color(pulse, 0xFF000000 | ARGB.linearLerp(0.3f, color, 0xFF000000 | kind.hot)), null, state.outlineColor);
+		int bone = ARGB.linearLerp(0.55f, color, 0xFF1C1428), bright = 0xFF000000 | kind.hot;
 		if (getParentModel() instanceof HumanoidModel<?> model) {
 			stack.pushPose();
 			model.head.translateAndRotate(stack);
 			for (int side = -1; side <= 1; side += 2) {
 				int s = side;
 				out.order(1).submitCustomGeometry(stack, RenderTypes.entityCutout(HORN), (pose, buffer) -> {
-					// Three pieces, each thinner than the last, that sweep back.
-					box(pose, buffer, s * 3.4f, -8.4f, -1.5f, 1.3f, 1.6f, dark, light, overlay);
-					box(pose, buffer, s * 4.2f, -10f, -0.4f, 1.0f, 1.6f, dark, light, overlay);
-					box(pose, buffer, s * 4.6f, -11.4f, 1.2f, 0.65f, 1.4f, color, LightCoordsUtil.FULL_BRIGHT, overlay);
+					for (int i = 1; i < HORNS.length; i++) {
+						// The tip glows.
+						boolean tip = i == HORNS.length - 1;
+						piece(pose, buffer, s, HORNS[i - 1], HORNS[i], tip ? bright : bone, tip ? LightCoordsUtil.FULL_BRIGHT : light, overlay);
+					}
 				});
 			}
 			stack.popPose();
 		}
 	}
 
-	/** A box around x, z with its middle at y, in pixels of the model. */
-	private static void box(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float half, float high, int color, int light, int overlay) {
-		float x0 = (x - half) / 16, x1 = (x + half) / 16, y0 = (y - high) / 16, y1 = (y + high) / 16, z0 = (z - half) / 16, z1 = (z + half) / 16;
-		quad(pose, buffer, color, light, overlay, 0, 0, -1, x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0);
-		quad(pose, buffer, color, light, overlay, 0, 0, 1, x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1);
-		quad(pose, buffer, color, light, overlay, -1, 0, 0, x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1);
-		quad(pose, buffer, color, light, overlay, 1, 0, 0, x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0);
-		quad(pose, buffer, color, light, overlay, 0, -1, 0, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0);
-		quad(pose, buffer, color, light, overlay, 0, 1, 0, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1);
+	/** One piece of a horn, from ring to ring. */
+	private static void piece(PoseStack.Pose pose, VertexConsumer buffer, int side, float[] from, float[] to, int color, int light, int overlay) {
+		int[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+		for (int i = 0; i < 4; i++) {
+			int[] a = corners[i], b = corners[(i + 1) % 4];
+			quad(pose, buffer, color, light, overlay, side * (a[0] + b[0]) / 2f, 0, (a[1] + b[1]) / 2f,
+				side * (to[0] + a[0] * to[3]) / 16, to[1] / 16, (to[2] + a[1] * to[3]) / 16, side * (to[0] + b[0] * to[3]) / 16, to[1] / 16, (to[2] + b[1] * to[3]) / 16,
+				side * (from[0] + b[0] * from[3]) / 16, from[1] / 16, (from[2] + b[1] * from[3]) / 16, side * (from[0] + a[0] * from[3]) / 16, from[1] / 16, (from[2] + a[1] * from[3]) / 16);
+		}
 	}
 
 	private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int color, int light, int overlay, float nx, float ny, float nz, float... p) {

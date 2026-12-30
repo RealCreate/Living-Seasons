@@ -53,10 +53,15 @@ public class StrongerWorldTest implements FabricClientGameTest {
 		}
 		String difficulty = SeasonsConfig.INSTANCE.difficulty;
 		SeasonsConfig.INSTANCE.difficulty = "normal";
-		// LS_PART=look takes only the pictures, rules leaves them out.
+		// LS_PART=look takes only the pictures, rules leaves them out, scene takes some in real land.
 		String part = System.getenv().getOrDefault("LS_PART", "");
-		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+		try (TestSingleplayerContext sp = part.equals("scene") ? context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("4242")).create()
+			: context.worldBuilder().create()) {
 			TestServerContext server = sp.getServer();
+			if (part.equals("scene")) {
+				scene(context, sp);
+				return;
+			}
 			for (String c : new String[]{"gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
 				"gamerule natural_health_regeneration false", "time set midnight", "weather clear", "difficulty normal", "setworldspawn 0 " + Y + " 0", "gamemode survival @p"}) {
 				server.runCommand(c);
@@ -311,11 +316,93 @@ public class StrongerWorldTest implements FabricClientGameTest {
 			return 0;
 		});
 		picture(context, server, "marks_night", x + 0.5, Y + 1.4, 1.5, 6);
-		server.runCommand("time set noon");
-		picture(context, server, "marks_day", x + 0.5, Y + 1.4, 1.5, 6);
-		server.runCommand("time set midnight");
 		picture(context, server, "marks_close", x - 3.2, Y + 0.6, 4.8, 4);
+		picture(context, server, "marks_close2", x + 3.7, Y + 0.6, 4.8, 4);
 		server.runCommand("kill @e[type=!player]");
+	}
+
+	/** The most even open ground around here. */
+	private static int[] flat(ServerLevel level, int x, int z) {
+		int[] best = {x, z};
+		int least = Integer.MAX_VALUE;
+		for (int cx = x - 72; cx <= x + 72; cx += 6) {
+			for (int cz = z - 72; cz <= z + 72; cz += 6) {
+				int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+				boolean dry = true;
+				for (int dx = -6; dx <= 9; dx += 3) {
+					for (int dz = -4; dz <= 14; dz += 3) {
+						int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, cx + dx, cz + dz);
+						low = Math.min(low, top);
+						high = Math.max(high, top);
+						dry &= level.getFluidState(new net.minecraft.core.BlockPos(cx + dx, top - 1, cz + dz)).isEmpty();
+					}
+				}
+				if (dry && low > level.getMinY() + 1 && high - low < least) {
+					least = high - low;
+					best = new int[]{cx, cz};
+				}
+			}
+		}
+		log("ground at " + best[0] + " " + best[1] + ", uneven by " + least);
+		return best;
+	}
+
+	/** In real land at dusk: a player against marked monsters, one of them breathing. */
+	private static void scene(ClientGameTestContext context, TestSingleplayerContext sp) {
+		TestServerContext server = sp.getServer();
+		for (String c : new String[]{"gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "weather clear", "time set 12650", "difficulty normal"}) {
+			server.runCommand(c);
+		}
+		String[] at = System.getenv().getOrDefault("LS_AT", "2000,1500").split(";");
+		for (int i = 0; i < at.length; i++) {
+			int nearX = Integer.parseInt(at[i].split(",")[0]), nearZ = Integer.parseInt(at[i].split(",")[1]);
+			server.runCommand("gamemode spectator @p");
+			server.runCommand("tp @p " + nearX + " 200 " + nearZ);
+			context.waitTicks(100);
+			int[] flat = on(server, p -> flat(p.level(), nearX, nearZ));
+			int x = flat[0], z = flat[1];
+			Bot anna = server.computeOnServer(s -> Bot.join(s, "Anna"));
+			double y = on(server, p -> {
+				ServerLevel level = p.level();
+				for (int k = 0; k < 9; k++) {
+					level.getChunk((x >> 4) + k % 3 - 1, (z >> 4) + k / 3 - 1);
+				}
+				Function<int[], Integer> top = d -> level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + d[0], z + d[1]);
+				anna.player().teleportTo(level, x + 1.5, top.apply(new int[]{1, 0}), z + 0.5, java.util.Set.of(), 0, 0, true);
+				anna.player().setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+				anna.player().setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE));
+				anna.player().addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 2000, 9, true, false));
+				String[] who = {"zombie", "skeleton", "husk", "enderman", "spider"};
+				int[][] where = {{0, 5}, {2, 8}, {-4, 4}, {-2, 9}, {-5, 7}};
+				for (int k = 0; k < who.length; k++) {
+					Mob mob = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(who[k])).create(level, EntitySpawnReason.COMMAND);
+					mob.snapTo(x + where[k][0] + 0.5, top.apply(where[k]), z + where[k][1] + 0.5, 180, 0);
+					mob.setYBodyRot(180);
+					mob.setYHeadRot(180);
+					mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+					mob.setNoAi(k > 0);
+					level.addFreshEntity(mob);
+					DragonMarks.give(mob, DragonKind.of(new int[]{1, 2, 5, 0, 3}[k]));
+					Fights.setFought(mob, 20);
+					if (k == 0) {
+						mob.setTarget(anna.player());
+					}
+				}
+				return (double) top.apply(new int[]{4, -3});
+			});
+			on(server, p -> p.teleportTo(p.level(), x + 6, y + 0.9, z + 0.2, java.util.Set.of(), 52, 6, true)); // not a command: the closest player would be Anna
+			net.livingseasons.test.TestCompat.waitForChunksRender(sp);
+			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+			for (int k = 0; k < 8; k++) {
+				context.waitTicks(4);
+				context.takeScreenshot(TestScreenshotOptions.of("scene_" + i + "_" + k).withSize(1708, 960));
+			}
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+			server.runCommand("kill @e[type=!player]");
+			server.runOnServer(s -> anna.leave());
+			context.waitTicks(20);
+		}
 	}
 
 	private static void pose(ServerLevel level, String type, double x, double z, DragonKind kind) {
