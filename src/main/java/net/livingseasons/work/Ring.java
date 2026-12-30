@@ -258,19 +258,20 @@ final class Ring {
 
 	/** Looks at the land around a border. Where the wall stood before, it remembers what was there. @return null while not all of it can be seen */
 	static int @Nullable [] measure(ServerLevel level, BoundingBox border, Kind kind, List<Ring> known) {
+		// Where a wall stands already, the land is what it was before that: over its whole width, or it would be in its own way.
 		Map<Long, Integer> before = new HashMap<>();
 		for (Ring ring : known) {
 			for (int side = 0; side < 4; side++) {
 				for (int s = 0; s < ring.length(side); s++) {
-					BlockPos p = ring.at(side, s, 3, 0);
-					before.put(BlockPos.asLong(p.getX(), 0, p.getZ()), ring.ground[ring.index(side, s)]);
+					for (int d = -4; d <= 7; d++) {
+						remember(before, ring.at(side, s, d, 0), ring.ground[ring.index(side, s)]);
+					}
 				}
 			}
 			for (int c = 0; c < 4; c++) {
-				for (int u = 1; u <= 4; u++) {
-					for (int v = 1; v <= 4; v++) {
-						BlockPos p = corner(ring.border, c, u, v, 0);
-						before.put(BlockPos.asLong(p.getX(), 0, p.getZ()), ring.ground[ring.cornerIndex(c)]);
+				for (int u = 1; u <= 7; u++) {
+					for (int v = 1; v <= 7; v++) {
+						remember(before, corner(ring.border, c, u, v, 0), ring.ground[ring.cornerIndex(c)]);
 					}
 				}
 			}
@@ -307,6 +308,18 @@ final class Ring {
 			out[i] = (most & 3) == BLOCKED ? most & ~3 : most;
 		}
 		return out;
+	}
+
+	private static void remember(Map<Long, Integer> before, BlockPos p, int ground) {
+		// There was no wall where something was in its way, so one has to look again.
+		if ((ground & 3) != BLOCKED) {
+			before.put(BlockPos.asLong(p.getX(), 0, p.getZ()), ground);
+		}
+	}
+
+	/** How many places along a side have no wall, because something is in its way. */
+	int gaps(int side) {
+		return (int) java.util.stream.IntStream.range(0, length(side)).filter(s -> is(index(side, s), BLOCKED)).count();
 	}
 
 	private static int join(int a, int b) {

@@ -550,11 +550,9 @@ public class WallTest implements FabricClientGameTest {
 			for (Bot b : bots) {
 				b.told.clear();
 			}
-			Walls.Siege siege = null;
-			while (siege == null || !siege.isAt(wall(p).ring.before(wall(p).ring.gates.getFirst(), 2.5))) {
-				siege = Walls.siege(p.level(), town, p.level().getRandom());
-				check(siege != null, "There is a gate to go to");
-			}
+			Walls.Siege siege = Walls.siege(p.level(), town, p.level().getRandom());
+			check(siege != null, "There is a gate to go to");
+			siege.alarm();
 			check(siege.strike(99999) && !siege.holds(), "The gate breaks");
 			siege.won();
 			return 0;
@@ -562,7 +560,7 @@ public class WallTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		on(server, p -> {
 			log("Anna heard " + anna.told + ", Ben " + ben.told);
-			check(anna.told.isEmpty() && !ben.told.isEmpty(), "Those who live here hear of it");
+			check(anna.told.stream().noneMatch(m -> m.startsWith("Your gate")) && ben.told.stream().anyMatch(m -> m.startsWith("Your gate")), "Those who live here hear of it");
 			for (ServerPlayer one : List.of(p, ben.player())) {
 				check(net.livingseasons.deeds.Deeds.count(one, "wall/broken") == 1 && net.livingseasons.deeds.Deeds.count(one, "wall/siege") == 1 && net.livingseasons.deeds.Deeds.count(one, "wall/held") == 0, "It counts for " + one.getScoreboardName());
 			}
@@ -589,6 +587,7 @@ public class WallTest implements FabricClientGameTest {
 		log("Mended after " + t);
 		check(t < 4000, "A builder mends the gate: " + on(server, p -> Work.workers(p.level(), town.id()).stream().map(v -> v.blockPosition().toShortString() + " " + Work.doing(v).getString()).toList()));
 		until(context, server, true, "Open by day again");
+		List<Integer> gaps = on(server, p -> gaps(p));
 		// Ben decides as well, also while the first player has a page open.
 		on(server, p -> {
 			tell(ben, new WallAsk(WallAsk.Wish.GATE, 0, spot.getX(), spot.getZ()));
@@ -596,6 +595,7 @@ public class WallTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		check(on(server, p -> wall(p).ring.gates.size()) == gates - 1, "Ben takes a gate away");
+		check(on(server, p -> gaps(p)).equals(gaps), "The rest of the wall stays as it is: " + on(server, p -> gaps(p)) + " gaps after " + gaps);
 		on(server, p -> {
 			for (Bot b : bots) {
 				b.leave();
@@ -620,6 +620,10 @@ public class WallTest implements FabricClientGameTest {
 		return p.level().getEntitiesOfClass(Marauder.class, p.getBoundingBox().inflate(160));
 	}
 
+	private List<Integer> gaps(ServerPlayer p) {
+		return java.util.stream.IntStream.range(0, 4).mapToObj(wall(p).ring::gaps).toList();
+	}
+
 	/** The border moves, and the wall after it. */
 	private void move(ClientGameTestContext context, TestServerContext server, Kind kind) {
 		server.runCommand("time set 2000");
@@ -627,6 +631,8 @@ public class WallTest implements FabricClientGameTest {
 		Growth g = growth(server);
 		boolean room = g.border().getXSpan() < g.widest(true);
 		int by = room ? 8 : -8;
+		List<Integer> gaps = on(server, p -> gaps(p));
+		log("Gaps " + gaps);
 		log("Moving, from " + b + " widest " + g.widest(true));
 		context.runOnClient(mc -> ClientPlayNetworking.send(new net.livingseasons.work.BuildPayloads.GrowAsk(net.livingseasons.work.BuildPayloads.GrowAsk.Wish.BORDER, b.minX(), b.minZ(), b.maxX() + by, b.maxZ())));
 		context.waitTicks(15);
@@ -636,6 +642,7 @@ public class WallTest implements FabricClientGameTest {
 		ask(context, new WallAsk(WallAsk.Wish.BUILD, kind.ordinal()));
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		check(on(server, p -> !wall(p).old.isEmpty() && !wall(p).isWhole()), "A new one, and the old one goes");
+		check(on(server, p -> gaps(p)).equals(gaps), "The old wall is not in the way of the new one: " + on(server, p -> gaps(p)) + " gaps after " + gaps);
 		log("It takes " + on(server, p -> java.util.Arrays.stream(Stuff.values()).map(s -> Walls.lacks(wall(p), s)).toList()) + " more");
 		rest(server);
 		down(server);

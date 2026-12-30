@@ -835,10 +835,15 @@ public class PeopleTest implements FabricClientGameTest {
 			for (int i = -1; i <= 1; i++) {
 				server.runCommand("summon villager " + (x + i + 0.5) + " " + y + " " + (z + 0.5) + " {Silent:1b}");
 			}
+			// A golem of the village that passes below is one too many for them, as it always was in Minecraft.
+			server.runCommand("kill @e[type=iron_golem]");
 			server.runCommand("summon zombie " + (x + 0.5) + " " + y + " " + (z + 4.5) + " {Silent:1b,PersistenceRequired:1b}");
 			AABB farm = new AABB(x - 16, y - 2, z - 16, x + 17, y + 14, z + 17);
 			on(server, p -> {
-				p.level().getEntitiesOfClass(Villager.class, farm).forEach(v -> v.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LAST_SLEPT, p.level().getGameTime()));
+				p.level().getEntitiesOfClass(Villager.class, farm).forEach(v -> {
+					v.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LAST_SLEPT, p.level().getGameTime());
+					v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.GOLEM_DETECTED_RECENTLY);
+				});
 				return 0;
 			});
 			int golem = wait(context, server, 1800, p -> !p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, farm).isEmpty());
