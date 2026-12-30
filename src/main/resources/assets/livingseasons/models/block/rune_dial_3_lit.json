@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "livingseasons:block/rune_dial_3_lit",
+    "end": "livingseasons:block/rune_dial_side"
+  }
+}

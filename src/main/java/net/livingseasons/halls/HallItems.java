@@ -30,6 +30,7 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -55,7 +56,14 @@ public final class HallItems {
 	public static final Item HORN = register("frost_horn", Relics.Horn::new, relic());
 	public static final Item KEY = register("waymakers_key", Relics.Key::new, relic());
 
+	/** The signs of the houses, for banners. */
+	private static final Map<House, Item> PATTERNS = new EnumMap<>(House.class);
+
 	static {
+		for (House house : House.values()) {
+			TagKey<BannerPattern> tag = TagKey.create(Registries.BANNER_PATTERN, LivingSeasons.id("pattern_item/" + house.id));
+			PATTERNS.put(house, register(house.id + "_banner_pattern", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, all -> all.lookupOrThrow(Registries.BANNER_PATTERN).getOrThrow(tag))));
+		}
 		for (House house : House.FOUR) {
 			SEALS.put(house, register(house.id + "_seal", Told::new, new Item.Properties().rarity(Rarity.RARE).stacksTo(16).fireResistant()));
 		}
@@ -94,6 +102,7 @@ public final class HallItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			SEALS.values().forEach(output::accept);
 			output.accept(FOURFOLD_SEAL);
+			PATTERNS.values().forEach(output::accept);
 		});
 		Item egg = register("hall_guard_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(HallGuard.TYPE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(egg));

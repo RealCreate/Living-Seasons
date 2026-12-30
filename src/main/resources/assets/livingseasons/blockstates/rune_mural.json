@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "sign=0": {
+      "model": "livingseasons:block/rune_mural_0"
+    },
+    "sign=1": {
+      "model": "livingseasons:block/rune_mural_1"
+    },
+    "sign=2": {
+      "model": "livingseasons:block/rune_mural_2"
+    },
+    "sign=3": {
+      "model": "livingseasons:block/rune_mural_3"
+    }
+  }
+}

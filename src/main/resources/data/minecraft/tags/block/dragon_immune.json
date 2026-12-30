@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "livingseasons:star_altar"
+    "livingseasons:star_altar",
+    "livingseasons:hall_bars",
+    "livingseasons:closed_gate",
+    "livingseasons:rune_dial"
   ]
 }

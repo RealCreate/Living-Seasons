@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "livingseasons:carved_stone",
+  "key": {
+    "S": "minecraft:polished_blackstone_bricks",
+    "M": "livingseasons:ember_slag"
+  },
+  "pattern": [
+    "SSS",
+    "SMS",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:carved_cinder_stone",
+    "count": 8
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "livingseasons:carved_stone",
+  "key": {
+    "S": "minecraft:packed_ice",
+    "M": "livingseasons:eternal_ice"
+  },
+  "pattern": [
+    "SSS",
+    "SMS",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:carved_frost_stone",
+    "count": 8
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "livingseasons:block/hall_vent_hollow"
+  }
+}
