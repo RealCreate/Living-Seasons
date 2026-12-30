@@ -87,7 +87,7 @@ public final class Festive {
 			if (server.getTickCount() % 8 == 0) {
 				server.getPlayerList().getPlayers().forEach(LightsItem::tick);
 			}
-			if (server.getTickCount() % 200 == 57) {
+			if (server.getTickCount() % 100 == 57) {
 				decorate(server);
 			}
 		});
@@ -163,7 +163,7 @@ public final class Festive {
 	}
 
 	private static boolean hang(ServerLevel level, Villager v) {
-		for (BlockPos at : BlockPos.betweenClosed(v.blockPosition().offset(-3, -1, -3), v.blockPosition().offset(3, 2, 3))) {
+		for (BlockPos at : BlockPos.betweenClosed(v.blockPosition().offset(-6, -2, -6), v.blockPosition().offset(6, 3, 6))) {
 			BlockState state = level.getBlockState(at);
 			if (!DoorBlock.isWoodenDoor(state) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.UPPER) {
 				continue;
