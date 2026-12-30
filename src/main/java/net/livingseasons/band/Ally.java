@@ -269,8 +269,12 @@ public class Ally extends PathfinderMob implements RangedAttackMob {
 		return post != null ? post.closerToCenterThan(mob.position(), reach) : mob.distanceToSqr(player) < reach * reach;
 	}
 
-	/** Whether this mob is part of something that a player built, such as the zombie of an iron farm. */
+	/** Whether this mob is part of something that a player built, such as the zombie of an iron farm. Marauders have a name too, but nobody keeps them. */
 	public static boolean isKept(Mob mob) {
+		return !(mob instanceof Marauder) && isKeptMob(mob);
+	}
+
+	private static boolean isKeptMob(Mob mob) {
 		return mob.isPassenger() && !(mob.getVehicle() instanceof Mob) || mob.hasCustomName() || mob.isNoAi() || mob.isLeashed()
 			|| mob.level() instanceof ServerLevel level && !Fights.hasRoom(level, mob);
 	}

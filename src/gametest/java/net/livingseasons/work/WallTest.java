@@ -12,6 +12,7 @@ import net.livingseasons.people.Growth;
 import net.livingseasons.people.HomeVillages;
 import net.livingseasons.people.Mayors;
 import net.livingseasons.people.People;
+import net.livingseasons.test.Bot;
 import net.livingseasons.test.SmokeTest;
 import net.livingseasons.test.TestCompat;
 import net.livingseasons.villagers.Towns;
@@ -44,7 +45,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 
-/** The wall of a home village: how it is built, its gates, those who defend it, an army before it, and how it moves with the border. LS_KIND picks one, LS_PART=look only builds it. */
+/** The wall of a home village: how it is built, its gates, those who defend it, an army before it, and how it moves with the border. LS_KIND picks one, LS_PART=look only builds it, LS_PART=move only moves it, LS_PART=players has more than one player. */
 public class WallTest implements FabricClientGameTest {
 	private Town town;
 	private TestSingleplayerContext world;
@@ -70,12 +71,20 @@ public class WallTest implements FabricClientGameTest {
 			arrive(context, server);
 			Map<BlockPos, BlockState> before = on(server, p -> land(p.level()));
 			begin(context, server, kind);
-			if (!part.equals("look") && !part.equals("siege")) {
+			if (part.equals("move")) {
+				rest(server);
+				whole(server, kind);
+				move(context, server, kind);
+				gone(context, server, before);
+				log("All done");
+				return;
+			}
+			if (!part.equals("look") && !part.equals("siege") && !part.equals("players")) {
 				byHand(context, server);
 			}
 			rest(server);
 			whole(server, kind);
-			if (!part.equals("siege")) {
+			if (!part.equals("siege") && !part.equals("players")) {
 				look(context, server);
 			}
 			if (part.equals("look")) {
@@ -83,6 +92,11 @@ public class WallTest implements FabricClientGameTest {
 				return;
 			}
 			gates(context, server);
+			if (part.equals("players")) {
+				players(context, server);
+				log("All done");
+				return;
+			}
 			defenders(context, server);
 			if (!part.equals("quiet")) {
 				siege(context, server);
@@ -494,6 +508,114 @@ public class WallTest implements FabricClientGameTest {
 		check(on(server, p -> watch(p).size()) >= 1, "Defenders live on");
 	}
 
+	/** Anna is a stranger, Ben moves in too. */
+	private void players(ClientGameTestContext context, TestServerContext server) {
+		Bot[] bots = on(server, p -> new Bot[] {Bot.join(p.level().getServer(), "Anna"), Bot.join(p.level().getServer(), "Ben")});
+		Bot anna = bots[0], ben = bots[1];
+		on(server, p -> {
+			for (Bot b : bots) {
+				b.player().setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				b.player().addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 99999, 4));
+				Vec3 in = wall(p).ring.before(wall(p).ring.gates.getFirst(), -20);
+				b.player().teleportTo(p.level(), in.x, in.y, in.z, java.util.Set.of(), 0, 0, true);
+			}
+			Villages.founder(ben.player(), town, 950);
+			check(HomeVillages.request(ben.player(), town).equals("yes"), "Ben moves in too");
+			check(HomeVillages.residents(p.level().getServer(), town.id()).size() == 2, "Two live here");
+			return 0;
+		});
+		// Only who lives here decides about the wall.
+		int gates = on(server, p -> wall(p).ring.gates.size());
+		BlockPos spot = on(server, p -> BlockPos.containing(wall(p).ring.before(wall(p).ring.gates.getFirst(), 0)));
+		on(server, p -> {
+			tell(anna, new WallAsk(WallAsk.Wish.DOWN));
+			tell(anna, new WallAsk(WallAsk.Wish.GATE, 0, spot.getX(), spot.getZ()));
+			tell(anna, new WallAsk(WallAsk.Wish.BUILD, 0));
+			return 0;
+		});
+		context.waitTicks(5);
+		check(on(server, p -> wall(p).isWhole() && wall(p).ring.gates.size() == gates), "A stranger changes nothing");
+		// The gate opens for both of them while the first player is far from it.
+		server.runCommand("time set 18000");
+		stand(server, 0, -40);
+		until(context, server, false, "Shut at night");
+		for (Bot b : bots) {
+			put(server, b, 0, 3);
+			until(context, server, true, "Open for " + b.name);
+			put(server, b, 0, 24);
+			until(context, server, false, "Shut behind " + b.name);
+		}
+		// It breaks: both who live here hear of it, and the stranger does not.
+		on(server, p -> {
+			for (Bot b : bots) {
+				b.told.clear();
+			}
+			Walls.Siege siege = null;
+			while (siege == null || !siege.isAt(wall(p).ring.before(wall(p).ring.gates.getFirst(), 2.5))) {
+				siege = Walls.siege(p.level(), town, p.level().getRandom());
+				check(siege != null, "There is a gate to go to");
+			}
+			check(siege.strike(99999) && !siege.holds(), "The gate breaks");
+			siege.won();
+			return 0;
+		});
+		context.waitTicks(5);
+		on(server, p -> {
+			log("Anna heard " + anna.told + ", Ben " + ben.told);
+			check(anna.told.isEmpty() && !ben.told.isEmpty(), "Those who live here hear of it");
+			for (ServerPlayer one : List.of(p, ben.player())) {
+				check(net.livingseasons.deeds.Deeds.count(one, "wall/broken") == 1 && net.livingseasons.deeds.Deeds.count(one, "wall/siege") == 1 && net.livingseasons.deeds.Deeds.count(one, "wall/held") == 0, "It counts for " + one.getScoreboardName());
+			}
+			check(net.livingseasons.deeds.Deeds.count(anna.player(), "wall/siege") == 0, "Not for a stranger");
+			return 0;
+		});
+		// A builder mends it by day.
+		server.runCommand("time set 2000");
+		on(server, p -> {
+			Villager v = HomeVillages.people(p.level().getServer(), town.id()).stream().filter(o -> !o.isBaby() && !Mayors.isMayor(o)).findFirst().orElseThrow();
+			v.setAttached(Work.WORKER, new Worker(Job.BUILDER, Map.of(Job.BUILDER, 9000), false, -1));
+			v.setAttached(Work.TOOL, new ItemStack(Items.IRON_AXE));
+			v.stopSleeping();
+			for (Stuff s : Stuff.values()) {
+				wall(p).give(s, 500);
+			}
+			return 0;
+		});
+		int t = 0;
+		while (!on(server, p -> wall(p).health.stream().allMatch(h -> h == Walls.most(wall(p).ring))) && t < 4000) {
+			context.waitTicks(20);
+			t += 20;
+		}
+		log("Mended after " + t);
+		check(t < 4000, "A builder mends the gate: " + on(server, p -> Work.workers(p.level(), town.id()).stream().map(v -> v.blockPosition().toShortString() + " " + Work.doing(v).getString()).toList()));
+		until(context, server, true, "Open by day again");
+		// Ben decides as well, also while the first player has a page open.
+		on(server, p -> {
+			tell(ben, new WallAsk(WallAsk.Wish.GATE, 0, spot.getX(), spot.getZ()));
+			return 0;
+		});
+		context.waitTicks(5);
+		check(on(server, p -> wall(p).ring.gates.size()) == gates - 1, "Ben takes a gate away");
+		on(server, p -> {
+			for (Bot b : bots) {
+				b.leave();
+			}
+			return 0;
+		});
+	}
+
+	private static void tell(Bot bot, WallAsk ask) {
+		bot.player().connection.handleCustomPayload(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(ask));
+	}
+
+	private void put(TestServerContext server, Bot bot, int gate, double out) {
+		on(server, p -> {
+			Vec3 at = wall(p).ring.before(wall(p).ring.gates.get(gate), out);
+			bot.player().teleportTo(p.level(), at.x, at.y, at.z, java.util.Set.of(), 0, 0, true);
+			return 0;
+		});
+	}
+
 	private static List<Marauder> marauders(ServerPlayer p) {
 		return p.level().getEntitiesOfClass(Marauder.class, p.getBoundingBox().inflate(160));
 	}
@@ -519,6 +641,26 @@ public class WallTest implements FabricClientGameTest {
 		down(server);
 		whole(server, kind);
 		see(context, server, on(server, p -> wall(p).ring.gates.getFirst()), 24, 14, 14, "wall_moved");
+		// Nothing of the new one went with the old one, also a while later.
+		whole(server, kind);
+		// And the player sees the same.
+		Map<BlockPos, BlockState> all = on(server, p -> {
+			Map<BlockPos, BlockState> out = new HashMap<>();
+			wall(p).ring.all().keySet().forEach(at -> out.put(at, p.level().getBlockState(at)));
+			return out;
+		});
+		Map<String, Integer> other = context.computeOnClient(mc -> {
+			Map<String, Integer> out = new TreeMap<>();
+			all.forEach((at, is) -> {
+				BlockState seen = mc.level.getBlockState(at);
+				if (mc.level.isLoaded(at) && seen != is) {
+					out.merge(is.getBlock().getDescriptionId() + " seen as " + seen.getBlock().getDescriptionId(), 1, Integer::sum);
+				}
+			});
+			return out;
+		});
+		log("Seen otherwise: " + other + " of " + all.size());
+		check(other.isEmpty(), "The player sees the wall as it is");
 	}
 
 	private void down(TestServerContext server) {

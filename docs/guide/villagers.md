@@ -188,7 +188,7 @@ Press **V**, **Home village**, **Growing**, **Wall**. The wall goes along the bo
 
 ![Defenders on the wall](../pictures/village-defenders.jpg)
 
-**Defenders** are a job like any other, from step Hamlet on. Give them bows and they stand on the wall. Give them swords and they guard the gates. Half of them watch by day, half by night, and all of them come when an army does. They leave the monsters in your farms alone.
+**Defenders** are a job like any other, from step Hamlet on. Give them bows and they stand on the wall. Give them swords and they guard the gates and strike through the bars. Half of them watch by day, half by night, and all of them come when an army does. They leave the monsters in your farms alone.
 
 **Armies march to a gate** and strike it until it breaks. They break nothing else. Fight them before that, with your defenders on the wall and your own soldiers beside them: **My Soldiers** sends them to their places. Builders mend a broken gate. With cheats on, `/army call` tests your wall.
 

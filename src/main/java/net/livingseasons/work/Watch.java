@@ -43,7 +43,7 @@ import java.util.List;
  * when an army does.
  */
 final class Watch {
-	private static final int SHOOTS = 28, STRIKES = 12;
+	private static final int SHOOTS = 28, STRIKES = 12, THROUGH = 5;
 
 	private final Hand hand;
 	private final Villager self;
@@ -228,8 +228,8 @@ final class Watch {
 		Ring ring = wall != null && wall.isWhole() ? wall.ring : null;
 		List<Mob> near = hand.level.getEntitiesOfClass(Mob.class, new AABB(self.position(), self.position()).inflate(reach, bow ? 20 : 5, reach), m -> isFoe(m, bow));
 		// Whoever stands right before the grate can be reached through it.
-		return near.stream().filter(m -> ring == null || !ring.isOutside(m.getX(), m.getZ())).sorted(Comparator.comparingDouble(self::distanceToSqr)).limit(6)
-			.filter(m -> ring != null && ring.isOutside(m.position()) && m.distanceToSqr(self) < 100 || self.hasLineOfSight(m) || bow && lean(m) != null).findFirst().orElse(null);
+		return near.stream().filter(m -> ring == null || !ring.isOutside(m.getX(), m.getZ()) || m.distanceToSqr(self) < THROUGH * THROUGH).sorted(Comparator.comparingDouble(self::distanceToSqr)).limit(6)
+			.filter(m -> ring != null && ring.isOutside(m.position()) || self.hasLineOfSight(m) || bow && lean(m) != null).findFirst().orElse(null);
 	}
 
 	/** Over the edge of the wall, for those who stand right below it: the place they shoot from, or null if that doesn't help. */
