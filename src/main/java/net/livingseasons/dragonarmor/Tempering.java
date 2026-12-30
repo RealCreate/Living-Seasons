@@ -40,7 +40,7 @@ public final class Tempering {
 	/** Nobody gets here by playing. It keeps the numbers of a command from running over. */
 	static final int MOST = 100_000;
 	/** Battle scrap in a piece without a scratch. Mobs leave theirs well worn. */
-	private static final int SCRAP = 16;
+	private static final int SCRAP = 24;
 	/** A new look comes with this many steps. The heart of a boss is what it takes. */
 	public static final int LOOK = 10;
 	private static final int BOSS = 5;

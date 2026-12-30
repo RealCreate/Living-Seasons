@@ -200,7 +200,7 @@ public class TemperTest implements FabricClientGameTest {
 			ItemStack mined = new ItemStack(Items.NETHERITE_HELMET), won = mined.copy();
 			won.set(Tempering.WON, Unit.INSTANCE);
 			check(back(mined, 2, DragonArmor.BATTLE_SCRAP) == 0, "Mined netherite gives no battle scrap");
-			check(back(won, 2, DragonArmor.BATTLE_SCRAP) == 16 && back(won, 0, DragonArmor.BATTLE_SCRAP) == 8 && back(won, 2, Items.NETHERITE_SCRAP) == 4, "Won armor must give battle scrap beside its material");
+			check(back(won, 2, DragonArmor.BATTLE_SCRAP) == 24 && back(won, 0, DragonArmor.BATTLE_SCRAP) == 12 && back(won, 2, Items.NETHERITE_SCRAP) == 4, "Won armor must give battle scrap beside its material");
 			won.setDamageValue(won.getMaxDamage() - 1);
 			check(back(won, 0, DragonArmor.BATTLE_SCRAP) == 1, "Won armor is never for nothing");
 			// Steps 1 to 10 took 1 + 1 + 1 + 1 + 2 + 2 + 2 + 2 + 2 + 3 = 17 scrap, 4 and 6 ice, and a heart.
@@ -230,8 +230,19 @@ public class TemperTest implements FabricClientGameTest {
 	private static void wins(TestServerContext server) {
 		int fought = kills(server, 20), farmed = kills(server, -1);
 		System.out.println("[LivingSeasonsTest] temper: " + fought + " pieces from 500 fights, " + farmed + " from a farm");
-		check(fought > 0, "Fights far out must give netherite armor that was won");
+		check(fought > 2, "Fights far out must give netherite armor that was won");
 		check(farmed == 0, "A farm must not give any");
+	}
+
+	/** Many wins at one place count as a farm, so each of these is the first there. */
+	private static void forget() {
+		try {
+			var wins = Fights.class.getDeclaredField("WINS");
+			wins.setAccessible(true);
+			((java.util.Map<?, ?>) wins.get(null)).clear();
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
 	}
 
 	private static int kills(TestServerContext server, int danger) {
@@ -239,6 +250,7 @@ public class TemperTest implements FabricClientGameTest {
 			var box = p.getBoundingBox().inflate(12);
 			int won = 0;
 			for (int i = 0; i < 500; i++) {
+				forget();
 				Zombie zombie = EntityTypes.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);
 				zombie.setPos(4.5, Y, 4.5);
 				zombie.setNoAi(true);
