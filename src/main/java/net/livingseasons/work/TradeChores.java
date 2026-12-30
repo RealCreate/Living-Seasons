@@ -112,7 +112,10 @@ final class TradeChores {
 
 		@Override
 		boolean begin(Hand hand) {
-			ways(hand.level, hand.town());
+			// Only asks. What comes of it is taken once everything is packed.
+			if (!WAYS.containsKey(hand.town())) {
+				ways(hand.level, hand.town());
+			}
 			return true;
 		}
 

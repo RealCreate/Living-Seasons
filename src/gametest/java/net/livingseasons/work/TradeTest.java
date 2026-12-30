@@ -78,6 +78,24 @@ public class TradeTest implements FabricClientGameTest {
 			if ("roost".matches(PART)) {
 				roost(context, server);
 			}
+			if ("walk".equals(PART)) {
+				server.runCommand("gamemode creative @p");
+				page(context, new TradeAsk(Items.WHEAT, false, 256));
+				context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
+				on(server, p -> {
+					Villager v = hire(p, Job.TRADER, Items.AIR, stall);
+					v.teleportTo(place.getX() - 1 + 0.5, place.getY() + 1, place.getZ() - 20 + 0.5);
+					return 0;
+				});
+				server.runCommand("tp @p %d %d %d 160 10".formatted(place.getX() - 5, place.getY(), place.getZ() - 6));
+				context.waitTicks(100);
+				shot(context, "walk", true);
+				for (int i = 0; i < 8; i++) {
+					log(on(server, p -> Work.doing(worker(p, Job.TRADER)).getString() + " at " + worker(p, Job.TRADER).blockPosition() + way(worker(p, Job.TRADER))));
+					context.waitTicks(40);
+				}
+				return;
+			}
 			if (!"trade".matches(PART)) {
 				log("All done");
 				return;
@@ -349,7 +367,13 @@ public class TradeTest implements FabricClientGameTest {
 			i++;
 		}
 		int at = i;
-		server.runCommand("gamemode spectator @p");
+		// Not as a spectator: they see no carts, because nobody should be there to see them.
+		server.runCommand("gamemode creative @p");
+		on(server, p -> {
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			return 0;
+		});
 		server.runCommand("tp @p %d %d %d".formatted((int) way.x()[at], way.y()[at] + 12, (int) way.z()[at]));
 		context.waitTicks(150);
 		on(server, p -> market(p).errands.getFirst().walked = at);
@@ -439,13 +463,18 @@ public class TradeTest implements FabricClientGameTest {
 		int t = 0;
 		while (!on(server, done::test)) {
 			if (job != null && t % 400 == 0) {
-				log("  " + on(server, p -> Work.doing(worker(p, job)).getString() + " at " + worker(p, job).blockPosition()));
+				log("  " + on(server, p -> Work.doing(worker(p, job)).getString() + " at " + worker(p, job).blockPosition() + way(worker(p, job))));
 			}
 			check(t < most, what + ", but not after " + t);
 			context.waitTicks(10);
 			t += 10;
 		}
 		log(what + " after " + t);
+	}
+
+	private static String way(Villager v) {
+		var path = v.getNavigation().getPath();
+		return path == null ? ", no path" : ", path to " + path.getEndNode() + (path.canReach() ? "" : ", which is not " + path.getTarget());
 	}
 
 	private static void page(ClientGameTestContext context, net.minecraft.network.protocol.common.custom.CustomPacketPayload ask) {

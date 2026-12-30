@@ -296,6 +296,11 @@ final class Hand {
 			brain.addActivity(LABOR, ImmutableList.of(), Set.of(), Set.of());
 			brain.setActiveActivityIfPossible(LABOR);
 		}
+		// Without a profession they would run to every free barrel they see instead, also to one they can't get to.
+		if (brain.hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE)) {
+			self.releasePoi(MemoryModuleType.POTENTIAL_JOB_SITE);
+			brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+		}
 		ItemStack tool = fittingTool();
 		if (!ItemStack.isSameItemSameComponents(self.getMainHandItem(), tool)) {
 			self.setItemSlot(EquipmentSlot.MAINHAND, tool.copy());
