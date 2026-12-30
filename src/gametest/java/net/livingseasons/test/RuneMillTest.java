@@ -456,10 +456,10 @@ public class RuneMillTest implements FabricClientGameTest {
 			"setblock -2 " + (Y + 3) + " 5 lantern[hanging=true]", "setblock 2 " + (Y + 3) + " 5 lantern[hanging=true]", "setblock 4 " + (Y + 2) + " 5 amethyst_cluster[facing=up]",
 			"summon armor_stand -2.2 " + Y + " 4.3 {Rotation:[155f,0f],ShowArms:1b,equipment:{head:{id:\"minecraft:iron_helmet\"},chest:{id:\"minecraft:iron_chestplate\"},legs:{id:\"minecraft:iron_leggings\"},feet:{id:\"minecraft:iron_boots\"}}}",
 			"summon armor_stand 2.2 " + Y + " 4.3 {Rotation:[205f,0f],ShowArms:1b,equipment:{head:{id:\"minecraft:netherite_helmet\"},chest:{id:\"minecraft:netherite_chestplate\"},legs:{id:\"minecraft:diamond_leggings\"},feet:{id:\"minecraft:diamond_boots\"}}}",
-			"tp @p 1.3 " + Y + " -0.9 22 24"}) {
+			"tp @p 1.7 " + Y + " 0.5 31 24"}) {
 			server.runCommand(c);
 		}
-		context.getInput().resizeWindow(1600, 900);
+		context.getInput().resizeWindow(1720, 968);
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(4);
 			mc.gui.hud.toggle();
