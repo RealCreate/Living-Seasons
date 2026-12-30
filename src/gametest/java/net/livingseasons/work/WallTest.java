@@ -505,7 +505,7 @@ public class WallTest implements FabricClientGameTest {
 				server.runCommand("gamemode creative @p");
 				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), 16, 9, 10, "wall_siege");
 				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), -10, 8, -6, "wall_siege_inside");
-				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), 7, 9, 9, "wall_siege_close");
+				see(context, server, on(server, p -> wall(p).ring.gates.get(g)), -3, 10, 8, "wall_siege_close");
 				stand(server, g, -8);
 				server.runCommand("gamemode survival @p");
 			}
