@@ -46,7 +46,7 @@ def needles():
     for y in range(16):
         for x in range(16):
             red = ((158, 24, 30), (190, 34, 38), (214, 52, 50))[(x * 3 + y * 5 + x * y) % 7 % 3]
-            berry = ((196, 32, 36), (224, 58, 52), (246, 120, 104))[2 if (x % 4, y % 4) == (0, 0) else (x + y) % 2]
+            berry = ((186, 28, 34), (212, 42, 42), (244, 122, 106))[2 if (x % 4, y % 4) == (1, 1) else 0 if x % 4 == 3 or y % 4 == 3 else 1]
             trim.putpixel((x, y), (*(red if x < 8 else berry), 255))
     save(trim, "block/wreath_trim")
 
@@ -90,7 +90,7 @@ def wreath(name, bow):
         "display": {"gui": {"rotation": [8, 14, 0], "scale": [1, 1, 1]}, "ground": {"translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
                     "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]}, "on_shelf": {"scale": [1, 1, 1]},
                     "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
-                    "firstperson_righthand": {"rotation": [0, -20, 5], "translation": [1.1, 3.2, 1.1], "scale": [0.6, 0.6, 0.6]}},
+                    "firstperson_righthand": {"rotation": [0, -20, 5], "translation": [1.1, 3.2, 1.1], "scale": [0.42, 0.42, 0.42]}},
         "elements": ring})
     write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{name}"}})
 
@@ -109,23 +109,22 @@ def lights():
     for y in range(32):
         for x in range(32):
             far = min(1, math.hypot(x - 15.5, y - 15.5) / 15.5)
-            k = int(255 * 0.42 * (1 - far) ** 2.2)
-            glow.putpixel((x, y), (k, k, k, 255))
+            k = int(255 * 0.5 * (1 - far) ** 2)
+            glow.putpixel((x, y), (255, 255, 255, k))
     save(glow, "entity/festive/glow")
     for name, colors in (("warm_lights", ((255, 206, 112),)), ("colored_lights", BULBS)):
         im = Image.new("RGBA", (16, 16))
-        # A coil that hangs down in two bows.
-        path = [(x, 3 + round(4.4 * math.sin(math.pi * (x - 1) / 13))) for x in range(1, 15)] + [(x, 7 + round(4.4 * math.sin(math.pi * (x - 1) / 13))) for x in range(1, 15)]
+        # One cord that hangs down in a bow from two nails.
+        path = [(x, 2 + round(5.4 * math.sin(math.pi * x / 15))) for x in range(16)]
         for x, y in path:
             im.putpixel((x, y), (46, 72, 50, 255))
             im.putpixel((x, y + 1), (28, 44, 32, 255))
-        for i, k in enumerate((1, 5, 9, 12, 15, 18, 22, 26)):
-            x, y = path[k]
-            c = colors[i % len(colors)]
-            for dx, dy, f in ((0, 1, 1.0), (1, 1, 0.86), (0, 2, 0.92), (1, 2, 0.7)):
-                if x + dx < 16 and y + dy < 16:
-                    im.putpixel((x + dx, y + dy), (*(int(v * f) for v in c), 255))
-            im.putpixel((x, y + 1), tuple(min(255, v + 60) for v in c) + (255,))
+        for i, x in enumerate((0, 3, 7, 11, 14)):
+            y, c = path[x][1] + 2, colors[i % len(colors)]
+            im.putpixel((x, y - 1), (90, 84, 70, 255))
+            im.putpixel((x + 1, y - 1), (70, 64, 54, 255))
+            for dx, dy, f in ((0, 0, 1.25), (1, 0, 0.95), (0, 1, 1.0), (1, 1, 0.85), (0, 2, 0.85), (1, 2, 0.68)):
+                im.putpixel((x + dx, y + dy), (*(min(255, int(v * f)) for v in c), 255))
         save(im, "item/" + name)
         write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "livingseasons:item/" + name}})
         write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"livingseasons:item/{name}"}})

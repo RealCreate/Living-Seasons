@@ -146,6 +146,7 @@ Press **V**, **Home village**, **Families**.
 
 ![Children at their desks in the school](../pictures/village-school.jpg)
 
+- **Winter is for wreaths.** They hang some on their doors, and are happier with [lights and wreaths](seasons.md#lights-and-wreaths) near their beds.
 - **Short, normal or long working days.** In their free time couples meet and people get happier. Long days bring in more, but workers get unhappy, and unhappy couples have no children.
 
 This is only for the people of your home village. Everyone else, and every breeder, iron farm and trading hall, works as in Minecraft. A breeder in your home village keeps working too: whoever is shut in has children by the rules of the game.
@@ -217,6 +218,8 @@ For workers: `workers` (false: nobody can be hired), `workerPrice` (12), `mostWo
 For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time), `buildingCost` (0.5 is half of what is in the walls, 1 all of it, 0 nothing) and `buildingUneven` (5 blocks between the highest and the lowest ground).
 
 For families: `families` (false: children need beds and bread as in Minecraft), `babies` (1, how likely they are), `babyPause` (3 days between two of a couple), `childDays` (3 until they are grown up) and `mostPeople` (no more babies above 120).
+
+For winter: `wreaths` (false: villagers hang none themselves).
 
 For walls: `walls` (false: none can be built), `wallCost` (0.5: half of what is in them), `gatesShut` (false: gates stay open) and `gateStrength` (1).
 

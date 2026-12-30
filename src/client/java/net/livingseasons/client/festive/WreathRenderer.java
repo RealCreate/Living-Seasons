@@ -53,6 +53,7 @@ public class WreathRenderer extends EntityRenderer<Wreath, WreathRenderer.State>
 		stack.pushPose();
 		stack.translate(state.at.x, state.at.y, state.at.z);
 		stack.rotateDegrees(Axis.YP, state.yaw);
+		stack.scale(0.88f, 0.88f, 0.88f);
 		state.item.submit(stack, out, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		stack.popPose();
 		super.submit(state, stack, out, camera);
