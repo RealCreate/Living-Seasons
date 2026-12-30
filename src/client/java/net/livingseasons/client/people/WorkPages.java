@@ -46,6 +46,13 @@ public final class WorkPages {
 				ClientCompat.setScreen(context.client(), new PostScreen(page));
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(net.livingseasons.work.WallPayloads.WallPage.TYPE, (page, context) -> {
+			if (ClientCompat.screen(context.client()) instanceof WallScreen open) {
+				open.update(page);
+			} else {
+				ClientCompat.setScreen(context.client(), new WallScreen(page));
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(net.livingseasons.people.FamilyPayloads.FamilyPage.TYPE, (page, context) -> {
 			if (ClientCompat.screen(context.client()) instanceof FamiliesScreen open) {
 				open.update(page);

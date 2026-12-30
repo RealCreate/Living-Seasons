@@ -1,0 +1,32 @@
+{
+	"variants": {
+		"axis=x,open=false,top=false": {
+			"model": "livingseasons:block/village_gate"
+		},
+		"axis=x,open=false,top=true": {
+			"model": "livingseasons:block/village_gate"
+		},
+		"axis=x,open=true,top=false": {
+			"model": "livingseasons:block/village_gate_gone"
+		},
+		"axis=x,open=true,top=true": {
+			"model": "livingseasons:block/village_gate_up"
+		},
+		"axis=z,open=false,top=false": {
+			"model": "livingseasons:block/village_gate",
+			"y": 90
+		},
+		"axis=z,open=false,top=true": {
+			"model": "livingseasons:block/village_gate",
+			"y": 90
+		},
+		"axis=z,open=true,top=false": {
+			"model": "livingseasons:block/village_gate_gone",
+			"y": 90
+		},
+		"axis=z,open=true,top=true": {
+			"model": "livingseasons:block/village_gate_up",
+			"y": 90
+		}
+	}
+}

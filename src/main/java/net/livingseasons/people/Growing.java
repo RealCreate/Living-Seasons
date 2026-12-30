@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** The page on which players see how their village grows, draw its border and take the next step. */
-final class Growing {
+public final class Growing {
 	/** Who sees the border in the world, and until when. */
 	private static final Map<ServerPlayer, Long> SHOWN = new HashMap<>();
 
@@ -113,7 +113,7 @@ final class Growing {
 		level.playSound(null, town.center(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 3, 0.9f);
 	}
 
-	private static GrowPage page(ServerLevel level, Town town, Growth growth, boolean map) {
+	public static GrowPage page(ServerLevel level, Town town, Growth growth, boolean map) {
 		Wants wants = growth.wants();
 		Set<Model> has = growth.has(level, town);
 		List<BoundingBox> houses = new ArrayList<>(growth.built().stream().map(Built::box).toList());

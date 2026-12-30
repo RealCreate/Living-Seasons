@@ -31,6 +31,7 @@ final class BuildChores {
 		BlockPos chest = site.post.pos();
 		Plot plot = Plot.at(site.level.getServer(), chest);
 		if (plot == null) {
+			WallChores.look(site, found);
 			return;
 		}
 		// It takes one who knows how. Then everyone can help.

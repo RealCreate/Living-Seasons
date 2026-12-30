@@ -74,7 +74,7 @@ public final class Warbands {
 			AGAIN.clear();
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(source.getEntity() instanceof Marauder)
-			|| !(entity instanceof AbstractVillager || entity instanceof Marauder || entity instanceof Animal && !(entity instanceof OwnableEntity pet && pet.getOwnerReference() != null)));
+			|| !(entity instanceof AbstractVillager && !net.livingseasons.work.Work.isOnWatch(entity) || entity instanceof Marauder || entity instanceof Animal && !(entity instanceof OwnableEntity pet && pet.getOwnerReference() != null)));
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("army").requires(Compat.operators())
 			.then(Commands.literal("call").executes(c -> call(c.getSource(), false)).then(Commands.literal("warlord").executes(c -> call(c.getSource(), true))))
 			.then(Commands.literal("stop").executes(c -> {

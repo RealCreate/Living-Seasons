@@ -186,6 +186,6 @@ Tools go the same way.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 823 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 846 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

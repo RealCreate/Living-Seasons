@@ -157,6 +157,13 @@ public final class Work {
 			}
 			return Works.of(level.getServer(), People.of(villager).home()).mines().stream().noneMatch(mine -> mine.isInside(villager.position()));
 		});
+		// An arrow of a defender that goes astray harms nobody they fight for.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(source.getEntity() instanceof Villager) || !net.livingseasons.band.Ally.isFriend(entity));
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, killed, source) -> {
+			if (killer instanceof Villager villager && villager.hasAttached(WORKER)) {
+				Watch.slew(villager, killed);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			// Only where the settings let people of a home village die.
 			if (entity instanceof Villager villager && villager.hasAttached(WORKER) && villager.level() instanceof ServerLevel level) {
@@ -188,6 +195,22 @@ public final class Work {
 			HANDS.put(villager, hand);
 		}
 		hand.tick();
+	}
+
+	static @Nullable Hand hand(Villager villager) {
+		return HANDS.get(villager);
+	}
+
+	/** Whether someone defends a village right now: they fight instead of running away, and enemies fight them. */
+	public static boolean isOnWatch(net.minecraft.world.entity.Entity who) {
+		return who instanceof Villager villager && villager.hasAttached(WORKER) && villager.getAttachedOrThrow(WORKER).job() == Job.DEFENDER && villager.getBrain().isActive(Hand.LABOR);
+	}
+
+	/** How someone holds their arms: 0 folded, 1 with a sword in the hand, 2 with a bow, 3 with a drawn bow. */
+	public static int arms(Villager villager) {
+		Worker worker = villager.getAttached(WORKER);
+		ItemStack held = villager.getMainHandItem();
+		return worker == null || worker.job() != Job.DEFENDER || !Watch.isWeapon(held) ? 0 : !Watch.isBow(held) ? 1 : villager.isAggressive() ? 3 : 2;
 	}
 
 	static java.util.stream.Stream<Hand> hands() {
@@ -444,12 +467,21 @@ public final class Work {
 			Deeds.max(player, "max/workers", workers(player.level(), People.of(villager).home()).size());
 		}
 		Deeds.event(player, "hired", job.getSerializedName(), 1);
+		if (job == Job.DEFENDER) {
+			Deeds.max(player, "max/defenders", (int) workers(player.level(), People.of(villager).home()).stream().filter(v -> v.getAttachedOrThrow(WORKER).job() == Job.DEFENDER).count());
+		}
 		// The first one of a kind brings the sign for the place where they will work.
 		Works works = Works.of(player.level().getServer(), People.of(villager).home());
 		if (job == Job.BUILDER) {
 			if (player.getInventory().countItem(Builds.BOOK) == 0) {
 				give(player, new ItemStack(Builds.BOOK));
 				player.sendSystemMessage(Component.translatable("livingseasons.build.gift", People.of(villager).name()).withStyle(ChatFormatting.GOLD));
+			}
+		} else if (job == Job.DEFENDER) {
+			// They bring a bow of their own.
+			if (villager.getAttachedOrElse(TOOL, ItemStack.EMPTY).isEmpty() || !job.isTool(villager.getAttachedOrThrow(TOOL))) {
+				give(player, villager.getAttachedOrElse(TOOL, ItemStack.EMPTY).copy());
+				villager.setAttached(TOOL, new ItemStack(Items.BOW));
 			}
 		} else if (job != Job.STOREKEEPER && works.posts().stream().noneMatch(p -> p.job() == job) && player.getInventory().countItem(POST.asItem()) == 0) {
 			give(player, new ItemStack(POST));

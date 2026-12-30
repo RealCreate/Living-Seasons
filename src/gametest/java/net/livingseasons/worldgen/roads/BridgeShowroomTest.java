@@ -44,7 +44,7 @@ public class BridgeShowroomTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (System.getenv("LS_SMOKE") != null) {
+		if (net.livingseasons.test.SmokeTest.skip(this)) {
 			return;
 		}
 		List<String> failures = new ArrayList<>();

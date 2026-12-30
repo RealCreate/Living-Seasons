@@ -73,6 +73,7 @@ They only work inside the edge of a post, and never take down a house.
 | Miner | Digs in the [village mine](#the-mine) and brings stone, coal and ore | Pickaxe | Village |
 | Builder | Builds the houses you choose in the [Builder's Book](#the-builder) | an axe | Camp |
 | Smith | Smelts ore, and makes and mends the tools of the others in a [smithy](#the-smithy) | none | Village |
+| Defender | Keeps watch [on the wall and at the gates](#walls-and-defenders) | Bow or sword | Hamlet |
 
 - **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
 - **Together it goes faster.** Two at one place take half the time and a tenth less on top. It adds up to four people.
@@ -167,6 +168,30 @@ Press **V**, **Home village**, **Growing**. The left page says what the next ste
 - **The border** is where you can build. Pull its sides on the map, or move all of it. Every step makes it longer: up to 96 blocks for a camp and 272 for a city. **Show Me** makes it sparkle in the world.
 - Larger steps open more jobs and more buildings.
 
+### Walls and defenders
+
+![A stone wall around a village](../pictures/village-wall.jpg)
+
+Press **V**, **Home village**, **Growing**, **Wall**. The wall goes along the border, over hills and through water, with gates where the roads come in.
+
+| Wall | From step | Builder |
+|---|---|---|
+| Watchtowers and fence | Hamlet | Apprentice |
+| Log wall with a walkway | Village | Skilled |
+| Stone wall with gatehouses | Town | Expert |
+| City wall with towers | City | Expert |
+
+- **Builders put it up piece by piece**, gates first. They fetch wood, stone and iron from the storehouse, or you give what you carry with a click.
+- **Your gates.** Click on the wall in the map for one more, or on a gate to close it up. They shut at night and when enemies are near, and always open for you.
+- **When your village grows**, move the border and then the wall. The old one is taken down and used again, or stays as an inner wall.
+- **It respects what you built.** Your own blocks in the way stay where they are. Trees right before the wall are felled, so that your archers see who comes.
+
+![Defenders on the wall](../pictures/village-defenders.jpg)
+
+**Defenders** are a job like any other, from step Hamlet on. Give them bows and they stand on the wall. Give them swords and they guard the gates and strike through the bars. Half of them watch by day, half by night, and all of them come when an army does. They leave the monsters in your farms alone.
+
+**Armies march to a gate** and strike it until it breaks. They break nothing else. Fight them before that, with your defenders on the wall and your own soldiers beside them: **My Soldiers** sends them to their places. Builders mend a broken gate. With cheats on, `/army call` tests your wall.
+
 ### The storehouse
 
 ![Everything in the storehouse on one page, with a search](../pictures/storehouse-page.jpg)
@@ -192,6 +217,8 @@ For workers: `workers` (false: nobody can be hired), `workerPrice` (12), `mostWo
 For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time), `buildingCost` (0.5 is half of what is in the walls, 1 all of it, 0 nothing) and `buildingUneven` (5 blocks between the highest and the lowest ground).
 
 For families: `families` (false: children need beds and bread as in Minecraft), `babies` (1, how likely they are), `babyPause` (3 days between two of a couple), `childDays` (3 until they are grown up) and `mostPeople` (no more babies above 120).
+
+For walls: `walls` (false: none can be built), `wallCost` (0.5: half of what is in them), `gatesShut` (false: gates stay open) and `gateStrength` (1).
 
 ## What a village thinks of you
 

@@ -22,6 +22,7 @@ public abstract class VillagerModelMixin {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;)V", at = @At("TAIL"))
 	private void livingseasons$work(VillagerRenderState state, CallbackInfo ci) {
 		PeopleClient.Shown shown = state.getData(PeopleClient.SHOWN);
+		arms.visible = shown == null || shown.arms() == 0;
 		if (shown != null && shown.swing() > 0) {
 			arms.xRot -= Mth.sin(shown.swing() * Mth.PI) * 1.1f;
 		}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/begin","display":{"icon":{"id":"minecraft:spruce_log"},"title":"Knock on Wood","description":"Finish a log wall","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

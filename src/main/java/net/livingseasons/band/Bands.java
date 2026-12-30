@@ -391,6 +391,29 @@ public final class Bands {
 		muster(player);
 	}
 
+	/** Soldiers stay at these places, by their number in the band. With no places at all, every soldier who holds one comes back. */
+	public static void post(ServerPlayer player, Map<Integer, GlobalPos> posts) {
+		Band band = of(player);
+		for (Member m : band.members()) {
+			if (m.role().companion || posts.isEmpty() && m.order() != Order.HOLD || !posts.isEmpty() && !posts.containsKey(m.id())) {
+				continue;
+			}
+			Member told = posts.isEmpty() ? m.told(Order.FOLLOW, null) : m.told(Order.HOLD, posts.get(m.id()));
+			band = band.with(m.order() == Order.REST ? told.withHealth(1) : told);
+			Ally ally = out(player).get(m.id());
+			if (ally != null && !ally.isRemoved()) {
+				ally.update(told);
+				ally.getNavigation().stop();
+				if (!posts.isEmpty()) {
+					BlockPos at = posts.get(m.id()).pos();
+					ally.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+				}
+			}
+		}
+		set(player, band);
+		muster(player);
+	}
+
 	/** A place in the rows around a player who tells everyone to hold. */
 	private static BlockPos spread(ServerPlayer player, int id) {
 		double angle = id * 2.4;

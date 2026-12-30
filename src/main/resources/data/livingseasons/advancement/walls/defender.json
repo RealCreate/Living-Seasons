@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/root","display":{"icon":{"id":"minecraft:bow"},"title":"Who Goes There?","description":"Hire a defender","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
