@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.client.dragonarmor.DragonArmorClient;
 import net.livingseasons.danger.DragonMarks;
 import net.livingseasons.dragon.DragonKind;
 import net.minecraft.client.model.EntityModel;
@@ -35,12 +36,17 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 	private static final Identifier HORN = texture("horn");
 	/** Rings along a horn that sweeps out, back and up: x, y, z and how thick, in pixels of the model. */
 	private static final float[][] HORNS = {{3.4f, -6.6f, -1.2f, 1.5f}, {5.6f, -7.8f, 0, 1.25f}, {6.9f, -9.8f, 1.6f, 0.95f}, {6.7f, -12f, 3, 0.6f}, {5.9f, -13.8f, 3.4f, 0.12f}};
-	private final Identifier scales, glow;
+	/** 0 cracks, 1 armor of scales, 2 flames. To be settled. */
+	public static int look;
+	private final Identifier scales, glow, veins, burnt, eyes;
 
 	private MarkLayer(RenderLayerParent<S, M> renderer, boolean flat) {
 		super(renderer);
 		scales = texture(flat ? "scales_flat" : "scales");
 		glow = texture(flat ? "glow_flat" : "glow");
+		veins = texture(flat ? "veins_flat" : "veins");
+		burnt = texture(flat ? "char_flat" : "char");
+		eyes = texture(flat ? "eyes_flat" : "eyes");
 	}
 
 	private static Identifier texture(String name) {
@@ -82,25 +88,15 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 		}
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
 		int color = 0xFF000000 | kind.color;
-		int dark = ARGB.linearLerp(0.35f, color, 0xFF1C1428);
-		float pulse = 0.72f + 0.28f * Mth.sin(state.ageInTicks * 0.09f);
-		out.order(1).submitModel(getParentModel(), state, stack, RenderTypes.entityCutout(scales), light, overlay, dark, null, state.outlineColor);
-		out.order(2).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucentEmissive(glow), LightCoordsUtil.FULL_BRIGHT, overlay, ARGB.color(pulse, 0xFF000000 | ARGB.linearLerp(0.3f, color, 0xFF000000 | kind.hot)), null, state.outlineColor);
-		int bone = ARGB.linearLerp(0.55f, color, 0xFF1C1428), bright = 0xFF000000 | kind.hot;
-		if (getParentModel() instanceof HumanoidModel<?> model) {
-			stack.pushPose();
-			model.head.translateAndRotate(stack);
-			for (int side = -1; side <= 1; side += 2) {
-				int s = side;
-				out.order(1).submitCustomGeometry(stack, RenderTypes.entityCutout(HORN), (pose, buffer) -> {
-					for (int i = 1; i < HORNS.length; i++) {
-						// The tip glows.
-						boolean tip = i == HORNS.length - 1;
-						piece(pose, buffer, s, HORNS[i - 1], HORNS[i], tip ? bright : bone, tip ? LightCoordsUtil.FULL_BRIGHT : light, overlay);
-					}
-				});
-			}
-			stack.popPose();
+		float pulse = 0.75f + 0.25f * Mth.sin(state.ageInTicks * 0.09f);
+		boolean cracks = look == 0 || !(getParentModel() instanceof HumanoidModel<?>);
+		if (cracks) {
+			out.order(1).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucent(burnt), light, overlay, -1, null, state.outlineColor);
+		}
+		out.order(2).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucentEmissive(cracks ? veins : eyes), LightCoordsUtil.FULL_BRIGHT, overlay,
+			ARGB.color(cracks ? pulse : 1, 0xFF000000 | ARGB.linearLerp(0.35f, color, 0xFF000000 | kind.hot)), null, state.outlineColor);
+		if (look == 2 && getParentModel() instanceof HumanoidModel<?> model) {
+			DragonArmorClient.flames(model, kind, stack, out, overlay);
 		}
 	}
 

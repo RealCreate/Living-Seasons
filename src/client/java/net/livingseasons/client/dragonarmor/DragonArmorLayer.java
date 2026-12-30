@@ -56,6 +56,22 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 		}
 	}
 
+	static void flames(HumanoidModel<?> model, DragonEssence essence, PoseStack stack, SubmitNodeCollector out, int overlay) {
+		flame(model.head, ArmorShape.Part.HEAD, 1, essence, stack, out, overlay);
+		flame(model.body, ArmorShape.Part.BODY, 1, essence, stack, out, overlay);
+		flame(model.leftArm, ArmorShape.Part.ARM, 1, essence, stack, out, overlay);
+		flame(model.rightArm, ArmorShape.Part.ARM, -1, essence, stack, out, overlay);
+		flame(model.leftLeg, ArmorShape.Part.LEG, 1, essence, stack, out, overlay);
+		flame(model.rightLeg, ArmorShape.Part.LEG, -1, essence, stack, out, overlay);
+	}
+
+	private static void flame(ModelPart bone, ArmorShape.Part part, int side, DragonEssence essence, PoseStack stack, SubmitNodeCollector out, int overlay) {
+		stack.pushPose();
+		bone.translateAndRotate(stack);
+		out.order(2).submitCustomGeometry(stack, RenderTypes.eyes(FLAMES), (pose, buffer) -> ArmorFlames.draw(part, side, essence, pose, buffer, BRIGHT, overlay));
+		stack.popPose();
+	}
+
 	private static void part(PoseStack stack, SubmitNodeCollector out, int light, int overlay, ItemStack armor, ModelPart bone, ArmorShape.Part part, int side) {
 		int level = DragonGear.of(armor).scales();
 		if (level == 0 || !bone.visible) {

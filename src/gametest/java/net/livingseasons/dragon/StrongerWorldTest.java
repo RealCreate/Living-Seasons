@@ -315,9 +315,29 @@ public class StrongerWorldTest implements FabricClientGameTest {
 			}
 			return 0;
 		});
-		picture(context, server, "marks_night", x + 0.5, Y + 1.4, 1.5, 6);
-		picture(context, server, "marks_close", x - 3.2, Y + 0.6, 4.8, 4);
-		picture(context, server, "marks_close2", x + 3.7, Y + 0.6, 4.8, 4);
+		for (int look : new int[]{0, 2, 1}) {
+			context.runOnClient(mc -> net.livingseasons.client.danger.MarkLayer.look = look);
+			if (look == 1) {
+				on(server, p -> {
+					for (Mob mob : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(40), m -> m.hasAttached(DragonMarks.MARK))) {
+						for (var slot : net.livingseasons.dragonarmor.DragonGear.SLOTS) {
+							ItemStack piece = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("netherite_" + switch (slot) {
+								case HEAD -> "helmet";
+								case CHEST -> "chestplate";
+								case LEGS -> "leggings";
+								default -> "boots";
+							})));
+							piece.set(net.livingseasons.dragonarmor.DragonArmor.GEAR, new net.livingseasons.dragonarmor.DragonGear(3, false, 0));
+							piece.set(net.livingseasons.dragonarmor.DragonArmor.ESSENCE, net.livingseasons.dragonarmor.DragonEssence.NONE.with(mob.getAttached(DragonMarks.MARK), 1));
+							mob.setItemSlot(slot, piece);
+						}
+					}
+					return 0;
+				});
+			}
+			picture(context, server, "look" + look + "_a", x - 3.2, Y + 0.6, 4.8, 4);
+			picture(context, server, "look" + look + "_b", x + 3.7, Y + 0.6, 4.8, 4);
+		}
 		server.runCommand("kill @e[type=!player]");
 	}
 
