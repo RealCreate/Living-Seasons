@@ -58,6 +58,11 @@ public final class Elder {
 		});
 	}
 
+	/** How often this player has beaten the elder dragon. */
+	public static int wins(ServerPlayer player) {
+		return ElderStory.wins(player);
+	}
+
 	/** Whether a player can read the recipe on the back of the chart. */
 	public static boolean knowsRecipe(ServerPlayer player) {
 		return ElderStory.knowsRecipe(player);

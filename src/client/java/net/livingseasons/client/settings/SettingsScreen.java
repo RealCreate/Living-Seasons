@@ -77,7 +77,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			flag("pondsDryInSummer"), flag("wildfires"),
 			number("dryLightningChancePerHour", 0, 50, 0.01, SettingsScreen::percent), flag("burnedGroundRegrows"));
 		list.addHeader(text("danger"));
-		add(flag("dangerByDistance"), flag("dangerMessages"),
+		add(flag("dangerByDistance"), flag("dangerMessages"), flag("worldGrowsStronger"),
 			number("dangerDistance", 1, 16, 0.25, SettingsScreen::times), number("dangerStrength", 0, 12, 0.25, SettingsScreen::times));
 		list.addHeader(text("travel"));
 		add(number("runestoneCost", 0, 12, 0.25, SettingsScreen::times), number("bookTravelLevel", 0, 101, 1, SettingsScreen::level),

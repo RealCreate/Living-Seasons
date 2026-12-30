@@ -65,9 +65,9 @@ public final class RuneDrops {
 					find(player, player.level(), far(player), true, chamber, context.getRandom(), drops);
 				}
 			} else if (self instanceof Enemy && path.startsWith("entities/") && Compat.lootEntity(context, LootContextParams.ATTACKING_ENTITY) instanceof ServerPlayer player) {
-				int level = Fights.rewardLevel(self);
+				int level = Fights.rewardLevel(self, player);
 				if (level >= 0) {
-					find(player, player.level(), Danger.on() ? level : far(player), false, false, context.getRandom(), drops);
+					find(player, player.level(), Danger.on() ? Danger.worth(level) : far(player), false, false, context.getRandom(), drops);
 				}
 			}
 		});
@@ -92,7 +92,7 @@ public final class RuneDrops {
 
 	/** The danger level, or what it would be here if danger by distance is turned off: runes still get better further out. */
 	private static int far(ServerPlayer player) {
-		return far(player.level(), player.getX(), player.getZ());
+		return Danger.on() ? Danger.worth(Danger.level(player)) : far(player.level(), player.getX(), player.getZ());
 	}
 
 	private static int far(ServerLevel level, double x, double z) {

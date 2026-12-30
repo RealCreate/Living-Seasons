@@ -99,7 +99,7 @@ public final class Deeds {
 				if (SeasonServer.isInBlizzard(player)) {
 					add(player, "kill_blizzard", 1);
 				}
-				int danger = Fights.rewardLevel(killed);
+				int danger = Fights.rewardLevel(killed, player);
 				if (danger >= Ventures.FAR) {
 					add(player, "kill_far", 1);
 				}

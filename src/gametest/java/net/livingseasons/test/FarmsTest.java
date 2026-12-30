@@ -39,6 +39,11 @@ public class FarmsTest implements FabricClientGameTest {
 				"attribute @p knockback_resistance base set 1"}) {
 				server.runCommand(c);
 			}
+			// LS_WINS=16 runs it all for someone who has beaten the elder dragon that often: nothing may change.
+			on(server, p -> {
+				net.livingseasons.dragon.StrongerWorldTest.setWins(p, Integer.parseInt(System.getenv().getOrDefault("LS_WINS", "0")));
+				return 0;
+			});
 			int far = (int) Danger.start(20) + 200;
 			// LS_FARM=iron runs only the iron farm, eight times; grinder skips the iron and gold farms.
 			if ("iron".equals(System.getenv("LS_FARM"))) {
