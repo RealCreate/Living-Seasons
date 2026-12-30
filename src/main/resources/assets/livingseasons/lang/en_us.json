@@ -2449,5 +2449,22 @@
   "livingseasons.backpack.power.tide": "Your breath lasts four times as long under water",
   "livingseasons.backpack.power.missing": "Not on it yet",
   "livingseasons.backpack.power.awake": "Awake. Click to let it rest.",
-  "livingseasons.backpack.power.resting": "Resting. Click to wake it."
+  "livingseasons.backpack.power.resting": "Resting. Click to wake it.",
+  "entity.livingseasons.wreath": "Wreath",
+  "entity.livingseasons.light_string": "Christmas Lights",
+  "item.livingseasons.wreath": "Wreath",
+  "item.livingseasons.bow_wreath": "Wreath with a Bow",
+  "item.livingseasons.warm_lights": "Christmas Lights",
+  "item.livingseasons.colored_lights": "Colored Christmas Lights",
+  "livingseasons.festive.tip.wreath": "Hang it on a wall or a door. Sneak and click a door, or it opens. Hit it to take it down.",
+  "livingseasons.festive.tip.lights": "Click two spots up to %s blocks apart to hang it between them. Hit one end to take it down.",
+  "livingseasons.festive.say.start": "Now click where the other end goes, up to %s blocks away.",
+  "livingseasons.festive.say.long": "That is too far. The string is %s blocks long.",
+  "livingseasons.festive.say.short": "Click a bit further away for the other end.",
+  "livingseasons.festive.say.moves": "Lights can't hang on something that opens.",
+  "livingseasons.guide.festive": "Lights and Wreaths",
+  "livingseasons.guide.festive.1": "Craft a wreath from spruce leaves and berries. Sneak and click a door.",
+  "livingseasons.guide.festive.2": "Click two spots to hang a string of lights between them.",
+  "livingseasons.guide.festive.3": "In winter, both near their beds make your villagers happier.",
+  "livingseasons.guide.festive.4": "They hang wreaths themselves when winter comes."
 }

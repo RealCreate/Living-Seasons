@@ -1,0 +1,18 @@
+{
+  "category": "misc",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "livingseasons:warm_lights",
+    "livingseasons:warm_lights",
+    "livingseasons:warm_lights",
+    "livingseasons:warm_lights",
+    "minecraft:red_dye",
+    "minecraft:yellow_dye",
+    "minecraft:green_dye",
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "livingseasons:colored_lights",
+    "count": 4
+  }
+}
