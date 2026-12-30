@@ -1,0 +1,1 @@
+{"parent":"livingseasons:walls/siege","display":{"icon":{"id":"minecraft:iron_door"},"title":"You Shall Not Pass Either","description":"Beat an army before it breaks your gate","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

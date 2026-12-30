@@ -1,30 +1,22 @@
 package net.livingseasons.client.people;
 
-import net.livingseasons.LivingSeasons;
-import net.livingseasons.client.compat.ClientCompat;
-import net.livingseasons.client.compat.PaintedTexture;
 import net.livingseasons.client.deeds.Seals;
 import net.livingseasons.people.Person;
 import net.livingseasons.people.Step;
 import net.livingseasons.work.BuildPayloads.GrowAsk;
 import net.livingseasons.work.BuildPayloads.GrowPage;
+import net.livingseasons.work.WallPayloads.WallAsk;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.material.MapColor;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 
 /** How a village grows: what its next step takes on the left page, and the map with its border on the right. */
-public final class GrowScreen extends BookScreen {
-	private static final int MAP_X = RIGHT + 11, MAP_Y = 37, MAP = 140;
-	private GrowPage page;
-	private @Nullable PaintedTexture texture;
+public final class GrowScreen extends MapScreen {
 	/** The border as it is drawn right now, and the sides that are being moved: 1 west, 2 east, 4 north, 8 south, 16 all of it. */
 	private int[] border = new int[4];
 	private int drags;
@@ -32,7 +24,7 @@ public final class GrowScreen extends BookScreen {
 	private int[] grabbed = new int[4];
 
 	GrowScreen(GrowPage page) {
-		super(Component.translatable("livingseasons.grow"));
+		super(Component.translatable("livingseasons.grow"), page);
 		take(page);
 	}
 
@@ -44,18 +36,13 @@ public final class GrowScreen extends BookScreen {
 
 	void update(GrowPage fresh) {
 		take(fresh);
-		if (texture != null) {
-			texture.paint(land());
-		}
+		paint();
 		rebuildWidgets();
 	}
 
 	@Override
 	void build() {
-		if (texture == null) {
-			texture = new PaintedTexture(LivingSeasons.id("village_map"), GrowPage.SIZE, GrowPage.SIZE);
-			texture.paint(land());
-		}
+		paint();
 		if (page.homesWanted() > 0) {
 			Step next = Step.values()[page.step().ordinal() + 1];
 			WordButton grow = new WordButton(LEFT + 11, 190, 140, Component.translatable("livingseasons.grow.up", Component.translatable(next.key())), Seals.GREEN, () -> WorkPages.ask(new GrowAsk(GrowAsk.Wish.UP)),
@@ -63,42 +50,11 @@ public final class GrowScreen extends BookScreen {
 			grow.active = page.isReady() || minecraft.player.isCreative();
 			addRenderableWidget(grow);
 		}
-		addRenderableWidget(new WordButton(RIGHT + 41, 190, 80, Component.translatable("livingseasons.grow.show"), BLUE, () -> {
+		addRenderableWidget(new WordButton(RIGHT + 1, 190, 78, Component.translatable("livingseasons.wall"), Seals.RED, () -> WorkPages.ask(new WallAsk(WallAsk.Wish.OPEN)), plain(Component.translatable("livingseasons.wall.about"))));
+		addRenderableWidget(new WordButton(RIGHT + 84, 190, 78, Component.translatable("livingseasons.grow.show"), BLUE, () -> {
 			WorkPages.ask(new GrowAsk(GrowAsk.Wish.SHOW));
 			onClose();
 		}, plain(Component.translatable("livingseasons.grow.show.about"))));
-	}
-
-	/** The map in the colors of the book. */
-	private int[] land() {
-		int[] out = new int[GrowPage.SIZE * GrowPage.SIZE];
-		for (int i = 0; i < out.length; i++) {
-			int c = page.map().length == out.length && page.map()[i] != 0 ? MapColor.getColorFromPackedId(page.map()[i]) | 0xFF000000 : 0xFFC9AE80;
-			out[i] = ARGB.srgbLerp(0.22f, c, 0xFFDCC79A) | 0xFF000000;
-		}
-		for (int i = 0; i < page.houses().size(); i++) {
-			house(out, page.houses().get(i), i < page.built() ? 0xFF8C2F24 : 0xFF5A4028, i < page.built() ? 0xFFC8694A : 0xFF9A7650);
-		}
-		page.sites().forEach(s -> house(out, s, 0xFF7A5A10, 0xFFF2C14E));
-		return out;
-	}
-
-	private void house(int[] out, BoundingBox b, int edge, int roof) {
-		int x0 = (b.minX() - page.mapX()) / page.scale(), x1 = (b.maxX() - page.mapX()) / page.scale(), z0 = (b.minZ() - page.mapZ()) / page.scale(), z1 = (b.maxZ() - page.mapZ()) / page.scale();
-		for (int z = Math.max(0, z0); z <= Math.min(GrowPage.SIZE - 1, z1); z++) {
-			for (int x = Math.max(0, x0); x <= Math.min(GrowPage.SIZE - 1, x1); x++) {
-				boolean rim = x == x0 || x == x1 || z == z0 || z == z1;
-				out[z * GrowPage.SIZE + x] = rim ? edge : roof;
-			}
-		}
-	}
-
-	private float mapX(double x) {
-		return (float) (MAP_X + (x - page.mapX()) / page.scale() * MAP / GrowPage.SIZE);
-	}
-
-	private float mapZ(double z) {
-		return (float) (MAP_Y + (z - page.mapZ()) / page.scale() * MAP / GrowPage.SIZE);
 	}
 
 	@Override
@@ -124,13 +80,7 @@ public final class GrowScreen extends BookScreen {
 			}
 		}
 		title(g, Component.translatable("livingseasons.grow.border"), RIGHT);
-		if (texture != null) {
-			g.fill(MAP_X - 2, MAP_Y - 2, MAP_X + MAP + 2, MAP_Y + MAP + 2, 0xFF6B5232);
-			g.pose().pushMatrix();
-			g.pose().translate(MAP_X, MAP_Y);
-			g.pose().scale(MAP / (float) GrowPage.SIZE, MAP / (float) GrowPage.SIZE);
-			ClientCompat.blit(g, texture.id, 0, 0, 0, 0, GrowPage.SIZE, GrowPage.SIZE, GrowPage.SIZE, GrowPage.SIZE);
-			g.pose().popMatrix();
+		if (drawMap(g)) {
 			int x0 = Math.round(mapX(border[0])), x1 = Math.round(mapX(border[2])), z0 = Math.round(mapZ(border[1])), z1 = Math.round(mapZ(border[3]));
 			int ink = drags != 0 ? 0xFFFFE27A : 0xFFB3261E;
 			g.fill(x0, z0, x1, z1, 0x18FFE27A);
@@ -142,13 +92,7 @@ public final class GrowScreen extends BookScreen {
 				g.fill(at[0] - 3, at[1] - 3, at[0] + 3, at[1] + 3, ink);
 				g.fill(at[0] - 2, at[1] - 2, at[0] + 2, at[1] + 2, 0xFFFFF3D0);
 			}
-			if (minecraft.player != null) {
-				float px = mapX(minecraft.player.getX()), pz = mapZ(minecraft.player.getZ());
-				if (px > MAP_X + 2 && px < MAP_X + MAP - 2 && pz > MAP_Y + 2 && pz < MAP_Y + MAP - 2) {
-					g.fill((int) px - 2, (int) pz - 2, (int) px + 2, (int) pz + 2, 0xFF1E3E78);
-					g.fill((int) px - 1, (int) pz - 1, (int) px + 1, (int) pz + 1, 0xFFFFFFFF);
-				}
-			}
+			drawYou(g);
 		}
 		Seals.centered(g, font, Component.translatable("livingseasons.grow.size", border[2] - border[0], border[3] - border[1], page.widestX(), page.widestZ()), RIGHT + PAGE_W / 2, 180, Seals.FADED);
 	}
@@ -172,14 +116,6 @@ public final class GrowScreen extends BookScreen {
 	}
 
 	// --- Moving the border ---
-
-	private double landX(double x) {
-		return page.mapX() + ((x - originX) / scale - MAP_X) * GrowPage.SIZE / MAP * page.scale();
-	}
-
-	private double landZ(double y) {
-		return page.mapZ() + ((y - originY) / scale - MAP_Y) * GrowPage.SIZE / MAP * page.scale();
-	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
@@ -241,14 +177,5 @@ public final class GrowScreen extends BookScreen {
 			return true;
 		}
 		return super.mouseReleased(event);
-	}
-
-	@Override
-	public void removed() {
-		super.removed();
-		if (texture != null) {
-			texture.close();
-			texture = null;
-		}
 	}
 }

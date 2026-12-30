@@ -327,7 +327,12 @@ public final class TreeFelling {
 				chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
 				chunks.put(key, chunk);
 			}
-			return chunk == null ? TreeShape.OPEN : kind(chunk.getBlockState(p.set(x, y, z)));
+			if (chunk == null) {
+				return TreeShape.OPEN;
+			}
+			BlockState state = chunk.getBlockState(p.set(x, y, z));
+			// The logs of a village wall are no tree, even where one touches them.
+			return level instanceof ServerLevel server && isWood(state) && net.livingseasons.work.Walls.isPart(server, p, state) ? TreeShape.OPEN : kind(state);
 		}, PACKING, pos.getX(), pos.getY(), pos.getZ(), max);
 	}
 

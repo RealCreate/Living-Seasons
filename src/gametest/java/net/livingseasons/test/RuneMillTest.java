@@ -256,24 +256,29 @@ public class RuneMillTest implements FabricClientGameTest {
 	private static void farm(ClientGameTestContext context, TestServerContext server) {
 		for (int danger : new int[]{0, -1}) {
 			for (boolean pickedUp : new boolean[]{false, true}) {
-				server.runCommand("kill @e[type=item]");
-				server.runCommand("summon zombie 4.5 " + Y + " 4.5 {NoAI:1b,Silent:1b}");
-				context.waitTicks(5);
-				ItemStack drop = on(server, p -> {
-					var box = p.getBoundingBox().inflate(12);
-					Zombie zombie = p.level().getEntitiesOfClass(Zombie.class, box, Zombie::isAlive).getFirst();
-					zombie.setItemSlot(EquipmentSlot.CHEST, carved(p, Items.IRON_CHESTPLATE, "protection", 4));
-					if (pickedUp) {
-						zombie.setGuaranteedDrop(EquipmentSlot.CHEST);
-					} else {
-						zombie.setDropChance(EquipmentSlot.CHEST, 1);
-					}
-					Fights.setFought(zombie, danger);
-					zombie.setHealth(1);
-					zombie.setInvulnerableTime(0);
-					zombie.hurtServer(p.level(), p.damageSources().playerAttack(p), 50);
-					return p.level().getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(Items.IRON_CHESTPLATE)).stream().map(e -> e.getItem().copy()).findFirst().orElse(ItemStack.EMPTY);
-				});
+				ItemStack found = ItemStack.EMPTY;
+				// The game wears dropped armor down by chance, and about one piece in sixty so far that nothing drops.
+				for (int tries = 0; tries < 4 && found.isEmpty(); tries++) {
+					server.runCommand("kill @e[type=item]");
+					server.runCommand("summon zombie 4.5 " + Y + " 4.5 {NoAI:1b,Silent:1b}");
+					context.waitTicks(5);
+					found = on(server, p -> {
+						var box = p.getBoundingBox().inflate(12);
+						Zombie zombie = p.level().getEntitiesOfClass(Zombie.class, box, Zombie::isAlive).getFirst();
+						zombie.setItemSlot(EquipmentSlot.CHEST, carved(p, Items.IRON_CHESTPLATE, "protection", 4));
+						if (pickedUp) {
+							zombie.setGuaranteedDrop(EquipmentSlot.CHEST);
+						} else {
+							zombie.setDropChance(EquipmentSlot.CHEST, 1);
+						}
+						Fights.setFought(zombie, danger);
+						zombie.setHealth(1);
+						zombie.setInvulnerableTime(0);
+						zombie.hurtServer(p.level(), p.damageSources().playerAttack(p), 50);
+						return p.level().getEntitiesOfClass(ItemEntity.class, box, e -> e.getItem().is(Items.IRON_CHESTPLATE)).stream().map(e -> e.getItem().copy()).findFirst().orElse(ItemStack.EMPTY);
+					});
+				}
+				ItemStack drop = found;
 				String what = "Armor from a zombie with danger " + danger + (pickedUp ? " that had picked it up" : "");
 				check(!drop.isEmpty() && drop.isEnchanted(), what + " must drop with its enchantments");
 				on(server, p -> {

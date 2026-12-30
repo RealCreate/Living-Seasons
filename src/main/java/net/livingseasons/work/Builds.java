@@ -110,6 +110,7 @@ public final class Builds {
 
 	static void init() {
 		Plot.init();
+		Walls.init();
 		PayloadTypeRegistry.clientboundPlay().register(PlansPage.TYPE, PlansPage.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Aimed.TYPE, Aimed.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SitePage.TYPE, SitePage.CODEC);
@@ -129,7 +130,7 @@ public final class Builds {
 	// --- Materials ---
 
 	/** How much something counts for, or 0. */
-	private static int worth(ItemStack stack, Stuff stuff) {
+	static int worth(ItemStack stack, Stuff stuff) {
 		return switch (stuff) {
 			case WOOD -> stack.is(ItemTags.LOGS) ? 4 : stack.is(ItemTags.PLANKS) ? 1 : 0;
 			case STONE -> STONES.contains(stack.getItem()) ? 1 : 0;
@@ -169,6 +170,7 @@ public final class Builds {
 
 	static void clear() {
 		MISSING.clear();
+		Walls.clear();
 	}
 
 	private static int[] missing(ServerLevel level, String town) {
@@ -178,10 +180,11 @@ public final class Builds {
 		}
 		int[] much = new int[Stuff.values().length];
 		List<Plot> plots = Plot.of(level.getServer(), town);
-		if (!plots.isEmpty()) {
+		Rampart wall = Rampart.of(level.getServer(), town);
+		if (!plots.isEmpty() || wall != null && wall.ring != null) {
 			Store store = Store.of(level.getServer(), level, town);
 			for (Stuff stuff : Stuff.values()) {
-				much[stuff.ordinal()] = Math.max(0, plots.stream().mapToInt(p -> p.lacks(stuff)).sum() - (store == null ? 0 : count(store, stuff)));
+				much[stuff.ordinal()] = Math.max(0, plots.stream().mapToInt(p -> p.lacks(stuff)).sum() + (wall == null ? 0 : Walls.lacks(wall, stuff)) - (store == null ? 0 : count(store, stuff)));
 			}
 		}
 		MISSING.put(town, new Missing(level.getGameTime(), much));
@@ -218,7 +221,12 @@ public final class Builds {
 
 	/** Places where builders work, as if each had a post. */
 	static List<Post> posts(ServerLevel level, String town) {
-		return Plot.of(level.getServer(), town).stream().map(p -> new Post(p.chest(), Job.BUILDER, 16, true)).toList();
+		List<Post> posts = new ArrayList<>(Plot.of(level.getServer(), town).stream().map(p -> new Post(p.chest(), Job.BUILDER, 16, true)).toList());
+		BlockPos wall = Walls.site(level, town);
+		if (wall != null) {
+			posts.add(new Post(wall, Job.BUILDER, 16, true));
+		}
+		return posts;
 	}
 
 	// --- Choosing ---
@@ -481,7 +489,7 @@ public final class Builds {
 			}
 		}
 		left.removeIf(ItemStack::isEmpty);
-		return left;
+		return Walls.useUp(level, town, left);
 	}
 
 	/** Everything a player carries that the building still needs. What they hold in their hands and in the hotbar stays theirs until last. */
