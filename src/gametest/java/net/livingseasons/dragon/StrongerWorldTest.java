@@ -306,20 +306,24 @@ public class StrongerWorldTest implements FabricClientGameTest {
 	}
 
 	private static void look(ClientGameTestContext context, TestServerContext server) {
-		// One of each step from left to right, and other mobs behind.
-		int x = stage(context, server, 5);
-		on(server, p -> {
-			String[] back = {"enderman", "spider", "skeleton", "piglin_brute", "drowned", "wither_skeleton"};
-			for (int i = 0; i < 6; i++) {
-				for (Mob mob : new Mob[]{pose(p.level(), "husk", x + 5 - i * 2, 6, DragonKind.EMBER, i), pose(p.level(), back[i], x + 7.5 - i * 3, 9.5, DragonKind.of(i + 1), i)}) {
+		// From the first win on the left to fully turned on the right.
+		String[][] rows = {{"zombie"}, {"skeleton"}, {"spider"}, {"piglin_brute"}, {"enderman"}, {"drowned", "stray", "bogged", "husk", "wither_skeleton", "zombie_villager"}};
+		for (int row = 0; row < rows.length; row++) {
+			String[] types = rows[row];
+			int x = stage(context, server, 5);
+			on(server, p -> {
+				for (int i = 0; i < 6; i++) {
+					Mob mob = pose(p.level(), types[i % types.length], x + 5 - i * 2, 6, DragonKind.of(types.length == 1 ? java.util.List.of("zombie", "skeleton", "spider", "piglin_brute", "enderman").indexOf(types[0]) : i), types.length == 1 ? i : 4);
 					for (var slot : net.livingseasons.dragonarmor.DragonGear.SLOTS) {
 						mob.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
 					}
 				}
-			}
-			return 0;
-		});
-		picture(context, server, "steps", x + 0.5, Y + 0.9, 1.2, 4);
+				return 0;
+			});
+			server.runCommand("kill @e[type=item]");
+			context.waitTicks(40);
+			picture(context, server, "steps_" + row, x + 0.5, Y + 0.9, 1.2, 4);
+		}
 		// What they wear at I, VI, XII and XX.
 		for (int danger : new int[]{1, 6, 12, 20}) {
 			int at = stage(context, server, danger);
