@@ -183,7 +183,7 @@ public class FestiveTest implements FabricClientGameTest {
 		});
 		int before = on(server, p -> usual(p, town));
 		int count = 0, waited = 0;
-		for (; waited < 3600 && count < 6; waited += 200) {
+		for (; waited < 3600 && count < 4; waited += 200) {
 			context.waitTicks(200);
 			count = on(server, p -> near(p, town).size());
 		}
@@ -193,7 +193,7 @@ public class FestiveTest implements FabricClientGameTest {
 			check(near(p, town).stream().allMatch(Wreath::isTheirs), "They are theirs");
 			for (Wreath w : near(p, town)) {
 				check(p.level().getBlockState(w.getPos()).getBlock() instanceof DoorBlock && Towns.inHouse(p.level(), w.getPos()), "Only on doors of houses");
-				log("  wreath at " + w.getPos().toShortString() + " facing " + w.facing() + ", sky " + p.level().canSeeSky(w.getPos().relative(w.facing(), 2)));
+				log("  wreath at " + w.getPos().toShortString() + " facing " + w.facing() + ", door " + p.level().getBlockState(w.getPos()));
 			}
 			// What the player takes down stays down and gives nothing.
 			Wreath w = near(p, town).getFirst();
@@ -237,8 +237,15 @@ public class FestiveTest implements FabricClientGameTest {
 	/** Lights along the houses at the square, by day and at night. */
 	private void pictures(ClientGameTestContext context, TestServerContext server, Town town) {
 		// The door with a wreath whose surroundings have the most room, seen from outside.
+		server.runCommand("gamemode creative @p"); // those who only watch can't hang anything
 		int[] look = on(server, p -> {
 			ServerLevel level = p.level();
+			// Shut doors show their wreaths best.
+			for (Wreath w : near(p, town)) {
+				for (BlockPos half : new BlockPos[]{w.getPos(), w.getPos().below()}) {
+					level.setBlock(half, level.getBlockState(half).setValue(DoorBlock.OPEN, false), 2);
+				}
+			}
 			Wreath best = near(p, town).stream().max(java.util.Comparator.comparingInt(w -> free(level, w))).orElseThrow();
 			BlockPos door = best.getPos();
 			Direction out = best.facing(), side = out.getClockWise();
@@ -248,15 +255,21 @@ public class FestiveTest implements FabricClientGameTest {
 					break;
 				}
 			}
-			// Hooks on posts before the house, and under the roof.
-			BlockPos a = post(level, door.relative(out, 5).relative(side, 5)), b = post(level, door.relative(out, 5).relative(side, -5)), c = post(level, door.relative(out, 1).relative(side, 6)), d = post(level, door.relative(out, 1).relative(side, -6));
-			string(p, Festive.WARM_ITEM, a, b);
-			string(p, Festive.COLORED_ITEM, c, d);
-			string(p, Festive.WARM_ITEM, a, c);
-			string(p, Festive.WARM_ITEM, b, d);
+			// From the eaves on both sides of the door, and over to two posts before the house.
+			BlockPos l = eave(level, door, out, side, 1), r = eave(level, door, out, side, -1);
+			BlockPos a = post(level, door.relative(out, 6).relative(side, 5)), b = post(level, door.relative(out, 6).relative(side, -5));
+			log("eaves " + l + " " + r);
+			if (l != null && r != null) {
+				string(p, Festive.COLORED_ITEM, l, r, out);
+				string(p, Festive.WARM_ITEM, a, l, out.getOpposite());
+				string(p, Festive.WARM_ITEM, b, r, out.getOpposite());
+			}
+			string(p, Festive.WARM_ITEM, a, b, Direction.UP);
 			log("lights: " + lights(p).size());
+			check(lights(p).stream().anyMatch(LightString::isColored), "Colored lights must hang too");
 			return new int[]{door.getX(), door.getY(), door.getZ(), (int) out.getOpposite().toYRot(), out.getStepX(), out.getStepZ()};
 		});
+		server.runCommand("gamemode spectator @p");
 		context.runOnClient(mc -> mc.options.renderDistance().set(10));
 		server.runCommand("fill " + (look[0] - 12) + " " + look[1] + " " + (look[2] - 12) + " " + (look[0] + 12) + " " + (look[1] + 1) + " " + (look[2] + 12) + " air replace snow");
 		for (String[] shot : new String[][]{{"near", "3.2", "0.2", "2"}, {"house", "9", "1", "-6"}, {"far", "17", "6", "14"}}) {
@@ -295,9 +308,26 @@ public class FestiveTest implements FabricClientGameTest {
 		return top;
 	}
 
-	private static void string(ServerPlayer p, Item kind, BlockPos from, BlockPos to) {
-		use(p, kind, from, Direction.UP);
-		use(p, kind, to, Direction.UP);
+	/** The highest block of the front, a few steps to one side of the door, or null. */
+	private static BlockPos eave(ServerLevel level, BlockPos door, Direction out, Direction side, int way) {
+		for (int k = 4; k >= 2; k--) {
+			for (int j = 2; j >= 0; j--) {
+				for (int up = 5; up >= 1; up--) {
+					BlockPos at = door.relative(side, k * way).relative(out, j).above(up);
+					if (level.getBlockState(at).isFaceSturdy(level, at, out) && !(level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock) && level.getBlockState(at.relative(out)).isAir() && level.canSeeSky(at.relative(out))) {
+						return at;
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The first end on the side given, the other on the side that looks at the player. */
+	private static void string(ServerPlayer p, Item kind, BlockPos from, BlockPos to, Direction side) {
+		boolean front = side.getAxis().isHorizontal() && kind == Festive.WARM_ITEM;
+		use(p, kind, from, front ? Direction.UP : side);
+		use(p, kind, to, front ? side.getOpposite() : side);
 	}
 
 	/** Uses an item in the middle of one side of a block, as a click does. */
@@ -316,7 +346,7 @@ public class FestiveTest implements FabricClientGameTest {
 	}
 
 	private static List<LightString> lights(ServerPlayer p) {
-		return p.level().getEntitiesOfClass(LightString.class, p.getBoundingBox().inflate(50), Entity::isAlive);
+		return p.level().getEntitiesOfClass(LightString.class, p.getBoundingBox().inflate(150), Entity::isAlive);
 	}
 
 	private static int drops(ServerPlayer p, Item item) {
