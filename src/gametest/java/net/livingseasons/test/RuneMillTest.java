@@ -155,7 +155,7 @@ public class RuneMillTest implements FabricClientGameTest {
 		check(got.equals(expected), what + " gives " + got + ", not " + expected);
 	}
 
-	/** Whatever is carved to whatever step, the mill gives back less than it took, dust counted as the part of a rune it is. */
+	/** Whatever is carved to whatever step, the mill gives back less than it took, dust counted as the part of a rune it is. Legendary runes give nothing. */
 	private static void noProfit(TestServerContext server) {
 		on(server, p -> {
 			var cfg = RuneConfig.INSTANCE;
@@ -175,7 +175,7 @@ public class RuneMillTest implements FabricClientGameTest {
 						gave[1] += s.is(Carving.GREATER) ? s.getCount() : s.is(Carving.GREATER_DUST) ? s.getCount() / (double) cfg.dustPerRune : 0;
 					}
 					for (int i = 0; i < 2; i++) {
-						check(took[i] == 0 ? gave[i] == 0 : gave[i] < took[i] * 0.8 && gave[i] > 0, rune.getRegisteredName() + " " + level + " took " + took[i] + " and gave " + gave[i]);
+						check(took[i] == 0 || Runes.isLegendary(rune) ? gave[i] == 0 : gave[i] < took[i] * 0.8 && gave[i] > 0, rune.getRegisteredName() + " " + level + " took " + took[i] + " and gave " + gave[i]);
 					}
 				}
 			}
