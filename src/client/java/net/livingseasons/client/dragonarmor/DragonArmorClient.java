@@ -91,11 +91,6 @@ public final class DragonArmorClient {
 		state.setData(DragonArmorLayer.WINGS, pose == null ? WingMotion.Pose.STILL : pose);
 	}
 
-	/** Flames of this kind of dragon around someone who wears none of its scales. */
-	public static void flames(HumanoidModel<?> model, net.livingseasons.dragon.DragonKind kind, com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.SubmitNodeCollector out, int overlay) {
-		DragonArmorLayer.flames(model, net.livingseasons.dragonarmor.DragonEssence.NONE.with(kind, 1), stack, out, overlay);
-	}
-
 	// --- Flying ---
 
 	private static void tick(Minecraft mc) {

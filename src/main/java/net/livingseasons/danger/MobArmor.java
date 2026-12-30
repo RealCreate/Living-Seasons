@@ -53,7 +53,7 @@ final class MobArmor {
 			return;
 		}
 		if (DragonMarks.mark(mob, level)) {
-			return; // it has scales instead
+			return; // armor would hide the cracks
 		}
 		int danger = DragonMarks.feltNear(mob, level);
 		mob.setAttached(DRESSED, true);

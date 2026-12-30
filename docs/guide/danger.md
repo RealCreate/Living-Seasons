@@ -36,7 +36,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 
 ## The world wakes
 
-![Mobs with the marks of the seven kinds of dragon](../pictures/dragon-marks.jpg)
+![Marked monsters: unhurt, wounded and nearly beaten](../pictures/dragon-marks.jpg)
 
 When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside the home lands gets stronger for you, and again with every rematch you win. Wins from before count too.
 
@@ -49,10 +49,10 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
   | L | 5.4 times | 3.0 times |
   | C | 8.5 times | 4.1 times |
 
-- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Scales of one of the seven kinds glow on them, and horns grow on their heads. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
+- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in the color of one of the seven kinds, and spread the more you hurt them. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
 ![A zombie with the mark of an ember dragon breathes at a player](../pictures/dragon-marks-breath.jpg)
 
-- **Step aside.** Before it breathes, a marked monster stands still for a second and draws light in. It breathes where you stood last.
+- **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up. It breathes where you stood last.
 - **Better loot.** Four new levels of treasure, in fights and in chests. Marked monsters drop scales of their kind, dragon scales, greater runes and worn netherite armor.
 - **For each player alone.** A friend who has not beaten the elder dragon meets the same monsters at their usual strength, and gets the usual loot.
 - **The home lands stay as they are**, and so do farms: a marked monster in a farm is a monster like any other.

@@ -22,6 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -41,15 +42,17 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Mobs with the mark of a dragon. They come near players who have beaten the elder dragon, outside the home lands. Scales of
- * one of the seven kinds glow on them, and they breathe what that kind breathes. The mark is only a look until a player
+ * Mobs with the mark of a dragon. They come near players who have beaten the elder dragon, outside the home lands. Cracks
+ * glow in their skin in the color of one of the seven kinds, and they breathe what that kind breathes. The mark is only a look until a player
  * fights them for real, so a farm that catches one works as with any other.
  */
 public final class DragonMarks {
 	private static final TagKey<EntityType<?>> CAN_BE_MARKED = TagKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("can_be_dragon_marked"));
-	/** The kind of dragon whose mark a mob has. Clients know it too, to draw the scales. */
+	/** The kind of dragon whose mark a mob has. Clients know it too, to draw the cracks. */
 	public static final AttachmentType<DragonKind> MARK = AttachmentRegistry.create(LivingSeasons.id("dragon_mark"),
 		b -> b.persistent(DragonKind.CODEC).syncWith(DragonKind.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** While it draws breath and breathes, for clients: the cracks flare up. */
+	public static final AttachmentType<Boolean> BREATHING = AttachmentRegistry.create(LivingSeasons.id("dragon_mark_breathing"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	/** Set once it was decided, so that a mob does not get another chance every time it loads. */
 	private static final AttachmentType<Boolean> DECIDED = AttachmentRegistry.<Boolean>create(LivingSeasons.id("dragon_mark_decided"), b -> b.persistent(Codec.BOOL));
 
@@ -168,6 +171,7 @@ public final class DragonMarks {
 			if (--breath.rest <= 0 && mob.tickCount % 5 == 0 && Fights.isFighting(mob) && isFoe(target)
 				&& mob.distanceToSqr(target) < (REACH - 1) * (REACH - 1) && mob.hasLineOfSight(target)) {
 				breath.at = 1;
+				mob.setAttached(BREATHING, true);
 				mob.playSound(kind.roar(), 1f, 0.6f);
 			}
 			return;
@@ -183,7 +187,7 @@ public final class DragonMarks {
 				breath.aim = target.getEyePosition().subtract(0, 0.4, 0).subtract(mouth).normalize();
 			}
 			if (breath.aim == Vec3.ZERO || !Fights.isFighting(mob)) {
-				end(breath);
+				end(mob, breath);
 				return;
 			}
 			RandomSource random = mob.getRandom();
@@ -205,11 +209,12 @@ public final class DragonMarks {
 			burn(level, mob, kind, mouth, breath.aim);
 		}
 		if (++breath.at > DRAW + BREATHE) {
-			end(breath);
+			end(mob, breath);
 		}
 	}
 
-	private static void end(Breath breath) {
+	private static void end(Mob mob, Breath breath) {
+		mob.removeAttached(BREATHING);
 		breath.at = 0;
 		breath.rest = REST;
 		breath.aim = Vec3.ZERO;
