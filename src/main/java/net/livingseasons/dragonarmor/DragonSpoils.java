@@ -153,11 +153,15 @@ public final class DragonSpoils {
 		return 1200 * (dragon instanceof ElderDragon ? DragonConfig.INSTANCE.minutesPerElderBrush : DragonConfig.INSTANCE.minutesPerBrush);
 	}
 
+	/** The scales that a brush takes off a dragon. */
+	public static ItemStack loose(Dragon dragon) {
+		return new ItemStack(own(dragon), dragon instanceof ElderDragon ? DragonConfig.INSTANCE.elderScalesPerBrush : 1 + dragon.getRandom().nextInt(2) + (dragon.growth() >= 2 ? 1 : 0));
+	}
+
 	/** Takes the loose scales off a dragon. A larger one has more of them. */
 	public static void brush(ServerPlayer player, Dragon dragon) {
 		ServerLevel level = player.level();
-		int scales = dragon instanceof ElderDragon ? DragonConfig.INSTANCE.elderScalesPerBrush : 1 + level.getRandom().nextInt(2) + (dragon.growth() >= 2 ? 1 : 0);
-		player.getInventory().placeItemBackInInventory(new ItemStack(own(dragon), scales), Prediction.SERVER_ONLY);
+		player.getInventory().placeItemBackInInventory(loose(dragon), Prediction.SERVER_ONLY);
 		Dragoncraft.xp(player, dragon instanceof ElderDragon ? 200 : 40, true);
 		Deeds.event(player, "dragon_brush", dragon instanceof ElderDragon ? "elder" : dragon.kind().getSerializedName(), 1);
 		level.playSound(null, dragon.blockPosition(), SoundEvents.ARMADILLO_BRUSH, SoundSource.NEUTRAL, 1f, 0.7f);

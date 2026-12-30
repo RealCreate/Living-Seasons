@@ -183,7 +183,11 @@ abstract class BookScreen extends DrawnScreen {
 		private final List<Component> about;
 
 		WordButton(int x, int y, int w, Component word, int color, Runnable press, Component... about) {
-			super(x, y, w, 18, word);
+			this(x, y, w, 18, word, color, press, about);
+		}
+
+		WordButton(int x, int y, int w, int h, Component word, int color, Runnable press, Component... about) {
+			super(x, y, w, h, word);
 			this.color = color;
 			this.press = press;
 			this.about = List.of(about);
@@ -204,7 +208,7 @@ abstract class BookScreen extends DrawnScreen {
 			int ink = active ? color : Seals.FADED;
 			g.fill(bookX, bookY, bookX + bookW, bookY + bookH, lit() ? 0xB0F6D676 : color & 0xFFFFFF | 0x28000000);
 			g.outline(bookX, bookY, bookW, bookH, ink);
-			Seals.centered(g, font, Component.literal(Seals.cut(font, getMessage().getString(), bookW - 6)), bookX + bookW / 2, bookY + 5, ink);
+			Seals.centered(g, font, Component.literal(Seals.cut(font, getMessage().getString(), bookW - 6)), bookX + bookW / 2, bookY + (bookH - 7) / 2, ink);
 		}
 	}
 

@@ -62,7 +62,8 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 		BARN(Kind.BARN, Group.WORK, 1, Step.HAMLET, Items.HAY_BLOCK), MINE(Kind.MINE, Group.WORK, 1, Step.VILLAGE, Items.IRON_PICKAXE), SMITHY(Kind.SMITHY, Group.WORK, 1, Step.VILLAGE, Items.ANVIL),
 		WELL(Kind.WELL, Group.PLACE, 0, Step.CAMP, Items.WATER_BUCKET), LAMP(Kind.LAMP, Group.PLACE, 0, Step.CAMP, Items.LANTERN), STALL(Kind.STALL, Group.PLACE, 0, Step.HAMLET, Items.EMERALD),
 		TOWER(Kind.TOWER, Group.PLACE, 1, Step.HAMLET, Items.SPYGLASS), LANDMARK(Kind.TOUCH, Group.PLACE, 1, Step.VILLAGE, Items.CAMPFIRE), CHAPEL(Kind.CHAPEL, Group.PLACE, 2, Step.VILLAGE, Items.BELL),
-		HALL(Kind.HALL, Group.PLACE, 2, Step.TOWN, Items.GOLDEN_HELMET), SCHOOL(Kind.SCHOOL, Group.WORK, 1, Step.HAMLET, Items.BOOK);
+		HALL(Kind.HALL, Group.PLACE, 2, Step.TOWN, Items.GOLDEN_HELMET), SCHOOL(Kind.SCHOOL, Group.WORK, 1, Step.HAMLET, Items.BOOK),
+		ROOST(Kind.ROOST, Group.WORK, 1, Step.TOWN, Items.BRUSH);
 
 		public static final Codec<Model> CODEC = StringRepresentable.fromEnum(Model::values);
 		final Kind kind;
@@ -185,7 +186,7 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 
 	/** Buildings begin one step above the ground, and what belongs to the ground in it. */
 	private int raised() {
-		return model == Model.MINE || model == Model.SMITHY ? 1 : VillageLayout.raised(model.kind);
+		return model == Model.MINE || model == Model.SMITHY || model == Model.ROOST ? 1 : VillageLayout.raised(model.kind);
 	}
 
 	public Drawing drawing() {
@@ -198,6 +199,10 @@ public record Blueprint(Model model, String trade, String style, String wood, St
 		HousePlan plan = Buildings.get(design());
 		List<Part> parts = new ArrayList<>();
 		plan.blocks().forEach((pos, state) -> parts.add(new Part(pos, state)));
+		if (model == Model.STALL) {
+			// The stalls that a village has from the start are only to look at. One that builders put up is a place to work.
+			parts.add(new Part(new BlockPos(3, 1, 2), net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.TRADER)));
+		}
 		// From the ground up. What hangs or stands on something comes once the walls are there, and water last.
 		parts.sort(Comparator.comparingInt((Part p) -> !p.state.getFluidState().isEmpty() ? 2 : p.state.isAir() || p.state.isSolidRender() || p.state.is(BlockTags.STAIRS) || p.state.is(BlockTags.SLABS) || p.state.is(BlockTags.WALLS) ? 0 : 1)
 			.thenComparingInt(p -> Math.floorDiv(p.pos.getY(), 3)).thenComparingInt(p -> side(p.pos, plan.bounds())).thenComparingInt(p -> p.pos.getY()).thenComparingInt(p -> p.pos.getZ())

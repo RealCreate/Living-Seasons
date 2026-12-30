@@ -1,0 +1,1 @@
+{"parent":"livingseasons:market/roost","display":{"icon":{"id":"minecraft:brush"},"title":"Brave or Foolish?","description":"Hire a dragon keeper","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:market/trip","display":{"icon":{"id":"minecraft:white_wool"},"title":"Any Room Back There?","description":"Ride along with your own trader","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

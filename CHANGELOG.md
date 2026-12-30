@@ -3,6 +3,48 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.81.0
+
+For Minecraft 26.4.1. Works in worlds you already have. Season circles stand in new land only.
+
+- **Four season bosses:** the Thorn Stag in spring, the Cinder Giant in summer, the Hollow Reaper in fall and the Frost Matriarch in winter. Each has its own look, attacks and weak spot.
+- **Season circles**, old rings of stone from about 2,000 blocks from the start. Lay the offering of the season on the altar to call its boss. The first army you beat and every warlord leave a map to one.
+- **They grow with you.** Every win makes the next fight harder and its drops better. Each boss pays you once per season, and everyone who helps gets their own. Bosses break no blocks.
+- **Eight legendary runes** with new powers, such as roots that hold what you hit. One on each piece, in a place of its own, up to III at the rune table.
+- **Four season weapons**, made with a boss's heart, up to level X with more of them.
+- **21 new advancements** in a chapter of their own: The Four Beasts. And a new page of the old story.
+- JEI and REI show the new recipes, and where everything comes from.
+- The Rune Mill can't save a legendary rune, and warns you before you take such armor apart.
+- Mob farms work as before.
+- For servers: `config/livingseasons-bosses.json`.
+
+## 1.80.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Traders**, a new job from step Village on. Choose what your storehouse may sell and what to bring, and they take a cart along the road to the next village and come back with emeralds and goods.
+- **The market stall** that your builders put up is now their place. Without a road they sell to passing caravans.
+- **What you sell often is worth less** for some days. Runes, scales, diamonds and netherite are never for sale.
+- **Meet them on the road** and ride along. If robbers win while you are near, a part of the load is gone, never the trader.
+- **The dragon roost**, a new building from step Town on. Sneak and right-click a dragon there, and it stays.
+- **Dragon keepers**, a new job: they feed and heal the dragons at the roost, let young ones grow and collect loose scales. You choose the food. Friends can leave their dragons there too.
+- **25 new advancements** in a chapter of their own: Market and Roost.
+- Fixed: workers without a profession could get stuck in front of a barrel in the storehouse.
+- Mob farms, breeders, iron farms and trading halls work as before.
+- For servers: `trading`, `mostTraders`, `tradeLimit` and `dragonKeepers` in `config/livingseasons-villagers.json`.
+
+## 1.79.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Christmas lights.** Click two spots up to 24 blocks apart, and a string of small glowing lights hangs between them, warm white or colored. They move a little in the wind.
+- **Wreaths** for walls and doors, plain or with a red bow. On a door they swing along when it opens.
+- **Happier villagers in winter:** lights and wreaths near their beds lift the mood in your home village.
+- **They join in.** When winter comes, the people of your home village hang wreaths on their doors, and take them down in spring.
+- **5 new advancements** in Deep Winter, and a page in the guide of your book.
+- Breeders, trading halls and iron farms work as before.
+- For servers: `wreaths` in `config/livingseasons-villagers.json`.
+
 ## 1.78.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

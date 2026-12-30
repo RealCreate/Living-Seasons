@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -230,6 +230,21 @@ Plant it to [found a camp of your own](villagers.md#found-a-camp).
 </table>
 
 What they are for is in [the guide about workers](villagers.md#workers).
+
+## Lights and wreaths
+
+For walls, doors, roofs and trees. [How to hang them](seasons.md#lights-and-wreaths)
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/wreath.png" alt="Wreath × 2: 6 × Spruce Leaves, 2 × Sweet Berries"><br><b>Wreath × 2</b><br>6 × Spruce Leaves, 2 × Sweet Berries<br><i>Hangs on walls and doors</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/bow_wreath.png" alt="Wreath with a Bow: Wreath, String, Red Dye"><br><b>Wreath with a Bow</b><br>Wreath, String, Red Dye<br><i>The same with a red bow</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/warm_lights.png" alt="Christmas Lights × 4: 3 × String, 2 × Torch, Glass Pane"><br><b>Christmas Lights × 4</b><br>3 × String, 2 × Torch, Glass Pane<br><i>Up to 24 blocks long each</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/colored_lights.png" alt="Colored Christmas Lights × 4: 4 × Christmas Lights, Red, Yellow, Green and Blue Dye"><br><b>Colored Christmas Lights × 4</b><br>4 × Christmas Lights, Red, Yellow, Green and Blue Dye<br><i>Up to 24 blocks long each</i></td>
+</tr>
+</table>
 
 ## Dragon forge
 

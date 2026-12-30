@@ -1,0 +1,1 @@
+{"parent":"livingseasons:market/keeper","display":{"icon":{"id":"minecraft:beef"},"title":"Mind Your Fingers","description":"See a keeper feed a dragon","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

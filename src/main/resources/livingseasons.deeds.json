@@ -1457,6 +1457,126 @@
     ]
    },
    {
+    "id": "wreath",
+    "parent": "snowballs",
+    "icon": "livingseasons:wreath",
+    "frame": "task",
+    "title": "Knock, Knock",
+    "description": "Hang a wreath on a door",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_wreath/door"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lights",
+    "parent": "wreath",
+    "icon": "livingseasons:warm_lights",
+    "frame": "task",
+    "title": "Let There Be Lights",
+    "description": "Hang a string of Christmas lights",
+    "reward": [
+     {
+      "item": "minecraft:string",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_lights"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lights_many",
+    "parent": "lights",
+    "icon": "livingseasons:colored_lights",
+    "frame": "goal",
+    "title": "Seen from the Moon",
+    "description": "Hang 50 strings of lights",
+    "reward": [
+     {
+      "item": "minecraft:glowstone",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_lights"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "festive_home",
+    "parent": "lights",
+    "icon": "livingseasons:colored_lights",
+    "frame": "goal",
+    "title": "Merry and Bright",
+    "description": "Hang ten strings of lights in your home village in winter",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_home/lights"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "festive_village",
+    "parent": "wreath",
+    "icon": "livingseasons:bow_wreath",
+    "frame": "goal",
+    "title": "They Started Without You",
+    "description": "Have the people of your home village hang ten wreaths",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_village/wreath"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "winter_done",
     "parent": "blizzard_hour",
     "icon": "minecraft:conduit",
@@ -18437,6 +18557,22 @@
       "need": 1,
       "steps": 1,
       "name": "9_"
+     },
+     {
+      "stats": [
+       "hired/trader"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "10_"
+     },
+     {
+      "stats": [
+       "hired/dragon_keeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "11_"
      }
     ]
    },
@@ -21576,6 +21712,608 @@
     "icon": "minecraft:nether_star",
     "frame": "challenge",
     "title": "Never Alone",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "market",
+  "title": "Market and Roost",
+  "description": "What the village has too much of, someone else is waiting for.",
+  "icon": "minecraft:emerald",
+  "deeds": [
+   {
+    "id": "trader",
+    "parent": null,
+    "icon": "minecraft:emerald",
+    "frame": "task",
+    "title": "Everything Must Go",
+    "description": "Hire a trader",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/trader"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "offered",
+    "parent": "trader",
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "Make Me an Offer",
+    "description": "Choose something for your traders to sell",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/offered"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trip",
+    "parent": "offered",
+    "icon": "livingseasons:cart",
+    "frame": "task",
+    "title": "There and Back Again",
+    "description": "See a trader come home from another village",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/trip"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trips",
+    "parent": "trip",
+    "icon": "minecraft:leather_boots",
+    "frame": "goal",
+    "title": "They Know the Road by Now",
+    "description": "See 25 trips to the market end well",
+    "reward": [
+     {
+      "item": "minecraft:saddle",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/trip"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "trips_many",
+    "parent": "trips",
+    "icon": "minecraft:filled_map",
+    "frame": "challenge",
+    "title": "Every Road Leads to Market",
+    "description": "See 100 trips to the market end well",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/trip"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "earned",
+    "parent": "trip",
+    "icon": "minecraft:emerald",
+    "frame": "goal",
+    "title": "A Little Something on the Side",
+    "description": "Earn 100 emeralds with trade",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/emeralds"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "earned_more",
+    "parent": "earned",
+    "icon": "minecraft:emerald_block",
+    "frame": "goal",
+    "title": "Business Is Booming",
+    "description": "Earn 1,000 emeralds with trade",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/emeralds"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "earned_most",
+    "parent": "earned_more",
+    "icon": "minecraft:gold_block",
+    "frame": "challenge",
+    "title": "The Merchant Prince",
+    "description": "Earn 5,000 emeralds with trade",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/emeralds"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wanted",
+    "parent": "trader",
+    "icon": "minecraft:writable_book",
+    "frame": "task",
+    "title": "The Shopping List",
+    "description": "Choose something for your traders to bring",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/wanted"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bought",
+    "parent": "wanted",
+    "icon": "minecraft:chest",
+    "frame": "goal",
+    "title": "Imported Goods",
+    "description": "Have 500 things brought from other villages",
+    "reward": [
+     {
+      "item": "minecraft:ender_chest",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/bought"
+      ],
+      "need": 500,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride",
+    "parent": "trip",
+    "icon": "minecraft:white_wool",
+    "frame": "task",
+    "title": "Any Room Back There?",
+    "description": "Ride along with your own trader",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/ride"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "robbed",
+    "parent": "trip",
+    "icon": "minecraft:crossbow",
+    "frame": "task",
+    "title": "Highway Robbery",
+    "description": "See robbers take a part of the load",
+    "reward": [
+     {
+      "item": "minecraft:iron_sword",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/robbed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "safe",
+    "parent": "robbed",
+    "icon": "minecraft:shield",
+    "frame": "goal",
+    "title": "Not This Cart",
+    "description": "See a load come home whole after robbers came for it",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "trade/safe"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "roost",
+    "parent": null,
+    "icon": "minecraft:hay_block",
+    "frame": "goal",
+    "title": "The Best Bed in Town",
+    "description": "Build a dragon roost",
+    "reward": [
+     {
+      "item": "minecraft:hay_block",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "built/roost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper",
+    "parent": "roost",
+    "icon": "minecraft:brush",
+    "frame": "task",
+    "title": "Brave or Foolish?",
+    "description": "Hire a dragon keeper",
+    "reward": [
+     {
+      "item": "minecraft:brush",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hired/dragon_keeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "roost_stay",
+    "parent": "roost",
+    "icon": "minecraft:lead",
+    "frame": "task",
+    "title": "Good Dragon. Stay.",
+    "description": "Tell a dragon to stay at a roost",
+    "reward": [
+     {
+      "item": "minecraft:beef",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/roost_stay"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "roost_full",
+    "parent": "roost_stay",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "Full House",
+    "description": "Have four dragons stay at one roost",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/roost"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_fed",
+    "parent": "keeper",
+    "icon": "minecraft:beef",
+    "frame": "task",
+    "title": "Mind Your Fingers",
+    "description": "See a keeper feed a dragon",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/dragon_fed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_fed_many",
+    "parent": "dragon_fed",
+    "icon": "minecraft:cooked_beef",
+    "frame": "goal",
+    "title": "Eating Us out of House and Home",
+    "description": "See your keepers serve 250 meals to dragons",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/dragon_fed"
+      ],
+      "need": 250,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_healed",
+    "parent": "dragon_fed",
+    "icon": "minecraft:golden_apple",
+    "frame": "task",
+    "title": "Good as New Again",
+    "description": "See a keeper heal a dragon",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/dragon_healed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "guard_healed",
+    "parent": "dragon_healed",
+    "icon": "minecraft:bell",
+    "frame": "goal",
+    "title": "Looking After the Lookout",
+    "description": "See a keeper heal the dragon that guards your village",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/guard_healed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_raised",
+    "parent": "dragon_fed",
+    "icon": "minecraft:dragon_egg",
+    "frame": "goal",
+    "title": "They Grow Up So Large",
+    "description": "See a dragon grow up at a roost",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/dragon_raised"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scales",
+    "parent": "keeper",
+    "icon": "livingseasons:void_scale",
+    "frame": "goal",
+    "title": "Brushed and Polished",
+    "description": "Get 10 scales from your keepers",
+    "reward": [
+     {
+      "item": "minecraft:brush",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/scales"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "scales_many",
+    "parent": "scales",
+    "icon": "minecraft:netherite_chestplate",
+    "frame": "challenge",
+    "title": "A Shine You Can Wear",
+    "description": "Get 100 scales from your keepers",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "work/scales"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "market_done",
+    "parent": "earned_most",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Trade and Treasure",
     "description": "Finish every other page of this chapter",
     "reward": [
      {

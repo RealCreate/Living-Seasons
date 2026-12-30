@@ -530,6 +530,9 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		setTarget(null);
 		jumping = false;
 		say(player, stay ? "stays" : "comes");
+		if (stay && player instanceof ServerPlayer owner) {
+			net.livingseasons.work.Work.stays(owner, this);
+		}
 	}
 
 	void avenge(@Nullable LivingEntity foe) {
@@ -637,6 +640,36 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Someone who looks after it gives it something. It fills it, heals it and lets it grow like a meal from its owner. */
+	public void tended(ItemStack food) {
+		heal(6 + getMaxHealth() * 0.05f);
+		if (growth < ANCIENT) {
+			full = FULL_TICKS;
+			growBy(0.03f);
+		}
+		DragonKind taste = taste(food);
+		if (taste != null) {
+			savor(getOwner() instanceof ServerPlayer owner ? owner : null, taste, false);
+		}
+		playSound(SoundEvents.GENERIC_EAT.value(), 1, 1.3f - 0.5f * Math.min(size(), 1));
+		jawSnap();
+	}
+
+	/** Whether its scales are loose. */
+	public boolean isLoose() {
+		return isTame() && isGrown() && molt <= 0;
+	}
+
+	/** Someone who looks after it brushes it. @return the scales, which come loose again as slowly as always */
+	public ItemStack combed() {
+		molt = DragonSpoils.moltTicks(this);
+		return DragonSpoils.loose(this);
+	}
+
+	public int molt() {
+		return molt;
+	}
+
 	void jawSnap() {
 		level().broadcastEntityEvent(this, SNAP);
 	}
@@ -659,7 +692,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	/** A growing dragon becomes what it ate most. A grown one keeps its kind until it had enough morsels of another. */
-	private void savor(ServerPlayer player, DragonKind taste, boolean morsel) {
+	private void savor(@Nullable ServerPlayer player, DragonKind taste, boolean morsel) {
 		DragonKind before = kind();
 		if (growth < GROWN) {
 			tastes[taste.ordinal()] += morsel ? 8 : 1;
@@ -673,18 +706,24 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 				turn(player, taste);
 			} else {
 				tastes[taste.ordinal()] = had;
+				if (player == null) {
+					return;
+				}
 				player.sendSystemMessage(Component.translatable("livingseasons.dragon.turning", getDisplayName(), taste.title(), had, TURNING), true);
 			}
 		}
 	}
 
-	private void turn(ServerPlayer player, DragonKind to) {
+	private void turn(@Nullable ServerPlayer player, DragonKind to) {
 		if (to == kind()) {
 			return;
 		}
 		setKind(to);
 		((ServerLevel) level()).sendParticles(new DustParticleOptions(to.color, 2f), getX(), getY(0.5), getZ(), 60, getBbWidth() * 0.6, getBbHeight() * 0.5, getBbWidth() * 0.6, 0);
 		playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2, 0.8f);
+		if (player == null) {
+			return;
+		}
 		player.sendSystemMessage(Component.translatable("livingseasons.dragon.turned", getDisplayName(), to.title()), true);
 	}
 
