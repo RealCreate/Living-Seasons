@@ -69,6 +69,11 @@ snowballs | - | snowball | task | Snow Day | Throw 50 snowballs | mc/used/snowba
 snow_golem | snowballs | carved_pumpkin | task | A Friend for the Winter | Build a snow golem in winter | snow_golem@winter | carrot x 8
 stray | blizzard | bow | goal | Bones in the Snow | Slay 10 strays | kill/stray x 10 | tipped_arrow{slowness} x 16
 wolf_winter | cold | bone | goal | Winter Pack | Tame a wolf in winter | tame/wolf@winter | bone x 16 + wolf_armor
+wreath | snowballs | livingseasons:wreath | task | Knock, Knock | Hang a wreath on a door | festive_wreath/door | sweet_berries x 8
+lights | wreath | livingseasons:warm_lights | task | Let There Be Lights | Hang a string of Christmas lights | festive_lights | string x 8
+lights_many | lights | livingseasons:colored_lights | goal | Seen from the Moon | Hang 50 strings of lights | festive_lights x 50 | glowstone x 16
+festive_home | lights | livingseasons:colored_lights | goal | Merry and Bright | Hang ten strings of lights in your home village in winter | festive_home/lights x 10 | cookie x 32
+festive_village | wreath | livingseasons:bow_wreath | goal | They Started Without You | Have the people of your home village hang ten wreaths | festive_village/wreath x 10 | cake
 winter_done | blizzard_hour | conduit | challenge | Heart of Winter | Finish every other page of this chapter | chapter | netherite_ingot
 
 @ wild | Fire and Flood | The land bites back. | flint_and_steel | red_terracotta

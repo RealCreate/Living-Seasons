@@ -46,6 +46,7 @@ final class GuidePages {
 		new Topic("build", deed("livingseasons:builders_book", "plans/builder"), deed("bricks", "plans/begin"), deed("oak_log", "plans/done"), deed("red_bed", "plans/hamlet")),
 		new Topic("families", deed("poppy", "hearts/match"), deed("firework_rocket", "hearts/wedding"), deed("cake", "hearts/born"), deed("book", "hearts/school")),
 		new Topic("walls", deed("oak_fence", "walls/begin"), deed("bow", "walls/defender"), deed("iron_bars", "walls/stone"), deed("iron_sword", "walls/siege")),
+		new Topic("festive", deed("livingseasons:wreath", "winter/wreath"), deed("livingseasons:warm_lights", "winter/lights"), deed("livingseasons:colored_lights", "winter/festive_home"), deed("livingseasons:bow_wreath", "winter/festive_village")),
 		new Topic("trees", deed("stone_axe", "woods/fell"), deed("iron_axe", "woods/big"), deed("diamond_axe", "woods/huge"), deed("jungle_sapling", "woods/colossal")),
 		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),

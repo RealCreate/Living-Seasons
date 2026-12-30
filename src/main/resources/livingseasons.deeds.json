@@ -1457,6 +1457,126 @@
     ]
    },
    {
+    "id": "wreath",
+    "parent": "snowballs",
+    "icon": "livingseasons:wreath",
+    "frame": "task",
+    "title": "Knock, Knock",
+    "description": "Hang a wreath on a door",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_wreath/door"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lights",
+    "parent": "wreath",
+    "icon": "livingseasons:warm_lights",
+    "frame": "task",
+    "title": "Let There Be Lights",
+    "description": "Hang a string of Christmas lights",
+    "reward": [
+     {
+      "item": "minecraft:string",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_lights"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lights_many",
+    "parent": "lights",
+    "icon": "livingseasons:colored_lights",
+    "frame": "goal",
+    "title": "Seen from the Moon",
+    "description": "Hang 50 strings of lights",
+    "reward": [
+     {
+      "item": "minecraft:glowstone",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_lights"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "festive_home",
+    "parent": "lights",
+    "icon": "livingseasons:colored_lights",
+    "frame": "goal",
+    "title": "Merry and Bright",
+    "description": "Hang ten strings of lights in your home village in winter",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_home/lights"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "festive_village",
+    "parent": "wreath",
+    "icon": "livingseasons:bow_wreath",
+    "frame": "goal",
+    "title": "They Started Without You",
+    "description": "Have the people of your home village hang ten wreaths",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "festive_village/wreath"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "winter_done",
     "parent": "blizzard_hour",
     "icon": "minecraft:conduit",

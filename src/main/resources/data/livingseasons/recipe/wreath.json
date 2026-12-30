@@ -1,0 +1,17 @@
+{
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "minecraft:spruce_leaves",
+    "B": "minecraft:sweet_berries"
+  },
+  "pattern": [
+    "LBL",
+    "L L",
+    "LBL"
+  ],
+  "result": {
+    "id": "livingseasons:wreath",
+    "count": 2
+  }
+}
