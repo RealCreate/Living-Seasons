@@ -300,6 +300,9 @@ final class Hand {
 		if (brain.hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE)) {
 			self.releasePoi(MemoryModuleType.POTENTIAL_JOB_SITE);
 			brain.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			// So that they are sent to their work again right away.
+			travel -= travel % 10;
 		}
 		ItemStack tool = fittingTool();
 		if (!ItemStack.isSameItemSameComponents(self.getMainHandItem(), tool)) {

@@ -46,6 +46,18 @@ What changes through the year, in every biome. This is one village in all four s
 - Lakes freeze from the shore inward. Thin ice cracks and breaks if you sprint or land on it. Thick ice holds boats.
 - Avalanches: a pile more than 2 layers taller than its neighbour slides downhill. After a week of storms a slope can be one layer from letting go, and a thrown snowball sets it off. Tree trunks stop the slide.
 
+### Lights and wreaths
+
+![A house with Christmas lights and a wreath on its door](../pictures/christmas-lights.jpg)
+
+[Craft them](recipes.md#lights-and-wreaths) and hang them whenever you like, in every season.
+
+- **Lights**: click two spots up to 24 blocks apart, and a string of small lights hangs between them. Warm white or colored. They glow, but they don't light up the ground, so monsters come as before.
+- **Wreaths**: click a wall, or sneak and click a door. They swing along when the door opens, and you can click the door right through them.
+- **To take one down**, hit the wreath, or one end of the string.
+- **In winter they make people happy.** In your [home village](villagers.md#a-home-village), wreaths and lights within 12 blocks of someone's bed lift their mood, and lights a bit more than wreaths.
+- **Your villagers join in.** When winter comes, they hang wreaths on the doors of their houses, and in spring they take them down again. Those give nothing when you hit them, and a door that you cleared stays as it is until next winter.
+
 ## Spring
 
 - The sun melts sunlit snow first. Shadows keep their snow for longer.

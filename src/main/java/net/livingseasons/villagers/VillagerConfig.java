@@ -122,6 +122,9 @@ public final class VillagerConfig {
 	/** No more babies in a village with so many people. */
 	public int mostPeople = 120;
 
+	/** In winter the people of a home village hang wreaths on the doors of their houses, and take them down in spring. */
+	public boolean wreaths = true;
+
 	/** Up to how many homes a village can be built out. Two or three people live in each. */
 	public int mostHomes = 60;
 	/** How many buildings can be going up at the same time in one village. */

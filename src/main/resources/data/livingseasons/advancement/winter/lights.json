@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/wreath","display":{"icon":{"id":"livingseasons:warm_lights"},"title":"Let There Be Lights","description":"Hang a string of Christmas lights","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

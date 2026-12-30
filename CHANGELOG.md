@@ -3,7 +3,7 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
-## 1.79.0
+## 1.80.0
 
 For Minecraft 26.4.1. Works in worlds you already have.
 
@@ -17,6 +17,18 @@ For Minecraft 26.4.1. Works in worlds you already have.
 - Fixed: workers without a profession could get stuck in front of a barrel in the storehouse.
 - Mob farms, breeders, iron farms and trading halls work as before.
 - For servers: `trading`, `mostTraders`, `tradeLimit` and `dragonKeepers` in `config/livingseasons-villagers.json`.
+
+## 1.79.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Christmas lights.** Click two spots up to 24 blocks apart, and a string of small glowing lights hangs between them, warm white or colored. They move a little in the wind.
+- **Wreaths** for walls and doors, plain or with a red bow. On a door they swing along when it opens.
+- **Happier villagers in winter:** lights and wreaths near their beds lift the mood in your home village.
+- **They join in.** When winter comes, the people of your home village hang wreaths on their doors, and take them down in spring.
+- **5 new advancements** in Deep Winter, and a page in the guide of your book.
+- Breeders, trading halls and iron farms work as before.
+- For servers: `wreaths` in `config/livingseasons-villagers.json`.
 
 ## 1.78.0
 
