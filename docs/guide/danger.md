@@ -36,7 +36,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 
 ## The world wakes
 
-![Marked monsters: unhurt, wounded and nearly beaten](../pictures/dragon-marks.jpg)
+![Marked monsters after 1, 2, 4, 7, 11 and 16 wins over the elder dragon](../pictures/dragon-marks.jpg)
 
 When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside the home lands gets stronger for you, and again with every rematch you win. Wins from before count too.
 
@@ -49,7 +49,7 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
   | L | 5.4 times | 3.0 times |
   | C | 8.5 times | 4.1 times |
 
-- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in the color of one of the seven kinds, and spread the more you hurt them. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
+- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in the color of one of the seven kinds, from the feet up. After your first win only the feet have turned. The cracks climb higher after 2, 4, 7 and 11 wins, and after 16 the whole monster has turned. The further out it lives, the more armor it wears. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
 ![The cracks of a marked zombie flare up before it breathes at a player](../pictures/dragon-marks-breath.jpg)
 
 - **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up. It breathes where you stood last.

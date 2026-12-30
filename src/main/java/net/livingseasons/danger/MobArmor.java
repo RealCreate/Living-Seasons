@@ -52,21 +52,22 @@ final class MobArmor {
 		if (!Danger.on() || !(entity instanceof Mob mob) || !mob.is(WEARS_ARMOR) || mob.hasAttached(DRESSED) || mob.isNoAi() || mob.hasCustomName()) {
 			return;
 		}
-		if (DragonMarks.mark(mob, level)) {
-			return; // armor would hide the cracks
-		}
-		int danger = DragonMarks.feltNear(mob, level);
+		boolean marked = DragonMarks.mark(mob, level);
+		int danger = Danger.level(level, mob.blockPosition());
 		mob.setAttached(DRESSED, true);
 		RandomSource random = mob.getRandom();
-		if (danger == 0 || random.nextFloat() > 0.25f + 0.05f * danger) {
+		if (danger == 0 || !marked && random.nextFloat() > 0.25f + 0.05f * danger) {
 			return;
 		}
 		int best = 0;
 		while (best + 1 < FROM.length && danger >= FROM[best + 1]) {
 			best++;
 		}
+		// A marked mob wears less near home and always leaves some skin bare, so that the cracks show.
+		float chance = marked ? 0.2f + 0.025f * danger : 0.35f + 0.04f * danger;
+		int bare = marked ? random.nextInt(SLOTS.length) : -1;
 		for (int i = 0; i < SLOTS.length; i++) {
-			if (!mob.getItemBySlot(SLOTS[i]).isEmpty() || random.nextFloat() > 0.35f + 0.04f * danger) {
+			if (i == bare || !mob.getItemBySlot(SLOTS[i]).isEmpty() || random.nextFloat() > chance) {
 				continue;
 			}
 			int material = best > 0 && random.nextFloat() < 0.3f ? best - 1 : best;
