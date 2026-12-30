@@ -37,7 +37,7 @@ final class TradeChores {
 	/** They leave before this time of day, to be back by the evening. */
 	private static final int LATEST = 5000;
 	/** Longer ways are only taken if there is no other. */
-	private static final int LONG = 1500;
+	private static final int LONG = 800;
 	/** A caravan pays less, and has room for less. */
 	private static final float CARAVAN_PRICE = 0.8f;
 	private static final int MOST_LISTED = 40;

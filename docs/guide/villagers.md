@@ -74,6 +74,8 @@ They only work inside the edge of a post, and never take down a house.
 | Builder | Builds the houses you choose in the [Builder's Book](#the-builder) | an axe | Camp |
 | Smith | Smelts ore, and makes and mends the tools of the others in a [smithy](#the-smithy) | none | Village |
 | Defender | Keeps watch [on the wall and at the gates](#walls-and-defenders) | Bow or sword | Hamlet |
+| Trader | Takes goods to other villages and [sells them](#traders-of-your-village) | none | Village |
+| Dragon keeper | Feeds, heals and brushes the [dragons at the roost](#the-dragon-roost) | Brush | Town |
 
 - **They get better.** Apprentice, Skilled, Expert, Master: a master is twice as fast as an apprentice, often brings home more, and teaches those beside them. What someone has learned stays with them, even if they change jobs.
 - **Together it goes faster.** Two at one place take half the time and a tenth less on top. It adds up to four people.
@@ -115,7 +117,7 @@ Click the post in front to see how deep it is.
 
 Hire a builder, and they hand you the **Builder's Book**. Hold it and right-click:
 
-1. **Choose what to build**: homes in three sizes, a storehouse, field, pen, barn, mine, smithy and school, or a well, lamps, market stall, watchtower, landmark, chapel and hall. There are 24 designs of each in every style, and you can choose the wood, the color, and what the family does for a living.
+1. **Choose what to build**: homes in three sizes, a storehouse, field, pen, barn, mine, smithy, school and dragon roost, or a well, lamps, market stall, watchtower, landmark, chapel and hall. There are 24 designs of each in every style, and you can choose the wood, the color, and what the family does for a living.
 2. **Find a place.** You see the building see-through in the world. Green tint: it can stand there. Red: it can't, and the line above your hotbar says why. Turn around to turn it. Right-click to build, or sneak and right-click for another design.
 3. **Watch.** Builders fetch wood and stone from the storehouse, level the ground, put up scaffolding and build block by block. If something is missing, the others go and look for it. You can also click the Builder's Chest in front and give what you carry.
 4. **Say hello.** A family moves into every new home.
@@ -192,6 +194,40 @@ Press **V**, **Home village**, **Growing**, **Wall**. The wall goes along the bo
 
 **Armies march to a gate** and strike it until it breaks. They break nothing else. Fight them before that, with your defenders on the wall and your own soldiers beside them: **My Soldiers** sends them to their places. Builders mend a broken gate. With cheats on, `/army call` tests your wall.
 
+### Traders of your village
+
+![The market stall](../pictures/village-stall.jpg)
+
+1. **Hire a trader** and let your builders put up a **market stall**, both from step Village on. A Work Post for a trader beside a stall of your own works too.
+2. **Choose the goods.** Press **V**, **Home village**, **Job Board**, **Trade**. Click what may be sold, and how much of it always stays at home. On the other side choose what to bring, and how much of it there should be.
+3. **The rest happens by itself.** The trader packs in the morning, takes a cart with llamas along the road to another village, and is back in the evening. Emeralds and goods go into the storehouse.
+
+![The page of the trade](../pictures/village-trade-page.png)
+
+- **Different goods bring more.** What you sell often is worth less for some days, then the price comes back. A trip has a limit too: 24 emeralds for an apprentice, 64 for a master.
+- **What they buy** is paid with what the trip brings, then with emeralds from the storehouse.
+- **You can meet them on the road**, and ride along: click the cart with an empty hand.
+
+![A trader of the village on the road](../pictures/village-trade-road.jpg)
+
+- **Robbers** only come while you are near enough to help. If they win, a part of the load is gone. The trader and the cart always come home.
+- **No road?** Then they sell to passing caravans, for less, and can't buy anything.
+- Runes, scales, diamonds and netherite are not for sale. You find those yourself.
+
+### The dragon roost
+
+![Dragons at the roost, with their keeper](../pictures/village-roost.jpg)
+
+From step Town on, builders can build a **dragon roost**: a bed of hay under the open sky. Hire a **dragon keeper** and give them a brush. Then sneak and right-click your dragon there, and it stays.
+
+- **It is fed and healed** with meat from the storehouse. Young dragons grow, about ten meals a day.
+- **Loose scales go to the storehouse.** They come no faster than when you brush it yourself.
+- **You choose the food.** Press **V**, **Home village**, **Job Board**, **Dragons**. Plain meat never changes a dragon. The food of another kind can turn a young one into that kind, and the page warns you before.
+- **Friends can leave theirs too.** Eight have room. Each still obeys only its owner, and keeps its scales if the owner doesn't live in your village.
+- The keeper also heals the [dragon that guards the village](quests.md#a-dragon-for-a-village), if there is one nearby.
+
+![The page of the dragons](../pictures/village-roost-page.png)
+
 ### The storehouse
 
 ![Everything in the storehouse on one page, with a search](../pictures/storehouse-page.jpg)
@@ -219,6 +255,8 @@ For building: `mostHomes` (60 in each village), `mostSites` (4 at the same time)
 For families: `families` (false: children need beds and bread as in Minecraft), `babies` (1, how likely they are), `babyPause` (3 days between two of a couple), `childDays` (3 until they are grown up) and `mostPeople` (no more babies above 120).
 
 For walls: `walls` (false: none can be built), `wallCost` (0.5: half of what is in them), `gatesShut` (false: gates stay open) and `gateStrength` (1).
+
+For trade and dragons: `trading` (false: traders stay at home), `mostTraders` (3 can go on the same day in each village), `tradeLimit` (1, 2 is twice as many emeralds for a trip) and `dragonKeepers`.
 
 ## What a village thinks of you
 

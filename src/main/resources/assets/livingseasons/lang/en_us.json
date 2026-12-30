@@ -2458,8 +2458,8 @@
   "livingseasons.trade.keep.off": "Not for sale",
   "livingseasons.trade.want": "Should always be there: %s",
   "livingseasons.trade.want.none": "Is not bought",
-  "livingseasons.trade.no_trader": "You have no trader yet. Hire one, and build a market stall.",
-  "livingseasons.trade.how": "A trader packs in the morning and takes the road to another village. They are back in the evening.\n\nWhatever you sell often is worth less for a few days, so offer different things.\n\nWhat they buy is paid with what the trip brings, then with emeralds from the storehouse.",
+  "livingseasons.trade.no_trader": "No trader yet. Hire one, and build a market stall.",
+  "livingseasons.trade.how": "A trader leaves in the morning and is back by evening.\n\nWhat you sell often is worth less for a few days.\n\nWhat they buy is paid with what the trip brings, then from the storehouse.",
   "livingseasons.trade.next_village": "the next village",
   "livingseasons.trade.a_caravan": "a caravan",
   "livingseasons.trade.news.packs": "%s sets off.",
@@ -2498,7 +2498,7 @@
   "livingseasons.roost.no_keeper": "You have no dragon keeper yet. Hire one.",
   "livingseasons.roost.none": "There is no roost yet. A builder can build one from step Town on.",
   "livingseasons.roost.meals": "%s meals of plain meat in the storehouse",
-  "livingseasons.roost.how": "The keeper heals your dragons with meat, lets the young ones grow faster and brings loose scales to the storehouse.\n\nIf the food you chose runs out, they get plain meat.\n\nThe keeper also heals the dragon that guards the village.",
+  "livingseasons.roost.how": "The keeper heals dragons, lets young ones grow faster and collects loose scales.\n\nIf the food you chose runs out, they get plain meat.\n\nThe dragon that guards the village is healed too.",
   "livingseasons.roost.stays": "%s stays at the roost of %s, in good hands.",
   "livingseasons.build.roost": "Dragon Roost",
   "livingseasons.build.roost.about": "A bed of hay under the open sky for your dragons.",
@@ -2513,5 +2513,12 @@
   "livingseasons.doing.trade_nothing": "There is nothing to spare in the storehouse",
   "livingseasons.doing.trade_tomorrow": "Goes to the market in the morning",
   "livingseasons.doing.feed_dragon": "Feeds %s",
-  "livingseasons.doing.brush_dragon": "Brushes %s"
+  "livingseasons.doing.brush_dragon": "Brushes %s",
+  "livingseasons.roost.kind.void": "Void",
+  "livingseasons.roost.kind.ember": "Ember",
+  "livingseasons.roost.kind.frost": "Frost",
+  "livingseasons.roost.kind.bloom": "Bloom",
+  "livingseasons.roost.kind.sun": "Sun",
+  "livingseasons.roost.kind.soul": "Soul",
+  "livingseasons.roost.kind.tide": "Tide"
 }

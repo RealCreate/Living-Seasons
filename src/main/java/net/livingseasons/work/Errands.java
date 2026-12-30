@@ -101,6 +101,18 @@ public final class Errands {
 				return true;
 			}
 
+			/** Nobody finds a way across a whole village at once, so they go from corner to corner. */
+			@Override
+			Vec3 way(Hand hand) {
+				Vec3 to = where(), from = hand.self.position();
+				double far = Math.hypot(to.x - from.x, to.z - from.z);
+				if (far < 24) {
+					return to;
+				}
+				BlockPos next = BlockPos.containing(from.x + (to.x - from.x) * 20 / far, 0, from.z + (to.z - from.z) * 20 / far);
+				return Vec3.atBottomCenterOf(hand.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, next));
+			}
+
 			@Override
 			void finish(Hand hand) {
 				Errand errand = Market.of(hand.level.getServer(), hand.town()).errand(hand.self.getUUID());

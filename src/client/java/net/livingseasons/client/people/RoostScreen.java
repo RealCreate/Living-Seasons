@@ -25,7 +25,7 @@ public final class RoostScreen extends BookScreen {
 	}
 
 	private static Component food(int diet) {
-		return diet < 0 ? Component.translatable("livingseasons.roost.meat") : Component.translatable("livingseasons.roost.food", DragonKind.values()[diet].title());
+		return diet < 0 ? Component.translatable("livingseasons.roost.meat") : Component.translatable("livingseasons.roost.food", Component.translatable("livingseasons.roost.kind." + DragonKind.values()[diet].getSerializedName()));
 	}
 
 	@Override
