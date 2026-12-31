@@ -4,6 +4,9 @@ import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.enums.worldGeneration.EDhApiGeneratorPlan;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -20,11 +23,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 
 /**
  * Pictures of the far land of Distant Horizons through the year. Runs with LS_ONLY=DistantLandTest and Distant Horizons in
  * -Dfabric.addMods=FOLDER. LS_SEED, LS_AT="x y z" or "village x z" for the village nearest to there, LS_LOOKS="yaw pitch,yaw pitch", LS_FAR (chunks), LS_WAIT (seconds for the land to be made),
  * LS_SEASONS="summer 3,winter 4,winter 4 off", where "off" shows it without our seasons.
+ * LS_PART=server does it on a server of its own, LS_REDRAW=1 shows what it is like when the land is drawn again.
  */
 public class DistantLandTest implements FabricClientGameTest {
 	private static String at = env("LS_AT", "872 190 -536");
@@ -41,6 +46,14 @@ public class DistantLandTest implements FabricClientGameTest {
 			WorldSettings.pick(new WorldSettings());
 			mc.options.renderDistance().set(5);
 		});
+		if ("server".equals(System.getenv("LS_PART"))) {
+			Properties properties = new Properties();
+			properties.setProperty("level-seed", env("LS_SEED", "4242"));
+			try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties); TestDedicatedServerConnection connection = server.connect()) {
+				pictures(context, server, connection, far);
+			}
+			return;
+		}
 		// LS_KEEP=FOLDER keeps the world with its far land there, and later runs start from it.
 		Path kept = System.getenv("LS_KEEP") == null ? null : Path.of(System.getenv("LS_KEEP"));
 		boolean made = kept != null && Files.exists(kept);
@@ -48,7 +61,7 @@ public class DistantLandTest implements FabricClientGameTest {
 		try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(env("LS_SEED", "4242"))).create()) {
 			save = sp.getWorldSave();
 			if (!made) {
-				pictures(context, sp, far);
+				pictures(context, sp.getServer(), sp.getConnection(), far);
 			}
 		}
 		try {
@@ -63,13 +76,12 @@ public class DistantLandTest implements FabricClientGameTest {
 		}
 		if (made) {
 			try (TestSingleplayerContext sp = save.open()) {
-				pictures(context, sp, far);
+				pictures(context, sp.getServer(), sp.getConnection(), far);
 			}
 		}
 	}
 
-	private static void pictures(ClientGameTestContext context, TestSingleplayerContext sp, int far) {
-		TestServerContext server = sp.getServer();
+	private static void pictures(ClientGameTestContext context, TestServerContext server, TestServerConnection connection, int far) {
 		for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule show_advancement_messages false", "gamerule send_command_feedback false",
 			"time set 6000", "weather clear", "season set summer 3", "gamemode spectator @a"}) {
 			server.runCommand(c);
@@ -77,7 +89,7 @@ public class DistantLandTest implements FabricClientGameTest {
 		if (at.startsWith("village")) {
 			String[] near = at.split(" ");
 			BlockPos village = server.computeOnServer(s -> s.overworld().findNearestMapStructure(StructureTags.VILLAGE, new BlockPos(Integer.parseInt(near[1]), 64, Integer.parseInt(near[2])), 50, false));
-			int ground = server.computeOnServer(s -> s.overworld().getChunkSource().getGenerator().getBaseHeight(village.getX(), village.getZ(), Heightmap.Types.WORLD_SURFACE_WG, s.overworld(), s.overworld().getChunkSource().randomState()));
+			int ground = server.computeOnServer(s -> s.overworld().getChunk(village).getHeight(Heightmap.Types.WORLD_SURFACE, village.getX(), village.getZ()));
 			at = (village.getX() - 150) + " " + (ground + 75) + " " + (village.getZ() - 150);
 			look = "-45 14";
 			System.out.println("[DistantLandTest] village at " + village + ", ground " + ground);
@@ -101,7 +113,7 @@ public class DistantLandTest implements FabricClientGameTest {
 			SeasonsConfig.INSTANCE.distantSeasons = !season.endsWith(" off");
 			server.runCommand("season set " + season.replace(" off", ""));
 			context.waitTicks(200);
-			TestCompat.waitForChunksRender(sp);
+			connection.waitForChunksRender();
 			TestCompat.clearToasts(context);
 			context.getInput().resizeWindow(1280, 720);
 			for (String to : env("LS_LOOKS", look).split(",")) {

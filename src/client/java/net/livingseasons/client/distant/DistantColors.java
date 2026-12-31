@@ -43,8 +43,9 @@ final class DistantColors {
 	private static final int SNOW = 0xFFF4F9FB;
 	private static final int ICE = 0xFF9DBDF2;
 	private static final int BARE = 0xFF7D6A54;
-	/** Snow and ice from last winter are gone above this temperature. */
+	/** Ice from last winter is gone above this temperature, and snow a little earlier. */
 	private static final float THAW = 0.25f;
+	private static final float SNOW_THAW = Climate.FREEZING + 0.02f;
 	/** Over how many degrees the first patches of snow grow together. */
 	private static final float PATCHY = 0.08f;
 
@@ -89,6 +90,25 @@ final class DistantColors {
 			return this.open;
 		}
 
+		/** The block below a layer of snow. Their interface does not say how wide a column is, so this tries each width until the snow is there. */
+		private @Nullable BlockState under(int x, int y, int z) {
+			int width = this.source.getWidthInDataColumns();
+			for (int size = 1; size <= 64; size *= 2) {
+				List<DhApiTerrainDataPoint> column = this.source.getApiDataPointColumn(Math.floorMod(x, width * size) / size, Math.floorMod(z, width * size) / size);
+				for (int i = 0; column != null && i < column.size(); i++) {
+					DhApiTerrainDataPoint point = column.get(i);
+					if (y >= point.bottomYBlockPos && y < point.topYBlockPos && point.blockStateWrapper.getWrappedMcObject() instanceof BlockState snow && snow.is(Blocks.SNOW)) {
+						for (DhApiTerrainDataPoint below : column) {
+							if (below.topYBlockPos == point.bottomYBlockPos) {
+								return below.blockStateWrapper.getWrappedMcObject() instanceof BlockState state ? state : null;
+							}
+						}
+					}
+				}
+			}
+			return null;
+		}
+
 		/** Land may not have been drawn yet when its river is. Then this looks for some in the same piece of far land. */
 		private Biome landNear(Biome river) {
 			if (this.land == null) {
@@ -131,7 +151,16 @@ final class DistantColors {
 		ClimateZone zone = ClimateZone.of(climate);
 		float temperature = temperature(climate, zone, pos.above());
 		if (state.is(Blocks.SNOW)) {
-			return temperature > THAW ? ARGB.multiply(grassTexture, SeasonalColors.grass(new Air(climate), pos, climate.getGrassColor(x, z))) : normal;
+			if (temperature <= SNOW_THAW) {
+				return normal;
+			}
+			BlockState under = COLUMN.get().under(x, y, z);
+			LeafTint leaves = under == null ? null : SeasonalColors.TINTS.get(under.getBlock());
+			if (leaves != null) {
+				// A leaf texture is about as gray as that of grass.
+				return grown(under, climate, pos, normal, grassTexture, climate.getFoliageColor());
+			}
+			return ARGB.multiply(grassTexture, SeasonalColors.grass(new Air(climate), pos, climate.getGrassColor(x, z)));
 		}
 		if (state.is(Blocks.ICE) || state.is(ModBlocks.THIN_ICE)) {
 			return temperature > THAW ? ARGB.opaque(climate.getWaterColor()) : normal;
