@@ -41,6 +41,8 @@ public final class Sources {
 		{"dusk_sprouts", "dusk_sprouts"}, {"starlit_grass", "starlit_grass"}, {"amber_fern", "amber_fern"}, {"starbloom", "starbloom"}, {"glowcap", "glowcap"}, {"lumen_vines", "lumen_vines"},
 		{"crystal", "azure_crystal", "rose_crystal"}, {"crystal_cluster", "azure_crystal_cluster", "rose_crystal_cluster"},
 		{"gale_vent", "gale_vent"}, {"star_altar", "star_altar"}, {"season_altar", "season_altar"},
+		{"hall_chart", "hall_chart"}, {"hall_seal", "thorn_seal", "cinder_seal", "hollow_seal", "frost_seal"}, {"fourfold_seal", "fourfold_seal"},
+		{"hall_relic", "vine_hook", "forge_hammer", "seeing_lantern", "frost_horn"}, {"waymakers_key", "waymakers_key"},
 		{"season_material", "living_thorn", "ember_slag", "hollow_wood", "eternal_ice"}, {"season_heart", "thornheart", "cinderheart", "hollowheart", "frostheart"},
 		{"leaf_pile", "leaf_pile"}, {"scorched_earth", "scorched_earth"},
 	};

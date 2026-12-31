@@ -271,7 +271,7 @@ quest_most | quest_many | lectern | challenge | Never a Dull Day | Finish 150 qu
 quest_all | quest | book | goal | A Little of Everything, Twice | Finish a quest on each of the five paths | kinds/path_quest x 5 | emerald x 24
 pages | - | feather | task | Torn at the Edges | Find 5 pages of the story | max/pages x 5 | paper x 16
 pages_half | pages | ink_sac | goal | It Starts to Make Sense | Find 14 pages of the story | max/pages x 14 | experience_bottle x 24
-pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 28 pages of the story | max/pages x 28 | netherite_ingot x 2
+pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 33 pages of the story | max/pages x 33 | netherite_ingot x 2
 map | - | map | task | White Spots, Watch Out | Uncover as much of your map as 1,000 by 1,000 blocks | max/map x 977 | map x 4
 map_more | map | filled_map | goal | The Table Is Too Small for It | Uncover as much of your map as 3,000 by 3,000 blocks | max/map x 8789 | spyglass + golden_carrot x 16
 map_most | map_more | globe_banner_pattern | challenge | Ink Down to the Elbows | Uncover as much of your map as 8,000 by 8,000 blocks | max/map x 62500 | diamond_block x 2

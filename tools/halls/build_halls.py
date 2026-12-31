@@ -374,6 +374,11 @@ NAMES = {
     "item.seeing_lantern": "Seeing Lantern", "item.seeing_lantern.tip": "Shows monsters and chests through walls for ten seconds",
     "item.frost_horn": "Frost Horn", "item.frost_horn.tip": "Freezes the monsters around you for some seconds",
     "item.waymakers_key": "Waymaker's Key", "item.waymakers_key.tip": "Opens a door to any runestone that you have woken, in every world. Friends can come along",
+    "livingseasons.viewer.from.hall_chart": "Caravans sell it, and one in four robber chiefs drops it. Opened in the Overworld, it becomes a map to the closest hall that nobody has a map to yet.",
+    "livingseasons.viewer.from.hall_seal": "The keeper of a hall leaves the seal of its house to everyone who helped to beat it. One of each makes a Fourfold Seal.",
+    "livingseasons.viewer.from.fourfold_seal": "Open it in your hand for a map to the closest Hall of the Closed Stones. Use it on the gate there to open the way down.",
+    "livingseasons.viewer.from.hall_relic": "Left by the keepers of the halls, with the first win against each: the Vine Hook in a Thorn Keep, the Forge Hammer in a Cinder Forge, the Seeing Lantern in a Hollow Crypt and the Frost Horn in a Frost Hall.",
+    "livingseasons.viewer.from.waymakers_key": "The Waymaker leaves it with your first win, at the bottom of the Hall of the Closed Stones. It takes the seals of all four houses to get in.",
     "block.hall_coffer": "Coffer", "block.rune_dial": "Season Dial", "block.rune_mural": "Season Mural", "block.hall_vent": "Trap Grate", "block.hall_bars": "Hall Bars", "block.closed_gate": "Closed Gate", "block.icicle": "Icicle",
 }
 for _h in HOUSES:
@@ -389,6 +394,16 @@ for _h in HOUSES:
         for _r, _v in (("blade", "Watchman"), ("archer", "Archer"), ("champion", "Champion")):
             NAMES[f"livingseasons.hall_guard.{_h}.{_r}"] = f"{HALL[_h]} {_v}"
 NAMES |= {"livingseasons.keeper.closed.stage1": "It takes the hammer of summer", "livingseasons.keeper.closed.stage2": "It takes the lantern of fall", "livingseasons.keeper.closed.stage3": "It takes the horn of winter", "livingseasons.keeper.closed.stunned": "It lost its hold. Strike now!"}
+
+LORE = {
+    "keep": ("The Knight in the Hedge", "\"I said I would guard the garden until spring was safe. They laughed and gave me the green coat.\"\n\"The hedge came in through the window in the second year. In the third it came in through me. I still know the words. I only no longer know what they are for.\"", "Kept by the last one in a Thorn Keep."),
+    "forge": ("The Smith's Bill", "\"For the House of Cinder: forty bands of iron, to go around forty stones, so that they cannot open. Forty nails as long as my arm.\"\n\"I made what they ordered. Nobody told me what it was for, and I did not ask, because the fire was good and the pay was better. When the stones cracked I heard it in the anvil. It has not stopped. So I do not stop either.\"", "Kept by the last one in a Cinder Forge."),
+    "crypt": ("One Grave Too Few", "\"I have buried everyone who died in the forty days. When no wound closes, there is a lot to dig.\"\n\"I counted them, and there is one grave too few. So I go round with the lantern and look who is still up.\"", "Kept by the last one in a Hollow Crypt."),
+    "horn": ("Three Short and One Long", "\"When it breathes again, blow the horn: three short and one long. Then everyone will know that they can come home.\"\n\"It breathed again on the forty-first day. I blew until my lips froze to the horn. But they had all gone to the war.\"", "Kept by the last one in a Frost Hall."),
+    "closed": ("Who Turned the Key", "Four houses closed the stones, but a stone does not close by itself. Someone had to know how they were built, and to turn the key in all of them at once, down here, where the roads come together.\n\"I was a Waymaker. They told me it would only be until the harvest. When I heard it cry out I turned the key back, and nothing moved. So I stayed with my hand on it. If someone ever comes who opens doors instead, give it to them.\"\nThe key is warm. It has been waiting for your hand.", "Four seals open the way down to it.")
+}
+for _id, (_title, _text, _lost) in LORE.items():
+    NAMES |= {f"livingseasons.lore.{_id}": _title, f"livingseasons.lore.{_id}.text": _text, f"livingseasons.lore.{_id}.lost": _lost}
 
 if __name__ == "__main__":
     blocks()

@@ -6267,7 +6267,7 @@
     "icon": "minecraft:enchanted_book",
     "frame": "challenge",
     "title": "The Last Page Turns",
-    "description": "Find all 28 pages of the story",
+    "description": "Find all 33 pages of the story",
     "reward": [
      {
       "item": "minecraft:netherite_ingot",
@@ -6279,8 +6279,8 @@
       "stats": [
        "max/pages"
       ],
-      "need": 28,
-      "steps": 28,
+      "need": 33,
+      "steps": 33,
       "name": "0_"
      }
     ]
