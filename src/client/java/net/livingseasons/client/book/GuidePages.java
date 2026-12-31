@@ -46,6 +46,8 @@ final class GuidePages {
 		new Topic("build", deed("livingseasons:builders_book", "plans/builder"), deed("bricks", "plans/begin"), deed("oak_log", "plans/done"), deed("red_bed", "plans/hamlet")),
 		new Topic("families", deed("poppy", "hearts/match"), deed("firework_rocket", "hearts/wedding"), deed("cake", "hearts/born"), deed("book", "hearts/school")),
 		new Topic("walls", deed("oak_fence", "walls/begin"), deed("bow", "walls/defender"), deed("iron_bars", "walls/stone"), deed("iron_sword", "walls/siege")),
+		new Topic("market", deed("emerald", "market/trader"), deed("livingseasons:cart", "market/trip"), deed("brush", "market/keeper"), deed("lead", "market/roost_stay")),
+		new Topic("festive", deed("livingseasons:wreath", "winter/wreath"), deed("livingseasons:warm_lights", "winter/lights"), deed("livingseasons:colored_lights", "winter/festive_home"), deed("livingseasons:bow_wreath", "winter/festive_village")),
 		new Topic("trees", deed("stone_axe", "woods/fell"), deed("iron_axe", "woods/big"), deed("diamond_axe", "woods/huge"), deed("jungle_sapling", "woods/colossal")),
 		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),
@@ -59,7 +61,8 @@ final class GuidePages {
 		new Topic("end", deed("chorus_flower", "beyond/end_islands"), new Step("livingseasons:star_shard", null), new Step("livingseasons:star_compass", null), new Step("livingseasons:ender_amber", null)),
 		new Topic("dragon", deed("dragon_egg", "hoard/dragon_egg"), deed("campfire", "beyond/dragon_brush"), deed("livingseasons:ember_scale", "beyond/dragon_brush_all"), new Step("saddle", GuidePages::ridesDragons)),
 		new Topic("armor", deed("livingseasons:dragon_scroll", "beyond/dragon_scroll"), deed("livingseasons:dragon_scale", "beyond/dragon_scales"), deed("livingseasons:dragon_wings", "beyond/dragon_wings"), deed("livingseasons:void_dust", "beyond/dragon_dust")),
-		new Topic("elder", deed("livingseasons:void_memory", "beyond/elder_memories"), deed("livingseasons:elder_chart", "beyond/elder_lair"), deed("livingseasons:elder_horn", "beyond/elder_won"), deed("livingseasons:elder_scale", "beyond/elder_set")));
+		new Topic("elder", deed("livingseasons:void_memory", "beyond/elder_memories"), deed("livingseasons:elder_chart", "beyond/elder_lair"), deed("livingseasons:elder_horn", "beyond/elder_won"), deed("livingseasons:elder_scale", "beyond/elder_set")),
+		new Topic("awake", deed("spyglass", "awake/stirs"), deed("livingseasons:ember_scale", "awake/marked"), deed("netherite_ingot", "awake/marked_many"), deed("wither_skeleton_skull", "awake/hundred")));
 
 	/** Our advancements that the player has, looked up again when a guide page is opened. */
 	private static final Set<String> DONE = new HashSet<>();

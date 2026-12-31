@@ -62,7 +62,7 @@ public final class FamiliesScreen extends BookScreen {
 		Pupil p = chosen();
 		if (children && p != null && page.school()) {
 			for (Job job : Job.values()) {
-				addRenderableWidget(new ItemButton(LEFT + job.ordinal() * 16, 188, new ItemStack(job.icon), null, (right, shift) -> ask(FamilyAsk.Wish.LEARN, p.id(), job.ordinal()), plain(Component.translatable(job.key()))) {
+				addRenderableWidget(new ItemButton(LEFT + 4 + job.ordinal() % 6 * 27, 173 + job.ordinal() / 6 * 18, new ItemStack(job.icon), null, (right, shift) -> ask(FamilyAsk.Wish.LEARN, p.id(), job.ordinal()), plain(Component.translatable(job.key()))) {
 					@Override
 					List<Component> lines() {
 						return List.of(gold(Component.translatable(job.key())));
@@ -106,7 +106,7 @@ public final class FamiliesScreen extends BookScreen {
 		part(g, LEFT + 1, 152, 0, 160, 160, 7);
 		Pupil p = children ? chosen() : null;
 		if (p != null) {
-			text(g, Component.translatable("livingseasons.families.learn" + (page.school() ? "" : ".school"), p.name()), LEFT + 4, 164, PAGE_W - 8, page.school() ? Seals.INK : Seals.FADED, page.school() ? 2 : 4);
+			text(g, Component.translatable("livingseasons.families.learn" + (page.school() ? "" : ".school"), p.name()), LEFT + 4, page.school() ? 161 : 164, PAGE_W - 8, page.school() ? Seals.INK : Seals.FADED, page.school() ? 1 : 4);
 		} else if (!page.news().getString().isEmpty()) {
 			text(g, page.news(), LEFT + 4, 164, PAGE_W - 8, Seals.INK, 4);
 		} else {

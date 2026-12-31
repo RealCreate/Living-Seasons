@@ -211,7 +211,7 @@ public class WorkTest implements FabricClientGameTest {
 		// Advancements for becoming a friend pay in emeralds too, and may come late on a busy computer.
 		context.waitTicks(60);
 		int emeralds = on(server, p -> p.getInventory().countItem(Items.EMERALD));
-		click(context, 300, 53);
+		click(context, 300, 47);
 		context.waitTicks(10);
 		check(on(server, p -> hands(p).size()) == 1, "Hired by a click");
 		int left = on(server, p -> p.getInventory().countItem(Items.EMERALD));

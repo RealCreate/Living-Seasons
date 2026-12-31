@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pink_petals",
+    "minecraft:flowering_azalea",
+    "minecraft:honeycomb",
+    "minecraft:lily_of_the_valley",
+    "minecraft:golden_apple",
+    "minecraft:moss_block",
+    "minecraft:pink_tulip",
+    "minecraft:cherry_sapling"
+  ],
+  "result": {
+    "id": "livingseasons:blossom_wreath"
+  }
+}

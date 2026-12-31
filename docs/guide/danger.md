@@ -30,8 +30,33 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Fights teach.** Every danger level adds a tenth to what your weapon, shield and Toughness learn from a fight. Mobs in a farm teach a tenth of the usual.
 - **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
+- **It does not end at XX.** Once you beat the elder dragon, [the world wakes](#the-world-wakes).
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
 - The wither and the warden keep their own strength, and the ender dragon has [its own rules](#the-ender-dragon).
+
+## The world wakes
+
+![Marked monsters after 1, 2, 4, 7, 11 and 16 wins over the elder dragon](../pictures/dragon-marks.jpg)
+
+When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside the home lands gets stronger for you, and again with every rematch you win. Wins from before count too.
+
+- **Five levels for every win**, on top of what the distance gives, up to danger **C**, which is 100. In the far lands that takes 16 wins.
+
+  | Danger | A mob takes | It hits |
+  |---|---|---|
+  | XXV | 3.8 times as many hits | 2.5 times as hard |
+  | XXXV | 4.4 times | 2.7 times |
+  | L | 5.4 times | 3.0 times |
+  | C | 8.5 times | 4.1 times |
+
+- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in a color that fits them. After your first win there are only a few at the feet. After 2, 4, 7, 11 and 16 wins there are more and more, and they climb up to the head, but a zombie still looks like a zombie. The further out it lives, the more armor it wears. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
+![The cracks of a marked zombie flare up before it breathes at a player](../pictures/dragon-marks-breath.jpg)
+
+- **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up in the color of its dragon, so you see which breath is coming. It breathes where you stood last.
+- **Better loot.** Four new levels of treasure, in fights and in chests. Marked monsters drop scales of their kind, dragon scales, greater runes and worn netherite armor.
+- **For each player alone.** A friend who has not beaten the elder dragon meets the same monsters at their usual strength, and gets the usual loot.
+- **The home lands stay as they are**, and so do farms: a marked monster in a farm is a monster like any other.
+- `/danger` also tells you what it would be without your wins. To switch it off, use **The World Grows Stronger** in the settings.
 
 ## The ender dragon
 
@@ -41,6 +66,55 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Attacks.** Void strikes mark a ring on the ground before they burst and go through armor, but not through Protection. Gusts run along the ground from the perched dragon, so jump. Fireball volleys come from the second stage on, charges in the third.
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
 - **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
+
+## The season bosses
+
+![The Thorn Stag in its stone circle](../pictures/thorn-stag.jpg)
+
+Old **stone circles** stand in the wild, from about 2,000 blocks from the start, in land that nobody has walked yet. Each one has a season altar in the middle.
+The first [army](quests.md#armies) you beat leaves you a map to one, and so does every warlord.
+
+Lay the [offering of the season](recipes.md#season-bosses) on the altar, and the beast of that season wakes:
+
+| | Comes in | Watch out for | How to beat it |
+|---|---|---|---|
+| **Thorn Stag** | Spring | Thorns from the ground, a charge across the whole circle | Stand in front of a stone when it charges, so that it runs into it. Cut down the flowers that feed it |
+| **Cinder Giant** | Summer | Slams that send a wave of fire, burning rocks | Jump over the waves. Hide behind a stone when its heart opens. Water bottles, snowballs and rain cool its rock until it stands still |
+| **Hollow Reaper** | Fall | A wide scythe, crows, and a pull towards it | Run when it draws you in. In the fog only the real one has light in its eyes |
+| **Frost Matriarch** | Winter | Tusks, ice from below and from above | Move out of the rings. Stay close to a campfire in the blizzard |
+
+<table>
+<tr>
+<td width="33%"><img src="../pictures/cinder-giant.jpg" alt="The Cinder Giant"></td>
+<td width="33%"><img src="../pictures/hollow-reaper.jpg" alt="The Hollow Reaper"></td>
+<td width="33%"><img src="../pictures/frost-matriarch.jpg" alt="The Frost Matriarch"></td>
+</tr>
+</table>
+
+- **Every attack shows itself first**, as a ring on the ground or a move you learn to know. Their blows go through armor, but not through Protection.
+- **Three stages.** At two thirds and one third of its health a boss gets faster and does more.
+- **One win per season** for each player. The next year it comes back stronger, and leaves more. It also grows with your weapon skill and with every player who fights.
+- **Everyone who helps gets their own reward:** its material, its heart, and a **legendary rune**. The first win gives the one for weapons, the second the one for armor, and every win after that both.
+- They never break a block, and only players can hurt them. If everybody leaves, the boss goes back to sleep and the offering is lost.
+
+### Legendary runes
+
+They give new powers instead of higher numbers. Every piece of gear holds **one**, in a place of its own, and it takes up none of the other slots. Each goes up to III at the
+rune table, for more of the same rune and what its boss leaves. Nothing can stand in for them.
+
+<img src="../pictures/legendary-rune.png" alt="Eruption on a Frost Tusk at the rune table: the next step takes a rune and a Cinderheart" width="480">
+
+| Boss | On weapons | On armor |
+|---|---|---|
+| Thorn Stag | **Bramble:** roots hold what you hit, and hurt it | **Second Spring:** close to death you heal fast, every 90 seconds |
+| Cinder Giant | **Eruption:** every fourth blow bursts into fire | **Ember Skin:** whoever hits you burns, and fire goes out on you |
+| Hollow Reaper | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
+| Frost Matriarch | **Rime:** frost slows what you hit and jumps to those around | **Ice Shell:** below 60% health, ice takes the next blows, every minute |
+
+### Season weapons
+
+A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
+it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X.
 
 ## The End
 

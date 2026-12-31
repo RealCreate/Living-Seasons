@@ -557,8 +557,8 @@ public final class Builds {
 				if (works.desk().isEmpty()) {
 					works.at(spot.turned(part.pos())).save(server);
 				}
-			} else if (part.state().is(Work.POST) && (model == Model.MINE || model == Model.SMITHY)) {
-				Job job = model == Model.MINE ? Job.MINER : Job.SMITH;
+			} else if (part.state().is(Work.POST)) {
+				Job job = part.state().getValue(WorkPostBlock.JOB);
 				Works works = Works.of(server, plot.town());
 				if (model == Model.MINE) {
 					works = works.with(new Mine(spot.shaft(), spot.rotation(), List.of()));
@@ -630,6 +630,9 @@ public final class Builds {
 		}
 		if (works.posts().stream().anyMatch(p -> p.job() == Job.SMITH)) {
 			has.add(Model.SMITHY);
+		}
+		if (works.posts().stream().anyMatch(p -> p.job() == Job.DRAGON_KEEPER)) {
+			has.add(Model.ROOST);
 		}
 		return has;
 	}

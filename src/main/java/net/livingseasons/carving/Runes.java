@@ -1,5 +1,8 @@
 package net.livingseasons.carving;
 
+import net.livingseasons.bosses.BossItems;
+import net.livingseasons.bosses.BossKind;
+import net.livingseasons.bosses.BossPowers;
 import net.livingseasons.skills.Perk;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -29,6 +32,8 @@ import java.util.function.Predicate;
 /** The rules of carving, the same on the server and in the rune table's book. */
 public final class Runes {
 	public static final int HIGHEST = 20;
+	/** Legendary runes go up to III, for prices that follow after those of all other runes. */
+	public static final int LEGENDARY_STEPS = 3;
 
 	/** How far an enchantment can go, where that is not as far as in Minecraft. */
 	private static final Map<String, Integer> TOPS = Map.ofEntries(
@@ -65,8 +70,24 @@ public final class Runes {
 	 * Mending has only one level, which is worth as much as Sharpness V.
 	 */
 	public static int step(Holder<Enchantment> enchantment, int level) {
+		if (isLegendary(enchantment)) {
+			return HIGHEST + Math.clamp(level, 1, LEGENDARY_STEPS);
+		}
 		int top = top(enchantment);
 		return Math.min(HIGHEST, top >= 5 ? level : (level * 5 + top - 1) / top);
+	}
+
+	/** The runes of the season bosses: new powers instead of higher numbers. A piece of gear holds one, in a place of its own. */
+	public static boolean isLegendary(Holder<Enchantment> enchantment) {
+		return BossPowers.bossOf(enchantment) != null;
+	}
+
+	/** Whether an item has room for a rune that is not on it yet. */
+	public static boolean hasRoom(Holder<Enchantment> rune, ItemStack stack, SkillData data) {
+		if (isLegendary(rune)) {
+			return EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream().noneMatch(Runes::isLegendary);
+		}
+		return used(stack) < slots(stack, data);
 	}
 
 	public static boolean isCurse(Holder<Enchantment> enchantment) {
@@ -114,11 +135,11 @@ public final class Runes {
 		return out;
 	}
 
-	/** Enchantments on an item that take up a slot. Curses do not. */
+	/** Enchantments on an item that take up a slot. Curses and legendary runes do not. */
 	public static int used(ItemStack stack) {
 		int n = 0;
 		for (Holder<Enchantment> e : EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet()) {
-			n += isCurse(e) ? 0 : 1;
+			n += isCurse(e) || isLegendary(e) ? 0 : 1;
 		}
 		return n;
 	}
@@ -149,16 +170,24 @@ public final class Runes {
 		return data.prestige(Skill.ENCHANTING) >= Math.min(step.prestige(), SkillsConfig.INSTANCE.maxPrestige) && data.bestLevel(Skill.ENCHANTING) >= step.level();
 	}
 
+	/** More dust than anyone can carry. */
+	private static final int NO_DUST = 100000;
+
 	/** What a step costs this player. */
 	public record Price(int runes, int dust, int xp, Item material, int amount) {
 	}
 
 	/** Runes that are there are used first, and dust stands in for the rest. */
-	public static Price price(RuneConfig.Step step, int dustPerRune, SkillData data, int runesOwned) {
+	public static Price price(Holder<Enchantment> rune, RuneConfig.Step step, int dustPerRune, SkillData data, int runesOwned) {
 		int runes = Math.min(step.runes(), runesOwned);
 		int perRune = Math.max(1, data.has(Perk.FINE_GRINDER) ? dustPerRune - 1 : dustPerRune);
 		int xp = step.xp() == 0 ? 0 : Math.max(1, Math.round(step.xp() * (1f - Math.min(0.9f, SkillsConfig.INSTANCE.carvingSavingAtMax * data.power(Skill.ENCHANTING)))));
 		int amount = data.has(Perk.THRIFTY_CARVER) ? (step.amount() * 2 + 2) / 3 : step.amount();
+		BossKind boss = BossPowers.bossOf(rune);
+		if (boss != null) {
+			// Nothing stands in for a legendary rune, and nothing makes it cheaper but the experience.
+			return new Price(runes, (step.runes() - runes) * NO_DUST, xp, step.item() == Items.AIR ? BossItems.material(boss) : BossItems.heart(boss), step.amount());
+		}
 		return new Price(runes, (step.runes() - runes) * perRune, xp, step.item(), amount);
 	}
 
@@ -185,7 +214,7 @@ public final class Runes {
 		Map<Item, Integer> materials = new LinkedHashMap<>();
 		for (int level = from + 1; level <= to; level++) {
 			RuneConfig.Step step = steps.get(step(rune, level) - 1);
-			Price price = price(step, dustPerRune, data, step.greater() ? greaterOwned - greater.used : runesOwned - runes.used);
+			Price price = price(rune, step, dustPerRune, data, step.greater() ? greaterOwned - greater.used : runesOwned - runes.used);
 			if (step.greater()) {
 				greater = greater.plus(step.runes(), price.runes(), price.dust());
 			} else {

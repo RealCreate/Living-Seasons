@@ -69,6 +69,11 @@ snowballs | - | snowball | task | Snow Day | Throw 50 snowballs | mc/used/snowba
 snow_golem | snowballs | carved_pumpkin | task | A Friend for the Winter | Build a snow golem in winter | snow_golem@winter | carrot x 8
 stray | blizzard | bow | goal | Bones in the Snow | Slay 10 strays | kill/stray x 10 | tipped_arrow{slowness} x 16
 wolf_winter | cold | bone | goal | Winter Pack | Tame a wolf in winter | tame/wolf@winter | bone x 16 + wolf_armor
+wreath | snowballs | livingseasons:wreath | task | Knock, Knock | Hang a wreath on a door | festive_wreath/door | sweet_berries x 8
+lights | wreath | livingseasons:warm_lights | task | Let There Be Lights | Hang a string of Christmas lights | festive_lights | string x 8
+lights_many | lights | livingseasons:colored_lights | goal | Seen from the Moon | Hang 50 strings of lights | festive_lights x 50 | glowstone x 16
+festive_home | lights | livingseasons:colored_lights | goal | Merry and Bright | Hang ten strings of lights in your home village in winter | festive_home/lights x 10 | cookie x 32
+festive_village | wreath | livingseasons:bow_wreath | goal | They Started Without You | Have the people of your home village hang ten wreaths | festive_village/wreath x 10 | cake
 winter_done | blizzard_hour | conduit | challenge | Heart of Winter | Finish every other page of this chapter | chapter | netherite_ingot
 
 @ wild | Fire and Flood | The land bites back. | flint_and_steel | red_terracotta
@@ -779,7 +784,7 @@ fisher | hire | fishing_rod | task | Gone Fishing, Paid | Hire a fisher | hired/
 gatherer | hire | sweet_berries | task | A Basket and Good Eyes | Hire a gatherer | hired/gatherer | glow_berries x 16
 herder | hire | shears | task | Good with Animals | Hire an animal keeper | hired/herder | lead x 4
 storekeeper | hire | writable_book | goal | Ask Me Where Anything Is | Hire a storekeeper | hired/storekeeper | barrel x 6
-all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/defender, hired/storekeeper, hired/miner, hired/smith, hired/builder | diamond x 6
+all_jobs | storekeeper | bell | goal | Something for Everyone | Hire someone for every job | hired/farmer, hired/woodcutter, hired/fisher, hired/gatherer, hired/herder, hired/defender, hired/storekeeper, hired/miner, hired/smith, hired/builder, hired/trader, hired/dragon_keeper | diamond x 6
 post | - | livingseasons:work_post | task | This Spot, Please | Put up a Work Post | work/post | livingseasons:work_post x 2
 storehouse | post | livingseasons:storehouse_plans | goal | Raise the Roof | Build a storehouse from plans | work/storehouse | chest x 8
 desk | post | livingseasons:storekeeper_desk | task | A Place for Everything | Give your village a storehouse | work/desk | barrel x 4
@@ -904,6 +909,20 @@ mended | broken | iron_ingot | task | Hinges, Meet Hammer | Have a gate mended |
 marauders | slew | crossbow | goal | Return to Sender | See your defenders beat 50 marauders | wall/slew_marauder x 50 | diamond x 8
 walls_done | towers | nether_star | challenge | Safe and Sound | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
 
+@ awake | The World Wakes | It fell, and everything out there felt it. | livingseasons:elder_horn | deepslate_tiles
+stirs | - | spyglass | goal | Something Has Changed | Go where the danger is XXV. Only those who beat the elder dragon can | max/danger x 25 | diamond x 8
+thirty | stirs | iron_sword | challenge | The Map Ends Here | Go where the danger is XXXV | max/danger x 35 | netherite_ingot
+fifty | thirty | diamond_sword | challenge | Halfway to the Worst | Go where the danger is L | max/danger x 50 | netherite_ingot x 3
+seventy | fifty | netherite_sword | challenge | The Dark Knows Your Name | Go where the danger is LXXV | max/danger x 75 | netherite_block
+hundred | seventy | wither_skeleton_skull | challenge | C Is for Courage | Go where the danger is C | max/danger x 100 | netherite_block x 2 + enchanted_golden_apple x 2
+slay_awake | stirs | iron_axe | goal | It Fought Back | Beat a monster at danger XXV | max/kill_danger x 25 | golden_apple x 4
+slay_fifty | slay_awake | diamond_axe | challenge | Fifty Shades of Trouble | Beat a monster at danger L | max/kill_danger x 50 | netherite_ingot x 3
+slay_hundred | slay_fifty | netherite_axe | challenge | Now It Is Afraid of You | Beat a monster at danger C | max/kill_danger x 100 | netherite_block x 2
+marked | - | livingseasons:ember_scale | goal | Cracks in the Dark | Beat a monster with the mark of a dragon | marked | experience_bottle x 24
+marked_many | marked | livingseasons:void_scale | goal | Scale Collector | Beat 25 monsters with the mark of a dragon | marked x 25 | livingseasons:dragon_scale x 4
+marked_most | marked_many | livingseasons:dragon_scale | challenge | The Dragons Send Regards | Beat 250 monsters with the mark of a dragon | marked x 250 | livingseasons:dragon_scale x 16
+marked_seven | marked | livingseasons:frost_scale | challenge | Seven Kinds of Bad Breath | Beat a monster with the mark of each of the seven kinds | kinds/marked x 7 | netherite_ingot x 2
+awake_done | hundred | nether_star | challenge | Still the Bigger Dragon | Finish every other page of this chapter | chapter | netherite_block x 4 + totem_of_undying x 2
 @ waves | Wind and Wave | The river goes there anyway. | livingseasons:ship | oak_planks
 sail | - | oak_boat | task | Off the Shore | Steer a ship of your own for 100 blocks | sail x 100 | cooked_cod x 8
 sail_far | sail | compass | goal | Beyond the Bend | Steer your ship for 5,000 blocks | sail x 5000 | golden_carrot x 16
@@ -945,3 +964,53 @@ elder_friends | dragon_friends | livingseasons:elder_horn | challenge | Two Horn
 elder_wings | elder_friends | livingseasons:elder_scale | challenge | Wing to Wing | Fly your elder dragon beside the one of another player | together/elders | golden_apple x 8
 neighbors | - | oak_door | goal | Good Neighbors | Live in the same village as another player | home/shared | cake x 2
 company_done | elder_wings | nether_star | challenge | Never Alone | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
+@ market | Market and Roost | What the village has too much of, someone else is waiting for. | emerald | stripped_oak_log
+trader | - | emerald | task | Everything Must Go | Hire a trader | hired/trader | emerald x 4
+offered | trader | wheat | task | Make Me an Offer | Choose something for your traders to sell | trade/offered | paper x 16
+trip | offered | livingseasons:cart | task | There and Back Again | See a trader come home from another village | trade/trip | bread x 16
+trips | trip | leather_boots | goal | They Know the Road by Now | See 25 trips to the market end well | trade/trip x 25 | saddle
+trips_many | trips | filled_map | challenge | Every Road Leads to Market | See 100 trips to the market end well | trade/trip x 100 | diamond x 12
+earned | trip | emerald | goal | A Little Something on the Side | Earn 100 emeralds with trade | trade/emeralds x 100 | golden_carrot x 16
+earned_more | earned | emerald_block | goal | Business Is Booming | Earn 1,000 emeralds with trade | trade/emeralds x 1000 | diamond x 8
+earned_most | earned_more | gold_block | challenge | The Merchant Prince | Earn 5,000 emeralds with trade | trade/emeralds x 5000 | diamond_block
+wanted | trader | writable_book | task | The Shopping List | Choose something for your traders to bring | trade/wanted | paper x 16
+bought | wanted | chest | goal | Imported Goods | Have 500 things brought from other villages | trade/bought x 500 | ender_chest
+ride | trip | white_wool | task | Any Room Back There? | Ride along with your own trader | trade/ride | cookie x 8
+robbed | trip | crossbow | task | Highway Robbery | See robbers take a part of the load | trade/robbed | iron_sword
+safe | robbed | shield | goal | Not This Cart | See a load come home whole after robbers came for it | trade/safe | golden_apple
+roost | - | hay_block | goal | The Best Bed in Town | Build a dragon roost | built/roost | hay_block x 16
+keeper | roost | brush | task | Brave or Foolish? | Hire a dragon keeper | hired/dragon_keeper | brush
+roost_stay | roost | lead | task | Good Dragon. Stay. | Tell a dragon to stay at a roost | work/roost_stay | beef x 32
+roost_full | roost_stay | dragon_head | challenge | Full House | Have four dragons stay at one roost | max/roost x 4 | diamond x 8
+dragon_fed | keeper | beef | task | Mind Your Fingers | See a keeper feed a dragon | work/dragon_fed | cooked_beef x 16
+dragon_fed_many | dragon_fed | cooked_beef | goal | Eating Us out of House and Home | See your keepers serve 250 meals to dragons | work/dragon_fed x 250 | golden_carrot x 16
+dragon_healed | dragon_fed | golden_apple | task | Good as New Again | See a keeper heal a dragon | work/dragon_healed | golden_apple
+guard_healed | dragon_healed | bell | goal | Looking After the Lookout | See a keeper heal the dragon that guards your village | work/guard_healed | emerald x 24
+dragon_raised | dragon_fed | dragon_egg | goal | They Grow Up So Large | See a dragon grow up at a roost | work/dragon_raised | diamond x 4
+scales | keeper | livingseasons:void_scale | goal | Brushed and Polished | Get 10 scales from your keepers | work/scales x 10 | brush + diamond x 2
+scales_many | scales | netherite_chestplate | challenge | A Shine You Can Wear | Get 100 scales from your keepers | work/scales x 100 | netherite_ingot
+market_done | earned_most | nether_star | challenge | Trade and Treasure | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2
+
+@ wrath | The Four Beasts | They only wanted a thank you. | livingseasons:season_altar | chiseled_deepslate
+circle_map | - | filled_map | task | X Marks the Altar | Take the map to a season circle from a beaten army | circle_map | golden_carrot x 8
+offering | - | livingseasons:blossom_wreath | goal | Not Quite a Thank You | Lay the offering of the season on the altar of a season circle | offering | golden_apple x 2
+boss | offering | nether_star | challenge | Bigger Than the Weather | Beat a season boss | boss | diamond x 8
+boss_spring | boss | livingseasons:thornheart | challenge | Trim the Hedge | Beat the Thorn Stag | boss/thorn_stag | netherite_scrap x 4
+boss_summer | boss | livingseasons:cinderheart | challenge | Heat Wave, Over | Beat the Cinder Giant | boss/cinder_giant | netherite_scrap x 4
+boss_fall | boss | livingseasons:hollowheart | challenge | You Reap What It Sows | Beat the Hollow Reaper | boss/hollow_reaper | netherite_scrap x 4
+boss_winter | boss | livingseasons:frostheart | challenge | The Ice Is Broken | Beat the Frost Matriarch | boss/frost_matriarch | netherite_scrap x 4
+boss_year | boss | clock | challenge | A Year to Remember | Beat all four season bosses | boss/thorn_stag, boss/cinder_giant, boss/hollow_reaper, boss/frost_matriarch | netherite_ingot x 4
+trick_spring | boss_spring | mossy_cobblestone | goal | Mind the Pillar | Let the Thorn Stag run into a standing stone | boss_trick/thorn_stag | experience_bottle x 16
+trick_summer | boss_summer | water_bucket | goal | Cooler Heads | Cool the Cinder Giant down until its rock goes dark | boss_trick/cinder_giant | experience_bottle x 16
+trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Hollow Reaper among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+trick_winter | boss_winter | campfire | goal | Snowed In, Warmed Up | Stay warm through a whole blizzard of the Frost Matriarch | boss_trick/frost_matriarch | experience_bottle x 16
+boss_friends | boss | cake | challenge | Safety in Numbers | Beat a season boss together with another player | together/season_boss | diamond x 8
+legend | boss | livingseasons:greater_rune | challenge | One of a Kind | Put a legendary rune on something | rune/bramble|rune/second_spring|rune/eruption|rune/ember_skin|rune/harvest|rune/fading|rune/rime|rune/ice_shell | amethyst_block x 16
+season_weapon | boss | livingseasons:thornlance | challenge | Made of Weather | Strike with a weapon made of the heart of a season boss | max/season_weapon | diamond x 8
+season_weapon_five | season_weapon | livingseasons:reaper_scythe | challenge | Five Hearts Beat as One | Strike with a season weapon of level V | max/season_weapon x 5 | netherite_ingot x 2
+season_weapon_ten | season_weapon_five | livingseasons:frost_tusk | challenge | All the Weather in One Hand | Strike with a season weapon of level X | max/season_weapon x 10 | netherite_block x 4
+boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angry | Beat a season boss for the third time | max/boss_rank x 3 | netherite_ingot x 2
+boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
+boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
+wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4

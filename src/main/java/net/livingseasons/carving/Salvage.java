@@ -228,13 +228,19 @@ public final class Salvage {
 
 	// --- What was carved into it ---
 
+	/** Whether it holds a rune of a season boss, which the mill cannot save. */
+	public static boolean legendary(ItemStack stack) {
+		return EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream().anyMatch(Runes::isLegendary);
+	}
+
 	/** Whole runes, and dust for what is left over of all of them together. */
 	private static void runes(List<ItemStack> out, ItemStack gear, Rules rules, double share) {
 		ItemEnchantments farmed = gear.getOrDefault(FARMED, ItemEnchantments.EMPTY);
 		double[] left = new double[2];
 		for (var e : EnchantmentHelper.getEnchantmentsForCrafting(gear).entrySet()) {
 			Holder<Enchantment> rune = e.getKey();
-			if (Runes.isCurse(rune)) {
+			// What a boss gave is never given twice.
+			if (Runes.isCurse(rune) || Runes.isLegendary(rune)) {
 				continue;
 			}
 			int[] taken = new int[2];

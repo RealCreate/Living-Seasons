@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"livingseasons:cinderheart"},"title":"Heat Wave, Over","description":"Beat the Cinder Giant","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

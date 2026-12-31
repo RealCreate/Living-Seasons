@@ -93,7 +93,7 @@ final class Ventures {
 		} else if (level.dimension() == Level.END) {
 			Deeds.max(player, "max/end_far", (int) Math.hypot(pos.getX(), pos.getZ()));
 		}
-		int danger = Danger.level(level, pos);
+		int danger = Danger.feltBy(player, Danger.level(level, pos));
 		Deeds.max(player, "max/danger", danger);
 		if (danger >= FAR && level.dimension() == Level.OVERWORLD && level.isDarkOutside() && level.canSeeSky(BlockPos.containing(player.getEyePosition()))) {
 			Deeds.add(player, "far_night", 1);

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:market/dragon_fed","display":{"icon":{"id":"minecraft:dragon_egg"},"title":"They Grow Up So Large","description":"See a dragon grow up at a roost","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,6 +1,7 @@
 package net.livingseasons.client.carving;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.livingseasons.bosses.BossPowers;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.CarvingPayloads;
 import net.livingseasons.carving.RuneConfig;
@@ -148,7 +149,7 @@ public class CarvingScreen extends WorkshopScreen {
 		int runes = Runes.count(inventory(), Carving.isRune(rune, false));
 		int greater = Runes.count(inventory(), Carving.isRune(rune, true));
 		return new Next(now, target, Runes.bill(table.steps(), table.dustPerRune(), data, rune, now, target, runes, greater), creative() || Runes.unlocked(data, step(now + 1)),
-			now > 0 || Runes.used(gear) < Runes.slots(gear, data), Runes.compatible(rune, EnchantmentHelper.getEnchantmentsForCrafting(gear)),
+			now > 0 || Runes.hasRoom(rune, gear, data), Runes.compatible(rune, EnchantmentHelper.getEnchantmentsForCrafting(gear)),
 			creative() || now > 0 || (step(1).greater() ? greater : runes) > 0 || !Runes.fromChambers(rune));
 	}
 
@@ -265,14 +266,15 @@ public class CarvingScreen extends WorkshopScreen {
 
 	private void runePrices(List<Price> out, Runes.Bill.Part part, boolean greater) {
 		String kind = greater ? "greater runes" : "runes";
-		int dust = have(s -> s.is(Carving.dust(greater)));
+		boolean legendary = Runes.isLegendary(rune);
+		int dust = legendary ? 0 : have(s -> s.is(Carving.dust(greater)));
 		if (part.wanted() > 0) {
 			int runes = have(Carving.isRune(rune, greater));
 			out.add(new Price(Carving.stack(rune, greater, 1), part.wanted(), part.dust() == 0 ? GREEN : part.dust() <= dust ? GOLD_INK : RED,
 				List.of(gold((greater ? "Greater runes of " : "Runes of ") + name(rune).getString()), text("Takes " + part.wanted() + " " + kind + ". You have " + runes + "."),
-					plain(greater ? "Found far from the start." : "Found in chests and on monsters you fight."))));
+					plain(legendary ? "Left by the " + BossPowers.bossOf(rune).title().getString() + ". Nothing stands in for it." : greater ? "Found far from the start." : "Found in chests and on monsters you fight."))));
 		}
-		if (part.dust() > 0) {
+		if (part.dust() > 0 && !legendary) {
 			ItemStack stack = new ItemStack(Carving.dust(greater));
 			out.add(new Price(stack, part.dust(), dust >= part.dust() ? GREEN : RED, List.of(gold(stack.getHoverName().getString()),
 				text("Stands in for the runes you miss. Takes " + part.dust() + ", you have " + dust + "."), plain("Crush any " + kind + " in the crafting grid."))));
@@ -438,7 +440,7 @@ public class CarvingScreen extends WorkshopScreen {
 			this.y = y;
 			this.which = which;
 			this.now = level(gear(), which);
-			this.possible = now > 0 || Runes.compatible(which, EnchantmentHelper.getEnchantmentsForCrafting(gear())) && Runes.used(gear()) < Runes.slots(gear(), data())
+			this.possible = now > 0 || Runes.compatible(which, EnchantmentHelper.getEnchantmentsForCrafting(gear())) && Runes.hasRoom(which, gear(), data())
 				&& (creative() || Runes.unlocked(data(), table.steps().get(Runes.step(which, 1) - 1)));
 		}
 
@@ -465,7 +467,10 @@ public class CarvingScreen extends WorkshopScreen {
 			if (owned(which) > 0) {
 				lines.add(Component.literal("You have " + owned(which) + (owned(which) == 1 ? " rune" : " runes") + " of it").withStyle(ChatFormatting.GREEN));
 			}
-			if (Runes.fromChambers(which)) {
+			if (Runes.isLegendary(which)) {
+				lines.add(gold("Legendary: a place of its own, one on each piece"));
+				lines.add(plain("Left by the " + BossPowers.bossOf(which).title().getString()));
+			} else if (Runes.fromChambers(which)) {
 				lines.add(plain("Found in trial chambers"));
 			}
 			lines.add(plain(Runes.top(which) == 1 ? "Has one step" : "Goes up to " + roman(Runes.top(which))));

@@ -31,6 +31,7 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - On its own it follows you, also through the air, and leaves you some room. When you stay in one place for a while it settles down too.
 - **Sneak and right-click: it stays.** It sits, then lies down, and after a while it falls asleep. The same click calls it along again. You can click it anywhere, on its neck, its tail or a leg.
 - **It protects you.** It fights what you fight, and goes for whatever hurts you. A dragon that was told to stay jumps up for that too, if it is within 40 blocks, and goes back to its place afterwards. Its breath spares animals, villagers, pets and friends.
+- **A home for it.** A [dragon roost](villagers.md#the-dragon-roost) in your home village has a keeper who feeds, heals and brushes it.
 - **Heal it with food.** Any meat, or fish, or what its variety likes heals it. It also heals slowly by itself, and three times as fast while it rests. Look at your dragon to see its health.
 
 ![A frost dragon sits, lies down with a yawn, and sleeps curled up](../pictures/dragon-rest.jpg)
@@ -65,6 +66,7 @@ There is one more dragon, older than all others: the first one, with the powers 
 5. **Ride it.** It bows to whoever beats it and is theirs from then on, and leaves a horn that calls it from anywhere. It asks for Riding 50, Strength 45, Toughness 45 and Luck 25. The sprint key makes it race, `R` is its breath, a beam with the colors of all seven dragons that reaches far, and `G` fires seven bolts at once.
 
 - **Nobody comes too late.** Ten minutes after a win another wild one sleeps in the lair. Everyone who beats it gets an elder dragon of their own, and if you win together, each of you gets one.
+- **The world wakes.** Every win makes [danger grow by five levels](danger.md#the-world-wakes) for you, far from home, up to C.
 - **Fight it again, once a week.** Seven days of Minecraft after your win, hold its horn to the altar. It knows you now, so you need no chart and no potion. Each win leaves 16 elder scales, enough for one piece of armor. Every time it takes 15% more to beat and hits 8% harder, up to ten wins. Your own elder dragon stays out of this fight.
 - Yours cannot die. When it falls it heals in the sky, and hears the horn again after ten minutes.
 

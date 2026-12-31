@@ -1,0 +1,12 @@
+{
+  "category": "misc",
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "livingseasons:wreath",
+    "minecraft:string",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "livingseasons:bow_wreath"
+  }
+}

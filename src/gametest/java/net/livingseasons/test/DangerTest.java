@@ -114,7 +114,7 @@ public class DangerTest implements FabricClientGameTest {
 			float lost = husk.getMaxHealth() - husk.getHealth();
 			check(lost > 0 && lost <= 6 / tough + 0.01f && lost > 6 / tough * 0.85f, "A blow of 6 at danger " + danger + " took " + lost);
 			check(Fights.rewardLevel(husk) == danger, "Must be a fight at " + danger + ", got " + Fights.rewardLevel(husk));
-			near(Fights.lesson(husk), 1 + 0.1f * danger, "What a fight at danger " + danger + " teaches");
+			near(Fights.lesson(husk, p), 1 + 0.1f * danger, "What a fight at danger " + danger + " teaches");
 			husk.damageCooldownTime = 0;
 			float before = husk.getHealth();
 			husk.hurtServer(p.level(), p.damageSources().fall(), 5);
@@ -248,7 +248,7 @@ public class DangerTest implements FabricClientGameTest {
 			mob.hurtServer(p.level(), p.damageSources().playerAttack(p), 6);
 			check(full - mob.getHealth() > 5, "A " + type + " " + what + " lost only " + (full - mob.getHealth()));
 			check(Fights.rewardLevel(mob) == -1, "A " + type + " " + what + " is not a fight");
-			near(Fights.lesson(mob), 0.1f, "What a farm teaches");
+			near(Fights.lesson(mob, p), 0.1f, "What a farm teaches");
 			mob.discard();
 			return 0;
 		});

@@ -53,6 +53,9 @@ public final class RuneConfig {
 		}
 	}
 
+	/** Stand for what the boss of a legendary rune leaves. */
+	private static final String MATERIAL = "minecraft:air", HEART = "minecraft:nether_star";
+
 	/**
 	 * One way to take armor apart at the rune mill.
 	 *
@@ -85,7 +88,7 @@ public final class RuneConfig {
 
 	/** Runes instead of random enchanting. Off = the enchanting table, books and anvils work as in Minecraft. */
 	public boolean runes = true;
-	/** Steps I to XX. */
+	/** Steps I to XX, and then I to III of the legendary runes, whose materials come from their boss. */
 	public List<Step> steps = defaults();
 	/** Dust that stands in for a missing rune. A rune crushed in the crafting grid gives one dust of its kind. */
 	public int dustPerRune = 3;
@@ -149,7 +152,11 @@ public final class RuneConfig {
 			new Step(1, 4, true, 8, 40, "minecraft:iron_block", 64),
 			new Step(1, 4, true, 9, 43, "minecraft:gold_block", 64),
 			new Step(1, 5, true, 9, 46, "minecraft:diamond_block", 8),
-			new Step(1, 5, true, 10, 50, "minecraft:netherite_ingot", 4)));
+			new Step(1, 5, true, 10, 50, "minecraft:netherite_ingot", 4),
+			// Legendary runes, I to III: first the material of their boss, then its hearts.
+			new Step(30, 0, true, 1, 15, MATERIAL, 6),
+			new Step(60, 0, true, 1, 30, HEART, 1),
+			new Step(90, 0, true, 2, 45, HEART, 3)));
 	}
 
 	public static void load() {
@@ -179,8 +186,9 @@ public final class RuneConfig {
 		for (int i = 0; steps != null && i < Math.min(steps.size(), all.size()); i++) {
 			Step s = steps.get(i);
 			if (s != null) {
+				boolean legendary = i >= Runes.HIGHEST;
 				all.set(i, new Step(Math.clamp(s.level, 1, 100), Math.clamp(s.prestige, 0, 10), s.greater, Math.clamp(s.runes, 0, 64), Math.clamp(s.xp, 0, 1000),
-					s.material == null ? "minecraft:air" : s.material, Math.clamp(s.amount, 0, 2304)));
+					legendary ? all.get(i).material : s.material == null ? "minecraft:air" : s.material, Math.clamp(s.amount, 0, 2304)));
 			}
 		}
 		steps = all;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:hay_block",
+    "minecraft:pumpkin",
+    "minecraft:amethyst_shard",
+    "minecraft:phantom_membrane",
+    "minecraft:ghast_tear",
+    "livingseasons:leaf_pile",
+    "minecraft:golden_carrot"
+  ],
+  "result": {
+    "id": "livingseasons:harvest_sheaf"
+  }
+}

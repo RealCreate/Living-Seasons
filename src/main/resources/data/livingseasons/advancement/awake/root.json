@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:elder_horn"
+		},
+		"title": "The World Wakes",
+		"description": "It fell, and everything out there felt it.",
+		"background": "minecraft:block/deepslate_tiles",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

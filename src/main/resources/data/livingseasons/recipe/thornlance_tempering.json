@@ -1,0 +1,5 @@
+{
+  "type": "livingseasons:season_tempering",
+  "base": "livingseasons:thornlance",
+  "addition": "livingseasons:thornheart"
+}

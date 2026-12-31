@@ -689,7 +689,7 @@ public final class Skills {
 				trialEvent(player, Skill.AGILITY, Trial.Kind.FALL, "", 1, player.fallDistance);
 			}
 			if (armorPieces(player) >= 2) {
-				addXp(player, Skill.TOUGHNESS, toughnessXp(source, damageTaken));
+				addXp(player, Skill.TOUGHNESS, toughnessXp(player, source, damageTaken));
 				trialEvent(player, Skill.TOUGHNESS, Trial.Kind.DAMAGE_TAKEN, "", Math.max(1, Math.round(damageTaken)), player.isAlive() ? damageTaken : 0);
 			}
 			if (player.isAlive() && player.getHealth() < 6f && data(player).has(Perk.SECOND_WIND)) {
@@ -705,8 +705,8 @@ public final class Skills {
 	}
 
 	/** What a hit teaches: most from a monster that is free to fight, little from a farm, a fall or a cactus. */
-	private static int toughnessXp(DamageSource source, float damage) {
-		return source.getEntity() instanceof Enemy ? Math.max(1, Math.round(damage * 3 * Fights.lesson(source.getEntity())))
+	private static int toughnessXp(ServerPlayer player, DamageSource source, float damage) {
+		return source.getEntity() instanceof Enemy ? Math.max(1, Math.round(damage * 3 * Fights.lesson(source.getEntity(), player)))
 			: Math.round(damage * (source.getEntity() != null ? 2 : 1));
 	}
 

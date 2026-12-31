@@ -11,7 +11,7 @@ ASSETS = RES / "assets/livingseasons"
 WOOD = ((170, 126, 78), (148, 106, 62), (120, 84, 48), (88, 60, 34))
 DARK = ((112, 78, 48), (94, 64, 38), (74, 50, 30), (52, 34, 20))
 GOLD = ((255, 232, 140), (238, 194, 78), (196, 142, 44), (140, 94, 28))
-JOBS = ("farmer", "woodcutter", "fisher", "gatherer", "herder", "miner", "smith")
+JOBS = ("farmer", "woodcutter", "fisher", "gatherer", "herder", "miner", "smith", "trader", "dragon_keeper")
 
 
 def save(im, name):
@@ -301,6 +301,28 @@ siiiiiiiii
 ..siiii...
 .ssssssss.
 """, {"i": (126, 132, 146), "s": (78, 82, 96), "y": (255, 176, 60)}),
+    "trader": ("""
+....ww....
+....ww....
+yyyywwyyyy
+y...ww...y
+gyg.ww.gyg
+GGG.ww.GGG
+.G..ww..G.
+....ww....
+..dddddd..
+""", {"w": (150, 104, 60), "d": (96, 62, 34), "y": (238, 194, 78), "g": (120, 232, 150), "G": (40, 168, 84)}),
+    "dragon_keeper": ("""
+...pp..h..
+..pPPp.hh.
+.pPkPPphh.
+pPPPPPPp..
+.ppp.PPPp.
+....pPPPPp
+..pPPPPPPp
+.pPPPPPPp.
+..pp.ppp..
+""", {"p": (92, 48, 132), "P": (158, 96, 206), "k": (255, 226, 120), "h": (226, 214, 190)}),
 }
 
 

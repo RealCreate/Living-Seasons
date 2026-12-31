@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "livingseasons:living_thorn",
+  "base": "minecraft:netherite_spear",
+  "addition": "livingseasons:thornheart",
+  "result": {
+    "id": "livingseasons:thornlance"
+  }
+}

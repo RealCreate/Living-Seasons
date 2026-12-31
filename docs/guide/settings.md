@@ -56,7 +56,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 
 `dragonHatchMinutes` (20) is how long a dragon egg has to lie warm, and `dragonGrowMinutes` (120) how long a dragon takes to grow up without food.
 
-`dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), and `dangerMessages` (true) shows the line above the hotbar.
+`dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), `worldGrowsStronger` (true) lets the danger grow by five levels with every elder dragon a player beats, up to C, and `dangerMessages` (true) shows the line above the hotbar.
 
 Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
@@ -145,6 +145,11 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 | `elderRiseMinutes` | 10 | Minutes until elder armor can save you from death again. |
 | `wingbeats`, `wingbeatRest` | 3, 160 | Wingbeats before the wings are tired, and ticks until one comes back. |
 | `guard`, `guardRest` | 3, 5, 8, 12 and 40 | Arrows the wings stop, without shards and with I to III, and ticks until one comes back. |
+
+### Season bosses
+
+`config/livingseasons-bosses.json`: `seasonBosses` (off = the altars sleep), `power` and `toughness` (1 = as they are made), and `oncePerSeason` (off = as many wins as you have offerings).
+What the steps of legendary runes take are the last three steps in `config/livingseasons-runes.json`.
 
 ### The elder dragon
 

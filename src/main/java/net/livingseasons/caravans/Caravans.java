@@ -79,6 +79,7 @@ public final class Caravans {
 
 	public static void init() {
 		Guard.init();
+		TradeCart.init();
 		PayloadTypeRegistry.clientboundPlay().register(CaravanNews.TYPE, CaravanNews.CODEC);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Cart cart && !ALL.containsKey(cart)) {
@@ -131,7 +132,7 @@ public final class Caravans {
 		});
 		// Whoever leaves the game on it stays beside the road. Otherwise the game would take the whole caravan along.
 		ServerPlayConnectionEvents.DISCONNECT.register((connection, server) -> {
-			if (connection.player.getVehicle() instanceof Cart cart && ALL.containsKey(cart)) {
+			if (connection.player.getVehicle() instanceof Cart cart && (ALL.containsKey(cart) || cart.isGuided())) {
 				connection.player.stopRiding();
 			}
 		});

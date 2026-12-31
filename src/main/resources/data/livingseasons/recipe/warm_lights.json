@@ -1,0 +1,17 @@
+{
+  "category": "misc",
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:string",
+    "T": "minecraft:torch",
+    "G": "minecraft:glass_pane"
+  },
+  "pattern": [
+    "SSS",
+    "TGT"
+  ],
+  "result": {
+    "id": "livingseasons:warm_lights",
+    "count": 4
+  }
+}
