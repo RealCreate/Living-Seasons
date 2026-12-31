@@ -1,5 +1,5 @@
 """Records what is in lines.txt, with the voice of ref.wav. Sentences that belong together are spoken in one go. The voice
-copies the pace of what it is given, so it hears ref.wav slowed down for calm and grave parts. Every sentence is recorded three times, listened
+copies the pace of what it is given, so it hears ref.wav slowed down for calm and grave parts. Every sentence is recorded twice, listened
 to by a speech recognizer and measured, and build.py picks the best.
 Usage: record.py <folder for the takes> <part> <parts>. Skips what is there, so it can be stopped and started again.
 Needs `pip install qwen-tts librosa soundfile` (Python 3.11) and the model Qwen/Qwen3-TTS-12Hz-1.7B-Base (Apache 2.0), or its folder in VOICE_MODEL,
@@ -102,11 +102,11 @@ if __name__ == "__main__":
 		ref[pace] = dataclasses.replace(voice.create_voice_clone_prompt(ref_audio=str(slow), ref_text=OPENING)[0], ref_spk_embedding=me)
 	todo = [(id, i, say) for id, moment in lines().items() for i, say in pieces(moment["say"], 7 if id == "wake" else 0)]
 	for id, i, say in todo[part::parts]:
-		if (folder / f"{id}-{i}-2.json").exists():
+		if (folder / f"{id}-{i}-1.json").exists():
 			continue
 		text = spoken(say)
 		torch.manual_seed(i + 1)
-		takes, sr = voice.generate_voice_clone(text=[text] * 3, language=["English"] * 3, voice_clone_prompt=[ref[PACES[say[0][0]]]] * 3)
+		takes, sr = voice.generate_voice_clone(text=[text] * 2, language=["English"] * 2, voice_clone_prompt=[ref[PACES[say[0][0]]]] * 2)
 		for take, x in enumerate(takes):
 			file = folder / f"{id}-{i}-{take}.wav"
 			x = librosa.effects.trim(x, top_db=40)[0]
