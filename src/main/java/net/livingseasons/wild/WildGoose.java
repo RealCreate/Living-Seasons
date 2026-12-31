@@ -195,7 +195,7 @@ public class WildGoose extends WildBird {
 		if (random.nextInt(260) == 0) {
 			say(WildSounds.GOOSE_HONK);
 		}
-		if (!level.hasChunkAt(blockPosition().offset((int) (heading.x * 8), 0, (int) (heading.z * 8)))) {
+		if (!level.isPositionEntityTicking(blockPosition().offset((int) (heading.x * 8), 0, (int) (heading.z * 8)))) {
 			discard();
 		}
 	}

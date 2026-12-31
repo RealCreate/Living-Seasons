@@ -16,7 +16,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** The wild animals. LS_PART: stage films every movement, frame by frame. */
+/** The wild animals. LS_PART: stage films every movement, frame by frame; life looks at how each one lives; land at where they come from in a real world; look takes pictures. */
 public class WildTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
 	/** On a flat world the first free block. */
@@ -43,10 +43,36 @@ public class WildTest implements FabricClientGameTest {
 				stage(context, server);
 			}
 		}
+		if ("life".matches(PART)) {
+			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+				ready(context, sp.getServer());
+				new Life(context, sp.getServer()).run();
+			}
+		}
+		if ("land".matches(PART)) {
+			try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
+				ready(context, sp.getServer());
+				new Land(context, sp.getServer()).run();
+			}
+		}
+		if ("look".matches(PART)) {
+			try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {
+				ready(context, sp.getServer());
+				new Look(context, sp.getServer()).run();
+			}
+		}
 		log("all passed");
 	}
 
-	private static final String SCENES = System.getenv().getOrDefault("LS_SCENE", ".*");
+	private static void ready(ClientGameTestContext context, TestServerContext server) {
+		for (String c : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule send_command_feedback false", "difficulty normal", "time set 5000", "weather clear", "season set summer 3", "gamemode spectator @a")) {
+			server.runCommand(c);
+		}
+		context.runOnClient(mc -> mc.options.renderDistance().set(6));
+		context.getInput().resizeWindow(320, 200);
+	}
+
+	static final String SCENES = System.getenv().getOrDefault("LS_SCENE", ".*");
 
 	/** Films one animal: it goes at this speed (blocks a second) to the east, or does what it is told. */
 	private <T extends WildAnimal> void film(ClientGameTestContext context, TestServerContext server, String name, EntityType<T> type, double speed, double far, double up, int frames, int every, Consumer<T> set, BiConsumer<T, Integer> tick) {
@@ -146,7 +172,7 @@ public class WildTest implements FabricClientGameTest {
 		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
 	}
 
-	private static <R> R on(TestServerContext server, Function<ServerPlayer, R> f) {
+	static <R> R on(TestServerContext server, Function<ServerPlayer, R> f) {
 		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
 	}
 

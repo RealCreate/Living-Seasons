@@ -112,7 +112,7 @@ public abstract class WildBird extends WildAnimal {
 			if (goal == null) {
 				flyTo(position().add(off.scale(40)).add(0, 4, 0), cruisingPace(), false);
 			}
-			if (level.getNearestPlayer(getX(), getY(), getZ(), 72, false) == null || !level.hasChunkAt(blockPosition().offset((int) (off.x * 16), 0, (int) (off.z * 16)))) {
+			if (level.getNearestPlayer(getX(), getY(), getZ(), 72, false) == null || !level.isPositionEntityTicking(blockPosition().offset((int) (off.x * 16), 0, (int) (off.z * 16)))) {
 				discard();
 				return;
 			}

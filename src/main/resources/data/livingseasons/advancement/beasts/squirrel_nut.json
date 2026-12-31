@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/squirrel","display":{"icon":{"id":"minecraft:oak_sapling"},"title":"It Will Forget Where","description":"See a squirrel bury a nut","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

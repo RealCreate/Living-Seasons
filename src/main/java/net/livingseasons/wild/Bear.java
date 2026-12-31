@@ -302,7 +302,7 @@ public class Bear extends WildAnimal {
 
 		@Override
 		public void stop() {
-			if (!isAsleep() && den != null && den.closerToCenterThan(position(), 2)) {
+			if (!isAsleep() && calm <= 0 && getTarget() == null && den != null && den.closerToCenterThan(position(), 1.4)) {
 				sleep();
 			}
 		}
@@ -311,6 +311,7 @@ public class Bear extends WildAnimal {
 	/** Dry ground with room for a bear and something solid above. */
 	static boolean isDen(Level level, BlockPos p) {
 		return level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && isCovered(level, p)
+			&& net.minecraft.core.Direction.Plane.HORIZONTAL.stream().allMatch(d -> isCovered(level, p.relative(d)))
 			&& BlockPos.betweenClosedStream(p.offset(-1, 0, -1), p.offset(1, 1, 1)).allMatch(q -> level.getBlockState(q).getCollisionShape(level, q).isEmpty() && level.getFluidState(q).isEmpty())
 			&& !level.canSeeSky(p);
 	}
@@ -370,6 +371,9 @@ public class Bear extends WildAnimal {
 
 		@Override
 		public void tick() {
+			if (at == null) {
+				return; // done, and about to stop
+			}
 			ServerLevel level = getServerLevel(Bear.this);
 			time++;
 			if (act() == 0) {

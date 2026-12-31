@@ -75,7 +75,7 @@ public final class WildSpawns {
 		return SeasonClock.isActive() ? SeasonClock.season() : Season.SUMMER;
 	}
 
-	private static void someone(ServerLevel level, ServerPlayer player) {
+	static void someone(ServerLevel level, ServerPlayer player) {
 		AABB box = player.getBoundingBox().inflate(AROUND, 64, AROUND);
 		List<WildAnimal> here = level.getEntitiesOfClass(WildAnimal.class, box, a -> a.isWild() && !(a instanceof Stork) && !(a instanceof WildGoose g && g.isMigrating()));
 		if (here.size() >= LIMIT) {
@@ -229,7 +229,7 @@ public final class WildSpawns {
 			}
 		}
 		double high = Math.max(ground + 20, player.getY() + 24) + random.nextInt(8);
-		if (high > level.getMaxY() - 10 || !level.hasChunkAt(BlockPos.containing(first))) {
+		if (high > level.getMaxY() - 10 || !level.isPositionEntityTicking(BlockPos.containing(first))) {
 			return false;
 		}
 		int many = 7 + random.nextInt(5);

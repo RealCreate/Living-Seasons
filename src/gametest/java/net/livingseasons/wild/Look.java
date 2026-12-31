@@ -1,0 +1,364 @@
+package net.livingseasons.wild;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Pictures of the animals where they live. */
+final class Look {
+	private static final int WIDE = 1280, HIGH = 720;
+	private final ClientGameTestContext context;
+	private final TestServerContext server;
+	private final List<WildAnimal> cast = new ArrayList<>();
+	private BlockPos wood, spot;
+	/** From the spot to the camera, and to its left. */
+	private Vec3 front, left;
+
+	Look(ClientGameTestContext context, TestServerContext server) {
+		this.context = context;
+		this.server = server;
+	}
+
+	void run() {
+		context.runOnClient(mc -> {
+			mc.options.renderDistance().set(9);
+			mc.options.fov().set(40);
+		});
+		context.getInput().resizeWindow(WIDE, HIGH);
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		cmd("gamerule spawn_mobs false");
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(BiomeTags.IS_FOREST), p.blockPosition(), 3000, 32, 64).getFirst());
+		go(wood, 20);
+		context.waitTicks(200);
+		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
+			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
+			add(WildAnimals.DEER, -2.2, -1.5, 110, a -> {
+				a.setKind(Deer.HIND);
+				a.act(Deer.GRAZE, 0);
+			});
+			add(WildAnimals.DEER, -1.2, 1.4, 60, a -> {
+				a.setKind(Deer.HIND);
+				a.setAge(-20000);
+			});
+			add(WildAnimals.DEER, 3.2, -3, -80, a -> a.setKind(Deer.HIND));
+		});
+		scene("roar", "fall 4", 1200, 4, 5.5, 1.1, () -> add(WildAnimals.DEER, 0, 0, 60, a -> a.act(Deer.ROAR, 0)));
+		scene("bear", "summer 4", 2200, 4, 6, 1.4, () -> {
+			add(WildAnimals.BEAR, 0.5, 0, 50, a -> { });
+			add(WildAnimals.BEAR, -1.8, 0.9, 30, a -> a.setAge(-20000));
+		});
+		scene("bear_rise", "fall 4", 2200, 3, 7, 1.4, () -> add(WildAnimals.BEAR, 0, 0, 25, a -> a.act(Bear.RISE, 0)));
+		scene("squirrel", "fall 4", 2200, 2, 2.6, 0.5, () -> {
+			add(WildAnimals.SQUIRREL, 0.35, 0, 65, a -> a.act(Squirrel.EAT, 0));
+			add(WildAnimals.SQUIRREL, -0.6, -0.5, 100, a -> a.act(Squirrel.DIG, 0));
+		});
+		climber();
+		scene("hedgehog", "summer 4", 12600, 2, 2.2, 0.45, () -> {
+			add(WildAnimals.HEDGEHOG, 0.35, 0.1, 50, a -> { });
+			add(WildAnimals.HEDGEHOG, -0.45, -0.2, 0, a -> a.act(Hedgehog.CURL, 0));
+		});
+		scene("songbirds", "winter 4", 2200, 2, 2.3, 1.35, () -> {
+			for (int i = -1; i <= 1; i++) {
+				BlockPos p = BlockPos.containing(at(i, 0));
+				WildTest.on(server, s -> s.level().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState()));
+			}
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				add(WildAnimals.SONGBIRD, (i - 1) * 0.62, 0, new int[]{40, -20, -60}[i], a -> {
+					a.setKind(n);
+					Vec3 v = a.position();
+					BlockPos post = BlockPos.containing(at(n - 1, 0));
+					a.setPos(post.getX() + 0.5, post.getY() + 1, post.getZ() + 0.5);
+					if (n == 0) {
+						a.act(Songbird.SING, 0);
+					}
+				});
+			}
+		});
+		den();
+		geese();
+		village();
+	}
+
+	private void den() {
+		if (!"den".matches(WildTest.SCENES)) {
+			return;
+		}
+		scene("den", "winter 5", 2500, 4, 6.5, 1.6, () -> {
+			WildTest.on(server, p -> {
+				for (BlockPos b : BlockPos.betweenClosed(spot.offset(-4, 0, -4), spot.offset(4, 4, 4))) {
+					Vec3 d = Vec3.atBottomCenterOf(b).subtract(Vec3.atBottomCenterOf(spot)).add(front.scale(1.2));
+					double along = d.dot(front), side = d.dot(left), up = b.getY() - spot.getY();
+					boolean rock = along * along / 9 + side * side / 14 + up * up / 11 < 1.05, hollow = along > -1.4 && Math.abs(side) < 2 - up * 0.3 && up < 2;
+					if (rock && !hollow) {
+						p.level().setBlockAndUpdate(b, (b.hashCode() % 3 == 0 ? net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState());
+					}
+				}
+				return 0;
+			});
+			add(WildAnimals.BEAR, 0, -0.6, 60, a -> a.act(Bear.SLEEP, 0));
+		});
+	}
+
+	/** One runs up a tree, by itself. */
+	private void climber() {
+		if (!"climber".matches(WildTest.SCENES)) {
+			return;
+		}
+		scene("climber", "summer 4", 2200, 3, 4, 1.6, () -> {
+			WildTest.on(server, p -> {
+				for (int y = 0; y < 9; y++) {
+					p.level().setBlockAndUpdate(spot.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+				}
+				return 0;
+			});
+			for (int i = 0; i < 2; i++) {
+				int n = i;
+				add(WildAnimals.SQUIRREL, 0, 0, 0, a -> {
+					Direction d = Direction.getApproximateNearest(n == 0 ? front : left);
+					a.setPos(spot.getX() + 0.5 + d.getStepX() * 0.72, spot.getY() + 1.2 + n * 0.8, spot.getZ() + 0.5 + d.getStepZ() * 0.72);
+					a.setYRot(d.getOpposite().toYRot());
+					((Squirrel) a).go(n == 0 ? Squirrel.Way.UP : Squirrel.Way.DOWN);
+				});
+			}
+		});
+	}
+
+	private void geese() {
+		if (!"geese".matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("season set fall 4", "time set 11200", "gamerule spawn_mobs true");
+		go(wood, 25);
+		context.waitTicks(120);
+		cmd("kill @e[type=!player]");
+		WildTest.on(server, p -> WildSpawns.flock(p.level(), p, true));
+		for (int i = 0; i < 60; i++) {
+			context.waitTicks(8);
+			int n = i;
+			boolean there = WildTest.on(server, p -> {
+				List<WildGoose> all = p.level().getEntitiesOfClass(WildGoose.class, p.getBoundingBox().inflate(200), WildGoose::isMigrating);
+				if (all.isEmpty()) {
+					return false;
+				}
+				Vec3 first = all.getFirst().position();
+				p.connection.teleport(first.x - 13, first.y - 7, first.z + 5, 0, 0);
+				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, first.add(0, -0.5, -4));
+				return n > 8;
+			});
+			if (there) {
+				context.waitTicks(1);
+				context.takeScreenshot(TestScreenshotOptions.of("wild_look_geese").withSize(WIDE, HIGH));
+				break;
+			}
+		}
+		cmd("gamerule spawn_mobs false");
+	}
+
+	private void village() {
+		if (!"village".matches(WildTest.SCENES)) {
+			return;
+		}
+		BlockPos village = WildTest.on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 60, false));
+		cmd("season set spring 6", "time set 2000", "gamerule spawn_mobs true");
+		go(village, 25);
+		for (int i = 0; i < 80 && WildTest.on(server, p -> nest(p) == null); i++) {
+			context.waitTicks(20);
+		}
+		StorkNest nest = WildTest.on(server, Look::nest);
+		WildTest.check(nest != null, "no nest");
+		cmd("gamerule spawn_mobs false");
+		WildTest.on(server, p -> {
+			for (Stork s : p.level().getEntitiesOfClass(Stork.class, nest.getBoundingBox().inflate(200))) {
+				s.discard();
+			}
+			front = new Vec3(0.75, 0, 0.66);
+			for (double a = 0; a < 6.3; a += 0.4) { // where nothing stands before it
+				Vec3 d = new Vec3(Math.cos(a), 0.28, Math.sin(a)).normalize();
+				if (p.level().clip(new ClipContext(nest.position().add(0, 0.8, 0), nest.position().add(d.scale(16)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+					front = d;
+					break;
+				}
+			}
+			return 0;
+		});
+		spot = nest.blockPosition();
+		left = new Vec3(front.z, 0, -front.x);
+		for (int i = 0; i < 3; i++) {
+			int n = i;
+			add(WildAnimals.STORK, 0, 0, 0, a -> {
+				a.setPos(nest.position().add(left.scale(n == 2 ? 0 : n == 0 ? 0.45 : -0.45)).add(0, StorkNest.HIGH, 0));
+				face(a, n == 0 ? 60 : n == 1 ? -70 : 10);
+				if (n == 2) {
+					a.setAge(-20000);
+					a.setPos(a.position().add(front.x * 0.4, 0, front.z * 0.4));
+				} else if (n == 0) {
+					a.act(Stork.CLATTER, 0);
+				}
+			});
+		}
+		for (int i = 0; i < 2; i++) {
+			double far = i == 0 ? 6 : 13;
+			hold(40, p -> look(p, nest.position().add(front.scale(far)).add(0, 0.6, 0), nest.position().add(0, i(far), 0)));
+			context.takeScreenshot(TestScreenshotOptions.of("wild_look_stork" + i).withSize(WIDE, HIGH));
+		}
+		clear();
+	}
+
+	private static double i(double far) {
+		return far > 8 ? 0 : 0.9;
+	}
+
+	private static StorkNest nest(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(StorkNest.class, p.getBoundingBox().inflate(150)).stream().findFirst().orElse(null);
+	}
+
+	private void scene(String name, String season, int time, int radius, double far, double up, Runnable set) {
+		if (!name.matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("season set " + season, "time set " + time, "kill @e[type=!player]");
+		go(wood, 20);
+		WildTest.on(server, p -> {
+			find(p.level(), radius, far, up);
+			return 0;
+		});
+		set.run();
+		hold(70, p -> look(p, Vec3.atBottomCenterOf(spot).add(front.scale(far)).add(0, up, 0), Vec3.atBottomCenterOf(spot).add(0, up * 0.62, 0)));
+		context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name).withSize(WIDE, HIGH));
+		clear();
+	}
+
+	private void hold(int ticks, Consumer<ServerPlayer> camera) {
+		for (int i = 0; i < ticks; i++) {
+			WildTest.on(server, p -> {
+				cast.forEach(a -> a.setOnGround(true));
+				camera.accept(p);
+				return 0;
+			});
+			context.waitTick();
+		}
+	}
+
+	private static void look(ServerPlayer p, Vec3 from, Vec3 to) {
+		Vec3 d = to.subtract(from);
+		p.connection.teleport(from.x, from.y - p.getEyeHeight(), from.z, (float) (Math.atan2(d.z, d.x) * 180 / Math.PI) - 90, (float) (-Math.atan2(d.y, d.horizontalDistance()) * 180 / Math.PI));
+	}
+
+	/** Even ground among trees with a free view of it. */
+	private void find(ServerLevel level, int radius, double far, double up) {
+		double most = -1e9;
+		var random = net.minecraft.util.RandomSource.create(7);
+		for (int i = 0; i < 3000; i++) {
+			int x = wood.getX() + random.nextInt(141) - 70, z = wood.getZ() + random.nextInt(141) - 70;
+			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+				continue;
+			}
+			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			BlockPos p = new BlockPos(x, y, z);
+			if (!level.getBlockState(p.below()).is(BlockTags.DIRT) && !level.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
+				continue;
+			}
+			double score = 0;
+			for (int dx = -radius; dx <= radius; dx++) {
+				for (int dz = -radius; dz <= radius; dz++) {
+					score -= 3 * Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - y);
+				}
+			}
+			if (score < most) {
+				continue;
+			}
+			for (int k = 0; k < 8; k++) {
+				double a = k * Math.PI / 4;
+				Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)), mid = Vec3.atBottomCenterOf(p).add(0, 0.6, 0);
+				var hit = level.clip(new ClipContext(mid.add(d.scale(far + 1)).add(0, up, 0), mid, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+				if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+					continue;
+				}
+				int trees = 0;
+				for (int r = 4; r < 20; r += 2) {
+					for (int s = -6; s <= 6; s += 2) {
+						Vec3 b = mid.add(d.scale(-r)).add(d.z * s, 1.5, -d.x * s);
+						trees += level.getBlockState(BlockPos.containing(b)).is(BlockTags.LOGS) ? 3 : level.getBlockState(BlockPos.containing(b).above(4)).is(BlockTags.LEAVES) ? 1 : 0;
+					}
+				}
+				if (score + trees > most) {
+					most = score + trees;
+					spot = p;
+					front = d;
+					left = new Vec3(d.z, 0, -d.x);
+				}
+			}
+		}
+		WildTest.log("spot " + spot + " " + most);
+	}
+
+	/** So far to the left of the picture's middle and so far to the front. */
+	private Vec3 at(double side, double near) {
+		Vec3 v = Vec3.atBottomCenterOf(spot).add(left.scale(-side)).add(front.scale(near));
+		return new Vec3(v.x, WildTest.<Integer>on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(v.x), net.minecraft.util.Mth.floor(v.z))), v.z);
+	}
+
+	/** Turned that many degrees away from the camera. */
+	private <T extends WildAnimal> void add(EntityType<T> type, double side, double near, float turn, Consumer<WildAnimal> set) {
+		Vec3 at = at(side, near);
+		WildTest.on(server, p -> {
+			T a = type.create(p.level(), EntitySpawnReason.EVENT);
+			a.setNoAi(true);
+			a.snapTo(at.x, at.y, at.z, 0, 0);
+			face(a, turn);
+			a.setPersistenceRequired();
+			set.accept(a);
+			a.yBodyRot = a.yHeadRot = a.getYRot();
+			a.setOnGround(true);
+			p.level().addFreshEntity(a);
+			cast.add(a);
+			return 0;
+		});
+	}
+
+	private void face(WildAnimal a, float turn) {
+		a.setYRot((float) (Math.atan2(front.z, front.x) * 180 / Math.PI) - 90 + turn);
+		a.yBodyRot = a.yHeadRot = a.getYRot();
+	}
+
+	private void clear() {
+		WildTest.on(server, p -> {
+			cast.forEach(WildAnimal::discard);
+			cast.clear();
+			return 0;
+		});
+	}
+
+	private void go(BlockPos at, int up) {
+		WildTest.on(server, p -> {
+			p.level().getChunk(at);
+			p.teleportTo(p.level(), at.getX() + 0.5, p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + up, at.getZ() + 0.5, java.util.Set.of(), 0, 30, true);
+			return 0;
+		});
+		context.waitTicks(60);
+	}
+
+	private void cmd(String... commands) {
+		for (String c : commands) {
+			server.runCommand(c);
+		}
+	}
+}

@@ -55,7 +55,7 @@ public class Squirrel extends WildAnimal {
 	/** 0 on its feet, 1 up a trunk, 2 down it. */
 	private static final EntityDataAccessor<Integer> TRUNK = SynchedEntityData.defineId(Squirrel.class, EntityDataSerializers.INT);
 
-	private enum Way {
+	enum Way {
 		GROUND, TO_TREE, UP, TOP, LEAP, DOWN
 	}
 
@@ -149,7 +149,7 @@ public class Squirrel extends WildAnimal {
 		}
 	}
 
-	private void go(Way next) {
+	void go(Way next) {
 		way = next;
 		time = 0;
 		entityData.set(TRUNK, next == Way.UP ? 1 : next == Way.DOWN ? 2 : 0);
@@ -335,19 +335,25 @@ public class Squirrel extends WildAnimal {
 			say(WildSounds.SQUIRREL_CHATTER);
 		} else if (random.nextInt(5) == 0) {
 			leap(level);
-		} else if (time > 300 && random.nextInt(8) == 0 && scare(level) == null && trunk != null && foot(trunk, side).subtract(position()).horizontalDistance() < 3 && isClimbable(level, trunk, side)) {
+		} else if (time > 300 && random.nextInt(8) == 0 && scare(level) == null && findWayDown(level)) {
 			go(Way.DOWN);
-		} else if (time > 1200) {
-			// Lost its trunk: any side of the tree does.
-			for (BlockPos p : BlockPos.withinBoxByManhattanDistance(blockPosition().below(3), 4, 4, 4)) {
-				if (level.getBlockState(p).is(BlockTags.LOGS) && !level.getBlockState(p.below()).is(BlockTags.LOGS)) {
-					trunk = p.immutable();
-					side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-					time = 300;
-					break;
+		}
+	}
+
+	/** A trunk close below that it can climb down. */
+	private boolean findWayDown(ServerLevel level) {
+		for (BlockPos p : BlockPos.withinBoxByManhattanDistance(blockPosition().below(4), 3, 5, 3)) {
+			if (level.getBlockState(p).is(BlockTags.LOGS) && !level.getBlockState(p.below()).is(BlockTags.LOGS)) {
+				for (Direction d : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
+					if (isClimbable(level, p, d)) {
+						trunk = p.immutable();
+						side = d;
+						return true;
+					}
 				}
 			}
 		}
+		return false;
 	}
 
 	/** To another spot in the treetops, in one leap. */

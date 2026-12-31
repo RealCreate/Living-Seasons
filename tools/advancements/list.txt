@@ -324,6 +324,23 @@ axolotl | glow_squid | axolotl_bucket | goal | The Smile Below | Watch an axolot
 nautilus | glow_squid | nautilus_shell | goal | A Shell with a Mind of Its Own | Watch a nautilus through a spyglass | spot/nautilus | nautilus_shell x 2
 allay | armadillo | amethyst_shard | goal | Blue Wings | Watch an allay through a spyglass | spot/allay | amethyst_shard x 16
 enderman | spot | ender_pearl | goal | Look Without Looking | Watch an enderman through a spyglass | spot/enderman | ender_pearl x 4
+deer | spot | wheat | task | It Heard You First | Watch a red deer through a spyglass | spot/deer | apple x 8
+deer_roar | deer | oak_leaves | goal | The King of the Clearing | Stand close while a stag roars in fall | wild/roar | golden_apple x 2
+bear | deer | sweet_berries | goal | The Biggest Nose in the Woods | Watch a brown bear through a spyglass | spot/bear | cooked_salmon x 8
+bear_fish | bear | salmon | goal | Salmon for One | See a brown bear catch its supper | wild/fishing | cooked_salmon x 16
+bear_den | bear | mossy_cobblestone | challenge | Do Not Disturb Until Spring | Find a bear that sleeps in its den in winter | wild/den | honey_bottle x 8 + golden_carrot x 16
+squirrel | spot | spruce_sapling | task | Nuts to You | Watch a squirrel through a spyglass | spot/squirrel | oak_sapling x 8
+squirrel_nut | squirrel | oak_sapling | goal | It Will Forget Where | See a squirrel bury a nut | wild/nut | bone_meal x 32
+hedgehog | squirrel | dead_bush | task | Rush Hour in the Garden | Watch a hedgehog through a spyglass | spot/hedgehog | beetroot x 16
+hedgehog_curl | hedgehog | cactus | goal | Not Today | Make a hedgehog roll up | wild/curl | sweet_berries x 16
+hedgehog_guard | hedgehog | wheat_seeds | goal | Paid in Slugs | Let a hedgehog look after your field | wild/guarded | bone_meal x 48
+songbird | spot | feather | task | Something in the Leaves | Watch a songbird through a spyglass | spot/songbird | wheat_seeds x 32
+songbirds | songbird | jukebox | challenge | The Whole Choir | Watch a robin, a blue tit, a bullfinch and a swallow through a spyglass | kinds/songbird x 4 | music_disc_relic + cookie x 16
+goose | songbird | feather | task | Honk | Watch a wild goose through a spyglass | spot/wild_goose | wheat x 16
+geese | goose | compass | goal | South, and Don't Dawdle | See a flock of geese cross the sky | wild/flock | arrow x 64
+barn_owl | songbird | hay_block | goal | Two Black Eyes in the Barn | Watch a barn owl through a spyglass | spot/barn_owl | hay_block x 8
+stork | songbird | brick | goal | Good Luck on the Roof | Watch a stork through a spyglass | spot/stork | emerald x 8
+wild_all | bear_den | spyglass | challenge | They Know Your Footsteps | Watch all eight of the wild animals through a spyglass | spot/deer, spot/bear, spot/squirrel, spot/hedgehog, spot/songbird, spot/wild_goose, spot/barn_owl, spot/stork | diamond x 8 + golden_apple x 3
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6

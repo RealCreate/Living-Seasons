@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/deer","display":{"icon":{"id":"minecraft:oak_leaves"},"title":"The King of the Clearing","description":"Stand close while a stag roars in fall","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
