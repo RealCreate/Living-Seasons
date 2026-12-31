@@ -96,6 +96,7 @@
 			"net.livingseasons.people.FestiveTest",
 			"net.livingseasons.test.WildRuinsTest",
 			"net.livingseasons.test.PlaceTitlesTest",
+			"net.livingseasons.client.music.MusicTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.test.StructureCensusTest",
 			"net.livingseasons.test.OceanMonumentTest",

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:world/root","display":{"icon":{"id":"minecraft:note_block"},"title":"Did You Hear That?","description":"Hear a song of our own for a kind of land","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

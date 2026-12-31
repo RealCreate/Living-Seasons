@@ -231,10 +231,15 @@ public final class Warband {
 				win();
 			} else {
 				wait = BREAK_TICKS;
-				bar.setName(Component.translatable("livingseasons.army.next", clan.title()));
+				call(Component.translatable("livingseasons.army.next", clan.title()));
 				bar.setProgress(1);
 			}
 		}
+	}
+
+	/** What the bar says. The game of whoever fights hears from it whether a warlord leads them. */
+	private void call(net.minecraft.network.chat.MutableComponent words) {
+		bar.setName(warlord ? words.append(Component.translatableWithFallback("livingseasons.army.led", "")) : words);
 	}
 
 	/** First to the gate, and then after those who fight. */
@@ -243,7 +248,7 @@ public final class Warband {
 		if (siege.holds()) {
 			goal = siege.before(3.5);
 			if (wave >= 0 && wait == 0) {
-				bar.setName(Component.translatable("livingseasons.army.gate", clan.title(), wave + 1, waves.size(), Math.round(siege.health() * 100)));
+				call(Component.translatable("livingseasons.army.gate", clan.title(), wave + 1, waves.size(), Math.round(siege.health() * 100)));
 			}
 			return;
 		}
@@ -254,7 +259,7 @@ public final class Warband {
 		Vec3 inside = siege.before(-14);
 		goal = fighters().stream().map(ServerPlayer::position).filter(p -> siege.covers(p) && p.distanceTo(inside) < FIELD).min(Comparator.comparingDouble(p -> p.distanceToSqr(inside))).orElse(inside);
 		if (wave >= 0 && wait == 0) {
-			bar.setName(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
+			call(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
 		}
 	}
 
@@ -327,7 +332,7 @@ public final class Warband {
 			leave(); // nowhere to stand, such as on the open sea
 			return;
 		}
-		bar.setName(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
+		call(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
 		bar.setProgress(1);
 		fighters().forEach(p -> horn(p, wave + 1 == waves.size() ? 0.8f : 1));
 	}

@@ -74,6 +74,7 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.bosses.BossRenderer.init();
 		net.livingseasons.client.halls.HallRenderers.init();
 		net.livingseasons.client.band.BandClient.init();
+		net.livingseasons.client.music.Band.init();
 		net.livingseasons.client.chat.NameColorPicker.init();
 	}
 }

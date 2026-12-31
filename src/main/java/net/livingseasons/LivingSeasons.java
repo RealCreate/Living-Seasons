@@ -80,6 +80,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.robbers.RobberCamps.init();
 		net.livingseasons.wishes.VillageDragons.init();
 
+		net.livingseasons.music.Songs.init();
 		net.livingseasons.together.Owed.init();
 		net.livingseasons.together.Seats.init();
 		net.livingseasons.together.ServerRules.init();

@@ -4776,6 +4776,106 @@
     ]
    },
    {
+    "id": "song",
+    "parent": null,
+    "icon": "minecraft:note_block",
+    "frame": "task",
+    "title": "Did You Hear That?",
+    "description": "Hear a song of our own for a kind of land",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "song_land"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songs",
+    "parent": "song",
+    "icon": "minecraft:jukebox",
+    "frame": "goal",
+    "title": "The Land Hums Along",
+    "description": "Hear the songs of 8 kinds of land",
+    "reward": [
+     {
+      "item": "minecraft:music_disc_cat",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/song_land"
+      ],
+      "need": 8,
+      "steps": 8,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songs_all",
+    "parent": "songs",
+    "icon": "minecraft:music_disc_otherside",
+    "frame": "challenge",
+    "title": "Know Them All by Heart",
+    "description": "Hear the songs of all 15 kinds of land, the caves, the Nether and the End too",
+    "reward": [
+     {
+      "item": "minecraft:jukebox",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/song_land"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "song_village",
+    "parent": "song",
+    "icon": "minecraft:bell",
+    "frame": "task",
+    "title": "Someone Is Playing",
+    "description": "Hear the song of a village",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "song/village"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "world_done",
     "parent": "far_most",
     "icon": "minecraft:lodestone",
@@ -10790,6 +10890,102 @@
       ],
       "need": 120000,
       "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "battle_song",
+    "parent": null,
+    "icon": "minecraft:goat_horn",
+    "frame": "task",
+    "title": "They Brought Their Own Band",
+    "description": "Hear the battle song of a boss or an army",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "song_battle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "battle_songs",
+    "parent": "battle_song",
+    "icon": "minecraft:music_disc_pigstep",
+    "frame": "goal",
+    "title": "Face the Music",
+    "description": "Hear 7 different battle songs",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/song_battle"
+      ],
+      "need": 7,
+      "steps": 7,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "battle_songs_all",
+    "parent": "battle_songs",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Greatest Hits, Hardest Hits",
+    "description": "Hear all 14 battle songs",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/song_battle"
+      ],
+      "need": 14,
+      "steps": 14,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "theme_song",
+    "parent": "battle_songs",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "Breath of the Seasons",
+    "description": "Beat the Ender Dragon or the elder dragon and hear the theme of Living Seasons",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "song/theme"
+      ],
+      "need": 1,
+      "steps": 1,
       "name": "0_"
      }
     ]

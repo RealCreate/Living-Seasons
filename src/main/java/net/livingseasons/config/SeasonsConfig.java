@@ -99,6 +99,8 @@ public final class SeasonsConfig {
 	public boolean blizzardFog = true;
 	/** The land that Distant Horizons draws far away gets the colors, snow and ice of the season, if it is installed. */
 	public boolean distantSeasons = true;
+	/** Our own songs for lands, villages and battles, next to Minecraft's. */
+	public boolean ownMusic = true;
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */
 	public float leafParticleMultiplier = 6.0f;
 
