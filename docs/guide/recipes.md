@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Halls](#the-halls) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -449,6 +449,47 @@ More hearts of the same boss make a season weapon stronger, one at a time and wi
 Level II takes 1 heart, level III 2 more, and so on up to X. That is 45 hearts in all, and 1.5 more damage with every level.
 [More about the season bosses](danger.md#the-season-bosses)
 
+## The halls
+
+The four seals become one, which opens the [Hall of the Closed Stones](danger.md#the-fifth-hall):
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/fourfold_seal.png" alt="Fourfold Seal: Seal of Thorn, Seal of Cinder, Seal of Hollow, Seal of Frost"><br><b>Fourfold Seal</b><br>Seal of Thorn, Seal of Cinder, Seal of Hollow, Seal of Frost<br><i>Where they lie in the grid does not matter</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/rune_mural.png" alt="Season Mural: Carved Thorn, Cinder, Hollow and Frost Stone"><br><b>Season Mural</b><br>Carved Thorn, Cinder, Hollow and Frost Stone<br><i>Makes 4. Click a placed one to turn it to the next season</i></td>
+</tr>
+</table>
+
+For building in the style of the old houses. The coffers hold the stones and the patterns too:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_thorn_stone.png" alt="Carved Thorn Stone: 8 × Mossy Stone Bricks, Living Thorn"><br><b>Carved Thorn Stone</b><br>8 × Mossy Stone Bricks, Living Thorn<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_cinder_stone.png" alt="Carved Cinder Stone: 8 × Polished Blackstone Bricks, Ember Slag"><br><b>Carved Cinder Stone</b><br>8 × Polished Blackstone Bricks, Ember Slag<br><i>Makes 8. Its sign shines in the dark</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_hollow_stone.png" alt="Carved Hollow Stone: 8 × Deepslate Bricks, Hollow Wood"><br><b>Carved Hollow Stone</b><br>8 × Deepslate Bricks, Hollow Wood<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_frost_stone.png" alt="Carved Frost Stone: 8 × Packed Ice, Eternal Ice"><br><b>Carved Frost Stone</b><br>8 × Packed Ice, Eternal Ice<br><i>Makes 8. Its sign shines in the dark</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_closed_stone.png" alt="Carved Closed Stone: 8 × Deepslate Tiles, Echo Shard"><br><b>Carved Closed Stone</b><br>8 × Deepslate Tiles, Echo Shard<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/thorn_banner_pattern.png" alt="Thorn Banner Pattern: Paper, Carved Thorn Stone"><br><b>Thorn Banner Pattern</b><br>Paper, Carved Thorn Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_banner_pattern.png" alt="Cinder Banner Pattern: Paper, Carved Cinder Stone"><br><b>Cinder Banner Pattern</b><br>Paper, Carved Cinder Stone<br><i>For a loom. It is not used up</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/hollow_banner_pattern.png" alt="Hollow Banner Pattern: Paper, Carved Hollow Stone"><br><b>Hollow Banner Pattern</b><br>Paper, Carved Hollow Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_banner_pattern.png" alt="Frost Banner Pattern: Paper, Carved Frost Stone"><br><b>Frost Banner Pattern</b><br>Paper, Carved Frost Stone<br><i>For a loom. It is not used up</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/closed_banner_pattern.png" alt="Closed Banner Pattern: Paper, Carved Closed Stone"><br><b>Closed Banner Pattern</b><br>Paper, Carved Closed Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/icicle.png" alt="Icicle: Packed Ice"><br><b>Icicle</b><br>Packed Ice<br><i>4 of them, at a stonecutter</i></td>
+</tr>
+</table>
+
+[More about the halls](danger.md#the-halls-of-the-four-houses)
+
 ## The elder dragon
 
 <table>
@@ -557,6 +598,39 @@ These have no recipe. This is where they come from.
 <tr>
 <td align="center"><img src="../pictures/items/eternal_ice.png" alt="Eternal Ice" width="64"><img src="../pictures/items/frostheart.png" alt="Frostheart" width="64"></td>
 <td><b>Eternal Ice</b> and <b>Frostheart</b><br>The Frost Matriarch leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+</table>
+
+### The halls
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/hall_chart.png" alt="Torn Map" width="64"></td>
+<td><b>Torn Map</b><br>Caravans sell it for 14 emeralds, and one in four robber chiefs drops it. Open it in the Overworld and it becomes a map to the closest hall.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/thorn_seal.png" alt="Seal of Thorn" width="64"><img src="../pictures/items/cinder_seal.png" alt="Seal of Cinder" width="64"><img src="../pictures/items/hollow_seal.png" alt="Seal of Hollow" width="64"><img src="../pictures/items/frost_seal.png" alt="Seal of Frost" width="64"></td>
+<td><b>Seals</b><br>The keeper of a hall leaves the seal of its house, with every win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/vine_hook.png" alt="Vine Hook" width="64"></td>
+<td><b>Vine Hook</b><br>From the Bramble Knight in a Thorn Keep, with your first win. Pulls you to a wall or a ledge up to 28 blocks away, and small creatures to you.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/forge_hammer.png" alt="Forge Hammer" width="64"></td>
+<td><b>Forge Hammer</b><br>From the Last Smith in a Cinder Forge, with your first win. Mines like netherite, and what it breaks comes out smelted.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/seeing_lantern.png" alt="Seeing Lantern" width="64"></td>
+<td><b>Seeing Lantern</b><br>From the Lantern Bearer in a Hollow Crypt, with your first win. Shows monsters and chests through walls for ten seconds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/frost_horn.png" alt="Frost Horn" width="64"></td>
+<td><b>Frost Horn</b><br>From the Horn Blower in a Frost Hall, with your first win. Freezes the monsters around you for some seconds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/waymakers_key.png" alt="Waymaker's Key" width="64"></td>
+<td><b>Waymaker's Key</b><br>From the Waymaker in the Hall of the Closed Stones, with your first win. Opens a door to any runestone you have woken, in every world.</td>
 </tr>
 </table>
 
