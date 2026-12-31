@@ -22,8 +22,11 @@ LIST = ".made-from-docs"
 PICTURES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 # The options of every config file have to be in the guide, except those that only remember a world's version.
 CONFIGS = ["config/SeasonsConfig", "skills/SkillsConfig", "carving/RuneConfig", "villagers/VillagerConfig", "band/BandConfig",
-           "dragonfight/DragonFightConfig", "dragon/ElderConfig", "dragonarmor/DragonConfig", "worldgen/WorldSettings"]
+           "dragonfight/DragonFightConfig", "dragon/ElderConfig", "bosses/BossConfig", "dragonarmor/DragonConfig", "worldgen/WorldSettings"]
 NOT_OPTIONS = {"villageRoom"}
+RECIPES = "src/main/resources/data/livingseasons/recipe"
+# Recipes that the guide tells in words: dyeing a thing, turning a saddle back, and other bottles of the same potion.
+IN_WORDS = re.compile(r".*_dyed|.*_again|(?:splash|lingering)_potion_.*")
 LINK = re.compile(r'(\]\()([^)\s]+)(\))|((?:src|href)=")([^"]+)(")')
 
 problems = []
@@ -123,6 +126,11 @@ def check_complete(texts):
     for key, name in names.items():
         if re.fullmatch(r"biome\.livingseasons\.\w+", key) and name not in biomes:
             problems.append(f"the biome {name} is not in {GUIDE}/biomes.md")
+    recipes = read(f"{GUIDE}/recipes.md")
+    for _, _, files in os.walk(os.path.join(ROOT, RECIPES)):
+        for name in sorted(f.removesuffix(".json") for f in files):
+            if not IN_WORDS.fullmatch(name) and f"/recipes/{name}.png" not in recipes:
+                problems.append(f"the recipe {name} is not in {GUIDE}/recipes.md, with its picture docs/pictures/recipes/{name}.png")
 
 
 def main():

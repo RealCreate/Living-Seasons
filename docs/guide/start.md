@@ -120,7 +120,8 @@ Both know everything of Living Seasons:
 - **Cart workshop**: what each better cart costs.
 - **Ship workshop**: what each better ship costs.
 - **Fire opal** at the smithing table.
-- **Where to find it**, for everything that has no recipe: runes, contracts, dragon scales, plants of the End and more.
+- **Where to find it**, for everything that has no recipe: runes, contracts, dragon scales, what the season bosses leave, plants of the End and more.
+- **Season weapons** at the smithing table, and what each better **backpack** costs.
 
 On a server, install the viewer there too. Otherwise JEI can't show all crafting recipes.
 

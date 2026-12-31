@@ -28,7 +28,7 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 
   A block in the Nether is still eight in the Overworld. So a portal far out in the Nether is a shortcut to more danger, and to better runes.
 - **Fights teach.** Every danger level adds a tenth to what your weapon, shield and Toughness learn from a fight. Mobs in a farm teach a tenth of the usual.
-- **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
+- **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear. Netherite armor that you win like this gives [battle scrap](dragons.md#steps-without-an-end) at the rune mill.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
 - **It does not end at XX.** Once you beat the elder dragon, [the world wakes](#the-world-wakes).
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
@@ -114,7 +114,7 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 ### Season weapons
 
 A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
-it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X.
+it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X. [All recipes](recipes.md#season-bosses)
 
 ## The End
 

@@ -23,11 +23,13 @@ Skills, paths, the quest line, how far you are with the season challenges, the b
 
 - **The Ender Dragon** gets tougher with every player. Everyone who struck it or one of its crystals gets scales, runes and the advancement, no matter who strikes last.
 - **An army** that comes for one of you comes for all who are near, and grows with every player. Beating it counts for the quest line of everyone who is at that step, and the armies of the others wait.
+- **[Season bosses](danger.md#the-season-bosses)** grow with every player who fights. Everyone who helps gets their own material, heart and legendary rune, once per season.
+- **[The world wakes](danger.md#the-world-wakes)** for each player alone. A friend who has not beaten the elder dragon meets monsters at their usual strength.
 - **You don't lose your reward.** If you are dead or lost the connection when a fight is won, you get your part as soon as you are back.
 
 ## Villages
 
-Friends can live in the same [home village](villagers.md#a-home-village). It lives on as long as one of you is in the game.
+Friends can live in the same [home village](villagers.md#a-home-village). It lives on as long as one of you is in the game. Friends can also leave their dragons at its [roost](villagers.md#the-dragon-roost), and each still obeys only its owner.
 
 ## Carts
 

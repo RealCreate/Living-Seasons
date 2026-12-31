@@ -1,0 +1,1 @@
+{"parent":"livingseasons:temper/root","display":{"icon":{"id":"livingseasons:battle_scrap"},"title":"Won, Not Mined","description":"Get battle scrap out of netherite armor that you won in a fight","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

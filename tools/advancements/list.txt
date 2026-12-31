@@ -1014,3 +1014,18 @@ boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angr
 boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
 boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
 wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
+
+@ temper | One Step More | There is no last step. There never was. | livingseasons:battle_scrap | polished_blackstone_bricks
+scrap | - | livingseasons:battle_scrap | task | Won, Not Mined | Get battle scrap out of netherite armor that you won in a fight | battle_scrap | livingseasons:rune_dust x 16
+scrap_many | scrap | netherite_scrap | goal | A Pile of Old Enemies | Get 100 battle scrap at the rune mill | battle_scrap x 100 | livingseasons:greater_rune_dust x 8
+scrap_most | scrap_many | netherite_block | challenge | They Keep Lending You Armor | Get 1,000 battle scrap at the rune mill | battle_scrap x 1000 | netherite_block
+step | scrap | anvil | task | Plus One | Forge the first step onto netherite armor | max/armor_steps | livingseasons:dragon_scale x 2
+step_five | step | livingseasons:ember_slag | goal | Something Borrowed, Something Beastly | Bring a piece of armor to step +5 with what a season boss left | max/armor_steps x 5 | livingseasons:greater_rune_dust x 8
+step_ten | step_five | livingseasons:cinderheart | challenge | A Heart of Its Own | Bring a piece of armor to step +10 | max/armor_steps x 10 | netherite_ingot x 2
+step_twenty_five | step_ten | netherite_helmet | challenge | It Used to Be a Helmet | Bring a piece of armor to step +25 | max/armor_steps x 25 | netherite_ingot x 4
+step_fifty | step_twenty_five | netherite_chestplate | challenge | More Step Than Armor | Bring a piece of armor to step +50 | max/armor_steps x 50 | netherite_block x 2
+step_hundred | step_fifty | nether_star | challenge | Still Not the Last One | Bring a piece of armor to step +100 | max/armor_steps x 100 | netherite_block x 9
+set_one | step | netherite_boots | goal | Head to Toe | Wear four pieces of armor with a step on each | max/armor_steps_set | livingseasons:ender_amber x 4
+set_ten | set_one | livingseasons:frostheart | challenge | Four Beasts, One Coat | Wear four pieces of armor at step +10 | max/armor_steps_set x 10 | enchanted_golden_apple x 2
+set_twenty_five | set_ten | shield | challenge | Half as Bad as It Looks | Wear four pieces of armor at step +25 | max/armor_steps_set x 25 | netherite_block x 4
+temper_done | set_twenty_five | enchanted_golden_apple | challenge | And One More | Finish every other page of this chapter | chapter | enchanted_golden_apple x 8

@@ -13,6 +13,7 @@ import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonPayloads;
 import net.livingseasons.dragonarmor.DragonTools;
 import net.livingseasons.dragonarmor.DragonWings;
+import net.livingseasons.dragonarmor.Tempering;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -162,7 +163,7 @@ public final class DragonArmorClient {
 	private static final Set<Item> ABOUT = about();
 
 	private static Set<Item> about() {
-		Set<Item> out = new HashSet<>(List.of(DragonArmor.SCALE, DragonArmor.SHARD, DragonArmor.WINGS, DragonArmor.SCROLL, DragonArmor.ELDER_SCALE, DragonArmor.FORGE.asItem()));
+		Set<Item> out = new HashSet<>(List.of(DragonArmor.SCALE, DragonArmor.SHARD, DragonArmor.WINGS, DragonArmor.SCROLL, DragonArmor.ELDER_SCALE, DragonArmor.BATTLE_SCRAP, DragonArmor.FORGE.asItem()));
 		out.addAll(DragonArmor.SCALES.values());
 		out.addAll(DragonArmor.SHARDS.values());
 		out.addAll(DragonArmor.DUSTS.values());
@@ -239,6 +240,13 @@ public final class DragonArmorClient {
 			lines.add(Component.translatable(stack.getItem().getDescriptionId() + ".about").withStyle(ChatFormatting.GRAY));
 		}
 		essence(stack, lines);
+		int steps = Tempering.steps(stack);
+		if (steps > 0) {
+			lines.add(Math.min(1, lines.size()), Component.translatable("livingseasons.temper", steps).withStyle(ChatFormatting.GOLD));
+		}
+		if (stack.has(Tempering.WON)) {
+			lines.add(Component.translatable("livingseasons.temper.won").withStyle(ChatFormatting.GRAY));
+		}
 		DragonGear gear = DragonGear.of(stack);
 		EquipmentSlot slot = DragonGear.slot(stack);
 		if (gear.scales() == 0 || slot == null) {

@@ -66,6 +66,8 @@ public final class DragonArmor {
 	public static final Map<DragonKind, Item> SHARDS = each("shard", Rarity.UNCOMMON);
 	public static final Map<DragonKind, Item> DUSTS = each("dust", Rarity.UNCOMMON);
 	public static final Item ELDER_SCALE = item("elder_scale", p -> new Item(p.rarity(Rarity.EPIC).fireResistant()));
+	/** What netherite armor that was won in a fight leaves at the rune mill. It pays for the steps of armor. */
+	public static final Item BATTLE_SCRAP = item("battle_scrap", p -> new Item(p.rarity(Rarity.UNCOMMON).fireResistant()));
 	public static final Item SCROLL = item("dragon_scroll", p -> new DragonScrollItem(p.rarity(Rarity.RARE).stacksTo(1)));
 	public static final Block FORGE;
 
@@ -115,10 +117,12 @@ public final class DragonArmor {
 				items.values().forEach(output::accept);
 			}
 			output.accept(ELDER_SCALE);
+			output.accept(BATTLE_SCRAP);
 			output.accept(WINGS);
 			output.accept(SCROLL);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(FORGE));
+		Tempering.init();
 		DragonPowers.init();
 		DragonTools.init();
 		DragonWings.init();
@@ -129,7 +133,7 @@ public final class DragonArmor {
 
 	static DragonPayloads.Open prices(BlockPos forge) {
 		DragonConfig c = DragonConfig.INSTANCE;
-		return new DragonPayloads.Open(forge, c.scales, c.wings, c.shards, c.elements, c.elder, c.dust, c.fusionLevel, c.splitLevel, c.shardsPerScale, c.grindLevel, c.dustPerShard);
+		return new DragonPayloads.Open(forge, c.scales, c.wings, c.shards, c.elements, c.elder, c.dust, c.fusionLevel, c.splitLevel, c.shardsPerScale, c.grindLevel, c.dustPerShard, c.stepCost, c.guardPerStep);
 	}
 
 	static void open(ServerPlayer player, BlockPos forge) {
@@ -157,6 +161,7 @@ public final class DragonArmor {
 			case ELDER -> ELDER_SCALE;
 			case GRIND -> SHARDS.get(kind);
 			case INFUSE, SCRAPE -> DUSTS.get(kind);
+			case TEMPER -> BATTLE_SCRAP;
 		};
 	}
 
@@ -191,6 +196,10 @@ public final class DragonArmor {
 		if (!player.isCreative()) {
 			DragonConfig.Step step = prices(forge).step(work, ask.level(), work == Work.INFUSE ? others(gear, kind) : 0);
 			DragonConfig.Step price = Dragoncraft.price(step, work, data);
+			List<Tempering.Cost> more = work == Work.TEMPER ? Tempering.cost(ask.level(), DragonGear.slot(gear), DragonConfig.INSTANCE.stepCost) : List.of();
+			if (more.stream().anyMatch(c -> count(inventory, plain(c.item())) < c.count())) {
+				return;
+			}
 			Predicate<ItemStack> parts = plain(part(work, kind));
 			Predicate<ItemStack> glue = plain(glue());
 			if (!Dragoncraft.open(data, step) || count(inventory, parts) < price.parts() || count(inventory, glue) < price.glue() || player.experienceLevel < price.xp()) {
@@ -198,6 +207,7 @@ public final class DragonArmor {
 			}
 			take(inventory, parts, price.parts());
 			take(inventory, glue, price.glue());
+			more.forEach(c -> take(inventory, plain(c.item()), c.count()));
 			player.giveExperienceLevels(-price.xp());
 		}
 		apply(gear, work, kind);
@@ -218,6 +228,8 @@ public final class DragonArmor {
 		DragonEssence essence = DragonEssence.of(gear);
 		if (work == Work.ELEMENT) {
 			Deeds.max(player, "max/dragon_kinds", essence.size());
+		} else if (work == Work.TEMPER) {
+			Tempering.count(player, ask.level());
 		} else if (work == Work.INFUSE) {
 			Deeds.max(player, "max/dragon_dust", ask.level());
 			Deeds.max(player, "max/dragon_dusts", essence.size());
@@ -282,6 +294,7 @@ public final class DragonArmor {
 					stack.set(ESSENCE, left);
 				}
 			}
+			case TEMPER -> stack.set(Tempering.STEPS, Tempering.steps(stack) + 1);
 			case SPLIT, GRIND -> {
 			}
 		}
@@ -299,6 +312,7 @@ public final class DragonArmor {
 			case ELDER -> 2000;
 			case INFUSE -> level == 1 ? 150 : level == 2 ? 400 : 1000;
 			case SCRAPE -> 0;
+			case TEMPER -> 40 + 10 * Math.min(level, 50);
 		};
 	}
 
@@ -322,6 +336,12 @@ public final class DragonArmor {
 			level.playSound(null, forge, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 0.7f);
 		} else if (work == Work.ELEMENT) {
 			step = 1;
+		} else if (work == Work.TEMPER) {
+			boolean look = step % Tempering.LOOK == 0;
+			step = look ? 3 : 1;
+			if (look) {
+				level.playSound(null, forge, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.6f, 1f);
+			}
 		}
 		level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, 40 + 20 * step, 0.2, 0.3, 0.2, 0.15);
 		level.sendParticles(ParticleTypes.END_ROD, x, y, z, 6 * step, 0.2, 0.2, 0.2, 0.06);

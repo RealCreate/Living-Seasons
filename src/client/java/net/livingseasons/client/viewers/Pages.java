@@ -25,6 +25,7 @@ import net.livingseasons.dragonarmor.DragonConfig;
 import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonTools;
+import net.livingseasons.dragonarmor.Tempering;
 import net.livingseasons.dragonarmor.Work;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -199,6 +200,12 @@ public final class Pages {
 			int level = i;
 			add(out, Kind.DRAGON_FORGE, "wing_shards_" + i, () -> graft(Work.SHARDS, null, level, DragonConfig.INSTANCE.shards[level - 1], null));
 		}
+		for (EquipmentSlot slot : DragonGear.SLOTS) {
+			for (int step : new int[]{1, 5, 10, 15, 20}) {
+				add(out, Kind.DRAGON_FORGE, "step_" + step + "_" + slot.getName(), () -> temper(slot, step));
+			}
+		}
+		add(out, Kind.RUNE_MILL, "battle_scrap", Pages::battleScrap);
 		mill(out, Work.SPLIT, null, DragonArmor.SCALE, DragonArmor.SHARD);
 		for (DragonKind kind : DragonKind.values()) {
 			mill(out, Work.SPLIT, kind, DragonArmor.SCALES.get(kind), DragonArmor.SHARDS.get(kind));
@@ -221,6 +228,31 @@ public final class Pages {
 			return new Content(List.of(Place.of(from, 1)), List.of(Place.of(to, grind ? c.dustPerShard : c.shardsPerScale)),
 				lines(Component.translatable("livingseasons.dragon_forge.do." + (grind ? "grind" : "split")), price(Skill.DRAGONCRAFT, grind ? c.grindLevel : c.splitLevel, 0, 0)));
 		});
+	}
+
+	/** A step of netherite armor. There are more of them than pages, so these stand for all. */
+	private static Content temper(EquipmentSlot slot, int step) {
+		List<ItemStack> before = new ArrayList<>(), after = new ArrayList<>();
+		for (ItemStack gear : items(s -> Tempering.netherite(s) && DragonGear.slot(s) == slot)) {
+			if (step > 1) {
+				gear.set(Tempering.STEPS, step - 1);
+			}
+			before.add(gear);
+			ItemStack done = gear.copy();
+			DragonArmor.apply(done, Work.TEMPER, null);
+			after.add(done);
+		}
+		List<Place> in = new ArrayList<>();
+		in.add(new Place(before, true));
+		Tempering.cost(step, slot, DragonConfig.INSTANCE.stepCost).forEach(c -> in.add(Place.of(c.item(), c.count())));
+		return new Content(in, List.of(new Place(after, false)), lines(Component.translatable("livingseasons.dragon_forge.do.temper", step), text("levels", Tempering.xp(step)), text("temper")));
+	}
+
+	private static Content battleScrap() {
+		List<ItemStack> won = items(Tempering::netherite);
+		won.forEach(s -> s.set(Tempering.WON, net.minecraft.util.Unit.INSTANCE));
+		int most = Tempering.back(won.getFirst(), 1, 1, 1).getFirst().count();
+		return new Content(List.of(new Place(won, true)), List.of(Place.of(DragonArmor.BATTLE_SCRAP, most)), lines(text("battle_scrap"), text("battle_scrap.worn"), text("mill.worn")));
 	}
 
 	private static Content graft(Work work, @Nullable DragonKind kind, int level, DragonConfig.Step step, @Nullable Component more) {

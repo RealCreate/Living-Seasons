@@ -125,7 +125,7 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 ### Dragon armor and scales
 
-`config/livingseasons-dragonarmor.json`. A step is the Dragoncraft level, how many scales, wings or shards it takes, pieces of ender amber, and experience levels.
+`config/livingseasons-dragonarmor.json`. A step is the Dragoncraft level, how many scales, wings or shards it takes, pieces of ender amber, and experience levels. `guardPerStep` is how much each step of netherite armor keeps off, and `stepCost` makes the steps cheaper or dearer.
 
 | Option | Default | |
 |---|---|---|

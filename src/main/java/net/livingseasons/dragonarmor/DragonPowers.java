@@ -160,7 +160,7 @@ public final class DragonPowers {
 		if (source.is(DamageTypeTags.IS_FALL)) {
 			damage *= 1f - FALL[scales(player, EquipmentSlot.FEET)];
 		}
-		return DragonWings.soften(player, source, DragonElements.soften(player, source, damage));
+		return DragonWings.soften(player, source, DragonElements.soften(player, source, Tempering.soften(player, source, damage)));
 	}
 
 	/** The best boots land like a dragon: monsters around are thrown back. */
