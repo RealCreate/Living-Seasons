@@ -1,0 +1,1 @@
+{"parent":"livingseasons:paths/root","display":{"icon":{"id":"minecraft:bell"},"title":"Who Said That?","description":"Hear the voice for the first time","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

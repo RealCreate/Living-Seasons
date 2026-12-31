@@ -1,0 +1,1 @@
+{"parent":"livingseasons:paths/voice","display":{"icon":{"id":"minecraft:echo_shard"},"title":"It Was You All Along","description":"Learn whose voice it is","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

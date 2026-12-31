@@ -99,6 +99,7 @@ public final class Warband {
 		bar.addPlayer(player);
 		Stories.news(player, "livingseasons.army.warning", "livingseasons.army.from." + compass(), Component.translatable("livingseasons.army." + clan.id).getString(), Sign.ARMY);
 		horn(player, 0.7f);
+		net.livingseasons.voice.Voices.moment(player, "army");
 	}
 
 	private void plan(ServerPlayer player) {

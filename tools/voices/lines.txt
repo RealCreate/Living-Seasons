@@ -1,0 +1,156 @@
+# What the voice of the First says. One moment per block:
+#   [id] music bed | title in the book
+#   mood | pause after it in seconds | sentence, as spoken and as shown
+[wake] wonder | How It Began
+warm | 0.5 | Ah. There you are.
+story | 0.8 | I was beginning to think you meant to sleep right through the spring.
+warm | 0.5 | Well then. Where does one begin?
+story | 0.7 | Not with the dragons. Everybody always wants to begin with the dragons.
+calm | 0.7 | No. It began with a breath.
+calm | 0.5 | Out... and the whole world turned green.
+calm | 0.9 | In... and the leaves came down.
+calm | 0.4 | You knew this, once. You knew it better than anyone.
+story | 0.8 | And then you went and forgot it, every word.
+warm | 0 | Never mind. I remember. You walk, and I will tell you.
+[village] wonder | Smoke and Fresh Bread
+warm | 0.4 | Smoke. Fresh bread.
+story | 0.5 | Someone laughing behind a door!
+warm | 0.8 | Do you know how long it is since I heard that?
+story | 0.5 | Now, they will ask you for wheat, and for eggs, and very likely to find somebody's cat.
+warm | 0.5 | Do it.
+story | 0 | In all my years I have never known a great road that did not begin with a small errand.
+[stone] wonder | It Knows Those Hands
+joy | 0.6 | There! Did you feel it?
+story | 0.7 | It has slept for longer than these walls have stood, and it woke for you!
+calm | 0.8 | It knows those hands.
+warm | 0 | And so do I.
+[mine] sorrow | A Table Laid for Six
+hush | 0.7 | A lamp, still hanging. A table, laid for six.
+hush | 0.7 | They were looking for someone, down here in the dark.
+calm | 0.6 | So are you.
+warm | 0 | You only don't know it yet.
+[spring] wonder | Out
+joy | 0.35 | Out! Feel it go!
+joy | 0.4 | Under the snow, under the roots, up into every branch!
+joy | 0.4 | Run outside, and leave the coat behind.
+joy | 0 | The world is green again!
+[summer] wonder | A Day to Keep
+joy | 0.5 | The wheat stands gold, the nights are short, and nobody wants to go to bed.
+story | 0.7 | Oh, keep this day in your heart.
+calm | 0.6 | But only there.
+grave | 0 | A summer must never be kept anywhere else.
+[fall] wonder | And Now, In
+calm | 0.7 | And now, in. Slowly.
+warm | 0.5 | Do not be sad about the leaves.
+calm | 0.6 | They are not dying.
+warm | 0 | They are coming home.
+[winter] sorrow | The Long Silence
+hush | 0.6 | Hush. Lie down in the snow, and hold your own breath.
+hush | 1.0 | In... in... in.
+grave | 0.8 | And then nothing, for a long time.
+grave | 0.5 | People are afraid of that silence.
+warm | 0.5 | You need not be.
+warm | 0 | Spring has never forgotten to come back.
+[far] threat | Nothing Sings Here
+tense | 0.7 | Stop. Listen.
+tense | 0.6 | Nothing sings here.
+grave | 0.6 | The breath once reached this far, and what lived in the dark stayed small.
+tense | 0.7 | Now it has grown.
+tense | 0 | And it has seen you.
+[healer] sorrow | Forty Days
+grave | 0.7 | They closed the stones, and they kept the summer.
+grave | 0.8 | Forty days.
+grave | 0.9 | No bread rose. No wound closed. No child was born.
+grave | 1.1 | And on the forty-first day, something cried out.
+grave | 0 | Some nights, I still hear it.
+[army] threat | Drums
+tense | 0.6 | Drums. Do you hear them?
+tense | 0.6 | Four houses, four banners, and not one of them remembers why.
+grave | 0.6 | They were gardeners, once.
+fierce | 0.4 | Tonight they are not.
+fierce | 0 | Stand fast!
+[circle] threat | Lay Down Your Gift
+calm | 0.6 | People came here with a wreath, or a candle, to say thank you.
+grave | 0.7 | Then they stopped coming.
+tense | 0.7 | It has waited a very long time, and waiting has made it angry.
+grave | 0.6 | Lay down your gift.
+fierce | 0 | And then draw your sword!
+[boss] wonder | It Bows Its Head
+warm | 0.6 | It is done.
+story | 0.7 | Look, it bows its head!
+warm | 0.6 | You did not come to keep it. You came to meet it.
+calm | 0 | It had forgotten there were people like you.
+[thorn] sorrow | The Garden
+grave | 0.7 | A knight swore to guard this garden until spring was safe.
+sorrow | 0 | Nobody ever came to tell him that he could stop.
+[cinder] sorrow | The Hammer
+tense | 0.6 | Do you hear the hammer?
+grave | 0.8 | He made forty bands of iron, and never asked what they were for.
+warm | 0 | You should always ask.
+[hollow] threat | One Grave Too Few
+hush | 0.6 | Walk softly.
+hush | 0.8 | The one with the lantern has counted his graves, and there is one too few.
+tense | 0 | Do not let him count you.
+[frost] sorrow | Three Short, One Long
+grave | 0.6 | Three short, and one long.
+sorrow | 0.7 | That was the call to come home.
+sorrow | 0.9 | She blew it until her lips froze to the horn.
+sorrow | 0 | And nobody came.
+[closed] sorrow | It Was Here
+grave | 0.8 | Here. It was here.
+grave | 0.7 | Four houses gave the order, and one hand turned the key.
+sorrow | 0.9 | I have hated this place for so long.
+warm | 0 | But you came to open it.
+[nether] threat | Someone Lay Here
+grave | 0.6 | This is no hell. It is a bed.
+grave | 0.7 | Someone lay here for a single night, in more pain than the rock could bear, and it has burned ever since.
+tense | 0 | Be careful where you step.
+[gate] sorrow | The One Who Stayed
+grave | 0.7 | Two hundred and ten walked through this door.
+grave | 0.8 | One stayed behind, to close it.
+calm | 0 | Think about that one, when you turn the last eye.
+[end] dragon | No Season Here
+hush | 0.6 | No wind. No leaves.
+calm | 0.7 | No season has ever come here.
+warm | 0.8 | But put your ear to the stone.
+hush | 1.0 | In... and in... and in.
+calm | 0 | You are so close now.
+[wing] dragon | Set Free
+joy | 0.5 | Look up! Look how it rises!
+story | 0.7 | That was a chain that broke, not a life.
+joy | 0.9 | You did not kill it. You set it free!
+warm | 0.7 | Thank you.
+sorrow | 0 | You cannot know what you have given back to me.
+[stayed] sorrow | The Word for Rain
+calm | 0.7 | They have forgotten the word for rain.
+warm | 0.7 | But every night they still count the breaths, so that somebody is here if it should stop.
+warm | 0.6 | Be kind to them.
+warm | 0 | They are your family, more than you know.
+[hatch] wonder | Its Whole World
+hush | 0.7 | Quiet, now. Look.
+joy | 0.5 | Look! It is opening its eyes!
+story | 0.7 | So small, and already so angry at the cold!
+warm | 0.6 | You are its whole world.
+warm | 0 | Do not let it down.
+[flight] dragon | Higher
+joy | 0.4 | Higher! Yes, higher!
+joy | 0.6 | Let go of the ground, it will still be there tomorrow!
+joy | 0 | Oh, this is how the world was meant to be seen!
+[lair] dragon | Here I Am
+calm | 0.9 | Here I am.
+warm | 0.8 | Yes. It was always me.
+calm | 0.8 | In the wind, in the leaves, in every step of your road.
+grave | 0.8 | The last ones who came looking for me put my child in chains.
+fierce | 0 | So come. Show me who you are!
+[won] dragon | Going Out
+sorrow | 0.7 | You could have held me. You were strong enough.
+warm | 0.9 | And you put down your sword.
+warm | 0.6 | Do you feel that?
+story | 0 | That is spring, going out over the whole world.
+[ridden] dragon | Welcome Home
+warm | 0.5 | You closed the door. You tore out the pages.
+sorrow | 0.8 | You gave away your own memory, to keep me safe.
+calm | 0.8 | Now you know whose hand wrote that book.
+story | 0.7 | Welcome home, Waymaker!
+joy | 0.5 | Now hold on tight.
+joy | 0 | There is a whole world down there, and it has only just begun!

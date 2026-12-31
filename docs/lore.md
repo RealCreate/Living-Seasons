@@ -19,6 +19,9 @@ Everything here is a spoiler. The guide for players is [guide/quests.md](guide/q
 9. The last one closed the door from outside, wrote the book, tore out its pages and forgot everything, so that no clan could learn the way. That one is the player.
 10. The First bows to someone who is strong enough to hold it and lets it go.
 
+The voice that tells the story while people play is the First. It has known all along who the player is, and says so at its bed. What it says is in `tools/voices/lines.txt`.
+It loves a good story and small jokes, and it is not angry any more, only tired.
+
 The last page ends in empty paper: whatever is added later can go on from there.
 
 ## How it works

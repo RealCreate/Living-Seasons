@@ -6462,6 +6462,182 @@
     ]
    },
    {
+    "id": "voice",
+    "parent": null,
+    "icon": "minecraft:bell",
+    "frame": "task",
+    "title": "Who Said That?",
+    "description": "Hear the voice for the first time",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "voice"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "voice_seasons",
+    "parent": "voice",
+    "icon": "minecraft:clock",
+    "frame": "goal",
+    "title": "Four Seasons, Four Tales",
+    "description": "Hear what the voice says about spring, summer, fall and winter",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "voice/spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "voice/summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "voice/fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "voice/winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "voice_halls",
+    "parent": "voice",
+    "icon": "minecraft:soul_lantern",
+    "frame": "goal",
+    "title": "Voices in the Walls",
+    "description": "Hear the voice in all five halls",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "voice/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "voice/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "voice/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "voice/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "voice/closed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     }
+    ]
+   },
+   {
+    "id": "voice_known",
+    "parent": "voice",
+    "icon": "minecraft:echo_shard",
+    "frame": "goal",
+    "title": "It Was You All Along",
+    "description": "Learn whose voice it is",
+    "reward": [
+     {
+      "item": "minecraft:echo_shard",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "voice/lair"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "voice_all",
+    "parent": "voice_known",
+    "icon": "minecraft:goat_horn",
+    "frame": "challenge",
+    "title": "All Ears",
+    "description": "Hear all 28 moments of the story",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/voice"
+      ],
+      "need": 28,
+      "steps": 28,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "map",
     "parent": null,
     "icon": "minecraft:map",

@@ -19,6 +19,7 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 - **[The world](world.md)**: land, rivers, volcanoes, villages, roads, bridges and mines, the Nether, and the settings for a new world
 - **[Biomes and village styles](biomes.md)**: all 60 new biomes and what the villages in them look like
 - **[Getting around](travel.md)**: carts, ships, cages, carrying animals and dragons, backpacks, runestones, the map and the compass ring
+- **[The voice](voice.md)**: the story, told while you play
 - **[Music](music.md)**: the theme song, songs for every land and village, and the battle songs of the bosses
 - **[Vault, Ledger and pipes](storage.md)**: all your things on one page, pipes for things and fluids, and crafting that runs by itself
 

@@ -174,8 +174,9 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
+- **A voice that tells the story** while you play, with subtitles: 28 moments at the places that matter, and one secret. [Who said that? →](https://github.com/RealCreate/Living-Seasons/wiki/The-voice)
 - **Its own music**: a theme song, songs for every kind of land, and an epic battle song for every boss, next to Minecraft's own. [Listen up →](https://github.com/RealCreate/Living-Seasons/wiki/Music)
-- **1031 advancements** wait in a trophy hall of their own, each with a reward.
+- **1036 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -319,5 +320,7 @@ Living Seasons is [MIT licensed](LICENSE), except for three parts made by others
 - The dungeons, mineshafts, strongholds and other structures in [`yungs`](yungs) are changed copies of [YUNG's mods](https://github.com/YUNG-GANG/YUNGs-Mods) by **YUNGNICKYOUNG** and **Acarii**, under the [LGPL-3.0](yungs/LICENSE). They are a jar of their own inside ours. [What was changed](yungs/README.md).
 - The boulder shapes in `src/main/resources/data/livingseasons/boulders` are from [Huge Rock/Boulder Pack v2](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) by **Dannypan**, made from 3D models by **ashkan.fancy**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed, see `CREDITS.txt` there.
 - The instruments heard in the music are from the MuseScore General SoundFont by **S. Christian Collins**, based on FluidR3 by **Frank Wen** and **Michael Cowgill**, under the MIT license, with samples by **Sam Gossner** and others in the public domain. See `CREDITS.txt` in `src/main/resources/assets/livingseasons/sounds`. The songs are our own.
+
+The voice that tells the story is a computer voice, made with [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT) and [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
 
 Want to build it yourself? See [building and releasing](https://github.com/RealCreate/Living-Seasons/wiki/Building-and-releasing).
