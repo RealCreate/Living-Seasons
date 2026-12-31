@@ -172,6 +172,8 @@ Runes take the place of random enchanting. The enchanting table is now a rune ta
 | VI to X | Enchanting 50, 62, 75, 88, 100 | 1 to 5 greater runes, 8 to 16 blocks, diamond blocks for X |
 | XI to XX | two steps for every prestige | 5 to 10 greater runes, 24 to 64 blocks, netherite for XX |
 
+[Every single step and what it takes](recipes.md#rune-table-and-runes)
+
 - Gear that is already enchanted keeps everything and can be carved further. Anvils still repair and rename. A repair never makes the next one dearer, it costs 30 levels at most, and nothing is "Too Expensive!" any more. Anvils put no books on gear, though, and no longer make V out of two times IV.
 
 ## Rune mill
