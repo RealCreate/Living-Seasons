@@ -28,9 +28,6 @@
     "livingseasons:stock_pipe",
     "livingseasons:storage_pipe",
     "livingseasons:wooden_pipe",
-    {
-      "id": "livingseasons:hall_coffer",
-      "required": false
-    }
+    "livingseasons:hall_coffer"
   ]
 }
