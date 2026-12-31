@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "livingseasons:thorn_seal",
+    "livingseasons:cinder_seal",
+    "livingseasons:hollow_seal",
+    "livingseasons:frost_seal"
+  ],
+  "result": {
+    "id": "livingseasons:fourfold_seal"
+  }
+}

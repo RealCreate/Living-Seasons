@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,house=thorn": {
+      "model": "livingseasons:block/hall_coffer_thorn"
+    },
+    "facing=east,house=thorn": {
+      "model": "livingseasons:block/hall_coffer_thorn",
+      "y": 90
+    },
+    "facing=south,house=thorn": {
+      "model": "livingseasons:block/hall_coffer_thorn",
+      "y": 180
+    },
+    "facing=west,house=thorn": {
+      "model": "livingseasons:block/hall_coffer_thorn",
+      "y": 270
+    },
+    "facing=north,house=cinder": {
+      "model": "livingseasons:block/hall_coffer_cinder"
+    },
+    "facing=east,house=cinder": {
+      "model": "livingseasons:block/hall_coffer_cinder",
+      "y": 90
+    },
+    "facing=south,house=cinder": {
+      "model": "livingseasons:block/hall_coffer_cinder",
+      "y": 180
+    },
+    "facing=west,house=cinder": {
+      "model": "livingseasons:block/hall_coffer_cinder",
+      "y": 270
+    },
+    "facing=north,house=hollow": {
+      "model": "livingseasons:block/hall_coffer_hollow"
+    },
+    "facing=east,house=hollow": {
+      "model": "livingseasons:block/hall_coffer_hollow",
+      "y": 90
+    },
+    "facing=south,house=hollow": {
+      "model": "livingseasons:block/hall_coffer_hollow",
+      "y": 180
+    },
+    "facing=west,house=hollow": {
+      "model": "livingseasons:block/hall_coffer_hollow",
+      "y": 270
+    },
+    "facing=north,house=frost": {
+      "model": "livingseasons:block/hall_coffer_frost"
+    },
+    "facing=east,house=frost": {
+      "model": "livingseasons:block/hall_coffer_frost",
+      "y": 90
+    },
+    "facing=south,house=frost": {
+      "model": "livingseasons:block/hall_coffer_frost",
+      "y": 180
+    },
+    "facing=west,house=frost": {
+      "model": "livingseasons:block/hall_coffer_frost",
+      "y": 270
+    },
+    "facing=north,house=closed": {
+      "model": "livingseasons:block/hall_coffer_closed"
+    },
+    "facing=east,house=closed": {
+      "model": "livingseasons:block/hall_coffer_closed",
+      "y": 90
+    },
+    "facing=south,house=closed": {
+      "model": "livingseasons:block/hall_coffer_closed",
+      "y": 180
+    },
+    "facing=west,house=closed": {
+      "model": "livingseasons:block/hall_coffer_closed",
+      "y": 270
+    }
+  }
+}

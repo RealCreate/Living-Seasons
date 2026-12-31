@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper","display":{"icon":{"id":"livingseasons:vine_hook"},"title":"Weed Out","description":"Beat the Bramble Knight","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

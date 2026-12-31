@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper_hollow","display":{"icon":{"id":"livingseasons:seeing_lantern"},"title":"I Know You're in There","description":"Look through a wall with the Seeing Lantern","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

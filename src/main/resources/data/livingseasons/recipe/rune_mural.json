@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "livingseasons:carved_thorn_stone",
+    "livingseasons:carved_cinder_stone",
+    "livingseasons:carved_hollow_stone",
+    "livingseasons:carved_frost_stone"
+  ],
+  "result": {
+    "id": "livingseasons:rune_mural",
+    "count": 4
+  }
+}

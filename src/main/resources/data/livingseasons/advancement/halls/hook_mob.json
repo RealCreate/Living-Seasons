@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper_thorn","display":{"icon":{"id":"minecraft:lead"},"title":"Come Here, You","description":"Pull a creature to you with the Vine Hook","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

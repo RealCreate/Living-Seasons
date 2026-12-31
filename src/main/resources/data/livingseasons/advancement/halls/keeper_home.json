@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper","display":{"icon":{"id":"minecraft:clock"},"title":"In Season","description":"Beat a keeper in the season of its house","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

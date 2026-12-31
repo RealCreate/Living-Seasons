@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/hall","display":{"icon":{"id":"livingseasons:carved_thorn_stone"},"title":"Overgrown","description":"Go into a Thorn Keep","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

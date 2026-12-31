@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper_cinder","display":{"icon":{"id":"minecraft:anvil"},"title":"Hammer Time Is Over","description":"Wait until the Last Smith's hammer is stuck in the floor","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

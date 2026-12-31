@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/hall","display":{"icon":{"id":"livingseasons:carved_hollow_stone"},"title":"Mind the Coffins","description":"Go into a Hollow Crypt","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -20,7 +20,7 @@ import java.util.List;
 /** The four season bosses, the circles they are called in, and what they leave behind. */
 public final class Bosses {
 	/** Armor does not help against it, Protection does. */
-	static final ResourceKey<DamageType> WRATH = ResourceKey.create(Registries.DAMAGE_TYPE, LivingSeasons.id("season_wrath"));
+	public static final ResourceKey<DamageType> WRATH = ResourceKey.create(Registries.DAMAGE_TYPE, LivingSeasons.id("season_wrath"));
 
 	public static final EntityType<ThornStag> THORN_STAG = register("thorn_stag", EntityType.Builder.<ThornStag>of(ThornStag::new, MobCategory.MONSTER).sized(3.6f, 6).eyeHeight(5.2f).fireImmune().clientTrackingRange(12));
 	public static final EntityType<CinderGiant> CINDER_GIANT = register("cinder_giant", EntityType.Builder.<CinderGiant>of(CinderGiant::new, MobCategory.MONSTER).sized(4.4f, 8.3f).eyeHeight(7.3f).fireImmune().clientTrackingRange(12));
