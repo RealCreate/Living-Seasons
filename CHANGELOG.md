@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.87.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Works with Distant Horizons.** Far land follows the seasons to the horizon: yellow and red forests in fall, bare trees in winter, snow and ice where it is cold.
+- Our mountains, rivers, villages and roads show far away too. Far forests no longer have strips without trees. Far land you already have keeps them until you make it new, see the guide.
+- Every player's own game does it, so it works on servers. Without Distant Horizons nothing changes.
+- Switch it off with `distantSeasons` or in the settings.
+- Two new advancements: Blue Hills Beyond and Same Hill, Four Pictures.
+
 ## 1.86.1
 
 For Minecraft 26.4.1. Works in worlds you already have.

@@ -50,6 +50,19 @@ public class DistantLandTest implements FabricClientGameTest {
 			Properties properties = new Properties();
 			properties.setProperty("level-seed", env("LS_SEED", "4242"));
 			try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties); TestDedicatedServerConnection connection = server.connect()) {
+				// On a server far land is what the player has seen before, so go there first. LS_VISIT="x y z,x y z".
+				server.runCommand("gamemode spectator @a");
+				context.getInput().resizeWindow(160, 90);
+				context.runOnClient(mc -> mc.options.renderDistance().set(8));
+				for (String place : env("LS_VISIT", at).split(",")) {
+					server.runCommand("tp @a " + place);
+					// Land that is new to the server takes longer than waitForChunksRender allows.
+					for (long end = System.nanoTime() + 25_000_000_000L; System.nanoTime() < end; ) {
+						context.waitTicks(20);
+					}
+					System.out.println("[DistantLandTest] saw " + context.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount()) + " chunks at " + place);
+				}
+				context.runOnClient(mc -> mc.options.renderDistance().set(5));
 				pictures(context, server, connection, far);
 			}
 			return;
