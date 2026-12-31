@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -12,6 +13,7 @@ import net.livingseasons.backpack.Backpacks;
 import net.livingseasons.backpack.PackPayloads;
 import net.livingseasons.backpack.PackTier;
 import net.livingseasons.client.compat.ClientCompat;
+import net.livingseasons.client.storage.Laying;
 import net.livingseasons.client.storage.LedgerScreen;
 import net.livingseasons.test.Bot;
 import net.livingseasons.test.SmokeTest;
@@ -41,6 +43,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.ToIntBiFunction;
 
 import static net.livingseasons.test.DragonTest.on;
 
@@ -50,7 +53,7 @@ import static net.livingseasons.test.DragonTest.on;
  */
 public class StorageTest implements FabricClientGameTest {
 	private static final int Y = 191;
-	private static final String PART = System.getenv().getOrDefault("LS_PART", "pipes|vault|ledger|craft|fluids|gates|pack|players|speed");
+	private static final String PART = System.getenv().getOrDefault("LS_PART", "pipes|vault|ledger|craft|fluids|gates|pack|players|speed|reload");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -65,6 +68,9 @@ public class StorageTest implements FabricClientGameTest {
 			}
 			List<String> wrong = new ArrayList<>();
 			for (String part : PART.split("\\|")) {
+				if (part.equals("reload")) {
+					continue;
+				}
 				ground(server);
 				context.waitTicks(20);
 				log("--- " + part);
@@ -93,6 +99,74 @@ public class StorageTest implements FabricClientGameTest {
 			}
 			check(wrong.isEmpty(), String.join("; ", wrong));
 		}
+		if (PART.contains("reload")) {
+			reload(context);
+		}
+	}
+
+	/** Everything is still there after the world was closed: in coffers, on its way, written down in pipes, and between gates. */
+	private static void reload(ClientGameTestContext context) {
+		TestWorldSave save;
+		try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+			save = sp.getWorldSave();
+			TestServerContext server = sp.getServer();
+			server.runCommand("forceload add -32 -32 32 32");
+			ground(server);
+			on(server, p -> {
+				vault(p, at(0, 0, 0), CofferTier.ROYAL);
+				set(p, at(1, 0, 0), Vaults.LEDGER);
+				Net net = net(p, at(1, 0, 0));
+				net.put(v(Items.COBBLESTONE), 5000);
+				// Much slower than the world closes.
+				chest(p, at(-8, 0, 4), new ItemStack(Items.DIAMOND, 40));
+				pipe(p, at(-7, 0, 4), PipeKind.COPPER).filter(new Filter(List.of(v(Items.DIAMOND)), false));
+				row(p, PipeKind.WOODEN, -6, 6, 0, 4);
+				chest(p, at(7, 0, 4));
+				set(p, at(2, 0, 0), Vaults.GATE);
+				set(p, at(12, 0, 12), Vaults.GATE);
+				check(GateBook.of(p.level().getServer()).tie(GlobalPos.of(Level.OVERWORLD, at(2, 0, 0)), GlobalPos.of(Level.OVERWORLD, at(12, 0, 12))), "Two gates belong together");
+				chest(p, at(13, 0, 11), new ItemStack(Items.EMERALD, 9));
+				pipe(p, at(13, 0, 12), PipeKind.STORAGE);
+				return 0;
+			});
+			context.waitTicks(60);
+		}
+		try (TestSingleplayerContext sp = save.open()) {
+			TestServerContext server = sp.getServer();
+			context.waitTicks(20);
+			on(server, p -> {
+				int there = count(p, at(-8, 0, 4), Items.DIAMOND) + count(p, at(7, 0, 4), Items.DIAMOND);
+				check(there < 40, "Some are still on their way: " + there);
+				Net net = net(p, at(1, 0, 0));
+				check(net != null && net.count(v(Items.COBBLESTONE)) == 5000, "The coffer kept everything");
+				check(net.count(v(Items.EMERALD)) == 9, "The gates still belong together: " + net.count(v(Items.EMERALD)));
+				check(((PipeEntity) p.level().getBlockEntity(at(-7, 0, 4))).owner() != null, "The pipe knows its owner");
+				return 0;
+			});
+			until(context, server, 2000, "Nothing got lost on its way", p -> count(p, at(7, 0, 4), Items.DIAMOND) == 40);
+		}
+		log("reload is right");
+	}
+
+	/** A storage pipe on the desk of a storehouse, for the test about workers. */
+	public static void house(TestServerContext server, BlockPos desk, ToIntBiFunction<ServerPlayer, Item> stock) {
+		on(server, p -> {
+			BlockPos up = desk.above();
+			pipe(p, up, PipeKind.STORAGE);
+			vault(p, up.above(), CofferTier.OAK);
+			set(p, up.above(3), Vaults.LEDGER);
+			Net net = net(p, up);
+			int cobble = stock.applyAsInt(p, Items.COBBLESTONE);
+			check(net != null && cobble > 0 && net.count(v(Items.COBBLESTONE)) == cobble, "The ledger shows the storehouse: " + (net == null ? "nothing" : net.count(v(Items.COBBLESTONE))) + " of " + cobble);
+			check(net.take(v(Items.COBBLESTONE), 100) == 100 && stock.applyAsInt(p, Items.COBBLESTONE) == cobble - 100, "And takes things out of it: " + stock.applyAsInt(p, Items.COBBLESTONE));
+			check(net.put(v(Items.COBBLESTONE), 100) == 100 && net.count(v(Items.COBBLESTONE)) == cobble, "And puts them back somewhere");
+			net.take(v(Items.COBBLESTONE), cobble);
+			for (int i = 0; i < 4; i++) {
+				p.level().setBlock(up.above(i), Blocks.AIR.defaultBlockState(), 3);
+			}
+			log("A storehouse belongs to the ledger");
+			return 0;
+		});
 	}
 
 	static void ground(TestServerContext server) {
@@ -347,6 +421,17 @@ public class StorageTest implements FabricClientGameTest {
 		context.waitTicks(15);
 		int planks = entry(context, Items.OAK_PLANKS), emeralds = entry(context, Items.EMERALD);
 		check(count(context, planks) == 1000 && count(context, emeralds) == 20, "The page shows coffers and chests");
+		// What the "+" of JEI and REI does.
+		List<ItemStack> plank = List.of(new ItemStack(Items.BIRCH_PLANKS), new ItemStack(Items.OAK_PLANKS)), none = List.of();
+		check(context.computeOnClient(mc -> Laying.lay((LedgerMenu) mc.player.containerMenu, mc.player.getInventory(), List.of(plank, plank, none, plank, plank, List.of(new ItemStack(Items.BEDROCK))), false, false)).equals(List.of(5)), "Bedrock is missing");
+		check(context.computeOnClient(mc -> Laying.lay((LedgerMenu) mc.player.containerMenu, mc.player.getInventory(), List.of(plank, plank, none, plank, plank), false, true)).isEmpty(), "Nothing is missing");
+		context.waitTicks(10);
+		on(server, p -> {
+			check(p.containerMenu.getSlot(0).getItem().is(Items.CRAFTING_TABLE), "The recipe lies in the grid: " + p.containerMenu.getSlot(0).getItem());
+			return 0;
+		});
+		act(context, StoragePayloads.Ask.CLEAR, 0, 0);
+		check(count(context, planks) == 1000, "And everything goes back");
 		act(context, StoragePayloads.Ask.STACK, planks, 1);
 		on(server, p -> {
 			check(p.containerMenu.getCarried().is(Items.OAK_PLANKS) && p.containerMenu.getCarried().getCount() == 64, "A stack in the hand");

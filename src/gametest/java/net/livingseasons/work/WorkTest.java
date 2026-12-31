@@ -24,6 +24,7 @@ import net.livingseasons.villagers.Villages;
 import net.livingseasons.work.Works.Post;
 import net.livingseasons.worldgen.villages.Blueprint;
 import net.livingseasons.worldgen.villages.VillageBuilder;
+import net.livingseasons.storage.StorageTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -236,6 +237,7 @@ public class WorkTest implements FabricClientGameTest {
 			p.teleportTo(place.getX() + 0.5, place.getY() + 1, place.getZ() - 5 + 0.5);
 			return 0;
 		});
+		StorageTest.house(server, on(server, p -> Works.of(p.level().getServer(), town.id()).desk().orElseThrow()), (p, item) -> store(p).stock().stream().filter(x -> x.one().is(item)).mapToInt(Store.Stock::count).sum());
 		context.waitTicks(20);
 		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.StoreAsk(WorkPayloads.StoreAsk.Wish.OPEN, ItemStack.EMPTY, 0)));
 		context.waitTicks(10);
