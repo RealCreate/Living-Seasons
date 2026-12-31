@@ -99,6 +99,10 @@ From lone farmsteads to cities of 35 houses and more, villages come in 33 styles
 
 **Walls and defenders.** Your builders put a wall around the village, over hills and through water, with gates where the roads come in. They shut at night and open for you. **Defenders** stand on the wall with bows and at the gates with swords, and when an army marches on your home, it has to break a gate first.
 
+<p><img src="docs/pictures/village-roost.jpg" alt="Dragons at the roost of a village" width="100%"></p>
+
+**Traders and dragon keepers.** Your traders take what you have too much of to the next village, with a cart along the road, and come back with emeralds and goods. At the **dragon roost** a keeper feeds and heals your dragons and collects their loose scales, while you are away.
+
 **[Read more about villagers →](https://github.com/RealCreate/Living-Seasons/wiki/Villagers)**
 
 ## ⚔️ Friends, armies and a story
@@ -162,7 +166,7 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
-- **899 advancements** wait in a trophy hall of their own, each with a reward.
+- **929 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 

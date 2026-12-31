@@ -436,7 +436,7 @@ public final class Families {
 			return Person.USUAL_MOOD;
 		}
 		int mood = Work.job(v) == null ? Person.USUAL_MOOD : Customs.of(level.getServer(), person.home()).day().mood;
-		return mood + (person.partner().isPresent() ? 4 : 0) - (Kin.of(v).waits() ? 8 : 0);
+		return mood + (person.partner().isPresent() ? 4 : 0) - (Kin.of(v).waits() ? 8 : 0) + net.livingseasons.festive.Festive.cheer(level, v);
 	}
 
 	// --- Love ---

@@ -94,6 +94,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 			check(Danger.feltBy(p, 20) == 20, "It can be switched off");
 			SeasonsConfig.INSTANCE.worldGrowsStronger = true;
 			check(Danger.roman(100).equals("C") && Danger.roman(94).equals("XCIV") && Danger.roman(49).equals("XLIX"), "Roman numbers");
+			check(DragonMarks.step(1) == 0 && DragonMarks.step(3) == 1 && DragonMarks.step(16) == 5 && DragonMarks.step(99) == 5, "Steps");
 			check(Danger.tier(20) == 4 && Danger.tier(21) == 5 && Danger.tier(40) == 5 && Danger.tier(41) == 6 && Danger.tier(100) == 8, "Tiers");
 			setWins(p, 0);
 			return 0;
@@ -139,7 +140,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 			near(hurt(husk, ben), 3 * 2.4f, "What it does to Ben");
 			near(hurt(husk, anna), 3 * 4.08f, "What it does to Anna");
 			check(Fights.lesson(husk, anna) > Fights.lesson(husk, ben), "Anna learns more");
-			DragonMarks.give(husk, DragonKind.FROST);
+			DragonMarks.give(husk, DragonKind.FROST, 3);
 			near(ben1 / hit(husk, ben), 1.5f, "A marked one is tougher");
 			husk.discard();
 			return 0;
@@ -215,7 +216,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 						husk.snapTo(Danger.start(20) + 40, Y, 1000 + wins * 4000 + i * 4 + (mark ? 2 : 0) * 1000);
 						Fights.setFought(husk, 20);
 						if (mark) {
-							DragonMarks.give(husk, DragonKind.EMBER);
+							DragonMarks.give(husk, DragonKind.EMBER, 3);
 						}
 						for (ItemStack s : level.getServer().reloadableRegistries().getLootTable(husk.getLootTable().orElseThrow()).getRandomItems(new LootParams.Builder(level)
 							.withParameter(LootContextParams.THIS_ENTITY, husk).withParameter(LootContextParams.ORIGIN, husk.position())
@@ -261,7 +262,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 				p.setHealth(1000);
 				Mob zombie = spawn(p.level(), "zombie", x, 5);
 				zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
-				DragonMarks.give(zombie, kind);
+				DragonMarks.give(zombie, kind, 3);
 				zombie.hurtServer(p.level(), p.damageSources().playerAttack(p), 1);
 				zombie.setTarget(p);
 				return 0;
@@ -288,7 +289,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 			setWins(p, 16);
 			p.setHealth(20);
 			Mob mob = spawn(p.level(), "zombie", x, 3);
-			DragonMarks.give(mob, DragonKind.SOUL);
+			DragonMarks.give(mob, DragonKind.SOUL, 3);
 			check(hit(mob, p) > 5, "A blow must take as much as at home");
 			check(Fights.rewardLevel(mob, p) == -1, "No reward in a farm, not even for a winner");
 			mob.setTarget(p);
@@ -305,19 +306,49 @@ public class StrongerWorldTest implements FabricClientGameTest {
 	}
 
 	private static void look(ClientGameTestContext context, TestServerContext server) {
-		int x = stage(context, server, 5);
-		on(server, p -> {
-			setWins(p, 3);
-			String[] front = {"zombie", "husk", "skeleton", "zombie", "wither_skeleton", "drowned", "stray"}, back = {"spider", "enderman", "piglin_brute", "spider", "zombified_piglin", "enderman", "bogged"};
-			for (int i = 0; i < 7; i++) {
-				pose(p.level(), front[i], x - 6 + i * 2, 8, DragonKind.of(i));
-				pose(p.level(), back[i], x - 7.5 + i * 2.5, 12, DragonKind.of(6 - i));
-			}
-			return 0;
-		});
-		picture(context, server, "marks_night", x + 0.5, Y + 1.4, 1.5, 6);
-		picture(context, server, "marks_close", x - 3.2, Y + 0.6, 4.8, 4);
-		picture(context, server, "marks_close2", x + 3.7, Y + 0.6, 4.8, 4);
+		// From the first win on the left to fully turned on the right.
+		String[][] rows = {{"zombie"}, {"skeleton"}, {"spider"}, {"piglin_brute"}, {"enderman"}, {"drowned", "stray", "bogged", "husk", "wither_skeleton", "zombie_villager"},
+			{"zombie", "zombie", "skeleton", "skeleton", "spider", "spider"}};
+		for (int row = 0; row < rows.length; row++) {
+			String[] types = rows[row];
+			int at = row;
+			int x = stage(context, server, 5);
+			on(server, p -> {
+				for (int i = 0; i < 6; i++) {
+					Mob mob = pose(p.level(), types[i % types.length], x + 5 - i * 2, 6, DragonKind.of(types.length == 1 ? java.util.List.of("zombie", "skeleton", "spider", "piglin_brute", "enderman").indexOf(types[0]) : i), types.length == 1 ? i : 4);
+					if (at == 6 && i % 2 == 1) {
+						mob.setAttached(DragonMarks.BREATHING, true);
+					}
+					for (var slot : net.livingseasons.dragonarmor.DragonGear.SLOTS) {
+						mob.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+					}
+				}
+				return 0;
+			});
+			server.runCommand("kill @e[type=item]");
+			context.waitTicks(40);
+			picture(context, server, "steps_" + row, x + 0.5, Y + 0.9, 1.2, 4);
+		}
+		// What they wear at I, VI, XII and XX.
+		for (int danger : new int[]{1, 6, 12, 20}) {
+			int at = stage(context, server, danger);
+			on(server, p -> {
+				String[] types = {"zombie", "skeleton", "husk", "wither_skeleton"};
+				int worn = 0;
+				for (int i = 0; i < 4; i++) {
+					Mob mob = pose(p.level(), types[i], at + 3 - i * 2, 6, DragonKind.of(i), 2);
+					for (var slot : net.livingseasons.dragonarmor.DragonGear.SLOTS) {
+						worn += mob.getItemBySlot(slot).isEmpty() ? 0 : 1;
+					}
+					if (danger == 20) {
+						near(mob.getArmorValue(), types[i].endsWith("skeleton") ? 0 : 2, "What it wears must protect from nothing");
+					}
+				}
+				check(danger < 20 || worn >= 4, "They must wear armor at XX: " + worn);
+				return 0;
+			});
+			picture(context, server, "armor_" + danger, at + 0.5, Y + 0.7, 1.6, 4);
+		}
 		server.runCommand("kill @e[type=!player]");
 	}
 
@@ -382,7 +413,7 @@ public class StrongerWorldTest implements FabricClientGameTest {
 					mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
 					mob.setNoAi(k > 0);
 					level.addFreshEntity(mob);
-					DragonMarks.give(mob, DragonKind.of(new int[]{1, 2, 5, 0, 3}[k]));
+					DragonMarks.give(mob, DragonKind.of(new int[]{1, 2, 5, 0, 3}[k]), 3);
 					Fights.setFought(mob, 20);
 					if (k == 0) {
 						mob.setTarget(anna.player());
@@ -405,15 +436,16 @@ public class StrongerWorldTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void pose(ServerLevel level, String type, double x, double z, DragonKind kind) {
+	private static Mob pose(ServerLevel level, String type, double x, double z, DragonKind kind, int step) {
 		Mob mob = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(type)).create(level, EntitySpawnReason.COMMAND);
 		mob.snapTo(x + 0.5, Y, z + 0.5, 180, 0);
 		mob.setYHeadRot(180);
 		mob.setYBodyRot(180);
-		mob.setNoAi(true);
 		mob.setSilent(true);
+		DragonMarks.give(mob, kind, step);
 		level.addFreshEntity(mob);
-		DragonMarks.give(mob, kind);
+		mob.setNoAi(true);
+		return mob;
 	}
 
 	private static void picture(ClientGameTestContext context, TestServerContext server, String name, double x, double y, double z, int pitch) {

@@ -46,6 +46,20 @@ public final class WorkPages {
 				ClientCompat.setScreen(context.client(), new PostScreen(page));
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(net.livingseasons.work.TradePayloads.TradePage.TYPE, (page, context) -> {
+			if (ClientCompat.screen(context.client()) instanceof TradeScreen open) {
+				open.update(page);
+			} else {
+				ClientCompat.setScreen(context.client(), new TradeScreen(page));
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(net.livingseasons.work.TradePayloads.RoostPage.TYPE, (page, context) -> {
+			if (ClientCompat.screen(context.client()) instanceof RoostScreen open) {
+				open.update(page);
+			} else {
+				ClientCompat.setScreen(context.client(), new RoostScreen(page));
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(net.livingseasons.work.WallPayloads.WallPage.TYPE, (page, context) -> {
 			if (ClientCompat.screen(context.client()) instanceof WallScreen open) {
 				open.update(page);

@@ -145,6 +145,20 @@ final class Store {
 		return counts.getInt(item);
 	}
 
+	/** How many there are that nobody has named, enchanted or worn. */
+	int plain(Item item) {
+		int all = 0;
+		for (RandomizableContainerBlockEntity box : boxes()) {
+			for (int i = 0; i < box.getContainerSize(); i++) {
+				ItemStack stack = box.getItem(i);
+				if (stack.is(item) && stack.getComponentsPatch().isEmpty()) {
+					all += stack.getCount();
+				}
+			}
+		}
+		return all;
+	}
+
 	int count(Predicate<ItemStack> which) {
 		count();
 		int all = 0;

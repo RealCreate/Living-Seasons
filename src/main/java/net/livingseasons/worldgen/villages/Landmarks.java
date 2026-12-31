@@ -676,6 +676,73 @@ class Landmarks extends Homes {
 		plan.set(7, 1, 1, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.SMITH));
 	}
 
+	/** A place for dragons to sleep: a wide bed of hay under the open sky, two fires on pillars at the way in, and a roof for the keeper at the back. */
+	void roost() {
+		int w = 15, bed = 9;
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z <= 12; z++) {
+				plan.foot(x, z);
+				double r = Math.hypot(x - 7, z - 4.5);
+				boolean hay = r < 3.6, rim = !hay && r < 4.7 && z > 0;
+				plan.set(x, 0, z, hay ? Blocks.HAY_BLOCK.defaultBlockState() : x == 0 || x == w - 1 || z == 0 || z == 12 || plan.patch(x, 0, z, 4) > 0.45 ? style.foot().at(plan.patch(x, 0, z, 1)) : Blocks.PACKED_MUD.defaultBlockState());
+				if (rim && z < bed && z > 1) {
+					plan.set(x, 1, z, HousePlan.slab(style.plankSlab(), false));
+				}
+			}
+		}
+		for (int x : new int[] {0, w - 1}) {
+			for (int z = 1; z < bed; z++) {
+				plan.set(x, 1, z, style.fence());
+			}
+			for (int y = 1; y <= 4; y++) {
+				plan.set(x, y, 0, style.foot().at(plan.patch(x, y, 0, 1)));
+			}
+			plan.set(x, 5, 0, Blocks.CAMPFIRE);
+		}
+		for (int x = 4; x <= 10; x++) {
+			plan.set(x, 0, -1, HousePlan.stair(style.lintel(), Direction.SOUTH, false));
+			plan.foot(x, -1);
+		}
+		Box back = new Box(0, bed, w - 1, 12);
+		for (int x = 0; x < w; x++) {
+			boolean post = x % 7 == 0;
+			for (int z : new int[] {bed, 12}) {
+				for (int y = 1; y <= 3; y++) {
+					if (post) {
+						plan.set(x, y, z, log(style.post(), Direction.Axis.Y));
+					} else if (z == 12) {
+						plan.set(x, y, z, y == 1 ? style.lower().at(plan.patch(x, y, z, 3)) : style.planks().defaultBlockState());
+					}
+				}
+				plan.set(x, 4, z, log(style.beam(), Direction.Axis.X));
+			}
+		}
+		for (int x : new int[] {0, w - 1}) {
+			for (int z : new int[] {10, 11}) {
+				for (int y = 1; y <= 3; y++) {
+					plan.set(x, y, z, y == 1 ? style.lower().at(plan.patch(x, y, z, 3)) : style.planks().defaultBlockState());
+				}
+				plan.set(x, 4, z, log(style.beam(), Direction.Axis.Z));
+			}
+		}
+		roofs.add(new Roof(back, 4, true, true, true));
+		roof();
+		for (int x : new int[] {1, 2, 12, 13}) {
+			plan.set(x, 1, 11, Blocks.HAY_BLOCK);
+		}
+		plan.set(1, 2, 11, Blocks.HAY_BLOCK);
+		plan.set(13, 2, 11, Blocks.HAY_BLOCK);
+		for (int x : new int[] {5, 6}) {
+			plan.set(x, 1, 11, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+		}
+		for (int x : new int[] {8, 9}) {
+			plan.set(x, 1, 11, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+		}
+		hang(3, 3, 10);
+		hang(11, 3, 10);
+		plan.set(12, 1, 10, net.livingseasons.work.Work.POST.defaultBlockState().setValue(net.livingseasons.work.WorkPostBlock.FACING, Direction.NORTH).setValue(net.livingseasons.work.WorkPostBlock.JOB, net.livingseasons.work.Job.DRAGON_KEEPER));
+	}
+
 	/** A school: one large room with rows of benches, and in front of them the teacher's lectern between shelves of books. */
 	void school() {
 		int w = 9, d = 12;

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:winter/snowballs","display":{"icon":{"id":"livingseasons:wreath"},"title":"Knock, Knock","description":"Hang a wreath on a door","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

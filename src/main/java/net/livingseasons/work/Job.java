@@ -17,11 +17,12 @@ import java.util.Locale;
 public enum Job implements StringRepresentable {
 	FARMER(Step.CAMP, Items.IRON_HOE, 16), WOODCUTTER(Step.CAMP, Items.IRON_AXE, 32), FISHER(Step.CAMP, Items.FISHING_ROD, 16), GATHERER(Step.CAMP, Items.SWEET_BERRIES, 32),
 	HERDER(Step.HAMLET, Items.SHEARS, 16), STOREKEEPER(Step.HAMLET, Items.WRITABLE_BOOK, 0),
-	MINER(Step.VILLAGE, Items.IRON_PICKAXE, 7), SMITH(Step.VILLAGE, Items.ANVIL, 8), BUILDER(Step.CAMP, Items.BRICKS, 16), DEFENDER(Step.HAMLET, Items.BOW, 0);
+	MINER(Step.VILLAGE, Items.IRON_PICKAXE, 7), SMITH(Step.VILLAGE, Items.ANVIL, 8), BUILDER(Step.CAMP, Items.BRICKS, 16), DEFENDER(Step.HAMLET, Items.BOW, 0),
+	TRADER(Step.VILLAGE, Items.EMERALD, 4), DRAGON_KEEPER(Step.TOWN, Items.BRUSH, 12);
 
 	public static final Codec<Job> CODEC = StringRepresentable.fromEnum(Job::values);
 	/** Those that a work post can be for. */
-	public static final Job[] OUTSIDE = {FARMER, WOODCUTTER, FISHER, GATHERER, HERDER, MINER, SMITH};
+	public static final Job[] OUTSIDE = {FARMER, WOODCUTTER, FISHER, GATHERER, HERDER, MINER, SMITH, TRADER, DRAGON_KEEPER};
 
 	/** How large a village has to be for it. */
 	public final Step from;
@@ -45,7 +46,7 @@ public enum Job implements StringRepresentable {
 	}
 
 	public boolean usesTool() {
-		return this != STOREKEEPER && this != SMITH;
+		return this != STOREKEEPER && this != SMITH && this != TRADER;
 	}
 
 	public boolean isTool(ItemStack stack) {
@@ -56,7 +57,8 @@ public enum Job implements StringRepresentable {
 			case GATHERER, HERDER -> stack.getItem() instanceof ShearsItem;
 			case MINER -> stack.is(ItemTags.PICKAXES);
 			case DEFENDER -> Watch.isWeapon(stack);
-			case STOREKEEPER, SMITH -> false;
+			case DRAGON_KEEPER -> stack.is(Items.BRUSH);
+			case STOREKEEPER, SMITH, TRADER -> false;
 		};
 	}
 

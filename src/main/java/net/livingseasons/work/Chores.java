@@ -74,6 +74,8 @@ final class Chores {
 			case MINER -> MineChores.look(site, found);
 			case SMITH -> SmithChores.look(site, found);
 			case BUILDER -> BuildChores.look(site, found);
+			case TRADER -> TradeChores.look(site, found);
+			case DRAGON_KEEPER -> Roost.look(site, found);
 			default -> {
 			}
 		}
@@ -630,7 +632,7 @@ final class Chores {
 		}
 	}
 
-	private abstract static class With extends Chore {
+	abstract static class With extends Chore {
 		final Entity whom;
 
 		With(String doing, Entity whom, int ticks, int xp, int wear, @Nullable Item yield) {

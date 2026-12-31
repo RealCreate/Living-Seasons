@@ -1,19 +1,18 @@
 package net.livingseasons.client.danger;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.danger.DragonMarks;
 import net.livingseasons.dragon.DragonKind;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,22 +24,69 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
-import java.util.Set;
+import java.util.Map;
 
-/** The scales, the light between them and the horns of mobs with the mark of a dragon. */
+/** The burnt skin and the glowing cracks of mobs with the mark of a dragon. They start at the feet and climb with every elder dragon that was beaten, and flare up before it breathes. */
 public final class MarkLayer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
-	private static final RenderStateDataKey<DragonKind> MARK = RenderStateDataKey.create(() -> "livingseasons dragon mark");
-	/** Those whose texture is half as high. */
-	private static final Set<String> FLAT = Set.of("skeleton", "stray", "bogged", "parched", "wither_skeleton", "spider", "cave_spider", "enderman");
-	private static final Identifier HORN = texture("horn");
-	/** Rings along a horn that sweeps out, back and up: x, y, z and how thick, in pixels of the model. */
-	private static final float[][] HORNS = {{3.4f, -6.6f, -1.2f, 1.5f}, {5.6f, -7.8f, 0, 1.25f}, {6.9f, -9.8f, 1.6f, 0.95f}, {6.7f, -12f, 3, 0.6f}, {5.9f, -13.8f, 3.4f, 0.12f}};
-	private final Identifier scales, glow;
+	private static final RenderStateDataKey<Look> MARK = RenderStateDataKey.create(() -> "livingseasons dragon mark");
+	/** What is known of a marked mob in one frame. */
+	private record Look(DragonKind kind, int step, boolean flares, int color) {
+	}
 
-	private MarkLayer(RenderLayerParent<S, M> renderer, boolean flat) {
+	/** Of the mobs that wear rags the cracks go through those: {@link net.livingseasons.client.mixin.MarkedRagsMixin}. */
+	private static final Map<String, Marks> RAGS = Map.of("stray", new Marks("rags"), "bogged", new Marks("rags"), "drowned", new Marks("zombie"));
+	private final Marks marks;
+
+	private MarkLayer(RenderLayerParent<S, M> renderer, Marks marks) {
 		super(renderer);
-		scales = texture(flat ? "scales_flat" : "scales");
-		glow = texture(flat ? "glow_flat" : "glow");
+		this.marks = marks;
+	}
+
+	/** The textures for one shape of body. */
+	private static final class Marks {
+		private final Identifier[] burnt = new Identifier[DragonMarks.STEPS], core = new Identifier[DragonMarks.STEPS], halo = new Identifier[DragonMarks.STEPS];
+
+		private Marks(String shape) {
+			for (int i = 0; i < DragonMarks.STEPS; i++) {
+				burnt[i] = texture(shape + "_burnt_" + i);
+				core[i] = texture(shape + "_core_" + i);
+				halo[i] = texture(shape + "_halo_" + i);
+			}
+		}
+	}
+
+	/** The texture has to fit the body, because it starts at the feet. */
+	private static String shape(String mob) {
+		return switch (mob) {
+			case "skeleton", "stray", "bogged", "parched", "wither_skeleton" -> "skeleton";
+			case "spider", "cave_spider" -> "spider";
+			case "enderman" -> "enderman";
+			case "piglin", "piglin_brute", "zombified_piglin" -> "piglin";
+			case "zombie_villager" -> "villager";
+			default -> "zombie";
+		};
+	}
+
+	/** The cracks glow in a brighter shade of the mob's own skin or eyes. */
+	private static int color(String mob) {
+		return switch (mob) {
+			case "zombie" -> 0xFF7BDC55;
+			case "zombie_villager" -> 0xFF8FD060;
+			case "husk" -> 0xFFE9B766;
+			case "drowned" -> 0xFF45D9C0;
+			case "frostbite" -> 0xFF8FDCFF;
+			case "skeleton" -> 0xFFEDE6CC;
+			case "stray" -> 0xFFA9D3EA;
+			case "bogged" -> 0xFFA5C95A;
+			case "parched" -> 0xFFE3C98F;
+			case "wither_skeleton" -> 0xFFAEB2C2;
+			case "piglin", "piglin_brute" -> 0xFFFFA078;
+			case "zombified_piglin" -> 0xFFF08A92;
+			case "spider" -> 0xFFFF4B38;
+			case "cave_spider" -> 0xFF35B5C4;
+			case "enderman" -> 0xFFD66BFF;
+			default -> 0xFFFFFFFF;
+		};
 	}
 
 	private static Identifier texture(String name) {
@@ -51,73 +97,46 @@ public final class MarkLayer<S extends LivingEntityRenderState, M extends Entity
 	public static void init() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>) type);
-			if (id.getNamespace().equals("minecraft") && !id.getPath().equals("player")) {
-				((LivingEntityRenderLayerRegistrationCallback.RegistrationHelper) helper).register(new MarkLayer((RenderLayerParent) renderer, FLAT.contains(id.getPath())));
-			}
-		});
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.level == null || client.player == null || client.isPaused()) {
-				return;
-			}
-			for (var entity : client.level.entitiesForRendering()) {
-				if (entity instanceof Mob mob && (mob.tickCount + mob.getId()) % 6 == 0 && mob.isAlive() && !mob.isInvisible() && mob.distanceToSqr(client.player) < 1024) {
-					DragonKind kind = mob.getAttached(DragonMarks.MARK);
-					if (kind != null) {
-						client.level.addParticle(kind.breath(), mob.getRandomX(0.7), mob.getRandomY(), mob.getRandomZ(0.7), 0, 0.02, 0);
-					}
-				}
+			if (id.getNamespace().equals("minecraft") && !id.getPath().equals("player") && !RAGS.containsKey(id.getPath())) {
+				((LivingEntityRenderLayerRegistrationCallback.RegistrationHelper) helper).register(new MarkLayer((RenderLayerParent) renderer, new Marks(shape(id.getPath()))));
 			}
 		});
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		state.setData(MARK, entity instanceof Mob ? entity.getAttached(DragonMarks.MARK) : null);
+		DragonKind kind = entity instanceof Mob ? entity.getAttached(DragonMarks.MARK) : null;
+		if (kind == null) {
+			state.setData(MARK, null);
+			return;
+		}
+		state.setData(MARK, new Look(kind, Math.clamp(entity.getAttachedOrElse(DragonMarks.STEP, 0), 0, DragonMarks.STEPS - 1), entity.getAttachedOrElse(DragonMarks.BREATHING, false),
+			color(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath())));
+	}
+
+	/** Draws the cracks over the rags of a mob. */
+	public static <S extends LivingEntityRenderState> void overRags(Model<? super S> model, PoseStack stack, SubmitNodeCollector out, int light, S state) {
+		Marks marks = RAGS.get(BuiltInRegistries.ENTITY_TYPE.getKey(state.entityType).getPath());
+		if (marks != null) {
+			draw(marks, model, stack, out, light, state);
+		}
 	}
 
 	@Override
 	public void submit(PoseStack stack, SubmitNodeCollector out, int light, S state, float yRot, float xRot) {
-		DragonKind kind = state.getData(MARK);
-		if (kind == null || state.isInvisible) {
+		draw(marks, getParentModel(), stack, out, light, state);
+	}
+
+	private static <S extends LivingEntityRenderState> void draw(Marks marks, Model<? super S> model, PoseStack stack, SubmitNodeCollector out, int light, S state) {
+		Look look = state.getData(MARK);
+		if (look == null || state.isInvisible) {
 			return;
 		}
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0f);
-		int color = 0xFF000000 | kind.color;
-		int dark = ARGB.linearLerp(0.35f, color, 0xFF1C1428);
-		float pulse = 0.72f + 0.28f * Mth.sin(state.ageInTicks * 0.09f);
-		out.order(1).submitModel(getParentModel(), state, stack, RenderTypes.entityCutout(scales), light, overlay, dark, null, state.outlineColor);
-		out.order(2).submitModel(getParentModel(), state, stack, RenderTypes.entityTranslucentEmissive(glow), LightCoordsUtil.FULL_BRIGHT, overlay, ARGB.color(pulse, 0xFF000000 | ARGB.linearLerp(0.3f, color, 0xFF000000 | kind.hot)), null, state.outlineColor);
-		int bone = ARGB.linearLerp(0.55f, color, 0xFF1C1428), bright = 0xFF000000 | kind.hot;
-		if (getParentModel() instanceof HumanoidModel<?> model) {
-			stack.pushPose();
-			model.head.translateAndRotate(stack);
-			for (int side = -1; side <= 1; side += 2) {
-				int s = side;
-				out.order(1).submitCustomGeometry(stack, RenderTypes.entityCutout(HORN), (pose, buffer) -> {
-					for (int i = 1; i < HORNS.length; i++) {
-						// The tip glows.
-						boolean tip = i == HORNS.length - 1;
-						piece(pose, buffer, s, HORNS[i - 1], HORNS[i], tip ? bright : bone, tip ? LightCoordsUtil.FULL_BRIGHT : light, overlay);
-					}
-				});
-			}
-			stack.popPose();
-		}
-	}
-
-	/** One piece of a horn, from ring to ring. */
-	private static void piece(PoseStack.Pose pose, VertexConsumer buffer, int side, float[] from, float[] to, int color, int light, int overlay) {
-		int[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-		for (int i = 0; i < 4; i++) {
-			int[] a = corners[i], b = corners[(i + 1) % 4];
-			quad(pose, buffer, color, light, overlay, side * (a[0] + b[0]) / 2f, 0, (a[1] + b[1]) / 2f,
-				side * (to[0] + a[0] * to[3]) / 16, to[1] / 16, (to[2] + a[1] * to[3]) / 16, side * (to[0] + b[0] * to[3]) / 16, to[1] / 16, (to[2] + b[1] * to[3]) / 16,
-				side * (from[0] + b[0] * from[3]) / 16, from[1] / 16, (from[2] + b[1] * from[3]) / 16, side * (from[0] + a[0] * from[3]) / 16, from[1] / 16, (from[2] + a[1] * from[3]) / 16);
-		}
-	}
-
-	private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int color, int light, int overlay, float nx, float ny, float nz, float... p) {
-		for (int i = 0; i < 4; i++) {
-			buffer.addVertex(pose, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).setColor(color).setUv(i == 1 || i == 2 ? 1 : 0, i > 1 ? 1 : 0).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
-		}
+		// Before it breathes the color of its dragon breaks through, so that you see what is coming.
+		int color = look.flares ? 0xFF000000 | look.kind.color : look.color, hot = 0xFF000000 | look.kind.hot;
+		float pulse = look.flares ? 1 : 0.8f + 0.2f * Mth.sin(state.ageInTicks * 0.09f);
+		out.order(1).submitModel(model, state, stack, RenderTypes.entityTranslucent(marks.burnt[look.step]), light, overlay, -1, null, state.outlineColor);
+		out.order(2).submitModel(model, state, stack, RenderTypes.eyes(marks.halo[look.step]), LightCoordsUtil.FULL_BRIGHT, overlay, ARGB.scaleRGB(color, pulse * 0.8f), null, state.outlineColor);
+		out.order(3).submitModel(model, state, stack, RenderTypes.eyes(marks.core[look.step]), LightCoordsUtil.FULL_BRIGHT, overlay, look.flares ? hot : ARGB.scaleRGB(color, pulse), null, state.outlineColor);
 	}
 }

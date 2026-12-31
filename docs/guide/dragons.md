@@ -31,6 +31,7 @@ The egg that the Ender Dragon leaves behind is a real egg now.
 - On its own it follows you, also through the air, and leaves you some room. When you stay in one place for a while it settles down too.
 - **Sneak and right-click: it stays.** It sits, then lies down, and after a while it falls asleep. The same click calls it along again. You can click it anywhere, on its neck, its tail or a leg.
 - **It protects you.** It fights what you fight, and goes for whatever hurts you. A dragon that was told to stay jumps up for that too, if it is within 40 blocks, and goes back to its place afterwards. Its breath spares animals, villagers, pets and friends.
+- **A home for it.** A [dragon roost](villagers.md#the-dragon-roost) in your home village has a keeper who feeds, heals and brushes it.
 - **Heal it with food.** Any meat, or fish, or what its variety likes heals it. It also heals slowly by itself, and three times as fast while it rests. Look at your dragon to see its health.
 
 ![A frost dragon sits, lies down with a yawn, and sleeps curled up](../pictures/dragon-rest.jpg)

@@ -104,6 +104,36 @@
 		"facing=west,job=smith": {
 			"model": "livingseasons:block/work_post_smith",
 			"y": 270
+		},
+		"facing=north,job=trader": {
+			"model": "livingseasons:block/work_post_trader"
+		},
+		"facing=east,job=trader": {
+			"model": "livingseasons:block/work_post_trader",
+			"y": 90
+		},
+		"facing=south,job=trader": {
+			"model": "livingseasons:block/work_post_trader",
+			"y": 180
+		},
+		"facing=west,job=trader": {
+			"model": "livingseasons:block/work_post_trader",
+			"y": 270
+		},
+		"facing=north,job=dragon_keeper": {
+			"model": "livingseasons:block/work_post_dragon_keeper"
+		},
+		"facing=east,job=dragon_keeper": {
+			"model": "livingseasons:block/work_post_dragon_keeper",
+			"y": 90
+		},
+		"facing=south,job=dragon_keeper": {
+			"model": "livingseasons:block/work_post_dragon_keeper",
+			"y": 180
+		},
+		"facing=west,job=dragon_keeper": {
+			"model": "livingseasons:block/work_post_dragon_keeper",
+			"y": 270
 		}
 	}
 }
