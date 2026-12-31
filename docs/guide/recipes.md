@@ -18,7 +18,59 @@ The **rune table** is Minecraft's enchanting table with a new name and a new boo
 </tr>
 </table>
 
-Any rune gives its dust. What you carve at the table, and what each step takes, is in [the guide about runes](skills.md#runes).
+Any rune gives its dust. How runes work is in [the guide about runes](skills.md#runes).
+
+**What every step takes** at the rune table. Runes with only a few levels cost more from the start: the only step of Mending takes as much as step V.
+
+<details>
+<summary><b>Show all twenty steps</b></summary>
+<br>
+
+| Step | Enchanting | Runes of its kind | Material | Experience levels |
+|---|---|---|---|---|
+| I | 1 | 1 rune | 4 × Iron Ingot | 2 |
+| II | 5 | 2 runes | 12 × Iron Ingot | 4 |
+| III | 12 | 3 runes | 12 × Gold Ingot | 6 |
+| IV | 25 | 4 runes | 4 × Block of Iron | 8 |
+| V | 40 | 5 runes | 4 × Block of Gold | 10 |
+| VI | 50 | 1 greater rune | 8 × Block of Iron | 13 |
+| VII | 62 | 2 greater runes | 8 × Block of Gold | 16 |
+| VIII | 75 | 3 greater runes | 16 × Block of Iron | 19 |
+| IX | 88 | 4 greater runes | 16 × Block of Gold | 22 |
+| X | 100 | 5 greater runes | 2 × Block of Diamond | 25 |
+| XI | Prestige I | 5 greater runes | 24 × Block of Iron | 28 |
+| XII | Prestige I | 6 greater runes | 24 × Block of Gold | 30 |
+| XIII | Prestige II | 6 greater runes | 32 × Block of Iron | 32 |
+| XIV | Prestige II | 7 greater runes | 32 × Block of Gold | 34 |
+| XV | Prestige III | 7 greater runes | 48 × Block of Iron | 36 |
+| XVI | Prestige III | 8 greater runes | 48 × Block of Gold | 38 |
+| XVII | Prestige IV | 8 greater runes | 64 × Block of Iron | 40 |
+| XVIII | Prestige IV | 9 greater runes | 64 × Block of Gold | 43 |
+| XIX | Prestige V | 9 greater runes | 8 × Block of Diamond | 46 |
+| XX | Prestige V | 10 greater runes | 4 × Netherite Ingot | 50 |
+
+</details>
+
+**Legendary runes** have three steps of their own:
+
+| Step | Enchanting | Runes of its kind | Material | Experience levels |
+|---|---|---|---|---|
+| I | 30 | 1 | 6 × the material of its boss | 15 |
+| II | 60 | 1 | 1 × the heart of its boss | 30 |
+| III | 90 | 2 | 3 × the heart of its boss | 45 |
+
+Which boss leaves what is under [Season bosses](#season-bosses-1).
+
+### Fire opal
+
+At a smithing table, without a template. The gear keeps everything it has and gets room for one more rune. One opal for each piece.
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/set_fire_opal.png" alt="Setting a fire opal: a piece of gear and a Fire Opal" width="300"></td>
+<td><b>Setting a fire opal</b><br>Any gear that can wear out, Fire Opal</td>
+</tr>
+</table>
 
 ## Rune mill
 
@@ -107,7 +159,7 @@ The first is a crafting recipe. For the others put the backpack on, press <kbd>N
 
 **Scales of the seven kinds** go onto a Dragonscale Backpack beside a dragon forge: 2 scales of a kind, 1 Ender Amber, Dragoncraft 40 and 10 experience levels for the first, up to 5 scales, 2 amber, Dragoncraft 70 and 28 levels for the seventh.
 
-A dye colors the cloth. Whatever you do with a backpack, what is in it stays there. What they do is in [Getting around](travel.md#backpacks).
+Put a backpack and a dye into the crafting grid to color its cloth. Whatever you do with a backpack, what is in it stays there. What they do is in [Getting around](travel.md#backpacks).
 
 ## Runestones
 
@@ -231,6 +283,8 @@ Plant it to [found a camp of your own](villagers.md#found-a-camp).
 
 What they are for is in [the guide about workers](villagers.md#workers).
 
+**No recipe needed:** your builders put up [walls and gates](villagers.md#walls-and-defenders), the [market stall](villagers.md#traders-of-your-village), the [dragon roost](villagers.md#the-dragon-roost), the school and all the houses. Choose them in the Builder's Book, and walls on the Wall page of your home village.
+
 ## Lights and wreaths
 
 For walls, doors, roofs and trees. [How to hang them](seasons.md#lights-and-wreaths)
@@ -288,7 +342,7 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_split.png" alt="Splitting a scale" width="300"></td>
-<td><b>Splitting a scale</b><br>Dragon Scale<br>Dragoncraft 10</td>
+<td><b>Splitting a scale</b><br>Dragon Scale<br><i>Gives 3 dragon shards</i><br>Dragoncraft 10</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_kind.png" alt="Scales of a dragon you raised, per piece of armor" width="300"></td>
@@ -296,15 +350,15 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_elder.png" alt="Elder scales, per piece of armor" width="300"></td>
-<td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 6 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
+<td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 4 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
-<td><b>Splitting a scale of any kind</b><br>The scale of a kind<br>Dragoncraft 10</td>
+<td><b>Splitting a scale of any kind</b><br>The scale of a kind<br><i>Gives 3 shards of that kind</i><br>Dragoncraft 10</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_grind.png" alt="Grinding a shard" width="300"></td>
-<td><b>Grinding a shard</b><br>The shard of a kind<br>Dragoncraft 15</td>
+<td><b>Grinding a shard</b><br>The shard of a kind<br><i>Gives 2 dust of that kind</i><br>Dragoncraft 15</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/recipes/forge_dust.png" alt="Dust I, in a tool or a weapon" width="300"></td>
@@ -333,7 +387,7 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 </tr>
 </table>
 
-Leather turns any of them back into the Traveler's one. A dye colors the cloth. What is in the bags stays there. What they do is in [the guide about dragons](dragons.md#dragon-saddles).
+Leather turns any of them back into the Traveler's one. Put a saddle and a dye into the crafting grid to color its cloth. What is in the bags stays there. What they do is in [the guide about dragons](dragons.md#dragon-saddles).
 
 ## For the End
 
@@ -375,7 +429,20 @@ The four season weapons are made at a smithing table. Runes stay on:
 </tr>
 </table>
 
-Put a season weapon and another heart of the same boss in a smithing table to make it stronger. Level II takes 1 heart, level III 2 more, and so on up to X.
+More hearts of the same boss make a season weapon stronger, one at a time and without a template:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/thornlance_tempering.png" alt="A stronger Thornlance: Thornlance, Thornheart"><br><b>A stronger Thornlance</b><br>Thornlance, Thornheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe_tempering.png" alt="A stronger Cinder Axe: Cinder Axe, Cinderheart"><br><b>A stronger Cinder Axe</b><br>Cinder Axe, Cinderheart</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe_tempering.png" alt="A stronger Reaper's Scythe: Reaper's Scythe, Hollowheart"><br><b>A stronger Reaper's Scythe</b><br>Reaper's Scythe, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk_tempering.png" alt="A stronger Frost Tusk: Frost Tusk, Frostheart"><br><b>A stronger Frost Tusk</b><br>Frost Tusk, Frostheart</td>
+</tr>
+</table>
+
+Level II takes 1 heart, level III 2 more, and so on up to X. That is 45 hearts in all, and 1.5 more damage with every level.
 [More about the season bosses](danger.md#the-season-bosses)
 
 ## The elder dragon
@@ -439,6 +506,13 @@ These have no recipe. This is where they come from.
 <td><b>Guard Contract</b><br>Weaponsmiths and armorers sell it to a <b>Hero</b> of the village, for 24 emeralds.<br><i>Fights at your side for 5 days</i></td>
 </tr>
 </table>
+
+**Dishes of the season**, which only a Friend of the village can buy:
+
+| | Who sells it | What it does |
+|---|---|---|
+| Hearty Stew | Butchers and farmers in winter, for 2 emeralds | Fills you up, extra hearts for 2 minutes, and heals you for 10 seconds |
+| Summer Berry Pie | Farmers in summer, 4 for 3 emeralds | Makes you faster for a minute and a half |
 
 ### The End
 
@@ -511,13 +585,84 @@ These have no recipe. This is where they come from.
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/elder_scale.png" alt="Elder Scale" width="64"></td>
-<td><b>Elder Scale</b><br>Eight for everyone who beats the elder dragon. After that, brush it every 30 minutes for two more.</td>
+<td><b>Elder Scale</b><br>16 for everyone who beats the elder dragon, with every win. After that, brush it every 30 minutes for 4 more.</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/elder_horn.png" alt="Horn of the Elder Dragon" width="64"></td>
 <td><b>Horn of the Elder Dragon</b><br>The elder dragon leaves it to whoever beats it.</td>
 </tr>
 </table>
+
+**All seven kinds.** Each has its own scale, shard, dust, morsel and memory:
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/void_scale.png" alt="Void Scale" width="48"><br>Void Scale</td>
+<td align="center"><img src="../pictures/items/void_shard.png" alt="Void Shard" width="48"><br>Void Shard</td>
+<td align="center"><img src="../pictures/items/void_dust.png" alt="Void Dust" width="48"><br>Void Dust</td>
+<td align="center"><img src="../pictures/items/void_morsel.png" alt="Void Morsel" width="48"><br>Void Morsel</td>
+<td align="center"><img src="../pictures/items/void_memory.png" alt="Memory of the Void" width="48"><br>Memory of the Void</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/ember_scale.png" alt="Ember Scale" width="48"><br>Ember Scale</td>
+<td align="center"><img src="../pictures/items/ember_shard.png" alt="Ember Shard" width="48"><br>Ember Shard</td>
+<td align="center"><img src="../pictures/items/ember_dust.png" alt="Ember Dust" width="48"><br>Ember Dust</td>
+<td align="center"><img src="../pictures/items/ember_morsel.png" alt="Ember Morsel" width="48"><br>Ember Morsel</td>
+<td align="center"><img src="../pictures/items/ember_memory.png" alt="Memory of Ember" width="48"><br>Memory of Ember</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/frost_scale.png" alt="Frost Scale" width="48"><br>Frost Scale</td>
+<td align="center"><img src="../pictures/items/frost_shard.png" alt="Frost Shard" width="48"><br>Frost Shard</td>
+<td align="center"><img src="../pictures/items/frost_dust.png" alt="Frost Dust" width="48"><br>Frost Dust</td>
+<td align="center"><img src="../pictures/items/frost_morsel.png" alt="Frost Morsel" width="48"><br>Frost Morsel</td>
+<td align="center"><img src="../pictures/items/frost_memory.png" alt="Memory of Frost" width="48"><br>Memory of Frost</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/bloom_scale.png" alt="Bloom Scale" width="48"><br>Bloom Scale</td>
+<td align="center"><img src="../pictures/items/bloom_shard.png" alt="Bloom Shard" width="48"><br>Bloom Shard</td>
+<td align="center"><img src="../pictures/items/bloom_dust.png" alt="Bloom Dust" width="48"><br>Bloom Dust</td>
+<td align="center"><img src="../pictures/items/bloom_morsel.png" alt="Bloom Morsel" width="48"><br>Bloom Morsel</td>
+<td align="center"><img src="../pictures/items/bloom_memory.png" alt="Memory of Bloom" width="48"><br>Memory of Bloom</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/sun_scale.png" alt="Sun Scale" width="48"><br>Sun Scale</td>
+<td align="center"><img src="../pictures/items/sun_shard.png" alt="Sun Shard" width="48"><br>Sun Shard</td>
+<td align="center"><img src="../pictures/items/sun_dust.png" alt="Sun Dust" width="48"><br>Sun Dust</td>
+<td align="center"><img src="../pictures/items/sun_morsel.png" alt="Sun Morsel" width="48"><br>Sun Morsel</td>
+<td align="center"><img src="../pictures/items/sun_memory.png" alt="Memory of the Sun" width="48"><br>Memory of the Sun</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/soul_scale.png" alt="Soul Scale" width="48"><br>Soul Scale</td>
+<td align="center"><img src="../pictures/items/soul_shard.png" alt="Soul Shard" width="48"><br>Soul Shard</td>
+<td align="center"><img src="../pictures/items/soul_dust.png" alt="Soul Dust" width="48"><br>Soul Dust</td>
+<td align="center"><img src="../pictures/items/soul_morsel.png" alt="Soul Morsel" width="48"><br>Soul Morsel</td>
+<td align="center"><img src="../pictures/items/soul_memory.png" alt="Memory of the Soul" width="48"><br>Memory of the Soul</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/tide_scale.png" alt="Tide Scale" width="48"><br>Tide Scale</td>
+<td align="center"><img src="../pictures/items/tide_shard.png" alt="Tide Shard" width="48"><br>Tide Shard</td>
+<td align="center"><img src="../pictures/items/tide_dust.png" alt="Tide Dust" width="48"><br>Tide Dust</td>
+<td align="center"><img src="../pictures/items/tide_morsel.png" alt="Tide Morsel" width="48"><br>Tide Morsel</td>
+<td align="center"><img src="../pictures/items/tide_memory.png" alt="Memory of the Tide" width="48"><br>Memory of the Tide</td>
+</tr>
+</table>
+
+A scale splits into shards and a shard grinds into dust at the [dragon forge](#dragon-forge). Two void morsels cost 6 star shards, and two of any other kind 8. Every keeper sells void morsels and three other kinds.
+
+### Blocks and plants of the End
+
+| | Where it is |
+|---|---|
+| Voidstone | The rock of the Crystal Crags and the Dragon Spires |
+| Chorus Moss, Starlit Turf, Amber Turf | The ground of the Chorus Wilds, the Starlit Meadows and the Amber Grove. Needs Silk Touch |
+| Duskwood | The trees of the Chorus Wilds |
+| Amberwood | The trees of the Amber Grove |
+| Duskwood Leaves, Amberwood Leaves | On those trees. Need shears or Silk Touch |
+| Dusk Sprouts, Starlit Grass, Amber Fern | Chorus Wilds, Starlit Meadows and Amber Grove. Need shears or Silk Touch |
+| Starbloom | Starlit Meadows |
+| Glowcap | Chorus Wilds |
+| Lumen Vines | Hang from the Drifting Isles. Need shears or Silk Touch |
+| Crystals and their clusters | Crystal Crags. Need Silk Touch, or they break and leave star shards |
 
 What a village thinks of you is in [the guide about villagers](villagers.md#reputation), and the people of the End are in [the guide about the End](danger.md#the-end).
 

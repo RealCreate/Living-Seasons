@@ -114,7 +114,7 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 ### Season weapons
 
 A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
-it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X.
+it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X. [All recipes](recipes.md#season-bosses)
 
 ## The End
 
