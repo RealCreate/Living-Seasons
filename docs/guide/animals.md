@@ -2,7 +2,7 @@
 
 # Wild animals
 
-Eight kinds of animals and birds live by the seasons, and birds sing in the woods.
+Eight kinds of animals and birds live by the seasons, and birds sing in the woods. Each has several looks, and a few are very rare.
 
 <table>
 <tr>
@@ -11,7 +11,7 @@ Eight kinds of animals and birds live by the seasons, and birds sing in the wood
 </tr>
 <tr>
 <td><img src="../pictures/animals-storks.jpg" alt="A pair of storks with a young one in a nest on a village roof"></td>
-<td><img src="../pictures/animals-songbirds.jpg" alt="A robin, a blue tit, a bullfinch and a swallow on a log"></td>
+<td><img src="../pictures/animals-songbirds.jpg" alt="All ten songbirds on a log"></td>
 </tr>
 </table>
 
@@ -25,20 +25,50 @@ Eight kinds of animals and birds live by the seasons, and birds sing in the wood
 
 | Animal | Where | When | Food they take from you |
 |---|---|---|---|
-| Red deer | Forests and plains | All year, fawns in spring | Apple, wheat |
-| Brown bear | Forests and taigas | Asleep in winter | Salmon, honeycomb |
+| Deer | Forests and plains | All year, fawns in spring | Apple, wheat |
+| Bear | Forests and taigas | Asleep in winter | Salmon, honeycomb |
 | Squirrel | Forests and taigas | By day, few in winter | Sweet berries, pumpkin seeds |
 | Hedgehog | Forests and plains | At night, asleep in winter | Sweet berries, beetroot |
-| Robin, blue tit | Forests, plains and villages | All year | None |
-| Bullfinch | Forests, plains and villages | Winter | None |
-| Swallow | Plains | Spring and summer | None |
+| Songbirds | Forests, plains and villages | [See below](#songbirds) | None |
 | Wild goose | Lakes and rivers | Spring and summer | Seeds, wheat |
 | Barn owl | Forests and plains | Awake at night | None |
 | Stork | Village roofs | Spring and summer | None |
 
 Two that you feed have young ones.
 
-## Red deer
+## Every one looks different
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-coats-deer.jpg" alt="Four stags: red, dark, pale and white"></td>
+<td width="50%"><img src="../pictures/animals-coats-bear.jpg" alt="Four bears: brown, cinnamon, black and a cream-white spirit bear"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-coats-squirrel.jpg" alt="Four squirrels: red, gray, black and white"></td>
+<td><img src="../pictures/animals-coats-hedgehog.jpg" alt="Four hedgehogs: brown, blond, dark and white"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-coats-goose.jpg" alt="Four geese: greylag, Canada, barnacle and snow goose"></td>
+<td><img src="../pictures/animals-coats-stork.jpg" alt="A white stork and a black stork"></td>
+</tr>
+</table>
+
+| Animal | Looks | Very rare |
+|---|---|---|
+| Deer | Red, dark, pale | White |
+| Bear | Brown, cinnamon, black | Spirit bear, cream white |
+| Squirrel | Red, gray, black | White |
+| Hedgehog | Brown, blond, dark | White |
+| Goose | Greylag, Canada, barnacle, snow | |
+| Barn owl | Golden, dark | White |
+| Stork | White, black | |
+
+- **The land decides.** Dark deer, brown and cinnamon bears, red squirrels and snow geese are more common where it is cold. Black bears and gray squirrels like it warmer.
+- **Young ones take the coat of a parent.** So one white deer that you feed can become a white herd.
+- A flock of geese is always of one kind, and the same pair of storks comes back to a nest.
+- No two are quite the same size, and young stags have small antlers.
+
+## Deer
 
 ![A stag roars in fall](../pictures/animals-roar.jpg)
 
@@ -47,7 +77,7 @@ Two that you feed have young ones.
 - In winter they wear a gray coat.
 - They drop leather and beef.
 
-## Brown bear
+## Bear
 
 ![A bear sleeps in its den](../pictures/animals-den.jpg)
 
@@ -76,7 +106,18 @@ Two that you feed have young ones.
 
 ## Songbirds
 
-- Robins, blue tits, bullfinches and swallows, each with its own song.
+| Songbird | When | Sings |
+|---|---|---|
+| Robin, blue tit, great tit, cardinal | All year | All year |
+| Blackbird | All year | Spring and summer |
+| House sparrow | All year, most in villages | All year |
+| Chaffinch | Spring to fall | Spring and summer |
+| American goldfinch | Spring to fall, on plains | Spring to fall |
+| Swallow | Spring and summer, on plains | Spring and summer |
+| Bullfinch | Fall and winter | Fall and winter |
+
+- Ten kinds, each with its own song.
+- Bullfinches, chaffinches, blackbirds, cardinals and sparrows have females with a look of their own.
 - They hop, peck, sit in the treetops and fly up when you come too close.
 - Swallows hunt over the meadows all summer and leave in fall.
 
@@ -89,7 +130,7 @@ Two that you feed have young ones.
 
 ## Barn owl
 
-![Two barn owls on hay](../pictures/animals-owl.jpg)
+![A golden and a dark barn owl on hay](../pictures/animals-owl.jpg)
 
 - It hunts rabbits at night without a sound, until it screeches.
 - **Give it a home:** by day it sleeps on a hay bale under a roof.

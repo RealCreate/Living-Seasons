@@ -3,6 +3,7 @@ package net.livingseasons.wild;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -39,12 +41,24 @@ public class Deer extends WildAnimal {
 	public static final int STAG = 0, HIND = 1;
 	private static final Gait GAIT = new Gait(1.35f, 0.98f, 8.5f, 0.52f);
 
+	public static final List<String> COATS = List.of("red", "dark", "pale", "white");
+
 	public Deer(EntityType<? extends Deer> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 16).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.STEP_HEIGHT, 1.1);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return isCold(land) ? new int[]{35, 54, 9, 2} : new int[]{62, 14, 22, 2};
 	}
 
 	@Override
@@ -94,7 +108,7 @@ public class Deer extends WildAnimal {
 
 	@Override
 	protected Component getTypeName() {
-		return Component.translatable("entity.livingseasons.deer." + (isBaby() ? "young" : kind()));
+		return Component.translatable("entity.livingseasons.deer." + (isBaby() ? "young" : kind()) + (isRare() ? ".white" : ""));
 	}
 
 	@Override

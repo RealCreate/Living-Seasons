@@ -2,6 +2,8 @@ package net.livingseasons.wild;
 
 import net.livingseasons.season.Season;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -15,12 +17,15 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /** Storks live in pairs in a {@link StorkNest} on a village roof. They walk the meadows for food, and greet each other by clattering. */
 public class Stork extends WildBird {
@@ -31,12 +36,29 @@ public class Stork extends WildBird {
 	private int rest = 200;
 	private boolean homeward;
 
+	public static final List<String> COATS = List.of("white_stork", "black");
+
 	public Stork(EntityType<? extends Stork> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.MOVEMENT_SPEED, 0.2);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return new int[]{5, 1};
+	}
+
+	@Override
+	protected Component getTypeName() {
+		return coat() > 0 ? Component.translatable("entity.livingseasons.stork." + coatName()) : super.getTypeName();
 	}
 
 	@Override

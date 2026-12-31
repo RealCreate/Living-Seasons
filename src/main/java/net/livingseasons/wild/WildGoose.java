@@ -3,6 +3,8 @@ package net.livingseasons.wild;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -22,9 +24,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Wild geese graze and swim near water in the warm half of the year. In fall whole flocks cross the sky to the south in a V, and in
@@ -40,12 +45,29 @@ public class WildGoose extends WildBird {
 	private Vec3 heading = Vec3.ZERO;
 	private double height;
 
+	public static final List<String> COATS = List.of("greylag", "canada", "barnacle", "snow");
+
 	public WildGoose(EntityType<? extends WildGoose> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.MOVEMENT_SPEED, 0.2);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return isCold(land) ? new int[]{15, 30, 25, 30} : new int[]{42, 32, 16, 10};
+	}
+
+	@Override
+	protected Component getTypeName() {
+		return true ? Component.translatable("entity.livingseasons.wild_goose." + coatName()) : super.getTypeName();
 	}
 
 	@Override
@@ -165,11 +187,21 @@ public class WildGoose extends WildBird {
 		}
 	}
 
+	private SoundEvent call() {
+		return coatName().equals("canada") ? WildSounds.CANADA_GOOSE_HONK : WildSounds.GOOSE_HONK;
+	}
+
+	/** Small geese have high voices. */
+	@Override
+	public float getVoicePitch() {
+		return super.getVoicePitch() * (coat() > 1 ? 1.22f : 1);
+	}
+
 	private void honk() {
 		if (act() == 0) {
 			act(HONK, 24);
 		}
-		say(WildSounds.GOOSE_HONK);
+		say(call());
 	}
 
 	/** One of many in the sky. All reckon the height from where the first one is, so that they stay together over hills. */
@@ -193,7 +225,7 @@ public class WildGoose extends WildBird {
 		setYRot((float) (Mth.atan2(heading.z, heading.x) * Mth.RAD_TO_DEG) - 90);
 		yBodyRot = yHeadRot = getYRot();
 		if (random.nextInt(260) == 0) {
-			say(WildSounds.GOOSE_HONK);
+			say(call());
 		}
 		if (!level.isPositionEntityTicking(blockPosition().offset((int) (heading.x * 8), 0, (int) (heading.z * 8)))) {
 			discard();
@@ -203,7 +235,7 @@ public class WildGoose extends WildBird {
 	private void takeOff(Vec3 from) {
 		Vec3 away = awayFrom(from, position()).add((random.nextFloat() - 0.5) * 0.5, 0, (random.nextFloat() - 0.5) * 0.5).normalize();
 		if (random.nextBoolean()) {
-			say(WildSounds.GOOSE_HONK);
+			say(call());
 		}
 		if (isBaby()) {
 			Vec3 to = position().add(away.scale(8));
@@ -260,12 +292,12 @@ public class WildGoose extends WildBird {
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return WildSounds.GOOSE_HONK;
+		return call();
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return WildSounds.GOOSE_HONK;
+		return call();
 	}
 
 	@Override

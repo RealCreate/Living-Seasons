@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 class WildState extends LivingEntityRenderState {
 	/** Which of the shapes of its kind, and which skin on it. */
 	int shape, skin;
+	float size = 1;
 	/** Seconds that differ from one animal to the next, so that no two do the same. */
 	double time;
 	float step, stride, going, running, air, flap, power, climb, lean;

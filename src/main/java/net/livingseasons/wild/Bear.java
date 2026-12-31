@@ -3,8 +3,10 @@ package net.livingseasons.wild;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,6 +56,8 @@ public class Bear extends WildAnimal {
 	private int full = 200;
 	private int nextSnore;
 
+	public static final List<String> COATS = List.of("brown", "cinnamon", "black", "spirit");
+
 	public Bear(EntityType<? extends Bear> type, Level level) {
 		super(type, level);
 	}
@@ -60,6 +65,21 @@ public class Bear extends WildAnimal {
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 40).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.ATTACK_DAMAGE, 7)
 			.add(Attributes.FOLLOW_RANGE, 20).add(Attributes.KNOCKBACK_RESISTANCE, 0.5).add(Attributes.STEP_HEIGHT, 1.1);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return isCold(land) ? new int[]{55, 35, 7, 3} : new int[]{45, 15, 37, 3};
+	}
+
+	@Override
+	protected Component getTypeName() {
+		return coat() > 1 ? Component.translatable("entity.livingseasons.bear." + coatName()) : super.getTypeName();
 	}
 
 	@Override

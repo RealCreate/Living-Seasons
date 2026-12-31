@@ -92,9 +92,9 @@ public final class Birdsong {
 			return random.nextInt(4) == 0 ? WildSounds.OWL_SCREECH : WildSounds.OWL_CALL;
 		}
 		Season season = season();
-		for (int i = 0; i < 6; i++) {
-			Songbird.Kind kind = Songbird.Kind.values()[random.nextInt(3)]; // swallows sing on the wing
-			if (kind.sings(season)) {
+		for (int i = 0; i < 12; i++) {
+			Songbird.Kind kind = Songbird.Kind.values()[random.nextInt(Songbird.Kind.values().length)];
+			if (kind.isInTrees() && kind.sings(season)) {
 				return kind.song;
 			}
 		}

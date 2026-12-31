@@ -29,6 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -166,21 +167,24 @@ public final class WildSpawns {
 	}
 
 	private static void birds(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
-		List<Songbird.Kind> kinds = switch (season) {
-			case SPRING, SUMMER -> List.of(Songbird.Kind.ROBIN, Songbird.Kind.BLUE_TIT, Songbird.Kind.SWALLOW, Songbird.Kind.SWALLOW);
-			case FALL -> List.of(Songbird.Kind.ROBIN, Songbird.Kind.BLUE_TIT);
-			case WINTER -> List.of(Songbird.Kind.ROBIN, Songbird.Kind.BLUE_TIT, Songbird.Kind.BULLFINCH);
-		};
-		Songbird.Kind kind = kinds.get(random.nextInt(kinds.size()));
-		boolean swallow = kind == Songbird.Kind.SWALLOW;
-		BlockPos at = spot(level, player, random, 18, 40, b -> swallow ? isMeadow(b) : isWood(b) || isMeadow(b) || Towns.at(level, player.blockPosition()) != null);
+		List<Songbird.Kind> kinds = Arrays.stream(Songbird.Kind.values()).filter(k -> k.stays(season)).toList();
+		boolean village = Towns.at(level, player.blockPosition()) != null;
+		Songbird.Kind kind = village && random.nextInt(3) == 0 ? Songbird.Kind.SPARROW : random.nextInt(5) == 0 && Songbird.Kind.SWALLOW.stays(season) ? Songbird.Kind.SWALLOW : kinds.get(random.nextInt(kinds.size()));
+		boolean swallow = kind == Songbird.Kind.SWALLOW, open = swallow || kind == Songbird.Kind.GOLDFINCH || kind == Songbird.Kind.SPARROW;
+		BlockPos at = spot(level, player, random, 18, 40, b -> isMeadow(b) || !open && isWood(b) || village && !swallow);
 		if (at == null) {
 			return;
 		}
-		int many = kind == Songbird.Kind.ROBIN ? 1 : 2 + random.nextInt(2);
+		int many = kind == Songbird.Kind.ROBIN ? 1 : kind == Songbird.Kind.BLACKBIRD || kind == Songbird.Kind.CARDINAL ? 2 : 2 + random.nextInt(kind == Songbird.Kind.SPARROW ? 4 : 2);
 		for (int i = 0; i < many; i++) {
+			int n = i;
 			BlockPos p = beside(level, at, random, 4);
-			put(level, WildAnimals.SONGBIRD, swallow && p != null ? p.above(6) : tree(level, p), a -> a.setKind(kind.ordinal()));
+			put(level, WildAnimals.SONGBIRD, swallow && p != null ? p.above(6) : tree(level, p), a -> {
+				a.setKind(kind.ordinal());
+				if (many == 2) {
+					a.setCoat(n); // a pair
+				}
+			});
 		}
 	}
 
@@ -190,13 +194,14 @@ public final class WildSpawns {
 			if (at == null || !level.getFluidState(at.below()).is(FluidTags.WATER) || level.getBiome(at).is(BiomeTags.IS_OCEAN) || net.livingseasons.world.Climate.isFreezing(level, at)) {
 				continue;
 			}
-			int many = 3 + random.nextInt(3);
+			int many = 3 + random.nextInt(3), coat = coat(level, WildAnimals.WILD_GOOSE, at);
 			for (int k = 0; k < many; k++) {
 				BlockPos p = at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
 				p = new BlockPos(p.getX(), WildAnimal.top(level, p.getX(), p.getZ()), p.getZ());
 				boolean young = season == Season.SUMMER && k > 1 && random.nextInt(3) == 0;
 				if (Math.abs(p.getY() - at.getY()) < 3) {
 					put(level, WildAnimals.WILD_GOOSE, p, a -> {
+						a.setCoat(coat);
 						if (young) {
 							a.setAge(-48000);
 						}
@@ -232,12 +237,13 @@ public final class WildSpawns {
 		if (high > level.getMaxY() - 10 || !level.isPositionEntityTicking(BlockPos.containing(first))) {
 			return false;
 		}
-		int many = 7 + random.nextInt(5);
+		int many = 7 + random.nextInt(5), coat = coat(level, WildAnimals.WILD_GOOSE, player.blockPosition());
 		for (int i = 0; i < many; i++) {
 			int row = (i + 1) / 2, side = i % 2 == 0 ? 1 : -1;
 			Vec3 place = heading.scale(-row * 1.7).add(beside.scale(side * row * 1.45)).add(0, random.nextFloat() * 0.5 - 0.25, 0);
 			WildGoose goose = WildAnimals.WILD_GOOSE.create(level, EntitySpawnReason.EVENT);
 			if (goose != null) {
+				goose.setCoat(coat);
 				goose.migrate(heading, place, high);
 				goose.snapTo(first.x + place.x, high + place.y, first.z + place.z, goose.getYRot(), 0);
 				level.addFreshEntity(goose);
@@ -371,6 +377,16 @@ public final class WildSpawns {
 	/** Up on the leaves, if there are any. */
 	private static @Nullable BlockPos tree(ServerLevel level, @Nullable BlockPos p) {
 		return p == null ? null : new BlockPos(p.getX(), WildAnimal.top(level, p.getX(), p.getZ()), p.getZ());
+	}
+
+	/** One coat by chance for a whole flock. */
+	private static int coat(ServerLevel level, EntityType<? extends WildAnimal> type, BlockPos at) {
+		WildAnimal one = type.create(level, EntitySpawnReason.EVENT);
+		if (one == null) {
+			return 0;
+		}
+		one.setPos(Vec3.atBottomCenterOf(at));
+		return one.anyCoat();
 	}
 
 	private static <T extends WildAnimal> boolean put(ServerLevel level, EntityType<T> type, @Nullable BlockPos at, Consumer<WildAnimal> set) {

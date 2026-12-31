@@ -11,7 +11,7 @@ public final class WildSounds {
 	public static final SoundEvent BEAR_GROWL = sound("bear.growl", 16), BEAR_ROAR = sound("bear.roar", 32), BEAR_SNORE = sound("bear.snore", 12);
 	public static final SoundEvent SQUIRREL_CHATTER = sound("squirrel.chatter", 24), SQUIRREL_EAT = sound("squirrel.eat", 10);
 	public static final SoundEvent HEDGEHOG_SNUFFLE = sound("hedgehog.snuffle", 10), HEDGEHOG_HUFF = sound("hedgehog.huff", 12);
-	public static final SoundEvent GOOSE_HONK = sound("goose.honk", 90);
+	public static final SoundEvent GOOSE_HONK = sound("goose.honk", 90), CANADA_GOOSE_HONK = sound("canada_goose.honk", 90);
 	public static final SoundEvent OWL_SCREECH = sound("barn_owl.screech", 48), OWL_CALL = sound("barn_owl.call", 32);
 	public static final SoundEvent STORK_CLATTER = sound("stork.clatter", 56);
 	public static final SoundEvent LEAVES = sound("leaves", 12);

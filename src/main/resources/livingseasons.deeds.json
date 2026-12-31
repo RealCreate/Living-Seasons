@@ -7843,14 +7843,10 @@
     "id": "songbirds",
     "parent": "songbird",
     "icon": "minecraft:jukebox",
-    "frame": "challenge",
-    "title": "The Whole Choir",
-    "description": "Watch a robin, a blue tit, a bullfinch and a swallow through a spyglass",
+    "frame": "goal",
+    "title": "A Quintet in the Oak",
+    "description": "Watch five different songbirds through a spyglass",
     "reward": [
-     {
-      "item": "minecraft:music_disc_relic",
-      "amount": 1
-     },
      {
       "item": "minecraft:cookie",
       "amount": 16
@@ -7861,8 +7857,36 @@
       "stats": [
        "kinds/songbird"
       ],
-      "need": 4,
-      "steps": 4,
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songbirds_all",
+    "parent": "songbirds",
+    "icon": "minecraft:music_disc_cat",
+    "frame": "challenge",
+    "title": "The Whole Choir",
+    "description": "Watch all ten songbirds through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:music_disc_relic",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:cookie",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/songbird"
+      ],
+      "need": 10,
+      "steps": 10,
       "name": "0_"
      }
     ]
@@ -8044,6 +8068,130 @@
       "need": 1,
       "steps": 1,
       "name": "7_"
+     }
+    ]
+   },
+   {
+    "id": "looks",
+    "parent": "deer",
+    "icon": "minecraft:leather",
+    "frame": "goal",
+    "title": "No Two Alike",
+    "description": "Watch ten different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "look_rare",
+    "parent": "looks",
+    "icon": "minecraft:white_wool",
+    "frame": "challenge",
+    "title": "Ghost of the Forest",
+    "description": "Watch a white animal or a spirit bear through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rare_look"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "looks_all",
+    "parent": "look_rare",
+    "icon": "minecraft:painting",
+    "frame": "challenge",
+    "title": "Someone Should Paint This",
+    "description": "Watch 20 different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "geese_all",
+    "parent": "goose",
+    "icon": "minecraft:egg",
+    "frame": "goal",
+    "title": "Birds of Four Feathers",
+    "description": "Watch a greylag, a Canada, a barnacle and a snow goose through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/wild_goose_greylag"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_canada"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_barnacle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_snow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
      }
     ]
    },

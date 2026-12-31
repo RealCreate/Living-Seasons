@@ -74,7 +74,7 @@ final class Look {
 			add(WildAnimals.HEDGEHOG, 0.35, 0.1, 50, a -> { });
 			add(WildAnimals.HEDGEHOG, -0.45, -0.2, 0, a -> a.act(Hedgehog.CURL, 0));
 		});
-		scene("songbirds", "winter 4", 2200, 2, 2.7, 1.75, () -> {
+		scene("songbirds", "summer 4", 2200, 3, 4, 1.75, () -> {
 			Direction along = Direction.getApproximateNearest(left);
 			WildTest.on(server, s -> {
 				for (int i = -2; i <= 2; i++) {
@@ -82,16 +82,47 @@ final class Look {
 				}
 				return 0;
 			});
-			for (int i = 0; i < 4; i++) {
+			int[] order = {5, 0, 4, 8, 2, 6, 7, 1, 9, 3};
+			for (int i = 0; i < 10; i++) {
 				int n = i;
-				add(WildAnimals.SONGBIRD, 0, 0, new int[]{35, 60, -20, -50}[i], a -> {
-					a.setKind(n);
-					a.setPos(Vec3.atBottomCenterOf(spot).add(0, 1, 0).add(Vec3.atLowerCornerOf(along.getUnitVec3i()).scale(n * 0.62 - 0.93)));
-					if (n == 0) {
+				add(WildAnimals.SONGBIRD, 0, 0, i % 2 == 0 ? 38 : -34, a -> {
+					a.setKind(order[n]);
+					a.setPos(Vec3.atBottomCenterOf(spot).add(0, 1, 0).add(Vec3.atLowerCornerOf(along.getUnitVec3i()).scale(n * 0.46 - 2.07)));
+					if (n % 4 == 1) {
 						a.act(Songbird.SING, 0);
 					}
 				});
 			}
+		});
+		scene("coats_deer", "summer 4", 2200, 5, 8.5, 1.5, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.DEER, -3.3 + i * 2.2, -0.5 * (i % 2), 38, i, Deer.STAG);
+			}
+		});
+		scene("coats_bear", "summer 4", 2200, 5, 8.5, 1.5, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.BEAR, -3.3 + i * 2.2, -0.9 * (i % 2), 28, i, 0);
+			}
+		});
+		scene("coats_squirrel", "summer 4", 2200, 2, 2.9, 0.6, () -> {
+			for (int i = 0; i < 4; i++) {
+				int act = i % 2 == 0 ? Squirrel.EAT : 0;
+				coat(WildAnimals.SQUIRREL, -1.05 + i * 0.7, -0.15 * (i % 2), 62, i, 0).act(act, 0);
+			}
+		});
+		scene("coats_hedgehog", "summer 4", 11500, 2, 2.7, 0.6, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.HEDGEHOG, -1 + i * 0.66, -0.15 * (i % 2), 48, i, 0);
+			}
+		});
+		scene("coats_goose", "spring 5", 2200, 3, 5, 0.9, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.WILD_GOOSE, -1.9 + i * 1.25, -0.3 * (i % 2), 60, i, 0);
+			}
+		});
+		scene("coats_stork", "spring 5", 2200, 3, 5, 1.1, () -> {
+			coat(WildAnimals.STORK, -0.9, 0, 55, 0, 0);
+			coat(WildAnimals.STORK, 0.8, -0.2, 50, 1, 0);
 		});
 		scene("owl", "summer 4", 12300, 3, 4.6, 2.1, () -> {
 			Direction back = Direction.getApproximateNearest(front.scale(-1).add(left.scale(0.1))), along = back.getClockWise();
@@ -118,6 +149,7 @@ final class Look {
 			for (int i = 0; i < 2; i++) {
 				int n = i;
 				add(WildAnimals.BARN_OWL, 0, 0, i == 0 ? 15 : -25, a -> {
+					a.setCoat(n);
 					a.setPos(Vec3.atBottomCenterOf(spot.relative(along, n).above(n + 1)));
 					if (n == 1) {
 						later = () -> a.act(BarnOwl.SCREECH, 0);
@@ -505,6 +537,14 @@ final class Look {
 			cast.add(a);
 			return 0;
 		});
+	}
+
+	private <T extends WildAnimal> WildAnimal coat(EntityType<T> type, double side, double near, float turn, int coat, int kind) {
+		add(type, side, near, turn, a -> {
+			a.setKind(kind);
+			a.setCoat(coat);
+		});
+		return cast.getLast();
 	}
 
 	private void face(WildAnimal a, float turn) {

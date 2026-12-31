@@ -1,6 +1,7 @@
 package net.livingseasons.wild;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -13,10 +14,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /** Sleeps by day, on hay below a roof if there is any, and hunts over the fields at night without a sound, until it screeches. */
 public class BarnOwl extends WildBird {
@@ -28,12 +32,24 @@ public class BarnOwl extends WildBird {
 	private int search;
 	private @Nullable Rabbit prey;
 
+	public static final List<String> COATS = List.of("golden", "dark", "white");
+
 	public BarnOwl(EntityType<? extends BarnOwl> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.12).add(Attributes.ATTACK_DAMAGE, 4);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return isCold(land) ? new int[]{30, 66, 4} : new int[]{62, 34, 4};
 	}
 
 	@Override

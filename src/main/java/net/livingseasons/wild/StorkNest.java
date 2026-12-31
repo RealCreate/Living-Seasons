@@ -62,6 +62,7 @@ public class StorkNest extends Entity {
 				Stork young = WildAnimals.STORK.create(level, EntitySpawnReason.BREEDING);
 				if (young != null) {
 					young.setAge(-(int) Math.min(SeasonClock.yearLength() / 8, 72000));
+					young.setCoat(coat());
 					young.settle(blockPosition());
 					young.snapTo(getX(), getY() + HIGH, getZ() + 0.3 - 0.6 * i, random.nextFloat() * 360, 0);
 					level.addFreshEntity(young);
@@ -78,6 +79,11 @@ public class StorkNest extends Entity {
 		return SeasonClock.yearTicks() / Math.max(1, SeasonClock.yearLength());
 	}
 
+	/** The same family comes back every year. A few are black storks. */
+	private int coat() {
+		return Math.floorMod(blockPosition().getX() * 31 + blockPosition().getZ() * 17 + blockPosition().getY(), 5) == 0 ? 1 : 0;
+	}
+
 	/** A stork comes in from the south. */
 	private void arrive(ServerLevel level) {
 		Stork stork = WildAnimals.STORK.create(level, EntitySpawnReason.EVENT);
@@ -85,6 +91,7 @@ public class StorkNest extends Entity {
 		if (stork == null || !level.hasChunkAt(BlockPos.containing(from))) {
 			return;
 		}
+		stork.setCoat(coat());
 		stork.settle(blockPosition());
 		stork.snapTo(from.x, Math.max(from.y, WildAnimal.top(level, BlockPos.containing(from).getX(), BlockPos.containing(from).getZ()) + 6), from.z, 180, 0);
 		level.addFreshEntity(stork);

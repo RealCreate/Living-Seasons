@@ -149,6 +149,7 @@ const shots = {
 	},
 	// Still pictures of every design.
 	async still(name) {
+		if (name.startsWith('row_')) return this.row(name.slice(4));
 		const S = { deer: 'fall', bear: 'summer', squirrel: 'fall', hedgehog: 'summer', songbirds: 'spring', geese: 'fall', owl: 'dusk', stork: 'spring' }[name], small = { squirrel: 1, hedgehog: 1, songbirds: 1, owl: 1 }[name];
 		world(S, { seed: 31, fov: small ? 20 : 30, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 || m > 1 && z > -13 });
 		if (name === 'deer') { const a = await add('stag'), b = await add('hind'), c = await add('fawn'); a.at(-.7, 0, 0, E - .5); M.deerStand(a, 1); b.at(1.5, 0, -1.4, E - .9); M.deerStand(b, .4, 1); c.at(1.55, 0, .5, PI * .75); M.deerStand(c, 1); look(.6, 1.7, 8.0, .2, 1.4, 0); }
@@ -160,6 +161,16 @@ const shots = {
 		if (name === 'owl') { block(-.9, 0, -.15, .3, .9, .3, mats.plank); const a = await add('barn_owl'), b = await add('barn_owl'); a.at(-.75, .9, 0, PI + .4); M.owlSit(a, 0, -.3); b.at(.6, 1.0, 0, PI * .8); M.owlFly(b, .06, 1, 2.9, -.35); look(.1, 1.5, 4.9, .05, 1.2, 0); }
 		if (name === 'stork') { const a = await add('stork'), b = await add('stork'); a.at(-1.1, 0, .2, E - .5); M.storkClatter(a, 1, 0); b.at(1.1, 1.0, -.6, PI * .7); M.storkFly(b, .05, 1, 1.9); look(.1, 1.7, 7.4, .15, 1.45, 0); }
 		step = () => {};
+	},
+	// All looks of one animal beside each other.
+	async row(name) {
+		const R = { deer: [['stag', '', '_dark', '_pale', '_white'], 1.9, M.deerStand], deer_winter: [['stag', '_winter', '_dark_winter', '_pale_winter', '_white_winter'], 1.9, M.deerStand], hinds: [['hind', '', '_dark', '_pale', '_white'], 1.6, M.deerStand], young: [['', 'buck', 'buck_dark', 'fawn', 'fawn_dark', 'fawn_pale', 'fawn_white'], 1.5, M.deerStand],
+			bear: [['bear', '', '_cinnamon', '_black', '_spirit'], 2.2, a => M.bearWalk(a, .3)], squirrel: [['squirrel', '', '_winter', '_gray', '_gray_winter', '_black', '_white'], .62, M.squirrelEat], hedgehog: [['hedgehog', '', '_blond', '_dark', '_white'], .62, a => M.hedgehogWalk(a, .2)],
+			birds: [['', 'great_tit', 'goldfinch', 'chaffinch', 'chaffinch_female', 'sparrow', 'sparrow_female'], .4, M.songbirdStand], birds2: [['', 'blackbird', 'blackbird_female', 'cardinal', 'cardinal_female', 'bullfinch', 'bullfinch_female'], .4, M.songbirdStand],
+			goose: [['goose', '', '_canada', '_barnacle', '_snow'], 1.1, M.gooseStand], goose_fly: [['goose', '', '_canada', '_barnacle', '_snow'], 2.6, a => M.gooseFly(a, .03)], owl: [['barn_owl', '', '_dark', '_white'], .6, a => M.owlSit(a, 0, 0)], owl_fly: [['barn_owl', '', '_dark', '_white'], 1.9, a => M.owlFly(a, .06, 1, 2.9, -.35)], stork: [['stork', '', '_black'], 1.3, a => M.storkClatter(a, 1, 0)] }[name];
+		const [[base, ...skins], gap, pose] = R, wide = gap * skins.length; world('summer', { seed: 31, fov: name === 'owl' || name === 'stork' ? 34 : name[0] === 'b' && name[1] === 'i' ? 13 : 20, tufts: 0, trees: 20, free: (x, z, m) => z > -14 });
+		for (let i = 0; i < skins.length; i++) { const [, n, k] = base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white)?)$/); const a = await add(n, k); a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, 0); }
+		const d = wide * 1.75; look(0, d * .2, d, 0, wide * .11, 0); step = () => {};
 	},
 };
 window.shot = async (n, arg) => { await shots[n](arg); };

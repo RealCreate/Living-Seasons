@@ -1,13 +1,19 @@
 package net.livingseasons.wild;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,11 +29,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * One of our animals. They count for no spawn limit of the game (MobCategory.MISC), {@link WildSpawns} brings them and they go when
@@ -40,6 +50,8 @@ public abstract class WildAnimal extends Animal {
 	private static final double GONE = 112;
 	private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
+
+	private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
 
 	/** Only used by a player's own game. */
 	public final Motion motion = new Motion();
@@ -56,6 +68,7 @@ public abstract class WildAnimal extends Animal {
 		super.defineSynchedData(data);
 		data.define(ACT, 0);
 		data.define(KIND, 0);
+		data.define(COAT, 0);
 	}
 
 	/** Which of the looks that its kind has. */
@@ -65,6 +78,57 @@ public abstract class WildAnimal extends Animal {
 
 	public void setKind(int kind) {
 		entityData.set(KIND, kind);
+	}
+
+	/** Which of its {@link #coats} it wears. */
+	public int coat() {
+		return entityData.get(COAT);
+	}
+
+	public void setCoat(int coat) {
+		entityData.set(COAT, coat);
+	}
+
+	/** The names of all coats that its kind can have. The first is the common one. */
+	public abstract List<String> coats();
+
+	/** How common each coat is in a land. */
+	protected abstract int[] odds(Holder<Biome> land);
+
+	public String coatName() {
+		return coats().get(Math.clamp(coat(), 0, coats().size() - 1));
+	}
+
+	/** Those that hardly anyone ever sees. */
+	public boolean isRare() {
+		return coatName().equals("white") || coatName().equals("spirit");
+	}
+
+	/** A coat by chance, for one that is born or comes where it stands now. */
+	public int anyCoat() {
+		int[] odds = odds(level().getBiome(blockPosition()));
+		int n = random.nextInt(Arrays.stream(odds).sum());
+		for (int i = 0; i < odds.length; i++) {
+			if ((n -= odds[i]) < 0) {
+				return i;
+			}
+		}
+		return 0;
+	}
+
+	protected static boolean isCold(Holder<Biome> land) {
+		return land.is(BiomeTags.IS_TAIGA) || land.is(ConventionalBiomeTags.IS_COLD_OVERWORLD);
+	}
+
+	/** Counts its look for a player who watches it through a spyglass. */
+	public void watched(ServerPlayer player) {
+		String look = BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath() + "_" + coatName();
+		if (Deeds.count(player, "look/" + look) == 0) {
+			Deeds.event(player, "look", look, 1);
+			if (isRare()) {
+				Deeds.event(player, "rare_look", look, 1);
+			}
+		}
 	}
 
 	/** What it does right now, or 0. */
@@ -186,6 +250,7 @@ public abstract class WildAnimal extends Animal {
 	public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData group) {
 		// WildSpawns decides by itself who is young.
 		SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, group == null ? new AgeableMob.AgeableMobGroupData(false) : group);
+		setCoat(anyCoat());
 		if (reason != EntitySpawnReason.NATURAL) {
 			setPersistenceRequired(); // someone wanted it here
 			setKind(anyKind(level.getLevel()));
@@ -203,6 +268,7 @@ public abstract class WildAnimal extends Animal {
 		AgeableMob young = (AgeableMob) getType().create(level, EntitySpawnReason.BREEDING);
 		if (young instanceof WildAnimal w) {
 			w.setKind(w.anyKind(level));
+			w.setCoat(partner instanceof WildAnimal other && random.nextBoolean() ? other.coat() : coat());
 			w.setPersistenceRequired();
 		}
 		return young;
@@ -268,11 +334,13 @@ public abstract class WildAnimal extends Animal {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("kind", kind());
+		output.putInt("coat", coat());
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		setKind(input.getIntOr("kind", 0));
+		setCoat(input.getIntOr("coat", 0));
 	}
 }

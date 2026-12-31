@@ -4,6 +4,7 @@ import net.livingseasons.deeds.Deeds;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -24,9 +25,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Hedgehogs come out in the evening and eat what harms the crops, so that those grow a little faster around them. Scared ones
@@ -36,12 +40,24 @@ public class Hedgehog extends WildAnimal {
 	public static final int CURL = 1, SLEEP = 2;
 	private static final Gait GAIT = new Gait(0.55f, 0.46f, 1.6f, 0.3f);
 
+	public static final List<String> COATS = List.of("brown", "blond", "dark", "white");
+
 	public Hedgehog(EntityType<? extends Hedgehog> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.MOVEMENT_SPEED, 0.16);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return new int[]{55, 26, 16, 3};
 	}
 
 	@Override

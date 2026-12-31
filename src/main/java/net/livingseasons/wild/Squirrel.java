@@ -6,8 +6,10 @@ import net.livingseasons.season.SeasonClock;
 import net.livingseasons.villagers.Towns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -32,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +42,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -65,12 +69,29 @@ public class Squirrel extends WildAnimal {
 	private Direction side = Direction.NORTH;
 	private int time;
 
+	public static final List<String> COATS = List.of("red", "gray", "black", "white");
+
 	public Squirrel(EntityType<? extends Squirrel> type, Level level) {
 		super(type, level);
 	}
 
 	static AttributeSupplier.Builder attributes() {
 		return createAnimalAttributes().add(Attributes.MAX_HEALTH, 5).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.STEP_HEIGHT, 1.1);
+	}
+
+	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return isCold(land) ? new int[]{80, 4, 13, 3} : new int[]{52, 28, 17, 3};
+	}
+
+	@Override
+	protected Component getTypeName() {
+		return coat() > 0 ? Component.translatable("entity.livingseasons.squirrel." + coatName()) : super.getTypeName();
 	}
 
 	@Override

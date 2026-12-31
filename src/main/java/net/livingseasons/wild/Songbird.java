@@ -5,6 +5,7 @@ import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.Sun;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,29 +21,46 @@ import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Small birds that hop, peck and sing from the treetops. Robins and tits stay all year, bullfinches come with the cold, swallows with the summer. */
+import java.util.List;
+
+/** Small birds that hop, peck and sing from the treetops. Most stay all year, bullfinches come with the cold, swallows with the summer. */
 public class Songbird extends WildBird {
 	public enum Kind {
-		ROBIN("robin"), BLUE_TIT("blue_tit"), BULLFINCH("bullfinch"), SWALLOW("swallow");
+		ROBIN("robin"), BLUE_TIT("blue_tit"), BULLFINCH("bullfinch"), SWALLOW("swallow"), GREAT_TIT("great_tit"), CHAFFINCH("chaffinch"), BLACKBIRD("blackbird"), GOLDFINCH("goldfinch"), CARDINAL("cardinal"), SPARROW("sparrow");
 
 		public final String id;
 		public final SoundEvent song;
+		/** Whether the female has another look. */
+		public final boolean female;
 
 		Kind(String id) {
 			this.id = id;
 			song = WildSounds.sound(id + ".sing", id.length() == 5 || id.equals("blue_tit") ? 32 : 28);
+			female = List.of("bullfinch", "chaffinch", "blackbird", "cardinal", "sparrow").contains(id);
+		}
+
+		/** Whether it is in the land at this time of the year. */
+		public boolean stays(Season season) {
+			return switch (this) {
+				case ROBIN, BLUE_TIT, GREAT_TIT, BLACKBIRD, CARDINAL, SPARROW -> true;
+				case BULLFINCH -> season == Season.WINTER || season == Season.FALL;
+				case CHAFFINCH, GOLDFINCH -> season != Season.WINTER;
+				case SWALLOW -> season == Season.SUMMER || season == Season.SPRING;
+			};
 		}
 
 		public boolean sings(Season season) {
-			return switch (this) {
-				case ROBIN, BLUE_TIT -> true;
-				case BULLFINCH -> season == Season.WINTER || season == Season.FALL;
-				case SWALLOW -> season == Season.SUMMER || season == Season.SPRING;
-			};
+			return stays(season) && !((this == BLACKBIRD || this == CHAFFINCH) && (season == Season.FALL || season == Season.WINTER));
+		}
+
+		/** Whether one hears it from the trees. Swallows sing on the wing, and sparrows chatter on the roofs. */
+		public boolean isInTrees() {
+			return this != SWALLOW && this != SPARROW;
 		}
 	}
 
@@ -50,6 +68,8 @@ public class Songbird extends WildBird {
 	private static final Gait GAIT = new Gait(1, 0.3f);
 
 	private int rest = 60;
+
+	public static final List<String> COATS = List.of("male", "female");
 
 	public Songbird(EntityType<? extends Songbird> type, Level level) {
 		super(type, level);
@@ -64,6 +84,23 @@ public class Songbird extends WildBird {
 	}
 
 	@Override
+	public List<String> coats() {
+		return COATS;
+	}
+
+	@Override
+	protected int[] odds(Holder<Biome> land) {
+		return new int[]{1, 1};
+	}
+
+	@Override
+	public void watched(ServerPlayer player) {
+		if (Deeds.count(player, "songbird/" + bird().id) == 0) {
+			Deeds.event(player, "songbird", bird().id, 1);
+		}
+	}
+
+	@Override
 	protected Component getTypeName() {
 		return Component.translatable("entity.livingseasons.songbird." + bird().id);
 	}
@@ -75,7 +112,7 @@ public class Songbird extends WildBird {
 
 	@Override
 	public boolean belongs(Season season) {
-		return bird().sings(season);
+		return bird().stays(season);
 	}
 
 	@Override
@@ -135,7 +172,7 @@ public class Songbird extends WildBird {
 			if (--rest <= 0) {
 				next(level);
 			} else if (onGround() && act() == 0 && day) {
-				if (random.nextInt(160) == 0) {
+				if (random.nextInt(160) == 0 && bird().sings(SeasonClock.isActive() ? SeasonClock.season() : Season.SUMMER)) {
 					sing(level);
 				} else if (random.nextInt(50) == 0) {
 					act(PECK, 14);
@@ -158,11 +195,6 @@ public class Songbird extends WildBird {
 		}
 		act(SING, bird() == Kind.SWALLOW ? 80 : bird() == Kind.BULLFINCH ? 16 : 40);
 		say(bird().song);
-		for (Player p : level.players()) {
-			if (p instanceof ServerPlayer s && distanceToSqr(p) < 20 * 20 && Deeds.count(s, "songbird/" + bird().id) == 0) {
-				Deeds.event(s, "songbird", bird().id, 1);
-			}
-		}
 	}
 
 	/** One small jump forward, if there is ground. */

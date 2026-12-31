@@ -643,6 +643,166 @@
     ],
     "subtitle": "subtitles.livingseasons.wild.swallow.sing"
   },
+  "wild.great_tit.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/great_tit_sing1",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/great_tit_sing2",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/great_tit_sing3",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/great_tit_sing4",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.great_tit.sing"
+  },
+  "wild.chaffinch.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/chaffinch_sing1",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/chaffinch_sing2",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/chaffinch_sing3",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.chaffinch.sing"
+  },
+  "wild.blackbird.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/blackbird_sing1",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/blackbird_sing2",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/blackbird_sing3",
+        "volume": 0.45,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.blackbird.sing"
+  },
+  "wild.goldfinch.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/goldfinch_sing1",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/goldfinch_sing2",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/goldfinch_sing3",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/goldfinch_sing4",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.goldfinch.sing"
+  },
+  "wild.cardinal.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/cardinal_sing1",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/cardinal_sing2",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/cardinal_sing3",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/cardinal_sing4",
+        "volume": 0.4,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.cardinal.sing"
+  },
+  "wild.sparrow.sing": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/sparrow_sing1",
+        "volume": 0.35,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/sparrow_sing2",
+        "volume": 0.35,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/sparrow_sing3",
+        "volume": 0.35,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.sparrow.sing"
+  },
+  "wild.canada_goose.honk": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/canada_goose_honk1",
+        "volume": 0.6,
+        "attenuation_distance": 90
+      },
+      {
+        "name": "livingseasons:wild/canada_goose_honk2",
+        "volume": 0.6,
+        "attenuation_distance": 90
+      },
+      {
+        "name": "livingseasons:wild/canada_goose_honk3",
+        "volume": 0.6,
+        "attenuation_distance": 90
+      },
+      {
+        "name": "livingseasons:wild/canada_goose_honk4",
+        "volume": 0.6,
+        "attenuation_distance": 90
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.canada_goose.honk"
+  },
   "wild.goose.honk": {
     "sounds": [
       {

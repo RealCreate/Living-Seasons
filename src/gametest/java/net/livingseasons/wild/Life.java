@@ -49,6 +49,7 @@ final class Life {
 		scene("owl", this::owl);
 		scene("stork", this::stork);
 		scene("geese", this::geese);
+		scene("coats", this::coats);
 		WildTest.check(failed.isEmpty(), "failed: " + failed);
 	}
 
@@ -217,7 +218,7 @@ final class Life {
 
 	private void birds() {
 		tree(0, 0, "oak");
-		for (Songbird.Kind kind : Songbird.Kind.values()) {
+		for (Songbird.Kind kind : List.of(Songbird.Kind.ROBIN, Songbird.Kind.BULLFINCH, Songbird.Kind.SWALLOW, Songbird.Kind.SPARROW)) {
 			Songbird b = spawn(WildAnimals.SONGBIRD, 6.5, Y, 6.5);
 			cmd("season set " + (kind == Songbird.Kind.BULLFINCH ? "winter 3" : "summer 3"));
 			server.runOnServer(s -> b.setKind(kind.ordinal()));
@@ -239,6 +240,42 @@ final class Life {
 				b.discard();
 			});
 		}
+	}
+
+	private void coats() {
+		Deer a = spawn(WildAnimals.DEER, 0.5, Y, 0.5), b = spawn(WildAnimals.DEER, 3.5, Y, 2.5);
+		server.runOnServer(s -> {
+			for (var type : WildAnimals.all()) {
+				WildAnimal one = type.create(level, EntitySpawnReason.EVENT);
+				one.setPos(0.5, Y, 0.5);
+				var seen = new java.util.HashSet<Integer>();
+				for (int i = 0; i < 2000; i++) {
+					seen.add(one.anyCoat());
+				}
+				WildTest.check(seen.size() == one.coats().size() && seen.stream().allMatch(c -> c < one.coats().size()), type + " wears " + seen);
+				WildTest.check(!one.getName().getString().contains("entity."), one.getName().getString());
+			}
+			a.setCoat(1);
+			b.setCoat(2);
+			var born = new java.util.HashSet<Integer>();
+			for (int i = 0; i < 60; i++) {
+				born.add(((WildAnimal) a.getBreedOffspring(level, b)).coat());
+			}
+			WildTest.check(born.equals(java.util.Set.of(1, 2)), "young wear " + born);
+			a.setCoat(3);
+			var player = bot.player();
+			for (int i = 0; i < 3; i++) {
+				a.watched(player);
+				b.watched(player);
+			}
+			WildTest.check(net.livingseasons.deeds.Deeds.count(player, "kinds/look") == 2 && net.livingseasons.deeds.Deeds.count(player, "rare_look") == 1, "looks counted wrong");
+			WildTest.check(a.getName().getString().equals("White Stag"), a.getName().getString());
+			var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+			a.saveWithoutId(out);
+			Deer again = WildAnimals.DEER.create(level, EntitySpawnReason.LOAD);
+			again.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+			WildTest.check(again.coat() == 3, "coat lost");
+		});
 	}
 
 	private void owl() {

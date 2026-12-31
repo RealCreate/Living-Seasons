@@ -335,12 +335,17 @@ hedgehog | squirrel | dead_bush | task | Rush Hour in the Garden | Watch a hedge
 hedgehog_curl | hedgehog | cactus | goal | Not Today | Make a hedgehog roll up | wild/curl | sweet_berries x 16
 hedgehog_guard | hedgehog | wheat_seeds | goal | Paid in Slugs | Let a hedgehog look after your field | wild/guarded | bone_meal x 48
 songbird | spot | feather | task | Something in the Leaves | Watch a songbird through a spyglass | spot/songbird | wheat_seeds x 32
-songbirds | songbird | jukebox | challenge | The Whole Choir | Watch a robin, a blue tit, a bullfinch and a swallow through a spyglass | kinds/songbird x 4 | music_disc_relic + cookie x 16
+songbirds | songbird | jukebox | goal | A Quintet in the Oak | Watch five different songbirds through a spyglass | kinds/songbird x 5 | cookie x 16
+songbirds_all | songbirds | music_disc_cat | challenge | The Whole Choir | Watch all ten songbirds through a spyglass | kinds/songbird x 10 | music_disc_relic + cookie x 32
 goose | songbird | feather | task | Honk | Watch a wild goose through a spyglass | spot/wild_goose | wheat x 16
 geese | goose | compass | goal | South, and Don't Dawdle | See a flock of geese cross the sky | wild/flock | arrow x 64
 barn_owl | songbird | hay_block | goal | Two Black Eyes in the Barn | Watch a barn owl through a spyglass | spot/barn_owl | hay_block x 8
 stork | songbird | brick | goal | Good Luck on the Roof | Watch a stork through a spyglass | spot/stork | emerald x 8
 wild_all | bear_den | spyglass | challenge | They Know Your Footsteps | Watch all eight of the wild animals through a spyglass | spot/deer, spot/bear, spot/squirrel, spot/hedgehog, spot/songbird, spot/wild_goose, spot/barn_owl, spot/stork | diamond x 8 + golden_apple x 3
+looks | deer | leather | goal | No Two Alike | Watch ten different coats of wild animals through a spyglass | kinds/look x 10 | emerald x 12
+look_rare | looks | white_wool | challenge | Ghost of the Forest | Watch a white animal or a spirit bear through a spyglass | rare_look | diamond x 4
+looks_all | look_rare | painting | challenge | Someone Should Paint This | Watch 20 different coats of wild animals through a spyglass | kinds/look x 20 | diamond x 12 + golden_apple x 4
+geese_all | goose | egg | goal | Birds of Four Feathers | Watch a greylag, a Canada, a barnacle and a snow goose through a spyglass | look/wild_goose_greylag, look/wild_goose_canada, look/wild_goose_barnacle, look/wild_goose_snow | arrow x 32
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6
