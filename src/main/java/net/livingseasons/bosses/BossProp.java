@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -27,7 +28,8 @@ public class BossProp extends Entity {
 	/** How long thorns and ice stay after they came out. */
 	public static final int STAY = 14;
 
-	private @Nullable SeasonBoss boss;
+	/** Goes when this does. Only a season boss sends crows and grows flowers. */
+	private @Nullable Mob owner;
 	private @Nullable ServerPlayer prey;
 	private int life, hits = 3;
 	private boolean done;
@@ -38,9 +40,9 @@ public class BossProp extends Entity {
 		setNoGravity(true);
 	}
 
-	static @Nullable BossProp add(SeasonBoss boss, Kind kind, Vec3 at, int wait, float size) {
+	public static @Nullable BossProp add(Mob boss, Kind kind, Vec3 at, int wait, float size) {
 		BossProp prop = new BossProp(Bosses.PROP, boss.level());
-		prop.boss = boss;
+		prop.owner = boss;
 		prop.entityData.set(KIND, kind.ordinal());
 		prop.entityData.set(WAIT, wait);
 		prop.entityData.set(SIZE, size);
@@ -81,7 +83,7 @@ public class BossProp extends Entity {
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (boss == null || boss.isRemoved() || boss.isDeadOrDying() || done || tickCount > life) {
+		if (owner == null || owner.isRemoved() || owner.isDeadOrDying() || done || tickCount > life) {
 			if (kind() == Kind.CROW || kind() == Kind.FLOWER) {
 				level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 6, 0.2, 0.2, 0.2, 0.02);
 			}
@@ -90,7 +92,7 @@ public class BossProp extends Entity {
 		}
 		if (kind() == Kind.CROW) {
 			fly(level);
-		} else if (kind() == Kind.FLOWER && tickCount > 30 && tickCount % 10 == 0) {
+		} else if (kind() == Kind.FLOWER && tickCount > 30 && tickCount % 10 == 0 && owner instanceof SeasonBoss boss) {
 			boss.drink(level, this);
 		}
 	}
@@ -106,7 +108,9 @@ public class BossProp extends Entity {
 			Vec3 to = prey.getEyePosition().subtract(0, 0.4, 0).subtract(position());
 			v = v.lengthSqr() < 0.01 ? to.normalize().scale(0.5) : v.scale(0.93).add(to.normalize().scale(0.045)).normalize().scale(0.52);
 			if (to.lengthSqr() < 1.1) {
-				boss.hurt(level, prey, 5);
+				if (owner instanceof SeasonBoss boss) {
+					boss.hurt(level, prey, 5);
+				}
 				done = true;
 			}
 		}

@@ -19,6 +19,11 @@
     "livingseasons:thorn_stag",
     "livingseasons:cinder_giant",
     "livingseasons:hollow_reaper",
-    "livingseasons:frost_matriarch"
+    "livingseasons:frost_matriarch",
+    "livingseasons:keeper_thorn",
+    "livingseasons:keeper_cinder",
+    "livingseasons:keeper_hollow",
+    "livingseasons:keeper_frost",
+    "livingseasons:keeper_closed"
   ]
 }

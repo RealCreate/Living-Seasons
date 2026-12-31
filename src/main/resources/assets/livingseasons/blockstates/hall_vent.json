@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "house=thorn": {
+      "model": "livingseasons:block/hall_vent_thorn"
+    },
+    "house=cinder": {
+      "model": "livingseasons:block/hall_vent_cinder"
+    },
+    "house=hollow": {
+      "model": "livingseasons:block/hall_vent_hollow"
+    },
+    "house=frost": {
+      "model": "livingseasons:block/hall_vent_frost"
+    },
+    "house=closed": {
+      "model": "livingseasons:block/hall_vent_closed"
+    }
+  }
+}

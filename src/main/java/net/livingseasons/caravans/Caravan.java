@@ -484,6 +484,9 @@ final class Caravan {
 		}
 		journey.to().land().wanted().stream().filter(o -> have.add(o.getBaseCostA().getItem())).forEach(offers::add);
 		usual.stream().limit(6).forEach(offers::add);
+		if (net.livingseasons.halls.HallConfig.INSTANCE.halls && net.livingseasons.halls.HallConfig.INSTANCE.maps) {
+			offers.add(Land.hallChart());
+		}
 	}
 
 	static void load(Cart cart, List<Land> lands) {

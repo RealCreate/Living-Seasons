@@ -116,6 +116,46 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
 it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X. [All recipes](recipes.md#season-bosses)
 
+## The halls of the four houses
+
+![The keeper of a Frost Hall](../pictures/hall-frost.jpg)
+
+Before the war every house had a hall of its own, and someone always stayed behind. The halls lie deep under the ground in land that nobody has walked yet, from 800 blocks from the start.
+A ruin on the surface marks the way down. Inside, rooms, traps and riddles are put together anew for every hall, and a hall gets bigger, deeper and harder with [danger](#danger-by-distance).
+
+| | Where | Keeper | How to throw the keeper off balance | What it leaves the first time |
+|---|---|---|---|---|
+| **Thorn Keep** | Forests and jungles | Bramble Knight | Stand behind a column when he throws his hook | **Vine Hook**: pulls you up walls and across gaps |
+| **Cinder Forge** | Deserts, savannas, badlands | Last Smith | Jump over the waves until his hammer is stuck in the floor | **Forge Hammer**: smelts what it mines |
+| **Hollow Crypt** | Swamps, dark forests, pale gardens | Lantern Bearer | Find it in the dark by its lantern, and strike first | **Seeing Lantern**: shows monsters and chests through walls |
+| **Frost Hall** | Snowy lands and peaks | Horn Blower | Get out of the way of the horn, so that it catches nobody | **Frost Horn**: freezes the monsters around you |
+
+<table>
+<tr>
+<td width="33%"><img src="../pictures/hall-thorn.jpg" alt="The Bramble Knight in a Thorn Keep"></td>
+<td width="33%"><img src="../pictures/hall-cinder.jpg" alt="The Last Smith in a Cinder Forge"></td>
+<td width="33%"><img src="../pictures/hall-hollow.jpg" alt="The Lantern Bearer in a Hollow Crypt"></td>
+</tr>
+</table>
+
+- **Finding one.** Caravans sell a **Torn Map**, and robber chiefs drop one now and then. Open it to see the way to the closest hall.
+- **Guards** wake when you step into their room. Further out they wear better armor, up to netherite, for your [rune mill](skills.md#rune-mill).
+- **Traps.** Grates in the floor strike in a beat, row after row. They light up first, and some tiles in between are always safe.
+- **Riddles** open the bars before a treasure room. Turn the season dials until they stand like the mural on a wall in the same hall, or touch the stones in the order in which they light up.
+- **Strongboxes** give every player their own share: runes, food, gems, and what the season boss of that house leaves. Never its heart.
+- **The keeper** waits at the bottom. As long as it has never fallen, the walls of its hall can't be mined. Everyone who helps gets the relic, a seal, runes, diamonds and more.
+- **In its own season** a hall is harder and its strongboxes hold more: Thorn in spring, Cinder in summer, Hollow in fall, Frost in winter.
+- **Every year** a hall that someone woke fills again: guards, riddles, strongboxes and keeper.
+
+### The fifth hall
+
+![The Waymaker in the Hall of the Closed Stones](../pictures/hall-closed.jpg)
+
+Each keeper leaves the seal of its house. All four make a [Fourfold Seal](recipes.md#the-halls). Open it in your hand for a map to the closest **Hall of the Closed Stones**, more than 3,500 blocks out,
+and use it on the gate between the four leaning stones. Down there sits the **Waymaker**, who turned the key for the houses. It takes over the blows of the other four keepers one after another, and what helps against them helps here too.
+
+The first win gives you the **Waymaker's Key**. Hold it and use it to pick any runestone you have woken, also in the Nether and the End. A door opens for fifteen seconds, and friends and tamed animals can walk through with you.
+
 ## The End
 
 <table>

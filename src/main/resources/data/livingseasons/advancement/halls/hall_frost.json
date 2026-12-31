@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/hall","display":{"icon":{"id":"livingseasons:carved_frost_stone"},"title":"Bring a Coat","description":"Go into a Frost Hall","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

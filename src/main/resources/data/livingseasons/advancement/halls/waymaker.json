@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/unsealed","display":{"icon":{"id":"livingseasons:waymakers_key"},"title":"Who Turned the Key","description":"Beat the Waymaker","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

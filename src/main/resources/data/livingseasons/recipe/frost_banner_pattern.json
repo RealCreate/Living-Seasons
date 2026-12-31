@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "livingseasons:carved_frost_stone"
+  ],
+  "result": {
+    "id": "livingseasons:frost_banner_pattern"
+  }
+}

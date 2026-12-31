@@ -11,6 +11,9 @@ Everything here is a spoiler. The guide for players is [guide/quests.md](guide/q
 5. The houses became the four clans: Thorn, Cinder, Hollow and Frost.
 6. Before the stones, people thanked every season at a circle where it came out of the ground: a stag, a giant, a reaper and a mammoth of ice. The houses called them
    to keep them. Nobody has brought an offering since, so they come angry, and stronger every year.
+   In the hall of each house one stayed behind and went on with its task: the knight with the garden, the smith with the iron bands for the stones, the gravedigger with the
+   dead of the forty days, and the horn blower with the signal to come home. Deep below, where the roads of all stones come together, sits the Waymaker who turned the key
+   for the houses. When the First cried out it turned the key back, but it was too late.
 7. The Ender Dragon is a child of the First, chained with crystals to guard the way. Beating it frees it. Setting crystals up again chains it again.
 8. 211 Waymakers went after the First, and 210 went into the End. The Endlings are their descendants.
 9. The last one closed the door from outside, wrote the book, tore out its pages and forgot everything, so that no clan could learn the way. That one is the player.

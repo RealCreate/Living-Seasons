@@ -59,6 +59,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.carving.Carving.init();
 		net.livingseasons.dragonarmor.DragonArmor.init();
 		net.livingseasons.bosses.Bosses.init();
+		net.livingseasons.halls.Halls.init();
 		net.livingseasons.backpack.Backpacks.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();

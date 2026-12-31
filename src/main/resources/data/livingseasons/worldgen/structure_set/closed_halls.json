@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "livingseasons:hall_closed",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 84,
+    "separation": 40,
+    "salt": 265870331,
+    "exclusion_zone": {
+      "other_set": "livingseasons:halls",
+      "chunk_count": 6
+    }
+  }
+}
