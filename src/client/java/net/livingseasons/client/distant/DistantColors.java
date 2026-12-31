@@ -12,9 +12,13 @@ import net.livingseasons.mixin.BiomeAccessor;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.world.Climate;
 import net.livingseasons.world.ClimateZone;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
@@ -42,6 +46,8 @@ import java.util.concurrent.ConcurrentHashMap;
 final class DistantColors {
 	private static final int SNOW = 0xFFF4F9FB;
 	private static final int ICE = 0xFF9DBDF2;
+	/** The average gray of water. */
+	private static final int WATER = 0xFFB0B0B0;
 	private static final int BARE = 0xFF7D6A54;
 	/** Ice from last winter is gone above this temperature, and snow a little earlier. */
 	private static final float THAW = 0.25f;
@@ -56,11 +62,14 @@ final class DistantColors {
 	/** Rivers have the climate of the land around them. The last land biome that was drawn in each 64 by 64 blocks. */
 	private static final Map<Long, Biome> LAND = new ConcurrentHashMap<>();
 
+	private static final Map<Biome, Boolean> BEACHES = new ConcurrentHashMap<>();
+
 	private DistantColors() {
 	}
 
 	static void forget() {
 		LAND.clear();
+		BEACHES.clear();
 	}
 
 	/** Where a thread is in the column of blocks it is drawing, from the top down. */
@@ -163,11 +172,10 @@ final class DistantColors {
 			return ARGB.multiply(grassTexture, SeasonalColors.grass(new Air(climate), pos, climate.getGrassColor(x, z)));
 		}
 		if (state.is(Blocks.ICE) || state.is(ModBlocks.THIN_ICE)) {
-			return temperature > THAW ? ARGB.opaque(climate.getWaterColor()) : normal;
+			return temperature > THAW || !freezes(biome, zone) ? ARGB.multiply(WATER, ARGB.opaque(climate.getWaterColor())) : normal;
 		}
 		if (state.getFluidState().is(Fluids.WATER)) {
-			boolean freezes = ClimateZone.of(biome) == ClimateZone.RIVER ? zone.riversFreeze() : zone.lakesFreeze();
-			return freezes && temperature < -0.05f ? ICE : color;
+			return freezes(biome, zone) && temperature < -0.05f ? ICE : color;
 		}
 		float cover = (Climate.FREEZING - temperature) / PATCHY;
 		if (cover <= 0f || cover < 1f && cover < SeasonalColors.patches(pos, 4)) {
@@ -175,6 +183,16 @@ final class DistantColors {
 		}
 		// The sides of a tree show too, and those stay dark.
 		return state.getBlock() instanceof LeavesBlock ? ARGB.srgbLerp(0.65f, color, SNOW) : SNOW;
+	}
+
+	/** Whether water ever freezes here. The sea at a snowy beach stays open, as on real land. */
+	private static boolean freezes(Biome biome, ClimateZone zone) {
+		return ClimateZone.of(biome) == ClimateZone.RIVER ? zone.riversFreeze() : zone.lakesFreeze() && !BEACHES.computeIfAbsent(biome, DistantColors::isBeach);
+	}
+
+	private static boolean isBeach(Biome biome) {
+		ClientLevel level = Minecraft.getInstance().level;
+		return level != null && level.registryAccess().lookupOrThrow(Registries.BIOME).wrapAsHolder(biome).is(BiomeTags.IS_BEACH);
 	}
 
 	/** Leaves and grass in the color of the season. */
