@@ -1,5 +1,7 @@
 package net.livingseasons.bosses;
 
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.deeds.Deeds;
@@ -86,6 +88,7 @@ public abstract class SeasonBoss extends Monster {
 
 	public final BossKind kind;
 	private final ServerBossEvent bar;
+	private final Helpers helpers;
 	private final Set<UUID> fighters = new LinkedHashSet<>();
 	private final Map<UUID, Long> struck = new HashMap<>();
 	private final List<Mark> marks = new ArrayList<>();
@@ -106,6 +109,7 @@ public abstract class SeasonBoss extends Monster {
 		this.kind = kind;
 		bar = new ServerBossEvent(Mth.createInsecureUUID(random), Component.translatable("entity.livingseasons." + kind.id), kind.bar, BossEvent.BossBarOverlay.NOTCHED_6);
 		bar.setDarkenScreen(true);
+		helpers = new Helpers(bar);
 		xpReward = 400;
 		setPersistenceRequired();
 	}
@@ -250,6 +254,10 @@ public abstract class SeasonBoss extends Monster {
 		if (tickCount % 10 == 0) {
 			group = Math.clamp(players.size(), Math.max(1, group - (tickCount % 1200 == 0 ? 1 : 0)), 8);
 			bar(players);
+			List<BossProp> called = level.getEntitiesOfClass(BossProp.class, getBoundingBox().inflate(64), p -> p.helps(this));
+			helpers.look(Helper.FLOWER, called.stream().filter(p -> p.kind() == BossProp.Kind.FLOWER).toList());
+			helpers.look(Helper.CROW, called.stream().filter(p -> p.kind() == BossProp.Kind.CROW).toList());
+			helpers.tell(false);
 		}
 		if (getTarget() == null || !(getTarget() instanceof ServerPlayer now) || !players.contains(now) || tickCount % 200 == 0) {
 			setTarget(players.isEmpty() ? null : players.get(random.nextInt(players.size())));

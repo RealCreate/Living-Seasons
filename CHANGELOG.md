@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.89.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Every boss has a boss bar of its own**: antlers for the Thorn Stag, scythes for the Hollow Reaper, a great key for the Waymaker, dragon heads for the Ender Dragon. Armies march under the banners of their clan, warlords under skulls. The bar of the elder dragon changes with its breath.
+- **Helpers have marks below the bar**, and a mark goes dark when its helper falls: flowers, crows, hall guards, shardlings, end crystals, phantoms and every raider. Crystal closes over the bar of the Crystal Colossus while nothing can hurt it.
+- A hit leaves a light in the bar for a moment. With several bosses at once the first bar is big and the others are slim.
+- Works on servers, and everyone in the fight sees the same. `bossBars` brings back Minecraft's bars.
+- Three new advancements.
+
 ## 1.88.0
 
 For Minecraft 26.4.1. Works in worlds you already have.
