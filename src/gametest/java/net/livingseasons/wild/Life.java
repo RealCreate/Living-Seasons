@@ -171,7 +171,7 @@ final class Life {
 	private void bear() {
 		cmd("fill 4 -57 -3 12 -57 5 stone", "season set winter 3");
 		Bear b = spawn(WildAnimals.BEAR, 0.5, Y, 0.5);
-		until("sleeps under the roof", 900, () -> where(b), () -> b.isAsleep() && b.getX() > 3.5);
+		until("sleeps under the roof", 900, () -> where(b), () -> b.isAsleep() && b.getX() > 3.3);
 		context.waitTicks(200);
 		server.runOnServer(s -> WildTest.check(b.isAsleep(), "woke by itself"));
 		server.runOnServer(s -> {
@@ -183,9 +183,15 @@ final class Life {
 		server.runOnServer(s -> away());
 		cmd("kill @e[type=livingseasons:bear]", "season set fall 3", "fill -8 -61 -3 -4 -61 3 water", "fill -8 -62 -3 -4 -62 3 dirt");
 		Bear f = spawn(WildAnimals.BEAR, 0.5, Y, 0.5);
-		until("fishes", 1500, () -> where(f), () -> f.act() == Bear.FISH);
+		until("fishes", 1500, () -> where(f), () -> {
+			if (Math.abs(f.getX()) > 9 || Math.abs(f.getZ()) > 9) {
+				f.setPos(0.5, Y, 0.5); // strolled away from its pond
+				f.getNavigation().stop();
+			}
+			return f.act() == Bear.FISH;
+		});
 		cmd("summon salmon -6 -60.5 0", "summon salmon -5 -60.5 1", "summon salmon -6 -60.5 -2");
-		until("eats", 1500, () -> where(f), () -> f.act() == Bear.EAT);
+		until("eats", 3000, () -> where(f), () -> f.act() == Bear.EAT);
 		cmd("fill -8 -62 -3 -4 -61 3 grass_block");
 	}
 

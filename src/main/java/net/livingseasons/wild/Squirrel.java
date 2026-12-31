@@ -241,9 +241,8 @@ public class Squirrel extends WildAnimal {
 
 	/** The nearest tree one can climb. */
 	private boolean findTree(ServerLevel level) {
-		for (int i = 0; i < 30; i++) {
-			int far = 2 + i / 4;
-			BlockPos p = blockPosition().offset(random.nextInt(far * 2 + 1) - far, random.nextInt(3) - 1, random.nextInt(far * 2 + 1) - far);
+		for (BlockPos near : BlockPos.withinBoxByManhattanDistance(blockPosition(), 10, 1, 10)) {
+			BlockPos p = near.immutable();
 			if (!level.hasChunkAt(p) || !level.getBlockState(p).is(BlockTags.LOGS)) {
 				continue;
 			}

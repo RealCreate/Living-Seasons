@@ -278,11 +278,11 @@ public class Bear extends WildAnimal {
 				return false;
 			}
 			wait = 40;
-			den = isDen(level(), blockPosition()) ? blockPosition() : null;
-			for (int i = 0; den == null && i < 40; i++) {
-				BlockPos p = blockPosition().offset(random.nextInt(25) - 12, random.nextInt(7) - 3, random.nextInt(25) - 12);
+			den = null;
+			for (BlockPos p : BlockPos.withinBoxByManhattanDistance(blockPosition(), 12, 3, 12)) {
 				if (level().hasChunkAt(p) && isDen(level(), p)) {
-					den = p;
+					den = p.immutable();
+					break;
 				}
 			}
 			return den != null;
@@ -302,7 +302,7 @@ public class Bear extends WildAnimal {
 
 		@Override
 		public void stop() {
-			if (!isAsleep() && calm <= 0 && getTarget() == null && den != null && den.closerToCenterThan(position(), 1.4)) {
+			if (!isAsleep() && calm <= 0 && getTarget() == null && den != null && den.closerToCenterThan(position(), 2)) {
 				sleep();
 			}
 		}
@@ -310,7 +310,7 @@ public class Bear extends WildAnimal {
 
 	/** Dry ground with room for a bear and something solid above. */
 	static boolean isDen(Level level, BlockPos p) {
-		return level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && isCovered(level, p)
+		return isCovered(level, p) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)
 			&& net.minecraft.core.Direction.Plane.HORIZONTAL.stream().allMatch(d -> isCovered(level, p.relative(d)))
 			&& BlockPos.betweenClosedStream(p.offset(-1, 0, -1), p.offset(1, 1, 1)).allMatch(q -> level.getBlockState(q).getCollisionShape(level, q).isEmpty() && level.getFluidState(q).isEmpty())
 			&& !level.canSeeSky(p);
@@ -331,7 +331,7 @@ public class Bear extends WildAnimal {
 			if (full > 0 || isBaby() || act() != 0 || getTarget() != null || random.nextInt(20) != 0) {
 				return false;
 			}
-			for (int i = 0; i < 60; i++) {
+			for (int i = 0; i < 120; i++) {
 				BlockPos p = blockPosition().offset(random.nextInt(29) - 14, random.nextInt(9) - 5, random.nextInt(29) - 14);
 				if (!level().hasChunkAt(p)) {
 					continue;
@@ -392,11 +392,11 @@ public class Bear extends WildAnimal {
 				swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
 				playSound(SoundEvents.PLAYER_SPLASH, 0.5f, 1.2f);
 				level.sendParticles(ParticleTypes.SPLASH, at.getX() + 0.5, at.getY() + 0.9, at.getZ() + 0.5, 30, 0.4, 0.1, 0.4, 0.1);
-				AbstractFish fish = level.getNearestEntity(AbstractFish.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight(), Bear.this, getX(), getY(), getZ(), around(4, 3));
+				AbstractFish fish = level.getNearestEntity(AbstractFish.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight(), Bear.this, getX(), getY(), getZ(), around(6, 3));
 				if (fish != null) {
 					fish.discard(); // straight into its mouth
 				}
-				berries = fish == null && random.nextInt(3) > 0; // nothing caught
+				berries = fish == null && random.nextBoolean(); // nothing caught
 			} else if (act() == FISH && actLeft() == 1 && !berries) {
 				act(EAT, 60);
 				net.livingseasons.deeds.Deeds.near(level, blockPosition(), 24, "wild/fishing");
