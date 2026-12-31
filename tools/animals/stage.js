@@ -5,7 +5,7 @@ import * as M from './moves.js';
 
 const W = innerWidth, H = innerHeight;
 const gl = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; document.body.prepend(gl.domElement);
-let scene, cam, step, sun;
+let scene, cam, step, sun, herd = [];
 const rand = s => () => { s = s * 1664525 + 1013904223 >>> 0; return s / 4294967296; };
 const cap = document.getElementById('cap');
 
@@ -29,7 +29,7 @@ function block(x, y, z, w, h, d, mat, shade = true) { // a box of blocks, its te
 }
 let mats;
 function world(season, o = {}) {
-	const L = LOOK[season]; scene = new T.Scene(); cam = new T.PerspectiveCamera(o.fov || 34, W / H, .05, 300); cap.innerHTML = ''; document.querySelectorAll('.tag').forEach(e => e.remove());
+	const L = LOOK[season]; herd = []; scene = new T.Scene(); cam = new T.PerspectiveCamera(o.fov || 34, W / H, .05, 300); cap.innerHTML = ''; document.querySelectorAll('.tag').forEach(e => e.remove());
 	const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#' + L.sky[0].toString(16).padStart(6, 0)); gr.addColorStop(.75, '#' + L.sky[1].toString(16).padStart(6, 0)); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
 	scene.background = new T.CanvasTexture(c); scene.background.colorSpace = T.SRGBColorSpace; scene.fog = new T.Fog(L.sky[1], o.fog?.[0] || 22, o.fog?.[1] || 75);
 	scene.add(new T.HemisphereLight(0xdfeeff, season === 'winter' ? 0xcfd8e2 : 0x8a7a5a, 1.75));
@@ -55,7 +55,7 @@ function world(season, o = {}) {
 const look = (x, y, z, tx, ty, tz) => { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); sun.target.position.set(tx, ty, tz); sun.position.set(tx + 9, ty + 17, tz + 11); };
 const say = (a, b) => { cap.innerHTML = `${a}<small>${b}</small>`; };
 const tag = (text, x, y) => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = text; e.style.left = x * W + 'px'; e.style.top = y * H + 'px'; document.body.append(e); };
-const add = async (...k) => { const a = await Animal.load(...k); scene.add(a.root); return a; };
+const add = async (...k) => { const a = await Animal.load(...k); scene.add(a.root); herd.push(a); return a; };
 const E = -PI / 2; // walks towards high x
 function puffs(n, color, size) { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .55, depthWrite: false }); return Array.from({ length: n }, () => { const p = new T.Mesh(new T.BoxGeometry(size, size, size), m); p.visible = false; scene.add(p); return p; }); }
 
@@ -100,7 +100,7 @@ const shots = {
 	async hedgehog() {
 		world('summer', { seed: 9, fov: 22, free: (x, z, m) => Math.abs(z) < 1 + m || z > 0 }); const a = await add('hedgehog'); say('Hedgehog', 'eats what harms your crops, and rolls up when scared');
 		const stop = 2.0;
-		step = t => { const x = (Math.min(t, stop) - stop) * .55; a.at(x, 0, 0, E - .45); a.root.position.z = -x * -.27 * 0; const k = hold(t, stop + .15, stop + .5, 4.4, 5.1);
+		step = t => { const x = (Math.min(t, stop) - stop) * .55; a.at(x, 0, 0, E - .45); a.root.position.z = -x * -.27 * 0; const k = hold(t, stop + .15, stop + .65, 4.3, 5.1);
 			a.root.rotation.y = E - .35; a.root.position.set(x * cos(.35), 0, -x * sin(-.35) * 1); t < stop ? M.hedgehogWalk(a, t) : M.hedgehogCurl(a, t, k); look(.9, .75, 2.9, a.root.position.x * .6 + .02, .2, a.root.position.z * .6); };
 	},
 	async robin() {
@@ -133,7 +133,7 @@ const shots = {
 	},
 	async owl() {
 		world('dusk', { seed: 15, fov: 26, free: (x, z, m) => Math.abs(z) < 2 + m || z > 0 }); block(-.5, 0, -.5, 1, .9, 1, mats.plank).scale.set(.3, 1, .3); for (const x of [-4, 4]) block(x - .5, 0, -.5, 1, .9, 1, mats.plank).scale.set(.3, 1, .3); for (const y of [.35, .7]) block(-4, y, -.06, 8, .16, .12, mats.plank);
-		const a = await add('barn_owl'); say('Barn owl', 'hunts at night without a sound, and nests in barns');
+		const a = await add('barn_owl'); say('Barn owl', 'screeches at night, but flies without a sound');
 		const go = 2.7;
 		step = t => { const lk = 2.3 * hold(t, .35, .75, 1.35, 1.75) - .5 * hold(t, 1.9, 2.1, 2.5, 2.65), bob = sin((t - 1.9) * 11) * hold(t, 1.85, 1.95, 2.35, 2.5);
 			if (t < go) { M.owlSit(a, t, lk, .3 * hold(t, .9, 1.05, 1.2, 1.35), bob); a.at(0, .9, 0, PI + .45); const c = hold(t, 2.45, 2.65, 2.69, 2.7); a.move('body', 0, .7 * c); look(.8, 1.35, 3.6, .05, 1.2, 0); }
@@ -163,7 +163,7 @@ const shots = {
 	},
 };
 window.shot = async (n, arg) => { await shots[n](arg); };
-window.frame = t => { step(t); gl.render(scene, cam); };
+window.frame = t => { step(t); herd.forEach(a => a.settle()); gl.render(scene, cam); };
 window.ready = true;
 // How far a standing foot slips, in blocks, at worst: must stay near zero.
 window.slip = async (name, move, speed) => { world('summer'); const a = await add(name); let worst = 0; const last = {};

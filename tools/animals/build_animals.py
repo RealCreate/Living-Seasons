@@ -120,16 +120,52 @@ SIDES = (("left", 1), ("right", -1))
 DARK, GLINT = rgb("15100d"), rgb("e9eef2")
 
 
-def legs(a, who, x, y, z, upper, lower, foot, ul, ll, parent, back=0.0):
-    """A leg of three parts. upper, lower and foot are (width, height, depth); ul and ll how far apart the joints are."""
+def legs(a, who, x, y, z, upper, lower, foot, ul, ll, parent, haunch=None):
+    """A leg of three parts. upper, lower and foot are (width, height, depth); ul and ll how far apart the joints are.
+    The haunch (width, height, depth, how far it sits up and back) hides the top of the leg and only follows it a little."""
     for side, s in SIDES:
         n = f"{side}_{who}"
+        if haunch:
+            w, h, d, up, back = haunch
+            a.part(n + "_haunch", (x * s, y + up, z + back), parent)
+            a.box((x * s - w / 2, y + up - h + 2, z + back - d / 2), (w, h, d), .1)
         a.part(n, (x * s, y, z), parent)
-        a.box((x * s - upper[0] / 2, y - ul - 1, z - upper[2] / 2 + back), (upper[0], upper[1], upper[2]))
+        a.box((x * s - upper[0] / 2, y - ul - 1, z - upper[2] / 2), upper, 0.05)
         a.part(n + "_low", (x * s, y - ul, z), n)
         a.box((x * s - lower[0] / 2, y - ul - ll, z - lower[2] / 2), lower, 0.02)
         a.part(n + "_foot", (x * s, y - ul - ll, z), n + "_low")
         a.box((x * s - foot[0] / 2, y - ul - ll - foot[1] / 2, z + lower[2] / 2 - foot[2]), foot, 0.06)
+
+
+def ball(a, name, radius, at, parent=None, squash=(1, 1, 1), step=2):
+    """Round, out of flat layers that are eight-cornered."""
+    if name:
+        a.part(name, at, parent)
+    y = -radius
+    while y < radius - .01:
+        r = math.sqrt(max(0, radius ** 2 - (abs(y + step / 2)) ** 2)) + .25
+        for wide, deep in ((1, .5), (.86, .86), (.5, 1)):
+            w, d = max(1, round(2 * r * wide * squash[0])), max(1, round(2 * r * deep * squash[2]))
+            a.box((at[0] - w / 2, at[1] + y * squash[1], at[2] - d / 2), (w, max(1, round(step * squash[1])), d), .01 if wide == 1 else 0)
+        y += step
+
+
+def spines(a, name, parent, at, radii, count, lean, keep=lambda x, y, z: True):
+    """Spines all over an egg, evenly spread. lean lays them back."""
+    n = 0
+    for i in range(count):
+        y = 1 - 2 * (i + .5) / count
+        r, t = math.sqrt(1 - y * y), i * 2.39996
+        x, z = r * math.cos(t), r * math.sin(t)
+        if not keep(x, y, z):
+            continue
+        dx, dy, dz = x, y, z + lean
+        l = math.sqrt(dx * dx + dy * dy + dz * dz)
+        dx, dy, dz = dx / l, dy / l, dz / l
+        p = (at[0] + x * radii[0], at[1] + y * radii[1], at[2] + z * radii[2])
+        a.part(f"{name}_{n}", p, parent, (math.degrees(math.asin(dy)), math.degrees(math.atan2(dx, dz)), 0))
+        a.box((p[0] - .5, p[1] - .5, p[2] - 1), (1, 1, 3), -.22)
+        n += 1
 
 
 # ---------------------------------------------------------------- deer
@@ -173,8 +209,8 @@ def deer(folder):
                 for i, (x, z, n) in enumerate(((34, 22, 4), (-26, 10, 5), (6, -34, 4))):
                     a.part(f"{side}_crown_{i}", (1.5 * s, 44, -9.5), side + "_beam", (x, 0, z * s))
                     a.box((1.5 * s - .5, 44, -10), (1, n, 1), -.03 * i)
-        legs(a, "front", 2.6, 16, -8, (3, 9, 4), (2, 8, 2), (2, 2, 3), 7.5, 7.5, "chest")
-        legs(a, "hind", 2.6, 17, 7.5, (4, 10, 6), (2, 8, 3), (2, 2, 3), 8, 8, "rump")
+        legs(a, "front", 2.6, 15, -8, (2, 8, 3), (2, 8, 2), (2, 2, 3), 6.6, 7.4, "chest", (3, 8, 5, 2, 0))
+        legs(a, "hind", 2.6, 15.5, 7.6, (2, 8, 4), (2, 8, 2), (2, 2, 3), 7, 7.8, "rump", (4, 10, 7, 3, 0))
 
         def paint(p, skin):
             winter = skin == "_winter"
@@ -201,13 +237,17 @@ def deer(folder):
                 if p.side and p.at(29, -13):
                     return p.fur(*pale)
                 return p.fur(*(dark if p.up and p.ax < 1 else coat))
-            if k.endswith("_low"):
-                return p.fur(*(dark if p.y < 6 else coat))
+            if "hind_haunch" in k and p.back and p.y > 13:
+                return p.fur("e6d6b8", "f1e5cb", "f8efdb")
+            if k in ("chest", "rump") and p.y < 14 and p.c < .5:
+                return p.fur("a87a52", "b88a62")
+            if "front" in k or "hind" in k:
+                return p.fur(*(dark if p.y < 5.5 + 5 * p.c else coat), bias=-.12 if p.y < 10 else 0)
             if k == "tail":
                 return p.fur("f0e6d2", "fbf5e8") if p.back is False and p.front else p.fur(*coat, bias=-.2)
             if k == "rump" and p.back and p.y > 14.5 and p.ax < 3.6 or (k == "rump" and p.z > 9.6 and 15 < p.y < 21 and p.side):
                 return p.fur("e6d6b8", "f1e5cb", "f8efdb")
-            if p.down or (k in ("chest", "rump") and p.y < 12.9 + .6 * p.c):
+            if p.down:
                 return p.fur(*pale)
             if name == "fawn" and k in ("chest", "rump") and p.y > 14 and rnd(int(p.y // 2), int((p.z + 40) // 2), 3 if p.x > 0 else 4) > .55 and int(p.y) % 2 and int(p.z + 40) % 2:
                 return rgb("f3e6cc")
@@ -243,8 +283,8 @@ def bear(folder):
     for side, s in SIDES:
         a.part(side + "_ear", (3.8 * s, 21, -17), "head", (0, -12 * s, 14 * s))
         a.box((3.8 * s - 1.5, 21, -17.5), (3, 3, 2))
-    legs(a, "front", 4.3, 13, -8, (6, 9, 7), (5, 6, 5), (6, 2, 8), 6, 6, "chest")
-    legs(a, "hind", 4.3, 13, 8, (6, 9, 8), (5, 6, 5), (6, 2, 8), 6, 6, "rump")
+    legs(a, "front", 4.3, 12, -8, (5, 7, 6), (5, 6, 5), (6, 2, 7), 5.4, 5.7, "chest", (6, 10, 8, 3, 0))
+    legs(a, "hind", 4.3, 12, 8, (5, 7, 6), (5, 6, 5), (6, 2, 7), 5.4, 5.9, "rump", (6, 11, 10, 4, 0))
 
     def paint(p, skin):
         coat, dark = ("4a2e1c", "553622", "613f28", "6e4930"), ("2f1d13", "382317", "42291b")
@@ -268,10 +308,8 @@ def bear(folder):
             return p.fur(*coat, bias=.12)
         if k.endswith("ear"):
             return p.fur("2a1a11", "35211a") if p.front and p.y < 23 and abs(p.ax - 3.8) < 1 else p.fur(*coat)
-        if k.endswith("_low"):
-            return p.fur(*dark, bias=(p.y - 3) * .08)
         if "front" in k or "hind" in k:
-            return p.fur(*(coat if p.y > 9 + 2 * p.c else dark))
+            return p.fur(*(coat if p.y > 6 + 6 * p.c else dark), bias=(p.y - 9) * .04)
         if p.up and p.y > 22:
             return p.fur(*light, bias=.1)
         return p.fur(*coat, bias=(p.y - 15) * .035)
@@ -336,19 +374,12 @@ def hedgehog(folder):
     a.part("body", (0, 5, 0))
     a.box((-4, 1.5, -5), (8, 6, 11))
     a.part("coat", (0, 5, 0), "body")
-    a.box((-5, 3, -4), (10, 7, 11), .1)
-    # Rows of spines that stand out all around.
-    n = 0
-    for z in (-4, -1.5, 1, 3.5, 6):
-        a.part(f"row_{n}", (0, 9.8, z), "coat", (-52, 0, 0))
-        a.box((-5, 9.8, z), (10, 3, 0))
-        n += 1
-        for side, s in SIDES:
-            a.part(f"{side}_row_{n}", (4.9 * s, 9.6, z), "coat", (0, -42 * s, 0))
-            a.box((4.9 * s + (0 if s > 0 else -3), 3.2, z), (3, 7, 0))
-        n += 1
-    a.part("back_row", (0, 9, 7), "coat", (25, 0, 0))
-    a.box((-5, 4, 7), (10, 6, 2), .05)
+    a.box((-5, 3, -4), (10, 5, 10))
+    a.box((-4, 7.5, -4), (8, 2, 10))
+    a.box((-3, 9, -3), (6, 1, 8))
+    a.box((-4, 3, 5), (8, 5, 2))
+    a.box((-4, 5, -5), (8, 4, 2))
+    spines(a, "spine", "coat", (0, 5.2, .8), (5.1, 4.6, 6.2), 170, .75, lambda x, y, z: y > -.25 and z > -.86)
     a.part("head", (0, 5, -4), "body")
     a.box((-3, 2.2, -8), (6, 5, 4), .1)
     a.box((-1.5, 2.6, -11), (3, 3, 3))
@@ -358,16 +389,10 @@ def hedgehog(folder):
         a.box((2.4 * s - 1, 6.4, -6.5), (2, 2, 1))
     legs(a, "front", 2.4, 3, -2.5, (2, 2, 2), (2, 1, 2), (2, 1, 3), 1, 1.5, "body")
     legs(a, "hind", 2.4, 3, 3.5, (2, 2, 2), (2, 1, 2), (2, 1, 3), 1, 1.5, "body")
-    # What is left to see when it rolls up: a ball in two crossed blocks, so that it looks round.
-    a.part("ball", (0, 6, 0))
-    a.box((-5, 1, -5), (10, 10, 10))
-    a.box((-6, 2.5, -4), (12, 7, 8))
-    a.box((-4, 2.5, -6), (8, 7, 12))
-    a.box((-4, 0, -4), (8, 12, 8))
-    for i in range(12):
-        t = i * 30
-        a.part(f"ball_{i}", (0, 6, 0), "ball", (0, t, 0))
-        a.box((-1.5, 1.5 + (i % 3) * .7, 4.5), (3, 8, 3))
+    # What is left to see when it rolls up.
+    ball(a, "ball", 6, (0, 6, 0))
+    pivots = a.pivots
+    spines(a, "ball_spine", "ball", (0, 6, 0), (5.9, 5.9, 5.9), 130, .25)
 
     def paint(p, skin):
         k = p.part
@@ -384,18 +409,11 @@ def hedgehog(folder):
             return p.fur("8a6c50", "977859")
         if "foot" in k or "low" in k:
             return p.fur("7a5a42", "87664c")
-        if "row" in k or k.startswith("ball_"):
-            u = (p.x if abs(p.n[2]) > .5 or p.up or p.down else p.z) + 40
-            if "row" in k and k != "back_row" and p.r > .82:
-                return None
-            if k.startswith("ball_"):
-                if (int(u * 2) + int(p.y)) % 2 and p.r > .25:
-                    return None
-            tip = (p.y > 11.7) if k.startswith("row") else (p.ax > 6.6 if "_row" in k and k != "back_row" else p.r > .6)
-            return p.fur("e2d2b0", "efe3c6") if tip and p.r > .55 else p.fur("3a2a20", "5b4433", "8a6d50")
+        if "spine" in k:
+            z = p.z - pivots[k][2]
+            return p.fur("efe2c2", "f7eed6") if z > 1 else p.fur("8d7050", "a08360") if z > 0 else p.fur("33251c", "443327")
         if k in ("coat", "ball"):
-            m = (int(p.x + p.y + 40) + int(p.z + 40)) % 3
-            return p.fur("d9c6a0", "c3ad86") if m == 0 and p.r > .35 else p.fur("2c2019", "3a2b21", "4b382b", "6a523d")
+            return p.fur("2a1e17", "35271d", "433226", "56412f")
         return p.fur(*face, bias=-.2)
     a.save(folder, paint)
 
@@ -695,8 +713,8 @@ def cow(folder):
         a.box((2.8 * s - .5, 23, -12), (1, 3, 1), .15)
         a.part(side + "_horn_tip", (2.8 * s, 26, -11.5), side + "_horn", (22, 0, -48 * s))
         a.box((2.8 * s - .5, 25.8, -12), (1, 3, 1), -.1)
-    legs(a, "front", 3.3, 13, -5, (4, 8, 5), (3, 6, 3), (3, 2, 4), 6, 6, "chest")
-    legs(a, "hind", 3.5, 14, 6.5, (4, 9, 6), (3, 7, 3), (3, 2, 4), 6.5, 6.5, "rump")
+    legs(a, "front", 3.2, 12.5, -5, (3, 7, 4), (3, 6, 3), (3, 2, 4), 5.6, 5.9, "chest", (4, 8, 6, 3, 0))
+    legs(a, "hind", 3.7, 13, 6.5, (3, 7, 4), (3, 6, 3), (3, 2, 4), 6, 6.2, "rump", (4, 10, 7, 4, .3))
 
     def paint(p, skin):
         k = p.part
@@ -726,12 +744,12 @@ def cow(folder):
             return p.fur(*pink) if p.front and 4.2 < p.ax < 6.6 and p.y > 21.5 else p.fur(*dark)
         if k == "tail_tip":
             return p.fur(*dark, bias=-.1)
-        if k.endswith("_low"):
-            return p.fur(*(white if p.y < 5 + 2 * p.c else brown))
+        if ("front" in k or "hind" in k) and p.y < 12:
+            return p.fur(*(white if p.y < 3 + 3.5 * p.c else brown), bias=(p.y - 9) * .03)
         patch = soft(p.x if not p.side else p.x * .4, p.y, p.z, 5.2, 11)
-        if (patch > .56 and p.z > -6 and "leg" not in k and k in ("chest", "rump")) or p.down or p.y < 12.2 and k in ("chest", "rump"):
+        if (patch > .56 and p.z > -6 and (k in ("chest", "rump") or "haunch" in k and p.y > 11)) or p.down:
             return p.fur(*white)
-        return p.fur(*(dark if p.y < 13 else brown), bias=(p.y - 17) * .03)
+        return p.fur(*brown, bias=(p.y - 17) * .03)
     a.save(folder, paint)
 
 

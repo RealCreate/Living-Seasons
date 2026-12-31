@@ -69,13 +69,18 @@ export class Animal {
 		const v = new T.Vector3(x, y, z).applyMatrix4(this.flip.matrixWorld);
 		up.parent.worldToLocal(v).sub(up.position);
 		const side = Math.atan2(-v.x, v.y); // legs spread a little to reach a foot beside them
-		const vy = Math.hypot(v.x, v.y), L = clamp(Math.hypot(vy, v.z), Math.abs(a - b) + .5, a + b - .02), phi = Math.atan2(v.z, vy);
+		const vy = Math.hypot(v.x, v.y), far = Math.hypot(vy, v.z), reach = (a + b) * .9995;
+		// A leg that is almost straight stretches by a hair, instead of bending at the knee whenever the body passes over the foot.
+		const L = clamp(far, Math.abs(a - b) + .5, reach), phi = Math.atan2(v.z, vy);
+		up.scale.y = clamp(far / reach, 1, 1.14);
 		const A = Math.acos(clamp((a * a + L * L - b * b) / (2 * a * L), -1, 1)), K = PI - Math.acos(clamp((a * a + b * b - L * L) / (2 * a * b), -1, 1));
 		const s = forward ? -1 : 1;
 		up.rotation.set(phi + s * A, 0, side); low.rotation.set(-s * K, 0, 0);
 		let sum = 0; for (let g = low; g && g !== this.flip; g = g.parent) sum += g.rotation.x;
 		ft.rotation.set(pitch - sum, 0, 0);
 	}
+	/** Shoulders and thighs follow their legs, but only part of the way. */
+	settle() { for (const n in this.p) if (n.endsWith('_haunch')) { const l = this.p[n.slice(0, -7)]; this.p[n].rotation.set(l.rotation.x * .42, l.rotation.y * .5, l.rotation.z * .5); } }
 	/** Where a foot stands when the animal just stands. */
 	stand(leg) {
 		let x = 0, y = 0, z = 0;
@@ -94,7 +99,7 @@ export class Animal {
 				// Leaves and lands at the speed of the ground.
 				const m = S * (1 - o.duty) / o.duty, h = v * v * (3 - 2 * v);
 				dz = S / 2 - S * h + m * (v * (1 - v) * (1 - v)) + m * (v * v * (v - 1));
-				lift = amount * o.lift * sin(PI * Math.pow(v, .85)) + amount * .8 * (1 - ease(v, 0, .3)); pitch = amount * (mix(.5, 1.15, sin(PI * v)) * (1 - v) - .15 * sin(PI * v));
+				lift = amount * o.lift * sin(PI * Math.pow(v, .85)) + amount * .8 * (1 - ease(v, 0, .3)); pitch = amount * (mix(.5, .95, sin(PI * v)) * (1 - v) - .12 * sin(PI * v));
 			}
 			this.foot(leg, x, y - lift, z + dz + (front ? o.front || 0 : o.hind || 0), pitch, front);
 		});

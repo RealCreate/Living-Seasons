@@ -5,13 +5,13 @@ const breath = (a, t, k = 1, part = 'chest') => { const s = 1 + .012 * k * sin(t
 const flick = (t, every, at, len = .22) => { const u = frac(t / every) * every - at; return u > 0 && u < len ? sin(u / len * PI) : 0; };
 
 export function deerWalk(a, t, speed = 1.35, amount = 1) {
-	a.reset(); const c = 1.15, w = t / c * 2 * PI;
-	a.move('body', 0, .35 * cos(w * 2) * amount + .25); a.turn('body', .012 * sin(w * 2) * amount, 0, .022 * sin(w) * amount);
+	a.reset(); const c = .98, w = t / c * 2 * PI;
+	a.move('body', 0, .35 * cos(w * 2) * amount + .1); a.turn('body', .012 * sin(w * 2) * amount, 0, .022 * sin(w) * amount);
 	a.turn('chest', 0, .035 * sin(w) * amount, 0); a.turn('rump', 0, -.045 * sin(w) * amount, 0);
 	a.turn('neck', .07 * sin(w * 2 + .6) * amount + .05); a.turn('neck_top', -.03 * sin(w * 2 + .3)); a.turn('head', -.06 * sin(w * 2 + .2) * amount - .02);
 	a.both((s, k) => a.turn(s + '_ear', .5 * flick(t + k * .35, 2.3, 1.2), k * .5 * flick(t + k * .4, 3.1, .5), 0));
 	a.turn('tail', .15 + .1 * sin(w * 2), .7 * flick(t, 1.9, .8, .5) * sin(t * 26));
-	a.gait(t, speed, { cycle: c, duty: .64, lift: 3.2, phases: WALK }, amount);
+	a.gait(t, speed, { cycle: c, duty: .64, lift: 2.3, phases: WALK }, amount);
 }
 /** A long bounding run: both hind legs push, the back stretches, all four gather below. */
 export function deerRun(a, t, speed = 8.5) {
@@ -37,12 +37,12 @@ export function deerStand(a, t, graze = 0) {
 }
 
 export function bearWalk(a, t, speed = 1.15) {
-	a.reset(); const c = 1.45, w = t / c * 2 * PI;
-	a.move('body', .5 * sin(w), .3 * cos(w * 2) + .25); a.turn('body', .015 * sin(w * 2), 0, .055 * sin(w));
+	a.reset(); const c = 1.18, w = t / c * 2 * PI;
+	a.move('body', .5 * sin(w), .3 * cos(w * 2) + .1); a.turn('body', .015 * sin(w * 2), 0, .055 * sin(w));
 	a.turn('chest', 0, .06 * sin(w), .03 * sin(w + .6)); a.turn('rump', 0, -.08 * sin(w), -.04 * sin(w));
 	a.turn('neck', .16 + .05 * sin(w * 2 + .5), -.09 * sin(w)); a.turn('head', -.02 + .04 * sin(w * 2), -.08 * sin(w), -.05 * sin(w)); a.turn('jaw', .06 + .05 * sin(w * 2));
 	a.both((s, k) => a.turn(s + '_ear', 0, 0, k * .3 * flick(t + k * .3, 2.7, .9)));
-	a.gait(t, speed, { cycle: c, duty: .66, lift: 2.8, phases: WALK });
+	a.gait(t, speed, { cycle: c, duty: .66, lift: 2.2, phases: WALK });
 }
 /** Rises on its hind legs, sniffs, looks around and drops back. 0 to 5 s */
 export function bearRise(a, t) {
@@ -88,13 +88,14 @@ export function hedgehogWalk(a, t, speed = .55, amount = 1) {
 	a.move('body', .25 * sin(w) * amount, .18 * cos(w * 2) * amount); a.turn('body', 0, .06 * sin(w) * amount, .05 * sin(w) * amount); a.turn('coat', .012 * sin(w * 2 + .8), -.03 * sin(w + .7), .03 * sin(w + .7));
 	a.turn('head', .12 + .05 * sin(t * 13), .22 * sin(t * 2.1)); a.gait(t, speed, { cycle: c, duty: .6, lift: 1.1, phases: WALK }, amount);
 }
-/** Startles, and rolls up in one quick, springy move. */
+/** Startles, pulls its nose and feet in, and closes its back around them. */
 export function hedgehogCurl(a, t, k) {
-	hedgehogWalk(a, 0, 0, 0); const j = k * (1 - k) * 4;
-	a.turn('head', 1.1 * k); a.move('head', 0, .5 * k, 3.6 * k); a.p.head.scale.setScalar(1 - .5 * k);
-	a.turn('coat', .22 * k); a.p.coat.scale.set(1 + .03 * k, 1 + .08 * k, 1 - .06 * k); a.move('body', 0, 1.0 * k - 1.2 * j);
-	const ball = k > .62; a.p.ball.visible = ball; a.p.body.visible = !ball;
-	if (ball) { const g = ease(k, .62, 1), s = mix(.9, 1, g) + .05 * sin(g * PI); a.p.ball.scale.set(s, s + .012 * sin(t * 5), s); a.turn('ball', .3 * (1 - g) + .03 * sin(t * 2.3), 0, .03 * sin(t * 1.7)); }
+	hedgehogWalk(a, 0, 0, 0); const tuck = ease(k, 0, .55), shut = ease(k, .25, .85), jump = sin(clamp(k * 1.6) * PI);
+	a.turn('head', 1.15 * tuck); a.move('head', 0, .8 * tuck, 3.4 * tuck); a.p.head.scale.setScalar(1 - .45 * tuck);
+	a.move('body', 0, .8 * tuck - 1.1 * jump); a.turn('body', .18 * tuck); a.p.body.scale.set(1 - .1 * shut, 1 - .04 * shut, 1 - .24 * shut);
+	a.p.coat.scale.set(1, 1 + .1 * tuck - .12 * shut, 1 - .1 * tuck);
+	const b = a.p.ball; b.visible = k > .25; const s = mix(.7, 1, shut) + .035 * sin(clamp((k - .8) / .2) * PI); b.scale.set(s, s, s); a.move('ball', 0, 5 * (1 - shut) * .2 - 1.1 * jump);
+	a.turn('ball', .5 * (1 - shut) + .035 * sin(t * 2.3) * shut, 0, .03 * sin(t * 1.7) * shut); if (k > .97) a.p.body.visible = false; b.scale.y *= 1 + .012 * sin(t * 5) * shut;
 }
 
 function birdLegs(a, back) { a.both(s => { a.turn(s + '_leg', back); a.turn(s + '_foot', back * .4); }); }
@@ -139,10 +140,10 @@ export function owlFly(a, t, beat, rate = 2.5, pitch = 0) {
 }
 
 export function cowWalk(a, t, speed = 1.05) {
-	a.reset(); const c = 1.3, w = t / c * 2 * PI;
-	a.move('body', .25 * sin(w), .3 * cos(w * 2) + .25); a.turn('body', .01 * sin(w * 2), 0, .03 * sin(w)); a.turn('chest', 0, .035 * sin(w)); a.turn('rump', 0, -.05 * sin(w), -.03 * sin(w + .4));
+	a.reset(); const c = 1.06, w = t / c * 2 * PI;
+	a.move('body', .25 * sin(w), .3 * cos(w * 2) + .1); a.turn('body', .01 * sin(w * 2), 0, .03 * sin(w)); a.turn('chest', 0, .035 * sin(w)); a.turn('rump', 0, -.05 * sin(w), -.03 * sin(w + .4));
 	a.turn('udder', 0, 0, .09 * sin(w - .9)); a.turn('neck', .12 + .08 * sin(w * 2 + .5), -.04 * sin(w)); a.turn('head', .04 - .04 * sin(w * 2 + .1), 0, -.03 * sin(w)); a.turn('jaw', .05 + .05 * sin(t * 5), .12 * sin(t * 5 + 1.2));
-	cowTail(a, t); a.gait(t, speed, { cycle: c, duty: .66, lift: 2.4, phases: WALK });
+	cowTail(a, t); a.gait(t, speed, { cycle: c, duty: .66, lift: 1.8, phases: WALK });
 }
 function cowTail(a, t) { const s = hold(frac(t / 2.6), .3, .4, .75, .95); a.turn('tail', .08 + .3 * s, 0, .1 * sin(t * 2.4) + .75 * s * sin(t * 7.5)); a.turn('tail_tip', .1, 0, .12 * sin(t * 2.4 - .8) + .9 * s * sin(t * 7.5 - 1.1));
 	a.both((q, k) => a.turn(q + '_ear', 0, k * .5 * flick(t + k * .3, 2.2, .7), k * -.45 * flick(t + k * .4, 1.7, .9))); }
