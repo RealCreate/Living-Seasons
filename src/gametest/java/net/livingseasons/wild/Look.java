@@ -261,7 +261,7 @@ final class Look {
 			}
 		});
 		coast = true;
-		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.SNOWY_BEACH), p.blockPosition(), 6000, 32, 64).getFirst());
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN), p.blockPosition(), 6000, 32, 64).getFirst());
 		go(wood, 20);
 		context.waitTicks(200);
 		scene("penguins", "winter 4", 2200, 3, 4.6, 0.9, () -> {
@@ -269,7 +269,7 @@ final class Look {
 				coat(WildAnimals.PENGUIN, -1.65 + i * 1.1, -0.25 * (i % 2), 40 - i * 22, i, 0);
 			}
 		});
-		scene("penguin_chicks", "summer 4", 2200, 2, 3.4, 0.8, () -> {
+		scene("penguin_chicks", "winter 4", 2200, 2, 3.4, 0.8, () -> {
 			add(WildAnimals.PENGUIN, 0.5, -0.2, 35, a -> a.setCoat(0));
 			add(WildAnimals.PENGUIN, -0.4, 0.3, 15, a -> a.setAge(-20000));
 			add(WildAnimals.PENGUIN, -1, 0, -20, a -> a.setAge(-20000));
@@ -588,6 +588,23 @@ final class Look {
 					spot = p;
 					front = d;
 					left = new Vec3(d.z, 0, -d.x);
+				}
+			}
+		}
+		if (clearing) { // no ferns before their legs
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-9, -2, -9), spot.offset(9, 3, 9))) {
+				var there = level.getBlockState(q);
+				if (there.getCollisionShape(level, q).isEmpty() && level.getFluidState(q).isEmpty() && !there.is(net.minecraft.world.level.block.Blocks.SNOW)) {
+					level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+				}
+			}
+		}
+		if (clearing && !coast && net.livingseasons.season.SeasonClock.season() == net.livingseasons.season.Season.WINTER) { // the first snow of the year has fallen
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-40, 0, -40), spot.offset(40, 0, 40))) {
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q);
+				var snow = net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState();
+				if (level.getBlockState(top).canBeReplaced() && !level.getBlockState(top).is(snow.getBlock()) && level.getFluidState(top).isEmpty() && snow.canSurvive(level, top)) {
+					level.setBlockAndUpdate(top, snow);
 				}
 			}
 		}

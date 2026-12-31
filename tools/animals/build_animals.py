@@ -1246,7 +1246,7 @@ def snowy_owl(folder):
             h -= math.floor(h)
             if h > many * much or u % 4 > 1:
                 return plain
-            return deep if u % 4 == int(h * 97) % 2 else soft_
+            return deep if u % 4 == int(h * 97) % 2 and not p.front else soft_
         if k == "beak":
             return p.fur("1a1a1e", "26262b")
         if k == "head":
@@ -1267,7 +1267,7 @@ def snowy_owl(folder):
             return fleck(p.x, p.z, .9, c)
         # Most on the back, few on the breast.
         across, down = (p.z, p.y) if p.side else (p.x, p.z) if p.up or p.down else (p.x, p.y)
-        return fleck(across, down, .7 if p.front else 1.0, p.fur(*white))
+        return fleck(across, down, .42 if p.front else 1.0, p.fur(*white))
     a.save(folder, paint, ("", "_speckled", "_dark"))
 
 

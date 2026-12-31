@@ -5,7 +5,6 @@ import net.livingseasons.block.ModBlocks;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -121,7 +120,7 @@ public final class CatchUp {
 					// Winter while you were away: a blanket of snow, frozen shores.
 					if (belowState.is(Blocks.WATER) && chunk.getFluidState(below).isSourceOfType(Fluids.WATER)) {
 						boolean deepWinter = temp < -0.05f;
-						if (WaterSim.coldEnough(level, below) && (deepWinter || touchesShore(level, below))
+						if (WaterSim.coldEnough(level, below) && (deepWinter || WaterSim.touchesShore(level, below))
 							&& level.getBrightness(LightLayer.BLOCK, below) < 10 && WaterSim.canFreeze(level, below)) {
 							// Puddles stay thin ice, so the thaw can tell them from ice someone placed.
 							boolean deep = chunk.getFluidState(below.below()).is(Fluids.WATER);
@@ -165,16 +164,5 @@ public final class CatchUp {
 		if (ground.hasProperty(BlockStateProperties.SNOWY) && ground.getValue(BlockStateProperties.SNOWY) != white) {
 			level.setBlock(below, ground.setValue(BlockStateProperties.SNOWY, white), QUIET);
 		}
-	}
-
-	/** Like {@link WaterSim#touchesShore}, but takes land that has not loaded for water. */
-	private static boolean touchesShore(ServerLevel level, BlockPos water) {
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			BlockPos beside = water.relative(d);
-			if (level.hasChunkAt(beside) && !level.isWaterAt(beside)) {
-				return true;
-			}
-		}
-		return false;
 	}
 }

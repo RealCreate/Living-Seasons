@@ -53,9 +53,11 @@ public final class WaterSim {
 		return Climate.temperature(level, water) < (zone == ClimateZone.TEMPERATE ? 0.05f : Climate.FREEZING);
 	}
 
+	/** Takes land that has not loaded for water. */
 	public static boolean touchesShore(ServerLevel level, BlockPos water) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (!level.isWaterAt(water.relative(d))) {
+			BlockPos beside = water.relative(d);
+			if (isLoaded(level, beside) && !level.isWaterAt(beside)) {
 				return true;
 			}
 		}
@@ -93,11 +95,16 @@ public final class WaterSim {
 		}
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockPos beside = water.relative(d);
-			if (level.hasChunkAt(beside) && isFlowing(level, beside)) {
+			if (isLoaded(level, beside) && isFlowing(level, beside)) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/** Unlike hasChunkAt, no for a chunk that is still on its way. Asking such a chunk stops the game until it is there. */
+	private static boolean isLoaded(ServerLevel level, BlockPos pos) {
+		return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
 	}
 
 	private static boolean isFlowing(ServerLevel level, BlockPos pos) {
