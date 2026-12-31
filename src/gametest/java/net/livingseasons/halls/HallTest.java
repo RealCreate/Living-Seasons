@@ -64,6 +64,9 @@ public class HallTest implements FabricClientGameTest {
 				server.runOnServer(s -> plans());
 				System.out.println("[Hall] plans passed");
 			}
+			if ("maps".matches(PART)) {
+				server.runOnServer(s -> maps(s));
+			}
 			if ("relics".matches(PART)) {
 				relics(context, server);
 			}
@@ -83,6 +86,29 @@ public class HallTest implements FabricClientGameTest {
 			context.runOnClient(client -> WorldSettings.pick(null));
 		}
 		System.out.println("[Hall] all passed");
+	}
+
+	/** How long the game stands still while a map is drawn, and how often there is a hall to show. */
+	private static void maps(net.minecraft.server.MinecraftServer server) {
+		for (String tag : new String[]{"halls", "closed_halls"}) {
+			long worst = 0, sum = 0;
+			int none = 0, n = 24;
+			double far = 0;
+			for (int i = 0; i < n; i++) {
+				BlockPos from = new BlockPos((int) ((1500 + 450 * i) * Math.cos(i * 2.4)), 70, (int) ((1500 + 450 * i) * Math.sin(i * 2.4)));
+				long start = System.nanoTime();
+				BlockPos at = server.overworld().findNearestMapStructure(net.minecraft.tags.TagKey.create(Registries.STRUCTURE, LivingSeasons.id(tag)), from, 4, true);
+				long took = (System.nanoTime() - start) / 1000000;
+				worst = Math.max(worst, took);
+				sum += took;
+				if (at == null) {
+					none++;
+				} else {
+					far += Math.hypot(at.getX() - from.getX(), at.getZ() - from.getZ());
+				}
+			}
+			System.out.println("[Hall] maps to " + tag + ": " + none + " of " + n + " show nothing, " + Math.round(far / Math.max(1, n - none)) + " blocks away, " + sum / n + " ms each, " + worst + " ms at most");
+		}
 	}
 
 	// --- Every plan can be played ---

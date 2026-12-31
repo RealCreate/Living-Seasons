@@ -143,7 +143,7 @@ that the sea around them has no holes, and takes pictures with the water gone.
 shrine and the room of the keeper. `HallStructure` builds that plan, chunk by chunk, and `HallGate` the entrance, one for each `House`. How many rooms and floors
 there are comes from the danger at that place. `tools/halls/build_halls.py` writes the structures, their biomes and sets, and all textures, recipes and loot.
 `LS_SMOKE=1 LS_ONLY=HallTest` with `LS_PART=plans` walks through 660 plans to see that each room, coffer and riddle can be reached;
-`relics`, `play` (two players through each hall, twice) and `photos` are the other parts, and `LS_SCENES=thorn|frost` picks halls.
+`maps` times how long a map takes to open, `relics`, `play` (two players through each hall, twice) and `photos` are the other parts, and `LS_SCENES=thorn|frost` picks halls.
 Halls only start in land that is new, since nothing generates into chunks that exist.
 
 ## Keeping existing worlds stable
