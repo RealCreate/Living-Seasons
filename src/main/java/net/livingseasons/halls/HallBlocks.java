@@ -52,10 +52,10 @@ public final class HallBlocks {
 
 	/** For building: the carved stone of each house. */
 	public static final Map<House, Block> CARVED = new EnumMap<>(House.class);
-	public static final Block COFFER = register("hall_coffer", Coffer::new, stone().strength(3, 1200).noOcclusion().noLootTable(), false);
+	public static final Block COFFER = register("hall_coffer", Coffer::new, stone().strength(3, 1200).noOcclusion().lightLevel(s -> 7).noLootTable(), false);
 	public static final Block DIAL = register("rune_dial", Dial::new, stone().strength(-1, 3600000).noLootTable().lightLevel(s -> s.getValue(LIT) ? 14 : 5), false);
-	public static final Block MURAL = register("rune_mural", Mural::new, stone().strength(4, 1200).lightLevel(s -> 9), true);
-	public static final Block VENT = register("hall_vent", Vent::new, stone().strength(4, 1200).noLootTable(), false);
+	public static final Block MURAL = register("rune_mural", Mural::new, stone().strength(4, 1200).lightLevel(s -> 11), true);
+	public static final Block VENT = register("hall_vent", Vent::new, stone().strength(4, 1200).noLootTable().lightLevel(s -> 4), false);
 	public static final Block BARS = register("hall_bars", Bars::new, stone().strength(-1, 3600000).noLootTable().noOcclusion().pushReaction(PushReaction.IMMOVEABLE), false);
 	public static final Block LID = register("closed_gate", Lid::new, stone().strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(s -> 6).pushReaction(PushReaction.IMMOVEABLE), false);
 	public static final Block ICICLE = register("icicle", Icicle::new, BlockBehaviour.Properties.of().strength(0.2f).sound(BlockSoundSets.GLASS).noOcclusion().noCollision().noLootTable().pushReaction(PushReaction.POPPED), true);
@@ -63,7 +63,7 @@ public final class HallBlocks {
 
 	static {
 		for (House house : House.values()) {
-			CARVED.put(house, register("carved_" + house.id + "_stone", Block::new, stone().strength(2, 6).requiresCorrectToolForDrops().lightLevel(s -> 4), true));
+			CARVED.put(house, register("carved_" + house.id + "_stone", Block::new, stone().strength(2, 6).requiresCorrectToolForDrops().lightLevel(s -> 8), true));
 		}
 	}
 

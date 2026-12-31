@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:thorn_seal"
+		},
+		"title": "Halls of the Four Houses",
+		"description": "They closed the stones. Somebody has to open up again.",
+		"background": "minecraft:block/deepslate_tiles",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

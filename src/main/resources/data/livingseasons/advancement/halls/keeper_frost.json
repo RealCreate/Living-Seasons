@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper","display":{"icon":{"id":"livingseasons:frost_horn"},"title":"Out of Breath","description":"Beat the Horn Blower","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -211,14 +211,20 @@ public class HallTest implements FabricClientGameTest {
 		long start = System.nanoTime();
 		BlockPos at = server.computeOnServer(s -> {
 			Holder<Structure> structure = s.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, LivingSeasons.id("hall_" + house.id)));
-			for (int i = 0; i < 12; i++) {
-				BlockPos from = i == 0 ? BlockPos.ZERO : new BlockPos((int) (3500 * Math.cos(i)), 0, (int) (3500 * Math.sin(i)));
+			BlockPos any = null;
+			for (int i = 0; i < (PART.equals("photos") ? 25 : 12); i++) {
+				BlockPos from = i == 0 ? BlockPos.ZERO : new BlockPos((int) ((3000 + 150 * i) * Math.cos(i)), 0, (int) ((3000 + 150 * i) * Math.sin(i)));
 				Pair<BlockPos, Holder<Structure>> found = s.overworld().getChunkSource().getGenerator().findNearestMapStructure(s.overworld(), HolderSet.direct(structure), from, 8, false);
 				if (found != null) {
-					return found.getFirst();
+					String biome = s.overworld().getUncachedBiome(found.getFirst().getX() >> 2, 80, found.getFirst().getZ() >> 2).getRegisteredName();
+					any = found.getFirst();
+					if (!PART.equals("photos") || biome.matches(NICE[house.ordinal()])) {
+						System.out.println("[Hall] in " + biome);
+						break;
+					}
 				}
 			}
-			return null;
+			return any;
 		});
 		check(at != null, "no hall of " + house.id + " anywhere");
 		System.out.println("[Hall] " + house.id + " at " + at.toShortString() + ", " + Math.round(Math.hypot(at.getX(), at.getZ())) + " from the start, found in " + (System.nanoTime() - start) / 1000000 + " ms");
@@ -577,7 +583,8 @@ public class HallTest implements FabricClientGameTest {
 		server.runCommand("effect give @a night_vision infinite 0 true");
 		Vec3 top = Vec3.atBottomCenterOf(hall.world(new BlockPos(0, 1, 0)));
 		for (int i = 0; i < 2; i++) {
-			look(server, top.add(i == 0 ? 25 : -19, i == 0 ? 13 : 7, i == 0 ? 22 : 24), top.add(0, 5, 0));
+int from = i;
+			look(server, server.computeOnServer(s -> outside(s, top, from)), top.add(0, 5, 0));
 			context.waitTicks(i == 0 ? 160 : 60);
 			shot(context, "hall_" + house.id + "_gate" + i);
 		}
@@ -586,7 +593,7 @@ public class HallTest implements FabricClientGameTest {
 		Bot[] bot = new Bot[1];
 		server.runOnServer(s -> bot[0] = Bot.join(s, "Guest"));
 		server.runCommand("gamemode survival Guest");
-		server.runCommand("effect give Guest resistance infinite 3 true");
+		server.runCommand("effect give Guest resistance infinite 4 true");
 		for (HallPlan.Room room : plan.rooms) {
 			if (!seen.add(room.kind()) || room == plan.keeper()) {
 				continue;
@@ -596,8 +603,7 @@ public class HallTest implements FabricClientGameTest {
 				server.runOnServer(s -> stand(bot[0].player(), hall, room));
 				context.waitTicks(10);
 			}
-			double d = room.half() - 0.6;
-			look(server, m.add(d, Math.min(room.high() - 1.2, 4.6), d), m.add(-1.5, 1, -1.5));
+			look(server, server.computeOnServer(s -> best(s, hall, room)), m.add(0, 1, 0));
 			context.waitTicks(50);
 			shot(context, "hall_" + house.id + "_" + room.kind().name().toLowerCase(Locale.ROOT));
 		}
@@ -627,6 +633,67 @@ public class HallTest implements FabricClientGameTest {
 		server.runOnServer(s -> bot[0].leave());
 		context.waitTicks(5);
 		server.runCommand("kill @e[type=!player]");
+	}
+
+	/** Where each looks its best. */
+	private static final String[] NICE = {".*:(forest|flower_forest|birch_forest|cherry_grove|.*maple.*)", ".*(badlands|desert|savanna)", ".*(swamp|dark_forest|pale_garden)", ".*(ice_spikes|snowy_plains|snowy_slopes|grove)", ".*(plains|meadow|savanna)"};
+
+	/** The place in a room from which one sees the most of it. */
+	private static Vec3 best(MinecraftServer s, Halls.Found hall, HallPlan.Room room) {
+		ServerLevel level = s.overworld();
+		Vec3 m = Vec3.atBottomCenterOf(hall.world(room.middle())), best = m;
+		int most = -1;
+		double d = room.half() - 0.7;
+		for (double y = 2.6; y < Math.min(room.high() - 1, 6); y += 1) {
+			for (int a = 0; a < 16; a++) {
+				double x = Math.clamp(Math.cos(a * Math.PI / 8) * d * 1.4, -d, d), z = Math.clamp(Math.sin(a * Math.PI / 8) * d * 1.4, -d, d);
+				Vec3 at = m.add(x, y, z);
+				if (!level.getBlockState(BlockPos.containing(at)).isAir()) {
+					continue;
+				}
+				int free = 0;
+				for (double tx = -d; tx <= d; tx += 1.5) {
+					for (double tz = -d; tz <= d; tz += 1.5) {
+						free += level.clip(new net.minecraft.world.level.ClipContext(at, m.add(tx, 0.6, tz), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, s.getPlayerList().getPlayers().getFirst())).getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : 0;
+					}
+				}
+				if (free > most) {
+					most = free;
+					best = at;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** From where one sees the entrance best, once from high up and once from the ground. */
+	private static Vec3 outside(MinecraftServer s, Vec3 top, int low) {
+		Vec3 best = top.add(20, 14, 20);
+		int most = -1;
+		for (int r = low == 0 ? 20 : 15; r < (low == 0 ? 30 : 24); r += 3) {
+			for (int y = low == 0 ? 11 : 3; y < (low == 0 ? 20 : 7); y += 3) {
+				for (int a = 0; a < 24; a++) {
+					Vec3 at = top.add(r * Math.cos(a * Math.PI / 12 + 0.1), y, r * Math.sin(a * Math.PI / 12 + 0.1));
+					if (!s.overworld().getBlockState(BlockPos.containing(at)).isAir()) {
+						continue;
+					}
+					int free = 0;
+					for (int ty = 1; ty < 16; ty += 2) {
+						for (int t = -7; t <= 7; t += 2) {
+							Vec3 to = top.add(-Math.sin(a * Math.PI / 12) * t, ty, Math.cos(a * Math.PI / 12) * t);
+							var hit = s.overworld().clip(new net.minecraft.world.level.ClipContext(at, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, s.getPlayerList().getPlayers().getFirst()));
+							Vec3 end = hit.getLocation();
+							free += Math.hypot(end.x - top.x, end.z - top.z) < 10.5 || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : 0;
+						}
+					}
+					if (free > most) {
+						most = free;
+						best = at;
+					}
+				}
+			}
+		}
+		return best;
 	}
 
 	private static boolean hidden;

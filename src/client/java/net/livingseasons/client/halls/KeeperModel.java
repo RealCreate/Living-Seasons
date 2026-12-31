@@ -59,7 +59,11 @@ final class KeeperModel extends EntityModel<KeeperModel.State> {
 		left.zRot -= 0.02f * breath;
 		shape.part("front").xRot -= 0.35f * k * Math.abs(Mth.sin(a));
 		shape.part("back").xRot += 0.3f * k;
-		shape.part("cape").xRot += 0.35f * k + 0.04f * Mth.sin(t * 0.08f);
+		if (house == House.CINDER) {
+			shape.part("apron").xRot -= 0.05f * k * Math.abs(Mth.sin(a)); // no cape near a forge
+		} else {
+			shape.part("cape").xRot += 0.35f * k + 0.04f * Mth.sin(t * 0.08f);
+		}
 		if (house == House.HOLLOW) {
 			// It does not walk.
 			body.y += -2 + 0.8f * Mth.sin(t * 0.07f);

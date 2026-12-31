@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/root","display":{"icon":{"id":"livingseasons:carved_closed_stone"},"title":"Nobody Home?","description":"Go down into a hall of one of the four houses","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

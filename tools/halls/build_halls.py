@@ -55,9 +55,19 @@ def sign(img, rows, dark, light, at=3, shine=1.0):
     return img
 
 
+def shine(name, img, rows, dark, light, at=3):
+    """The stone, and its sign once more on its own, for the layer that shines."""
+    save(name, sign(img, rows, dark, light, at))
+    on = np.zeros((16, 16))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            on[y + at, x + at] = 255.0 * (ch != ".")
+    save(name + "_glow", img, on)
+
+
 def blocks():
     for h in HOUSES:
-        save(f"carved_{h}_stone", sign(tile(f"carved_{h}_stone", STONE[h]), SIGN[h], *LIGHT[h]))
+        shine(f"carved_{h}_stone", tile(f"carved_{h}_stone", STONE[h]), SIGN[h], *LIGHT[h])
         # A grate, with what lies under it shining through.
         r = rng("vent " + h)
         img = tile(f"hall_vent_{h}", STONE[h])
@@ -90,11 +100,11 @@ def blocks():
             d, l = SEASON_LIGHT[i]
             if not lit:
                 d, l = ("%02x%02x%02x" % tuple((hexes(c)[0] * 0.5 + 38).astype(int)) for c in (d, l))
-            save(f"rune_dial_{i}" + ("_lit" if lit else ""), sign(img, SEASON[i], d, l))
+            shine(f"rune_dial_{i}" + ("_lit" if lit else ""), img, SEASON[i], d, l)
         img = hexes(*STONE["closed"])[np.clip((rng(f"mural {i}").random((16, 16)) * 3).astype(int), 0, 2)]
         img[0] = img[15] = img[:, 0] = img[:, 15] = hexes("9c7428")[0]
         img[0, ::3] = img[15, ::3] = hexes("f7d98a")[0]
-        save(f"rune_mural_{i}", sign(img, SEASON[i], *SEASON_LIGHT[i]))
+        shine(f"rune_mural_{i}", img, SEASON[i], *SEASON_LIGHT[i])
     img = tile("rune_dial_side", STONE["closed"])
     for k, (y, x) in enumerate(((4, 4), (4, 9), (9, 4), (9, 9))):
         img[y:y + 3, x:x + 3] = hexes(LIGHT[HOUSES[k]][1])[0] * 0.8
@@ -222,6 +232,13 @@ def cube(name, texture=None):
     one(name, {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{texture or name}"}})
 
 
+def glowing(name, light, faces=("north", "south", "west", "east", "up", "down"), end=None):
+    """A cube whose sign shines in the dark."""
+    whole = {f: {"uv": [0, 0, 16, 16], "texture": "#all" if f in faces or not end else "#end", "cullface": f} for f in ("north", "south", "west", "east", "up", "down")}
+    one(name, {"parent": "minecraft:block/block", "textures": {"all": f"{NS}:block/{name}", "glow": f"{NS}:block/{name}_glow", "particle": f"{NS}:block/{name}"} | ({"end": f"{NS}:block/{end}"} if end else {}),
+               "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": whole}, {"from": [0, 0, 0], "to": [16, 16, 16], "light_emission": light, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#glow", "cullface": f} for f in faces}}]})
+
+
 def state(name, variants, shown):
     write(ASSETS / f"blockstates/{name}.json", {"variants": variants})
     write(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{shown}"}})
@@ -239,7 +256,7 @@ def element(a, b, tex, uv=None, **own):
 
 def block_files():
     for h in HOUSES:
-        cube(f"carved_{h}_stone")
+        glowing(f"carved_{h}_stone", 13)
         state(f"carved_{h}_stone", {"": m(f"carved_{h}_stone")}, f"carved_{h}_stone")
         cube(f"hall_vent_{h}")
         one(f"hall_bars_{h}", {"parent": "minecraft:block/block", "textures": {"bar": f"{NS}:block/hall_bars_{h}", "particle": f"{NS}:block/hall_bars_{h}"},
@@ -254,8 +271,8 @@ def block_files():
     state("hall_bars", {f"axis={a},house={h}": m(f"hall_bars_{h}", **({"y": 90} if a == "z" else {})) for h in HOUSES for a in "xz"}, "hall_bars_thorn")
     for i in range(4):
         for lit in ("", "_lit"):
-            one(f"rune_dial_{i}{lit}", {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/rune_dial_{i}{lit}", "end": f"{NS}:block/rune_dial_side"}})
-        cube(f"rune_mural_{i}")
+            glowing(f"rune_dial_{i}{lit}", 15 if lit else 9, ("north", "south", "west", "east"), "rune_dial_side")
+        glowing(f"rune_mural_{i}", 15)
     state("rune_dial", {f"lit={'true' if lit else 'false'},sign={i}": m(f"rune_dial_{i}{lit}") for i in range(4) for lit in ("", "_lit")}, "rune_dial_0_lit")
     state("rune_mural", {f"sign={i}": m(f"rune_mural_{i}") for i in range(4)}, "rune_mural_0")
     one("closed_gate", {"parent": "minecraft:block/block", "textures": {"top": f"{NS}:block/closed_gate", "side": f"{NS}:block/carved_closed_stone", "particle": f"{NS}:block/closed_gate"}, "elements": [element((0, 12, 0), (16, 16, 16), "#side", up="#top", down="#top")]})

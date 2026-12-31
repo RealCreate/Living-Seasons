@@ -23176,6 +23176,964 @@
   ]
  },
  {
+  "id": "halls",
+  "title": "Halls of the Four Houses",
+  "description": "They closed the stones. Somebody has to open up again.",
+  "icon": "livingseasons:thorn_seal",
+  "deeds": [
+   {
+    "id": "hall_map",
+    "parent": null,
+    "icon": "livingseasons:hall_chart",
+    "frame": "task",
+    "title": "X Marks the Door",
+    "description": "Open a torn map",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_map"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall",
+    "parent": null,
+    "icon": "livingseasons:carved_closed_stone",
+    "frame": "task",
+    "title": "Nobody Home?",
+    "description": "Go down into a hall of one of the four houses",
+    "reward": [
+     {
+      "item": "minecraft:torch",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_thorn",
+    "parent": "hall",
+    "icon": "livingseasons:carved_thorn_stone",
+    "frame": "task",
+    "title": "Overgrown",
+    "description": "Go into a Thorn Keep",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_cinder",
+    "parent": "hall",
+    "icon": "livingseasons:carved_cinder_stone",
+    "frame": "task",
+    "title": "Still Warm",
+    "description": "Go into a Cinder Forge",
+    "reward": [
+     {
+      "item": "minecraft:coal",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_hollow",
+    "parent": "hall",
+    "icon": "livingseasons:carved_hollow_stone",
+    "frame": "task",
+    "title": "Mind the Coffins",
+    "description": "Go into a Hollow Crypt",
+    "reward": [
+     {
+      "item": "minecraft:soul_lantern",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_frost",
+    "parent": "hall",
+    "icon": "livingseasons:carved_frost_stone",
+    "frame": "task",
+    "title": "Bring a Coat",
+    "description": "Go into a Frost Hall",
+    "reward": [
+     {
+      "item": "minecraft:blue_ice",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_four",
+    "parent": "hall_frost",
+    "icon": "minecraft:compass",
+    "frame": "goal",
+    "title": "House to House",
+    "description": "Go into the halls of all four houses",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "hall/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "hall/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "hall/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "hall_guard",
+    "parent": "hall",
+    "icon": "minecraft:iron_sword",
+    "frame": "task",
+    "title": "Changing of the Guard",
+    "description": "Beat a guard of a hall",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/hall_guard"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hall_guards",
+    "parent": "hall_guard",
+    "icon": "minecraft:iron_chestplate",
+    "frame": "goal",
+    "title": "Off Duty",
+    "description": "Beat 100 guards of the halls",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kill/hall_guard"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "coffer",
+    "parent": "hall",
+    "icon": "livingseasons:hall_coffer",
+    "frame": "task",
+    "title": "House Rules: Open Everything",
+    "description": "Open a coffer in a hall",
+    "reward": [
+     {
+      "item": "minecraft:gold_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_coffer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "coffers",
+    "parent": "coffer",
+    "icon": "minecraft:gold_block",
+    "frame": "goal",
+    "title": "Pass the Coffers",
+    "description": "Open 50 coffers",
+    "reward": [
+     {
+      "item": "minecraft:gold_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_coffer"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dials",
+    "parent": "hall",
+    "icon": "livingseasons:rune_dial",
+    "frame": "task",
+    "title": "The Writing on the Wall",
+    "description": "Turn the season dials the way the mural shows them",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_riddle/dials"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "echo",
+    "parent": "hall",
+    "icon": "minecraft:note_block",
+    "frame": "task",
+    "title": "Repeat After Me",
+    "description": "Touch the stones in the order in which they light up",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_riddle/echo"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "riddles",
+    "parent": "echo",
+    "icon": "minecraft:redstone_torch",
+    "frame": "goal",
+    "title": "Too Clever for Bars",
+    "description": "Solve 20 riddles in the halls",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_riddle"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper",
+    "parent": "hall",
+    "icon": "livingseasons:thorn_seal",
+    "frame": "goal",
+    "title": "Lost Property",
+    "description": "Beat the keeper of a hall",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_thorn",
+    "parent": "keeper",
+    "icon": "livingseasons:vine_hook",
+    "frame": "goal",
+    "title": "Weed Out",
+    "description": "Beat the Bramble Knight",
+    "reward": [
+     {
+      "item": "livingseasons:living_thorn",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_cinder",
+    "parent": "keeper",
+    "icon": "livingseasons:forge_hammer",
+    "frame": "goal",
+    "title": "Closing Time at the Forge",
+    "description": "Beat the Last Smith",
+    "reward": [
+     {
+      "item": "livingseasons:ember_slag",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_hollow",
+    "parent": "keeper",
+    "icon": "livingseasons:seeing_lantern",
+    "frame": "goal",
+    "title": "Lights Out",
+    "description": "Beat the Lantern Bearer",
+    "reward": [
+     {
+      "item": "livingseasons:hollow_wood",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_frost",
+    "parent": "keeper",
+    "icon": "livingseasons:frost_horn",
+    "frame": "goal",
+    "title": "Out of Breath",
+    "description": "Beat the Horn Blower",
+    "reward": [
+     {
+      "item": "livingseasons:eternal_ice",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "knack_thorn",
+    "parent": "keeper_thorn",
+    "icon": "minecraft:stripped_dark_oak_log",
+    "frame": "goal",
+    "title": "Hooked on a Pillar",
+    "description": "Stand behind a column when the Bramble Knight throws his hook",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper_trick/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "knack_cinder",
+    "parent": "keeper_cinder",
+    "icon": "minecraft:anvil",
+    "frame": "goal",
+    "title": "Hammer Time Is Over",
+    "description": "Wait until the Last Smith's hammer is stuck in the floor",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper_trick/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "knack_hollow",
+    "parent": "keeper_hollow",
+    "icon": "minecraft:soul_torch",
+    "frame": "goal",
+    "title": "Peekaboo",
+    "description": "Strike the Lantern Bearer while it is dark",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper_trick/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "knack_frost",
+    "parent": "keeper_frost",
+    "icon": "minecraft:goat_horn",
+    "frame": "goal",
+    "title": "Fell on Deaf Ears",
+    "description": "Let the Horn Blower's horn catch nobody",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper_trick/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_friends",
+    "parent": "keeper",
+    "icon": "minecraft:cake",
+    "frame": "goal",
+    "title": "Keepers, Weepers",
+    "description": "Beat a keeper together with another player",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/keeper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_home",
+    "parent": "keeper",
+    "icon": "minecraft:clock",
+    "frame": "challenge",
+    "title": "In Season",
+    "description": "Beat a keeper in the season of its house",
+    "reward": [
+     {
+      "item": "livingseasons:greater_rune_dust",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper_season"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keeper_deep",
+    "parent": "keeper",
+    "icon": "minecraft:netherite_sword",
+    "frame": "challenge",
+    "title": "Upkeep",
+    "description": "Beat a keeper at danger XV or more",
+    "reward": [
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/keeper_danger"
+      ],
+      "need": 15,
+      "steps": 15,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hook_far",
+    "parent": "keeper_thorn",
+    "icon": "livingseasons:vine_hook",
+    "frame": "task",
+    "title": "Swinging Both Ways",
+    "description": "Let the Vine Hook pull you 100 times",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "relic/hook"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hook_mob",
+    "parent": "keeper_thorn",
+    "icon": "minecraft:lead",
+    "frame": "task",
+    "title": "Come Here, You",
+    "description": "Pull a creature to you with the Vine Hook",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "relic/hook_mob"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lantern_used",
+    "parent": "keeper_hollow",
+    "icon": "livingseasons:seeing_lantern",
+    "frame": "task",
+    "title": "I Know You're in There",
+    "description": "Look through a wall with the Seeing Lantern",
+    "reward": [
+     {
+      "item": "minecraft:ender_eye",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "relic/lantern"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "horn_many",
+    "parent": "keeper_frost",
+    "icon": "livingseasons:frost_horn",
+    "frame": "goal",
+    "title": "Freeze, Everybody",
+    "description": "Freeze 6 monsters with one blow of the Frost Horn",
+    "reward": [
+     {
+      "item": "minecraft:packed_ice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/relic_frozen"
+      ],
+      "need": 6,
+      "steps": 6,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seals",
+    "parent": "keeper",
+    "icon": "livingseasons:fourfold_seal",
+    "frame": "goal",
+    "title": "Seal the Deal",
+    "description": "Beat the keepers of all four houses",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/thorn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "keeper/cinder"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "keeper/hollow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "keeper/frost"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "closed_map",
+    "parent": "seals",
+    "icon": "minecraft:filled_map",
+    "frame": "task",
+    "title": "The Way They Went",
+    "description": "Let the Fourfold Seal show you the way",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "closed_map"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "unsealed",
+    "parent": "closed_map",
+    "icon": "livingseasons:closed_gate",
+    "frame": "goal",
+    "title": "Open After All",
+    "description": "Open the place where the stones were closed",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "hall_unsealed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "waymaker",
+    "parent": "unsealed",
+    "icon": "livingseasons:waymakers_key",
+    "frame": "challenge",
+    "title": "Who Turned the Key",
+    "description": "Beat the Waymaker",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper/closed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "door",
+    "parent": "waymaker",
+    "icon": "livingseasons:waymakers_key",
+    "frame": "goal",
+    "title": "Mind the Gap Between Worlds",
+    "description": "Open a door with the Waymaker's Key",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "relic/key"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "door_friends",
+    "parent": "door",
+    "icon": "minecraft:cake",
+    "frame": "goal",
+    "title": "After You",
+    "description": "Let someone else walk through your door",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "together/door"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "keepers",
+    "parent": "waymaker",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Housekeeping",
+    "description": "Beat keepers 25 times",
+    "reward": [
+     {
+      "item": "minecraft:netherite_block",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "keeper"
+      ],
+      "need": 25,
+      "steps": 25,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "halls_done",
+    "parent": "keepers",
+    "icon": "minecraft:enchanted_golden_apple",
+    "frame": "challenge",
+    "title": "Master of the Houses",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "temper",
   "title": "One Step More",
   "description": "There is no last step. There never was.",
