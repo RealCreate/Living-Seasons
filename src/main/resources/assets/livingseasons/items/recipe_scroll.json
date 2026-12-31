@@ -1,0 +1,15 @@
+{
+	"model": {
+		"type": "minecraft:condition",
+		"property": "minecraft:has_component",
+		"component": "livingseasons:pattern",
+		"on_true": {
+			"type": "minecraft:model",
+			"model": "livingseasons:item/recipe_scroll_written"
+		},
+		"on_false": {
+			"type": "minecraft:model",
+			"model": "livingseasons:item/recipe_scroll"
+		}
+	}
+}

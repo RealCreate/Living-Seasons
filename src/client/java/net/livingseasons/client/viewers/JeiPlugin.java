@@ -1,22 +1,29 @@
 package net.livingseasons.client.viewers;
 
 import mezz.jei.api.IModPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.category.extensions.vanilla.smithing.ISmithingCategoryExtension;
+import mezz.jei.api.recipe.transfer.IRecipeTransferError;
+import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
+import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.livingseasons.LivingSeasons;
@@ -27,19 +34,33 @@ import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.FireOpal;
 import net.livingseasons.client.backpack.PackScreen;
 import net.livingseasons.client.carts.CartScreen;
+import net.livingseasons.client.storage.Laying;
+import net.livingseasons.client.storage.LedgerScreen;
+import net.livingseasons.storage.LedgerMenu;
+import net.livingseasons.storage.Vaults;
+import net.livingseasons.client.ships.ShipScreen;
+import net.livingseasons.ships.ShipItem;
+import net.livingseasons.ships.Ships;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Our pages in JEI. Only JEI itself loads this class, through the entrypoint in fabric.mod.json, so the mod runs without it. */
 public final class JeiPlugin implements IModPlugin {
@@ -56,12 +77,13 @@ public final class JeiPlugin implements IModPlugin {
 		return LivingSeasons.id("pages");
 	}
 
-	/** Every rune is a thing of its own, and so is every level of a cart, whatever its colors. */
+	/** Every rune is a thing of its own, and so is every level of a cart or a ship, whatever its colors. */
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
 		registration.registerFromDataComponentTypes(Carving.SIMPLE, Carving.RUNE);
 		registration.registerFromDataComponentTypes(Carving.GREATER, Carving.RUNE);
 		registration.registerSubtypeInterpreter(Carts.ITEM, (stack, context) -> CartItem.look(stack).tier());
+		registration.registerSubtypeInterpreter(Ships.ITEM, (stack, context) -> ShipItem.look(stack).tier());
 	}
 
 	@Override
@@ -103,7 +125,39 @@ public final class JeiPlugin implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 		registration.addGuiContainerHandler(MerchantScreen.class, new Around<>());
 		registration.addGuiContainerHandler(CartScreen.class, new Around<>());
+		registration.addGuiContainerHandler(ShipScreen.class, new Around<>());
 		registration.addGuiContainerHandler(PackScreen.class, new Around<>());
+		registration.addGuiContainerHandler(LedgerScreen.class, new Around<>());
+	}
+
+	@Override
+	public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+		registration.addRecipeTransferHandler(new ToLedger(registration.getTransferHelper()), RecipeTypes.CRAFTING);
+	}
+
+	/** The plus beside a recipe lays it into the grid of the ledger. */
+	private record ToLedger(IRecipeTransferHandlerHelper helper) implements IRecipeTransferHandler<LedgerMenu, RecipeHolder<CraftingRecipe>> {
+		@Override
+		public Class<LedgerMenu> getContainerClass() {
+			return LedgerMenu.class;
+		}
+
+		@Override
+		public Optional<MenuType<LedgerMenu>> getMenuType() {
+			return Optional.of(Vaults.LEDGER_MENU);
+		}
+
+		@Override
+		public IRecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
+			return RecipeTypes.CRAFTING;
+		}
+
+		@Override
+		public @Nullable IRecipeTransferError transferRecipe(LedgerMenu menu, RecipeHolder<CraftingRecipe> recipe, IRecipeSlotsView slots, Player player, boolean most, boolean act) {
+			List<IRecipeSlotView> in = slots.getSlotViews(RecipeIngredientRole.INPUT);
+			List<Integer> missing = Laying.lay(menu, player.getInventory(), in.stream().map(s -> s.getItemStacks().toList()).toList(), most, act);
+			return missing.isEmpty() ? null : helper.createUserErrorForMissingSlots(Component.translatable("livingseasons.storage.plan.lacks"), missing.stream().map(in::get).toList());
+		}
 	}
 
 	private static final class Around<T extends AbstractContainerScreen<?>> implements IGuiContainerHandler<T> {

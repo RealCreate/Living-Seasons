@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"P": "livingseasons:wooden_pipe",
+		"D": "livingseasons:rune_dust"
+	},
+	"pattern": [
+		" P ",
+		"PDP",
+		" P "
+	],
+	"result": {
+		"id": "livingseasons:rune_pipe",
+		"count": 4
+	}
+}

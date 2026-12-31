@@ -1,0 +1,1 @@
+{"parent":"livingseasons:waves/longship","display":{"icon":{"id":"minecraft:gunpowder"},"title":"Give Them the Broadside","description":"Beat a monster with a ship's cannon","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"G": "minecraft:glass_pane",
+		"C": "minecraft:copper_ingot"
+	},
+	"pattern": [
+		"CGC",
+		"   ",
+		"CGC"
+	],
+	"result": {
+		"id": "livingseasons:fluid_pipe",
+		"count": 8
+	}
+}

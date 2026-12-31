@@ -35,9 +35,13 @@ Friends can live in the same [home village](villagers.md#a-home-village). It liv
 
 A cart belongs to nobody: everyone can open, load and drive it, and friends can ride along ([how many](travel.md)). It stays where it is when players leave the server.
 
+## Ships
+
+A [ship](travel.md#ships) belongs to whoever built it. Its owner chooses in the book who may steer it and open its load, and everyone else can ride along as a guest: up to ten players on a Dragon Ship. If the one at the helm leaves, the next of the crew takes over.
+
 ## Advancements
 
-The chapter **Side by Side** has 13 advancements for playing together, from the first flight on the dragon of a friend to two elder dragons wing to wing. They stand in a chapter of their own, so nobody who plays alone misses a page elsewhere.
+The chapter **Side by Side** has 16 advancements for playing together, from the first flight on the dragon of a friend to two elder dragons wing to wing. They stand in a chapter of their own, so nobody who plays alone misses a page elsewhere.
 
 ## Settings
 

@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:rune_pipe",
+		"#c:chests/wooden"
+	],
+	"result": {
+		"id": "livingseasons:storage_pipe"
+	}
+}

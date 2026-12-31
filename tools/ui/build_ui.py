@@ -596,6 +596,36 @@ def cart_item():
                 im.putpixel((x, y), (int(r * shade), int(g * shade), int(b * shade), 255))
     im.save(ASSETS / "textures/item/cart.png")
 
+SHIP = """
+.......m........
+.......mrr......
+......ym........
+..wwwwwymrr.....
+..wwrrwwmrrww...
+..wwrrwwmrrww...
+..wwrrwwmrrww...
+...wwrrwmwrrw...
+...wwrrwmwrrw...
+.h.....km.....h.
+.bb....km....bb.
+.obb...km...bbo.
+.bobbbbbbbbbbob.
+..boooooooooob..
+...bbbbbbbbbb...
+.aaadaaaadaaaad.""".split()
+
+
+def ship_item():
+    colors = {"w": (232, 224, 208), "r": (176, 58, 46), "b": (120, 84, 48), "o": (164, 122, 74), "m": (92, 62, 36), "k": (70, 46, 28), "y": (140, 100, 58), "h": (214, 180, 72), "a": (62, 110, 186), "d": (120, 168, 222)}
+    im = Image.new("RGBA", (16, 16))
+    for y, line in enumerate(SHIP):
+        for x, key in enumerate(line):
+            if key != ".":
+                shade = 1 - 0.05 * ((x * 3 + y * 5) % 3) - (0.1 if key in "wr" and (x < 4 or y == 8) else 0)
+                im.putpixel((x, y), tuple(int(c * shade) for c in colors[key]) + (255,))
+    im.save(ASSETS / "textures/item/ship.png")
+
+
 CAGE = """
 .......rr.......
 ......r..r......
@@ -878,6 +908,7 @@ if __name__ == "__main__":
     cart_book()
     cart_item()
     cage_item()
+    ship_item()
     village()
     trading()
     font("heading", "jacquard-12.ttf", 21, 10)

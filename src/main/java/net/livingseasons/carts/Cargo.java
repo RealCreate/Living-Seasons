@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.dragon.Dragon;
+import net.livingseasons.ships.Ship;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.tags.DamageTypeTags;
@@ -36,7 +37,7 @@ public final class Cargo {
 	public static final TagKey<EntityType<?>> PROUD = TagKey.create(Registries.ENTITY_TYPE, LivingSeasons.id("carried_by_friends"));
 
 	/** On an animal on the bed of a cart: how long it is. This also tells it from the ones that pull and from the driver. */
-	static final AttachmentType<Float> STOWED = AttachmentRegistry.<Float>create(LivingSeasons.id("stowed"), b -> b
+	public static final AttachmentType<Float> STOWED = AttachmentRegistry.<Float>create(LivingSeasons.id("stowed"), b -> b
 		.persistent(com.mojang.serialization.Codec.FLOAT).syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all()));
 
 	/** Asked whether someone comes along with a player. TRUE and FALSE decide it, DEFAULT leaves it to the usual rules. */
@@ -63,13 +64,13 @@ public final class Cargo {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !isCarried(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
 	}
 
-	/** Whether this one is on the bed of a cart or in a cage. */
+	/** Whether this one is on the bed of a cart, on a ship or in a cage. */
 	public static boolean isCarried(Entity entity) {
 		Entity on = entity.getVehicle();
-		return on instanceof Cage || on instanceof Cart && isStowed(entity);
+		return on instanceof Cage || (on instanceof Cart || on instanceof Ship) && isStowed(entity);
 	}
 
-	static boolean isStowed(Entity entity) {
+	public static boolean isStowed(Entity entity) {
 		return entity instanceof Cage || entity.hasAttached(STOWED);
 	}
 
@@ -109,12 +110,12 @@ public final class Cargo {
 	}
 
 	/** From chest to rump, in blocks. */
-	static float length(Entity entity) {
+	public static float length(Entity entity) {
 		return entity instanceof Cage cage ? cage.depth() : Beast.of(entity).length() * entity.getBbWidth();
 	}
 
 	/** Why this one does not come along with the player, as the end of a message, or null if it does. */
-	static @Nullable String refusal(Player player, Mob mob) {
+	public static @Nullable String refusal(Player player, Mob mob) {
 		if (mob.is(NEVER) || !mob.isAlive()) {
 			return "never";
 		}
@@ -138,7 +139,7 @@ public final class Cargo {
 	}
 
 	/** What everyone does who gets on: stops, lets go of the lead, and sits if they know how. */
-	static void settle(LivingEntity entity) {
+	public static void settle(LivingEntity entity) {
 		if (entity instanceof Mob mob) {
 			mob.ejectPassengers();
 			mob.setTarget(null);
@@ -156,7 +157,7 @@ public final class Cargo {
 	}
 
 	/** And when they get off again. */
-	static void wake(Entity entity) {
+	public static void wake(Entity entity) {
 		if (entity instanceof TamableAnimal pet && pet.isTame()) {
 			pet.setOrderedToSit(false);
 			pet.setInSittingPose(false);

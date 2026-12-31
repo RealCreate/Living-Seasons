@@ -45,6 +45,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.runes.Runestones.init();
 		net.livingseasons.book.OpenBooks.init();
 		net.livingseasons.carts.Carts.init();
+		net.livingseasons.ships.Ships.init();
 		net.livingseasons.end.TheEnd.init();
 		net.livingseasons.dragon.Dragons.init();
 		SeasonServer.init();
@@ -68,6 +69,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.people.People.init();
 		net.livingseasons.work.Work.init();
 		net.livingseasons.festive.Festive.init();
+		net.livingseasons.storage.Vaults.init();
 		net.livingseasons.dragonfight.DragonFights.init();
 		net.livingseasons.caravans.Caravans.init();
 		net.livingseasons.band.Bands.init();

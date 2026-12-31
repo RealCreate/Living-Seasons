@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
  * cart fits any resource pack, and any planks can be its wood. x is to the left, y up and z ahead, in blocks.
  */
 final class CartShape extends Timber {
-	private static final int BRIGHT = 0xF000F0;
-
 	private final CartRenderState s;
 	private final CartTier tier;
 	private final float len;
@@ -158,7 +156,7 @@ final class CartShape extends Timber {
 				if (e < 0) {
 					at.rotateY((float) Math.PI);
 				}
-				shield(i % 2 == 0);
+				shield(s.wood, s.metal, i % 2 == 0 ? s.cloth : s.stripes, i % 2 == 0 ? s.stripes : s.cloth, s.far);
 				pop();
 			}
 			post(e, true);
@@ -179,29 +177,6 @@ final class CartShape extends Timber {
 	private float rise(float z) {
 		float t = Math.abs(z) / len;
 		return 0.26f * t * t * t;
-	}
-
-	/** A round shield, in the colors of the cart. Its face looks to the left. */
-	private void shield(boolean turned) {
-		float r = 0.29f;
-		int rows = s.far ? 4 : 8;
-		TextureAtlasSprite one = turned ? s.cloth : s.stripes;
-		TextureAtlasSprite two = turned ? s.stripes : s.cloth;
-		for (int i = 0; i < rows; i++) {
-			float y0 = -r + 2 * r * i / rows;
-			float y1 = -r + 2 * r * (i + 1) / rows;
-			float mid = (y0 + y1) / 2;
-			float w = (float) Math.sqrt(r * r - mid * mid);
-			boolean up = i >= rows / 2;
-			box(s.wood, DARKER, 0, y0, -w - 0.035f, 0.035f, y1, w + 0.035f);
-			box(up ? one : two, WHITE, 0.03f, y0, -w, 0.055f, y1, 0);
-			box(up ? two : one, WHITE, 0.03f, y0, 0, 0.055f, y1, w);
-		}
-		box(s.metal, WHITE, 0.05f, -0.08f, -0.08f, 0.1f, 0.08f, 0.08f);
-		if (!s.far) {
-			box(s.metal, WHITE, 0.05f, -0.045f, -0.11f, 0.075f, 0.045f, 0.11f);
-			box(s.metal, WHITE, 0.05f, -0.11f, -0.045f, 0.075f, 0.11f, 0.045f);
-		}
 	}
 
 	/** A carved post at a corner: a dragon that looks ahead, or the curl of its tail. */
@@ -226,28 +201,7 @@ final class CartShape extends Timber {
 		}
 		push();
 		at.translate(x, y + 1.42f, len + 0.02f).rotateX(0.18f).scale(1.4f);
-		box(s.wood, WHITE, -0.1f, -0.06f, -0.12f, 0.1f, 0.13f, 0.14f);
-		box(s.wood, WHITE, -0.075f, 0, 0.14f, 0.075f, 0.1f, 0.4f);
-		box(s.wood, DARK, -0.06f, 0.08f, 0.32f, 0.06f, 0.135f, 0.4f);
-		push();
-		at.translate(0, -0.03f, 0.08f).rotateX(0.3f);
-		box(s.wood, DARK, -0.065f, -0.05f, 0, 0.065f, 0, 0.28f);
-		pop();
-		for (int g = -1; g <= 1; g += 2) {
-			box(s.metal, WHITE, g * 0.1f - 0.012f, 0.05f, 0.04f, g * 0.1f + 0.012f, 0.1f, 0.1f);
-			// Horns that lie back, and a brow over the eye.
-			beam(s.wood, DARK, g * 0.07f, 0.1f, -0.04f, g * 0.1f, 0.18f, -0.22f, 0.055f);
-			beam(s.wood, DARKER, g * 0.1f, 0.18f, -0.22f, g * 0.11f, 0.28f, -0.32f, 0.035f);
-			box(s.wood, DARKER, g * 0.085f - 0.03f, 0.1f, 0, g * 0.085f + 0.03f, 0.145f, 0.16f);
-			if (!s.far) {
-				box(s.metal, WHITE, g * 0.055f - 0.012f, -0.045f, 0.33f, g * 0.055f + 0.012f, 0.01f, 0.355f);
-			}
-		}
-		for (int i = 0; i < 4 && !s.far; i++) {
-			// The crest.
-			float down = -0.02f - i * 0.17f;
-			beam(s.stripes, WHITE, 0, down, -0.08f + i * 0.01f, 0, down + 0.09f, -0.2f + i * 0.012f, 0.045f);
-		}
+		dragonHead(s.wood, s.metal, s.stripes, s.far);
 		pop();
 	}
 
@@ -407,35 +361,7 @@ final class CartShape extends Timber {
 			}
 			push();
 			at.translate((cell % 2 == 0 ? 0.5f : -0.5f) * cellX, floor, -len + 0.08f + cellZ * (cell / 2 + 0.5f)).rotateY((cell * 37 % 11 - 5) * 0.035f);
-			float h = size / 2;
-			switch (kinds[cell]) {
-				case 0 -> {
-					push();
-					at.scale(size * 0.92f, size * 1.1f, size * 0.92f).translate(-0.5f, 0, -0.5f);
-					box(s.barrelSide, WHITE, 0, 0, 0, 1, 1, 1);
-					quad(s.barrelTop, WHITE, 0, 1.002f, 0, 0, 1.002f, 1, 1, 1.002f, 1, 1, 1.002f, 0, 0, 0, 1, 1);
-					pop();
-				}
-				case 1 -> {
-					box(s.wood, 0xFFE8D8C0, -h, 0, -h, h, size * 0.85f, h);
-					for (int e = -1; e <= 1; e += 2) {
-						box(s.wood, DARKER, -h - 0.02f, 0, e * h - 0.04f, h + 0.02f, size * 0.87f, e * h + 0.04f);
-					}
-					box(s.wood, DARKER, -h - 0.02f, size * 0.4f, -h, h + 0.02f, size * 0.5f, h);
-				}
-				case 2 -> {
-					box(s.sack, 0xFFD8BC8C, -h * 0.9f, 0, -h * 0.9f, h * 0.9f, size * 0.7f, h * 0.9f);
-					box(s.sack, 0xFFC8AC7C, -h * 0.6f, size * 0.7f, -h * 0.6f, h * 0.6f, size * 0.85f, h * 0.6f);
-					box(s.sack, 0xFF8C6C44, -h * 0.25f, size * 0.85f, -h * 0.25f, h * 0.25f, size * 1.02f, h * 0.25f);
-				}
-				default -> {
-					push();
-					at.scale(size, size * 0.8f, size).translate(-0.5f, 0, -0.5f);
-					box(s.hay, WHITE, 0, 0, 0, 1, 1, 1);
-					quad(s.hayTop, WHITE, 0, 1.002f, 0, 0, 1.002f, 1, 1, 1.002f, 1, 1, 1.002f, 0, 0, 0, 1, 1);
-					pop();
-				}
-			}
+			parcel(kinds[cell], size, s.wood, s.sack, s.barrelSide, s.barrelTop, s.hay, s.hayTop);
 			pop();
 		}
 	}
@@ -593,25 +519,16 @@ final class CartShape extends Timber {
 			if (tier == CartTier.DRAGON_WAGON) {
 				// On hooks behind the carved heads.
 				beam(s.wood, DARK, e * (half + 0.03f), floor + 0.84f, len + 0.06f, e * (half - 0.2f), floor + 0.9f, len - 0.12f, 0.05f);
-				lamp(e * (half - 0.2f), floor + 0.9f, len - 0.12f, i);
+				lamp(s.lamp, e * (half - 0.2f), floor + 0.9f, len - 0.12f, swing(i), 0.8f);
 				continue;
 			}
 			box(s.wood, DARK, x - 0.03f, floor - 0.1f, z - 0.03f, x + 0.03f, top, z + 0.03f);
 			box(s.wood, DARK, x - 0.03f, top - 0.04f, z - 0.03f, x + 0.03f, top + 0.02f, z + 0.3f);
-			lamp(x, top - 0.04f, z + 0.24f, i);
+			lamp(s.lamp, x, top - 0.04f, z + 0.24f, swing(i), 0.8f);
 		}
 	}
 
-	private void lamp(float x, float y, float z, int i) {
-		push();
-		// It swings a little.
-		at.translate(x, y, z).rotateX((float) Math.sin(s.ageInTicks * 0.09f + i) * 0.05f - (float) Math.toRadians(s.pitch)).scale(0.8f);
-		int before = light;
-		light = BRIGHT;
-		float p = 1 / 16f;
-		region(s.lamp, -3 * p, -9 * p, -3 * p, 3 * p, -2 * p, 3 * p, 0, 2, 6, 9, 0, 9, 6, 15);
-		region(s.lamp, -2 * p, -2 * p, -2 * p, 2 * p, 0, 2 * p, 1, 0, 5, 2, 1, 10, 5, 14);
-		light = before;
-		pop();
+	private float swing(int i) {
+		return (float) Math.sin(s.ageInTicks * 0.09f + i) * 0.05f - (float) Math.toRadians(s.pitch);
 	}
 }

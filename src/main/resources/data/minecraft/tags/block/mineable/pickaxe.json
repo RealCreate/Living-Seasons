@@ -28,6 +28,15 @@
     "livingseasons:rune_mural",
     "livingseasons:hall_vent",
     "livingseasons:hall_coffer",
-    "livingseasons:icicle"
+    "livingseasons:icicle",
+    "livingseasons:rune_pipe",
+    "livingseasons:offer_pipe",
+    "livingseasons:request_pipe",
+    "livingseasons:stock_pipe",
+    "livingseasons:match_pipe",
+    "livingseasons:storage_pipe",
+    "livingseasons:craft_pipe",
+    "livingseasons:rune_gate",
+    "livingseasons:great_rune_gate"
   ]
 }

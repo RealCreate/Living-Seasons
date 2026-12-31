@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/ledger","display":{"icon":{"id":"livingseasons:royal_backpack"},"title":"The Pantry on Your Back","description":"Open your Ledger from your backpack","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

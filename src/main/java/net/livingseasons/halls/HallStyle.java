@@ -53,7 +53,7 @@ final class HallStyle {
 			case THORN -> low ? some(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK) : some(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE);
 			case CINDER -> y == 5 ? some(Blocks.CUT_COPPER.waxed().exposed(), Blocks.CUT_COPPER.waxed().unaffected(), Blocks.CUT_COPPER.waxed().weathered()) : low ? some(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE) : some(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE);
 			case HOLLOW -> low ? some(Blocks.TUFF_BRICKS, Blocks.TUFF) : some(Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE);
-			case FROST -> low ? some(Blocks.PACKED_ICE, Blocks.BLUE_ICE) : some(Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE_BRICKS, Blocks.SNOW_BRICKS, Blocks.PACKED_ICE);
+			case FROST -> low ? some(Blocks.PACKED_ICE, Blocks.BLUE_ICE) : some(Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
 			case CLOSED -> low ? some(Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES) : some(Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS);
 		};
 	}
@@ -64,7 +64,7 @@ final class HallStyle {
 			case THORN -> p > 0.68 ? of(Blocks.MOSS_BLOCK) : p > 0.55 ? some(Blocks.MOSSY_COBBLESTONE, Blocks.ROOTED_DIRT) : some(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS);
 			case CINDER -> p > 0.78 ? of(Blocks.MAGMA_BLOCK) : p > 0.62 ? some(Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE) : some(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES);
 			case HOLLOW -> p > 0.72 ? some(Blocks.PALE_MOSS_BLOCK, Blocks.SOUL_SOIL) : p > 0.58 ? some(Blocks.SOUL_SOIL, Blocks.TUFF) : some(Blocks.POLISHED_TUFF, Blocks.TUFF_BRICKS);
-			case FROST -> p > 0.7 ? of(Blocks.SNOW_BLOCK) : p > 0.55 ? of(Blocks.PACKED_ICE) : some(Blocks.POLISHED_DIORITE, Blocks.SNOW_BRICKS);
+			case FROST -> p > 0.78 ? of(Blocks.SNOW_BLOCK) : p > 0.6 ? of(Blocks.BLUE_ICE) : some(Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE);
 			case CLOSED -> (Math.floorMod(x, 4) == 0) != (Math.floorMod(z, 4) == 0) ? of(Blocks.POLISHED_BASALT) : some(Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES);
 		};
 	}
@@ -194,7 +194,7 @@ final class HallStyle {
 		int h = r.half();
 		boolean big = r.kind() == HallPlan.Kind.KEEPER;
 		// Lights from the ceiling.
-		int[][] lights = big ? new int[][]{{-7, -7}, {7, -7}, {-7, 7}, {7, 7}, {0, 0}, {-9, 0}, {9, 0}, {0, -9}, {0, 9}} : r.kind() == HallPlan.Kind.STAIRS || r.kind() == HallPlan.Kind.ENTRY ? new int[][]{{-5, -5}, {5, 5}, {5, -5}, {-5, 5}} : house == House.THORN || house == House.FROST ? new int[][]{{-3, -3}, {3, 3}} : new int[][]{{-3, -3}, {3, 3}, {3, -3}, {-3, 3}};
+		int[][] lights = big ? new int[][]{{-7, -7}, {7, -7}, {-7, 7}, {7, 7}, {0, 0}, {-9, 0}, {9, 0}, {0, -9}, {0, 9}} : r.kind() == HallPlan.Kind.STAIRS || r.kind() == HallPlan.Kind.ENTRY ? new int[][]{{-5, -5}, {5, 5}, {5, -5}, {-5, 5}} : house == House.THORN ? new int[][]{{-3, -3}, {3, 3}} : new int[][]{{-3, -3}, {3, 3}, {3, -3}, {-3, 3}};
 		for (int[] l : lights) {
 			int top = r.y() + r.high();
 			while (top > r.y() + 3 && !plan.isAir(r.x() + l[0], top, r.z() + l[1])) {
@@ -221,7 +221,7 @@ final class HallStyle {
 				}
 			}
 		}
-		if (house == House.CINDER || house == House.HOLLOW || house == House.CLOSED) {
+		if (house != House.THORN) {
 			wallLights(plan, r);
 		}
 		// Corners.
@@ -239,7 +239,7 @@ final class HallStyle {
 		}
 	}
 
-	/** The dark houses have lights set into their walls, behind bars. */
+	/** All but the house of vines have lights set into their walls. */
 	private void wallLights(HallPlan plan, Room r) {
 		int h = r.half();
 		for (Direction d : Direction.Plane.HORIZONTAL) {

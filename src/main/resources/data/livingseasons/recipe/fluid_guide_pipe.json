@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:fluid_pipe",
+		"minecraft:iron_ingot",
+		"minecraft:arrow"
+	],
+	"result": {
+		"id": "livingseasons:fluid_guide_pipe"
+	}
+}

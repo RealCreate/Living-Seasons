@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/pull","display":{"icon":{"id":"livingseasons:dragon_pipe"},"title":"Dragon's Breath, Dragon's Speed","description":"Build a Dragon Pipe","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

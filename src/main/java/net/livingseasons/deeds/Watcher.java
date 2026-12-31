@@ -14,6 +14,7 @@ import net.livingseasons.survival.BodyTemperature;
 import net.livingseasons.survival.TerrainEffects;
 import net.livingseasons.world.Climate;
 import net.livingseasons.world.SeasonServer;
+import net.livingseasons.ships.Ship;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -219,6 +220,9 @@ final class Watcher {
 			if (TerrainEffects.isRoughSea(level, boat)) {
 				Deeds.add(player, "rough_sea", 1);
 			}
+		}
+		if (player.getVehicle() instanceof Ship ship && TerrainEffects.isRoughSea(level, ship)) {
+			Deeds.add(player, "rough_sea", 1);
 		}
 		if (season == Season.SPRING && biome.is(ConventionalBiomeTags.IS_DESERT) && Deeds.tally(player).get("desert_bloom") == 0
 			&& around(level, pos, 3, 3, s -> s.is(Blocks.CACTUS_FLOWER))) {

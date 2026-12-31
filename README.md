@@ -144,9 +144,17 @@ Roads link the villages, cross rivers on bridges and go through mountains in min
 
 Take animals and young dragons along on the cart, or let a grown dragon carry them through the air in a **cage**.
 
+<p><img src="docs/pictures/ships.jpg" alt="Six ships from a rowboat to a dragon ship with two sails" width="100%"></p>
+
+Sail your own **ship** down the rivers and over the sea. It starts as a rowboat and grows in six steps into a dragon ship, twice as fast as a boat, with room for ten people, six animals and 216 stacks. The largest two carry cannons against monsters.
+
 <p><img src="docs/pictures/backpacks.jpg" alt="Six players from behind, each with a backpack of another level" width="100%"></p>
 
 Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your back and draws in items, and dragon scales give it more powers. You improve it step by step.
+
+<p><img src="docs/pictures/storage.jpg" alt="Two Vaults with coffers, a Ledger between them, and pipes to chests and a crafting table" width="100%"></p>
+
+**All your things on one page.** Keep them in **Vaults**, search and craft in the **Ledger**, and let **pipes** bring, sort and make things, from any distance and without any power. [Read more →](https://github.com/RealCreate/Living-Seasons/wiki/Vault-Ledger-and-pipes)
 
 **[Read more about getting around →](https://github.com/RealCreate/Living-Seasons/wiki/Getting-around)**
 
@@ -166,7 +174,7 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
-- **967 advancements** wait in a trophy hall of their own, each with a reward.
+- **1021 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -267,7 +275,7 @@ On a server, both the server and the players need the mod. It needs Java 25, whi
 - **Mod Menu**: opens our settings in the game.
 - **Xaero's maps and JourneyMap**: show the seasons and the runestones you have woken.
 - **Jade**: shows how far a dragon has grown, who a villager is, and whether a crop is in season.
-- **JEI and REI**: both show every recipe of ours, also the dragon forge, runes, carts and backpacks, and where to find what you can't craft. [More](https://github.com/RealCreate/Living-Seasons/wiki/Start-here#look-up-any-item-rei-and-jei)
+- **JEI and REI**: both show every recipe of ours, also the dragon forge, runes, carts, ships and backpacks, and where to find what you can't craft. [More](https://github.com/RealCreate/Living-Seasons/wiki/Start-here#look-up-any-item-rei-and-jei)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
 - **YUNG's mods**: remove the originals of the ones we include, [listed here](yungs/README.md#what-is-in-here). Both cannot run together.
 

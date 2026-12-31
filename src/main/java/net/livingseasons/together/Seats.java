@@ -3,6 +3,7 @@ package net.livingseasons.together;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.livingseasons.carts.Cart;
 import net.livingseasons.dragon.Dragon;
+import net.livingseasons.ships.Ship;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +36,7 @@ public final class Seats {
 			// With a friend aboard the game would put its owner back into the empty air.
 			case Dragon dragon -> dragon.getControllingPassenger() != player || dragon.getPassengers().stream().anyMatch(e -> e instanceof Player && e != player);
 			case Cart cart -> cart.isGuided() || server.isDedicatedServer() || server.getPlayerCount() > 1;
+			case Ship ship -> server.isDedicatedServer() || server.getPlayerCount() > 1;
 			default -> false;
 		};
 		if (stays) {

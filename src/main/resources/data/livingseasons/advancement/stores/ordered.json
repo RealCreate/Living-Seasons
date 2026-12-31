@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/scroll","display":{"icon":{"id":"minecraft:crafting_table"},"title":"Look, No Hands","description":"Have the pipes make something for you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
