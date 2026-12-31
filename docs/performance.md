@@ -16,3 +16,13 @@ to Minecraft's background threads (`Util.backgroundExecutor()`), and only the re
 `LS_SMOKE=1 LS_ONLY=PerformanceTest ./gradlew runClientGameTest` times treasure maps, each season, and land catching up. It prints
 how long ticks take and which of our methods the time goes to. `LS_PART` picks one part: `maps`, `seasons` or `return`.
 Compare with the same run on `main`, with nothing else running.
+
+## Far land
+
+`client.distant` colors the land of Distant Horizons through its own interface (`DhApiBlockColorOverrideEvent`), on its threads.
+- It remembers one tint for each block and biome, and one memory serves every color resolver. So `FarTints` gives it the plain tint, and
+  `DistantColors` adds the season afterwards. Without that, the climate we ask for would come back as a leaf color.
+- It asks for each column from the top down. `DistantColors.Column` counts on that to know what lies under the open sky.
+- `reloadRenderDataCache` draws everything again, 32 times a year.
+- Pictures: `LS_ONLY=DistantLandTest`, with Distant Horizons in `-Dfabric.addMods=<folder>`. Making the land takes some minutes; `LS_KEEP=<folder>` keeps it for later runs.
+  It needs a Java with AWT, so not a headless one.

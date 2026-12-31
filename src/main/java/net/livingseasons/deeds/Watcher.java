@@ -178,6 +178,9 @@ final class Watcher {
 			}
 			if (player.onGround()) {
 				Deeds.max(player, "max/y", pos.getY());
+				if (pos.getY() >= 180 && !dark && falling == Biome.Precipitation.NONE) {
+					Deeds.add(player, "vista", 1);
+				}
 			}
 		}
 		if (SeasonServer.isInBlizzard(player)) {

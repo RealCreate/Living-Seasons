@@ -134,6 +134,8 @@ river_cave | river | glow_berries | task | Lights Under the Mountain | Take a bo
 river_through | river_cave | dark_oak_boat | goal | In One Side, Out the Other | Sail right through a mountain, from one mouth of the cave to the other | kinds/river_cave_through | lantern x 8 + cooked_salmon x 16
 river_long | river_through | amethyst_cluster | goal | Is That Daylight? | Sail through a river cave at least 300 blocks long | max/river_cave x 300 | amethyst_shard x 24
 river_through_many | river_through | spyglass | challenge | Every Mountain Has a Back Door | Sail through five different river caves | kinds/river_cave_through x 5 | diamond x 6 + golden_carrot x 16
+vista | high | spyglass | task | Blue Hills Beyond | Look out over the land for a minute from y 180 or higher, on a clear day | vista x 60 | cooked_mutton x 8
+vista_year | vista | painting | goal | Same Hill, Four Pictures | Look out from up there for a minute in each season | vista@spring x 60, vista@summer x 60, vista@fall x 60, vista@winter x 60 | spyglass + golden_carrot x 8
 all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 20 lands that only exist in Living Seasons | own_biomes x 20 | diamond x 8 + spyglass
 all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
 lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16

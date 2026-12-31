@@ -2961,6 +2961,82 @@
     ]
    },
    {
+    "id": "vista",
+    "parent": "high",
+    "icon": "minecraft:spyglass",
+    "frame": "task",
+    "title": "Blue Hills Beyond",
+    "description": "Look out over the land for a minute from y 180 or higher, on a clear day",
+    "reward": [
+     {
+      "item": "minecraft:cooked_mutton",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "vista"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "vista_year",
+    "parent": "vista",
+    "icon": "minecraft:painting",
+    "frame": "goal",
+    "title": "Same Hill, Four Pictures",
+    "description": "Look out from up there for a minute in each season",
+    "reward": [
+     {
+      "item": "minecraft:spyglass",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "vista@spring"
+      ],
+      "need": 60,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "vista@summer"
+      ],
+      "need": 60,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "vista@fall"
+      ],
+      "need": 60,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "vista@winter"
+      ],
+      "need": 60,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
     "id": "all_lands",
     "parent": "highest",
     "icon": "minecraft:spyglass",
