@@ -4,6 +4,7 @@ import net.livingseasons.client.dragonarmor.EssenceLook;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
+import net.livingseasons.dragonarmor.Tempering;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,15 @@ public abstract class DragonArmorIconMixin {
 		DragonGear gear = DragonGear.of(stack);
 		DragonEssence essence = gear.scales() > 0 ? DragonEssence.of(stack) : DragonEssence.NONE; // a tool shows its dragons by itself
 		GuiGraphicsExtractor g = (GuiGraphicsExtractor) (Object) this;
+		int steps = Tempering.steps(stack);
+		if (steps > 0) {
+			String text = "+" + steps;
+			g.pose().pushMatrix();
+			g.pose().translate(x + 15.5f - font.width(text) * 0.5f, y + 1);
+			g.pose().scale(0.5f, 0.5f);
+			g.text(font, text, 0, 0, 0xFFFFD866, true);
+			g.pose().popMatrix();
+		}
 		if (essence.elder()) {
 			for (int i = 0; i < 15; i++) {
 				g.fill(x + i, y, x + i + 1, y + 1, EssenceLook.elder(i / 16f));

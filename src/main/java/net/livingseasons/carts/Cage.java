@@ -1,5 +1,6 @@
 package net.livingseasons.carts;
 
+import net.livingseasons.ships.Ship;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -202,7 +203,7 @@ public class Cage extends VehicleEntity implements Leashable {
 	}
 
 	/** Someone who is carried looks ahead. */
-	static void still(Entity passenger, float yaw) {
+	public static void still(Entity passenger, float yaw) {
 		passenger.setYRot(yaw);
 		passenger.setYBodyRot(yaw);
 		passenger.setYHeadRot(yaw);
@@ -215,7 +216,7 @@ public class Cage extends VehicleEntity implements Leashable {
 	}
 
 	/** Firm ground with room for someone next to a thing: behind it, at its sides, in front of it, or else where it is. */
-	static Vec3 free(Level level, Entity who, Vec3 middle, float yaw, double halfWidth, double halfLength) {
+	public static Vec3 free(Level level, Entity who, Vec3 middle, float yaw, double halfWidth, double halfLength) {
 		double own = who.getBbWidth() / 2 + 0.3;
 		for (double more = 0; more < 3; more += 1) {
 			double side = halfWidth + own + more;
@@ -355,6 +356,9 @@ public class Cage extends VehicleEntity implements Leashable {
 		if (!level().isClientSide() && !isRemoved() && from != null && !from.isRemoved()) {
 			if (from instanceof Cart cart) {
 				Vec3 spot = free(level(), this, cart.position(), cart.getYRot(), cart.tier().boxWidth / 2, cart.tier().length / 2);
+				teleportTo(spot.x, spot.y, spot.z);
+			} else if (from instanceof Ship ship) {
+				Vec3 spot = ship.ashore(this);
 				teleportTo(spot.x, spot.y, spot.z);
 			} else if (!level().noBlockCollision(this, getBoundingBox())) {
 				Vec3 spot = free(level(), this, from.position(), from.getYRot(), from.getBbWidth() / 2, from.getBbWidth() / 2);

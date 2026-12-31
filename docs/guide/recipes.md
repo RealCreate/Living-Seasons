@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Ship](#ship) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -123,6 +123,40 @@ A cage takes an animal, a tame dragon or a weakened monster along, on a cart or 
 <tr>
 <td align="center"><img src="../pictures/recipes/cage.png" alt="Cage" width="250"></td>
 <td><b>Cage</b><br>4 × Iron Bars, Lead, 3 × any planks</td>
+</tr>
+</table>
+
+## Ship
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship.png" alt="Ship" width="250"></td>
+<td><b>Ship</b><br>5 × any planks, any boat, Chest, 2 × Stick<br><i>27 slots, 1 small animal, 2 seats</i></td>
+</tr>
+</table>
+
+You improve a ship in its own book too. Sneak and click it to open the book:
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship_fishing_boat.png" alt="Fishing Boat" width="300"></td>
+<td><b>Fishing Boat</b><br>48 × any planks, 8 × any wool, 8 × Iron Ingot, 2 × Lead<br><i>54 slots, 1 animal, 3 seats</i></td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship_river_barge.png" alt="River Barge" width="300"></td>
+<td><b>River Barge</b><br>96 × any planks, 12 × any wool, 24 × Iron Ingot, 2 × Chest<br><i>108 slots, 3 animals, 4 seats</i></td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship_trading_ship.png" alt="Trading Ship" width="300"></td>
+<td><b>Trading Ship</b><br>128 × any planks, 24 × any wool, 6 × Block of Iron, 16 × Gold Ingot, 3 × Chest<br><i>135 slots, 4 animals, 6 seats</i></td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship_longship.png" alt="Longship" width="300"></td>
+<td><b>Longship</b><br>160 × any planks, 32 × any wool, 12 × Block of Iron, 6 × Block of Gold, 8 × Diamond<br><i>162 slots, 4 animals, 8 seats, cannons</i></td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/recipes/ship_dragon_ship.png" alt="Dragon Ship" width="300"></td>
+<td><b>Dragon Ship</b><br>256 × any planks, 48 × any wool, 20 × Block of Iron, 3 × Block of Diamond, 4 × Dragon Scale<br><i>216 slots, 6 animals, 10 seats, cannons</i></td>
 </tr>
 </table>
 
@@ -444,6 +478,10 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 <td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 4 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
 </tr>
 <tr>
+<td align="center"><img src="../pictures/recipes/forge_step.png" alt="A step for netherite armor" width="300"></td>
+<td><b>A step for netherite armor</b>, here the 4th<br>Battle Scrap, Rune Dust, Dragon Scale<br>More with every step, and what a season boss leaves at every 5th. <a href="dragons.md#steps-without-an-end">All about steps</a></td>
+</tr>
+<tr>
 <td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
 <td><b>Splitting a scale of any kind</b><br>The scale of a kind<br><i>Gives 3 shards of that kind</i><br>Dragoncraft 10</td>
 </tr>
@@ -653,6 +691,10 @@ These have no recipe. This is where they come from.
 <tr>
 <td align="center"><img src="../pictures/items/dragon_scroll.png" alt="Dragonsmith's Scroll" width="64"></td>
 <td><b>Dragonsmith's Scroll</b><br>An Endling dragonsmith sells it for 24 star shards and 8 lumen fruit. One in ten treasure chests in end cities holds one.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/battle_scrap.png" alt="Battle Scrap" width="64"></td>
+<td><b>Battle Scrap</b><br>The rune mill makes it out of netherite armor that you won from mobs you fought yourself. It pays for the <a href="dragons.md#steps-without-an-end">steps of netherite armor</a></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/dragon_scale.png" alt="Dragon Scale" width="64"></td>

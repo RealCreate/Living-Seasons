@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:battle_scrap"
+		},
+		"title": "One Step More",
+		"description": "There is no last step. There never was.",
+		"background": "minecraft:block/polished_blackstone_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

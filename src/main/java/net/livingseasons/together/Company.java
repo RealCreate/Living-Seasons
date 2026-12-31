@@ -4,6 +4,7 @@ import net.livingseasons.carts.Cart;
 import net.livingseasons.deeds.Deeds;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.ElderDragon;
+import net.livingseasons.ships.Ship;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +24,8 @@ public final class Company {
 	/** Where someone's cart was a second ago. The cart itself doesn't know its speed here while a player drives it. */
 	private static final Map<ServerPlayer, Vec3> CARTS = new WeakHashMap<>();
 
+	private static final Map<ServerPlayer, Vec3> SHIPS = new WeakHashMap<>();
+
 	private Company() {
 	}
 
@@ -38,6 +41,7 @@ public final class Company {
 				Deeds.event(player, "together", "elders", 1);
 			}
 		}
+		ship(player);
 		if (!(player.getVehicle() instanceof Cart cart)) {
 			CARTS.remove(player);
 		} else {
@@ -47,6 +51,19 @@ public final class Company {
 				Deeds.max(player, "max/cart_crew", crew);
 				Deeds.add(player, "together_cart", 1);
 			}
+		}
+	}
+
+	private static void ship(ServerPlayer player) {
+		if (!(player.getVehicle() instanceof Ship ship)) {
+			SHIPS.remove(player);
+			return;
+		}
+		Vec3 before = SHIPS.put(player, ship.position());
+		int crew = players(ship.getPassengers());
+		if (crew > 1 && before != null && before.distanceToSqr(ship.position()) > 1) {
+			Deeds.max(player, "max/ship_crew", crew);
+			Deeds.add(player, "together_ship", 1);
 		}
 	}
 

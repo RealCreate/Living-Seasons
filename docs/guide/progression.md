@@ -167,6 +167,7 @@ There is a lot in the mod. This is what you use each part for:
 5. **Wings** on the chestplate, and shards on the wings.
 6. **Scales of the seven kinds** of dragon that you raise. Each kind guards against its own element.
 7. **Elder scales.** A whole set brings you back from a deadly blow.
+8. **[Steps](dragons.md#steps-without-an-end)**, +1, +2 and on without an end. You can begin with them as soon as you have netherite and a dragon forge.
 
 Old armor goes into the [rune mill](skills.md#rune-mill): it gives part of the material, the runes and the scales back.
 
@@ -188,8 +189,9 @@ Tools go the same way.
 - **Paths** have no last level, and there is always a next gift.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
 - **The four [season bosses](danger.md#the-season-bosses)** come back stronger every year, and their hearts raise a season weapon up to level X.
+- **[Netherite armor](dragons.md#steps-without-an-end)** can always go one step further.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 947 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 983 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

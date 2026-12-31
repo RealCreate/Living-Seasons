@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.livingseasons.dragonarmor.Tempering;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /** Draws scales over the armor that someone wears, and their wings. */
@@ -58,7 +60,19 @@ final class DragonArmorLayer<S extends HumanoidRenderState, M extends HumanoidMo
 
 	private static void part(PoseStack stack, SubmitNodeCollector out, int light, int overlay, ItemStack armor, ModelPart bone, ArmorShape.Part part, int side) {
 		int level = DragonGear.of(armor).scales();
-		if (level == 0 || !bone.visible) {
+		if (!bone.visible) {
+			return;
+		}
+		int look = Tempering.look(armor);
+		EquipmentSlot slot = look == 0 ? null : DragonGear.slot(armor);
+		if (slot != null) {
+			stack.pushPose();
+			bone.translateAndRotate(stack);
+			out.submitCustomGeometry(stack, RenderTypes.entityCutoutCull(SKIN), (pose, buffer) -> TemperShape.draw(part, side, look, level > 0, slot, false, pose, buffer, light, overlay));
+			out.order(1).submitCustomGeometry(stack, RenderTypes.eyes(GLOW), (pose, buffer) -> TemperShape.draw(part, side, look, level > 0, slot, true, pose, buffer, BRIGHT, overlay));
+			stack.popPose();
+		}
+		if (level == 0) {
 			return;
 		}
 		DragonEssence essence = DragonEssence.of(armor);

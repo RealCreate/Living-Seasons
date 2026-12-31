@@ -32,6 +32,7 @@ import net.livingseasons.client.carts.CartScreen;
 import net.livingseasons.client.storage.Laying;
 import net.livingseasons.client.storage.LedgerScreen;
 import net.livingseasons.storage.LedgerMenu;
+import net.livingseasons.client.ships.ShipScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
@@ -97,6 +98,7 @@ public final class ReiPlugin implements REIClientPlugin {
 	public void registerExclusionZones(ExclusionZones zones) {
 		zones.register(MerchantScreen.class, ReiPlugin::around);
 		zones.register(CartScreen.class, ReiPlugin::around);
+		zones.register(ShipScreen.class, ReiPlugin::around);
 		zones.register(PackScreen.class, ReiPlugin::around);
 		zones.register(LedgerScreen.class, ReiPlugin::around);
 	}

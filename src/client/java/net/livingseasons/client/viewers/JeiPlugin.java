@@ -38,6 +38,9 @@ import net.livingseasons.client.storage.Laying;
 import net.livingseasons.client.storage.LedgerScreen;
 import net.livingseasons.storage.LedgerMenu;
 import net.livingseasons.storage.Vaults;
+import net.livingseasons.client.ships.ShipScreen;
+import net.livingseasons.ships.ShipItem;
+import net.livingseasons.ships.Ships;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
@@ -74,12 +77,13 @@ public final class JeiPlugin implements IModPlugin {
 		return LivingSeasons.id("pages");
 	}
 
-	/** Every rune is a thing of its own, and so is every level of a cart, whatever its colors. */
+	/** Every rune is a thing of its own, and so is every level of a cart or a ship, whatever its colors. */
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
 		registration.registerFromDataComponentTypes(Carving.SIMPLE, Carving.RUNE);
 		registration.registerFromDataComponentTypes(Carving.GREATER, Carving.RUNE);
 		registration.registerSubtypeInterpreter(Carts.ITEM, (stack, context) -> CartItem.look(stack).tier());
+		registration.registerSubtypeInterpreter(Ships.ITEM, (stack, context) -> ShipItem.look(stack).tier());
 	}
 
 	@Override
@@ -121,6 +125,7 @@ public final class JeiPlugin implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 		registration.addGuiContainerHandler(MerchantScreen.class, new Around<>());
 		registration.addGuiContainerHandler(CartScreen.class, new Around<>());
+		registration.addGuiContainerHandler(ShipScreen.class, new Around<>());
 		registration.addGuiContainerHandler(PackScreen.class, new Around<>());
 		registration.addGuiContainerHandler(LedgerScreen.class, new Around<>());
 	}

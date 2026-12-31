@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "livingseasons:ship"
+		},
+		"title": "Wind and Wave",
+		"description": "The river goes there anyway.",
+		"background": "minecraft:block/oak_planks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}
