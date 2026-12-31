@@ -19,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Two players on a real server in the woods: who they see, what they hear, and what it costs. */
 final class Shared {
+	/** LS_SCENE=cold: by a cold sea instead of in the woods. */
+	private static final boolean COLD = WildTest.SCENES.equals("cold");
 	private final ClientGameTestContext context;
 	private final Map<String, Integer> heard = new ConcurrentHashMap<>();
 
@@ -42,7 +44,7 @@ final class Shared {
 			server.runOnServer(s -> {
 				ServerLevel level = s.overworld();
 				var me = s.getPlayerList().getPlayers().getFirst();
-				BlockPos at = level.findClosestBiome3d(b -> b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
+				BlockPos at = level.findClosestBiome3d(b -> COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
 				level.getChunk(at);
 				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
 				me.getAbilities().flying = true;
@@ -77,7 +79,7 @@ final class Shared {
 			heard.clear();
 			context.waitTicks(600);
 			WildTest.log("a winter day: " + heard);
-			WildTest.check(spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
+			WildTest.check(COLD || spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
 			server.runCommand("time set 16000");
 			context.waitTicks(20);
 			heard.clear();

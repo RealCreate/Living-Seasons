@@ -29,7 +29,15 @@ public final class WildAnimals {
 	public static final EntityType<WildGoose> WILD_GOOSE = register("wild_goose", EntityType.Builder.<WildGoose>of(WildGoose::new, MobCategory.MISC).sized(0.6f, 0.9f).clientTrackingRange(12).updateInterval(2));
 	public static final EntityType<BarnOwl> BARN_OWL = register("barn_owl", EntityType.Builder.<BarnOwl>of(BarnOwl::new, MobCategory.MISC).sized(0.45f, 0.6f).clientTrackingRange(8).updateInterval(2));
 	public static final EntityType<Stork> STORK = register("stork", EntityType.Builder.<Stork>of(Stork::new, MobCategory.MISC).sized(0.6f, 1.35f).clientTrackingRange(10).updateInterval(2));
+	public static final EntityType<Moose> MOOSE = register("moose", EntityType.Builder.<Moose>of(Moose::new, MobCategory.MISC).sized(1.45f, 2.2f).eyeHeight(2.1f).clientTrackingRange(10));
+	public static final EntityType<Penguin> PENGUIN = register("penguin", EntityType.Builder.<Penguin>of(Penguin::new, MobCategory.MISC).sized(0.62f, 1.35f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Seal> SEAL = register("seal", EntityType.Builder.<Seal>of(Seal::new, MobCategory.MISC).sized(0.95f, 0.6f).eyeHeight(0.4f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Puffin> PUFFIN = register("puffin", EntityType.Builder.<Puffin>of(Puffin::new, MobCategory.MISC).sized(0.4f, 0.55f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<ArcticHare> ARCTIC_HARE = register("arctic_hare", EntityType.Builder.<ArcticHare>of(ArcticHare::new, MobCategory.MISC).sized(0.5f, 0.6f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<SnowyOwl> SNOWY_OWL = register("snowy_owl", EntityType.Builder.<SnowyOwl>of(SnowyOwl::new, MobCategory.MISC).sized(0.55f, 0.95f).clientTrackingRange(8).updateInterval(2));
 	public static final EntityType<StorkNest> STORK_NEST = register("stork_nest", EntityType.Builder.<StorkNest>of(StorkNest::new, MobCategory.MISC).sized(1.5f, (float) StorkNest.HIGH).clientTrackingRange(10).updateInterval(40));
+
+	static final java.util.Set<EntityType<?>> COLD = java.util.Set.of(MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL);
 
 	private WildAnimals() {
 	}
@@ -50,6 +58,12 @@ public final class WildAnimals {
 		animal(WILD_GOOSE, WildGoose.attributes());
 		animal(BARN_OWL, BarnOwl.attributes());
 		animal(STORK, Stork.attributes());
+		animal(MOOSE, Moose.attributes());
+		animal(PENGUIN, Penguin.attributes());
+		animal(SEAL, Seal.attributes());
+		animal(PUFFIN, Puffin.attributes());
+		animal(ARCTIC_HARE, ArcticHare.attributes());
+		animal(SNOWY_OWL, SnowyOwl.attributes());
 		ServerTickEvents.END_LEVEL_TICK.register(WildSpawns::tick);
 	}
 
@@ -61,7 +75,7 @@ public final class WildAnimals {
 	}
 
 	public static List<EntityType<? extends WildAnimal>> all() {
-		return List.of(DEER, BEAR, SQUIRREL, HEDGEHOG, SONGBIRD, WILD_GOOSE, BARN_OWL, STORK);
+		return List.of(DEER, BEAR, SQUIRREL, HEDGEHOG, SONGBIRD, WILD_GOOSE, BARN_OWL, STORK, MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL);
 	}
 
 	/** Runs, or rides something that does. */

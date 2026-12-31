@@ -25,6 +25,74 @@ final class Land {
 	}
 
 	void run() {
+		if ("cold".matches(WildTest.SCENES)) {
+			cold();
+		}
+		if ("woods".matches(WildTest.SCENES)) {
+			woods();
+		}
+	}
+
+	/** Who comes to snow, ice and cold shores, how long it takes them, and whether they are all right there. */
+	private void cold() {
+		java.util.Set<String> met = new java.util.TreeSet<>();
+		for (var biome : java.util.List.of(net.minecraft.world.level.biome.Biomes.SNOWY_BEACH, net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS, net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA, net.minecraft.world.level.biome.Biomes.TAIGA)) {
+			String name = biome.identifier().getPath();
+			var found = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(biome), p.blockPosition(), 6000, 32, 64));
+			if (found == null) {
+				WildTest.log("no " + name);
+				continue;
+			}
+			server.runCommand("gamemode creative @a");
+			go(found.getFirst());
+			context.waitTicks(100);
+			for (String season : new String[]{"summer", "winter"}) {
+				server.runCommand("kill @e[type=!player]");
+				context.waitTicks(40);
+				server.runCommand("season set " + season + " 3");
+				server.runCommand("time set 1500");
+				WildTest.on(server, p -> {
+					p.getAbilities().flying = true;
+					p.onUpdateAbilities();
+					long start = System.nanoTime();
+					Map<String, Integer> first = new TreeMap<>();
+					for (int i = 0; i < 60; i++) {
+						WildSpawns.someone(p.level(), p);
+						if (i == 19) {
+							first.putAll(count(p.level()));
+						}
+					}
+					Map<String, Integer> who = count(p.level());
+					int all = who.values().stream().mapToInt(i -> i).sum();
+					WildTest.log("%s, %s: after a minute %s, after three %s, %.2f ms a try".formatted(name, season, first, who, (System.nanoTime() - start) / 6e7));
+					WildTest.check(all <= 34, "too many: " + all);
+					who.keySet().forEach(n -> met.add(n.split(" ")[0]));
+					return 0;
+				});
+				int before = WildTest.on(server, p -> count(p.level()).values().stream().mapToInt(i -> i).sum());
+				context.waitTicks(400);
+				WildTest.on(server, p -> {
+					int hurt = 0, all = 0;
+					for (var e : p.level().getAllEntities()) {
+						if (e instanceof WildAnimal a) {
+							all++;
+							hurt += a.getHealth() < a.getMaxHealth() ? 1 : 0;
+						}
+					}
+					WildTest.log("  twenty seconds later " + all + " of " + before + ", hurt " + hurt);
+					WildTest.check(all >= before - 2 && hurt <= 2, "they do not do well");
+					return 0;
+				});
+			}
+			context.takeScreenshot("wild_cold_" + name);
+		}
+		WildTest.log("met " + met);
+		for (String n : new String[]{"moose", "penguin", "seal", "puffin", "arctic_hare", "snowy_owl"}) {
+			WildTest.check(met.contains(n), "never met: " + n);
+		}
+	}
+
+	private void woods() {
 		BlockPos wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(BiomeTags.IS_FOREST), p.blockPosition(), 3000, 32, 64).getFirst());
 		go(wood);
 		context.waitTicks(200);
@@ -101,7 +169,7 @@ final class Land {
 		Map<String, Integer> who = new TreeMap<>();
 		for (var e : level.getAllEntities()) {
 			if (e instanceof WildAnimal a) {
-				String n = a.getType().toShortString() + (a.isBaby() ? " young" : a instanceof Songbird s ? " " + Songbird.Kind.values()[s.kind()].id : a instanceof Bear b && b.isAsleep() ? " asleep" : "");
+				String n = a.getType().toShortString() + (a.isBaby() ? " young" : a instanceof Songbird s ? " " + Songbird.Kind.values()[s.kind()].id : a instanceof Penguin q ? " " + Penguin.COATS.get(q.coat()) : a instanceof Bear b && b.isAsleep() ? " asleep" : "");
 				who.merge(n, 1, Integer::sum);
 			}
 		}

@@ -346,11 +346,24 @@ goose | songbird | feather | task | Honk | Watch a wild goose through a spyglass
 geese | goose | compass | goal | South, and Don't Dawdle | See a flock of geese cross the sky | wild/flock | arrow x 64
 barn_owl | songbird | hay_block | goal | Two Black Eyes in the Barn | Watch a barn owl through a spyglass | spot/barn_owl | hay_block x 8
 stork | songbird | brick | goal | Good Luck on the Roof | Watch a stork through a spyglass | spot/stork | emerald x 8
-wild_all | bear_den | spyglass | challenge | They Know Your Footsteps | Watch all eight of the wild animals through a spyglass | spot/deer, spot/bear, spot/squirrel, spot/hedgehog, spot/songbird, spot/wild_goose, spot/barn_owl, spot/stork | diamond x 8 + golden_apple x 3
+wild_all | bear_den | spyglass | challenge | They Know Your Footsteps | Watch all eight animals of the woods and meadows through a spyglass | spot/deer, spot/bear, spot/squirrel, spot/hedgehog, spot/songbird, spot/wild_goose, spot/barn_owl, spot/stork | diamond x 8 + golden_apple x 3
 looks | deer | leather | goal | No Two Alike | Watch ten different coats of wild animals through a spyglass | kinds/look x 10 | emerald x 12
 look_rare | looks | white_wool | challenge | Ghost of the Forest | Watch a white animal or a spirit bear through a spyglass | rare_look | diamond x 4
 looks_all | look_rare | painting | challenge | Someone Should Paint This | Watch 20 different coats of wild animals through a spyglass | kinds/look x 20 | diamond x 12 + golden_apple x 4
 geese_all | goose | egg | goal | Birds of Four Feathers | Watch a greylag, a Canada, a barnacle and a snow goose through a spyglass | look/wild_goose_greylag, look/wild_goose_canada, look/wild_goose_barnacle, look/wild_goose_snow | arrow x 32
+moose | bear | spruce_leaves | goal | Legs for Days | Watch a moose through a spyglass | spot/moose | apple x 12
+moose_call | moose | goat_horn | goal | It Means You Too | Stand close while a moose calls in fall | wild/moose_call | golden_apple x 2
+moose_charge | moose | shield | challenge | It Did Warn You | Stay too long in front of a moose that shakes its head | wild/moose_charge | golden_carrot x 16
+seal | spot | ice | task | Banana on Ice | Watch a seal through a spyglass | spot/seal | cod x 12
+penguin | seal | snowball | task | Dressed for Dinner | Watch a penguin through a spyglass | spot/penguin | cod x 16
+penguin_slide | penguin | packed_ice | goal | Belly First | See a penguin slide over the snow | wild/slide | packed_ice x 32
+penguins_all | penguin | black_wool | challenge | Black Tie Only | Watch an emperor, a king, an Adélie and a rockhopper penguin through a spyglass | look/penguin_emperor, look/penguin_king, look/penguin_adelie, look/penguin_rockhopper | diamond x 6 + cod x 32
+puffin | seal | orange_wool | task | Clown of the Cliffs | Watch a puffin through a spyglass | spot/puffin | cod x 12
+puffin_fish | puffin | cod | goal | Six at Once | See a puffin come home with fish in its beak | wild/puffin_fish | cooked_cod x 24
+arctic_hare | moose | rabbit_foot | task | Now You See It | Watch an arctic hare through a spyglass | spot/arctic_hare | carrot x 16
+snowy_owl | arctic_hare | snow_block | goal | Eyes in the Snow | Watch a snowy owl through a spyglass | spot/snowy_owl | rabbit x 8
+cold_all | snowy_owl | powder_snow_bucket | challenge | Warm Hearts, Cold Feet | Watch all six animals of the cold lands through a spyglass | spot/moose, spot/penguin, spot/seal, spot/puffin, spot/arctic_hare, spot/snowy_owl | diamond x 8 + golden_apple x 3
+looks_most | looks_all | glow_item_frame | challenge | The Whole Album | Watch 35 different coats of wild animals through a spyglass | kinds/look x 35 | diamond x 16 + netherite_scrap x 2
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6

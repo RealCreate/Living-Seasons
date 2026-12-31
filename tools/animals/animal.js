@@ -63,7 +63,7 @@ export class Animal {
 	at(x, y, z, yaw = 0) { this.root.position.set(x, y, z); this.root.rotation.y = yaw; }
 	/** Puts the foot of a leg at a place in the animal's own space (y down, ground 24), knees forward or back. */
 	foot(leg, x, y, z, pitch, forward) {
-		const up = this.p[leg], low = this.p[leg + '_low'], ft = this.p[leg + '_foot'];
+		const bird = leg.endsWith('_leg'), up = this.p[leg], low = this.p[bird ? leg.replace('_leg', '_shin') : leg + '_low'], ft = this.p[bird ? leg.replace('_leg', '_foot') : leg + '_foot'];
 		const a = low.position.y, b = ft.position.y;
 		this.root.updateMatrixWorld(true);
 		const v = new T.Vector3(x, y, z).applyMatrix4(this.flip.matrixWorld);
@@ -84,12 +84,12 @@ export class Animal {
 	/** Where a foot stands when the animal just stands. */
 	stand(leg) {
 		let x = 0, y = 0, z = 0;
-		for (let n = leg + '_foot'; n; n = this.rest[n].parent) { const r = this.rest[n].at; x += r[0]; y += r[1]; z += r[2]; }
+		for (let n = leg.endsWith('_leg') ? leg.replace('_leg', '_foot') : leg + '_foot'; n; n = this.rest[n].parent) { const r = this.rest[n].at; x += r[0]; y += r[1]; z += r[2]; }
 		return [x, y, z];
 	}
 	/** t seconds, speed in blocks a second. phases: right hind, right front, left hind, left front. */
 	gait(t, speed, o, amount = 1) {
-		const S = speed * 16 / this.scale * o.cycle * o.duty * amount, legs = ['left_hind', 'left_front', 'right_hind', 'right_front'];
+		const S = speed * 16 / this.scale * o.cycle * o.duty * amount, legs = this.p.left_shin ? ['left_leg', 'right_leg'] : ['left_hind', 'left_front', 'right_hind', 'right_front'];
 		legs.forEach((leg, i) => {
 			const u = frac(t / o.cycle + o.phases[i]), [x, y, z] = this.stand(leg), front = leg.includes('front');
 			let dz, lift = 0, pitch = 0;

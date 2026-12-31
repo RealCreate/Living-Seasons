@@ -35,6 +35,7 @@ function world(season, o = {}) {
 	scene.add(new T.HemisphereLight(0xdfeeff, season === 'winter' ? 0xcfd8e2 : 0x8a7a5a, 1.75));
 	sun = new T.DirectionalLight(L.sun, L.k); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera, q = o.shadow || 9; s.left = s.bottom = -q; s.right = s.top = q; s.near = 1; s.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; scene.add(sun, sun.target);
 	mats = { grass: lam(tile(L.grass, 5)), dirt: lam(tile(['#79553a', '#866043', '#6d4b33', '#8f6a4b'], 9)), bark: lam(tile(['#5a4530', '#665038', '#4e3b28'], 3)), leaf: lam(tile(L.leaf, 4, .16), { alphaTest: .5, side: T.DoubleSide }), blade: lam(tile([], 1, 1, (c, r) => { for (let i = 0; i < 7; i++) { const x = 1 + i * 2, h = 4 + r() * 9; c.fillStyle = L.grass[i % 4]; c.fillRect(x + (i % 2), 16 - h, 1, h); } }), { alphaTest: .5, side: T.DoubleSide }),
+		water: new T.MeshLambertMaterial({ color: 0x3f76c4, transparent: true, opacity: .55, depthWrite: false }), ice: lam(tile(['#a9c8f0', '#b4d0f4', '#9fc0ea', '#bcd7f7'], 17)), snow: lam(tile(['#eef3f7', '#f7fafc', '#e6edf3', '#ffffff'], 5)),
 		plank: lam(tile(['#a07a4a', '#ab8452', '#946f42'], 7, 0, c => { c.fillStyle = '#6f5231'; for (const y of [3, 7, 11, 15]) c.fillRect(0, y, 16, 1); })), stone: lam(tile(['#7d7d7d', '#888888', '#727272', '#8f8f8f'], 8)), brick: lam(tile(['#93503f', '#9c5947', '#874838'], 12, 0, c => { c.fillStyle = '#b9a698'; for (const y of [3, 7, 11, 15]) c.fillRect(0, y, 16, 1); for (let y = 0; y < 4; y++) c.fillRect(y % 2 * 4 + 3, y * 4, 1, 4), c.fillRect(y % 2 * 4 + 11, y * 4, 1, 4); })),
 		twig: lam(tile(['#6b5334', '#7d6340', '#594428', '#8c7049'], 14)) };
 	if (!o.air) {
@@ -60,6 +61,44 @@ const E = -PI / 2; // walks towards high x
 function puffs(n, color, size) { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .55, depthWrite: false }); return Array.from({ length: n }, () => { const p = new T.Mesh(new T.BoxGeometry(size, size, size), m); p.visible = false; scene.add(p); return p; }); }
 
 const shots = {
+	async moose() {
+		world('fall', { seed: 5, trees: 60, free: (x, z, m) => Math.abs(z) < 2.6 + m || z > 0 && m > 1 }); const a = await add('moose'), b = await add('moose_cow'), c = await add('moose_calf'); say('Moose', 'the biggest animal of the cold woods');
+		step = t => { const x = -3.4 + t * 1.25; a.at(x, 0, 0, E); M.mooseWalk(a, t); b.at(x - 4.6, 0, -1.5, E); M.mooseWalk(b, t + .5); c.at(x - 4.2, 0, .5, E); M.mooseWalk(c, t * 1.7, 1.25 / 1.7); look(x + 2.4, 2.2, 10, x - 1.7, 1.75, 0); };
+	},
+	async moose_call() {
+		world('fall', { seed: 3, trees: 60, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 && m > 1 }); const a = await add('moose', '_dark'); say('Moose', 'bulls call in fall, and shake their antlers at whoever comes too close');
+		step = t => { a.at(0, 0, 0, E + .55); t < 3.6 ? M.mooseCall(a, t) : M.mooseThreat(a, t, hold(t, 3.6, 4.2, 6.4, 6.9)); look(5.4 - t * .1, 1.9, 6.2, .7, 1.9, .3); };
+	},
+	async penguins() {
+		world('winter', { seed: 12, trees: 14, tufts: 0, free: (x, z, m) => Math.abs(z) < 4 + m || z > -9 }); const l = []; for (const [n, z, d, k] of [['emperor', -.7, 0, 0], ['emperor', .1, 1.15, .2], ['king', -.3, 2.2, .35], ['adelie', .5, 3.0, .1], ['rockhopper', -.6, 3.6, .27], ['penguin_chick', .35, .55, .4]]) l.push([await add(n), z, d, k, n]); say('Penguins', 'emperor, king, Adelie and rockhopper');
+		step = t => { const x = -.6 + t * .55; for (const [a, z, d, k, n] of l) { const f = { emperor: 1, king: 1.12, adelie: 1.35, rockhopper: 1.5, penguin_chick: 1.8 }[n]; a.at(x - d + 1.4, 0, z, E - .12); M.penguinWalk(a, (t + k) * f, .55 / f); } look(x + 2.2, 1.0, 5.2, x - .1, .66, 0); };
+	},
+	async penguin_slide() {
+		world('winter', { seed: 14, trees: 14, tufts: 0, free: (x, z, m) => z > -9 }); const a = await add('adelie'), b = await add('rockhopper'), c = await add('adelie'); say('Penguins', 'slide over snow and ice on their bellies');
+		step = t => { const s = 2.6; const k = t < 1 ? 0 : clamp((t - 1) / .45), x = t < 1 ? t * .74 : .74 + (t - 1) * s; const p = [[a, 0, 0, 0], [b, -1.3, .7, .3], [c, -2.4, -.5, .5]]; for (const [q, dx, z, d] of p) { const v = t - d, g = clamp((v - 1) / .45), w = Math.max(0, v < 1 ? v * .74 : .74 + (v - 1) * s) - 2.4; q.at(w + dx, 0, z, E); g ? M.penguinSlide(q, v, g) : M.penguinWalk(q, Math.max(0, v) * 1.35, .55); } look(x - 1.9, .9, 4.6, x - 3.4, .4, 0); };
+	},
+	async seal() {
+		world('winter', { seed: 16, trees: 14, tufts: 0, free: (x, z, m) => z > -9 }); const a = await add('seal'), b = await add('seal', '_silver'), c = await add('seal', '_pup'); c.root.scale.setScalar(.55); say('Seals', 'rest on the ice, wriggle over it, and bark');
+		step = t => { M.sealLie(a, t, { bow: hold(t, 1.2, 2, 3, 3.6), bark: hold(t, 3.4, 3.7, 4.8, 5.1) }); a.at(.6, 0, -.9, E - .5); const x = -3 + Math.min(t, 3.4) * .9; t < 3.4 ? M.sealCrawl(b, t) : M.sealLie(b, t, { scratch: hold(t, 3.8, 4.3, 6, 6.5) }); b.at(x, 0, .5, E - .25); M.sealLie(c, t + 3, { bow: hold(t, 2.4, 3, 4.4, 5) }); c.at(1.7, 0, .3, E - 1.0); look(.9, 1.35, 5.4, .1, .4, 0); };
+	},
+	async swim() {
+		world('winter', { air: true, fog: [6, 24], shadow: 8 }); scene.background = new T.Color(0x2c6aa8); scene.fog.color.set(0x2c6aa8); block(-40, -4, -30, 80, 1, 40, lam(tile(['#7f8a86', '#8a958f', '#74807c', '#96a19a'], 8)), false); const r = rand(6); for (let i = 0; i < 40; i++) { const x = r() * 40 - 14, z = -r() * 9 - .5; block(Math.floor(x), -3, Math.floor(z), 1, 1 + Math.floor(r() * 2), 1, r() < .4 ? mats.stone : lam(tile(['#2f6b3f', '#3a7a49'], 3, .5), { alphaTest: .5, side: T.DoubleSide })); }
+		const p = [[await add('emperor'), 0, 0, 0, .1], [await add('king'), -1.5, -.9, -.9, .4], [await add('rockhopper'), -2.4, .5, .3, .7], [await add('seal'), 1.2, -1.6, -1.6, 0], [await add('puffin'), -.6, .95, .9, .2]]; say('Under water', 'penguins, puffins and seals hunt fish'); const b = puffs(60, 0xffffff, .05);
+		step = t => { const x = t * 3; p.forEach(([a, dx, y, z, o], i) => { a.at(x + dx, y - .6 + .15 * sin(t + i), z, E); const c = .15 * cos(t + i); i === 3 ? M.sealSwim(a, t, 1, c) : i === 4 ? M.puffinDive(a, t, 1, c) : M.penguinSwim(a, t * (1 + o * .5) + o, 1, c); }); b.forEach((q, i) => { const s = frac(t * .5 + i * .137), n = p[i % 5]; q.visible = true; q.position.set((t - s * 2) * 3 + n[1] - .4 * (i % 3) * .3, n[2] - .3 + s * .8, n[3] + .1 * sin(i * 9)); q.scale.setScalar(1.2 * (1 - s)); }); look(x + 1.6, .25, 6.4, x - .3, -.3, 0); };
+	},
+	async puffin() {
+		world('summer', { seed: 9, fov: 24, trees: 10, free: (x, z, m) => z > -9 }); block(-6, 0, -3, 12, .02, 4, mats.stone); const a = await add('puffin'), b = await add('puffin'), c = await add('puffin'); say('Puffin', 'brings a beak full of fish home to its cliff');
+		step = t => { const td = 1.9, u = clamp(t / td), k = 1 - u, f = clamp((t - td) / .3); if (t < td) { M.puffinFly(a, t, { fish: true, land: ease(u, .6, 1) }); a.at(-.1 - 5 * k, .02 + 1.5 * k * k + .5 * k, -.2 - .6 * k, E); } else { const v = t - td, w = Math.min(v, 1.3); v < 1.3 ? M.puffinWalk(a, v, .5, true) : M.puffinStand(a, t, { fish: true }); if (f < 1) { a.wings(1 - ease(f), .4 * (1 - f)); } a.at(-.1 + w * .42, .02, -.2 + w * .1, E - .15); }
+			M.puffinStand(b, t, { bow: hold(t, 3.3, 3.6, 5.2, 5.5) }); b.at(1.1, .02, -.05, PI / 2 + .35); M.puffinStand(c, t + 3, { flap: hold(t, .5, .8, 1.7, 2) }); c.at(-.75, .02, -.9, PI * .85); look(.4, .85, 4.2, .15, .42, 0); };
+	},
+	async hare() {
+		world('winter', { seed: 18, fov: 28, trees: 40, tufts: 60, free: (x, z, m) => Math.abs(z) < 1.6 + m || z > 0 }); const a = await add('arctic_hare', '_winter'), b = await add('arctic_hare', '_blue_winter'); say('Arctic hare', 'white in winter, and stands up to look around');
+		step = t => { const stop = 1.6, x = (Math.min(t, stop) - stop) * 5; a.at(x, 0, 0, E - .5 * ease(t, stop, stop + .3)); t < stop ? M.hareRun(a, t, 5) : M.hareSit(a, t, { up: hold(t, 2.1, 2.5, 4.2, 4.6) }); M.hareSit(b, t + 2, { wash: hold(t, 1.2, 1.6, 4.6, 5) }); b.at(1.15, 0, -.5, E - 1.2); look(.8, .8, 3.9, .35 + x * .3, .5, 0); };
+	},
+	async snowy() {
+		world('winter', { seed: 15, fov: 26, trees: 30, tufts: 20, free: (x, z, m) => z > -9 }); block(-.6, 0, -.5, 1.2, .5, 1, mats.stone); const a = await add('snowy_owl', '_speckled'), b = await add('snowy_owl'); say('Snowy owl', 'hunts by day over snow and ice');
+		step = t => { M.snowySit(a, t, { hoot: hold(t, 1.6, 2, 3.4, 3.8), look: .5 * hold(t, .2, .4, 1, 1.2) - .1 }); a.at(0, .5, 0, PI + .5); const x = -5 + t * 2.4, f = hold(t, 1.2, 1.7, 2.8, 3.2); M.snowyFly(b, t, clamp(1 - f), 2.1); b.at(x, 1.7 - .15 * f + .05 * sin(t * 3), -1.6, E); look(.7, 1.3, 5, .1, 1.2, 0); };
+	},
 	async deer_walk() {
 		world('fall', { free: (x, z, m) => Math.abs(z) < 2 + m || z > 0 && m > 1 }); const a = await add('stag'), b = await add('hind'); say('Red deer', 'walk in small herds');
 		step = t => { const x = -3 + t * 1.35; a.at(x, 0, 0, E); M.deerWalk(a, t); b.at(x - 3.1, 0, -1.6, E); M.deerWalk(b, t + .4); look(x + 1.6, 1.8, 8.4, x - 1.0, 1.45, 0); };
@@ -167,9 +206,11 @@ const shots = {
 		const R = { deer: [['stag', '', '_dark', '_pale', '_white'], 1.9, M.deerStand], deer_winter: [['stag', '_winter', '_dark_winter', '_pale_winter', '_white_winter'], 1.9, M.deerStand], hinds: [['hind', '', '_dark', '_pale', '_white'], 1.6, M.deerStand], young: [['', 'buck', 'buck_dark', 'fawn', 'fawn_dark', 'fawn_pale', 'fawn_white'], 1.5, M.deerStand],
 			bear: [['bear', '', '_cinnamon', '_black', '_spirit'], 2.2, a => M.bearWalk(a, .3)], squirrel: [['squirrel', '', '_winter', '_gray', '_gray_winter', '_black', '_white'], .62, M.squirrelEat], hedgehog: [['hedgehog', '', '_blond', '_dark', '_white'], .62, a => M.hedgehogWalk(a, .2)],
 			birds: [['', 'great_tit', 'goldfinch', 'chaffinch', 'chaffinch_female', 'sparrow', 'sparrow_female'], .4, M.songbirdStand], birds2: [['', 'blackbird', 'blackbird_female', 'cardinal', 'cardinal_female', 'bullfinch', 'bullfinch_female'], .4, M.songbirdStand],
-			goose: [['goose', '', '_canada', '_barnacle', '_snow'], 1.1, M.gooseStand], goose_fly: [['goose', '', '_canada', '_barnacle', '_snow'], 2.6, a => M.gooseFly(a, .03)], owl: [['barn_owl', '', '_dark', '_white'], .6, a => M.owlSit(a, 0, 0)], owl_fly: [['barn_owl', '', '_dark', '_white'], 1.9, a => M.owlFly(a, .06, 1, 2.9, -.35)], stork: [['stork', '', '_black'], 1.3, a => M.storkClatter(a, 1, 0)] }[name];
-		const [[base, ...skins], gap, pose] = R, wide = gap * skins.length; world('summer', { seed: 31, fov: name === 'owl' || name === 'stork' ? 34 : name[0] === 'b' && name[1] === 'i' ? 13 : 20, tufts: 0, trees: 20, free: (x, z, m) => z > -14 });
-		for (let i = 0; i < skins.length; i++) { const [, n, k] = base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white)?)$/); const a = await add(n, k); a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, 0); }
+			goose: [['goose', '', '_canada', '_barnacle', '_snow'], 1.1, M.gooseStand], goose_fly: [['goose', '', '_canada', '_barnacle', '_snow'], 2.6, a => M.gooseFly(a, .03)], owl: [['barn_owl', '', '_dark', '_white'], .6, a => M.owlSit(a, 0, 0)], owl_fly: [['barn_owl', '', '_dark', '_white'], 1.9, a => M.owlFly(a, .06, 1, 2.9, -.35)], close: [['', 'moose', 'seal', 'puffin', 'adelie', 'emperor', 'arctic_hare'], 1.9, (a, t) => a.name === 'moose' ? M.mooseCall(a, 2) : a.name === 'seal' ? M.sealLie(a, 1, { bow: 1 }) : a.name === 'puffin' ? M.puffinStand(a, 1, { fish: true }) : a.name === 'adelie' ? M.penguinSlide(a, 1) : a.name === 'emperor' ? M.penguinStand(a, 1, { call: 1 }) : M.hareSit(a, 1, { up: 1 })], moose: [['', 'moose', 'moose_cow', 'moose_calf', 'moose_dark', 'moose_cow_tawny', 'moose_white'], 2.6, a => M.mooseStand(a, 1)], penguins: [['', 'emperor', 'king', 'adelie', 'rockhopper', 'penguin_chick'], .95, M.penguinStand], seal: [['seal', '', '_dark', '_sandy', '_silver', '_pup'], 2.1, a => M.sealLie(a, 1)],
+			puffin: [['puffin', '', '_winter'], .8, M.puffinStand], hare: [['arctic_hare', '', '_blue', '_winter', '_blue_winter'], .95, M.hareSit], faces: [['', 'snowy_owl', 'puffin', 'penguin_chick', 'snowy_owl_speckled'], .8, (a, t) => a.name === 'puffin' ? M.puffinStand(a, 1, { fish: true }) : a.p.left_shin ? M.penguinStand(a, 1) : M.snowySit(a, .1)], snowy: [['snowy_owl', '', '_speckled', '_dark'], .8, a => M.snowySit(a, 1, { look: .35 })],
+			stork: [['stork', '', '_black'], 1.3, a => M.storkClatter(a, 1, 0)] }[name];
+		const [[base, ...skins], gap, pose] = R, wide = gap * skins.length; world('summer', { seed: 31, fov: ['owl', 'stork', 'moose', 'penguins', 'puffin', 'snowy', 'hare'].includes(name) ? 30 : name[0] === 'b' && name[1] === 'i' ? 13 : 20, tufts: 0, trees: 20, free: (x, z, m) => z > -14 });
+		for (let i = 0; i < skins.length; i++) { const [, n, k] = base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white|_tawny|_speckled)?)$/); const a = await add(n, k); a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, 0); }
 		const d = wide * 1.75; look(0, d * .2, d, 0, wide * .11, 0); step = () => {};
 	},
 };

@@ -1,6 +1,12 @@
 package net.livingseasons.client.wild;
 
+import net.livingseasons.wild.ArcticHare;
 import net.livingseasons.wild.BarnOwl;
+import net.livingseasons.wild.Moose;
+import net.livingseasons.wild.Penguin;
+import net.livingseasons.wild.Puffin;
+import net.livingseasons.wild.Seal;
+import net.livingseasons.wild.SnowyOwl;
 import net.livingseasons.wild.Bear;
 import net.livingseasons.wild.Deer;
 import net.livingseasons.wild.Hedgehog;
@@ -26,7 +32,10 @@ final class Moves {
 	private static final Rig.Steps DEER_WALK = new Rig.Steps(0.64, 2.3, WALK), DEER_RUN = new Rig.Steps(0.24, 5.6, new double[]{0, 0.56, 0.09, 0.47}, -1.5, -0.5);
 	private static final Rig.Steps BEAR_WALK = new Rig.Steps(0.66, 2.2, WALK), BEAR_RUN = new Rig.Steps(0.3, 4.2, new double[]{0, 0.54, 0.12, 0.44}, -1.2, -0.5);
 	private static final Rig.Steps SQUIRREL_RUN = new Rig.Steps(0.27, 3.4, 0, 0.5, 0.04, 0.55), HEDGEHOG_WALK = new Rig.Steps(0.6, 1.1, WALK);
-	private static final Rig.Steps STRUT = new Rig.Steps(0.62, 2.6, 0, 0.5), WADDLE = new Rig.Steps(0.6, 1.8, 0, 0.5);
+	private static final Rig.Steps STRUT = new Rig.Steps(0.62, 2.6, 0, 0.5), TODDLE = new Rig.Steps(0.6, 1.3, 0, 0.5), WADDLE = new Rig.Steps(0.6, 1.8, 0, 0.5);
+
+	private static final Rig.Steps MOOSE_WALK = new Rig.Steps(0.63, 4.6, WALK), MOOSE_TROT = new Rig.Steps(0.34, 6, new double[]{0, 0.5, 0.5, 0}, -1, 0);
+	private static final Rig.Steps HARE_HOP = new Rig.Steps(0.42, 2.6, new double[]{0, 0.5, 0.03, 0.57}, -0.8, -0.9), HARE_RUN = new Rig.Steps(0.25, 4.2, new double[]{0, 0.5, 0.03, 0.57}, -0.8, -1.6);
 
 	private Moves() {
 	}
@@ -560,6 +569,377 @@ final class Moves {
 				a.turn(side + "_foot", mix(1.2, 0.3, legs));
 			});
 			a.turn("tail", 0.5 * legs);
+		});
+	}
+
+	// --- Moose ---
+
+	static void moose(Rig a, WildState s) {
+		float graze = s.acts[Moose.GRAZE], call = s.acts[Moose.CALL], threat = s.acts[Moose.THREAT];
+		mooseStand(a, s.time, graze);
+		over(a, s.going, () -> mooseWalk(a, s.time, s.step, s.stride));
+		over(a, s.running, () -> mooseTrot(a, s.step, s.stride));
+		over(a, call, () -> mooseCall(a, s.since[Moose.CALL]));
+		over(a, threat, () -> mooseThreat(a, s.since[Moose.THREAT]));
+		look(a, s, "neck", "head", (1 - graze) * (1 - call) * (1 - threat) * (1 - 0.6 * s.running));
+		if (s.swing > 0) { // a blow with the head, from below
+			double k = sin(Math.sqrt(s.swing) * PI);
+			a.turn("neck", -0.5 * k);
+			a.turn("head", -0.55 * k, 0, 0.15 * k);
+			a.turn("chest", -0.08 * k);
+		}
+	}
+
+	private static void mooseEars(Rig a, double t) {
+		Rig.both((s, k) -> a.turn(s + "_ear", 0.45 * flick(t + k * 0.35, 2.3, 1.2), k * 0.7 * flick(t + k * 0.4, 3.1, 0.5, 0.4), 0));
+	}
+
+	/** Its head is up, or down to the grass or into the water. */
+	private static void mooseStand(Rig a, double t, double k) {
+		double pull = hold(frac(t / 1.1), 0.4, 0.6, 0.65, 0.95) * k;
+		breathe(a, "chest", t, 1);
+		a.move("body", 0, 0.25 + 2.2 * k, 0);
+		a.turn("body", 0.2 * k);
+		a.turn("neck", 1.36 * k + 0.02 * sin(t * 1.2));
+		a.turn("neck_top", 0.4 * k);
+		a.turn("head", -0.62 * k - 0.14 * pull, 0.22 * (1 - k) * sin(t * 0.6) + 0.12 * k * sin(t * 1.3), 0.1 * pull);
+		a.turn("jaw", 0.06 * (1 + sin(t * 6)) * mix(0.4, 1, k), 0.08 * sin(t * 6 + 1), 0);
+		a.turn("bell", -0.7 * k + 0.05 * sin(t * 1.2 - 1), 0, 0.08 * sin(t * 1.6));
+		mooseEars(a, t);
+		a.turn("tail", 0, 0.5 * flick(t, 2.7, 0.5, 0.5) * sin(t * 22), 0);
+		a.plant(null, new double[]{1.4 * k, 0, -5 * k}, null, new double[]{-1.4 * k, 0, 1.2 * k});
+	}
+
+	/** Long legs that step high, as if there was always snow or water below. */
+	private static void mooseWalk(Rig a, double t, double step, double stride) {
+		double w = step * TURN;
+		a.move("body", 0.3 * sin(w), 0.45 * cos(w * 2) + 0.1, 0);
+		a.turn("body", 0.012 * sin(w * 2), 0, 0.025 * sin(w));
+		a.turn("chest", 0, 0.03 * sin(w), 0);
+		a.turn("rump", 0, -0.04 * sin(w), -0.02 * sin(w));
+		a.turn("neck", 0.16 + 0.07 * sin(w * 2 + 0.6));
+		a.turn("neck_top", -0.02 * sin(w * 2 + 0.3));
+		a.turn("head", -0.08 - 0.05 * sin(w * 2 + 0.2), 0, -0.02 * sin(w));
+		a.turn("bell", 0.22 * sin(w * 2 - 0.6), 0, 0.2 * sin(w - 0.5));
+		a.turn("jaw", 0.03);
+		mooseEars(a, t);
+		a.gait(step, stride, MOOSE_WALK, 1);
+	}
+
+	/** Its legs go in crossed pairs, the back stays level and the head low. */
+	private static void mooseTrot(Rig a, double step, double stride) {
+		double w = step * TURN;
+		a.move("body", 0, 0.4 - 1.3 * abs(sin(w + 0.4)), 0);
+		a.turn("body", 0.02 * sin(w * 2), 0, 0.03 * sin(w));
+		a.turn("chest", 0, 0.05 * sin(w), 0);
+		a.turn("rump", 0, -0.06 * sin(w), 0);
+		a.turn("neck", 0.42 + 0.05 * sin(w * 2));
+		a.turn("head", -0.42 - 0.04 * sin(w * 2 - 0.4));
+		a.turn("bell", 0.5 + 0.25 * sin(w * 2 - 0.8));
+		Rig.both((s, k) -> a.turn(s + "_ear", -0.6, 0, k * 0.2));
+		a.turn("tail", 0.5);
+		a.gait(step, stride, MOOSE_TROT, 1);
+	}
+
+	/** 0 to 4 s. */
+	private static void mooseCall(Rig a, double t) {
+		double k = hold(t, 0.1, 0.9, 3, 3.9), o = hold(t, 0.9, 1.2, 2.5, 3), v = o * sin(t * 34);
+		breathe(a, "chest", t, 1 + 3 * k);
+		a.move("body", 0, 0.25 + 0.4 * k, 0);
+		a.turn("neck", 0.34 * k + 0.012 * v);
+		a.turn("neck_top", 0.14 * k);
+		a.turn("head", -0.78 * k + 0.012 * v);
+		a.turn("jaw", 0.4 * o + 0.02 * v);
+		a.turn("bell", 0.5 * k + 0.12 * v, 0, 0.1 * v);
+		Rig.both((s, q) -> a.turn(s + "_ear", -0.5 * k, 0, q * 0.2 * k));
+		a.plant(null, new double[]{0, 0, -2 * k}, new double[]{0, 0, 1.6 * k}, null);
+	}
+
+	/** Shakes its head low before its chest and paws the ground: come no closer. */
+	private static void mooseThreat(Rig a, double t) {
+		double s = sin(t * 7), u = frac(t / 1.3), paw = hold(u, 0.1, 0.3, 0.5, 0.7), back = hold(u, 0.3, 0.5, 0.52, 0.8);
+		breathe(a, "chest", t, 2);
+		a.move("body", 0, 0.4, 0);
+		a.turn("neck", 0.62, 0.1 * s, 0);
+		a.turn("neck_top", 0.1);
+		a.turn("head", 0.22, 0.12 * s, 0.22 * s);
+		a.turn("bell", -0.3, 0, -0.4 * sin(t * 7 - 0.7));
+		Rig.both((q, e) -> a.turn(q + "_ear", -0.8, 0, e * 0.3));
+		a.plant(null, new double[]{0, 2.6 * paw, -2 + 3 * back}, null, new double[]{0, 0, 1});
+	}
+
+	// --- Penguins ---
+
+	/** Upright they roll from foot to foot, on their bellies they slide, and below the water they fly. */
+	static void penguin(Rig a, WildState s) {
+		double t = s.time;
+		penguinStand(a, t, s.acts[Penguin.CALL], s.acts[Penguin.FLAP], s.acts[Penguin.PREEN]);
+		look(a, s, "neck", "head", 0.5 * (1 - s.acts[Penguin.CALL]) * (1 - s.acts[Penguin.PREEN]));
+		over(a, s.going, () -> penguinWalk(a, s.step, s.stride));
+		over(a, s.acts[Penguin.SLIDE], () -> penguinSlide(a, t, 1));
+		if (s.acts[Penguin.SLIDE] > 0 && s.acts[Penguin.SLIDE] < 1) { // a little jump onto its belly
+			a.move("body", 0, -2.4 * sin(s.acts[Penguin.SLIDE] * PI), 0);
+		}
+		over(a, s.swim, () -> penguinSwim(a, t, s.flap, s.power, s.climb));
+	}
+
+	private static void penguinStand(Rig a, double t, double call, double flap, double preen) {
+		double u = call * sin(t * 30), free = (1 - call) * (1 - preen);
+		breathe(a, "body", t, 1.5);
+		a.move("body", 0, 0.1 - 0.35 * call, 0);
+		a.turn("body", -0.1 * call - 0.06 * flap + 0.018 * sin(t * 0.8), 0, 0.012 * sin(t * 0.9));
+		a.move("neck", 0, -0.8 * call, 0);
+		a.turn("neck", -0.12 * call + 0.1 * preen, 0.7 * preen, 0);
+		a.turn("head", -0.85 * call + 0.02 * u + 0.85 * preen + 0.08 * preen * sin(t * 17), 0.9 * glance(t, 0.8, 1) * free + 0.5 * preen, 0.18 * glance(t, 0.5, 2) * (1 - call));
+		a.turn("jaw", 0.42 * call * (0.6 + 0.4 * sin(t * 13)));
+		Rig.both((s, k) -> {
+			a.turn(s + "_flipper", 0.5 * call + 0.3 * flap * sin(t * 19), 0, -k * (0.06 + 0.5 * call + 0.06 * call * sin(t * 13) + 0.9 * flap + 0.5 * flap * sin(t * 19 + 1)));
+			a.turn(s + "_flipper_tip", 0, 0, -k * (0.08 + 0.2 * flap * sin(t * 19)));
+		});
+		a.turn("tail", 0, 0.6 * flick(t, 3.4, 1.4, 0.6) * sin(t * 22), 0);
+		a.strut(0, 0, TODDLE, 0);
+	}
+
+	private static void penguinWalk(Rig a, double step, double stride) {
+		double w = step * TURN, r = sin(w - 0.3);
+		a.move("body", -r, 0.1 - 0.5 * abs(cos(w - 0.3)), 0);
+		a.turn("body", 0.05, 0.16 * sin(w), 0.2 * r);
+		a.turn("neck", 0.04, -0.08 * sin(w), -0.06 * r);
+		a.turn("head", -0.05 + 0.05 * sin(w * 2), -0.1 * sin(w), -0.13 * r);
+		Rig.both((s, k) -> {
+			a.turn(s + "_flipper", 0.22 + 0.1 * k * sin(w), 0, -k * (0.42 + 0.16 * k * sin(w - 0.6)));
+			a.turn(s + "_flipper_tip", 0, 0, -k * (0.18 + 0.1 * k * sin(w - 1)));
+		});
+		a.turn("tail", 0, -0.25 * sin(w), 0);
+		a.strut(step, stride, TODDLE, 1);
+	}
+
+	/** On its belly, pushing with feet and flippers. */
+	private static void penguinSlide(Rig a, double t, double speed) {
+		double w = t * 7.5;
+		a.turn("body", 1.5, 0, 0.05 * speed * sin(w * 0.5));
+		a.move("body", 0, 1.75 - 0.15 * speed * max(0, sin(w)), 0);
+		a.turn("neck", -0.5);
+		a.turn("head", -0.85, 0.12 * speed * sin(w * 0.5), 0);
+		Rig.both((s, q) -> {
+			double f = speed * sin(w * 0.5 + (q > 0 ? 0 : PI));
+			a.turn(s + "_flipper", -0.1, 0, -q * (0.75 + 0.45 * f));
+			a.turn(s + "_flipper_tip", 0, 0, -q * (0.2 + 0.2 * f));
+			a.turn(s + "_leg", 0.25 + 0.55 * f);
+			a.turn(s + "_shin", 0.2);
+			a.turn(s + "_foot", 0.9 + 0.5 * max(0, f));
+		});
+		a.turn("tail", 0.3);
+	}
+
+	private static void penguinSwim(Rig a, double t, double beat, double power, double climb) {
+		double w = beat * TURN, f = sin(w), k = 0.35 + 0.65 * power;
+		a.turn("body", 1.5 - climb, 0, 0.08 * sin(t * 1.7));
+		a.move("body", 0, -5 + 0.6 * k * sin(w - 1.2), 0);
+		a.turn("neck", -0.4 + 0.04 * f);
+		a.turn("head", -0.9 - 0.05 * sin(w - 0.8), 0.2 * sin(t * 1.1), 0);
+		Rig.both((s, q) -> {
+			a.turn(s + "_flipper", -0.75 * f * k + 0.1, -q * 0.25 * sin(w + 1.4) * k, -q * (1 + 0.12 * sin(w + 0.9)));
+			a.turn(s + "_flipper_tip", -0.55 * sin(w - 0.9) * k, 0, -q * 0.1);
+			a.turn(s + "_leg", 0.35);
+			a.turn(s + "_shin", 0.1);
+			a.turn(s + "_foot", 1.3 + 0.1 * f);
+		});
+		a.turn("tail", 0.5 + 0.1 * sin(w - 1.5));
+	}
+
+	// --- Seal ---
+
+	static void seal(Rig a, WildState s) {
+		float sleep = s.acts[Seal.SLEEP];
+		sealLie(a, s.time, s.acts[Seal.BOW], s.acts[Seal.BARK], s.acts[Seal.SCRATCH], sleep);
+		look(a, s, "neck", "head", 0.6 * (1 - sleep));
+		over(a, s.going, () -> sealCrawl(a, s.time, s.step));
+		over(a, s.swim, () -> sealSwim(a, s.time, s.flap, s.power, s.climb));
+	}
+
+	private static void whiskers(Rig a, double t) {
+		Rig.both((s, k) -> a.turn(s + "_whiskers", 0, k * 0.14 * flick(t, 1.7, 0.5, 0.3) * sin(t * 40), 0));
+	}
+
+	private static void sealLie(Rig a, double t, double bow, double bark, double scratch, double sleep) {
+		double b = sin(t * mix(1.7, 1.1, sleep)), size = 1 + 0.012 * (1 + sleep) * b, awake = 1 - sleep;
+		a.size("body", size, size, 1);
+		a.move("body", 0, -0.05 * b - 0.9 * scratch, 0);
+		a.turn("body", 0, 0, 0.5 * scratch);
+		a.turn("chest", -0.3 * bow - 0.26 * bark);
+		a.turn("neck", -0.4 * bow - 0.5 * bark + 0.28 * sleep + 0.06 * sin(t * 0.9) * awake, 0.3 * glance(t, 0.45, 1) * awake, 0);
+		a.turn("head", -0.2 * bow - 0.15 * bark + 0.1 * bark * sin(t * 11) + 0.14 * sleep, 0.45 * glance(t, 0.45, 1) * awake, 0.12 * glance(t, 0.3, 4) * awake);
+		a.turn("jaw", bark * (0.28 + 0.28 * sin(t * 11)));
+		a.turn("hips", 0.34 * bow);
+		a.turn("tail", 0.5 * bow + 0.05 * sin(t * 1.3));
+		Rig.both((q, k) -> a.turn(q + "_fluke", 0.3 * bow + 0.12 * sin(t * 1.3 - 0.6), k * 0.3 * bow, 0));
+		double r = scratch * sin(t * 15) * hold(frac(t / 1.6), 0.05, 0.15, 0.7, 0.8);
+		a.turn("left_flipper", 0, 0, -0.12 * bark - 0.5 * scratch);
+		a.turn("right_flipper", 0, 0.9 * scratch + 0.22 * r, 0.5 * scratch + 0.1 * r);
+		a.turn("right_flipper_tip", 0, 0.7 * scratch + 0.3 * r, 0);
+		whiskers(a, t);
+	}
+
+	/** Like a caterpillar: the chest heaves forward, the hips are pulled after. */
+	private static void sealCrawl(Rig a, double t, double step) {
+		double w = step * TURN, up = max(0, sin(w)), pull = max(0, sin(w - 2.1));
+		a.move("body", 0, -1.5 * up - 0.7 * pull, -1.2 * sin(w));
+		a.turn("body", -0.1 * sin(w));
+		a.turn("chest", -0.24 * up + 0.1 * pull);
+		a.turn("neck", -0.16 + 0.22 * sin(w - 0.5));
+		a.turn("head", -0.02 - 0.16 * sin(w - 0.8));
+		a.turn("hips", 0.1 * up - 0.24 * pull);
+		a.turn("tail", 0.12 * up + 0.22 * pull);
+		Rig.both((s, k) -> {
+			a.turn(s + "_fluke", 0.3 * sin(w - 1));
+			a.turn(s + "_flipper", 0, k * 0.5 * sin(w + 0.4), k * 0.32 * up);
+			a.turn(s + "_flipper_tip", 0, k * 0.3 * sin(w), 0);
+		});
+		whiskers(a, t);
+	}
+
+	/** Its whole back end sweeps from side to side, and the front flippers steer. */
+	private static void sealSwim(Rig a, double t, double beat, double power, double climb) {
+		double w = beat * TURN, k = 0.4 + 0.6 * power;
+		a.move("body", 0, -2 + 0.4 * sin(t * 1.4), 0);
+		a.turn("body", -climb, 0.07 * sin(w) * k, 0.14 * sin(t * 0.7));
+		a.turn("chest", 0, -0.09 * sin(w + 0.5) * k, 0);
+		a.turn("neck", 0.14, -0.05 * sin(w + 0.8) * k, 0);
+		a.turn("head", -0.02, -0.04 * sin(w + 1) * k, 0);
+		a.turn("hips", 0, 0.3 * sin(w - 0.8) * k, 0);
+		a.turn("tail", 0, 0.42 * sin(w - 1.5) * k, 0);
+		Rig.both((s, q) -> {
+			a.turn(s + "_fluke", 0, 0.4 * sin(w - 2.1) * k + q * 0.1, q * 0.75);
+			a.turn(s + "_flipper", 0, -q * (0.32 + 0.3 * power), q * (0.35 + 0.18 * sin(t * 1.9 + q) * (1.3 - power)));
+		});
+	}
+
+	// --- Puffin ---
+
+	static void puffin(Rig a, WildState s) {
+		double t = s.time, w = s.step * TURN, r = sin(w - 0.3) * s.going;
+		float flap = s.acts[Puffin.FLAP], bow = s.acts[Puffin.BOW];
+		if (flap > 0.02 && s.air == 0) {
+			double h = a.beat(t * 7, 0.5 * flap, flap, 0.25, 0, 0);
+			a.move("body", 0, -h * 0.5 * flap, 0);
+		} else {
+			a.wings(0, 0, 0, 0, 0);
+		}
+		breathe(a, "body", t * 1.5, 1.5);
+		if (s.water) {
+			a.move("body", 0, 2.6 + 0.25 * sin(t * 1.9), 0);
+			a.turn("body", 0.55 + 0.03 * sin(t * 1.4), 0, 0.04 * sin(t * 1.2));
+			a.turn("head", -0.5);
+			Rig.both((side, k) -> a.turn(side + "_leg", 0.4 + 0.5 * k * sin(t * 5)));
+		} else {
+			a.move("body", -0.35 * r, 0.1 - 0.25 * abs(cos(w)) * s.going, 0);
+			a.turn("body", -0.3 * flap + 0.3 * bow + 0.1 * s.going, 0.09 * sin(w) * s.going, 0.13 * r);
+			a.strut(s.step, s.stride * s.going, TODDLE, s.going);
+		}
+		a.turn("head", 0.3 * flap + 0.25 * bow + 0.14 * bow * sin(t * 8) + 0.07 * sin(w * 2) * s.going, 0.95 * glance(t, 1.1, 1) * (1 - bow), 0.3 * glance(t, 0.8, 2) * (1 - bow) - 0.1 * r);
+		a.turn("jaw", 0.3 * bow * (0.5 + 0.5 * sin(t * 16)));
+		a.turn("tail", -0.3 * flick(t, 2.1, 0.8, 0.3));
+		over(a, s.swim, () -> {
+			double h = a.beat(s.flap, 0.55, 0.62, 0, 0, 0.5);
+			a.move("body", 0, -2 - h * 0.5, 0);
+			a.turn("body", 0.66 - s.climb);
+			a.turn("head", -0.6);
+			Rig.both((side, k) -> {
+				a.turn(side + "_leg", 1.3);
+				a.turn(side + "_foot", 1.1 + 0.3 * sin(t * 14));
+			});
+		});
+		bird(a, s, () -> {
+			double land = ease(-s.climb, 0.35, 0.85), h = a.beat(s.flap, mix(0.62, 0.85, land), 1, 0.18 + 0.1 * land, 0, 0.12), lean = mix(0.62, 0.05, land) - 0.6 * max(0, s.climb);
+			a.move("body", 0, -h * 0.5, 0);
+			a.turn("body", lean);
+			a.turn("head", -lean);
+			Rig.both((side, k) -> {
+				a.turn(side + "_leg", mix(1.25, 0.1, land), 0, -k * 0.5);
+				a.turn(side + "_shin", 0.1);
+				a.turn(side + "_foot", mix(1.2, 0.5, land));
+			});
+			a.turn("tail", 0.1 - 0.3 * land);
+		});
+		a.show("fish", s.fish);
+	}
+
+	// --- Arctic hare ---
+
+	static void hare(Rig a, WildState s) {
+		hareSit(a, s.time, s.acts[ArcticHare.UP], s.acts[ArcticHare.WASH]);
+		look(a, s, "head", "head", 0.7 * (1 - s.acts[ArcticHare.WASH]));
+		over(a, s.going, () -> hareRun(a, s.time, s.step, s.stride, s.running));
+	}
+
+	private static void hareSit(Rig a, double t, double up, double wash) {
+		double n = sin(t * 16) * hold(frac(t / 1.5), 0.05, 0.12, 0.75, 0.85), k = max(up, wash * 0.72);
+		breathe(a, "chest", t * 2.4, 2);
+		a.move("body", 0, 0.7 * (1 - k) - 2.2 * up + 0.3 * k, 1.6 * k);
+		a.turn("body", -0.12 - 1.02 * k);
+		a.turn("chest", -0.1 * k);
+		a.turn("head", 0.12 + 1.05 * up + 1.15 * wash + 0.12 * n * wash, 0.8 * glance(t, 0.7, 1) * (1 - wash), 0.1 * n * wash);
+		a.move("head", 0, 0.04 * sin(t * 12) * (1 - wash), 0);
+		hareEars(a, t, 0);
+		Rig.both((s, q) -> a.turn(s + "_ear", 0.55 * wash + 0.2 * wash * n * q));
+		a.plant();
+		if (k > 0.02) {
+			double g = ease(k, 0.05, 0.6);
+			Rig.both((s, q) -> {
+				var f = a.part(s + "_front");
+				var l = a.part(s + "_front_low");
+				var p = a.part(s + "_front_foot");
+				f.xRot = (float) mix(f.xRot, 0.55 - 0.95 * wash + 0.2 * n * q * wash, g);
+				l.xRot = (float) mix(l.xRot, -0.9 - 0.5 * wash, g);
+				p.xRot = (float) mix(p.xRot, 0.7, g);
+			});
+		}
+	}
+
+	private static void hareEars(Rig a, double t, double back) {
+		Rig.both((s, k) -> a.turn(s + "_ear", -0.75 * back + 0.25 * flick(t + k * 0.3, 2.4, 1, 0.3), k * 0.5 * flick(t + k * 0.5, 3.2, 0.7, 0.5) * (1 - back), k * 0.05));
+	}
+
+	/** Hops, or long flat leaps in which the big hind feet reach past the front ones. */
+	private static void hareRun(Rig a, double t, double step, double stride, double fast) {
+		double w = step * TURN, k = mix(0.55, 1, fast);
+		a.move("body", 0, 0.9 - 4.4 * k * max(0, sin(w - 0.9)) + 0.5 * cos(w), 0);
+		a.turn("body", -0.34 * k * sin(w - 0.2));
+		a.turn("chest", 0.3 * k * cos(w - 0.4));
+		a.turn("head", 0.2 * k * sin(w - 0.3) - 0.12 * cos(w));
+		hareEars(a, t, 0.35 + 0.65 * fast + 0.12 * sin(w));
+		a.turn("tail", -0.5 * k);
+		a.gait(step, stride, fast > 0.5 ? HARE_RUN : HARE_HOP, 1);
+	}
+
+	// --- Snowy owl ---
+
+	static void snowyOwl(Rig a, WildState s) {
+		double t = s.time, hoot = s.acts[SnowyOwl.HOOT], h = hoot * (0.5 + 0.5 * sin(t * 7)), still = 1 - hoot;
+		a.wings(0, 0, 0, 0, 0);
+		breathe(a, "body", t, 1.5);
+		a.turn("body", 0.75 * hoot);
+		a.move("body", 0, 0.6 * hoot, 0);
+		a.turn("head", -0.55 * hoot - 0.1 * h + (s.night ? 0.15 : 0), 1.7 * glance(t, s.night ? 0.12 : 0.4, 1) * still, 0.3 * glance(t, 0.5, 2) * still);
+		a.move("head", 0, 0, -0.5 * h);
+		a.turn("tail", 0.75 * hoot);
+		a.turn("beak", 0.1 * h);
+		Rig.both((side, k) -> {
+			a.turn(side + "_leg", -0.75 * hoot);
+			a.turn(side + "_fold", 0, 0, -k * 0.12 * hoot);
+		});
+		bird(a, s, () -> {
+			double b = a.beat(s.flap, 0.8 * s.power, 1, 0.2, 0, 0.05 * (1 - s.power)), pitch = -s.climb * 0.6;
+			a.move("body", 0, -b * 1.4, 0);
+			a.turn("body", 1.3 + pitch);
+			a.level(1.1);
+			a.turn("head", -1.2 - pitch);
+			a.turn("tail", 0.5 - pitch * 0.6);
+			Rig.both((side, k) -> {
+				a.turn(side + "_leg", 0.55 - pitch);
+				a.turn(side + "_foot", (0.55 - pitch) * 0.4);
+			});
 		});
 	}
 }

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/moose","display":{"icon":{"id":"minecraft:shield"},"title":"It Did Warn You","description":"Stay too long in front of a moose that shakes its head","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

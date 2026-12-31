@@ -14,6 +14,10 @@ public final class WildSounds {
 	public static final SoundEvent GOOSE_HONK = sound("goose.honk", 90), CANADA_GOOSE_HONK = sound("canada_goose.honk", 90);
 	public static final SoundEvent OWL_SCREECH = sound("barn_owl.screech", 48), OWL_CALL = sound("barn_owl.call", 32);
 	public static final SoundEvent STORK_CLATTER = sound("stork.clatter", 56);
+	public static final SoundEvent MOOSE_CALL = sound("moose.call", 72), MOOSE_GRUNT = sound("moose.grunt", 24);
+	public static final SoundEvent PENGUIN_TRUMPET = sound("penguin.trumpet", 40), PENGUIN_CALL = sound("penguin.call", 36), ROCKHOPPER_CALL = sound("rockhopper.call", 36);
+	public static final SoundEvent SEAL_BARK = sound("seal.bark", 48), SEAL_WAIL = sound("seal.wail", 24);
+	public static final SoundEvent PUFFIN_CALL = sound("puffin.call", 28), SNOWY_OWL_HOOT = sound("snowy_owl.hoot", 64);
 	public static final SoundEvent LEAVES = sound("leaves", 12);
 
 	private WildSounds() {
