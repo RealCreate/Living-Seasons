@@ -11,6 +11,7 @@
 		"jei_mod_plugin": ["net.livingseasons.client.viewers.JeiViewer"],
 		"fabric-client-gametest": [
 			"net.livingseasons.test.SmokeTest",
+			"net.livingseasons.storage.OtherModsTest",
 			"net.livingseasons.test.ClimateTest",
 			"net.livingseasons.test.PerformanceTest",
 			"net.livingseasons.test.TreeFellingTest",

@@ -30,6 +30,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import java.util.function.Consumer;
  * only what changes, and the client asks for them by number. Beside them are a crafting grid that fills itself up again, and the
  * inventory.
  */
+@IPNPlayerSideOnly
 public class LedgerMenu extends AbstractContainerMenu {
 	/** Where the right page begins, and what lies on it. */
 	public static final int SECOND = 190, CRAFT_X = SECOND + 45, CRAFT_Y = 27, RESULT_X = SECOND + 136, RESULT_Y = 45;

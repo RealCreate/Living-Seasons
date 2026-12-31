@@ -7,9 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
+import yalter.mousetweaks.api.MouseTweaksIgnore;
+
 import java.util.Locale;
 
 /** What a pipe takes, where it sorts it to, what it keeps in stock or which scrolls it works from. Also what a coffer may hold. */
+@MouseTweaksIgnore
 public final class PipeScreen extends StorageScreen<PipeMenu> {
 	public PipeScreen(PipeMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, false);

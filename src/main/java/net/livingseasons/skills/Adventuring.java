@@ -3,6 +3,7 @@ package net.livingseasons.skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.compat.PersonalChests;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.ChatFormatting;
@@ -187,7 +188,8 @@ public final class Adventuring {
 					continue;
 				}
 				for (BlockEntity be : chunk.getBlockEntities().values()) {
-					if (be instanceof RandomizableContainer c && c.getLootTable() != null && SkillLoot.isTreasure(c.getLootTable().identifier().getPath())) {
+					if (be instanceof RandomizableContainer c && c.getLootTable() != null && SkillLoot.isTreasure(c.getLootTable().identifier().getPath())
+						&& !PersonalChests.isOpenedBy(be, player)) {
 						double d = be.getBlockPos().distSqr(at);
 						if (d <= bestDistance) {
 							bestDistance = d;

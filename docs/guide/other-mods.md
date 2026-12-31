@@ -52,10 +52,34 @@ The land on your map changes with the seasons: forests turn yellow and red in fa
 - The far land is drawn again about once a day as the year goes on.
 - Nothing is saved, and every player's own game does it, so it also works on servers.
 - Switch it off with `distantSeasons` or the settings button. Without Distant Horizons nothing changes.
+- Far land from before this version has strips without trees. To make it new, close the game and delete `DistantHorizons.sqlite` in the world's `dimensions/minecraft/overworld/data` folder. Only the far picture is in there, not your world.
+
+## Inventory Profiles Next and Mouse Tweaks: sorting and dragging
+
+[Inventory Profiles Next](https://modrinth.com/mod/inventory-profiles-next) and [Mouse Tweaks](https://modrinth.com/mod/mouse-tweaks) work in backpacks, carts, ships, the Vault and the Ledger. Nothing gets lost or doubled.
+
+- They leave the filters of pipes and coffers alone, so what you wrote down there stays as it is.
+
+## Carry On: pick things up
+
+[Carry On](https://modrinth.com/mod/carry-on) lets you carry a cask with everything in it, a warm dragon egg or a young dragon.
+
+- **Stay where they are:** runestones, rune gates, pipes, the Vault, the Ledger, the strongboxes of the halls, carts, ships, cages, lights and wreaths, guards, robbers, bosses and keepers.
+
+## Lootr: loot for everybody
+
+With [Lootr](https://modrinth.com/mod/lootr), every player finds their own loot in a chest.
+
+- **Robber camps** still pack up and leave with their chests.
+- **The treasure sense** leaves out chests that you have already opened. Your friends are still led to them.
+- **Stealing from a village** still counts, by what you take out.
+- **The strongboxes of the halls** already have a share for every player, so they stay as they are.
 
 ## More
 
 - **JEI and REI** show every recipe of ours and where to find the rest. [More](start.md#look-up-any-item-rei-and-jei)
+- **WTHIT** names our blocks and animals, but covers the season dial. Jade tells you more and hangs below it.
+- **AppleSkin** shows how much the Lumen Fruit feeds you.
 - **Biomes O' Plenty** mixes its biomes with ours in new worlds. [More](world.md)
 - **Towns and Towers**: its villages and outposts stand in our biomes, and our roads link them.
 - **YUNG's mods**: remove the originals of the ones we include, [listed here](../../yungs/README.md#what-is-in-here). Both cannot run together.

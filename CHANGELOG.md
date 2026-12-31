@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.86.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Works together with Inventory Profiles Next, Mouse Tweaks, Carry On and Lootr.** Tested in the game with all four.
+- Inventory Profiles Next and Mouse Tweaks no longer change the filters of pipes and coffers.
+- Carry On can no longer pick up runestones, rune gates, pipes, strongboxes, carts, ships, guards or keepers. That left half a runestone behind.
+- With Lootr, robber camps go away again, the treasure sense leaves out chests you have opened, and stealing from a village counts.
+- WTHIT and AppleSkin work too.
+
 ## 1.86.0
 
 For Minecraft 26.4.1. Works in worlds you already have. Halls are in new land only.
