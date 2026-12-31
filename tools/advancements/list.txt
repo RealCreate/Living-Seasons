@@ -208,6 +208,10 @@ all_seas | frozen_sea | heart_of_the_sea | challenge | Seven Seas | Find 7 kinds
 lush | - | glow_berries | goal | The Green Underground | Find Lush Caves | biome/lush_caves | glow_berries x 16
 dripstone | lush | pointed_dripstone | task | Mind Your Head | Find Dripstone Caves | biome/dripstone_caves | pointed_dripstone x 16
 deep_dark | dripstone | sculk | goal | Hold Your Breath | Find the Deep Dark | biome/deep_dark | white_wool x 16
+song | - | note_block | task | Did You Hear That? | Hear a song of our own for a kind of land | song_land | amethyst_shard x 4
+songs | song | jukebox | goal | The Land Hums Along | Hear the songs of 8 kinds of land | kinds/song_land x 8 | music_disc_cat
+songs_all | songs | music_disc_otherside | challenge | Know Them All by Heart | Hear the songs of all 15 kinds of land, the caves, the Nether and the End too | kinds/song_land x 15 | jukebox + diamond x 6
+song_village | song | bell | task | Someone Is Playing | Hear the song of a village | song/village | cookie x 16
 world_done | far_most | lodestone | challenge | Nothing Left Unseen | Finish every other page of this chapter | chapter | netherite_ingot + spyglass
 
 @ places | Ruins and Roads | Someone was here before you. | mossy_stone_bricks | mossy_stone_bricks
@@ -459,6 +463,10 @@ ride | run | saddle | goal | The Long Ride | Ride a horse 5,000 blocks | mc/cust
 raid | hunt_summer | crossbow | goal | Not This Village | Defend a village from a raid | mc/custom/raid_win | emerald x 16
 villager | chest | emerald | task | A Fair Price | Trade with villagers 25 times | mc/custom/traded_with_villager x 25 | emerald x 8
 no_sleep | hunt_winter | phantom_membrane | goal | Burning the Candle | Stay awake for five nights | mc/custom/time_since_rest x 120000 | phantom_membrane x 4
+battle_song | - | goat_horn | task | They Brought Their Own Band | Hear the battle song of a boss or an army | song_battle | bread x 16
+battle_songs | battle_song | music_disc_pigstep | goal | Face the Music | Hear 7 different battle songs | kinds/song_battle x 7 | golden_apple x 2
+battle_songs_all | battle_songs | nether_star | challenge | Greatest Hits, Hardest Hits | Hear all 14 battle songs | kinds/song_battle x 14 | netherite_ingot x 2
+theme_song | battle_songs | clock | goal | Breath of the Seasons | Beat the Ender Dragon or the elder dragon and hear the theme of Living Seasons | song/theme | golden_carrot x 16
 deeds_done | hunt_all | dragon_head | challenge | Sing My Name | Finish every other page of this chapter | chapter | netherite_sword
 
 @ faraway | The Far Dark | The further out, the bigger the teeth. | soul_lantern | deepslate_bricks

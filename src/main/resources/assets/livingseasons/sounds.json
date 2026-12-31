@@ -1,0 +1,362 @@
+{
+  "music.battle_army": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_army",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_cinder_giant": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_cinder_giant",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_crystal_colossus": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_crystal_colossus",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_elder_dragon": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_elder_dragon",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_ender_dragon": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_ender_dragon",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_frost_matriarch": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_frost_matriarch",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_hollow_reaper": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_hollow_reaper",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_keeper_cinder": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_keeper_cinder",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_keeper_closed": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_keeper_closed",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_keeper_frost": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_keeper_frost",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_keeper_hollow": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_keeper_hollow",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_keeper_thorn": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_keeper_thorn",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_thorn_stag": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_thorn_stag",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_warlord": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/battle_warlord",
+        "stream": true
+      }
+    ]
+  },
+  "music.cave": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/cave_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/cave_2",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/cave_3",
+        "stream": true
+      }
+    ]
+  },
+  "music.desert": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/desert_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/desert_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.end": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/end_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/end_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.forest": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/forest_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/forest_2",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/forest_3",
+        "stream": true
+      }
+    ]
+  },
+  "music.grove": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/grove_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/grove_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.jungle": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/jungle_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/jungle_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.meadow": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/meadow_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/meadow_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.mountain": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/mountain_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/mountain_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.nether": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/nether_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/nether_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.savanna": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/savanna_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/savanna_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.sea": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/sea_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/sea_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.snow": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/snow_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/snow_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.story.dragon": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/story_dragon",
+        "stream": true
+      }
+    ]
+  },
+  "music.story.sorrow": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/story_sorrow",
+        "stream": true
+      }
+    ]
+  },
+  "music.story.threat": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/story_threat",
+        "stream": true
+      }
+    ]
+  },
+  "music.story.wonder": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/story_wonder",
+        "stream": true
+      }
+    ]
+  },
+  "music.swamp": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/swamp_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/swamp_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.theme": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/theme",
+        "stream": true
+      }
+    ]
+  },
+  "music.under_water": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/under_water",
+        "stream": true
+      }
+    ]
+  },
+  "music.victory": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/victory",
+        "stream": true
+      }
+    ]
+  },
+  "music.village": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/village_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/village_2",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/village_3",
+        "stream": true
+      }
+    ]
+  },
+  "music.volcano": {
+    "sounds": [
+      {
+        "name": "livingseasons:music/volcano_1",
+        "stream": true
+      },
+      {
+        "name": "livingseasons:music/volcano_2",
+        "stream": true
+      }
+    ]
+  }
+}

@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.88.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Living Seasons has its own music.** A theme song, 31 songs for 15 kinds of land with caves, the Nether and the End, and 3 for villages. Minecraft's music still plays too, they take turns.
+- **Every boss has an epic battle song of its own**: the four season bosses, the five keepers of the halls, the Ender Dragon, the elder dragon and the Crystal Colossus. Armies march to theirs, and a warlord brings a worse one. Win, and you hear the horns.
+- It follows the Music slider, and `ownMusic` switches ours off.
+- Works on servers. Every player hears the music for where they are.
+- Eight new advancements, and a new guide page about the music.
+
 ## 1.87.0
 
 For Minecraft 26.4.1. Works in worlds you already have.
