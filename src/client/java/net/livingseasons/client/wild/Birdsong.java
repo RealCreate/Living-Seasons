@@ -15,6 +15,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * and winter, and hardly in the rain. At night an owl calls now and then. The more leaves there are, the more birds.
  */
 public final class Birdsong {
-	private static final int NEAR = 7, FAR = 26, TRIES = 14;
+	private static final int NEAR = 7, FAR = 26, HIGH = 28, TRIES = 14;
 	/** Ticks until one may sing again. */
 	private static int wait = 60;
 
@@ -37,6 +39,9 @@ public final class Birdsong {
 		wait = 12;
 		if (!SeasonsConfig.INSTANCE.birdsong || level.dimension() != Level.OVERWORLD) {
 			return;
+		}
+		if (level.getBrightness(LightLayer.SKY, BlockPos.containing(mc.player.getEyePosition())) == 0) {
+			return; // deep in a cave
 		}
 		RandomSource random = level.getRandom();
 		long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
@@ -73,8 +78,9 @@ public final class Birdsong {
 	private static @Nullable BlockPos tree(ClientLevel level, BlockPos around, RandomSource random) {
 		for (int i = 0; i < TRIES; i++) {
 			double a = random.nextDouble() * Mth.TWO_PI, far = NEAR + random.nextDouble() * (FAR - NEAR);
-			BlockPos p = around.offset((int) (Math.cos(a) * far), random.nextInt(15) - 2, (int) (Math.sin(a) * far));
-			if (level.hasChunkAt(p) && level.getBlockState(p).is(BlockTags.LEAVES) && level.canSeeSky(p.above(6))) {
+			int x = around.getX() + (int) (Math.cos(a) * far), z = around.getZ() + (int) (Math.sin(a) * far);
+			BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+			if (level.hasChunkAt(p) && Math.abs(p.getY() - around.getY()) < HIGH && level.getBlockState(p).is(BlockTags.LEAVES)) {
 				return p;
 			}
 		}

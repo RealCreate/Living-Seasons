@@ -97,7 +97,7 @@ final class Land {
 		context.waitTicks(100);
 	}
 
-	private static Map<String, Integer> count(ServerLevel level) {
+	static Map<String, Integer> count(ServerLevel level) {
 		Map<String, Integer> who = new TreeMap<>();
 		for (var e : level.getAllEntities()) {
 			if (e instanceof WildAnimal a) {

@@ -275,7 +275,17 @@ public final class WildSpawns {
 		return nest;
 	}
 
-	/** The best place high up on a house: a chimney, or else the ridge. */
+	/** Whether the smoke of a hearth comes up here. */
+	private static boolean isSmoky(ServerLevel level, BlockPos on) {
+		return BlockPos.betweenClosedStream(on.offset(-1, -8, -1), on.offset(1, 1, 1)).anyMatch(p -> level.getBlockState(p).is(BlockTags.CAMPFIRES));
+	}
+
+	/** Room for a nest and two storks. */
+	private static boolean isFree(ServerLevel level, BlockPos at) {
+		return BlockPos.betweenClosedStream(at.offset(-1, 0, -1), at.offset(1, 2, 1)).allMatch(p -> level.getBlockState(p).getCollisionShape(level, p).isEmpty());
+	}
+
+	/** The best place high up on a house: a cold chimney, or else the ridge. */
 	private static @Nullable BlockPos roof(ServerLevel level, Towns.Town town, BoundingBox land) {
 		RandomSource random = level.getRandom();
 		List<BoundingBox> houses = Towns.buildings(level, town);
@@ -299,7 +309,7 @@ public final class WildSpawns {
 				lower += WildAnimal.top(level, x + d.getStepX(), z + d.getStepZ()) < y ? 1 : 0;
 			}
 			double score = y - land.minY() + lower * 1.5 + random.nextFloat() - Math.max(0, y - town.center().getY() - 16) * 2;
-			if (score > most && y > level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + 6, z + 6) + 3 && Towns.inHouse(level, on)) {
+			if (score > most && y > level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + 6, z + 6) + 3 && Towns.inHouse(level, on) && !isSmoky(level, on) && isFree(level, on.above())) {
 				most = score;
 				best = on.above();
 			}

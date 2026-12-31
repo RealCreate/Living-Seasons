@@ -16,7 +16,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** The wild animals. LS_PART: stage films every movement, frame by frame; life looks at how each one lives; land at where they come from in a real world; look takes pictures. */
+/** The wild animals. LS_PART: stage films every movement, frame by frame; life looks at how each one lives; land at where they come from in a real world; shared at two players on a server; look takes pictures. */
 public class WildTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
 	/** On a flat world the first free block. */
@@ -54,6 +54,9 @@ public class WildTest implements FabricClientGameTest {
 				ready(context, sp.getServer());
 				new Land(context, sp.getServer()).run();
 			}
+		}
+		if ("shared".matches(PART)) {
+			new Shared(context).run();
 		}
 		if ("look".matches(PART)) {
 			try (TestSingleplayerContext sp = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("LS_SEED", "4242"))).create()) {

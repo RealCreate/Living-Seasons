@@ -70,7 +70,7 @@ final class Look {
 			add(WildAnimals.SQUIRREL, -0.6, -0.5, 100, a -> a.act(Squirrel.DIG, 0));
 		});
 		climber();
-		scene("hedgehog", "summer 4", 12600, 2, 2.2, 0.45, () -> {
+		scene("hedgehog", "summer 4", 11500, 2, 2.2, 0.45, () -> {
 			add(WildAnimals.HEDGEHOG, 0.35, 0.1, 50, a -> { });
 			add(WildAnimals.HEDGEHOG, -0.45, -0.2, 0, a -> a.act(Hedgehog.CURL, 0));
 		});
@@ -93,47 +93,103 @@ final class Look {
 				});
 			}
 		});
+		scene("owl", "summer 4", 12300, 3, 4.6, 2.1, () -> {
+			Direction back = Direction.getApproximateNearest(front.scale(-1).add(left.scale(0.1))), along = back.getClockWise();
+			front = back.getOpposite().getUnitVec3();
+			WildTest.on(server, p -> {
+				var b = p.level();
+				for (BlockPos q : BlockPos.betweenClosed(spot.relative(along, -2).relative(back, 1), spot.relative(along, 2).relative(back, -7).above(4))) {
+					b.setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+				for (int i = -2; i <= 2; i++) {
+					for (int y = 0; y < 4; y++) {
+						b.setBlockAndUpdate(spot.relative(along, i).relative(back, 1).above(y), (Math.abs(i) == 2 ? net.minecraft.world.level.block.Blocks.SPRUCE_LOG : net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS).defaultBlockState());
+					}
+					for (int k = -1; k <= 1; k++) {
+						b.setBlockAndUpdate(spot.relative(along, i).relative(back, k).above(4), net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState());
+					}
+				}
+				b.setBlockAndUpdate(spot, net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState());
+				b.setBlockAndUpdate(spot.relative(along), net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState());
+				b.setBlockAndUpdate(spot.relative(along).above(), net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState());
+				b.setBlockAndUpdate(spot.relative(along, -1), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState());
+				return 0;
+			});
+			for (int i = 0; i < 2; i++) {
+				int n = i;
+				add(WildAnimals.BARN_OWL, 0, 0, i == 0 ? 15 : -25, a -> {
+					a.setPos(Vec3.atBottomCenterOf(spot.relative(along, n).above(n + 1)));
+					if (n == 1) {
+						later = () -> a.act(BarnOwl.SCREECH, 0);
+					}
+				});
+			}
+		});
 		den();
 		geese();
 		village();
-		film("film_deer", "summer 4", 5, 9, 1.8, 110, () -> {
-			for (int i = 0; i < 5; i++) {
+		film("film_deer", "summer 4", 5, 9, 1.6, 100, () -> {
+			for (int i = 0; i < 4; i++) {
 				int n = i;
-				add(WildAnimals.DEER, 9 + i * 1.6 - (i == 4 ? 3 : 0), -1.5 + (i * 37 % 5) * 0.7, 90, a -> {
-					a.setNoAi(false);
+				add(WildAnimals.DEER, new double[]{-3, -5.1, -4.4, -7}[i], new double[]{0.4, -1.2, 1.6, 0.6}[i], 90, a -> {
 					a.setKind(n == 1 ? Deer.STAG : Deer.HIND);
-					if (n == 4) {
+					if (n == 2) {
 						a.setAge(-20000);
 					}
 				});
 			}
-		}, t -> {
-			for (int i = 0; i < cast.size() && (t == 0 || t == 62); i++) {
-				Vec3 to = cast.get(i).position().add(left.scale(t == 0 ? 11 : 26));
-				cast.get(i).getNavigation().moveTo(to.x, to.y, to.z, t == 0 ? 0.72 : 1.7);
-			}
-		});
-		film("film_bear", "fall 4", 4, 7.5, 1.6, 150, () -> add(WildAnimals.BEAR, 5, -0.5, 90, a -> a.setNoAi(false)), t -> {
+		}, t -> cast.forEach(a -> step(a, t < 68 ? 1.35 : 8)));
+		film("film_bear", "fall 4", 4, 7.5, 1.6, 170, () -> add(WildAnimals.BEAR, -3.2, 0, 90, a -> { }), t -> {
 			WildAnimal b = cast.getFirst();
-			if (t == 0) {
-				Vec3 to = b.position().add(left.scale(5.5));
-				b.getNavigation().moveTo(to.x, to.y, to.z, 0.68);
-			} else if (t == 85) {
-				b.getNavigation().stop();
+			if (t < 62) {
+				step(b, 1.15);
+			} else if (t < 72) {
+				face(b, 90 - (t - 61) * 6);
+			} else if (t == 72) {
 				b.act(Bear.RISE, 100);
 			}
 		});
-		film("film_squirrel", "summer 4", 3, 5, 1.2, 130, () -> add(WildAnimals.SQUIRREL, 0, 0, 90, a -> a.setNoAi(false)), t -> {
+		film("film_squirrel", "fall 4", 3, 4.4, 1.2, 100, () -> {
+			Direction d = trunk();
+			add(WildAnimals.SQUIRREL, 0, 0, 0, a -> {
+				Vec3 v = Vec3.atBottomCenterOf(spot).add(d.getUnitVec3().scale(4));
+				a.setPos(v.x, spot.getY(), v.z);
+				a.setYRot(d.getOpposite().toYRot());
+				a.act(Squirrel.EAT, 0);
+			});
+		}, t -> {
 			Squirrel q = (Squirrel) cast.getFirst();
-			if (t < 70) {
-				q.calm = 100;
-				if (t == 0) {
-					q.act(Squirrel.EAT, 30);
-				} else if (t > 30 && t % 10 == 0 && !q.isClimbing()) {
-					q.frightened((ServerLevel) q.level(), null);
+			double far = q.position().subtract(Vec3.atBottomCenterOf(spot)).horizontalDistance();
+			if (t == 28) {
+				q.act(0, 0);
+			} else if (t > 34 && far > 0.74) {
+				step(q, Math.min(3.6, (far - 0.72) * 20));
+			} else if (t > 34) {
+				if (!q.isClimbing()) {
+					q.go(Squirrel.Way.UP);
 				}
+				q.setPos(q.getX(), q.getY() + 0.15, q.getZ());
 			}
 		});
+	}
+
+	/** A bare trunk in the middle, and the side of it that can be seen best. */
+	private Direction trunk() {
+		WildTest.on(server, p -> {
+			for (int y = 0; y < 9; y++) {
+				p.level().setBlockAndUpdate(spot.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+			}
+			return 0;
+		});
+		Direction d = Direction.getApproximateNearest(front.add(left.scale(0.6)));
+		return Math.abs(d.getUnitVec3().dot(front)) > 0.9 ? Direction.getApproximateNearest(left) : d;
+	}
+
+	/** On over the ground, that many blocks a second. */
+	private static void step(WildAnimal a, double speed) {
+		Vec3 v = a.position().add(Vec3.directionFromRotation(0, a.getYRot()).scale(speed / 20));
+		int ground = a.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(v.x), net.minecraft.util.Mth.floor(v.z));
+		a.setPos(v.x, a.getY() + Math.clamp(ground - a.getY(), -0.25, 0.25), v.z);
 	}
 
 	/** A picture every tick. The camera stays, and turns after the first of the cast. */
@@ -153,13 +209,12 @@ final class Look {
 		for (int i = -40; i < ticks; i++) {
 			int t = i;
 			WildTest.on(server, p -> {
-				if (t < 0) {
-					cast.forEach(a -> a.getNavigation().stop());
-				} else {
+				if (t >= 0) {
 					act.accept(t);
 				}
+				cast.forEach(a -> a.setOnGround(true));
 				Vec3 who = cast.getFirst().position().add(0, up * 0.5, 0);
-				aim[0] = aim[0].lerp(middle.lerp(who, name.equals("film_squirrel") ? 1 : 0.35), 0.15);
+				aim[0] = aim[0].lerp(middle.lerp(who, name.equals("film_squirrel") ? 0.6 : 0.4), t < -1 ? 1 : 0.15);
 				look(p, from, aim[0]);
 				return 0;
 			});
@@ -237,14 +292,27 @@ final class Look {
 				if (all.isEmpty()) {
 					return false;
 				}
-				Vec3 first = all.getFirst().position();
-				p.connection.teleport(first.x - 7, first.y - 9, first.z + 9, 0, 0);
-				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, first.add(0, -0.5, -5));
+				Vec3 first = all.stream().map(g -> g.position()).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / all.size()).add(0, 0, 2);
+				look(p, new Vec3(first.x - 7, first.y - 9, first.z + 11), first);
 				return n > 8;
 			});
 			if (there) {
 				context.waitTicks(1);
 				context.takeScreenshot(TestScreenshotOptions.of("wild_look_geese").withSize(WIDE, HIGH));
+				Vec3[] from = {null};
+				for (int k = 0; k < 46; k++) {
+					WildTest.on(server, p -> {
+						List<WildGoose> all = p.level().getEntitiesOfClass(WildGoose.class, p.getBoundingBox().inflate(200), WildGoose::isMigrating);
+						Vec3 mid = all.stream().map(g -> g.position()).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / Math.max(1, all.size()));
+						if (from[0] == null) {
+							from[0] = mid.add(-9, -11, 17);
+						}
+						look(p, from[0], mid);
+						return 0;
+					});
+					context.waitTick();
+					context.takeScreenshot(TestScreenshotOptions.of(String.format("film_geese_%03d", k)).withSize(960, 540));
+				}
 				break;
 			}
 		}
@@ -256,14 +324,19 @@ final class Look {
 			return;
 		}
 		BlockPos village = WildTest.on(server, p -> p.level().findNearestMapStructure(StructureTags.VILLAGE, p.blockPosition(), 60, false));
-		cmd("season set spring 6", "time set 2000", "gamerule spawn_mobs true");
+		cmd("season set spring 6", "time set 2000", "gamerule spawn_mobs true", "gamemode creative @a");
 		go(village, 25);
+		WildTest.on(server, p -> {
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			return 0;
+		});
 		for (int i = 0; i < 80 && WildTest.on(server, p -> nest(p) == null); i++) {
 			context.waitTicks(20);
 		}
 		StorkNest nest = WildTest.on(server, Look::nest);
 		WildTest.check(nest != null, "no nest");
-		cmd("gamerule spawn_mobs false");
+		cmd("gamerule spawn_mobs false", "gamemode spectator @a");
 		WildTest.on(server, p -> {
 			for (Stork s : p.level().getEntitiesOfClass(Stork.class, nest.getBoundingBox().inflate(200))) {
 				s.discard();
@@ -297,6 +370,23 @@ final class Look {
 			double far = i == 0 ? 6 : 13;
 			hold(40, p -> look(p, nest.position().add(front.scale(far)).add(0, 0.6, 0), nest.position().add(0, i(far), 0)));
 			context.takeScreenshot(TestScreenshotOptions.of("wild_look_stork" + i).withSize(WIDE, HIGH));
+		}
+		WildTest.on(server, p -> {
+			cast.get(0).act(0, 0);
+			return 0;
+		});
+		for (int k = 0; k < 90; k++) {
+			int n = k;
+			WildTest.on(server, p -> {
+				if (n == 20 || n == 26) {
+					cast.get(n == 20 ? 0 : 1).act(Stork.CLATTER, 54);
+				}
+				cast.forEach(a -> a.setOnGround(true));
+				look(p, nest.position().add(front.scale(6)).add(0, 0.6, 0), nest.position().add(0, 0.9, 0));
+				return 0;
+			});
+			context.waitTick();
+			context.takeScreenshot(TestScreenshotOptions.of(String.format("film_stork_%03d", k)).withSize(960, 540));
 		}
 		clear();
 	}
