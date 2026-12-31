@@ -3169,5 +3169,7 @@
   "livingseasons.music.story_dragon": "Living Seasons - The First Speaks",
   "livingseasons.army.led": "",
   "livingseasons.settings.ownMusic": "Living Seasons Music",
-  "livingseasons.settings.ownMusic.tip": "Our own songs for every land, for villages and for battles. Off plays only Minecraft's music."
+  "livingseasons.settings.ownMusic.tip": "Our own songs for every land, for villages and for battles. Off plays only Minecraft's music.",
+  "livingseasons.settings.bossBars": "Boss Bars",
+  "livingseasons.settings.bossBars.tip": "Every boss has a bar of its own, with a mark for each of its helpers. Off brings back Minecraft's bars."
 }

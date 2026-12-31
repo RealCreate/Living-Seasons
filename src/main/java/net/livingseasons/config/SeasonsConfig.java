@@ -101,6 +101,8 @@ public final class SeasonsConfig {
 	public boolean distantSeasons = true;
 	/** Our own songs for lands, villages and battles, next to Minecraft's. */
 	public boolean ownMusic = true;
+	/** Every boss and army has a bar of its own, with a mark for each helper. Off brings back Minecraft's. */
+	public boolean bossBars = true;
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */
 	public float leafParticleMultiplier = 6.0f;
 

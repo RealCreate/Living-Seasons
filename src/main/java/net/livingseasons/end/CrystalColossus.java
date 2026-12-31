@@ -1,5 +1,7 @@
 package net.livingseasons.end;
 
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.livingseasons.danger.Fights;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -52,6 +54,7 @@ public class CrystalColossus extends Monster {
 	private static final int LEASH = 30, LONELY = 1800, LONGEST_SHIELD = 900;
 
 	private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(random), Component.translatable("entity.livingseasons.crystal_colossus"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_6);
+	private final Helpers helpers = new Helpers(bar);
 	private final List<Shard> shards = new ArrayList<>();
 	private int time, rest = 40, shields, alone;
 	private float aim;
@@ -128,6 +131,10 @@ public class CrystalColossus extends Monster {
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		bar.setProgress(getHealth() / getMaxHealth());
+		if (tickCount % 10 == 0) {
+			helpers.look(Helper.SHARDLING, shields == 0 ? List.of() : level.getEntitiesOfClass(Shardling.class, getBoundingBox().inflate(40), Shardling::isAlive));
+			helpers.tell(act() == SHIELD);
+		}
 		shards.removeIf(shard -> fall(level, shard));
 		if (home == null) {
 			home = blockPosition();

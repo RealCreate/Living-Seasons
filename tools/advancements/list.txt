@@ -467,6 +467,9 @@ battle_song | - | goat_horn | task | They Brought Their Own Band | Hear the batt
 battle_songs | battle_song | music_disc_pigstep | goal | Face the Music | Hear 7 different battle songs | kinds/song_battle x 7 | golden_apple x 2
 battle_songs_all | battle_songs | nether_star | challenge | Greatest Hits, Hardest Hits | Hear all 14 battle songs | kinds/song_battle x 14 | netherite_ingot x 2
 theme_song | battle_songs | clock | goal | Breath of the Seasons | Beat the Ender Dragon or the elder dragon and hear the theme of Living Seasons | song/theme | golden_carrot x 16
+helpers_out | battle_song | shield | task | Now It's Just You and Me | See the last helper of a boss, or the last raider of a wave, fall while the boss bar is on your screen | helpers_out | arrow x 32
+helpers_kinds | helpers_out | bone | goal | Nobody Left to Call | Get through 4 kinds of helpers: raiders, hall guards, shardlings, end crystals, phantoms, captains or warlords | kinds/helpers_out x 4 | golden_apple x 3
+helpers_many | helpers_kinds | player_head | challenge | Staff Shortage | Beat the helpers of bosses and armies 30 times | helpers_out x 30 | diamond x 12
 deeds_done | hunt_all | dragon_head | challenge | Sing My Name | Finish every other page of this chapter | chapter | netherite_sword
 
 @ faraway | The Far Dark | The further out, the bigger the teeth. | soul_lantern | deepslate_bricks

@@ -62,7 +62,7 @@ public class BossTest implements FabricClientGameTest {
 			if ("table".matches(PART)) {
 				table(context, server);
 			}
-			if (!"fights".matches(PART) && !"photos".matches(PART)) {
+			if (!"fights".matches(PART) && !"photos".matches(PART) && !PART.equals("bars")) {
 				return;
 			}
 			for (String c : new String[]{"gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamemode spectator @a", "difficulty normal", "time set 4000", "weather clear", "season set summer 3"}) {
@@ -73,6 +73,9 @@ public class BossTest implements FabricClientGameTest {
 				fights(context, server, altar);
 				things(server);
 			}
+			if (PART.equals("bars")) {
+				bars(context, server, altar);
+			}
 			if ("photos".matches(PART) && !PART.equals(".*")) {
 				photos(context, server, altar);
 			}
@@ -80,6 +83,53 @@ public class BossTest implements FabricClientGameTest {
 			context.runOnClient(client -> WorldSettings.pick(null));
 		}
 		System.out.println("[Boss] all passed");
+	}
+
+	/** What the player sees in the fight: the boss, its bar and the marks of its helpers. */
+	private static void bars(ClientGameTestContext context, TestServerContext server, BlockPos altar) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(mc -> mc.options.guiScale().set(3));
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a resistance infinite 4 true");
+		for (BossKind kind : BossKind.values()) {
+			if (!kind.id.matches(SCENES)) {
+				continue;
+			}
+			server.runCommand("season set " + kind.season.id() + " 3");
+			context.waitTicks(45);
+			server.runOnServer(s -> {
+				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+				p.getInventory().clearContent();
+				p.teleportTo(altar.getX() + 0.5, altar.getY(), altar.getZ() + 14.5);
+				offer(p, altar, kind);
+				p.getInventory().clearContent();
+			});
+			context.waitTicks(SeasonBoss.RISING + 90);
+			server.runOnServer(s -> {
+				SeasonBoss b = boss(s, altar);
+				b.setHealth(b.getMaxHealth() * 0.72f);
+				if (kind == BossKind.THORN_STAG) {
+					BossCalls.flowers(b, 3);
+				} else if (kind == BossKind.HOLLOW_REAPER) {
+					BossCalls.crows(b, 7);
+				}
+			});
+			context.waitTicks(16);
+			server.runOnServer(s -> {
+				SeasonBoss b = boss(s, altar);
+				if (kind == BossKind.THORN_STAG) {
+					BossCalls.cut(s.overworld(), b);
+				}
+				b.setHealth(b.getHealth() - b.getMaxHealth() * 0.05f);
+				s.getPlayerList().getPlayers().getFirst().lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, b.position().add(0, 4.5, 0));
+			});
+			context.waitTicks(11);
+			TestCompat.clearToasts(context);
+			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+			context.takeScreenshot(TestScreenshotOptions.of("bars_" + kind.id).withSize(1920, 1080));
+			server.runOnServer(s -> boss(s, altar).discard());
+			context.waitTicks(20);
+		}
 	}
 
 	/** Goes to the closest circle and gives where its altar is. */

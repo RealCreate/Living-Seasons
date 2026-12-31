@@ -67,6 +67,30 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
 - **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
 
+## Boss bars
+
+Every boss and army has a bar of its own at the top of the screen: antlers for the Thorn Stag, scythes for the Hollow Reaper, a great key for the Waymaker. The bar of the elder dragon changes with its breath.
+
+![The bars of all bosses and armies](../pictures/boss-bars.png)
+
+- **Helpers have marks.** Whoever a boss calls gets a small mark below its bar, and the mark goes dark when they fall. When there are more than 14, the bar counts them instead.
+
+  | | Its helpers |
+  |---|---|
+  | Thorn Stag | Flowers that heal it |
+  | Hollow Reaper | Crows |
+  | The keepers of the halls | Guards of their house |
+  | Crystal Colossus | Shardlings. Nothing hurts it while they stand, so crystal closes over its bar |
+  | Ender Dragon | End crystals and phantoms |
+  | Armies | Every raider of the wave, captains and warlords too |
+
+  The Cinder Giant, the Frost Matriarch and the elder dragon fight alone.
+
+  ![The Crystal Colossus behind its shardlings](../pictures/boss-bar-helpers.jpg)
+- **A hit leaves a light** in the bar for a moment, so you see how much it did.
+- **Several at once:** the first bar is big, those below it are slim and count their helpers.
+- Everyone in the fight sees the same marks. `bossBars` or the settings button brings back Minecraft's bars.
+
 ## The season bosses
 
 ![The Thorn Stag in its stone circle](../pictures/thorn-stag.jpg)
