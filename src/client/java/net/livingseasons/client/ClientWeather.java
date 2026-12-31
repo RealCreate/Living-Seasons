@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
+import net.livingseasons.ships.Ship;
 import net.livingseasons.survival.TerrainEffects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -91,6 +92,11 @@ public final class ClientWeather {
 			float swell = Mth.sin((level.getGameTime() % 120) / 120f * Mth.TWO_PI);
 			boat.push(SeasonClock.windX() * strength, swell > 0.9f ? 0.06 : 0.0, SeasonClock.windZ() * strength);
 			boat.setYRot(boat.getYRot() + swell * (level.isThundering() ? 1.6f : 0.6f));
+		}
+		if (player.getVehicle() instanceof Ship ship && ship.getControllingPassenger() == player && TerrainEffects.isRoughSea(level, ship)) {
+			float strength = level.isThundering() ? 0.08f : 0.035f;
+			float swell = Mth.sin((level.getGameTime() % 120) / 120f * Mth.TWO_PI);
+			ship.shove(SeasonClock.windX() * strength, SeasonClock.windZ() * strength, swell * (level.isThundering() ? 1.6f : 0.6f));
 		}
 	}
 

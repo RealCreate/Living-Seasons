@@ -3,6 +3,50 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.85.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Vault and coffers:** a tall cabinet with ten shelves, and coffers in six sizes that hold from 1,000 to over a million things each. A gem shows how full one is, and a coffer keeps what is in it when you carry it away.
+- **Ledger:** a big book that shows everything you own on one page. Search, sort, take, put away and craft right there.
+- **23 pipes**, and you see everything that moves in them. Plain ones carry, pull, sort, drop or burn things. Rune pipes find the way by themselves, bring what you ask for and keep a chest filled. Fluid pipes and casks do it with water and lava.
+- **Crafting that runs by itself:** write a recipe on a scroll, put it in a Crafting Pipe, and order things in the Ledger. What is missing for them gets made first.
+- **Rune Gates** join two places however far apart, and great ones even two dimensions. Nothing needs power.
+- **Your backpack** opens the Ledger, puts everything away and fills up its stacks from afar, further with every level. The Elder Backpack does it from everywhere.
+- The storehouse of your village can belong to your storage. Give friends a key, and they can use it too.
+- **31 new advancements** in a chapter of their own: The Endless Pantry.
+- JEI and REI show the new recipes, and their + lays them out in the Ledger.
+- Mob farms work as before.
+
+## 1.84.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Ships in six levels**, from a small Rowboat to a Dragon Ship that is twice as fast as a boat. You craft one and build it bigger in its own book, and the load stays on board.
+- **Room for everyone:** up to 10 people, 6 animals or a small dragon, and 216 stacks.
+- **Rivers and bridges:** masts fold down where it is low, and every ship can turn around on our rivers. Wind from behind helps a little, and never holds you up.
+- **Your crew:** you choose who may steer and open the load. Others can ride along.
+- **Storms** at sea can throw you off the small ones. From the Trading Ship on you are safe.
+- **Cannons** on the two largest. They hurt only monsters and break no blocks.
+- **Make it yours:** wood, sail, lanterns, metal and a name.
+- JEI and REI show what every level costs.
+- **23 new advancements**, most of them in a chapter of their own: Wind and Wave.
+- The boats of the game itself stay as they are.
+
+## 1.83.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Netherite armor without an end.** The dragon forge adds steps to it: +1, +2, +3 and on, with no last one. A step never fails, and runes, dragon scales and wings stay on.
+- **Every step keeps off a little more harm.** All the steps you wear count together: four pieces at +25 halve it, and it never becomes all of it.
+- **A new look every ten steps**, with stones in the colors of the four season bosses. After +50 the metal changes its color each time.
+- **Battle scrap**, which pays for the steps together with rune dust and dragon scales. The rune mill makes it out of netherite armor that you won from mobs you fought yourself. Mob farms and mined netherite give none.
+- **Season bosses matter for armor too.** Every 5th step takes the material of a boss, every 10th its heart, and each piece of armor has a boss of its own.
+- The rune mill gives part of the steps back.
+- JEI and REI show steps and battle scrap.
+- **13 new advancements** in a chapter of their own: One Step More.
+- For servers: `guardPerStep` and `stepCost` in `config/livingseasons-dragonarmor.json`.
+
 ## 1.82.0
 
 For Minecraft 26.4.1. Works in worlds you already have, and elder dragons you beat before count.

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.deeds.Deeds;
+import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -146,6 +147,7 @@ public final class RuneMill extends HorizontalDirectionalBlock {
 		}
 		List<ItemStack> made = Salvage.of(gear, Salvage.Rules.current(), grind);
 		inventory.setItem(slot, ItemStack.EMPTY);
+		int scrap = made.stream().filter(s -> s.is(DragonArmor.BATTLE_SCRAP)).mapToInt(ItemStack::getCount).sum();
 		int runes = 0;
 		for (ItemStack stack : made) {
 			runes += stack.getItem() instanceof RuneItem ? stack.getCount() : 0;
@@ -156,6 +158,9 @@ public final class RuneMill extends HorizontalDirectionalBlock {
 		Deeds.event(player, "mill", kind(gear), 1);
 		if (runes > 0) {
 			Deeds.add(player, "mill_runes", runes);
+		}
+		if (scrap > 0) {
+			Deeds.add(player, "battle_scrap", scrap);
 		}
 		if (DragonGear.of(gear).scales() > 0) {
 			Deeds.add(player, "mill_scales", 1);

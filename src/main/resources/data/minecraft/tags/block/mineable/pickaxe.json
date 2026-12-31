@@ -19,6 +19,15 @@
     "livingseasons:star_lamp",
     "livingseasons:dragon_forge",
     "livingseasons:fire_opal_ore",
-    "livingseasons:rune_mill"
+    "livingseasons:rune_mill",
+    "livingseasons:rune_pipe",
+    "livingseasons:offer_pipe",
+    "livingseasons:request_pipe",
+    "livingseasons:stock_pipe",
+    "livingseasons:match_pipe",
+    "livingseasons:storage_pipe",
+    "livingseasons:craft_pipe",
+    "livingseasons:rune_gate",
+    "livingseasons:great_rune_gate"
   ]
 }

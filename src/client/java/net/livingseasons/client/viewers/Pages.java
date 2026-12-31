@@ -11,6 +11,9 @@ import net.livingseasons.backpack.PackWork;
 import net.livingseasons.carts.CartLook;
 import net.livingseasons.carts.CartTier;
 import net.livingseasons.carts.Carts;
+import net.livingseasons.ships.ShipLook;
+import net.livingseasons.ships.ShipTier;
+import net.livingseasons.ships.Ships;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.carving.RuneMill;
@@ -22,6 +25,7 @@ import net.livingseasons.dragonarmor.DragonConfig;
 import net.livingseasons.dragonarmor.DragonEssence;
 import net.livingseasons.dragonarmor.DragonGear;
 import net.livingseasons.dragonarmor.DragonTools;
+import net.livingseasons.dragonarmor.Tempering;
 import net.livingseasons.dragonarmor.Work;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -50,7 +54,7 @@ import java.util.function.Supplier;
 
 /**
  * Everything the mod makes in its own ways, for item viewers such as JEI and REI: what the dragon forge, the rune table, the rune mill,
- * the workshop of a cart and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
+ * the workshops of a cart and a ship and the one of a backpack do. Plain crafting recipes are not here, the viewers find those by themselves. Nothing in this class
  * knows either viewer, so it is the one place to add something new.
  */
 public final class Pages {
@@ -61,6 +65,7 @@ public final class Pages {
 		RUNE_MILL(RuneMill.BLOCK, RuneMill.BLOCK),
 		ENCHANTED_BOOK(Items.ENCHANTED_BOOK, null),
 		CART_WORKSHOP(Carts.ITEM, Carts.ITEM),
+		SHIP_WORKSHOP(Ships.ITEM, Ships.ITEM),
 		BACKPACK(Backpacks.ITEMS.get(PackTier.TRAVELER), null);
 
 		public final ItemLike icon;
@@ -132,6 +137,7 @@ public final class Pages {
 		}
 		mill(out);
 		carts(out);
+		ships(out);
 		backpacks(out);
 		return out;
 	}
@@ -194,6 +200,12 @@ public final class Pages {
 			int level = i;
 			add(out, Kind.DRAGON_FORGE, "wing_shards_" + i, () -> graft(Work.SHARDS, null, level, DragonConfig.INSTANCE.shards[level - 1], null));
 		}
+		for (EquipmentSlot slot : DragonGear.SLOTS) {
+			for (int step : new int[]{1, 5, 10, 15, 20}) {
+				add(out, Kind.DRAGON_FORGE, "step_" + step + "_" + slot.getName(), () -> temper(slot, step));
+			}
+		}
+		add(out, Kind.RUNE_MILL, "battle_scrap", Pages::battleScrap);
 		mill(out, Work.SPLIT, null, DragonArmor.SCALE, DragonArmor.SHARD);
 		for (DragonKind kind : DragonKind.values()) {
 			mill(out, Work.SPLIT, kind, DragonArmor.SCALES.get(kind), DragonArmor.SHARDS.get(kind));
@@ -216,6 +228,31 @@ public final class Pages {
 			return new Content(List.of(Place.of(from, 1)), List.of(Place.of(to, grind ? c.dustPerShard : c.shardsPerScale)),
 				lines(Component.translatable("livingseasons.dragon_forge.do." + (grind ? "grind" : "split")), price(Skill.DRAGONCRAFT, grind ? c.grindLevel : c.splitLevel, 0, 0)));
 		});
+	}
+
+	/** A step of netherite armor. There are more of them than pages, so these stand for all. */
+	private static Content temper(EquipmentSlot slot, int step) {
+		List<ItemStack> before = new ArrayList<>(), after = new ArrayList<>();
+		for (ItemStack gear : items(s -> Tempering.netherite(s) && DragonGear.slot(s) == slot)) {
+			if (step > 1) {
+				gear.set(Tempering.STEPS, step - 1);
+			}
+			before.add(gear);
+			ItemStack done = gear.copy();
+			DragonArmor.apply(done, Work.TEMPER, null);
+			after.add(done);
+		}
+		List<Place> in = new ArrayList<>();
+		in.add(new Place(before, true));
+		Tempering.cost(step, slot, DragonConfig.INSTANCE.stepCost).forEach(c -> in.add(Place.of(c.item(), c.count())));
+		return new Content(in, List.of(new Place(after, false)), lines(Component.translatable("livingseasons.dragon_forge.do.temper", step), text("levels", Tempering.xp(step)), text("temper")));
+	}
+
+	private static Content battleScrap() {
+		List<ItemStack> won = items(Tempering::netherite);
+		won.forEach(s -> s.set(Tempering.WON, net.minecraft.util.Unit.INSTANCE));
+		int most = Tempering.back(won.getFirst(), 1, 1, 1).getFirst().count();
+		return new Content(List.of(new Place(won, true)), List.of(Place.of(DragonArmor.BATTLE_SCRAP, most)), lines(text("battle_scrap"), text("battle_scrap.worn"), text("mill.worn")));
 	}
 
 	private static Content graft(Work work, @Nullable DragonKind kind, int level, DragonConfig.Step step, @Nullable Component more) {
@@ -400,6 +437,26 @@ public final class Pages {
 				});
 			}
 		}
+	}
+
+	private static void ships(List<Page> out) {
+		for (ShipTier tier : ShipTier.values()) {
+			ShipTier next = tier.next();
+			if (next != null) {
+				add(out, Kind.SHIP_WORKSHOP, next.name().toLowerCase(Locale.ROOT), () -> {
+					List<Place> in = new ArrayList<>();
+					in.add(new Place(List.of(ship(tier)), true));
+					next.costs.forEach(cost -> in.add(place(cost)));
+					return new Content(in, List.of(new Place(List.of(ship(next)), true)), lines(next.title(), text("ship")));
+				});
+			}
+		}
+	}
+
+	static ItemStack ship(ShipTier tier) {
+		ItemStack stack = new ItemStack(Ships.ITEM);
+		stack.set(Ships.LOOK, ShipLook.DEFAULT.withTier(tier));
+		return stack;
 	}
 
 	private static Place place(CartTier.Cost cost) {

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/root","display":{"icon":{"id":"livingseasons:vault"},"title":"Ten Shelves, No Excuses","description":"Build a Vault","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

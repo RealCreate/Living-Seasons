@@ -2,7 +2,7 @@
 
 # Getting around
 
-Carts, caravans and runestones.
+Carts, caravans, ships and runestones.
 
 ## Carts and caravans
 
@@ -42,6 +42,37 @@ Carts, caravans and runestones.
 - **Cages** ([recipe](recipes.md#cart)) take an animal, a tame dragon, or a monster with no more than half its health left. Click one with the cage in your hand to shut it in. Pull the cage on a lead, or put it on a cart. Sneak and click with an empty hand to open it.
 - **In flight**: ride a grown dragon and click the cage, and it hangs below you on ropes. The heavier it is, the slower you fly. Come down gently and the cage is set down by itself. If you lose your dragon in the air, the cage still lands safely.
 - Wild dragons, other players' pets and bosses can't be taken.
+
+## Ships
+
+![The six ships, from the Rowboat to the Dragon Ship](../pictures/ships.jpg)
+
+- Craft a ship from planks, a chest, sticks and any boat ([recipe](recipes.md#ship)) and use it on open water. Click it to get on, and steer with the same keys as a boat. The boats of the game itself stay as they are.
+- Six levels, built in the ship's own book while the load stays where it is:
+
+| | Speed | Slots | Animals | Seats |
+|---|---|---|---|---|
+| Rowboat | like a boat | 27 | 1 small one | 2 |
+| Fishing Boat | +15% | 54 | 1 | 3 |
+| River Barge | +30% | 108 | 3 | 4 |
+| Trading Ship | +50% | 135 | 4 | 6 |
+| Longship | +75% | 162 | 4 | 8 |
+| Dragon Ship | twice as fast | 216 | 6 | 10 |
+
+- **Wind** from behind makes sails a little faster. It never holds you up.
+- **Rivers and bridges**: every ship can turn around on our rivers. Masts fold down under low bridges and in river caves and stand up again after them. Lily pads are no obstacle, and from the River Barge on thin ice breaks before the bow.
+- **Take animals along**: lead one to the ship and click the ship. Cages fit from the River Barge on, and a small dragon fits on a Dragon Ship. To put everyone ashore, stop beside land and press the button in the workshop, or sneak and click one animal with an empty hand.
+
+![Friends and animals on board a Longship](../pictures/ship-crew.jpg)
+
+- **Your crew**: a ship belongs to whoever built it. Choose in its book who else may steer it and open its load. Everyone else can ride along, but touch nothing.
+- **Storms** in fall and winter shake every ship at sea. A big wave can throw you off the first three. From the Trading Ship on you are safe, and animals and load always stay on board.
+- **Cannons**: the Longship and the Dragon Ship have one on each side. Look over a side and press your jump key. Each shot takes one gunpowder from the hold or your bags. Only monsters get hurt, and no block breaks.
+- **Make it yours**: any planks, two colors and five patterns for the sail, lanterns, fittings from iron to netherite, and a name. Painting is free.
+- **Nothing gets lost.** A ship breaks only by hand, only by its crew and only when it is empty, and you get it back with its level and its looks. It waits for you when you leave the game.
+- Sneak and click opens the book, or your inventory key while you are on board.
+
+![The book of a ship: its workshop and its looks](../pictures/ship-book.jpg)
 
 ## Backpacks
 

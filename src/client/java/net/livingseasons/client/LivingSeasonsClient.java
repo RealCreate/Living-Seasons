@@ -56,11 +56,13 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
 		net.livingseasons.client.skills.SkillsClient.init();
 		net.livingseasons.client.runes.RunesClient.init();
+		net.livingseasons.client.storage.StorageClient.init();
 		net.livingseasons.client.maps.MapStones.init();
 		net.livingseasons.client.distant.DistantLand.init();
 		net.livingseasons.client.carving.CarvingClient.init();
 		net.livingseasons.client.carts.CartsClient.init();
 		net.livingseasons.client.festive.FestiveClient.init();
+		net.livingseasons.client.ships.ShipsClient.init();
 		net.livingseasons.client.guards.GuardRenderer.init();
 		net.livingseasons.client.dragonarmor.DragonArmorClient.init();
 		net.livingseasons.client.backpack.PackClient.init();

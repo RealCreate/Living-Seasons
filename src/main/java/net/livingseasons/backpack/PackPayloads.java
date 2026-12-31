@@ -13,7 +13,9 @@ public final class PackPayloads {
 
 	public enum Ask {
 		/** Open the backpack that I wear. The others are about the one that is open. */
-		OPEN, UPGRADE, SEW, TURN, SORT, TAKE_OFF
+		OPEN, UPGRADE, SEW, TURN, SORT, TAKE_OFF,
+		/** Everything into the storage, every stack filled up out of it, and the ledger itself. */
+		UNLOAD, REFILL, LEDGER
 	}
 
 	/**

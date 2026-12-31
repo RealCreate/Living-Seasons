@@ -28,6 +28,9 @@ final class RecipePages {
 	private enum Kind {
 		ROAD("runestone", "great_runestone", "wayshrine", "rune_tablet", "cart", "cage", "war_horn", "settlers_banner", "work_post", "storekeeper_desk", "storehouse_plans", "mine_plans", "smithy_plans", "builders_book", "rune_dust", "greater_rune_dust", "rune_mill", "wreath", "bow_wreath", "warm_lights", "colored_lights"),
 		END("dragon_forge", "elder_chart", "star_compass", "void_charm", "star_lamp"),
+		STORE("vault", "oak_coffer", "ledger", "recipe_scroll", "pipe_key", "rune_gate", "great_rune_gate", "cask"),
+		PIPES("wooden_pipe", "copper_pipe", "dragon_pipe", "golden_pipe", "iron_pipe", "amethyst_pipe", "lapis_pipe", "spout_pipe", "ember_pipe", "rune_pipe", "offer_pipe", "request_pipe", "stock_pipe", "match_pipe", "storage_pipe", "craft_pipe",
+			"fluid_pipe", "fluid_pull_pipe", "fluid_guide_pipe", "fluid_sort_pipe", "fluid_fill_pipe", "fluid_spout_pipe", "fluid_drain_pipe"),
 		WOOD;
 
 		private final List<String> first;
@@ -37,7 +40,7 @@ final class RecipePages {
 		}
 
 		static Kind of(String id) {
-			return ROAD.first.contains(id) ? ROAD : id.contains("amberwood") || id.contains("duskwood") ? WOOD : END;
+			return ROAD.first.contains(id) ? ROAD : STORE.first.contains(id) ? STORE : PIPES.first.contains(id) ? PIPES : id.contains("amberwood") || id.contains("duskwood") ? WOOD : END;
 		}
 
 		int order(String id) {

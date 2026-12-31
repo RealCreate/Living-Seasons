@@ -52,6 +52,7 @@ final class GuidePages {
 		new Topic("stones", deed("livingseasons:wayshrine", "places/runestone_wake"), deed("livingseasons:runestone", "places/runestone"), deed("livingseasons:great_runestone", "places/runestone_cross"), new Step("filled_map", OpenBooks::mayTravel)),
 		new Topic("carts", new Step("livingseasons:cart", null), deed("lead", "places/road"), deed("saddle", "skills/riding"), new Step("livingseasons:cage", null)),
 		new Topic("backpack", new Step("livingseasons:traveler_backpack", p -> done("pack/first")), deed("livingseasons:royal_backpack", "pack/royal"), deed("livingseasons:dragonscale_backpack", "pack/dragon"), deed("livingseasons:elder_backpack", "pack/elder")),
+		new Topic("stores", deed("livingseasons:vault", "stores/vault"), deed("livingseasons:ledger", "stores/ledger"), deed("livingseasons:copper_pipe", "stores/pipe"), deed("livingseasons:recipe_scroll", "stores/ordered")),
 		new Topic("far", deed("leather_boots", "world/far"), deed("chest", "deeds/chest_many"), deed("diamond_chestplate", "world/far_more"), deed("netherite_helmet", "world/far_most")),
 		new Topic("runes", new Step("livingseasons:rune", p -> done("skills/carve_first")), deed("enchanting_table", "skills/carve_first"), deed("livingseasons:greater_rune", "skills/carve_ten"), deed("netherite_sword", "skills/carve_twenty")),
 		new Topic("mill", new Step("livingseasons:rune_mill", null), deed("iron_chestplate", "workshop/mill"), deed("anvil", "workshop/mill_whole"), new Step("amethyst_shard", null)),
@@ -62,7 +63,8 @@ final class GuidePages {
 		new Topic("dragon", deed("dragon_egg", "hoard/dragon_egg"), deed("campfire", "beyond/dragon_brush"), deed("livingseasons:ember_scale", "beyond/dragon_brush_all"), new Step("saddle", GuidePages::ridesDragons)),
 		new Topic("armor", deed("livingseasons:dragon_scroll", "beyond/dragon_scroll"), deed("livingseasons:dragon_scale", "beyond/dragon_scales"), deed("livingseasons:dragon_wings", "beyond/dragon_wings"), deed("livingseasons:void_dust", "beyond/dragon_dust")),
 		new Topic("elder", deed("livingseasons:void_memory", "beyond/elder_memories"), deed("livingseasons:elder_chart", "beyond/elder_lair"), deed("livingseasons:elder_horn", "beyond/elder_won"), deed("livingseasons:elder_scale", "beyond/elder_set")),
-		new Topic("awake", deed("spyglass", "awake/stirs"), deed("livingseasons:ember_scale", "awake/marked"), deed("netherite_ingot", "awake/marked_many"), deed("wither_skeleton_skull", "awake/hundred")));
+		new Topic("awake", deed("spyglass", "awake/stirs"), deed("livingseasons:ember_scale", "awake/marked"), deed("netherite_ingot", "awake/marked_many"), deed("wither_skeleton_skull", "awake/hundred")),
+		new Topic("steps", deed("livingseasons:battle_scrap", "temper/scrap"), deed("anvil", "temper/step"), deed("livingseasons:frostheart", "temper/step_ten"), deed("netherite_chestplate", "temper/set_one")));
 
 	/** Our advancements that the player has, looked up again when a guide page is opened. */
 	private static final Set<String> DONE = new HashSet<>();
