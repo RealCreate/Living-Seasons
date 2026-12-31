@@ -49,10 +49,10 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
   | L | 5.4 times | 3.0 times |
   | C | 8.5 times | 4.1 times |
 
-- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in the color of one of the seven kinds, from the feet up. After your first win only the feet have turned. The cracks climb higher after 2, 4, 7 and 11 wins, and after 16 the whole monster has turned. The further out it lives, the more armor it wears. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
+- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in a color that fits them. After your first win there are only a few at the feet. After 2, 4, 7, 11 and 16 wins there are more and more, and they climb up to the head, but a zombie still looks like a zombie. The further out it lives, the more armor it wears. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
 ![The cracks of a marked zombie flare up before it breathes at a player](../pictures/dragon-marks-breath.jpg)
 
-- **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up. It breathes where you stood last.
+- **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up in the color of its dragon, so you see which breath is coming. It breathes where you stood last.
 - **Better loot.** Four new levels of treasure, in fights and in chests. Marked monsters drop scales of their kind, dragon scales, greater runes and worn netherite armor.
 - **For each player alone.** A friend who has not beaten the elder dragon meets the same monsters at their usual strength, and gets the usual loot.
 - **The home lands stay as they are**, and so do farms: a marked monster in a farm is a monster like any other.
@@ -114,7 +114,7 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 ### Season weapons
 
 A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
-it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X.
+it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X. [All recipes](recipes.md#season-bosses)
 
 ## The End
 
