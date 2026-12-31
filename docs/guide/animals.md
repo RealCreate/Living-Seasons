@@ -175,7 +175,7 @@ Two that you feed have young ones.
 
 - Four kinds, each in colonies of its own: tall emperors, kings, Adélies and small rockhoppers.
 - They waddle, and **when it is far they lie down and slide on their bellies**.
-- They go to sea together, dive, catch fish and come home again.
+- They go to sea together, dive, catch fish and come home again. When the sea freezes over them, they break a hole in the ice. Seals do the same.
 
 ## Seals
 

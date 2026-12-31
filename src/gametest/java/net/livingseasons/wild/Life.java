@@ -321,6 +321,11 @@ final class Life {
 
 	private void penguins() {
 		sea();
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
+			if (e instanceof WildSwimmer) {
+				WildTest.log("  hurt by " + source.getMsgId() + " " + taken + " at " + e.position() + " in " + e.getInBlockState() + ", eyes in " + level.getBlockState(BlockPos.containing(e.getEyePosition())) + ", " + where((WildAnimal) e));
+			}
+		});
 		Penguin a = spawn(WildAnimals.PENGUIN, 12.5, Y, 0.5), b = spawn(WildAnimals.PENGUIN, 10.5, Y, 2.5);
 		server.runOnServer(s -> {
 			a.setCoat(0);
@@ -329,16 +334,18 @@ final class Life {
 			WildTest.check(!a.canMate(b), "kinds mix");
 			a.toSea(0);
 		});
-		boolean[] slid = {false};
-		until("goes into the sea, and the other follows", 1500, () -> where(a) + ", " + where(b), () -> {
+		boolean[] slid = {false}, went = {false, false};
+		until("goes into the sea, and the other follows", 1500, () -> where(a) + " " + a.trip() + " " + went[0] + ", " + where(b) + " " + b.trip() + " " + went[1], () -> {
+			went[0] |= a.isDiving();
+			went[1] |= b.isDiving();
 			slid[0] |= a.act() == Penguin.SLIDE || b.act() == Penguin.SLIDE;
-			return a.isDiving() && b.isDiving();
+			return went[0] && went[1];
 		});
-		WildTest.log("  slid: " + slid[0]);
+		WildTest.check(slid[0], "none slid on the way");
 		double[] deep = {0}, way = {0};
 		Vec3[] was = {null};
 		cmd("summon cod -8 -62 0", "summon cod -6 -62 4", "summon cod -9 -62 -5");
-		until("comes home", 3500, () -> where(a) + " deepest " + deep[0], () -> {
+		until("comes home", 3500, () -> where(a) + " " + a.trip() + " deepest " + deep[0], () -> {
 			deep[0] = Math.min(deep[0], a.getY() - Y);
 			if (was[0] != null && a.isInWater()) {
 				way[0] += was[0].distanceTo(a.position());

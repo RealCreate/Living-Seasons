@@ -126,7 +126,7 @@ public class Penguin extends WildSwimmer {
 	@Override
 	protected void live(ServerLevel level) {
 		super.live(level);
-		if (!isOnLand()) {
+		if (isInWater()) {
 			return;
 		}
 		if (act() == SLIDE) {
@@ -148,7 +148,7 @@ public class Penguin extends WildSwimmer {
 				playSound(SoundEvents.POLAR_BEAR_STEP, 0.6f, 0.8f);
 				Deeds.near(level, blockPosition(), 16, "wild/slide");
 			}
-		} else if (isIdle() && random.nextInt(130) == 0) {
+		} else if (isOnLand() && isIdle() && random.nextInt(130) == 0) {
 			int what = 1 + random.nextInt(3);
 			act(what, what == PREEN ? 70 : 44);
 			calm = 40 + random.nextInt(120);

@@ -1,6 +1,9 @@
 package net.livingseasons.wild;
 
+import net.livingseasons.block.ModBlocks;
+import net.livingseasons.world.WaterSim;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +14,10 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +38,8 @@ public abstract class WildSwimmer extends WildAnimal {
 	private int ashore = 500 + random.nextInt(1500), full = 200;
 	/** Where it goes in, or out. */
 	private @Nullable Vec3 door;
+	/** The open water before the shore where it comes home. */
+	private @Nullable Vec3 hole;
 	private @Nullable Vec3 aim;
 	private @Nullable AbstractFish prey;
 	private int aimed, leap;
@@ -62,6 +71,10 @@ public abstract class WildSwimmer extends WildAnimal {
 		return trip == Trip.LAND && !isInWater();
 	}
 
+	Trip trip() {
+		return trip;
+	}
+
 	/** Goes to the water soon. */
 	void toSea(int soon) {
 		ashore = Math.min(ashore, soon);
@@ -74,8 +87,31 @@ public abstract class WildSwimmer extends WildAnimal {
 		prey = null;
 	}
 
+	/** The sea may freeze right above it. */
+	@Override
+	public boolean isInvulnerableTo(ServerLevel level, net.minecraft.world.damagesource.DamageSource source) {
+		return source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) && isInWater() || super.isInvulnerableTo(level, source);
+	}
+
+	/** Keeps a hole in the thin ice, as seals do. */
+	private void breakIce(ServerLevel level) {
+		boolean trapped = trip == Trip.SEA && time > 2000;
+		BlockPos head = BlockPos.containing(getX(), getBoundingBox().maxY, getZ());
+		for (BlockPos p : new BlockPos[]{head, head.above()}) {
+			BlockState there = level.getBlockState(p);
+			// Thick ice only when there was no way out for long, and never ice that somebody built with.
+			if (there.is(ModBlocks.THIN_ICE) || trapped && there.is(Blocks.ICE) && WaterSim.isFrozenWater(level, p, there)) {
+				level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(there));
+				level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState());
+			}
+		}
+	}
+
 	@Override
 	protected void live(ServerLevel level) {
+		if (isInWater() && tickCount % 10 == 0) {
+			breakIce(level);
+		}
 		time++;
 		full--;
 		if (leap > 0) {
@@ -122,16 +158,16 @@ public abstract class WildSwimmer extends WildAnimal {
 				}
 			}
 			case HOME -> {
-				if (door == null || time > 400) {
+				if (door == null || hole == null || time > 400) {
 					go(isInWater() ? Trip.SEA : Trip.LAND);
 				} else if (!isInWater()) {
 					if (onGround()) {
 						landed();
 					}
-				} else if (flat(door) < 2.6 && door.y - getY() < 2.2) {
+				} else if (hole != null && flat(hole) < 0.9 && door.y - getY() < 2.2) {
 					leapTo(door, 0.36 + Math.max(0, door.y - getY()) * 0.14);
 				} else {
-					steer(new Vec3(door.x, Math.min(door.y - 1.1, top(level, getBlockX(), getBlockZ()) - 0.6), door.z), 1.2);
+					steer(new Vec3(hole.x, Math.min(door.y - 1.1, hole.y - 0.6), hole.z), 1.2);
 				}
 			}
 		}
@@ -227,8 +263,8 @@ public abstract class WildSwimmer extends WildAnimal {
 	/** Open water close by that is deep enough. */
 	private @Nullable Vec3 water(ServerLevel level) {
 		Vec3 best = null;
-		for (int i = 0; i < 40; i++) {
-			int x = getBlockX() + random.nextInt(33) - 16, z = getBlockZ() + random.nextInt(33) - 16;
+		for (int i = 0; i < 60; i++) {
+			int x = getBlockX() + random.nextInt(41) - 20, z = getBlockZ() + random.nextInt(41) - 20;
 			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
 				continue;
 			}
@@ -244,6 +280,20 @@ public abstract class WildSwimmer extends WildAnimal {
 		return best;
 	}
 
+	/** Water beside a place on land without ice on it. */
+	private static @Nullable BlockPos open(ServerLevel level, BlockPos land) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos p = land.relative(d);
+			for (int down = 1; down < 3 && level.getBlockState(p).getCollisionShape(level, p).isEmpty(); down++) {
+				p = p.below();
+				if (level.getFluidState(p).is(FluidTags.WATER)) {
+					return p;
+				}
+			}
+		}
+		return null;
+	}
+
 	/** Dry ground, not high above the water. */
 	private @Nullable Vec3 shore(ServerLevel level) {
 		Vec3 best = null;
@@ -254,10 +304,12 @@ public abstract class WildSwimmer extends WildAnimal {
 			}
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 			BlockPos p = new BlockPos(x, y, z);
-			if (level.getFluidState(p.below()).isEmpty() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && y - top(level, getBlockX(), getBlockZ()) < 2) {
+			if (level.getFluidState(p.below()).isEmpty() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP) && y - top(level, getBlockX(), getBlockZ()) < 2) {
 				Vec3 at = Vec3.atBottomCenterOf(p);
-				if (best == null || flat(at) < flat(best)) {
+				BlockPos open = best != null && flat(at) >= flat(best) || level.getBlockState(p.below()).is(ModBlocks.THIN_ICE) ? null : open(level, p);
+				if (open != null) {
 					best = at;
+					hole = Vec3.atBottomCenterOf(open.above());
 				}
 			}
 		}
