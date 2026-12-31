@@ -15,20 +15,20 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 
 ## The world
 
-- **[The seasons](seasons.md)**: the year, fall, winter, spring and summer, temperature, and what each biome does
+- **[The seasons](seasons.md)**: the year, fall, winter, spring and summer, Christmas lights and wreaths, temperature, and what each biome does
 - **[The world](world.md)**: land, rivers, volcanoes, villages, roads, bridges and mines, the Nether, and the settings for a new world
 - **[Biomes and village styles](biomes.md)**: all 60 new biomes and what the villages in them look like
 - **[Getting around](travel.md)**: carts, cages, carrying animals and dragons, backpacks, runestones, the map and the compass ring
 
 ## Villages and quests
 
-- **[Villagers](villagers.md)**: families, your home village, workers, building and growing, walls and defenders, reputation, quests, trading, caravans, robber camps, guides and guards
+- **[Villagers](villagers.md)**: families, your home village, workers, building and growing, walls and defenders, traders, the dragon roost, reputation, quests, trading, caravans, robber camps, guides and guards
 - **[Quests, companions and armies](quests.md)**: the story, season challenges, your band, the armies that come, and dragons for villages
 
 ## Skills and dragons
 
-- **[Skills, runes and trees](skills.md)**: all 21 skills with their trials, perks and upgrades, the five paths, runes, and tree felling
-- **[Danger and the End](danger.md)**: stronger mobs further out, the Ender Dragon fight, and the lands of the End
+- **[Skills, runes and trees](skills.md)**: all 21 skills with their trials, perks and upgrades, the five paths, runes, the rune mill, and tree felling
+- **[Danger and the End](danger.md)**: stronger mobs further out, how the world wakes after the elder dragon, the Ender Dragon fight, the four season bosses with their legendary runes and weapons, and the lands of the End
 - **[Dragons](dragons.md)**: your own dragon, saddles, the elder dragon, and dragon armor
 - **[Advancements](advancements.md)**: the trophy hall and the leaderboard
 
