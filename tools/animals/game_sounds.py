@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Cuts the real recordings into the sounds of the game. game_sounds.py <folder with recordings, named by Freesound id>
+Writes the .ogg files and their part of sounds.json. Who recorded what is in sounds/wild/CREDITS.txt, which this writes too."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+RATE = 44100
+RAW = Path(sys.argv[1])
+ASSETS = Path(__file__).parents[2] / "src/main/resources/assets/livingseasons"
+CREDITS = {104655: ("dobroide", "CC BY 4.0"), 269223: ("dobroide", "CC BY 4.0"), 519596: ("Nivatius", "CC0"), 519599: ("Nivatius", "CC0"),
+    164882: ("timsc", "CC0"), 570988: ("TRP", "CC0"), 528191: ("fthgurdy", "CC0"), 528177: ("fthgurdy", "CC0"), 570301: ("ffdown", "CC0"), 517482: ("Artemis_R_Swann", "CC0"),
+    372219: ("BeeProductive", "CC0"), 418425: ("naturenotesuk", "CC0"), 427402: ("naturenotesuk", "CC0"), 407490: ("mike_stranks", "CC0"), 101344: ("raoul_slayer", "CC0"),
+    203593: ("raoul_slayer", "CC0"), 181357: ("chris_dagorne", "CC0"), 181358: ("chris_dagorne", "CC0"), 393804: ("emanuele.caro", "CC0")}
+# name: (loudness, how far it carries in blocks, low cut, high cut, speed, [(recording, from, to)])
+SOUNDS = {
+    "deer.roar": (.9, 80, 90, 5000, 1, [(104655, .35, 2.9), (104655, 6.7, 8.7), (104655, 18.5, 21.1)]),
+    "deer.bark": (.7, 40, 250, 6000, 1, [(203593, 11.5, 11.95), (203593, 17.3, 17.85), (203593, 3.1, 3.6), (203593, 8.0, 8.5)]),
+    "bear.growl": (.75, 16, 60, 7000, 1, [(519596, .9, 1.8), (519596, 4.1, 5.0), (519596, 7.9, 8.7)]),
+    "bear.roar": (.95, 32, 50, 7000, 1, [(519599, 9, 11.6)]),
+    "bear.snore": (.4, 12, 50, 2600, .6, [(519596, .9, 1.75), (519596, 7.9, 8.6)]),
+    "squirrel.chatter": (.45, 24, 1500, 11000, 1, [(164882, 20.3, 21.7), (164882, 13.5, 15.9), (164882, .9, 2.1), (164882, 24.4, 25.9)]),
+    "squirrel.eat": (.3, 10, 2500, 11500, 1, [(570988, 1, 2.1), (570988, 2.1, 3.2)]),
+    "hedgehog.snuffle": (.4, 10, 700, 11000, 1, [(528191, .3, 2.3), (528191, 2.4, 4.4)]),
+    "hedgehog.huff": (.55, 12, 500, 11000, 1, [(528177, .55, 1.75)]),
+    "robin.sing": (.5, 32, 1700, 11500, 1, [(372219, 21.3, 23.5), (372219, 13.6, 16.6), (372219, 47, 50.6), (372219, 9.1, 11.4), (418425, 10.1, 11.8), (418425, 5.5, 8.6)]),
+    "blue_tit.sing": (.45, 32, 2300, 11500, 1, [(427402, 12.8, 14.5), (427402, 6.8, 8.4), (427402, .7, 2.1), (427402, 22, 23.8), (517482, .5, 2.2), (517482, 6.8, 8.0)]),
+    "bullfinch.sing": (.4, 28, 1700, 6000, 1, [(181358, 1.0, 1.8), (181358, 5.0, 5.45), (181358, 14.3, 15.2), (181358, 17.2, 17.7)]),
+    "swallow.sing": (.4, 28, 1700, 11000, 1, [(393804, 2.7, 8.1), (393804, 9.5, 13.8), (393804, 18.4, 22.3)]),
+    "goose.honk": (.7, 90, 350, 9000, 1, [(407490, 7.4, 8.9), (407490, 8.9, 10.4), (407490, 10.4, 11.9), (407490, 5.6, 6.7)]),
+    "barn_owl.screech": (.6, 48, 700, 11500, 1, [(101344, 8.7, 10.1), (101344, 17.7, 19.0), (101344, 23.6, 24.9), (101344, 97.9, 99.2)]),
+    "barn_owl.call": (.45, 32, 900, 9000, 1, [(181357, 23.6, 24.4), (181357, 52.0, 52.6), (181357, 58.0, 58.6), (181357, 40.4, 41.1)]),
+    "stork.clatter": (.75, 56, 450, 10000, 1, [(269223, 5, 7.4), (269223, 8, 10.4)]),
+    "leaves": (.3, 12, 1500, 11000, 1, [(570301, 3.9, 4.6), (570301, 1.2, 2.0)]),
+}
+
+
+def cut(i, a, b, low, high, speed):
+    f = f"aresample={RATE},highpass=f={low}:p=2,highpass=f={low}:p=2,lowpass=f={high},afftdn=nr=18:nt=w"
+    if speed != 1:
+        f += f",asetrate={int(RATE * speed)},aresample={RATE}"
+    # A little before it goes along, so that the filters know the background.
+    lead = min(a, .5)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a - lead), "-to", str(b), "-i", str(RAW / str(i)), "-ac", "1", "-af", f, "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()[int(lead / speed * RATE):]
+    x /= max(1e-6, np.percentile(np.abs(x), 99.95))
+    n, m = min(int(.03 * RATE), len(x) // 5), min(int(.2 * RATE), len(x) // 3)
+    x[:n] *= np.linspace(0, 1, n)
+    x[-m:] *= np.linspace(1, 0, m) ** 1.5
+    return np.tanh(np.clip(x, -1.3, 1.3)) * .95
+
+
+out, entries = ASSETS / "sounds/wild", {}
+out.mkdir(parents=True, exist_ok=True)
+for name, (loud, far, low, high, speed, cuts) in SOUNDS.items():
+    files = []
+    for k, (i, a, b) in enumerate(cuts):
+        file = name.replace(".", "_") + (str(k + 1) if len(cuts) > 1 else "")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "3", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out / f"{file}.ogg")],
+            input=cut(i, a, b, low, high, speed).astype(np.float32).tobytes(), check=True)
+        files.append({"name": f"livingseasons:wild/{file}", "volume": loud} | ({"attenuation_distance": far} if far != 16 else {}))
+    entries["wild." + name] = {"sounds": files, "subtitle": "subtitles.livingseasons.wild." + name}
+path = ASSETS / "sounds.json"
+old = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("wild.")}
+path.write_text(json.dumps(old | entries, indent=2) + "\n")
+used = {i for v in SOUNDS.values() for i, *_ in v[5]}
+(out / "CREDITS.txt").write_text("The sounds in this folder are recordings of real animals, shared on freesound.org. They were cut, filtered and cleaned for the game (tools/animals/game_sounds.py).\n\n"
+    + "".join(f"{' and '.join(sorted({n for n, v in SOUNDS.items() if any(i == c[0] for c in v[5])}))}: recording {i} by {CREDITS[i][0]}, {CREDITS[i][1]}, https://freesound.org/s/{i}/\n" for i in sorted(used))
+    + "\nCC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nCC0: https://creativecommons.org/publicdomain/zero/1.0/\n")

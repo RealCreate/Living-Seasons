@@ -1,0 +1,153 @@
+package net.livingseasons.client.wild;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.livingseasons.LivingSeasons;
+import net.livingseasons.season.Season;
+import net.livingseasons.season.SeasonClock;
+import net.livingseasons.wild.Bear;
+import net.livingseasons.wild.Motion;
+import net.livingseasons.wild.Songbird;
+import net.livingseasons.wild.Squirrel;
+import net.livingseasons.wild.WildAnimal;
+import net.livingseasons.wild.WildAnimals;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.ToIntFunction;
+
+/** Draws all of our animals. Most have more than one shape, and some another coat for winter. */
+final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState, Rig> {
+	/** How large a young one is that has no shape of its own. */
+	private static final float YOUNG = 0.5f;
+
+	private final List<Rig> rigs;
+	private final Identifier[][] skins;
+	private final ToIntFunction<T> shape, skin;
+	private final boolean fawns;
+
+	private WildRenderer(EntityRendererProvider.Context context, List<Rig> rigs, Identifier[][] skins, float shadow, boolean fawns, ToIntFunction<T> shape, ToIntFunction<T> skin) {
+		super(context, rigs.getFirst(), shadow);
+		this.rigs = rigs;
+		this.skins = skins;
+		this.shape = shape;
+		this.skin = skin;
+		this.fawns = fawns;
+	}
+
+	static void init() {
+		register(WildAnimals.DEER, Moves::deer, 0.6f, a -> a.isBaby() ? 2 : a.isStag() ? 0 : 1, a -> isWinter() ? 1 : 0, "stag stag_winter", "hind hind_winter", "fawn fawn_winter");
+		register(WildAnimals.BEAR, Moves::bear, 0.9f, a -> 0, a -> a.act() == Bear.SLEEP ? 1 : 0, "bear bear_asleep");
+		register(WildAnimals.SQUIRREL, Moves::squirrel, 0.2f, a -> 0, a -> isWinter() ? 1 : 0, "squirrel squirrel_winter");
+		register(WildAnimals.HEDGEHOG, Moves::hedgehog, 0.22f, a -> 0, a -> 0, "hedgehog");
+		register(WildAnimals.SONGBIRD, Moves::songbird, 0.13f, WildAnimal::kind, a -> 0, Arrays.stream(Songbird.Kind.values()).map(k -> k.id).toArray(String[]::new));
+		register(WildAnimals.WILD_GOOSE, Moves::goose, 0.32f, a -> 0, a -> 0, "goose");
+		register(WildAnimals.BARN_OWL, Moves::owl, 0.22f, a -> 0, a -> 0, "barn_owl");
+		register(WildAnimals.STORK, Moves::stork, 0.32f, a -> 0, a -> 0, "stork");
+	}
+
+	/** Each entry is one shape with the names of its skins, and the first of those is also the name of the shape. */
+	@SuppressWarnings("unchecked")
+	private static <T extends WildAnimal> void register(EntityType<T> type, Moves.Pose pose, float shadow, ToIntFunction<T> shape, ToIntFunction<T> skin, String... shapes) {
+		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, type, context -> {
+			List<Rig> rigs = new ArrayList<>();
+			Identifier[][] skins = new Identifier[shapes.length][];
+			for (int i = 0; i < shapes.length; i++) {
+				String[] names = shapes[i].split(" ");
+				rigs.add(new Rig(names[0], pose));
+				skins[i] = Arrays.stream(names).map(n -> LivingSeasons.id("textures/entity/wild/" + n + ".png")).toArray(Identifier[]::new);
+			}
+			return new WildRenderer<>(context, rigs, skins, shadow, type == WildAnimals.DEER, shape, skin);
+		});
+	}
+
+	private static boolean isWinter() {
+		return SeasonClock.isActive() && (SeasonClock.season() == Season.WINTER || SeasonClock.season() == Season.FALL && SeasonClock.seasonProgress() > 0.85f);
+	}
+
+	@Override
+	public WildState createRenderState() {
+		return new WildState();
+	}
+
+	@Override
+	public Identifier getTextureLocation(WildState state) {
+		Identifier[] own = skins[state.shape];
+		return own[Math.min(state.skin, own.length - 1)];
+	}
+
+	@Override
+	public void extractRenderState(T a, WildState s, float partial) {
+		super.extractRenderState(a, s, partial);
+		Motion m = a.motion;
+		s.shape = Math.clamp(shape.applyAsInt(a), 0, rigs.size() - 1);
+		s.skin = skin.applyAsInt(a);
+		s.time = (a.tickCount + partial) / 20.0 + a.getId() % 97 * 7.31;
+		s.step = Mth.lerp(partial, m.stepO, m.step);
+		s.stride = Mth.lerp(partial, m.strideO, m.stride);
+		s.going = Mth.lerp(partial, m.goingO, m.going);
+		s.running = Mth.lerp(partial, m.runningO, m.running);
+		s.air = Mth.lerp(partial, m.airO, m.air);
+		s.flap = Mth.lerp(partial, m.flapO, m.flap);
+		s.power = Mth.lerp(partial, m.powerO, m.power);
+		s.climb = Mth.lerp(partial, m.climbO, m.climb);
+		s.lean = Mth.lerp(partial, m.leanO, m.lean);
+		for (int i = 1; i < s.acts.length; i++) {
+			s.acts[i] = m.act(i, partial);
+			s.since[i] = (m.since[i] + partial) / 20;
+		}
+		s.trunk = a instanceof Squirrel q && q.isClimbing() ? q.isGoingDown() ? 2 : 1 : 0;
+		s.water = a.isInWater();
+		s.falling = !a.onGround() && !a.isFlying() && !a.isInWater();
+		s.night = a.level().isDarkOutside();
+		s.swing = a.getSwingAnimation(partial);
+		if (s.deathTime > 0) {
+			s.going = s.air = 0;
+		}
+	}
+
+	@Override
+	public void submit(WildState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		model = rigs.get(state.shape);
+		super.submit(state, pose, collector, camera);
+	}
+
+	@Override
+	protected void setupRotations(WildState s, PoseStack pose, float bodyRot, float scale) {
+		super.setupRotations(s, pose, bodyRot, scale);
+		if (s.trunk != 0) { // flat on the bark, nose up or down
+			pose.translate(0, 0.2f, -0.24f);
+			pose.rotateDegrees(Axis.XP, 90);
+			if (s.trunk == 2) {
+				pose.rotateDegrees(Axis.YP, 180);
+			}
+		} else if (s.air > 0) {
+			pose.translate(0, 0.3f, 0);
+			pose.rotateDegrees(Axis.ZP, s.lean * s.air * Mth.RAD_TO_DEG);
+			pose.translate(0, -0.3f, 0);
+		}
+	}
+
+	@Override
+	protected void scale(WildState state, PoseStack pose) {
+		float k = model.scale * (state.isBaby && !fawns ? YOUNG : 1);
+		pose.scale(k, k, k);
+	}
+
+	@Override
+	protected AABB getBoundingBoxForCulling(T animal, float partial) {
+		return super.getBoundingBoxForCulling(animal, partial).inflate(1);
+	}
+}

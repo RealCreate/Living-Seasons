@@ -61,6 +61,8 @@ public final class SeasonsConfig {
 	public boolean seasonalCrops = true;
 	/** Spring twins, winter coats, bees staying home in the cold, herds moving away from frozen land. */
 	public boolean seasonalAnimals = true;
+	/** Deer, bears, squirrels, hedgehogs, songbirds, geese, owls and storks. They have a limit of their own, so that farms stay as they are. */
+	public boolean wildAnimals = true;
 	/** Desert bloom, savanna water holes, jungle monsoon mud, mushrooms, badlands snow. */
 	public boolean biomeEvents = true;
 	/** Seasonal mobs: winter wolf packs and undead, fall spiders and slimes, summer dolphins, turtles and salmon. */
@@ -101,6 +103,8 @@ public final class SeasonsConfig {
 	public boolean distantSeasons = true;
 	/** Our own songs for lands, villages and battles, next to Minecraft's. */
 	public boolean ownMusic = true;
+	/** Birds sing from the trees around you, by season and time of day. */
+	public boolean birdsong = true;
 	/** Every boss and army has a bar of its own, with a mark for each helper. Off brings back Minecraft's. */
 	public boolean bossBars = true;
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */

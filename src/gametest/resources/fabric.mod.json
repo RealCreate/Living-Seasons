@@ -98,6 +98,7 @@
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.client.music.MusicTest",
 			"net.livingseasons.client.bars.BarsTest",
+			"net.livingseasons.wild.WildTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.test.StructureCensusTest",
 			"net.livingseasons.test.OceanMonumentTest",

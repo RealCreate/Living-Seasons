@@ -338,11 +338,15 @@ def squirrel(folder):
         a.part(f"tail_{i}", (0, y, z), parent, (turn, 0, 0))
         a.box((-w / 2, y - h / 2, z - .5), (w, h, d), .1)
         parent = f"tail_{i}"
+    a.part("nut", (.6, 1.1, -5.2), "left_front_foot")
+    a.box((-.4, .1, -6.2), (2, 2, 2))
 
     def paint(p, skin):
         coat = ("a3481c", "b35321", "c26029", "cf6f34") if skin == "" else ("76655c", "857369", "938177", "a34f28")
         pale = ("eadfcd", "f5ecdd", "fffaf0")
         k = p.part
+        if k == "nut":
+            return p.fur("4f3518", "5f4220") if p.y > 1.1 else p.fur("8a5a2b", "a06c36")
         if k == "head":
             if p.side and p.at(8, -9):
                 return DARK
@@ -678,6 +682,28 @@ def stork(folder):
 
 # ---------------------------------------------------------------- Minecraft's own animals, made new
 
+def nest(folder):
+    """The nest of the storks, a wide bowl of branches."""
+    a = Animal("stork_nest", 1.0)
+    a.part("bowl", (0, 0, 0))
+    a.box((-12, 0, -12), (24, 3, 24))
+    for i in range(3):
+        for k in range(12):
+            t = 2 * math.pi * (k + i / 3) / 12
+            r = 11.5 + .8 * i
+            a.part(f"twig_{i}_{k}", (math.sin(t) * r, 2.2 + i * 1.3 + .5 * (k % 2), math.cos(t) * r), "bowl", (8 * math.sin(k * 5), math.degrees(t) + 14 * math.sin(k * 3 + i), 9 * math.cos(k * 7 + i)))
+            x, y, z = a.pivots[a.parts[-1]["name"]]
+            a.box((x - 4.5, y - .5, z - .5), (9, 1, 1), .12)
+
+    def paint(p, skin):
+        if p.part == "bowl" and p.up and math.hypot(p.x, p.z) < 8.5 + p.c:
+            return p.fur("b89a5e", "c7aa6c", "d6bb7e", "a88a50")
+        return p.fur("4e3a24", "5f482e", "6f5638", "806545", "8d7353")
+    a.save(folder, paint)
+
+
+# --- Not in the game yet: the cow, to compare with Minecraft's. ---
+
 def cow(folder):
     """As large as Minecraft's cow, so that pens and farms fit it."""
     a = Animal("cow", 1.0)
@@ -756,5 +782,5 @@ def cow(folder):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, cow):
+    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow):
         f(out)

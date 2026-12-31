@@ -1,0 +1,162 @@
+package net.livingseasons.wild;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.livingseasons.test.SmokeTest;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** The wild animals. LS_PART: stage films every movement, frame by frame. */
+public class WildTest implements FabricClientGameTest {
+	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
+	/** On a flat world the first free block. */
+	private static final int Y = -60;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		if (SmokeTest.skip(this)) {
+			return;
+		}
+		if ("stage".matches(PART)) {
+			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+				TestServerContext server = sp.getServer();
+				for (String c : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "time set 5000", "weather clear", "season set summer 3",
+					"gamemode spectator @a", "kill @e[type=!player]")) {
+					server.runCommand(c);
+				}
+				context.runOnClient(mc -> {
+					mc.options.renderDistance().set(5);
+					mc.options.fov().set(30);
+				});
+				context.getInput().resizeWindow(640, 400);
+				context.getInput().pressKey(InputConstants.KEY_F1);
+				stage(context, server);
+			}
+		}
+		log("all passed");
+	}
+
+	private static final String SCENES = System.getenv().getOrDefault("LS_SCENE", ".*");
+
+	/** Films one animal: it goes at this speed (blocks a second) to the east, or does what it is told. */
+	private <T extends WildAnimal> void film(ClientGameTestContext context, TestServerContext server, String name, EntityType<T> type, double speed, double far, double up, int frames, int every, Consumer<T> set, BiConsumer<T, Integer> tick) {
+		if (!name.matches(SCENES)) {
+			return;
+		}
+		int[] time = {0};
+		on(server, p -> {
+			T a = type.create(p.level(), EntitySpawnReason.COMMAND);
+			a.setNoAi(true);
+			a.snapTo(0.5, Y, 0.5, -90, 0);
+			a.yBodyRot = a.yHeadRot = -90;
+			a.setPersistenceRequired();
+			set.accept(a);
+			p.level().addFreshEntity(a);
+			subject = a;
+			return 0;
+		});
+		Consumer<ServerPlayer> next = p -> {
+			time[0]++;
+			@SuppressWarnings("unchecked") T a = (T) subject;
+			if (speed != 0) {
+				a.setPos(a.getX() + speed / 20, a.getY(), a.getZ());
+			}
+			a.setOnGround(!a.isFlying());
+			tick.accept(a, time[0]);
+			p.connection.teleport(a.getX() - speed / 10, a.getY() + up - p.getEyeHeight() + 0.15, a.getZ() + far, 180, 3);
+		};
+		for (int i = 0; i < 12; i++) {
+			on(server, p -> {
+				next.accept(p);
+				return 0;
+			});
+			context.waitTick();
+		}
+		for (int f = 0; f < frames; f++) {
+			for (int i = 0; i < every; i++) {
+				on(server, p -> {
+					next.accept(p);
+					return 0;
+				});
+				context.waitTick();
+			}
+			context.takeScreenshot(TestScreenshotOptions.of(String.format("wild_%s_%02d", name, f)).withSize(640, 400));
+		}
+		on(server, p -> {
+			subject.discard();
+			return 0;
+		});
+	}
+
+	private WildAnimal subject;
+
+	private void stage(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("tp @a 0 -58 8 180 0");
+		context.waitTicks(40);
+		film(context, server, "deer_walk", WildAnimals.DEER, 1.35, 7, 1.2, 6, 4, a -> { }, (a, t) -> { });
+		film(context, server, "deer_run", WildAnimals.DEER, 8, 8, 1.2, 6, 2, a -> a.setKind(1), (a, t) -> { });
+		film(context, server, "deer_graze", WildAnimals.DEER, 0, 7, 1.2, 3, 12, a -> a.act(Deer.GRAZE, 0), (a, t) -> { });
+		film(context, server, "deer_roar", WildAnimals.DEER, 0, 7, 1.2, 4, 12, a -> a.act(Deer.ROAR, 80), (a, t) -> { });
+		film(context, server, "fawn", WildAnimals.DEER, 1, 5, 0.8, 3, 5, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "bear_walk", WildAnimals.BEAR, 1.15, 6.5, 0.9, 6, 4, a -> { }, (a, t) -> { });
+		film(context, server, "bear_run", WildAnimals.BEAR, 5.6, 7.5, 1, 6, 2, a -> { }, (a, t) -> { });
+		film(context, server, "bear_rise", WildAnimals.BEAR, 0, 7.5, 1.3, 5, 16, a -> a.act(Bear.RISE, 100), (a, t) -> { });
+		film(context, server, "bear_threat", WildAnimals.BEAR, 0, 6.5, 1, 3, 8, a -> a.act(Bear.THREAT, 0), (a, t) -> {
+			if (t == 22) {
+				a.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+			}
+		});
+		film(context, server, "bear_sleep", WildAnimals.BEAR, 0, 6.5, 0.8, 2, 20, a -> a.act(Bear.SLEEP, 0), (a, t) -> { });
+		film(context, server, "squirrel_run", WildAnimals.SQUIRREL, 3.6, 3.2, 0.35, 6, 1, a -> { }, (a, t) -> { });
+		film(context, server, "squirrel_eat", WildAnimals.SQUIRREL, 0, 2.6, 0.35, 2, 8, a -> a.act(Squirrel.EAT, 0), (a, t) -> { });
+		film(context, server, "squirrel_dig", WildAnimals.SQUIRREL, 0, 2.6, 0.35, 2, 3, a -> a.act(Squirrel.DIG, 0), (a, t) -> { });
+		film(context, server, "hedgehog_walk", WildAnimals.HEDGEHOG, 0.55, 2.4, 0.25, 3, 3, a -> { }, (a, t) -> { });
+		film(context, server, "hedgehog_curl", WildAnimals.HEDGEHOG, 0, 2.4, 0.25, 5, 3, a -> { }, (a, t) -> {
+			if (t == 12) {
+				a.act(Hedgehog.CURL, 0);
+			}
+		});
+		for (Songbird.Kind kind : Songbird.Kind.values()) {
+			film(context, server, kind.id, WildAnimals.SONGBIRD, 0, 1.8, 0.2, 2, 9, a -> a.setKind(kind.ordinal()), (a, t) -> { });
+		}
+		film(context, server, "robin_sing", WildAnimals.SONGBIRD, 0, 1.8, 0.2, 2, 4, a -> a.act(Songbird.SING, 0), (a, t) -> { });
+		film(context, server, "bird_fly", WildAnimals.SONGBIRD, 6, 2.6, 0.3, 5, 1, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "swallow_fly", WildAnimals.SONGBIRD, 9, 2.6, 0.3, 4, 2, a -> {
+			a.setKind(3);
+			a.setFlying(true);
+		}, (a, t) -> { });
+		film(context, server, "goose_walk", WildAnimals.WILD_GOOSE, 0.75, 4, 0.6, 4, 3, a -> { }, (a, t) -> { });
+		film(context, server, "goose_graze", WildAnimals.WILD_GOOSE, 0, 4, 0.6, 2, 9, a -> a.act(WildGoose.GRAZE, 0), (a, t) -> { });
+		film(context, server, "goose_fly", WildAnimals.WILD_GOOSE, 8.4, 5, 0.6, 5, 1, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "owl_sit", WildAnimals.BARN_OWL, 0, 2.8, 0.35, 3, 12, a -> { }, (a, t) -> { });
+		film(context, server, "owl_fly", WildAnimals.BARN_OWL, 6, 4, 0.5, 5, 1, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "stork_walk", WildAnimals.STORK, 0.8, 5, 0.9, 5, 5, a -> { }, (a, t) -> { });
+		film(context, server, "stork_clatter", WildAnimals.STORK, 0, 5, 0.9, 3, 5, a -> a.act(Stork.CLATTER, 0), (a, t) -> { });
+		film(context, server, "stork_peck", WildAnimals.STORK, 0, 5, 0.9, 2, 6, a -> a.act(Stork.PECK, 0), (a, t) -> { });
+		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
+	}
+
+	private static <R> R on(TestServerContext server, Function<ServerPlayer, R> f) {
+		return server.computeOnServer(s -> f.apply(s.getPlayerList().getPlayers().getFirst()));
+	}
+
+	static void check(boolean ok, String what) {
+		if (!ok) {
+			throw new AssertionError(what);
+		}
+	}
+
+	static void log(String s) {
+		System.out.println("[Wild] " + s);
+	}
+}
