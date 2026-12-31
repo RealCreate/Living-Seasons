@@ -1,0 +1,13 @@
+{
+  "type": "livingseasons:hall",
+  "house": "thorn",
+  "biomes": "#livingseasons:has_structure/hall_thorn",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

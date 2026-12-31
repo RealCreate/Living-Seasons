@@ -118,6 +118,10 @@ public final class RobberCamps {
 				ServerPlayer player = player(source.getEntity());
 				if (player != null) {
 					Deeds.event(player, "robber", robber.rank().name().toLowerCase(java.util.Locale.ROOT), 1);
+					var halls = net.livingseasons.halls.HallConfig.INSTANCE;
+					if (robber.rank() == Rank.CHIEF && halls.halls && halls.maps && level.getRandom().nextInt(4) == 0) {
+						robber.spawnAtLocation(level, net.livingseasons.halls.HallItems.CHART);
+					}
 				}
 				Camp camp = get(level, robber.camp());
 				if (camp != null && robber.rank() == Rank.CHIEF && camp.stage == Stage.HELD) {

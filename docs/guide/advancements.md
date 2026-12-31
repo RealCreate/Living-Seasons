@@ -8,7 +8,7 @@ The trophy hall and the leaderboard.
 
 ![The trophy hall, open at The Turning Year](../chronicle.png)
 
-983 advancements in 36 chapters, each with a reward that fits it. Many are about going out to see the world:
+1021 advancements in 37 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.
@@ -31,6 +31,7 @@ The trophy hall and the leaderboard.
 - **Market and Roost**: trips of your traders, robbers on the way, and dragons at the roost.
 - **The Treasury** and **The Workshop**: music discs, sherds, armor trims and rare finds that you carried, and what you made from them.
 - **The Four Beasts**: the season bosses, their tricks, and what you make from them.
+- **Halls of the Four Houses**: dungeons, their riddles and keepers, and what their relics are good for.
 - **One Step More**: battle scrap, and netherite armor that goes from +1 to +100.
 - **Side by Side**: what you do with other players, such as riding behind a friend on a dragon, filling a cart, sailing together or beating an army together.
 

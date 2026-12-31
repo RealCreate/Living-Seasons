@@ -174,7 +174,7 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
-- **983 advancements** wait in a trophy hall of their own, each with a reward.
+- **1021 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -211,6 +211,23 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a reaper or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
 
 **[Read more about the season bosses →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-season-bosses)**
+
+## 🗝️ Halls of the four houses
+
+<table>
+<tr>
+<td><img src="docs/pictures/hall-thorn.jpg" alt="The Bramble Knight in a Thorn Keep"></td>
+<td><img src="docs/pictures/hall-cinder.jpg" alt="The Last Smith in a Cinder Forge"></td>
+</tr>
+<tr>
+<td><img src="docs/pictures/hall-hollow.jpg" alt="The Lantern Bearer in a Hollow Crypt"></td>
+<td><img src="docs/pictures/hall-frost.jpg" alt="The Horn Blower in a Frost Hall"></td>
+</tr>
+</table>
+
+Every old house left a hall deep under its land, with guards, traps, riddles and a keeper. Win a hook that pulls you up walls, a hammer that smelts, a lantern that sees through stone or a horn that freezes monsters. The four seals open a **fifth hall**, and its keeper has a key to every runestone you know. No two halls are alike, and they fill again every year.
+
+**[Read more about the halls →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-halls-of-the-four-houses)**
 
 ## 🐉 Raise a dragon
 

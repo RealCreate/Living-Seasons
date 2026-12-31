@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper_thorn","display":{"icon":{"id":"minecraft:stripped_dark_oak_log"},"title":"Hooked on a Pillar","description":"Stand behind a column when the Bramble Knight throws his hook","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

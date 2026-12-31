@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "axis=x,house=thorn": {
+      "model": "livingseasons:block/hall_bars_thorn"
+    },
+    "axis=z,house=thorn": {
+      "model": "livingseasons:block/hall_bars_thorn",
+      "y": 90
+    },
+    "axis=x,house=cinder": {
+      "model": "livingseasons:block/hall_bars_cinder"
+    },
+    "axis=z,house=cinder": {
+      "model": "livingseasons:block/hall_bars_cinder",
+      "y": 90
+    },
+    "axis=x,house=hollow": {
+      "model": "livingseasons:block/hall_bars_hollow"
+    },
+    "axis=z,house=hollow": {
+      "model": "livingseasons:block/hall_bars_hollow",
+      "y": 90
+    },
+    "axis=x,house=frost": {
+      "model": "livingseasons:block/hall_bars_frost"
+    },
+    "axis=z,house=frost": {
+      "model": "livingseasons:block/hall_bars_frost",
+      "y": 90
+    },
+    "axis=x,house=closed": {
+      "model": "livingseasons:block/hall_bars_closed"
+    },
+    "axis=z,house=closed": {
+      "model": "livingseasons:block/hall_bars_closed",
+      "y": 90
+    }
+  }
+}

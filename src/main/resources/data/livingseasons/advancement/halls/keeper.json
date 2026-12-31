@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/hall","display":{"icon":{"id":"livingseasons:thorn_seal"},"title":"Lost Property","description":"Beat the keeper of a hall","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

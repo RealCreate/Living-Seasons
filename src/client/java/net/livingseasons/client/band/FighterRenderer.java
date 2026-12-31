@@ -8,6 +8,7 @@ import net.livingseasons.band.Ally;
 import net.livingseasons.band.Role;
 import net.livingseasons.client.band.FighterModel.Gear;
 import net.livingseasons.client.band.FighterModel.State;
+import net.livingseasons.halls.HallGuard;
 import net.livingseasons.warband.Clan;
 import net.livingseasons.robbers.Robber;
 import net.livingseasons.warband.Marauder;
@@ -40,7 +41,7 @@ import org.joml.Quaternionf;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Companions, soldiers, marauders and robbers. */
+/** Companions, soldiers, marauders, robbers and the guards of the halls. */
 public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer<T, State, FighterModel> {
 	static final Identifier PLAIN = texture("band/footman_0");
 	private static final Identifier MARK = texture("band/mark");
@@ -65,6 +66,7 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 		EntityRenderers.register(registry, Ally.TYPE, Allies::new);
 		EntityRenderers.register(registry, Marauder.TYPE, Marauders::new);
 		EntityRenderers.register(registry, Robber.TYPE, Robbers::new);
+		EntityRenderers.register(registry, HallGuard.TYPE, HallGuards::new);
 	}
 
 	static Identifier texture(String name) {
@@ -201,6 +203,25 @@ public abstract class FighterRenderer<T extends Mob> extends HumanoidMobRenderer
 				case CUTTHROAT -> robber.look() == 1 ? EnumSet.of(Gear.PADS) : EnumSet.noneOf(Gear.class);
 				case ARCHER -> EnumSet.of(Gear.QUIVER, Gear.CAPE);
 				case CHIEF -> EnumSet.of(Gear.HAT, Gear.CAPE, Gear.PADS, Gear.BEARD);
+			};
+		}
+	}
+
+	/** Those who stayed behind in the halls of their houses. */
+	private static final class HallGuards extends FighterRenderer<HallGuard> {
+		HallGuards(EntityRendererProvider.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void extractRenderState(HallGuard guard, State state, float partial) {
+			super.extractRenderState(guard, state, partial);
+			state.texture = texture("hall_guard/" + guard.house().id);
+			state.glow = texture("hall_guard/" + guard.house().id + "_glow");
+			state.gear = switch (guard.rank()) {
+				case BLADE -> EnumSet.of(Gear.PADS);
+				case ARCHER -> EnumSet.of(Gear.QUIVER);
+				case CHAMPION -> EnumSet.of(Gear.PADS, Gear.HORNS, Gear.CAPE);
 			};
 		}
 	}

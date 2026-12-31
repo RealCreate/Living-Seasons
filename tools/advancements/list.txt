@@ -273,7 +273,7 @@ quest_most | quest_many | lectern | challenge | Never a Dull Day | Finish 150 qu
 quest_all | quest | book | goal | A Little of Everything, Twice | Finish a quest on each of the five paths | kinds/path_quest x 5 | emerald x 24
 pages | - | feather | task | Torn at the Edges | Find 5 pages of the story | max/pages x 5 | paper x 16
 pages_half | pages | ink_sac | goal | It Starts to Make Sense | Find 14 pages of the story | max/pages x 14 | experience_bottle x 24
-pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 28 pages of the story | max/pages x 28 | netherite_ingot x 2
+pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 33 pages of the story | max/pages x 33 | netherite_ingot x 2
 map | - | map | task | White Spots, Watch Out | Uncover as much of your map as 1,000 by 1,000 blocks | max/map x 977 | map x 4
 map_more | map | filled_map | goal | The Table Is Too Small for It | Uncover as much of your map as 3,000 by 3,000 blocks | max/map x 8789 | spyglass + golden_carrot x 16
 map_most | map_more | globe_banner_pattern | challenge | Ink Down to the Elbows | Uncover as much of your map as 8,000 by 8,000 blocks | max/map x 62500 | diamond_block x 2
@@ -1016,6 +1016,46 @@ boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angr
 boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
 boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
 wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
+
+@ halls | Halls of the Four Houses | They closed the stones. Somebody has to open up again. | livingseasons:thorn_seal | deepslate_tiles
+hall_map | - | livingseasons:hall_chart | task | X Marks the Door | Open a torn map | hall_map | bread x 8
+hall | - | livingseasons:carved_closed_stone | task | Nobody Home? | Go down into a hall of one of the four houses | hall | torch x 32
+hall_thorn | hall | livingseasons:carved_thorn_stone | task | Overgrown | Go into a Thorn Keep | hall/thorn | glow_berries x 12
+hall_cinder | hall | livingseasons:carved_cinder_stone | task | Still Warm | Go into a Cinder Forge | hall/cinder | coal x 24
+hall_hollow | hall | livingseasons:carved_hollow_stone | task | Mind the Coffins | Go into a Hollow Crypt | hall/hollow | soul_lantern x 4
+hall_frost | hall | livingseasons:carved_frost_stone | task | Bring a Coat | Go into a Frost Hall | hall/frost | blue_ice x 4
+hall_four | hall_frost | compass | goal | House to House | Go into the halls of all four houses | hall/thorn, hall/cinder, hall/hollow, hall/frost | diamond x 4
+hall_guard | hall | iron_sword | task | Changing of the Guard | Beat a guard of a hall | kill/hall_guard | emerald x 4
+hall_guards | hall_guard | iron_chestplate | goal | Off Duty | Beat 100 guards of the halls | kill/hall_guard x 100 | diamond x 6
+coffer | hall | livingseasons:hall_coffer | task | House Rules: Open Everything | Open a strongbox in a hall | hall_coffer | gold_ingot x 4
+coffers | coffer | gold_block | goal | Fifty Strong | Open 50 strongboxes in halls | hall_coffer x 50 | gold_block x 4
+dials | hall | livingseasons:rune_dial | task | The Writing on the Wall | Turn the season dials the way the mural shows them | hall_riddle/dials | amethyst_shard x 8
+echo | hall | note_block | task | Repeat After Me | Touch the stones in the order in which they light up | hall_riddle/echo | amethyst_shard x 8
+riddles | echo | redstone_torch | goal | Too Clever for Bars | Solve 20 riddles in the halls | hall_riddle x 20 | experience_bottle x 24
+keeper | hall | livingseasons:thorn_seal | goal | Lost Property | Beat the keeper of a hall | keeper | diamond x 4
+keeper_thorn | keeper | livingseasons:vine_hook | goal | Weed Out | Beat the Bramble Knight | keeper/thorn | livingseasons:living_thorn x 4
+keeper_cinder | keeper | livingseasons:forge_hammer | goal | Closing Time at the Forge | Beat the Last Smith | keeper/cinder | livingseasons:ember_slag x 4
+keeper_hollow | keeper | livingseasons:seeing_lantern | goal | Lights Out | Beat the Lantern Bearer | keeper/hollow | livingseasons:hollow_wood x 4
+keeper_frost | keeper | livingseasons:frost_horn | goal | Out of Breath | Beat the Horn Blower | keeper/frost | livingseasons:eternal_ice x 4
+knack_thorn | keeper_thorn | stripped_dark_oak_log | goal | Hooked on a Pillar | Stand behind a column when the Bramble Knight throws his hook | keeper_trick/thorn | experience_bottle x 12
+knack_cinder | keeper_cinder | anvil | goal | Hammer Time Is Over | Wait until the Last Smith's hammer is stuck in the floor | keeper_trick/cinder | experience_bottle x 12
+knack_hollow | keeper_hollow | soul_torch | goal | Peekaboo | Strike the Lantern Bearer while it is dark | keeper_trick/hollow | experience_bottle x 12
+knack_frost | keeper_frost | goat_horn | goal | Fell on Deaf Ears | Let the Horn Blower's horn catch nobody | keeper_trick/frost | experience_bottle x 12
+keeper_friends | keeper | cake | goal | Keepers, Weepers | Beat a keeper together with another player | together/keeper | diamond x 6
+keeper_home | keeper | clock | challenge | In Season | Beat a keeper in the season of its house | keeper_season | livingseasons:greater_rune_dust x 8
+keeper_deep | keeper | netherite_sword | challenge | Upkeep | Beat a keeper at danger XV or more | max/keeper_danger x 15 | netherite_scrap x 4
+hook_far | keeper_thorn | livingseasons:vine_hook | task | Swinging Both Ways | Let the Vine Hook pull you 100 times | relic/hook x 100 | feather x 16
+hook_mob | keeper_thorn | lead | task | Come Here, You | Pull a creature to you with the Vine Hook | relic/hook_mob | cooked_beef x 8
+lantern_used | keeper_hollow | livingseasons:seeing_lantern | task | I Know You're in There | Look through a wall with the Seeing Lantern | relic/lantern | ender_eye x 2
+horn_many | keeper_frost | livingseasons:frost_horn | goal | Freeze, Everybody | Freeze 6 monsters with one blow of the Frost Horn | max/relic_frozen x 6 | packed_ice x 32
+seals | keeper | livingseasons:fourfold_seal | goal | Seal the Deal | Beat the keepers of all four houses | keeper/thorn, keeper/cinder, keeper/hollow, keeper/frost | netherite_ingot
+closed_map | seals | filled_map | task | The Way They Went | Let the Fourfold Seal show you the way | closed_map | golden_carrot x 8
+unsealed | closed_map | livingseasons:closed_gate | goal | Open After All | Open the place where the stones were closed | hall_unsealed | diamond x 8
+waymaker | unsealed | livingseasons:waymakers_key | challenge | Who Turned the Key | Beat the Waymaker | keeper/closed | netherite_ingot x 4
+door | waymaker | livingseasons:waymakers_key | goal | Mind the Gap Between Worlds | Open a door with the Waymaker's Key | relic/key | ender_pearl x 8
+door_friends | door | cake | goal | After You | Let someone else walk through your door | together/door | cake x 2
+keepers | waymaker | nether_star | challenge | Housekeeping | Beat keepers 25 times | keeper x 25 | netherite_block
+halls_done | keepers | enchanted_golden_apple | challenge | Master of the Houses | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
 
 @ temper | One Step More | There is no last step. There never was. | livingseasons:battle_scrap | polished_blackstone_bricks
 scrap | - | livingseasons:battle_scrap | task | Won, Not Mined | Get battle scrap out of netherite armor that you won in a fight | battle_scrap | livingseasons:rune_dust x 16

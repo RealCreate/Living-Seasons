@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "lit=false,sign=0": {
+      "model": "livingseasons:block/rune_dial_0"
+    },
+    "lit=true,sign=0": {
+      "model": "livingseasons:block/rune_dial_0_lit"
+    },
+    "lit=false,sign=1": {
+      "model": "livingseasons:block/rune_dial_1"
+    },
+    "lit=true,sign=1": {
+      "model": "livingseasons:block/rune_dial_1_lit"
+    },
+    "lit=false,sign=2": {
+      "model": "livingseasons:block/rune_dial_2"
+    },
+    "lit=true,sign=2": {
+      "model": "livingseasons:block/rune_dial_2_lit"
+    },
+    "lit=false,sign=3": {
+      "model": "livingseasons:block/rune_dial_3"
+    },
+    "lit=true,sign=3": {
+      "model": "livingseasons:block/rune_dial_3_lit"
+    }
+  }
+}
