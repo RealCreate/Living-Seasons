@@ -24058,5 +24058,907 @@
     ]
    }
   ]
+ },
+ {
+  "id": "stores",
+  "title": "The Endless Pantry",
+  "description": "Everything you own, one page away.",
+  "icon": "livingseasons:ledger",
+  "deeds": [
+   {
+    "id": "vault",
+    "parent": null,
+    "icon": "livingseasons:vault",
+    "frame": "task",
+    "title": "Ten Shelves, No Excuses",
+    "description": "Build a Vault",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/vault"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ledger",
+    "parent": "vault",
+    "icon": "livingseasons:ledger",
+    "frame": "task",
+    "title": "Dear Diary: Cobblestone",
+    "description": "Set up a Ledger",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/ledger"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "put",
+    "parent": "ledger",
+    "icon": "minecraft:chest",
+    "frame": "task",
+    "title": "And Everything in Its Place",
+    "description": "Put 1,000 things in with the Ledger",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_put"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "put_many",
+    "parent": "put",
+    "icon": "minecraft:barrel",
+    "frame": "goal",
+    "title": "Just in Case I Need It",
+    "description": "Put 25,000 things in with the Ledger",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_put"
+      ],
+      "need": 25000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "taken",
+    "parent": "ledger",
+    "icon": "minecraft:hopper",
+    "frame": "goal",
+    "title": "I Knew It Was Here Somewhere",
+    "description": "Take 10,000 things out with the Ledger",
+    "reward": [
+     {
+      "item": "minecraft:ender_chest",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_taken"
+      ],
+      "need": 10000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "coffers",
+    "parent": "vault",
+    "icon": "livingseasons:ironbound_coffer",
+    "frame": "goal",
+    "title": "Not One Shelf Empty",
+    "description": "Have ten coffers in one Vault",
+    "reward": [
+     {
+      "item": "minecraft:iron_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/coffers"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_coffer",
+    "parent": "coffers",
+    "icon": "livingseasons:elder_coffer",
+    "frame": "goal",
+    "title": "Room for a Million",
+    "description": "Put an Elder Coffer in a Vault",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/elder_coffers"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "elder_coffers",
+    "parent": "elder_coffer",
+    "icon": "livingseasons:elder_scale",
+    "frame": "challenge",
+    "title": "Never Clean Up Again",
+    "description": "Have ten Elder Coffers in one Vault",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "max/elder_coffers"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "friend",
+    "parent": "ledger",
+    "icon": "livingseasons:pipe_key",
+    "frame": "task",
+    "title": "What's Mine Is Yours",
+    "description": "Give a friend the key to your storage",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/friend"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pipe",
+    "parent": null,
+    "icon": "livingseasons:wooden_pipe",
+    "frame": "task",
+    "title": "Down the Pipe",
+    "description": "Build a Wooden Pipe",
+    "reward": [
+     {
+      "item": "minecraft:oak_planks",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/wooden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "pull",
+    "parent": "pipe",
+    "icon": "livingseasons:copper_pipe",
+    "frame": "task",
+    "title": "Come Out, Come Out",
+    "description": "Build a Copper Pipe",
+    "reward": [
+     {
+      "item": "minecraft:copper_ingot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/copper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sort",
+    "parent": "pull",
+    "icon": "livingseasons:amethyst_pipe",
+    "frame": "task",
+    "title": "A Mind for Order",
+    "description": "Build an Amethyst Pipe",
+    "reward": [
+     {
+      "item": "minecraft:amethyst_shard",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/amethyst"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "spout",
+    "parent": "pipe",
+    "icon": "livingseasons:spout_pipe",
+    "frame": "task",
+    "title": "Look Out Below the Pipe",
+    "description": "Build a Spout Pipe",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/spout"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ember",
+    "parent": "pipe",
+    "icon": "livingseasons:ember_pipe",
+    "frame": "task",
+    "title": "No Way Back",
+    "description": "Build an Ember Pipe",
+    "reward": [
+     {
+      "item": "minecraft:charcoal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/ember"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dragon_pipe",
+    "parent": "pull",
+    "icon": "livingseasons:dragon_pipe",
+    "frame": "goal",
+    "title": "Dragon's Breath, Dragon's Speed",
+    "description": "Build a Dragon Pipe",
+    "reward": [
+     {
+      "item": "minecraft:gold_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "plain_pipes",
+    "parent": "sort",
+    "icon": "livingseasons:golden_pipe",
+    "frame": "goal",
+    "title": "The Plumber's Guild",
+    "description": "Build each of the nine plain pipes",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/wooden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "storage/pipe/copper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "storage/pipe/dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "storage/pipe/golden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "storage/pipe/iron"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "storage/pipe/amethyst"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "storage/pipe/lapis"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     },
+     {
+      "stats": [
+       "storage/pipe/spout"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "7_"
+     },
+     {
+      "stats": [
+       "storage/pipe/ember"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "8_"
+     }
+    ]
+   },
+   {
+    "id": "fluid",
+    "parent": "pipe",
+    "icon": "livingseasons:fluid_pipe",
+    "frame": "task",
+    "title": "It Won't Drip. Probably.",
+    "description": "Build a Fluid Pipe",
+    "reward": [
+     {
+      "item": "minecraft:water_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/fluid"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "fluid_pipes",
+    "parent": "fluid",
+    "icon": "livingseasons:cask",
+    "frame": "goal",
+    "title": "Bring Your Own Barrel",
+    "description": "Build each of the seven fluid pipes",
+    "reward": [
+     {
+      "item": "minecraft:lava_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/fluid"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_pull"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_guide"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_sort"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_fill"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_spout"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "storage/pipe/fluid_drain"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     }
+    ]
+   },
+   {
+    "id": "rune_pipe",
+    "parent": "ledger",
+    "icon": "livingseasons:rune_pipe",
+    "frame": "task",
+    "title": "The Pipes Have Learned to Read",
+    "description": "Build a Rune Pipe",
+    "reward": [
+     {
+      "item": "livingseasons:rune_dust",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/rune"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "request",
+    "parent": "rune_pipe",
+    "icon": "livingseasons:request_pipe",
+    "frame": "task",
+    "title": "Room Service",
+    "description": "Have 64 things sent to a Request Pipe",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_sent"
+      ],
+      "need": 64,
+      "steps": 64,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stock",
+    "parent": "rune_pipe",
+    "icon": "livingseasons:stock_pipe",
+    "frame": "task",
+    "title": "Never Run Out of Torches",
+    "description": "Build a Stock Pipe",
+    "reward": [
+     {
+      "item": "minecraft:torch",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/stock"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rune_pipes",
+    "parent": "request",
+    "icon": "livingseasons:match_pipe",
+    "frame": "goal",
+    "title": "Fluent in Pipe",
+    "description": "Build each of the seven rune pipes",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/pipe/rune"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "storage/pipe/offer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "storage/pipe/request"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "storage/pipe/stock"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "storage/pipe/match"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "storage/pipe/storage"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "storage/pipe/craft"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     }
+    ]
+   },
+   {
+    "id": "scroll",
+    "parent": "ledger",
+    "icon": "livingseasons:recipe_scroll",
+    "frame": "task",
+    "title": "Write It Down This Time",
+    "description": "Write a Recipe Scroll",
+    "reward": [
+     {
+      "item": "minecraft:paper",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/scroll"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ordered",
+    "parent": "scroll",
+    "icon": "minecraft:crafting_table",
+    "frame": "goal",
+    "title": "Look, No Hands",
+    "description": "Have the pipes make something for you",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/ordered"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "made",
+    "parent": "ordered",
+    "icon": "minecraft:furnace",
+    "frame": "goal",
+    "title": "The Little Workshop That Could",
+    "description": "Have the pipes make 1,000 things",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_made"
+      ],
+      "need": 1000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "made_many",
+    "parent": "made",
+    "icon": "minecraft:blast_furnace",
+    "frame": "challenge",
+    "title": "Industrial Evolution",
+    "description": "Have the pipes make 25,000 things",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_made"
+      ],
+      "need": 25000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gate",
+    "parent": "rune_pipe",
+    "icon": "livingseasons:rune_gate",
+    "frame": "task",
+    "title": "Through the Looking Gate",
+    "description": "Open the way between two Rune Gates",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/tied"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gate_worlds",
+    "parent": "gate",
+    "icon": "livingseasons:great_rune_gate",
+    "frame": "goal",
+    "title": "Special Delivery from Below",
+    "description": "Open the way to another dimension",
+    "reward": [
+     {
+      "item": "minecraft:ender_eye",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/tied_worlds"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "far",
+    "parent": "ledger",
+    "icon": "livingseasons:royal_backpack",
+    "frame": "goal",
+    "title": "The Pantry on Your Back",
+    "description": "Open your Ledger from your backpack",
+    "reward": [
+     {
+      "item": "minecraft:leather",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage/far"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "unloaded",
+    "parent": "far",
+    "icon": "livingseasons:traveler_backpack",
+    "frame": "goal",
+    "title": "Home Before I'm Home",
+    "description": "Send 5,000 things home out of your backpack",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "storage_unloaded"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stores_done",
+    "parent": "elder_coffers",
+    "icon": "minecraft:nether_star",
+    "frame": "challenge",
+    "title": "Keeper of All Things",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:enchanted_golden_apple",
+      "amount": 2
+     }
+    ]
+   }
+  ]
  }
 ]

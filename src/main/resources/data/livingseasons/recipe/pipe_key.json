@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"C": "minecraft:copper_ingot"
+	},
+	"pattern": [
+		"C C",
+		" I ",
+		" I "
+	],
+	"result": {
+		"id": "livingseasons:pipe_key"
+	}
+}

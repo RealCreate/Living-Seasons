@@ -24,6 +24,7 @@ import net.livingseasons.villagers.Villages;
 import net.livingseasons.work.Works.Post;
 import net.livingseasons.worldgen.villages.Blueprint;
 import net.livingseasons.worldgen.villages.VillageBuilder;
+import net.livingseasons.storage.StorageTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -277,6 +278,8 @@ public class WorkTest implements FabricClientGameTest {
 		check(on(server, p -> Works.of(p.level().getServer(), town.id()).post(new BlockPos(place.getX() - 15, place.getY(), place.getZ() + 14)).radius()) == 10, "Larger by a click");
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		context.waitTicks(5);
+		// Last, because the rewards for it fill the hotbar.
+		StorageTest.house(server, on(server, p -> Works.of(p.level().getServer(), town.id()).desk().orElseThrow()), (p, item) -> store(p).stock().stream().filter(x -> x.one().is(item)).mapToInt(Store.Stock::count).sum());
 	}
 
 	private Store store(ServerPlayer p) {

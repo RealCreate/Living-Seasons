@@ -18,6 +18,7 @@ import net.livingseasons.dragonarmor.DragonArmor;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
+import net.livingseasons.storage.Vaults;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
@@ -119,6 +120,13 @@ public class PackScreen extends AbstractContainerScreen<PackMenu> {
 		seen = state();
 		addRenderableWidget(new Tab(false, 12, PackClient.icon(look), Component.translatable("livingseasons.backpack.page.load")));
 		addRenderableWidget(new Tab(true, 39, new ItemStack(look.tier().ordinal() >= PackTier.BLACKFORGED.ordinal() ? DragonArmor.FORGE : Items.SMITHING_TABLE), Component.translatable("livingseasons.backpack.page.workshop")));
+		if (Vaults.hasLedger(minecraft.player)) {
+			addRenderableWidget(new Reach(66, new ItemStack(Vaults.LEDGER), "open", Ask.LEDGER));
+			if (!workshop) {
+				addRenderableWidget(new Reach(93, new ItemStack(Items.HOPPER), "unload", Ask.UNLOAD));
+				addRenderableWidget(new Reach(120, new ItemStack(Items.BUNDLE), "refill", Ask.REFILL));
+			}
+		}
 		if (!workshop) {
 			addRenderableWidget(new Sort());
 			return;
@@ -450,6 +458,35 @@ public class PackScreen extends AbstractContainerScreen<PackMenu> {
 			boolean on = workshop == to;
 			int out = on || isHovered() ? 0 : 3;
 			ClientCompat.blit(g, BOOK, x + out, y, 200, on ? 0 : 26, 26 - out, 25, 256, 256);
+			g.item(icon, x + out + 5, y + 4);
+		}
+	}
+
+	/** A bookmark that reaches out to the storage. */
+	private final class Reach extends PageButton {
+		private final ItemStack icon;
+		private final Ask ask;
+
+		Reach(int y, ItemStack icon, String what, Ask ask) {
+			super(-23, y, 26, 25, Component.translatable("livingseasons.storage.backpack." + what));
+			this.icon = icon;
+			this.ask = ask;
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			send(PackPayloads.Do.of(ask));
+		}
+
+		@Override
+		List<Component> lines() {
+			return List.of(getMessage().copy().withStyle(ChatFormatting.GOLD));
+		}
+
+		@Override
+		protected void draw(GuiGraphicsExtractor g) {
+			int out = isHovered() ? 0 : 3;
+			ClientCompat.blit(g, BOOK, x + out, y, 200, 26, 26 - out, 25, 256, 256);
 			g.item(icon, x + out + 5, y + 4);
 		}
 	}

@@ -195,6 +195,97 @@ The first is a crafting recipe. For the others put the backpack on, press <kbd>N
 
 Put a backpack and a dye into the crafting grid to color its cloth. Whatever you do with a backpack, what is in it stays there. What they do is in [Getting around](travel.md#backpacks).
 
+## Vault, Ledger and pipes
+
+[How they work](storage.md)
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/vault.png" alt="Vault: 4 × Iron Ingot, Rune Dust, 3 × any planks, Chest" width="226"><br><b>Vault</b><br>4 × Iron Ingot, Rune Dust, 3 × any planks, Chest<br><i>Holds ten coffers. Set a Ledger beside it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ledger.png" alt="Ledger: 2 × Rune Dust, Book and Quill, Lectern" width="226"><br><b>Ledger</b><br>2 × Rune Dust, Book and Quill, Lectern<br><i>Shows everything in the Vaults and chests it is joined to</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/oak_coffer.png" alt="Oak Coffer: 6 × any planks, Iron Ingot, Chest, Rune Dust" width="226"><br><b>Oak Coffer</b><br>6 × any planks, Iron Ingot, Chest, Rune Dust</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/recipe_scroll.png" alt="Recipe Scroll: 3 × Paper, Rune Dust" width="226"><br><b>3 × Recipe Scroll</b><br>3 × Paper, Rune Dust</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/pipe_key.png" alt="Pipe Key: 2 × Copper Ingot, 2 × Iron Ingot" width="226"><br><b>Pipe Key</b><br>2 × Copper Ingot, 2 × Iron Ingot<br><i>Closes a side of a pipe, or turns it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/cask.png" alt="Cask: 4 × Copper Ingot, 4 × Glass Pane, Barrel" width="226"><br><b>Cask</b><br>4 × Copper Ingot, 4 × Glass Pane, Barrel<br><i>Holds 16 buckets, and keeps them when taken down</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_gate.png" alt="Rune Gate: 4 × Obsidian, 4 × Rune Dust, Ender Pearl" width="226"><br><b>2 × Rune Gate</b><br>4 × Obsidian, 4 × Rune Dust, Ender Pearl<br><i>Two of them join two places, however far apart</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_rune_gate.png" alt="Great Rune Gate: 4 × Greater Rune Dust, 3 × Gold Ingot, Rune Gate, Eye of Ender" width="226"><br><b>Great Rune Gate</b><br>4 × Greater Rune Dust, 3 × Gold Ingot, Rune Gate, Eye of Ender<br><i>Two of them even join two dimensions</i></td>
+</tr>
+</table>
+
+A bigger coffer is made at a **smithing table**, and keeps everything that is in it:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ironbound_coffer.png" alt="Ironbound Coffer: Block of Iron, Oak Coffer, Rune Dust" width="226"><br><b>Ironbound Coffer</b><br>Block of Iron, Oak Coffer, Rune Dust</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/royal_coffer.png" alt="Royal Coffer: Block of Gold, Ironbound Coffer, Diamond" width="226"><br><b>Royal Coffer</b><br>Block of Gold, Ironbound Coffer, Diamond</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/blackforged_coffer.png" alt="Blackforged Coffer: Blaze Rod, Royal Coffer, Netherite Ingot" width="226"><br><b>Blackforged Coffer</b><br>Blaze Rod, Royal Coffer, Netherite Ingot</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/dragonscale_coffer.png" alt="Dragonscale Coffer: Block of Diamond, Blackforged Coffer, Dragon Scale" width="226"><br><b>Dragonscale Coffer</b><br>Block of Diamond, Blackforged Coffer, Dragon Scale</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/elder_coffer.png" alt="Elder Coffer: Greater Rune Dust, Dragonscale Coffer, Elder Scale" width="226"><br><b>Elder Coffer</b><br>Greater Rune Dust, Dragonscale Coffer, Elder Scale</td>
+</tr>
+</table>
+
+Pipes for things:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wooden_pipe.png" alt="Wooden Pipe: 4 × any planks, 2 × Iron Nugget" width="226"><br><b>8 × Wooden Pipe</b><br>4 × any planks, 2 × Iron Nugget<br><i>Carries things along</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/copper_pipe.png" alt="Copper Pipe: Wooden Pipe, Copper Ingot, Redstone" width="226"><br><b>Copper Pipe</b><br>Wooden Pipe, Copper Ingot, Redstone<br><i>Pulls things out of a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/dragon_pipe.png" alt="Dragon Pipe: Copper Pipe, Dragon Scale, Diamond" width="226"><br><b>Dragon Pipe</b><br>Copper Pipe, Dragon Scale, Diamond<br><i>Pulls out whole stacks, very fast</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/golden_pipe.png" alt="Golden Pipe: Wooden Pipe, Gold Ingot, Feather" width="226"><br><b>Golden Pipe</b><br>Wooden Pipe, Gold Ingot, Feather<br><i>Makes things faster</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/iron_pipe.png" alt="Iron Pipe: Wooden Pipe, Iron Ingot, Arrow" width="226"><br><b>Iron Pipe</b><br>Wooden Pipe, Iron Ingot, Arrow<br><i>Sends everything one way</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amethyst_pipe.png" alt="Amethyst Pipe: Wooden Pipe, Amethyst Shard, Paper" width="226"><br><b>Amethyst Pipe</b><br>Wooden Pipe, Amethyst Shard, Paper<br><i>Sorts things by side</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/lapis_pipe.png" alt="Lapis Pipe: Wooden Pipe, Lapis Lazuli, String" width="226"><br><b>Lapis Pipe</b><br>Wooden Pipe, Lapis Lazuli, String<br><i>Fills the chests it touches first</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/spout_pipe.png" alt="Spout Pipe: Wooden Pipe, Dropper" width="226"><br><b>Spout Pipe</b><br>Wooden Pipe, Dropper<br><i>Drops, shoots or places what comes out</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ember_pipe.png" alt="Ember Pipe: Wooden Pipe, Magma Block" width="226"><br><b>Ember Pipe</b><br>Wooden Pipe, Magma Block<br><i>Burns everything that comes in</i></td>
+</tr>
+</table>
+
+Rune pipes:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_pipe.png" alt="Rune Pipe: 4 × Wooden Pipe, Rune Dust" width="226"><br><b>4 × Rune Pipe</b><br>4 × Wooden Pipe, Rune Dust<br><i>Things find their own way through it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/offer_pipe.png" alt="Offering Pipe: Rune Pipe, Hopper" width="226"><br><b>Offering Pipe</b><br>Rune Pipe, Hopper<br><i>Lets the Ledger take things out of a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/storage_pipe.png" alt="Storage Pipe: Rune Pipe, Chest" width="226"><br><b>Storage Pipe</b><br>Rune Pipe, Chest<br><i>Makes a chest a part of your storage</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/match_pipe.png" alt="Matching Pipe: Rune Pipe, Amethyst Shard" width="226"><br><b>Matching Pipe</b><br>Rune Pipe, Amethyst Shard<br><i>Sends more of the same to a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/stock_pipe.png" alt="Stock Pipe: Rune Pipe, Item Frame" width="226"><br><b>Stock Pipe</b><br>Rune Pipe, Item Frame<br><i>Keeps a chest filled with what you say</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/request_pipe.png" alt="Request Pipe: Rune Pipe, Book" width="226"><br><b>Request Pipe</b><br>Rune Pipe, Book<br><i>Brings here what you ask for</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/craft_pipe.png" alt="Crafting Pipe: Rune Pipe, Crafting Table, Gold Ingot, Rune Dust" width="226"><br><b>Crafting Pipe</b><br>Rune Pipe, Crafting Table, Gold Ingot, Rune Dust<br><i>Makes things from scrolls at a crafting table or furnace</i></td>
+</tr>
+</table>
+
+Fluid pipes:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_pipe.png" alt="Fluid Pipe: 4 × Copper Ingot, 2 × Glass Pane" width="226"><br><b>8 × Fluid Pipe</b><br>4 × Copper Ingot, 2 × Glass Pane<br><i>Carries water, lava and the like</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_pull_pipe.png" alt="Fluid Drawing Pipe: Fluid Pipe, Copper Ingot, Redstone" width="226"><br><b>Fluid Drawing Pipe</b><br>Fluid Pipe, Copper Ingot, Redstone<br><i>Draws fluids out of casks, cauldrons and springs</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_guide_pipe.png" alt="Fluid Guiding Pipe: Fluid Pipe, Iron Ingot, Arrow" width="226"><br><b>Fluid Guiding Pipe</b><br>Fluid Pipe, Iron Ingot, Arrow<br><i>Sends fluids one way</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_sort_pipe.png" alt="Fluid Sorting Pipe: Fluid Pipe, Amethyst Shard, Paper" width="226"><br><b>Fluid Sorting Pipe</b><br>Fluid Pipe, Amethyst Shard, Paper<br><i>Sorts fluids by side</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_fill_pipe.png" alt="Fluid Filling Pipe: Fluid Pipe, Lapis Lazuli, String" width="226"><br><b>Fluid Filling Pipe</b><br>Fluid Pipe, Lapis Lazuli, String<br><i>Fills what it touches first</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_spout_pipe.png" alt="Fluid Spout Pipe: Fluid Pipe, Dropper" width="226"><br><b>Fluid Spout Pipe</b><br>Fluid Pipe, Dropper<br><i>Pours fluids out</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_drain_pipe.png" alt="Fluid Drain Pipe: Fluid Pipe, Magma Block" width="226"><br><b>Fluid Drain Pipe</b><br>Fluid Pipe, Magma Block<br><i>Drains fluids away</i></td>
+</tr>
+</table>
+
 ## Runestones
 
 <table>

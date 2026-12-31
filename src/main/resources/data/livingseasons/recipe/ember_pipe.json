@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:wooden_pipe",
+		"minecraft:magma_block"
+	],
+	"result": {
+		"id": "livingseasons:ember_pipe"
+	}
+}

@@ -11,6 +11,8 @@ import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.client.registry.screen.ExclusionZones;
+import me.shedaniel.rei.api.client.registry.transfer.TransferHandler;
+import me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
@@ -19,6 +21,7 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import me.shedaniel.rei.plugin.common.displays.DefaultSmithingDisplay;
+import me.shedaniel.rei.plugin.common.displays.crafting.CraftingDisplay;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.bosses.BossItems;
 import net.livingseasons.bosses.BossKind;
@@ -26,6 +29,9 @@ import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.client.backpack.PackScreen;
 import net.livingseasons.client.carts.CartScreen;
+import net.livingseasons.client.storage.Laying;
+import net.livingseasons.client.storage.LedgerScreen;
+import net.livingseasons.storage.LedgerMenu;
 import net.livingseasons.client.ships.ShipScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -94,6 +100,25 @@ public final class ReiPlugin implements REIClientPlugin {
 		zones.register(CartScreen.class, ReiPlugin::around);
 		zones.register(ShipScreen.class, ReiPlugin::around);
 		zones.register(PackScreen.class, ReiPlugin::around);
+		zones.register(LedgerScreen.class, ReiPlugin::around);
+	}
+
+	/** The plus beside a recipe lays it into the grid of the ledger. */
+	@Override
+	public void registerTransferHandlers(TransferHandlerRegistry registry) {
+		registry.register(context -> {
+			if (!(context.getMenu() instanceof LedgerMenu menu) || !(context.getDisplay() instanceof CraftingDisplay recipe) || recipe.getWidth() > 3 || recipe.getHeight() > 3) {
+				return TransferHandler.Result.createNotApplicable();
+			}
+			List<EntryIngredient> in = recipe.getOrganisedInputEntries(3, 3);
+			List<List<ItemStack>> grid = in.stream().map(any -> any.stream().filter(e -> e.getValue() instanceof ItemStack).map(e -> (ItemStack) e.getValue()).toList()).toList();
+			List<Integer> missing = Laying.lay(menu, context.getMinecraft().player.getInventory(), grid, context.isStackedCrafting(), context.isActuallyCrafting());
+			if (missing.isEmpty() || context.isActuallyCrafting()) {
+				return TransferHandler.Result.createSuccessful().blocksFurtherHandling();
+			}
+			// It still lays out what is there.
+			return TransferHandler.Result.createSuccessful().color(0x67FF9A00).tooltip(Component.translatable("livingseasons.storage.plan.lacks")).tooltipMissing(missing.stream().map(in::get).toList()).blocksFurtherHandling();
+		});
 	}
 
 	private static Collection<Rectangle> around(Screen screen) {

@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "livingseasons:match_pipe"
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "livingseasons:blocks/match_pipe"
+}

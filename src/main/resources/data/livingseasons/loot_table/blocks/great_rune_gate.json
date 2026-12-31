@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "livingseasons:great_rune_gate"
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "livingseasons:blocks/great_rune_gate"
+}

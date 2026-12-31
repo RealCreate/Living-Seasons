@@ -25,6 +25,25 @@
     "livingseasons:amberwood_trapdoor",
     "livingseasons:weeping_amberwood_log",
     "livingseasons:work_post",
-    "livingseasons:storekeeper_desk"
+    "livingseasons:storekeeper_desk",
+    "livingseasons:wooden_pipe",
+    "livingseasons:copper_pipe",
+    "livingseasons:dragon_pipe",
+    "livingseasons:golden_pipe",
+    "livingseasons:iron_pipe",
+    "livingseasons:amethyst_pipe",
+    "livingseasons:lapis_pipe",
+    "livingseasons:spout_pipe",
+    "livingseasons:ember_pipe",
+    "livingseasons:fluid_pipe",
+    "livingseasons:fluid_pull_pipe",
+    "livingseasons:fluid_guide_pipe",
+    "livingseasons:fluid_sort_pipe",
+    "livingseasons:fluid_fill_pipe",
+    "livingseasons:fluid_spout_pipe",
+    "livingseasons:fluid_drain_pipe",
+    "livingseasons:vault",
+    "livingseasons:ledger",
+    "livingseasons:cask"
   ]
 }

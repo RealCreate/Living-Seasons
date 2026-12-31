@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "livingseasons:block/storage/ledger"
+		},
+		"facing=east": {
+			"model": "livingseasons:block/storage/ledger",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "livingseasons:block/storage/ledger",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "livingseasons:block/storage/ledger",
+			"y": 270
+		}
+	}
+}
