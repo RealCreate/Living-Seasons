@@ -122,6 +122,11 @@ public class BossProp extends Entity {
 		}
 	}
 
+	/** Whether it is one of those that this boss has called, and still there. */
+	boolean helps(SeasonBoss boss) {
+		return owner == boss && !done && isPickable();
+	}
+
 	@Override
 	public boolean isPickable() {
 		return kind() == Kind.CROW || kind() == Kind.FLOWER;

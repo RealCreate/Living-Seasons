@@ -174,8 +174,9 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
+- **Every boss has its own boss bar**, and small marks below it show which of its helpers still stand.
 - **Its own music**: a theme song, songs for every kind of land, and an epic battle song for every boss, next to Minecraft's own. [Listen up →](https://github.com/RealCreate/Living-Seasons/wiki/Music)
-- **1031 advancements** wait in a trophy hall of their own, each with a reward.
+- **1034 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 

@@ -30,7 +30,7 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 ## Skills and dragons
 
 - **[Skills, runes and trees](skills.md)**: all 21 skills with their trials, perks and upgrades, the five paths, runes, the rune mill, and tree felling
-- **[Danger and the End](danger.md)**: stronger mobs further out, how the world wakes after the elder dragon, the Ender Dragon fight, the four season bosses with their legendary runes and weapons, and the lands of the End
+- **[Danger and the End](danger.md)**: stronger mobs further out, how the world wakes after the elder dragon, the Ender Dragon fight, the boss bars, the four season bosses with their legendary runes and weapons, and the lands of the End
 - **[Dragons](dragons.md)**: your own dragon, saddles, the elder dragon, and dragon armor
 - **[Advancements](advancements.md)**: the trophy hall and the leaderboard
 

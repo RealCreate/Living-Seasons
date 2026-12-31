@@ -1,5 +1,7 @@
 package net.livingseasons.warband;
 
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.livingseasons.band.BandConfig;
 import net.livingseasons.band.BandPayloads.News.Sign;
 import net.livingseasons.band.Bands;
@@ -68,6 +70,8 @@ public final class Warband {
 	/** Everyone who took part, and for how many seconds. */
 	private final Map<UUID, Integer> helpers = new HashMap<>();
 	private final ServerBossEvent bar;
+	/** Everyone of this wave has a mark below the bar. */
+	private final Helpers marks;
 	private Vec3 goal;
 	private int wave = -1;
 	private int count;
@@ -96,6 +100,7 @@ public final class Warband {
 		helpers.put(this.player, 0);
 		plan(player);
 		bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("livingseasons.army.coming", clan.title()), clan.bar, BossEvent.BossBarOverlay.NOTCHED_10);
+		marks = new Helpers(bar);
 		bar.addPlayer(player);
 		Stories.news(player, "livingseasons.army.warning", "livingseasons.army.from." + compass(), Component.translatable("livingseasons.army." + clan.id).getString(), Sign.ARMY);
 		horn(player, 0.7f);
@@ -209,9 +214,11 @@ public final class Warband {
 			return;
 		}
 		if (wave < 0 || wait > 0) {
+			marks.tell(false);
 			return;
 		}
 		alive.removeIf(m -> !m.isAlive() || m.isRemoved());
+		mark();
 		seen.keySet().retainAll(alive);
 		stuck.keySet().retainAll(alive);
 		for (Marauder m : alive) {
@@ -235,6 +242,14 @@ public final class Warband {
 				bar.setProgress(1);
 			}
 		}
+	}
+
+	private void mark() {
+		for (Rank leader : List.of(Rank.CAPTAIN, Rank.WARLORD)) {
+			marks.look(Helper.valueOf(leader.name() + "_" + clan.name()), alive.stream().filter(m -> m.rank() == leader).toList());
+		}
+		marks.look(Helper.valueOf("RAIDER_" + clan.name()), alive.stream().filter(m -> !m.rank().leads()).toList());
+		marks.tell(false);
 	}
 
 	/** What the bar says. The game of whoever fights hears from it whether a warlord leads them. */
@@ -307,6 +322,7 @@ public final class Warband {
 
 	private void next() {
 		wave++;
+		marks.clear();
 		count = 0;
 		for (Rank rank : waves.get(wave)) {
 			Vec3 at = place(FAR);
@@ -334,6 +350,7 @@ public final class Warband {
 		}
 		call(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
 		bar.setProgress(1);
+		mark();
 		fighters().forEach(p -> horn(p, wave + 1 == waves.size() ? 0.8f : 1));
 	}
 

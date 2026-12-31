@@ -1,6 +1,7 @@
 package net.livingseasons.client;
 
 import com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesClient;
+import net.livingseasons.client.bars.BossBars;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -53,7 +54,7 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientCompat.registerLeaderboard();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SeasonDial.reset());
 		ClientCompat.registerSeasonDial();
-		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
+		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, () -> SeasonDial.height() + Math.max(0, BossBars.height() - 44));
 		net.livingseasons.client.skills.SkillsClient.init();
 		net.livingseasons.client.runes.RunesClient.init();
 		net.livingseasons.client.storage.StorageClient.init();
@@ -75,6 +76,7 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.halls.HallRenderers.init();
 		net.livingseasons.client.band.BandClient.init();
 		net.livingseasons.client.music.Band.init();
+		BossBars.init();
 		net.livingseasons.client.chat.NameColorPicker.init();
 	}
 }

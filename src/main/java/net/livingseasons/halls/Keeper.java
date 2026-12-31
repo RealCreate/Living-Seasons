@@ -1,5 +1,7 @@
 package net.livingseasons.halls;
 
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.bosses.BossRewards;
 import net.livingseasons.bosses.Bosses;
@@ -102,6 +104,7 @@ public class Keeper extends Monster {
 
 	public final House house;
 	private final ServerBossEvent bar;
+	private final Helpers helpers;
 	private final Set<UUID> fighters = new LinkedHashSet<>();
 	private final Map<UUID, Long> struck = new HashMap<>();
 	private final List<Mark> marks = new ArrayList<>();
@@ -123,6 +126,7 @@ public class Keeper extends Monster {
 			case FROST -> BossEvent.BossBarColor.BLUE;
 			case CLOSED -> BossEvent.BossBarColor.YELLOW;
 		}, house == House.CLOSED ? BossEvent.BossBarOverlay.NOTCHED_12 : BossEvent.BossBarOverlay.NOTCHED_6);
+		helpers = new Helpers(bar);
 		xpReward = house == House.CLOSED ? 300 : 120;
 		setPersistenceRequired();
 		entityData.set(FORM, house == House.CLOSED ? 0 : house.ordinal());
@@ -249,6 +253,10 @@ public class Keeper extends Monster {
 				}
 			}
 			players.forEach(bar::addPlayer);
+			Halls.Found hall = Halls.at(level, blockPosition());
+			helpers.look(Helper.guard(house), hall == null ? List.of()
+				: level.getEntitiesOfClass(HallGuard.class, net.minecraft.world.phys.AABB.of(hall.inside(hall.plan().keeper())).inflate(2), Entity::isAlive));
+			helpers.tell(false);
 		}
 		if (!(getTarget() instanceof ServerPlayer now) || !players.contains(now) || tickCount % 160 == 0) {
 			setTarget(players.isEmpty() ? null : players.get(random.nextInt(players.size())));
