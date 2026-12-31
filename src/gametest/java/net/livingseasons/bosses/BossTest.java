@@ -432,7 +432,7 @@ public class BossTest implements FabricClientGameTest {
 			if (!kind.id.matches(SCENES)) {
 				continue;
 			}
-			server.runCommand("time set " + new int[]{1500, 12300, 12900, 23300}[kind.ordinal()]);
+			server.runCommand("time set " + new int[]{1500, 12300, 11900, 23300}[kind.ordinal()]);
 			server.runCommand("season set " + kind.season.id() + " 5");
 			server.runOnServer(s -> stand(bot[0], m));
 			look(server, m.add(24, 17, 24), m.add(0, 1, 0));
@@ -453,7 +453,7 @@ public class BossTest implements FabricClientGameTest {
 				});
 				context.waitTicks(MOMENTS[kind.ordinal()][i] - 4);
 				Vec3 at = server.computeOnServer(s -> boss(s, altar).position());
-				look(server, at.add(12, 2.6, 7.5), at.add(1, 3.8, 0));
+				look(server, kind == BossKind.HOLLOW_REAPER ? at.add(9.5, 2.4, 5.5) : at.add(12, 2.6, 7.5), at.add(1, kind == BossKind.HOLLOW_REAPER ? 3.4 : 3.8, 0));
 				context.waitTicks(4);
 				shot(context, "boss_" + kind.id + "_" + (i + 1));
 			}

@@ -325,6 +325,7 @@ def plume(kind="tail"):
                 if d < .8:
                     p = p * .55 + c1("ffe3a0") * .45
                 a[y, x] = 255 if d < half and not (d > half - 1.2 and r.random() < .22) else 0
+                g[y, x], m[y, x] = p, .6 * (1 - .6 * v) * (a[y, x] > 0)  # embers in the whole leaf
                 e = ((x - mid) / 3.1) ** 2 + ((y - 13) / 4.6) ** 2
                 if e < 1.35:
                     p = c1("2a0d10")
