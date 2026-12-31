@@ -24,6 +24,7 @@
 			"net.livingseasons.challenges.ChallengesTest",
 			"net.livingseasons.test.RidingTest",
 			"net.livingseasons.test.CartTest",
+			"net.livingseasons.test.ShipTest",
 			"net.livingseasons.test.CartTeamTest",
 			"net.livingseasons.test.CargoTest",
 			"net.livingseasons.caravans.CaravanTest",

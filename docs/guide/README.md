@@ -18,7 +18,7 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 - **[The seasons](seasons.md)**: the year, fall, winter, spring and summer, Christmas lights and wreaths, temperature, and what each biome does
 - **[The world](world.md)**: land, rivers, volcanoes, villages, roads, bridges and mines, the Nether, and the settings for a new world
 - **[Biomes and village styles](biomes.md)**: all 60 new biomes and what the villages in them look like
-- **[Getting around](travel.md)**: carts, cages, carrying animals and dragons, backpacks, runestones, the map and the compass ring
+- **[Getting around](travel.md)**: carts, ships, cages, carrying animals and dragons, backpacks, runestones, the map and the compass ring
 
 ## Villages and quests
 

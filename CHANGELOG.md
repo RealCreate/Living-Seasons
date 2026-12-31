@@ -3,6 +3,21 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.84.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Ships in six levels**, from a small Rowboat to a Dragon Ship that is twice as fast as a boat. You craft one and build it bigger in its own book, and the load stays on board.
+- **Room for everyone:** up to 10 people, 6 animals or a small dragon, and 216 stacks.
+- **Rivers and bridges:** masts fold down where it is low, and every ship can turn around on our rivers. Wind from behind helps a little, and never holds you up.
+- **Your crew:** you choose who may steer and open the load. Others can ride along.
+- **Storms** at sea can throw you off the small ones. From the Trading Ship on you are safe.
+- **Cannons** on the two largest. They hurt only monsters and break no blocks.
+- **Make it yours:** wood, sail, lanterns, metal and a name.
+- JEI and REI show what every level costs.
+- **23 new advancements**, most of them in a chapter of their own: Wind and Wave.
+- The boats of the game itself stay as they are.
+
 ## 1.83.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

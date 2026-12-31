@@ -923,6 +923,27 @@ marked_many | marked | livingseasons:void_scale | goal | Scale Collector | Beat 
 marked_most | marked_many | livingseasons:dragon_scale | challenge | The Dragons Send Regards | Beat 250 monsters with the mark of a dragon | marked x 250 | livingseasons:dragon_scale x 16
 marked_seven | marked | livingseasons:frost_scale | challenge | Seven Kinds of Bad Breath | Beat a monster with the mark of each of the seven kinds | kinds/marked x 7 | netherite_ingot x 2
 awake_done | hundred | nether_star | challenge | Still the Bigger Dragon | Finish every other page of this chapter | chapter | netherite_block x 4 + totem_of_undying x 2
+@ waves | Wind and Wave | The river goes there anyway. | livingseasons:ship | oak_planks
+sail | - | oak_boat | task | Off the Shore | Steer a ship of your own for 100 blocks | sail x 100 | cooked_cod x 8
+sail_far | sail | compass | goal | Beyond the Bend | Steer your ship for 5,000 blocks | sail x 5000 | golden_carrot x 16
+sail_most | sail_far | heart_of_the_sea | challenge | Salt in the Beard | Steer your ship for 40,000 blocks | sail x 40000 | diamond x 12 + skill:exploration x 1000
+fishing_boat | sail | fishing_rod | task | First Sail | Steer a Fishing Boat or better | max/ship x 2 | white_wool x 16
+barge | fishing_boat | barrel | goal | Slow and Wide No More | Steer a River Barge or better | max/ship x 3 | iron_ingot x 16
+trading_ship | barge | gold_ingot | goal | A Ship Worth Naming | Steer a Trading Ship or better | max/ship x 4 | emerald x 24
+longship | trading_ship | shield | challenge | Shields on the Rail | Steer a Longship or better | max/ship x 5 | diamond x 10
+dragon_ship | longship | dragon_head | challenge | The Dragon Goes to Sea | Steer a Dragon Ship | max/ship x 6 | diamond_block x 3
+tailwind | fishing_boat | feather | goal | Wind at Your Back | Sail 1,000 blocks with the wind behind you | tailwind x 1000 | wind_charge x 16
+fast | dragon_ship | wind_charge | challenge | Faster Than the Gulls | Sail 17 blocks in one second | max/ship_pace x 17 | golden_apple x 4
+night | sail | lantern | goal | By Starlight | Sail 1,000 blocks at night | sail_night x 1000 | lantern x 8
+winter_sail | sail | snowball | goal | Cold Hands on the Helm | Sail 1,000 blocks in winter | sail@winter x 1000 | leather x 16 + rabbit_stew
+full | barge | chest | goal | Low in the Water | Sail a full ship for 1,000 blocks | ship_full x 1000 | barrel x 16
+ferry | sail | lead | task | Two Legs, Four Legs, All Aboard | Sail with an animal or a monster on board | ferry | wheat x 32
+ferry_many | ferry | hay_block | goal | Room for One More Hoof | Carry 6 kinds of animals and monsters by ship | kinds/ferry x 6 | name_tag x 4
+ferry_six | ferry_many | oak_fence_gate | challenge | The Floating Farm | Sail with 6 animals on board at once | max/ship_animals x 6 | golden_carrot x 32
+ferry_dragon | dragon_ship | livingseasons:dragon_scroll | challenge | A Dragon on the Dragon Ship | Carry a dragon by ship | ferry/dragon | livingseasons:dragon_scale x 4
+cannon | longship | gunpowder | goal | Give Them the Broadside | Beat a monster with a ship's cannon | cannon_kill | gunpowder x 32
+cannon_many | cannon | tnt | challenge | Thunder on the Water | Beat 50 monsters with a ship's cannon | cannon_kill x 50 | diamond x 8 + tnt x 16
+waves_done | sail_most | nether_star | challenge | Where the River Ends | Finish every other page of this chapter | chapter | netherite_ingot x 2 + golden_carrot x 64
 
 @ company | Side by Side | Bring a friend. Bring two. | cake | cherry_planks
 second_seat | - | saddle | task | The Best Seat Is Behind | Fly along on the dragon of another player | together/guest | feather x 16
@@ -931,6 +952,9 @@ tail_gunner | second_seat | livingseasons:northern_dragon_saddle | goal | Back S
 long_flight | first_guest | elytra | goal | Wake Me When We Land | Spend 20 minutes in the air on a dragon together | together_aloft x 1200 | golden_carrot x 16 + skill:riding x 300
 cart_two | - | livingseasons:cart | task | Shotgun! | Ride a rolling cart with another player | max/cart_crew x 2 | cookie x 16
 cart_four | cart_two | livingseasons:cart | goal | The Whole Gang | Have four players on one rolling cart | max/cart_crew x 4 | cake x 2 + emerald x 8
+ship_two | - | livingseasons:ship | task | Same Boat | Sail with another player on board | max/ship_crew x 2 | cooked_cod x 16
+ship_four | ship_two | livingseasons:ship | goal | Motley Crew | Have four players on one ship under way | max/ship_crew x 4 | cake x 2 + emerald x 8
+ship_long | ship_two | compass | goal | Songs of the Sea | Sail together for 20 minutes | together_ship x 1200 | pumpkin_pie x 16 + skill:exploration x 300
 cart_long | cart_two | clock | goal | Songs for the Road | Roll along for 20 minutes together | together_cart x 1200 | pumpkin_pie x 16 + skill:exploration x 300
 army_friends | - | shield | goal | Shoulder to Shoulder | Beat an army side by side with another player | together/army | iron_block x 3
 rescue_friends | army_friends | iron_bars | goal | You Hold Them, I Open It | Free someone from robbers together with another player | together/rescue | cake x 2
