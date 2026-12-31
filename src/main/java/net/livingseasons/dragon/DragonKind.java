@@ -73,6 +73,14 @@ public enum DragonKind implements StringRepresentable {
 		return Component.translatable("livingseasons.dragon.kind." + id).withColor(color);
 	}
 
+	public ParticleOptions breath() {
+		return breath;
+	}
+
+	public SoundEvent roar() {
+		return roar;
+	}
+
 	/** What its breath does besides the damage. */
 	public void touch(ServerLevel level, LivingEntity target, LivingEntity dragon) {
 		switch (this) {

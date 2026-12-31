@@ -16,6 +16,7 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.band.BandPayloads.Tell;
 import net.livingseasons.band.BandPayloads.Tell.Command;
 import net.livingseasons.band.Member.Order;
+import net.livingseasons.danger.Danger;
 import net.livingseasons.danger.Fights;
 import net.livingseasons.guards.Guard;
 import net.livingseasons.story.Stories;
@@ -115,12 +116,12 @@ public final class Bands {
 				return;
 			}
 			ServerPlayer player = killer instanceof Ally ally ? ally.leader() : killer instanceof ServerPlayer p ? p : null;
-			int danger = Fights.rewardLevel(killed);
+			int danger = Fights.rewardLevel(killed, player);
 			if (player == null || danger < 0) {
 				return;
 			}
 			int won = killer instanceof Ally ally ? ally.member() : 0;
-			teach(player, m -> m.id() == won ? 3 + danger / 2 : 1);
+			teach(player, m -> m.id() == won ? 3 + Danger.worth(danger) / 2 : 1);
 			if (killer instanceof Ally) {
 				Stories.slew(player, killed);
 			}

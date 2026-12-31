@@ -30,8 +30,33 @@ The further you go from the world's spawn point, the stronger the mobs and the b
 - **Fights teach.** Every danger level adds a tenth to what your weapon, shield and Toughness learn from a fight. Mobs in a farm teach a tenth of the usual.
 - **Fights pay.** Mobs you beat out there drop more of their usual things, sometimes a treasure, and sometimes a worn, enchanted piece of the armor they wear.
 - **Chests too.** Every treasure chest holds more the further out it stands, in villages, dungeons and the structures of other mods alike.
+- **It does not end at XX.** Once you beat the elder dragon, [the world wakes](#the-world-wakes).
 - **Farms work as in the game itself, everywhere.** A mob only gets strong once you fight it, and only if it is free to fight. Its health never changes, and falls, lava, fire, drowning, golems and other mobs hurt it as always. A mob in a killing chamber, in a minecart, in a crowd, or that a fall, fire or golem has already hurt stays normal and drops its normal loot. So does every mob in a place where you beat 24 in the last 20 minutes.
 - The wither and the warden keep their own strength, and the ender dragon has [its own rules](#the-ender-dragon).
+
+## The world wakes
+
+![Marked monsters after 1, 2, 4, 7, 11 and 16 wins over the elder dragon](../pictures/dragon-marks.jpg)
+
+When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside the home lands gets stronger for you, and again with every rematch you win. Wins from before count too.
+
+- **Five levels for every win**, on top of what the distance gives, up to danger **C**, which is 100. In the far lands that takes 16 wins.
+
+  | Danger | A mob takes | It hits |
+  |---|---|---|
+  | XXV | 3.8 times as many hits | 2.5 times as hard |
+  | XXXV | 4.4 times | 2.7 times |
+  | L | 5.4 times | 3.0 times |
+  | C | 8.5 times | 4.1 times |
+
+- **Dragon-marked monsters** come near you: one in seventeen after your first win, up to one in five. Cracks glow in their skin in a color that fits them. After your first win there are only a few at the feet. After 2, 4, 7, 11 and 16 wins there are more and more, and they climb up to the head, but a zombie still looks like a zombie. The further out it lives, the more armor it wears. They take half as many hits more, hit a fifth harder, and breathe fire, frost, void or whatever their kind breathes.
+![The cracks of a marked zombie flare up before it breathes at a player](../pictures/dragon-marks-breath.jpg)
+
+- **Step aside.** Before it breathes, a marked monster stands still for a second, draws light in, and its cracks flare up in the color of its dragon, so you see which breath is coming. It breathes where you stood last.
+- **Better loot.** Four new levels of treasure, in fights and in chests. Marked monsters drop scales of their kind, dragon scales, greater runes and worn netherite armor.
+- **For each player alone.** A friend who has not beaten the elder dragon meets the same monsters at their usual strength, and gets the usual loot.
+- **The home lands stay as they are**, and so do farms: a marked monster in a farm is a monster like any other.
+- `/danger` also tells you what it would be without your wins. To switch it off, use **The World Grows Stronger** in the settings.
 
 ## The ender dragon
 

@@ -91,11 +91,22 @@ public final class Fights {
 		return level >= 0 && wins((ServerLevel) mob.level(), mob.blockPosition()) < MANY_WINS ? level : FARMED;
 	}
 
+	/** The same for one player, who may have made the world stronger for themselves. */
+	public static int rewardLevel(Entity mob, @Nullable ServerPlayer player) {
+		int level = rewardLevel(mob);
+		return mob.is(KEEPS_STRENGTH) ? level : Danger.feltBy(player, level);
+	}
+
+	/** Whether someone is fighting this mob for real right now, so that it may use what it can. */
+	static boolean isFighting(Mob mob) {
+		return mob.getAttachedOrElse(FIGHTS_AT, FARMED) >= 0;
+	}
+
 	/**
 	 * How much a skill learns from fighting this mob: a tenth more with every danger level, because it takes that much longer
 	 * and hurts that much more, and only a tenth of the usual if it sits in a farm.
 	 */
-	public static float lesson(Entity enemy) {
+	public static float lesson(Entity enemy, ServerPlayer player) {
 		if (!(enemy instanceof Mob mob) || !(mob instanceof Enemy) || !mob.hasAttached(FIGHTS_AT)) {
 			return 1;
 		}
@@ -103,7 +114,7 @@ public final class Fights {
 		if (level < 0 || !(mob instanceof Marauder) && wins((ServerLevel) mob.level(), mob.blockPosition()) >= MANY_WINS) {
 			return 0.1f;
 		}
-		return 1 + 0.1f * strength(mob, level);
+		return Danger.lesson(strength(mob, level, player));
 	}
 
 	/** Marks a mob as one that a player fights at this danger level, whatever it is doing. */
@@ -112,8 +123,8 @@ public final class Fights {
 	}
 
 	/** The level that decides how strong a mob is. */
-	private static int strength(Mob mob, int fightsAt) {
-		return Danger.on() && !mob.is(KEEPS_STRENGTH) ? Math.max(0, fightsAt) : 0;
+	private static int strength(Mob mob, int fightsAt, @Nullable ServerPlayer player) {
+		return Danger.on() && !mob.is(KEEPS_STRENGTH) ? Danger.feltBy(player, Math.max(0, fightsAt)) : 0;
 	}
 
 	/** Called for all damage, before armor. */
@@ -124,13 +135,13 @@ public final class Fights {
 		Entity attacker = source.getEntity();
 		if (target instanceof ServerPlayer player) {
 			if (attacker instanceof Mob mob && mob instanceof Enemy && !player.isCreative()) {
-				float more = Danger.power(strength(mob, meet(mob, player))) - 1f;
+				float more = Danger.power(strength(mob, meet(mob, player), player)) * (isFighting(mob) ? DragonMarks.power(mob) : 1f) - 1f;
 				// A creeper is deadly enough as it is.
 				damage *= 1f + (source.is(DamageTypeTags.IS_EXPLOSION) ? more / 2 : more);
 			}
-		} else if (target instanceof Ally && attacker instanceof Mob mob && mob instanceof Enemy) {
+		} else if (target instanceof Ally friend && attacker instanceof Mob mob && mob instanceof Enemy) {
 			// Those who fight at your side meet the same strength as you do.
-			damage *= Danger.power(strength(mob, mob.getAttachedOrElse(FIGHTS_AT, FARMED)));
+			damage *= Danger.power(strength(mob, mob.getAttachedOrElse(FIGHTS_AT, FARMED), friend.leader()));
 		} else if (target instanceof Mob mob && mob instanceof Enemy) {
 			if (source.is(DamageTypeTags.DAMAGES_HELMET) && MobArmor.ours(mob.getItemBySlot(EquipmentSlot.HEAD))) {
 				damage /= 0.75f; // the game takes a quarter off for any helmet when an anvil or a stalactite falls
@@ -143,7 +154,8 @@ public final class Fights {
 			}
 			if (player != null && !player.isCreative()) {
 				// TNT alone never starts a fight.
-				damage /= Danger.toughness(strength(mob, source.is(DamageTypeTags.IS_EXPLOSION) ? mob.getAttachedOrElse(FIGHTS_AT, FARMED) : meet(mob, player)));
+				int fightsAt = source.is(DamageTypeTags.IS_EXPLOSION) ? mob.getAttachedOrElse(FIGHTS_AT, FARMED) : meet(mob, player);
+				damage /= Danger.toughness(strength(mob, fightsAt, player)) * (fightsAt >= 0 ? DragonMarks.toughness(mob) : 1f);
 			}
 		}
 		return damage;

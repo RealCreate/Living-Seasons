@@ -64,6 +64,7 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.dragonarmor.DragonArmorClient.init();
 		net.livingseasons.client.backpack.PackClient.init();
 		net.livingseasons.client.dragon.DragonsClient.init();
+		net.livingseasons.client.danger.MarkLayer.init();
 		net.livingseasons.client.villagers.VillagesClient.init();
 		net.livingseasons.client.people.PeopleClient.init();
 		net.livingseasons.client.end.EndClient.init();
