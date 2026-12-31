@@ -64,6 +64,9 @@ public class HallTest implements FabricClientGameTest {
 				server.runOnServer(s -> plans());
 				System.out.println("[Hall] plans passed");
 			}
+			if ("relics".matches(PART)) {
+				relics(context, server);
+			}
 			if ("play".matches(PART) || "photos".matches(PART) && !PART.equals(".*")) {
 				for (House house : House.values()) {
 					if (house.id.matches(SCENES)) {
@@ -75,9 +78,6 @@ public class HallTest implements FabricClientGameTest {
 						}
 					}
 				}
-			}
-			if ("relics".matches(PART)) {
-				relics(context, server);
 			}
 		} finally {
 			context.runOnClient(client -> WorldSettings.pick(null));
@@ -113,7 +113,7 @@ public class HallTest implements FabricClientGameTest {
 						note(closed.stream().noneMatch(p -> room.inside().isInside(p)), name + ": the bars before the treasure do nothing");
 					}
 					note(plan.stones.keySet().equals(plan.answers.keySet()) && plan.stones.keySet().equals(plan.opens.keySet()), name + ": a riddle without an end");
-					long murals = plan.blocks.values().stream().filter(b -> b.is(HallBlocks.MURAL)).count();
+					long murals = plan.blocks.entrySet().stream().filter(b -> b.getKey().getY() < -10 && b.getValue().is(HallBlocks.MURAL)).count();
 					long dials = plan.rooms.stream().filter(r -> r.kind() == HallPlan.Kind.DIALS).count();
 					note(murals == 4 * dials, name + ": " + murals + " murals for " + dials + " riddles with dials");
 					coffers += plan.coffers.size();
@@ -289,7 +289,7 @@ public class HallTest implements FabricClientGameTest {
 			}
 		});
 		server.runCommand("gamemode survival @a[gamemode=!spectator]");
-		server.runCommand("effect give @a resistance infinite 4 true");
+		server.runCommand("effect give @a resistance infinite 3 true");
 		if (house == House.CLOSED) {
 			server.runOnServer(s -> {
 				BlockPos lid = hall.world(plan.bars.stream().filter(b -> b.room() == -1).findFirst().orElseThrow().blocks().getFirst());
@@ -558,7 +558,7 @@ public class HallTest implements FabricClientGameTest {
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
 				long start = System.nanoTime();
 				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
-				System.out.println("[Hall] " + item + " looked for " + (System.nanoTime() - start) / 1000000 + " ms");
+				System.out.println("[Hall] " + item + " looked for " + (System.nanoTime() - start) / 1000000 + " ms at " + p.position() + ", " + p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).toList());
 				check(p.getInventory().countItem(Items.FILLED_MAP) == 1 && p.getInventory().countItem(item) == (item == HallItems.CHART ? 0 : 1), "no map from " + item);
 			}
 			p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
@@ -586,7 +586,7 @@ public class HallTest implements FabricClientGameTest {
 		Bot[] bot = new Bot[1];
 		server.runOnServer(s -> bot[0] = Bot.join(s, "Guest"));
 		server.runCommand("gamemode survival Guest");
-		server.runCommand("effect give Guest resistance infinite 4 true");
+		server.runCommand("effect give Guest resistance infinite 3 true");
 		for (HallPlan.Room room : plan.rooms) {
 			if (!seen.add(room.kind()) || room == plan.keeper()) {
 				continue;

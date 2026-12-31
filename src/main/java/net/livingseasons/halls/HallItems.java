@@ -157,9 +157,12 @@ public final class HallItems {
 			if (once) {
 				stack.consume(1, player);
 			}
-			player.getInventory().placeItemBackInInventory(map, Prediction.SERVER_ONLY);
 			level.playSound(null, player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 1, 1);
 			Deeds.add(player, name, 1);
+			if (stack.isEmpty()) {
+				return InteractionResult.SUCCESS.heldItemTransformedTo(map); // it takes the place of the last one
+			}
+			player.getInventory().placeItemBackInInventory(map, Prediction.SERVER_ONLY);
 			return InteractionResult.SUCCESS;
 		}
 

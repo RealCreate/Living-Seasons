@@ -281,8 +281,10 @@ final class HallGate {
 				double k = (double) y / long_, x = Math.cos(a) * (8.5 + y * lean), z = Math.sin(a) * (8.5 + y * lean), thick = 2.1 * (1 - k) + 0.2;
 				for (int dx = -2; dx <= 2; dx++) {
 					for (int dz = -2; dz <= 2; dz++) {
-						if (Math.hypot(dx, dz) <= thick) {
-							set((int) Math.round(x) + dx, y, (int) Math.round(z) + dz, Math.hypot(dx, dz) < thick - 1 || random.nextFloat() < 0.25f ? Blocks.BLUE_ICE : Blocks.PACKED_ICE);
+						int bx = (int) Math.round(x) + dx, bz = (int) Math.round(z) + dz;
+						// Never into the doorways or the stairs.
+						if (Math.hypot(dx, dz) <= thick && Math.hypot(bx, bz) > 6.6 && (y > 5 || Math.min(Math.abs(bx), Math.abs(bz)) > 2)) {
+							set(bx, y, bz, Math.hypot(dx, dz) < thick - 1 || random.nextFloat() < 0.25f ? Blocks.BLUE_ICE : Blocks.PACKED_ICE);
 						}
 					}
 				}
