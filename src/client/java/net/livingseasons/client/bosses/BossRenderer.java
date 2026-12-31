@@ -6,7 +6,7 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.bosses.BossProp;
 import net.livingseasons.bosses.Bosses;
 import net.livingseasons.bosses.CinderGiant;
-import net.livingseasons.bosses.HollowReaper;
+import net.livingseasons.bosses.Harvestwing;
 import net.livingseasons.bosses.SeasonBoss;
 import net.livingseasons.client.end.CreatureShape;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -42,7 +42,7 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 	public static void init() {
 		register(Bosses.THORN_STAG, "thorn_stag", BossModel.Stag::new, 2.3f, 1.5f);
 		register(Bosses.CINDER_GIANT, "cinder_giant", BossModel.Giant::new, 2.8f, 1.7f);
-		register(Bosses.HOLLOW_REAPER, "hollow_reaper", BossModel.Reaper::new, 1.4f, 1.45f);
+		register(Bosses.HOLLOW_REAPER, "harvestwing", BossModel.Wing::new, 2.0f, 1.25f);
 		register(Bosses.FROST_MATRIARCH, "frost_matriarch", BossModel.Matriarch::new, 3.3f, 1.6f);
 		EntityRenderers.register(renderers(), Bosses.PROP, Props::new);
 	}
@@ -73,7 +73,7 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 
 			@Override
 			public void submit(PoseStack pose, SubmitNodeCollector out, int light, BossState state, float yRot, float xRot) {
-				// The false reapers have no light in them, and a cold giant goes dark. It flickers before it goes out.
+				// The false turkeys have no light in them, and a cold giant goes dark. It flickers before it goes out.
 				boolean dark = state.shade || state.cold > 0.98f || state.cold > 0.4f && Mth.sin(state.ageInTicks * 0.9f) + Mth.sin(state.ageInTicks * 0.37f) < state.cold * 3 - 2.4f;
 				if (!dark && !state.gone) {
 					super.submit(pose, out, light, state, yRot, xRot);
@@ -102,8 +102,8 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 		state.deathTime = 0; // it does not tip over
 		state.hasRedOverlay = boss.hurtTime > 0;
 		state.cold = boss instanceof CinderGiant giant ? giant.cold() / (float) CinderGiant.COLD_ENOUGH : 0;
-		state.shade = boss instanceof HollowReaper reaper && reaper.isShade();
-		state.gone = boss instanceof HollowReaper reaper && reaper.isGone();
+		state.shade = boss instanceof Harvestwing wing && wing.isShade();
+		state.gone = boss instanceof Harvestwing wing && wing.isGone();
 	}
 
 	@Override
@@ -139,28 +139,31 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 
 	static final class PropState extends EntityRenderState {
 		BossProp.Kind kind = BossProp.Kind.THORN;
-		float age, wait, size, yaw;
+		float age, wait, size, yaw, pitch, peck;
 	}
 
 	static final class PropModel extends EntityModel<PropState> {
 		private final CreatureShape shape;
-		private final boolean crow;
+		private final boolean turkey;
 
-		PropModel(CreatureShape shape, boolean crow) {
+		PropModel(CreatureShape shape, boolean turkey) {
 			super(shape.root);
 			this.shape = shape;
-			this.crow = crow;
+			this.turkey = turkey;
 		}
 
 		@Override
 		public void setupAnim(PropState state) {
 			super.setupAnim(state);
-			if (crow) {
-				float flap = Mth.sin(state.ageInTicks * 0.9f) * 0.8f;
-				shape.part("left_wing").zRot = -flap;
-				shape.part("right_wing").zRot = flap;
-				shape.part("left_tip").zRot = -0.6f * Mth.sin(state.ageInTicks * 0.9f - 0.7f);
-				shape.part("right_tip").zRot = 0.6f * Mth.sin(state.ageInTicks * 0.9f - 0.7f);
+			if (turkey) {
+				Fowl o = new Fowl();
+				o.step = state.age * 0.075f;
+				o.walk = state.age > state.wait ? 1 : 0;
+				o.stride = 22;
+				o.fan = 0.6f;
+				o.roar = 1 - BossModel.ease(state.age, 0, state.wait + 4);
+				o.peck = BossModel.hump(state.peck, 0, 2, 4, 9);
+				o.pose(shape::part, state.ageInTicks, false);
 			}
 		}
 	}
@@ -171,7 +174,7 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 		Props(EntityRendererProvider.Context context) {
 			super(context);
 			for (BossProp.Kind kind : BossProp.Kind.values()) {
-				models.put(kind, new PropModel(CreatureShape.read(name(kind)), kind == BossProp.Kind.CROW));
+				models.put(kind, new PropModel(CreatureShape.read(name(kind)), kind == BossProp.Kind.TURKEY));
 			}
 		}
 
@@ -192,6 +195,8 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 			state.wait = prop.waiting();
 			state.size = prop.size();
 			state.yaw = prop.getViewYRot(partial);
+			state.pitch = prop.getViewXRot(partial);
+			state.peck = prop.tickCount - prop.peck + partial;
 		}
 
 		@Override
@@ -222,12 +227,16 @@ public final class BossRenderer<T extends SeasonBoss> extends MobRenderer<T, Bos
 					pose.translate(0, Math.max(0, left) * 1.1f, 0);
 					size *= state.kind == BossProp.Kind.ICICLE ? 0.8f : 0.5f;
 				}
-				case CROW -> size = 1.3f * Math.min(1, state.age / 10);
+				case TURKEY -> size = 0.3f * (0.4f + 0.6f * Math.min(1, state.age / 10));
+				case QUILL -> size = 0.9f;
 				case FLOWER -> size = 1.6f * BossModel.ease(state.age, 0, 25) * (1 + 0.04f * Mth.sin(state.age * 0.2f));
 			}
 			pose.rotateDegrees(Axis.YP, 180 - state.yaw);
+			if (state.kind == BossProp.Kind.QUILL) {
+				pose.rotateDegrees(Axis.XP, -state.pitch);
+			}
 			pose.scale(-size, -size, size);
-			pose.translate(0, -1.501f, 0);
+			pose.translate(0, state.kind == BossProp.Kind.QUILL ? -1 : -1.501f, 0);
 			PropModel model = models.get(state.kind);
 			Identifier skin = texture(name(state.kind));
 			out.submitModel(model, state, pose, RenderTypes.entityCutout(skin), state.kind == BossProp.Kind.EMBER_ROCK ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);

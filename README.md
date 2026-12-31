@@ -176,7 +176,7 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
 - **Every boss has its own boss bar**, and small marks below it show which of its helpers still stand.
 - **Its own music**: a theme song, songs for every kind of land, and an epic battle song for every boss, next to Minecraft's own. [Listen up →](https://github.com/RealCreate/Living-Seasons/wiki/Music)
-- **1034 advancements** wait in a trophy hall of their own, each with a reward.
+- **1038 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -205,12 +205,12 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 <td><img src="docs/pictures/cinder-giant.jpg" alt="The Cinder Giant at sunset, about to slam the ground"></td>
 </tr>
 <tr>
-<td><img src="docs/pictures/hollow-reaper.jpg" alt="The Hollow Reaper swings its scythe"></td>
+<td><img src="docs/pictures/harvestwing.jpg" alt="The Harvestwing, a giant turkey, fans its tail of burning leaves"></td>
 <td><img src="docs/pictures/frost-matriarch.jpg" alt="The Frost Matriarch, a mammoth of ice, calls icicles"></td>
 </tr>
 </table>
 
-Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a reaper or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
+Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a great turkey with a burning tail or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
 
 **[Read more about the season bosses →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-season-bosses)**
 

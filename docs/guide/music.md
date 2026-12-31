@@ -42,7 +42,7 @@ A battle song starts with the fight and fades away when you leave it. A season b
 |---|---|
 | Thorn Stag | The Hunt of the Thorn Stag |
 | Cinder Giant | Hammer of the Cinder Giant |
-| Hollow Reaper | The Hollow Reaper's Waltz |
+| Harvestwing | The Dance of the Harvestwing |
 | Frost Matriarch | March of the Frost Matriarch |
 | Keeper of the Thorn Keep | The Thorn Keep |
 | Keeper of the Cinder Forge | The Cinder Forge |

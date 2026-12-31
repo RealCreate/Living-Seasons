@@ -553,7 +553,7 @@ The four season weapons are made at a smithing table. Runes stay on:
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe.png" alt="Cinder Axe: Ember Slag, Netherite Axe, Cinderheart"><br><b>Cinder Axe</b><br>Ember Slag, Netherite Axe, Cinderheart</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe.png" alt="Reaper's Scythe: Hollow Wood, Netherite Sword, Hollowheart"><br><b>Reaper's Scythe</b><br>Hollow Wood, Netherite Sword, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe.png" alt="Harvest Scythe: Hollow Wood, Netherite Sword, Hollowheart"><br><b>Harvest Scythe</b><br>Hollow Wood, Netherite Sword, Hollowheart</td>
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk.png" alt="Frost Tusk: Eternal Ice, Mace, Frostheart"><br><b>Frost Tusk</b><br>Eternal Ice, Mace, Frostheart</td>
 </tr>
 </table>
@@ -566,7 +566,7 @@ More hearts of the same boss make a season weapon stronger, one at a time and wi
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe_tempering.png" alt="A stronger Cinder Axe: Cinder Axe, Cinderheart"><br><b>A stronger Cinder Axe</b><br>Cinder Axe, Cinderheart</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe_tempering.png" alt="A stronger Reaper's Scythe: Reaper's Scythe, Hollowheart"><br><b>A stronger Reaper's Scythe</b><br>Reaper's Scythe, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe_tempering.png" alt="A stronger Harvest Scythe: Harvest Scythe, Hollowheart"><br><b>A stronger Harvest Scythe</b><br>Harvest Scythe, Hollowheart</td>
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk_tempering.png" alt="A stronger Frost Tusk: Frost Tusk, Frostheart"><br><b>A stronger Frost Tusk</b><br>Frost Tusk, Frostheart</td>
 </tr>
 </table>
@@ -718,11 +718,15 @@ These have no recipe. This is where they come from.
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/hollow_wood.png" alt="Hollow Wood" width="64"><img src="../pictures/items/hollowheart.png" alt="Hollowheart" width="64"></td>
-<td><b>Hollow Wood</b> and <b>Hollowheart</b><br>The Hollow Reaper leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+<td><b>Hollow Wood</b> and <b>Hollowheart</b><br>The Harvestwing leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/eternal_ice.png" alt="Eternal Ice" width="64"><img src="../pictures/items/frostheart.png" alt="Frostheart" width="64"></td>
 <td><b>Eternal Ice</b> and <b>Frostheart</b><br>The Frost Matriarch leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/feast_turkey.png" alt="Golden Harvest Turkey" width="64"><img src="../pictures/items/feast_pie.png" alt="Harvest Pie" width="64"><img src="../pictures/items/feast_corn.png" alt="Buttered Corn" width="64"></td>
+<td><b>Golden Harvest Turkey</b>, <b>Harvest Pie</b> and <b>Buttered Corn</b><br>The Harvestwing leaves 1, 2 and 4 of them, and more with later wins. The turkey heals you for 10 seconds and guards you with golden hearts, the pie makes you dig faster and the corn makes you run faster, each for 3 minutes. Everyone within 8 blocks gets it too.</td>
 </tr>
 </table>
 

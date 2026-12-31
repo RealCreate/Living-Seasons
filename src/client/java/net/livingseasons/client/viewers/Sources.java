@@ -44,6 +44,7 @@ public final class Sources {
 		{"hall_chart", "hall_chart"}, {"hall_seal", "thorn_seal", "cinder_seal", "hollow_seal", "frost_seal"}, {"fourfold_seal", "fourfold_seal"},
 		{"hall_relic", "vine_hook", "forge_hammer", "seeing_lantern", "frost_horn"}, {"waymakers_key", "waymakers_key"},
 		{"season_material", "living_thorn", "ember_slag", "hollow_wood", "eternal_ice"}, {"season_heart", "thornheart", "cinderheart", "hollowheart", "frostheart"},
+		{"season_feast", "feast_turkey", "feast_pie", "feast_corn"},
 		{"leaf_pile", "leaf_pile"}, {"scorched_earth", "scorched_earth"},
 	};
 
