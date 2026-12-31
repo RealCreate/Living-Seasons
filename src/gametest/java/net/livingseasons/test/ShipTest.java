@@ -333,6 +333,7 @@ public class ShipTest implements FabricClientGameTest {
 			fill(p, -30, Y - 3, 90, 30, Y - 1, 90, Blocks.WATER);
 			fill(p, -30, Y, 90, 30, Y + 1, 90, Blocks.AIR);
 			fill(p, -30, Y - 1, 60, 30, Y - 1, 66, Blocks.WATER);
+			fill(p, -6, Y, 20, 6, Y, 24, Blocks.AIR);
 			return 0;
 		});
 		clean(context, server);
@@ -356,6 +357,8 @@ public class ShipTest implements FabricClientGameTest {
 			check(!boat.stow(animal(p, "chicken", 2, -12)), "But only one animal");
 			sheep.discard();
 			boat.discard();
+			// Lily pads all around are no land.
+			fill(p, -6, Y, 12, 6, Y, 28, Blocks.LILY_PAD);
 			for (ShipTier tier : ShipTier.values()) {
 				if (tier.ordinal() == 0) {
 					continue;
@@ -376,6 +379,7 @@ public class ShipTest implements FabricClientGameTest {
 				ship.discard();
 			}
 			p.level().getEntitiesOfClass(Mob.class, new AABB(-40, 0, -40, 40, 300, 200)).forEach(Entity::discard);
+			fill(p, -6, Y, 12, 6, Y, 28, Blocks.AIR);
 			// At the quay they get off on land.
 			Ship ship = put(p, LOOKS[5], 0, -7.8, 90);
 			for (String kind : new String[]{"cow", "horse", "sheep", "pig"}) {

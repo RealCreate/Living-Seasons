@@ -59,6 +59,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -966,8 +967,13 @@ public class Ship extends VehicleEntity implements HasCustomInventoryScreen, Con
 						continue;
 					}
 					Vec3 to = position().add(flat(side * (tier.half((float) z) + own + out), 0, z + (end ? Math.signum(z) * own : 0), getYRot()));
-					HitResult hit = level().clip(new ClipContext(to.add(0, 3, 0), to.add(0, -1.2, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+					BlockHitResult hit = level().clip(new ClipContext(to.add(0, 3, 0), to.add(0, -1.2, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
 					if (hit.getType() == HitResult.Type.MISS || hit.getLocation().y > to.y + 2.9) {
+						continue;
+					}
+					// Leaves on the water and ice that breaks are no land.
+					BlockState ground = level().getBlockState(hit.getBlockPos());
+					if (ground.is(Blocks.LILY_PAD) || ground.is(ModBlocks.THIN_ICE)) {
 						continue;
 					}
 					Vec3 spot = hit.getLocation().add(0, 0.01, 0);
