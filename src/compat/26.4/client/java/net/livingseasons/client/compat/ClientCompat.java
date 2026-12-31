@@ -20,6 +20,11 @@ public final class ClientCompat {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("temperature"), TemperatureHud::extract);
 	}
 
+	/** What the voice of the story says. */
+	public static void registerSubtitles() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, LivingSeasons.id("subtitles"), net.livingseasons.client.voice.Narrator::extract);
+	}
+
 	/** Hangs the leaderboard at the side of the screen. */
 	public static void registerLeaderboard() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LivingSeasons.id("leaderboard"), Leaderboard::extract);

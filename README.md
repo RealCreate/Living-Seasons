@@ -174,10 +174,11 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
+- **A voice that tells the story** while you play, with subtitles: 28 moments at the places that matter, and one secret. [Who said that? →](https://github.com/RealCreate/Living-Seasons/wiki/The-voice)
 - **Every boss has its own boss bar**, and small marks below it show which of its helpers still stand.
 - **Wild animals**: deer, bears, squirrels, hedgehogs, songbirds, geese, owls and storks that live by the seasons, with recorded voices. Birds sing in the woods. [Meet them →](https://github.com/RealCreate/Living-Seasons/wiki/Wild-animals)
 - **Its own music**: a theme song, songs for every kind of land, and an epic battle song for every boss, next to Minecraft's own. [Listen up →](https://github.com/RealCreate/Living-Seasons/wiki/Music)
-- **1060 advancements** wait in a trophy hall of their own, each with a reward.
+- **1065 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -322,5 +323,7 @@ Living Seasons is [MIT licensed](LICENSE), except for three parts made by others
 - The boulder shapes in `src/main/resources/data/livingseasons/boulders` are from [Huge Rock/Boulder Pack v2](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) by **Dannypan**, made from 3D models by **ashkan.fancy**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed, see `CREDITS.txt` there.
 - The instruments heard in the music are from the MuseScore General SoundFont by **S. Christian Collins**, based on FluidR3 by **Frank Wen** and **Michael Cowgill**, under the MIT license, with samples by **Sam Gossner** and others in the public domain. See `CREDITS.txt` in `src/main/resources/assets/livingseasons/sounds`. The songs are our own.
 - The voices of the animals are recordings from [Freesound](https://freesound.org). Two of them are by **dobroide** ([104655](https://freesound.org/s/104655/), [269223](https://freesound.org/s/269223/)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut and changed by us, the others are in the public domain (CC0). All are listed in `CREDITS.txt` in `src/main/resources/assets/livingseasons/sounds/wild`.
+
+The voice that tells the story is a computer voice, made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0).
 
 Want to build it yourself? See [building and releasing](https://github.com/RealCreate/Living-Seasons/wiki/Building-and-releasing).

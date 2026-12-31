@@ -105,6 +105,10 @@ public final class SeasonsConfig {
 	public boolean ownMusic = true;
 	/** Birds sing from the trees around you, by season and time of day. */
 	public boolean birdsong = true;
+	/** The voice that tells the story at the places that matter. Its loudness is the slider for Voice/Speech. */
+	public boolean storyVoice = true;
+	/** What the voice says, at the bottom of the screen. */
+	public boolean storySubtitles = true;
 	/** Every boss and army has a bar of its own, with a mark for each helper. Off brings back Minecraft's. */
 	public boolean bossBars = true;
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */

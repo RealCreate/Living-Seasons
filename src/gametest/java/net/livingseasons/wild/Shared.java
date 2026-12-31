@@ -71,7 +71,6 @@ final class Shared {
 			WildTest.check(!seen.isEmpty(), "sees none");
 			WildTest.log("a spring morning: " + heard);
 			int spring = songs();
-			double with = time(server);
 			server.runCommand("season set winter 3");
 			server.runCommand("time set 6000");
 			context.waitTicks(20);
@@ -94,7 +93,16 @@ final class Shared {
 			server.runCommand("time set 500");
 			context.waitTicks(400);
 			WildTest.check(server.computeOnServer(s -> Land.count(s.overworld())).isEmpty(), "switched off, and still " + server.computeOnServer(s -> Land.count(s.overworld())));
-			WildTest.log(String.format("a tick takes %.2f ms with them and %.2f without", with, time(server)));
+			// The land is settled by now, so that the two are measured in the same world.
+			double without = time(server);
+			server.runOnServer(s -> SeasonsConfig.INSTANCE.wildAnimals = true);
+			server.runOnServer(s -> {
+				for (int i = 0; i < 60; i++) {
+					s.getPlayerList().getPlayers().forEach(p -> WildSpawns.someone(s.overworld(), p));
+				}
+			});
+			context.waitTicks(200);
+			WildTest.log(String.format("a tick takes %.2f ms with %d of them and %.2f without", time(server), server.computeOnServer(s -> Land.count(s.overworld())).values().stream().mapToInt(i -> i).sum(), without));
 			server.runOnServer(s -> SeasonsConfig.INSTANCE.wildAnimals = true);
 		}
 	}

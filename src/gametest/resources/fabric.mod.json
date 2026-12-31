@@ -97,6 +97,7 @@
 			"net.livingseasons.test.WildRuinsTest",
 			"net.livingseasons.test.PlaceTitlesTest",
 			"net.livingseasons.client.music.MusicTest",
+			"net.livingseasons.client.voice.VoiceTest",
 			"net.livingseasons.client.bars.BarsTest",
 			"net.livingseasons.wild.WildTest",
 			"net.livingseasons.test.StructureGroundTest",
