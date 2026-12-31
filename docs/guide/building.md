@@ -58,7 +58,7 @@ The [wiki](https://github.com/RealCreate/Living-Seasons/wiki) is made from `docs
 
 - **A new feature** goes into the page it belongs to, with pictures in `docs/pictures`.
 - **A new page** needs a line in `docs/guide/README.md`, which is the wiki's first page and its menu. The text of that link is the page's name.
-- `python3 tools/wiki/build.py <folder>` writes the wiki into a folder. It stops when a link or picture leads nowhere, or when a page, a biome or an option is missing from the guide. Every pull request is checked the same way.
+- `python3 tools/wiki/build.py <folder>` writes the wiki into a folder. It stops when a link or picture leads nowhere, or when a page, a biome, an option or a crafting recipe is missing from the guide. Every pull request is checked the same way.
 
 ## Performance
 
