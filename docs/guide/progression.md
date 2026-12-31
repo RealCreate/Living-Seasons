@@ -150,6 +150,7 @@ There is a lot in the mod. This is what you use each part for:
 | **Quest line** | follow the book | Companions, more soldiers, emeralds, diamonds and runes | [Quest line](quests.md) |
 | **Season challenges** | finish the three of a season | Emeralds, diamonds, runes and path XP, and new ones every season | [Season challenges](quests.md#season-challenges) |
 | **Runes** | find and carve them | The enchantments you want on your gear, up to XX | [Runes](skills.md#runes) |
+| **Legendary runes** | beat a [season boss](danger.md#the-season-bosses) | New powers, one on each piece of gear | [Season bosses](danger.md#legendary-runes) |
 | **Runestones** | touch them | Fast travel | [Runestones](travel.md#runestones) |
 | **Dragoncraft** | work with dragon scales | Dragon armor, wings, flaming tools | [Dragon armor](dragons.md#dragon-armor) |
 | **Backpack** | make it better | Up to 108 slots, protection, a magnet and more | [Backpacks](travel.md#backpacks) |
@@ -186,8 +187,9 @@ Tools go the same way.
 - **Prestige:** a skill at 100 can start again five times, each time with points for upgrades.
 - **Paths** have no last level, and there is always a next gift.
 - **The Ender Dragon** comes back stronger after each win, and leaves another egg.
+- **The four [season bosses](danger.md#the-season-bosses)** come back stronger every year, and their hearts raise a season weapon up to level X.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 913 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 947 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

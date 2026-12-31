@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"minecraft:cake"},"title":"Safety in Numbers","description":"Beat a season boss together with another player","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

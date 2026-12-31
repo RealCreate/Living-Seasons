@@ -88,6 +88,8 @@ public final class SeasonsConfig {
 	public float dangerDistance = 1f;
 	/** How much stronger mobs get with every level: 0.5 is half as much, 0 leaves only the armor and the loot. */
 	public float dangerStrength = 1f;
+	/** Every elder dragon that a player beats makes the danger grow by five levels for them, up to C, and brings mobs with the mark of a dragon. */
+	public boolean worldGrowsStronger = true;
 	/** A line above the hotbar when you come to a more or less dangerous place. */
 	public boolean dangerMessages = true;
 

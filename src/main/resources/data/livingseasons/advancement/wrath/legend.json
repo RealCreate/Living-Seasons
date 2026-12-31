@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"livingseasons:greater_rune"},"title":"One of a Kind","description":"Put a legendary rune on something","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

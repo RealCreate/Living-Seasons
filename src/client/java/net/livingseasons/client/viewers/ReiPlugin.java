@@ -23,6 +23,8 @@ import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import me.shedaniel.rei.plugin.common.displays.DefaultSmithingDisplay;
 import me.shedaniel.rei.plugin.common.displays.crafting.CraftingDisplay;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.bosses.BossItems;
+import net.livingseasons.bosses.BossKind;
 import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.RuneConfig;
 import net.livingseasons.client.backpack.PackScreen;
@@ -76,6 +78,12 @@ public final class ReiPlugin implements REIClientPlugin {
 			List<ItemStack> gear = BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(s -> s.is(ItemTags.DURABILITY_ENCHANTABLE)).toList();
 			registry.add(new DefaultSmithingDisplay(List.of(EntryIngredient.empty(), EntryIngredients.ofItemStacks(gear), EntryIngredients.of(FireOpal.OPAL)),
 				List.of(EntryIngredients.ofItemStacks(gear.stream().map(FireOpal::set).toList())), Optional.of(LivingSeasons.id("set_fire_opal"))));
+		}
+		for (BossKind kind : BossKind.values()) {
+			// A weapon and what its heart makes of it.
+			ItemStack weapon = new ItemStack(BossItems.weapon(kind));
+			registry.add(new DefaultSmithingDisplay(List.of(EntryIngredient.empty(), EntryIngredients.of(weapon), EntryIngredients.of(BossItems.heart(kind))),
+				List.of(EntryIngredients.of(BossItems.temper(weapon))), Optional.of(LivingSeasons.id("temper_" + kind.id))));
 		}
 		for (Sources.Source source : Sources.all(registries)) {
 			BuiltinClientPlugin.getInstance().registerInformation(EntryIngredients.ofItemStacks(source.items()), source.items().getFirst().getHoverName(), lines -> {

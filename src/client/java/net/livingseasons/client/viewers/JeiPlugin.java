@@ -28,6 +28,7 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.carts.CartItem;
+import net.livingseasons.bosses.BossItems;
 import net.livingseasons.carts.Carts;
 import net.livingseasons.carving.Carving;
 import net.livingseasons.carving.FireOpal;
@@ -92,6 +93,7 @@ public final class JeiPlugin implements IModPlugin {
 	@Override
 	public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
 		registration.getSmithingCategory().addExtension(FireOpal.Setting.class, new Opal());
+		registration.getSmithingCategory().addExtension(BossItems.Tempering.class, new Temper());
 	}
 
 	@Override
@@ -223,6 +225,28 @@ public final class JeiPlugin implements IModPlugin {
 		@Override
 		public <T extends IIngredientAcceptor<T>> void setOutput(FireOpal.Setting recipe, T slot) {
 			slot.addItemStacks(recipe.baseIngredient().items().map(ItemStack::new).map(FireOpal::set).toList());
+		}
+	}
+
+	/** A season weapon that its heart makes stronger, in the same way. */
+	private static final class Temper implements ISmithingCategoryExtension<BossItems.Tempering> {
+		@Override
+		public <T extends IIngredientAcceptor<T>> void setTemplate(BossItems.Tempering recipe, T slot) {
+		}
+
+		@Override
+		public <T extends IIngredientAcceptor<T>> void setBase(BossItems.Tempering recipe, T slot) {
+			slot.add(recipe.baseIngredient());
+		}
+
+		@Override
+		public <T extends IIngredientAcceptor<T>> void setAddition(BossItems.Tempering recipe, T slot) {
+			slot.add(recipe.additionIngredient().orElseThrow());
+		}
+
+		@Override
+		public <T extends IIngredientAcceptor<T>> void setOutput(BossItems.Tempering recipe, T slot) {
+			slot.addItemStacks(recipe.baseIngredient().items().map(ItemStack::new).map(BossItems::temper).toList());
 		}
 	}
 }

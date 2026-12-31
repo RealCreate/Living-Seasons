@@ -11,8 +11,8 @@ import numpy as np
 from build_end import ASSETS, cloud, hexes, rng, save, spread
 
 class Creature:
-    def __init__(self, name, width=128):
-        self.name, self.width = name, width
+    def __init__(self, name, width=128, folder="entity/end"):
+        self.name, self.width, self.folder = name, width, folder
         self.parts, self.boxes = [], []
 
     def part(self, name, at, parent=None, turn=(0, 0, 0)):
@@ -70,9 +70,14 @@ class Creature:
                 alpha[fy:fy + fh, fx:fx + fw] = a
                 glow[fy:fy + fh, fx:fx + fw] = g
                 lit[fy:fy + fh, fx:fx + fw] = m
-        save(self.name + suffix, img, alpha, "entity/end")
+        save(self.name + suffix, img, alpha, self.folder)
         if not suffix:
-            save(self.name + "_glow", glow, lit * 255, "entity/end")
+            if self.folder != "entity/end":
+                # What glows only a little shines through in its full color, or it would turn dark.
+                part = glow.sum(2) / np.maximum(1, img.sum(2))
+                weak = (lit > 0) & (part < 0.95) & (part > 0)
+                glow, lit = np.where(weak[..., None], img, glow), np.where(weak, part, lit)
+            save(self.name + "_glow", glow, lit * 255, self.folder)
 
     def write(self):
         self.pack()

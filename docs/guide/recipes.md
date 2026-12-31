@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -438,6 +438,37 @@ Leather turns any of them back into the Traveler's one. A dye colors the cloth. 
 
 A **Star Compass** leads to the next place in the End you have not been shown. A **Void Charm** carries you back to firm ground when you fall into the void, and mends with star shards. More about [the End](danger.md#the-end).
 
+## Season bosses
+
+The four offerings for the altar of a season circle. Where the things lie in the grid does not matter:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/blossom_wreath.png" alt="Blossom Wreath: Pink Petals, Flowering Azalea, Honeycomb, Lily of the Valley, Golden Apple, Moss Block, Pink Tulip, Cherry Sapling"><br><b>Blossom Wreath</b><br>Pink Petals, Flowering Azalea, Honeycomb, Lily of the Valley, Golden Apple, Moss Block, Pink Tulip, Cherry Sapling<br><i>In spring</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/ember_bowl.png" alt="Ember Bowl: 2 × Blaze Powder, Sunflower, Magma Cream, Bowl, Fire Charge, Block of Gold"><br><b>Ember Bowl</b><br>2 × Blaze Powder, Sunflower, Magma Cream, Bowl, Fire Charge, Block of Gold<br><i>In summer</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/harvest_sheaf.png" alt="Harvest Sheaf: Hay Bale, Pumpkin, Amethyst Shard, Phantom Membrane, Ghast Tear, Leaf Pile, Golden Carrot"><br><b>Harvest Sheaf</b><br>Hay Bale, Pumpkin, Amethyst Shard, Phantom Membrane, Ghast Tear, Leaf Pile, Golden Carrot<br><i>In fall</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/frozen_candle.png" alt="Frozen Candle: 2 × Blue Ice, Snow Block, White Candle, Diamond, Prismarine Crystals, Soul Soil"><br><b>Frozen Candle</b><br>2 × Blue Ice, Snow Block, White Candle, Diamond, Prismarine Crystals, Soul Soil<br><i>In winter</i></td>
+</tr>
+</table>
+
+The four season weapons are made at a smithing table. Runes stay on:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/thornlance.png" alt="Thornlance: Living Thorn, Netherite Spear, Thornheart"><br><b>Thornlance</b><br>Living Thorn, Netherite Spear, Thornheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe.png" alt="Cinder Axe: Ember Slag, Netherite Axe, Cinderheart"><br><b>Cinder Axe</b><br>Ember Slag, Netherite Axe, Cinderheart</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe.png" alt="Reaper's Scythe: Hollow Wood, Netherite Sword, Hollowheart"><br><b>Reaper's Scythe</b><br>Hollow Wood, Netherite Sword, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk.png" alt="Frost Tusk: Eternal Ice, Mace, Frostheart"><br><b>Frost Tusk</b><br>Eternal Ice, Mace, Frostheart</td>
+</tr>
+</table>
+
+Put a season weapon and another heart of the same boss in a smithing table to make it stronger. Level II takes 1 heart, level III 2 more, and so on up to X.
+[More about the season bosses](danger.md#the-season-bosses)
+
 ## The elder dragon
 
 <table>
@@ -518,6 +549,27 @@ These have no recipe. This is where they come from.
 <tr>
 <td align="center"><img src="../pictures/items/gale_heart.png" alt="Heart of the Gale" width="64"></td>
 <td><b>Heart of the Gale</b><br>The Crystal Colossus drops it. Use it to leap high into the air and float down.</td>
+</tr>
+</table>
+
+### Season bosses
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/living_thorn.png" alt="Living Thorn" width="64"><img src="../pictures/items/thornheart.png" alt="Thornheart" width="64"></td>
+<td><b>Living Thorn</b> and <b>Thornheart</b><br>The Thorn Stag leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/ember_slag.png" alt="Ember Slag" width="64"><img src="../pictures/items/cinderheart.png" alt="Cinderheart" width="64"></td>
+<td><b>Ember Slag</b> and <b>Cinderheart</b><br>The Cinder Giant leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/hollow_wood.png" alt="Hollow Wood" width="64"><img src="../pictures/items/hollowheart.png" alt="Hollowheart" width="64"></td>
+<td><b>Hollow Wood</b> and <b>Hollowheart</b><br>The Hollow Reaper leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/eternal_ice.png" alt="Eternal Ice" width="64"><img src="../pictures/items/frostheart.png" alt="Frostheart" width="64"></td>
+<td><b>Eternal Ice</b> and <b>Frostheart</b><br>The Frost Matriarch leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
 </tr>
 </table>
 

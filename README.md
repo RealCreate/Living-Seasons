@@ -168,8 +168,8 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Three new challenges every season**, with diamonds and runes for those who finish them all.
 - **Runes** replace random enchanting. You pick each one yourself, up to Sharpness XX. The **rune mill** gets some of them back out of old armor.
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
-- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Farms keep working as always.
-- **913 advancements** wait in a trophy hall of their own, each with a reward.
+- **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
+- **947 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -189,6 +189,23 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Beyond the main island of the End lie six new lands, with villages, observatories, crystal sanctums and dragon nests. The Ender Dragon fights in stages now, and it is hard.
 
 **[Read more about the End →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-end)**
+
+## 🍂 Four season bosses
+
+<table>
+<tr>
+<td><img src="docs/pictures/thorn-stag.jpg" alt="The Thorn Stag, with blossoms on its antlers and thorns coming out of the ground"></td>
+<td><img src="docs/pictures/cinder-giant.jpg" alt="The Cinder Giant at sunset, about to slam the ground"></td>
+</tr>
+<tr>
+<td><img src="docs/pictures/hollow-reaper.jpg" alt="The Hollow Reaper swings its scythe"></td>
+<td><img src="docs/pictures/frost-matriarch.jpg" alt="The Frost Matriarch, a mammoth of ice, calls icicles"></td>
+</tr>
+</table>
+
+Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a reaper or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
+
+**[Read more about the season bosses →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-season-bosses)**
 
 ## 🐉 Raise a dragon
 

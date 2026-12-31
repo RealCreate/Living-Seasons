@@ -40,7 +40,8 @@ public final class Sources {
 		{"leaves", "duskwood_leaves", "amberwood_leaves"},
 		{"dusk_sprouts", "dusk_sprouts"}, {"starlit_grass", "starlit_grass"}, {"amber_fern", "amber_fern"}, {"starbloom", "starbloom"}, {"glowcap", "glowcap"}, {"lumen_vines", "lumen_vines"},
 		{"crystal", "azure_crystal", "rose_crystal"}, {"crystal_cluster", "azure_crystal_cluster", "rose_crystal_cluster"},
-		{"gale_vent", "gale_vent"}, {"star_altar", "star_altar"},
+		{"gale_vent", "gale_vent"}, {"star_altar", "star_altar"}, {"season_altar", "season_altar"},
+		{"season_material", "living_thorn", "ember_slag", "hollow_wood", "eternal_ice"}, {"season_heart", "thornheart", "cinderheart", "hollowheart", "frostheart"},
 		{"leaf_pile", "leaf_pile"}, {"scorched_earth", "scorched_earth"},
 	};
 
@@ -52,10 +53,11 @@ public final class Sources {
 		if (RuneConfig.INSTANCE.runes) {
 			for (boolean greater : new boolean[]{false, true}) {
 				List<ItemStack> anywhere = new ArrayList<>(), chambers = new ArrayList<>();
-				Pages.runes(registries).forEach(e -> (Runes.fromChambers(e) ? chambers : anywhere).add(Carving.stack(e, greater, 1)));
+				Pages.runes(registries).stream().filter(e -> !Runes.isLegendary(e)).forEach(e -> (Runes.fromChambers(e) ? chambers : anywhere).add(Carving.stack(e, greater, 1)));
 				out.add(new Source(anywhere, text(greater ? "greater_rune" : "rune")));
 				out.add(new Source(chambers, text("chamber_rune")));
 			}
+			out.add(new Source(Pages.runes(registries).stream().filter(Runes::isLegendary).map(e -> Carving.stack(e, true, 1)).toList(), text("legendary_rune")));
 		}
 		for (String[] from : FROM) {
 			List<ItemStack> items = new ArrayList<>();

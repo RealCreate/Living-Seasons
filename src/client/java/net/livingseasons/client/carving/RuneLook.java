@@ -31,6 +31,11 @@ public final class RuneLook {
 		family(0xFF52DCC8, "respiration", "aqua_affinity", "depth_strider", "frost_walker", "impaling", "loyalty", "riptide", "channeling", "luck_of_the_sea", "lure");
 		family(0xFFF6CC50, "efficiency", "fortune", "silk_touch");
 		family(0xFFCC8CFC, "unbreaking", "mending");
+		// The legendary runes of the season bosses, in the colors of their seasons.
+		family(0xFFA6F06A, "bramble", "second_spring");
+		family(0xFFFF7A1E, "eruption", "ember_skin");
+		family(0xFFB266FF, "harvest", "fading");
+		family(0xFF9BE4FF, "rime", "ice_shell");
 	}
 
 	private RuneLook() {

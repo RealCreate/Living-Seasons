@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +23,7 @@ import java.util.List;
 
 /**
  * Better loot further out: more in treasure chests, and more from mobs that a player beat in a fair fight. What there is to
- * find is in the loot tables danger/chest_1 to 4 and danger/fight_1 to 4, one for every five danger levels, made by
+ * find is in the loot tables danger/chest_1 to 8 and danger/fight_1 to 8, one for every tier of {@link Danger#tier}, made by
  * tools/danger/build_loot.py. It adds to what a table rolled, so near spawn everything is as in the game itself.
  */
 final class DangerLoot {
@@ -36,8 +37,8 @@ final class DangerLoot {
 			}
 			String path = table.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
 			if (path.startsWith("entities/")) {
-				if (Compat.lootEntity(context, LootContextParams.THIS_ENTITY) instanceof Mob mob && context.hasParameter(LootContextParams.LAST_DAMAGE_PLAYER)) {
-					onWin(mob, context, drops);
+				if (Compat.lootEntity(context, LootContextParams.THIS_ENTITY) instanceof Mob mob && context.getOptional(LootContextParams.LAST_DAMAGE_PLAYER) instanceof ServerPlayer player) {
+					onWin(mob, player, context, drops);
 				}
 			} else if (path.equals("pots/village")) {
 				// A pot holds one kind of thing, so further out it is sometimes something better instead of something more.
@@ -54,14 +55,15 @@ final class DangerLoot {
 			} else if (SkillLoot.isTreasure(path)) {
 				Vec3 at = context.getOptional(LootContextParams.ORIGIN);
 				if (at != null) {
-					onChest(path, Danger.level(context.getLevel(), BlockPos.containing(at)), context, drops);
+					ServerPlayer player = Compat.lootEntity(context, LootContextParams.THIS_ENTITY) instanceof ServerPlayer p ? p : null;
+					onChest(path, Danger.feltBy(player, Danger.level(context.getLevel(), BlockPos.containing(at))), context, drops);
 				}
 			}
 		});
 	}
 
-	private static void onWin(Mob mob, LootContext context, List<ItemStack> drops) {
-		int danger = Fights.rewardLevel(mob);
+	private static void onWin(Mob mob, ServerPlayer player, LootContext context, List<ItemStack> drops) {
+		int danger = Fights.rewardLevel(mob, player);
 		if (danger < 0) {
 			return;
 		}
@@ -71,22 +73,25 @@ final class DangerLoot {
 		if (danger == 0 || !Danger.on()) {
 			return;
 		}
-		if (random.nextFloat() < 0.05f * danger) {
-			for (ItemStack s : List.copyOf(drops)) {
+		int worth = Danger.worth(danger);
+		List<ItemStack> usual = List.copyOf(drops);
+		for (float more = 0.05f * worth; random.nextFloat() < more; more--) {
+			for (ItemStack s : usual) {
 				if (s.getMaxStackSize() > 1) {
 					drops.add(s.copyWithCount(1));
 				}
 			}
 		}
-		if (random.nextFloat() < 0.04f + 0.008f * danger) {
+		if (random.nextFloat() < 0.04f + 0.008f * worth) {
 			roll("fight_" + Danger.tier(danger), context, drops);
 		}
-		if (random.nextFloat() < 0.03f + 0.005f * danger) {
+		if (random.nextFloat() < 0.03f + 0.005f * worth) {
 			ItemStack trophy = MobArmor.trophy(mob, level, danger, random);
 			if (!trophy.isEmpty()) {
 				drops.add(trophy);
 			}
 		}
+		DragonMarks.loot(mob, player, danger, random, drops);
 	}
 
 	private static void onChest(String path, int danger, LootContext context, List<ItemStack> drops) {

@@ -165,7 +165,7 @@ final class Weapons {
 			case ARCHERY, TRIDENTS -> {
 				if (source.getDirectEntity() != attacker) {
 					double distance = attacker.distanceTo(target);
-					Skills.addXp(attacker, skill, Math.max(1, Math.round((dealt + (int) (distance / 6)) * Fights.lesson(target))));
+					Skills.addXp(attacker, skill, Math.max(1, Math.round((dealt + (int) (distance / 6)) * Fights.lesson(target, attacker))));
 					Skills.trialEvent(attacker, skill, Trial.Kind.ARROW_HIT, type, 1, distance);
 				}
 				if (skill == Skill.ARCHERY && data.rank(Upgrade.HUNTERS_MARK) > 0) {
@@ -230,7 +230,7 @@ final class Weapons {
 		}
 		SkillData data = Skills.data(killer);
 		if (skill != Skill.ARCHERY) {
-			Skills.addXp(killer, skill, Math.max(1, Math.round(Math.max(2, killed.getMaxHealth() / 2f) * Fights.lesson(killed))));
+			Skills.addXp(killer, skill, Math.max(1, Math.round(Math.max(2, killed.getMaxHealth() / 2f) * Fights.lesson(killed, killer))));
 			Skills.trialEvent(killer, skill, Trial.Kind.KILL, type, 1, killer.isPassenger() ? 1 : 0);
 		}
 		if (source.getDirectEntity() != killer) {
@@ -258,7 +258,7 @@ final class Weapons {
 			return;
 		}
 		SkillData data = Skills.data(player);
-		Skills.addXp(player, Skill.SHIELDS, Math.max(1, Math.round(damage * 2 * (source.getEntity() == null ? 1 : Fights.lesson(source.getEntity())))));
+		Skills.addXp(player, Skill.SHIELDS, Math.max(1, Math.round(damage * 2 * (source.getEntity() == null ? 1 : Fights.lesson(source.getEntity(), player)))));
 		boolean arrow = source.getDirectEntity() instanceof AbstractArrow;
 		String key = arrow ? "arrow" : source.getEntity() == null ? "" : BuiltInRegistries.ENTITY_TYPE.getKey(source.getEntity().getType()).getPath();
 		Skills.trialEvent(player, Skill.SHIELDS, Trial.Kind.BLOCK, key, 1, damage);

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/root","display":{"icon":{"id":"livingseasons:blossom_wreath"},"title":"Not Quite a Thank You","description":"Lay the offering of the season on the altar of a season circle","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

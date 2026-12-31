@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "livingseasons:eternal_ice",
+  "base": "minecraft:mace",
+  "addition": "livingseasons:frostheart",
+  "result": {
+    "id": "livingseasons:frost_tusk"
+  }
+}

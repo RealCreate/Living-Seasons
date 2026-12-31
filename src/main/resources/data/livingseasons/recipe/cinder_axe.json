@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "livingseasons:ember_slag",
+  "base": "minecraft:netherite_axe",
+  "addition": "livingseasons:cinderheart",
+  "result": {
+    "id": "livingseasons:cinder_axe"
+  }
+}

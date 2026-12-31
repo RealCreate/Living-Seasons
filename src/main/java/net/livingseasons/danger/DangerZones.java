@@ -31,6 +31,7 @@ public final class DangerZones {
 	}
 
 	public static void init() {
+		DragonMarks.init();
 		MobArmor.init();
 		DangerLoot.init();
 		ServerEntityEvents.ENTITY_LOAD.register(MobArmor::dress);
@@ -48,7 +49,7 @@ public final class DangerZones {
 	}
 
 	private static void tell(ServerPlayer player) {
-		int now = Danger.level(player.level(), player.blockPosition());
+		int now = Danger.level(player);
 		Visit visit = VISITS.get(player);
 		if (visit == null) {
 			visit = new Visit();
@@ -73,7 +74,8 @@ public final class DangerZones {
 			case 1 -> ChatFormatting.YELLOW;
 			case 2 -> ChatFormatting.GOLD;
 			case 3 -> ChatFormatting.RED;
-			default -> ChatFormatting.DARK_RED;
+			case 4 -> ChatFormatting.DARK_RED;
+			default -> ChatFormatting.LIGHT_PURPLE;
 		};
 	}
 
@@ -82,10 +84,13 @@ public final class DangerZones {
 			source.sendSuccess(() -> Component.literal("Danger by distance is switched off."), false);
 			return 0;
 		}
-		int danger = Danger.level(source.getLevel(), BlockPos.containing(source.getPosition()));
+		int place = Danger.level(source.getLevel(), BlockPos.containing(source.getPosition())), danger = Danger.feltBy(source.getPlayer(), place);
 		source.sendSuccess(() -> Component.literal("Danger " + Danger.roman(danger)).withStyle(color(danger), ChatFormatting.BOLD)
 			.append(Component.literal(String.format(java.util.Locale.ROOT, ": in a fight, mobs here take %.1f times as many hits and hit %.1f times as hard as at home.",
 				Danger.toughness(danger), Danger.power(danger))).withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false))), false);
+		if (danger > place) {
+			source.sendSuccess(() -> Component.literal("Without your wins over the elder dragon it would be " + Danger.roman(place) + ".").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		}
 		return danger;
 	}
 }
