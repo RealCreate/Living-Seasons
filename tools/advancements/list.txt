@@ -1025,8 +1025,8 @@ hall_frost | hall | livingseasons:carved_frost_stone | task | Bring a Coat | Go 
 hall_four | hall_frost | compass | goal | House to House | Go into the halls of all four houses | hall/thorn, hall/cinder, hall/hollow, hall/frost | diamond x 4
 hall_guard | hall | iron_sword | task | Changing of the Guard | Beat a guard of a hall | kill/hall_guard | emerald x 4
 hall_guards | hall_guard | iron_chestplate | goal | Off Duty | Beat 100 guards of the halls | kill/hall_guard x 100 | diamond x 6
-coffer | hall | livingseasons:hall_coffer | task | House Rules: Open Everything | Open a coffer in a hall | hall_coffer | gold_ingot x 4
-coffers | coffer | gold_block | goal | Pass the Coffers | Open 50 coffers | hall_coffer x 50 | gold_block x 4
+coffer | hall | livingseasons:hall_coffer | task | House Rules: Open Everything | Open a strongbox in a hall | hall_coffer | gold_ingot x 4
+coffers | coffer | gold_block | goal | Fifty Strong | Open 50 strongboxes in halls | hall_coffer x 50 | gold_block x 4
 dials | hall | livingseasons:rune_dial | task | The Writing on the Wall | Turn the season dials the way the mural shows them | hall_riddle/dials | amethyst_shard x 8
 echo | hall | note_block | task | Repeat After Me | Touch the stones in the order in which they light up | hall_riddle/echo | amethyst_shard x 8
 riddles | echo | redstone_torch | goal | Too Clever for Bars | Solve 20 riddles in the halls | hall_riddle x 20 | experience_bottle x 24

@@ -24001,7 +24001,7 @@
     "icon": "livingseasons:hall_coffer",
     "frame": "task",
     "title": "House Rules: Open Everything",
-    "description": "Open a coffer in a hall",
+    "description": "Open a strongbox in a hall",
     "reward": [
      {
       "item": "minecraft:gold_ingot",
@@ -24024,8 +24024,8 @@
     "parent": "coffer",
     "icon": "minecraft:gold_block",
     "frame": "goal",
-    "title": "Pass the Coffers",
-    "description": "Open 50 coffers",
+    "title": "Fifty Strong",
+    "description": "Open 50 strongboxes in halls",
     "reward": [
      {
       "item": "minecraft:gold_block",

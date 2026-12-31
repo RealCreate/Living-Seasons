@@ -142,10 +142,10 @@ A ruin on the surface marks the way down. Inside, rooms, traps and riddles are p
 - **Guards** wake when you step into their room. Further out they wear better armor, up to netherite, for your [rune mill](skills.md#rune-mill).
 - **Traps.** Grates in the floor strike in a beat, row after row. They light up first, and some tiles in between are always safe.
 - **Riddles** open the bars before a treasure room. Turn the season dials until they stand like the mural on a wall in the same hall, or touch the stones in the order in which they light up.
-- **Coffers** give every player their own share: runes, food, gems, and what the season boss of that house leaves. Never its heart.
+- **Strongboxes** give every player their own share: runes, food, gems, and what the season boss of that house leaves. Never its heart.
 - **The keeper** waits at the bottom. As long as it has never fallen, the walls of its hall can't be mined. Everyone who helps gets the relic, a seal, runes, diamonds and more.
-- **In its own season** a hall is harder and its coffers hold more: Thorn in spring, Cinder in summer, Hollow in fall, Frost in winter.
-- **Every year** a hall that someone woke fills again: guards, riddles, coffers and keeper.
+- **In its own season** a hall is harder and its strongboxes hold more: Thorn in spring, Cinder in summer, Hollow in fall, Frost in winter.
+- **Every year** a hall that someone woke fills again: guards, riddles, strongboxes and keeper.
 
 ### The fifth hall
 

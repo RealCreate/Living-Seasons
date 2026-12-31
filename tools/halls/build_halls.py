@@ -379,10 +379,10 @@ NAMES = {
     "livingseasons.viewer.from.fourfold_seal": "Open it in your hand for a map to the closest Hall of the Closed Stones. Use it on the gate there to open the way down.",
     "livingseasons.viewer.from.hall_relic": "Left by the keepers of the halls, with the first win against each: the Vine Hook in a Thorn Keep, the Forge Hammer in a Cinder Forge, the Seeing Lantern in a Hollow Crypt and the Frost Horn in a Frost Hall.",
     "livingseasons.viewer.from.waymakers_key": "The Waymaker leaves it with your first win, at the bottom of the Hall of the Closed Stones. It takes the seals of all four houses to get in.",
-    "block.hall_coffer": "Coffer", "block.rune_dial": "Season Dial", "block.rune_mural": "Season Mural", "block.hall_vent": "Trap Grate", "block.hall_bars": "Hall Bars", "block.closed_gate": "Closed Gate", "block.icicle": "Icicle",
+    "block.hall_coffer": "Strongbox", "block.rune_dial": "Season Dial", "block.rune_mural": "Season Mural", "block.hall_vent": "Trap Grate", "block.hall_bars": "Hall Bars", "block.closed_gate": "Closed Gate", "block.icicle": "Icicle",
 }
 for _h in HOUSES:
-    NAMES |= {f"livingseasons.x.structure_{_h}": "", f"entity.keeper_{_h}": KEEPER[_h], f"livingseasons.keeper.{_h}.title": TITLE[_h], f"livingseasons.hall_coffer.{_h}": f"Coffer of the {HALL[_h]}",
+    NAMES |= {f"livingseasons.x.structure_{_h}": "", f"entity.keeper_{_h}": KEEPER[_h], f"livingseasons.keeper.{_h}.title": TITLE[_h], f"livingseasons.hall_coffer.{_h}": f"Strongbox of the {HALL[_h]}",
               f"block.carved_{_h}_stone": f"Carved {_h.capitalize()} Stone", f"item.{_h}_banner_pattern": f"{_h.capitalize()} Banner Pattern", f"structure.hall_{_h}": HALL[_h]}
     del NAMES[f"livingseasons.x.structure_{_h}"]
     for _c in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"):

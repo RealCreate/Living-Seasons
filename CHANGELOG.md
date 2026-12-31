@@ -8,7 +8,7 @@ To release: bump `version` in `gradle.properties`, add a section here with the s
 For Minecraft 26.4.1. Works in worlds you already have. Halls are in new land only.
 
 - **Four halls of the old houses** lie deep under the ground, from 800 blocks out: the Thorn Keep in forests, the Cinder Forge in hot lands, the Hollow Crypt in swamps and dark woods, the Frost Hall in the snow. No two have the same rooms, and they get bigger and harder with danger.
-- **Traps, riddles and guards** in their rooms, and coffers with a share for every player.
+- **Traps, riddles and guards** in their rooms, and strongboxes with a share for every player.
 - **Four keepers**, each with a way to throw it off balance. The first win gives everyone who helped its relic: a **Vine Hook** that pulls you up walls, a **Forge Hammer** that smelts what it mines, a **Seeing Lantern** that shows monsters and chests through walls, or a **Frost Horn** that freezes monsters.
 - **A fifth hall.** The four seals open the Hall of the Closed Stones. Its keeper has the **Waymaker's Key**, which opens a door to any runestone you have woken, in every world, for your friends too.
 - In its own season a hall is harder and holds more. Every hall fills again after a year.

@@ -585,7 +585,7 @@ The four seals become one, which opens the [Hall of the Closed Stones](danger.md
 </tr>
 </table>
 
-For building in the style of the old houses. The coffers hold the stones and the patterns too:
+For building in the style of the old houses. The strongboxes down there hold the stones and the patterns too:
 
 <table>
 <tr>
