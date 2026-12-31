@@ -353,6 +353,10 @@ At the forge you put scales, wings and shards onto the armor you already have, a
 <td><b>Elder scales, per piece of armor, tool or weapon</b><br>16 × Elder Scale, 4 × Ender Amber<br>On armor that has all seven kinds, or a tool that has them all at III<br>Dragoncraft 90, 50 experience levels</td>
 </tr>
 <tr>
+<td align="center"><img src="../pictures/recipes/forge_step.png" alt="A step for netherite armor" width="300"></td>
+<td><b>A step for netherite armor</b>, here the 4th<br>Battle Scrap, Rune Dust, Dragon Scale<br>More with every step, and what a season boss leaves at every 5th. <a href="dragons.md#steps-without-an-end">All about steps</a></td>
+</tr>
+<tr>
 <td align="center"><img src="../pictures/recipes/forge_split_kind.png" alt="Splitting a scale of any kind" width="300"></td>
 <td><b>Splitting a scale of any kind</b><br>The scale of a kind<br><i>Gives 3 shards of that kind</i><br>Dragoncraft 10</td>
 </tr>
@@ -562,6 +566,10 @@ These have no recipe. This is where they come from.
 <tr>
 <td align="center"><img src="../pictures/items/dragon_scroll.png" alt="Dragonsmith's Scroll" width="64"></td>
 <td><b>Dragonsmith's Scroll</b><br>An Endling dragonsmith sells it for 24 star shards and 8 lumen fruit. One in ten treasure chests in end cities holds one.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/battle_scrap.png" alt="Battle Scrap" width="64"></td>
+<td><b>Battle Scrap</b><br>The rune mill makes it out of netherite armor that you won from mobs you fought yourself. It pays for the <a href="dragons.md#steps-without-an-end">steps of netherite armor</a></td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/dragon_scale.png" alt="Dragon Scale" width="64"></td>

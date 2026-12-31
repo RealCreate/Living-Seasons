@@ -13,7 +13,7 @@ import java.util.List;
 abstract class ArmorOrnament extends DragonShape {
 	private static final float RAD = Mth.DEG_TO_RAD;
 	/** Seconds, for what moves. */
-	private final float time = Util.getMillis() % 628319 / 1000f;
+	final float time = Util.getMillis() % 628319 / 1000f;
 
 	ArmorOrnament(PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
 		super(pose, out, light, overlay);

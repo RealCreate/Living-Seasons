@@ -1,0 +1,1 @@
+{"parent":"livingseasons:temper/scrap","display":{"icon":{"id":"minecraft:anvil"},"title":"Plus One","description":"Forge the first step onto netherite armor","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -70,6 +70,10 @@ public final class DragonConfig {
 	/** How much less harm each scale of the seven kinds lets through, whatever it is from, and each piece with elder scales. */
 	public float guardPerElement = 0.01f;
 	public float guardPerElder = 0.1f;
+	/** How much less harm every step of netherite armor lets through: with 0.01, 100 steps on all four pieces halve it. */
+	public float guardPerStep = 0.01f;
+	/** What the steps cost, 1 for the usual. */
+	public float stepCost = 1f;
 	/** Minutes until a whole set of elder armor can save its wearer from death again. */
 	public int elderRiseMinutes = 10;
 
@@ -159,6 +163,8 @@ public final class DragonConfig {
 		elderScalesPerBrush = Math.clamp(elderScalesPerBrush, 1, 64);
 		guardPerElement = Math.clamp(guardPerElement, 0f, 0.03f);
 		guardPerElder = Math.clamp(guardPerElder, 0f, 0.2f);
+		guardPerStep = Math.clamp(guardPerStep, 0f, 0.1f);
+		stepCost = Math.clamp(stepCost, 0.1f, 10f);
 		elderRiseMinutes = Math.clamp(elderRiseMinutes, 0, 10000);
 		splitLevel = Math.clamp(splitLevel, 1, 100);
 		shardsPerScale = Math.clamp(shardsPerScale, 1, 64);

@@ -36,6 +36,7 @@ def main():
     for weapon, heart in WEAPONS.items():
         smithing(f"{weapon}_tempering", "livingseasons:" + weapon, "livingseasons:" + heart)
     smithing("set_fire_opal", "netherite_chestplate", "livingseasons:fire_opal")
+    framed("battle_scrap")
     for kind in KINDS:
         for thing in ("scale", "shard", "dust", "morsel", "memory"):
             framed(f"{kind}_{thing}")

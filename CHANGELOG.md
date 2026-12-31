@@ -3,6 +3,20 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.83.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Netherite armor without an end.** The dragon forge adds steps to it: +1, +2, +3 and on, with no last one. A step never fails, and runes, dragon scales and wings stay on.
+- **Every step keeps off a little more harm.** All the steps you wear count together: four pieces at +25 halve it, and it never becomes all of it.
+- **A new look every ten steps**, with stones in the colors of the four season bosses. After +50 the metal changes its color each time.
+- **Battle scrap**, which pays for the steps together with rune dust and dragon scales. The rune mill makes it out of netherite armor that you won from mobs you fought yourself. Mob farms and mined netherite give none.
+- **Season bosses matter for armor too.** Every 5th step takes the material of a boss, every 10th its heart, and each piece of armor has a boss of its own.
+- The rune mill gives part of the steps back.
+- JEI and REI show steps and battle scrap.
+- **13 new advancements** in a chapter of their own: One Step More.
+- For servers: `guardPerStep` and `stepCost` in `config/livingseasons-dragonarmor.json`.
+
 ## 1.82.0
 
 For Minecraft 26.4.1. Works in worlds you already have, and elder dragons you beat before count.
