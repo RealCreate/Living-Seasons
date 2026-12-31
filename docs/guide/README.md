@@ -36,7 +36,7 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 ## Play your way
 
 - **[Playing together](together.md)**: what is shared on a server, and what everyone has for themselves
-- **[Other mods](other-mods.md)**: Mod Menu, Sodium and Iris, Jade, Xaero's maps, JourneyMap, REI, JEI, and more
+- **[Other mods](other-mods.md)**: Mod Menu, Sodium and Iris, Jade, Xaero's maps, JourneyMap, Distant Horizons, REI, JEI, and more
 - **[Commands and settings](settings.md)**: every command and every option, and help for mods and data packs
 
 ## More

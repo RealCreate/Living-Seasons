@@ -58,7 +58,7 @@ public class SettingsScreen extends OptionsSubScreen {
 		add(flag("seasonalColors"), flag("bareTreesInWinter"),
 			number("leafParticleMultiplier", 0, 20, 1, SettingsScreen::times), flag("blizzardFog"),
 			flag("seasonDial"), flag("seasonDialPinned"),
-			choice("seasonDialSize", "small", "medium", "large"), flag("compassRing"), flag("runestonesOnMaps"),
+			choice("seasonDialSize", "small", "medium", "large"), flag("compassRing"), flag("runestonesOnMaps"), flag("distantSeasons"),
 			flag("placeTitles"), flag("leaderboardPinned"),
 			flag("tradingStyle"), flag("advancementStyle"));
 		worldPart = true;

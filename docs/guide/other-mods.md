@@ -41,6 +41,19 @@ The land on your map changes with the seasons: forests turn yellow and red in fa
 - **Runestones** you have woken are marked with their names: on Xaero's World Map, if you have the minimap too, and on both maps of JourneyMap. Switch it off with `runestonesOnMaps` or the settings button.
 - JourneyMap draws land again when you are near. Far away places keep the season you last saw there.
 
+## Distant Horizons: seasons to the horizon
+
+[Distant Horizons](https://modrinth.com/mod/distanthorizons) draws the land far beyond your render distance. With it, the seasons go all the way to the horizon.
+
+<p align="center"><img src="../pictures/distant.jpg" alt="The same far land in spring, summer, fall and winter" width="100%"></p>
+
+- **Colors:** far forests turn yellow and red in fall and stand bare in winter, and the grass dries in summer.
+- **Snow and ice** come and go with the season, the height and the climate. Land you explored in winter is green again in summer.
+- The far land is drawn again about once a day as the year goes on.
+- Nothing is saved, and every player's own game does it, so it also works on servers.
+- Switch it off with `distantSeasons` or the settings button. Without Distant Horizons nothing changes.
+- Far land from before this version has strips without trees. To make it new, close the game and delete `DistantHorizons.sqlite` in the world's `dimensions/minecraft/overworld/data` folder. Only the far picture is in there, not your world.
+
 ## Inventory Profiles Next and Mouse Tweaks: sorting and dragging
 
 [Inventory Profiles Next](https://modrinth.com/mod/inventory-profiles-next) and [Mouse Tweaks](https://modrinth.com/mod/mouse-tweaks) work in backpacks, carts, ships, the Vault and the Ledger. Nothing gets lost or doubled.

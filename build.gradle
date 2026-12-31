@@ -112,6 +112,8 @@ dependencies {
 	clientCompileOnly files({ zipTree(configurations.xaeroWorldMap.singleFile).matching { include 'META-INF/jars/xaerolib-*.jar' } })
 	journeyMap "maven.modrinth:journeymap:${project.journeymap_version}"
 	clientCompileOnly files({ zipTree(configurations.journeyMap.singleFile).matching { include 'META-INF/jars/journeymap-api-*.jar' } })
+	// Seasons on the land that Distant Horizons draws far away.
+	clientCompileOnly "maven.modrinth:distanthorizonsapi:${project.distant_horizons_api_version}"
 	configurations.gametestCompileOnly.extendsFrom configurations.clientCompileOnly
 }
 
