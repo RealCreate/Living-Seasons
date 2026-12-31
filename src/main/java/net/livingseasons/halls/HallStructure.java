@@ -95,7 +95,24 @@ public final class HallStructure extends Structure {
 			size -= 2;
 		}
 		int fits = Math.max(0, size);
-		return Optional.of(new GenerationStub(middle, builder -> builder.addPiece(new Piece(house, fits, seed, middle))));
+		for (int i = 0; i < 4; i++) {
+			long chosen = seed + i;
+			if (covered(plan(house, fits, chosen), middle, context)) {
+				return Optional.of(new GenerationStub(middle, builder -> builder.addPiece(new Piece(house, fits, chosen, middle))));
+			}
+		}
+		return Optional.empty();
+	}
+
+	/** Whether all rooms lie under the ground: on the side of a mountain they could stick out of it. */
+	private static boolean covered(HallPlan plan, BlockPos middle, GenerationContext context) {
+		for (HallPlan.Room r : plan.rooms) {
+			int ground = context.chunkGenerator().getFirstFreeHeight(middle.getX() + r.x(), middle.getZ() + r.z(), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+			if (ground < middle.getY() + r.y() + r.high() + 4) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** The last few plans, shared by the threads that build the chunks of a hall. */

@@ -51,7 +51,7 @@ final class HallStyle {
 		boolean low = y >= 0 && y <= 1;
 		return switch (house) {
 			case THORN -> low ? some(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK) : some(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE);
-			case CINDER -> low ? some(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE) : some(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE);
+			case CINDER -> y == 5 ? some(Blocks.CUT_COPPER.waxed().exposed(), Blocks.CUT_COPPER.waxed().unaffected(), Blocks.CUT_COPPER.waxed().weathered()) : low ? some(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE) : some(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE);
 			case HOLLOW -> low ? some(Blocks.TUFF_BRICKS, Blocks.TUFF) : some(Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE);
 			case FROST -> low ? some(Blocks.PACKED_ICE, Blocks.BLUE_ICE) : some(Blocks.PACKED_ICE_BRICKS, Blocks.PACKED_ICE_BRICKS, Blocks.SNOW_BRICKS, Blocks.PACKED_ICE);
 			case CLOSED -> low ? some(Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES) : some(Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS);
@@ -194,7 +194,7 @@ final class HallStyle {
 		int h = r.half();
 		boolean big = r.kind() == HallPlan.Kind.KEEPER;
 		// Lights from the ceiling.
-		int[][] lights = big ? new int[][]{{-7, -7}, {7, -7}, {-7, 7}, {7, 7}, {0, 0}} : r.kind() == HallPlan.Kind.STAIRS || r.kind() == HallPlan.Kind.ENTRY ? new int[][]{{-5, -5}, {5, 5}, {5, -5}, {-5, 5}} : new int[][]{{-3, -3}, {3, 3}};
+		int[][] lights = big ? new int[][]{{-7, -7}, {7, -7}, {-7, 7}, {7, 7}, {0, 0}, {-9, 0}, {9, 0}, {0, -9}, {0, 9}} : r.kind() == HallPlan.Kind.STAIRS || r.kind() == HallPlan.Kind.ENTRY ? new int[][]{{-5, -5}, {5, 5}, {5, -5}, {-5, 5}} : house == House.THORN || house == House.FROST ? new int[][]{{-3, -3}, {3, 3}} : new int[][]{{-3, -3}, {3, 3}, {3, -3}, {-3, 3}};
 		for (int[] l : lights) {
 			int top = r.y() + r.high();
 			while (top > r.y() + 3 && !plan.isAir(r.x() + l[0], top, r.z() + l[1])) {
@@ -221,6 +221,9 @@ final class HallStyle {
 				}
 			}
 		}
+		if (house == House.CINDER || house == House.HOLLOW || house == House.CLOSED) {
+			wallLights(plan, r);
+		}
 		// Corners.
 		for (int sx = -1; sx <= 1; sx += 2) {
 			for (int sz = -1; sz <= 1; sz += 2) {
@@ -232,6 +235,26 @@ final class HallStyle {
 		for (int dx = -h; dx <= h; dx++) {
 			for (int dz = -h; dz <= h; dz++) {
 				small(plan, r, dx, dz);
+			}
+		}
+	}
+
+	/** The dark houses have lights set into their walls, behind bars. */
+	private void wallLights(HallPlan plan, Room r) {
+		int h = r.half();
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			Direction side = d.getClockWise();
+			for (int s : r.kind() == HallPlan.Kind.KEEPER ? new int[]{-9, -3, 3, 9} : new int[]{1 - h, h - 1}) {
+				for (int y = r.y() + 3; y <= r.y() + 4; y++) {
+					int x = r.x() + d.getStepX() * (h + 1) + side.getStepX() * s, z = r.z() + d.getStepZ() * (h + 1) + side.getStepZ() * s;
+					BlockState there = plan.get(x, y, z);
+					if (there != null && there.isSolidRender() && !there.is(HallBlocks.CARVED.get(house)) && plan.isAir(x - d.getStepX(), y, z - d.getStepZ())) {
+						plan.set(x, y, z, glow());
+						if (house == House.CINDER) {
+							plan.set(x - d.getStepX(), y, z - d.getStepZ(), of(Blocks.IRON_BARS));
+						}
+					}
+				}
 			}
 		}
 	}
