@@ -164,6 +164,9 @@ public final class BossRewards {
 		int rank = about.getIntOr(RANK, 0);
 		give(player, new ItemStack(BossItems.material(kind), materials(rank)));
 		give(player, new ItemStack(BossItems.heart(kind), hearts(rank)));
+		if (kind == BossKind.HOLLOW_REAPER) {
+			Feast.loot(rank).forEach(stack -> give(player, stack));
+		}
 		if (RuneConfig.INSTANCE.runes) {
 			// First the one for weapons, then the one for armor, and from the third win on both.
 			for (int i = 0; i < 2; i++) {

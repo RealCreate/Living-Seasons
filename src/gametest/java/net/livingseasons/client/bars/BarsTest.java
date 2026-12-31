@@ -156,11 +156,11 @@ public class BarsTest implements FabricClientGameTest {
 				if (boss.kind.id.equals("thorn_stag")) {
 					BossCalls.flowers(boss, 3);
 				} else {
-					BossCalls.crows(boss, 5);
+					BossCalls.turkeys(boss, 5);
 				}
 			}
 		});
-		wait(context, mc -> shows(mc, "thorn_stag", 0, 3, false) && shows(mc, "hollow_reaper", 1, 5, false), "flowers and crows");
+		wait(context, mc -> shows(mc, "thorn_stag", 0, 3, false) && shows(mc, "hollow_reaper", 1, 5, false), "flowers and turkeys");
 		server.runOnServer(s -> BossCalls.cut(s.overworld(), all(s, SeasonBoss.class).stream().filter(b -> b.kind.id.equals("thorn_stag")).findFirst().orElseThrow()));
 		wait(context, mc -> shows(mc, "thorn_stag", 0, 2, true), "a flower that was cut");
 		shot(context, "bars_two_bosses");

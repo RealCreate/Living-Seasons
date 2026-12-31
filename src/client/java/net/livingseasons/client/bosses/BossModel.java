@@ -2,7 +2,7 @@ package net.livingseasons.client.bosses;
 
 import net.livingseasons.bosses.CinderGiant;
 import net.livingseasons.bosses.FrostMatriarch;
-import net.livingseasons.bosses.HollowReaper;
+import net.livingseasons.bosses.Harvestwing;
 import net.livingseasons.bosses.SeasonBoss;
 import net.livingseasons.bosses.ThornStag;
 import net.livingseasons.client.end.CreatureShape;
@@ -261,96 +261,86 @@ abstract class BossModel extends EntityModel<BossState> {
 		}
 	}
 
-	static final class Reaper extends BossModel {
-		Reaper() {
-			super("hollow_reaper");
+	static final class Wing extends BossModel {
+		Wing() {
+			super("harvestwing");
 		}
 
 		@Override
 		void move(BossState s, float t) {
-			ModelPart body = part("body"), left = part("left_arm"), right = part("right_arm"), head = part("head");
-			look(head, s, 0.7f);
-			float lean = Math.min(0.45f, s.walkAnimationSpeed * 0.5f);
-			body.xRot += lean + 0.02f * Mth.sin(t * 0.07f);
-			head.xRot -= lean;
-			part("cloak").xRot += 0.08f * Mth.sin(t * 0.09f) + lean;
-			part("cloak_mid").xRot += 0.1f * Mth.sin(t * 0.09f - 0.8f) + lean * 0.6f;
-			for (int side = -1; side <= 1; side += 2) {
-				String n = side > 0 ? "left" : "right";
-				part(n + "_cloak").zRot -= side * (0.05f + 0.06f * Mth.sin(t * 0.08f + side));
-				part(n + "_cloak").xRot += lean * 0.7f;
-				part(n + "_front").xRot += 0.06f * Mth.sin(t * 0.1f + side) + lean * 0.8f;
-			}
-			for (int i = 0; i < 5; i++) {
-				part("root_" + i).xRot += 0.12f * Mth.sin(t * 0.09f + i * 1.3f) + lean * 0.8f;
-				part("root_" + i).zRot += 0.08f * Mth.sin(t * 0.07f + i);
-				part("root_" + i + "_low").xRot += 0.2f * Mth.sin(t * 0.09f + i * 1.3f - 0.9f);
-			}
-			left.xRot += 0.06f * Mth.sin(t * 0.06f);
-			right.xRot += 0.04f * Mth.sin(t * 0.06f + 1);
+			Fowl o = new Fowl();
+			o.step = s.walkAnimationPos * 0.11f;
+			o.walk = s.act == SeasonBoss.IDLE || s.act == Harvestwing.STRIKE ? Math.min(1, s.walkAnimationSpeed * 3) : 0;
+			o.fan = 0.5f + 0.12f * s.stage;
+			o.yaw = Math.clamp(s.yRot * Mth.DEG_TO_RAD, -0.9f, 0.9f);
+			o.pitch = Math.clamp(s.xRot * Mth.DEG_TO_RAD, -0.6f, 0.6f);
+			float wide = 0;
 			switch (s.act) {
-				case HollowReaper.SCYTHE -> {
-					float turn = s.time % 22;
-					cut(hump(turn, 0, 12, 14, 18), hump(turn, 14, 18, 19, 22), (int) (s.time / 22) % 2 == 0 ? 1 : -1);
+				case SeasonBoss.RISE -> {
+					wide = ease(s.time, 50, 66);
+					o.roar = hump(s.time, 58, 66, 78, 88);
 				}
-				case HollowReaper.FOG -> cut(ease(s.time, 40, 85) * (1 - ease(s.time, 102, 106)), hump(s.time, 102, 106, 109, 117), 1);
-				case HollowReaper.CROWS -> {
-					float up = hump(s.time, 0, 11, 46, 60);
-					left.xRot -= 2.0f * up;
-					left.zRot -= 0.5f * up;
-					part("left_hand").xRot += 0.9f * up;
-					head.xRot -= 0.3f * up;
+				case SeasonBoss.ROAR -> wide = o.roar = hump(s.time, 0, 12, 34, 45);
+				case Harvestwing.STRIKE -> {
+					float turn = s.time % Harvestwing.BLOW;
+					int blow = (int) (s.time / Harvestwing.BLOW);
+					float back = hump(turn, 0, 11, 13, 17), hit = hump(turn, 13, 17, 19, 24);
+					if (blow % 2 == 0) {
+						o.roar = 0.45f * back;
+						o.peck = hit;
+					} else {
+						o.side = blow % 4 == 1 ? 1 : -1;
+						o.beat = Math.max(0.7f * back, hit);
+						wide = back;
+					}
 				}
-				case HollowReaper.HARVEST -> {
-					float up = hump(s.time, 0, 20, 54, 60), spin = ease(s.time, 56, 68);
-					right.xRot -= 1.6f * up;
-					left.xRot -= 1.5f * up;
-					left.yRot += 0.5f * up;
-					body.yRot -= Mth.TWO_PI * spin;
-					right.xRot -= 0.8f * hump(s.time, 54, 58, 66, 76);
-					body.y -= 4 * up;
+				case Harvestwing.STORM -> {
+					wide = ease(s.time, 30, 45);
+					o.roar = 0.5f * hump(s.time, 85, 98, 102, 104);
+					o.beat = hump(s.time, 100, 105, 109, 117);
 				}
+				case Harvestwing.FLOCK -> {
+					o.roar = hump(s.time, 0, 11, 46, 60);
+					o.shake = 0.5f * o.roar;
+				}
+				case Harvestwing.QUILLS -> {
+					float until = Harvestwing.SHOT + Harvestwing.AGAIN * (1 + s.stage);
+					wide = hump(s.time, 0, 10, until, until + 14);
+					o.shake = hump(s.time, 5, 12, until - 4, until + 4);
+					o.crouch = 0.35f * wide;
+				}
+				case Harvestwing.LEAP -> {
+					float u = (s.time - Harvestwing.OFF) / (Harvestwing.DOWN - Harvestwing.OFF);
+					o.crouch = hump(s.time, 0, 12, 13, 17) + hump(s.time, 37, 39, 41, 54);
+					o.air = u > 0 && u < 1 ? Mth.sin(Mth.PI * u) : 0;
+					wide = hump(s.time, 0, 12, 38, 54);
+				}
+				case Harvestwing.HARVEST -> {
+					float in = hump(s.time, 0, 14, 52, 60);
+					wide = hump(s.time, 0, 14, 68, 80);
+					o.beat = Math.max(in * (0.75f + 0.25f * Mth.sin(t * 0.8f)), hump(s.time, 54, 60, 67, 78));
+					o.side = 0;
+					part("body").yRot -= Mth.TWO_PI * ease(s.time, 57, 69);
+				}
+				case SeasonBoss.STUN -> o.tired = ease(s.time, 0, 9);
 				default -> {
 				}
 			}
+			if (s.dying > 0) {
+				o.tired = ease(s.dying, 0, 30);
+				o.walk = o.roar = o.air = o.beat = 0;
+			}
+			o.fan = Mth.lerp(wide, o.fan, 1);
+			o.pose(this::part, t, true);
 		}
 
-		/** Swings the scythe out to a side and through. */
-		private void cut(float back, float through, int side) {
-			ModelPart body = part("body"), right = part("right_arm"), left = part("left_arm"), scythe = part("scythe");
-			body.yRot += side * (0.75f * back - 0.9f * through);
-			body.xRot += 0.25f * through;
-			right.xRot -= 0.9f * back + 0.7f * through;
-			right.zRot += 0.5f * back * side;
-			left.xRot -= 0.7f * Math.max(back, through);
-			left.yRot -= 0.6f * Math.max(back, through);
-			scythe.xRot += 0.6f * through + 0.3f * back;
-			scythe.zRot += side * (0.9f * back - 1.0f * through);
-			part("head").yRot -= side * (0.6f * back - 0.7f * through);
-		}
-
+		// Its legs have to know the whole pose, so calling and falling are part of it above.
 		@Override
 		void roar(float k, float t) {
-			part("left_arm").xRot -= 1.2f * k;
-			part("left_arm").zRot -= 0.9f * k;
-			part("right_arm").xRot -= 1.0f * k;
-			part("right_arm").zRot += 0.9f * k;
-			part("head").xRot -= 0.5f * k;
-			part("head").zRot += 0.06f * k * Mth.sin(t * 1.7f);
-			part("body").xRot -= 0.15f * k;
 		}
 
 		@Override
 		void slump(float k, float t) {
-			part("body").y += 9 * k;
-			part("body").xRot += 0.45f * k;
-			part("neck").xRot += 0.3f * k;
-			part("head").xRot += 0.3f * k + 0.06f * k * Mth.sin(t * 0.13f);
-			part("left_arm").xRot += 0.1f * k;
-			part("right_arm").xRot -= 0.3f * k;
-			for (int i = 0; i < 5; i++) {
-				part("root_" + i).xRot += 0.5f * k;
-			}
 		}
 	}
 

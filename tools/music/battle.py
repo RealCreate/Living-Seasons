@@ -63,12 +63,13 @@ def book():
     S('keeper_cinder',138,4,"Em Em F F",'Em Em F G Em Am F B7','Am Em F C Am F B7 B7',"F G Em B7","E4:1 E4:.5 F4:.5 E4:1 B3:1|E4:1 G4:1 F4:1 E4:1|F4:1 F4:.5 A4:.5 G4:1 F4:1|D4:1 G4:1 B4:2|E5:1 D5:.5 C5:.5 B4:1 G4:1|A4:1 C5:1 E5:2|C5:1 A4:1 F4:2|D#4:2 F#4:2","E5:1.5 C5:.5 A4:2|G4:1 B4:1 E5:2|F5:1.5 C5:.5 A4:2|G4:1 C5:1 E5:2|E5:1 D5:1 C5:1 A4:1|A4:1 C5:1 F5:2|D#5:2 B4:2|F#4:4",
       [(0,0),(.5,0),(.75,0),(1,1),(1.5,0),(2,0),(2.5,0),(2.75,0),(3,2),(3.5,1)],D((0,'t',94),(1,'a',80),(1.5,'t',60),(2,'t',84),(3,'a',92),(3.5,'a',50)),D((0,'t',110),(0,'k',100),(1,'a',92),(1,'s',80),(2,'k',96),(2.5,'k',80),(3,'a',98),(3,'s',94),(3.5,'a',60),(3.5,'t',80)),
       dict(tune='brass',tune2='horn',answer='strings'),(),14,2)
-    # Hollow: C minor, a waltz for the dead with an organ. Its notes: a turn around the fifth that falls away
-    HA="G4:2 Ab4:1|G4:1 Eb4:2|F4:1 G4:1 Ab4:1|G4:3|C5:2 D5:1|Eb5:1 C5:2|D5:1 C5:1 Ab4:1|B4:3"
-    HB="Eb5:2 C5:1|Bb4:2 G4:1|Ab4:1 C5:1 F5:1|D5:3|Eb5:1 G5:1 Eb5:1|C5:2 Ab4:1|F4:1 Ab4:1 D5:1|B4:3"
-    S('hollow_reaper',156,3,"Cm Cm Ab G",'Cm Cm Fm Cm Ab Cm Fm G','Cm Gm Fm Bb Eb Ab Dm7 G',"Ab Fm Cm G",HA,HB,
-      [(0,0),(1,2),(1.5,3),(2,4),(2.5,3)],D((0,'t',94),(1,'w',30),(2,'t',50)),D((0,'t',110),(0,'k',100),(1,'s',60),(1.5,'t',60),(2,'s',76),(2.5,'t',74)),
-      dict(tune='organ',tune2='strings',answer='violin',stabs=0),[('rise A A2','spark','bells',"C4:3|r:3|r:3|G3:3|",70),('A A2 A3','spark','harpsi',"C6:.5 G5:.5 Eb5:.5 G5:.5 C6:1|r:3|F6:.5 C6:.5 Ab5:.5 C6:.5 F6:1|r:3|Eb6:.5 C6:.5 Ab5:.5 C6:.5 Eb6:1|r:3|D6:.5 C6:.5 Ab5:.5 F5:.5 D5:1|r:3",76),('hush','lead','ooh',"Eb5:3|F5:2 Ab5:1|G5:3|B4:3",80),('B2','two','organ',HB,90)][1:],15,2,hall=3.2,again=True)
+    # Hollow: C minor with an organ for the keeper. Its notes: a turn around the fifth that falls away
+    # The Harvestwing dances to the same notes in D minor: a reel for a harvest feast, with a hymn of thanks in the middle
+    HA="A4:1.5 Bb4:.5 A4:1 F4:1|G4:2 E4:1 C4:1|D4:1 F4:1 Bb4:2|A4:3 C5:1|D5:1.5 C5:.5 Bb4:1 G4:1|A4:2 F4:1 D4:1|F4:1 G4:1 A4:1 Bb4:1|C#5:2 A4:2"
+    HB="C5:2 A4:1 C5:1|G4:1 C5:1 E5:2|F5:2 D5:1 A4:1|D5:3 Bb4:1|C5:1 F5:1 A5:2|G5:1.5 F5:.5 D5:2|E5:2 G5:2|E5:2 C#5:2"
+    S('hollow_reaper',146,4,"Dm Dm Bb A",'Dm C Bb F Gm Dm Bb A','F C Dm Bb F Gm C A',"Bb C Dm A",HA,HB,
+      [(0,0),(.5,2),(1,1),(1.5,2),(2,0),(2.5,3),(3,1),(3.5,2)],D((0,'t',98),(1,'w',46),(1.5,'t',66),(2,'t',84),(2.5,'w',40),(3,'w',54),(3.5,'t',60)),D((0,'t',118),(0,'k',104),(1,'s',86),(1.5,'t',84),(2,'k',94),(2.5,'t',90),(3,'s',98),(3.5,'t',84),(3.75,'t',70)),
+      dict(tune='horn',tune2='strings',answer='fiddle'),[('A2 A3','spark','fiddle',"D6:.5 A5:.5 F5:.5 A5:.5 D6:.5 A5:.5 F5:.5 A5:.5|C6:.5 G5:.5 E5:.5 G5:.5 C6:.5 G5:.5 E5:.5 G5:.5|D6:.5 Bb5:.5 F5:.5 Bb5:.5 D6:.5 Bb5:.5 F5:.5 Bb5:.5|C6:.5 A5:.5 F5:.5 A5:.5 C6:.5 A5:.5 F5:.5 A5:.5|Bb5:.5 G5:.5 D5:.5 G5:.5 Bb5:.5 G5:.5 D5:.5 G5:.5|A5:.5 F5:.5 D5:.5 F5:.5 A5:.5 F5:.5 D5:.5 F5:.5|D6:.5 Bb5:.5 F5:.5 Bb5:.5 D6:.5 Bb5:.5 F5:.5 Bb5:.5|C#6:.5 A5:.5 E5:.5 A5:.5 C#6:.5 A5:.5 E5:.5 A5:.5",66),('hush','lead','cor',"D5:3 F5:1|E5:4|F5:2 A5:2|C#5:4",84),('B2','two','brass',HB,86),('rise','spark','bells',"D4:4|r:4|r:4|A3:4",66)],15,2,hall=2.8)
     S('keeper_hollow',120,4,"Cm Cm Db Db",'Cm Ab Fm G Cm Eb Db G','Fm Cm Db Ab Fm Bbm G G',"Db Cm Db G","G4:1.5 Ab4:.5 G4:1 Eb4:1|C5:2 Ab4:2|F4:1.5 G4:.5 Ab4:1 C5:1|B4:4|G4:1.5 Ab4:.5 G4:1 C5:1|Eb5:2 Bb4:2|Db5:1 F5:1 Ab4:2|G4:2 B4:2","C5:2 F5:1 Ab5:1|G5:3 Eb5:1|F5:2 Db5:2|Eb5:4|C5:1 Ab4:1 F4:1 C5:1|Db5:2 F5:2|D5:2 B4:2|G4:4",
       [(0,0),(.75,0),(1.5,1),(2,0),(2.75,2),(3.5,1)],D((0,'t',100),(.75,'t',56),(2,'t',80),(2.75,'t',50),(3.5,'w',44)),D((0,'t',116),(0,'k',100),(.75,'t',80),(1.5,'t',76),(2,'s',94),(2.75,'t',84),(3.5,'s',60),(3.5,'k',80)),
       dict(tune='organ',tune2='horn',answer='cello'),[('rise A A2 hush','spark','bells',None,72)],16,1,hall=3.4)

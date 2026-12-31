@@ -163,7 +163,7 @@ Netherite armor can always go **one step further**: +1, +2, +3 and on, with no l
 | +20 | 5 | 10 greater rune dust | 2 | 10 of its material, 2 hearts | 25 |
 | +50 | 11 | 25 greater rune dust | 3 | 22 of its material, 5 hearts | 40 |
 
-Every 5th step asks for the material of a [season boss](danger.md#the-season-bosses), and every 10th for its heart too. Each piece has its own: the helmet the Frost Matriarch, the chestplate the Cinder Giant, the leggings the Thorn Stag, the boots the Hollow Reaper.
+Every 5th step asks for the material of a [season boss](danger.md#the-season-bosses), and every 10th for its heart too. Each piece has its own: the helmet the Frost Matriarch, the chestplate the Cinder Giant, the leggings the Thorn Stag, the boots the Harvestwing.
 
 **Battle scrap** comes only from netherite armor that you won from mobs you fought yourself. They begin to wear it at danger XIV, about 20,000 blocks out. Take it apart at the [rune mill](skills.md#rune-mill): the better the grind and the less worn the piece, the more you get, up to 24. Mob farms give none, and mined netherite makes the armor itself but no steps.
 

@@ -44,7 +44,7 @@ public final class BossBars {
 	private static final Map<String, Identifier> PICTURES = new HashMap<>();
 
 	static {
-		String[] looks = {"thorn_stag", "c9f7a0", "cinder_giant", "ffc477", "hollow_reaper", "d9b3ff", "frost_matriarch", "d5f3ff",
+		String[] looks = {"thorn_stag", "c9f7a0", "cinder_giant", "ffc477", "hollow_reaper", "ffd27a", "frost_matriarch", "d5f3ff",
 			"keeper_thorn", "c3e8a0", "keeper_cinder", "ffcf8a", "keeper_hollow", "dcc2ff", "keeper_frost", "c5ecff", "keeper_closed", "ffe38a",
 			"ender_dragon", "eeb0ff", "crystal_colossus", "bff4ff",
 			"elder_dragon_void", "d79aff", "elder_dragon_ember", "ff9a5c", "elder_dragon_frost", "a9e2ff", "elder_dragon_bloom", "ffa9d3",

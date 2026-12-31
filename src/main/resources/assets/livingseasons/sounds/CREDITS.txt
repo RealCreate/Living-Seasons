@@ -57,7 +57,8 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
+The calls in entity/ are made from recordings of turkeys by Jarred Gibb on Freesound (CC0): 233120, 233121, 233123, 233126 (tools/boss/build_voice.py).
 ---
 
 The voice in the folder "voice" speaks words written for this mod. It is a computer voice, not a recording or a copy of a person. It was made
-with Chatterbox by Resemble AI (MIT license), from a sample that was made with Kokoro by hexgrad (Apache License 2.0).
+with Qwen3-TTS by the Qwen team (Apache License 2.0), out of a description in words. It copies nobody.
