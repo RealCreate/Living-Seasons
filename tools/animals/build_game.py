@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Puts the animals into the mod: their shapes, their skins and their spawn eggs."""
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+import build_animals as b
+
+ASSETS = Path(__file__).parents[2] / "src/main/resources/assets/livingseasons"
+EGG = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (3, 12), (3, 12), (4, 11), (6, 9)]
+# Fur from light to dark, then the face: letters for colours, dots for fur. Rows from the top, 12 wide.
+EGGS = {
+    "deer": ("c07a45 a8622f 8a4d24", dict(w="efe0c6", k="17110d", b="e6d3b3", d="6b4a2c", n="2a1c14"),
+        ["d..........d", "dd........dd", ".d........d.", "............", "............", "..k......k..", "..kw....wk..", "............", "....bbbb....", "....bnnb....", "....bnnb....", ".....bb.....", "............"]),
+    "bear": ("8a5a34 744826 5a361c", dict(k="120c08", w="e9dcc8", b="b98a5a", n="1d130d", e="4a2c17"),
+        [".ee......ee.", ".e........e.", "............", "............", "...k....k...", "............", "....bbbb....", "...bbnnbb...", "...bbnnbb...", "....bbbb....", "............", "............"]),
+    "squirrel": ("d4733a bb5a26 97431a", dict(k="140d09", w="fbf1e2", e="7d3516", n="2a1710", h="e2c4a0"),
+        ["..e......e..", "..e......e..", "............", "............", "..hk....kh..", "..kk....kk..", "...wwwwww...", "...wwnnww...", "....wwww....", "...wwwwww...", "...wwwwww...", "....wwww...."]),
+    "hedgehog": ("8b745a 6b5743 4d3d2e", dict(k="120d0a", b="d9c2a0", n="17110e", w="e6d8c0", s="cbb795"),
+        ["....s..s....", "..s......s..", ".....s......", ".s......s.s.", "...bbbbbb...", "..bbbbbbbb..", "..bkbbbbkb..", "..bkbbbbkb..", "..bbbnnbbb..", "...bbnnbb...", "....bbbb....", "............"]),
+    "songbird": ("8a7a5c 74654a 5a4d38", dict(r="d9601f", o="e87a33", k="120d0a", b="33302c", w="efe9dc", g="9fb0b8"),
+        ["............", "............", "...gg..gg...", "..grrrrrrg..", "..krrbbrrk..", "..krobborr..", ".grroooorrg.", ".grroooorrg.", "..rroooorr..", "...rrrrrr...", "...wwwwww...", "....wwww...."]),
+    "wild_goose": ("a0917c 877863 6a5c4b", dict(o="f08a2c", d="c9661a", k="120d0a", w="efe8dc", l="c2b49f"),
+        ["............", "............", "............", "..k......k..", "..k......k..", "....oooo....", "...oooooo...", "...oddddo...", "....oooo....", "............", "...wwwwww...", "....wwww...."]),
+    "barn_owl": ("dcab62 c08f4a 97703a", dict(w="fbf4e6", k="17110d", b="e0b487", r="a87a48"),
+        ["............", "..ww....ww..", ".wwwwrrwwww.", ".wwwwwwwwww.", ".wkkwwwwkkw.", ".wkkwbbwkkw.", ".wwwwbbwwww.", "..wwwbbwww..", "..rwwwwwwr..", "...rwwwwr...", "....wwww....", "............"]),
+    "stork": ("fdfaf3 ece7dc d2ccbf", dict(r="d8432a", d="ad2f1c", k="1a1816", g="33302e"),
+        ["............", "............", "............", "..k......k..", "..k.rrrr.k..", "....rrrr....", ".....rr.....", ".....dd.....", ".....rr.....", "gg...dd...gg", "ggg......ggg", ".gggggggggg.", "..gggggggg.."]),
+}
+
+
+def egg(name, fur, colours, face):
+    ramp = [tuple(b.rgb(c)) for c in fur.split()]
+    im = Image.new("RGBA", (16, 16))
+    for row, (first, last) in enumerate(EGG):
+        for x in range(first, last + 1):
+            y = row + 1
+            c = ramp[0 if x + row < 11 else 1 if x + row < 20 else 2]
+            f = face[row - 1] if 1 <= row <= len(face) else "." * 12
+            if 2 <= x <= 13 and f[x - 2] in colours:
+                c = tuple(v * (1 if x + row < 20 else .88) for v in b.rgb(colours[f[x - 2]]))
+            if x in (first, last) or row in (0, len(EGG) - 1):
+                c = tuple(v * .55 for v in c)
+            im.putpixel((x, y), (*(int(v) for v in c), 255))
+    name += "_spawn_egg"
+    im.save(ASSETS / f"textures/item/{name}.png")
+    model = f"livingseasons:item/{name}"
+    (ASSETS / f"items/{name}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": model}}, indent=2) + "\n")
+    (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": model}}, indent=2) + "\n")
+
+
+with tempfile.TemporaryDirectory() as t:
+    t = Path(t)
+    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest):
+        f(t)
+    skins = ASSETS / "textures/entity/wild"
+    skins.mkdir(parents=True, exist_ok=True)
+    for p in sorted(t.glob("*.png")):
+        shutil.copy(p, skins / p.name)
+    for p in sorted(t.glob("*.json")):
+        shutil.copy(p, ASSETS / f"creatures/wild_{p.name}")
+for name, (fur, colours, face) in EGGS.items():
+    egg(name, fur, colours, face)

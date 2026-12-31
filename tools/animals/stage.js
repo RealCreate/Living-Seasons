@@ -1,0 +1,183 @@
+// Small scenes to look at the animals without the game. window.shot(name) builds one, window.frame(t) draws it.
+import * as T from 'three';
+import { Animal, PI, sin, cos, frac, clamp, mix, ease, hold, texture } from './animal.js';
+import * as M from './moves.js';
+
+const W = innerWidth, H = innerHeight;
+const gl = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; document.body.prepend(gl.domElement);
+let scene, cam, step, sun, herd = [];
+const rand = s => () => { s = s * 1664525 + 1013904223 >>> 0; return s / 4294967296; };
+const cap = document.getElementById('cap');
+
+const LOOK = {
+	spring: { sky: [0x7fb8ea, 0xd9ecf6], grass: ['#6fae45', '#7aba4d', '#86c557', '#66a33f'], leaf: ['#6fb04a', '#83c25a', '#f3b6d0', '#f9cfe0'], sun: 0xfff0d8, k: 2.5 },
+	summer: { sky: [0x5ea6e6, 0xcfe6f5], grass: ['#5f9a3a', '#69a641', '#74b149', '#578f34'], leaf: ['#3f7a2c', '#4a8a34', '#56983d', '#38702a'], sun: 0xfff2d6, k: 2.7 },
+	fall: { sky: [0x8db0cc, 0xf3dcc0], grass: ['#8f8a3e', '#9a9445', '#a58f3f', '#857f38'], leaf: ['#c9571f', '#d97a26', '#e0a232', '#b0421c'], sun: 0xffdcae, k: 2.5 },
+	winter: { sky: [0x9fb7cc, 0xe6eef4], grass: ['#eef3f7', '#f7fafc', '#e6edf3', '#ffffff'], leaf: ['#e9f0f5', '#f8fbfd', '#40603f', '#dfe9f0'], sun: 0xfff1e0, k: 2.0 },
+	dusk: { sky: [0x25325e, 0xe39a6a], grass: ['#5c7a3c', '#648343', '#6d8c49', '#557138'], leaf: ['#365c2e', '#3f6a35', '#48763c', '#2f5229'], sun: 0xffc08a, k: 2.0 },
+};
+function tile(colors, seed, holes = 0, draw) {
+	const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'), r = rand(seed);
+	for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if (r() < holes) continue; g.fillStyle = colors[Math.floor(r() * colors.length)]; g.fillRect(x, y, 1, 1); }
+	draw && draw(g, r); const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.minFilter = T.NearestMipmapLinearFilter; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+const lam = (map, more = {}) => new T.MeshLambertMaterial({ map, ...more });
+function block(x, y, z, w, h, d, mat, shade = true) { // a box of blocks, its texture repeated once per block
+	const g = new T.BoxGeometry(w, h, d), uv = g.attributes.uv, n = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+	for (let i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * n[i >> 2][0], uv.getY(i) * n[i >> 2][1]);
+	const m = new T.Mesh(g, mat); m.position.set(x + w / 2, y + h / 2, z + d / 2); m.castShadow = shade; m.receiveShadow = true; scene.add(m); return m;
+}
+let mats;
+function world(season, o = {}) {
+	const L = LOOK[season]; herd = []; scene = new T.Scene(); cam = new T.PerspectiveCamera(o.fov || 34, W / H, .05, 300); cap.innerHTML = ''; document.querySelectorAll('.tag').forEach(e => e.remove());
+	const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#' + L.sky[0].toString(16).padStart(6, 0)); gr.addColorStop(.75, '#' + L.sky[1].toString(16).padStart(6, 0)); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+	scene.background = new T.CanvasTexture(c); scene.background.colorSpace = T.SRGBColorSpace; scene.fog = new T.Fog(L.sky[1], o.fog?.[0] || 22, o.fog?.[1] || 75);
+	scene.add(new T.HemisphereLight(0xdfeeff, season === 'winter' ? 0xcfd8e2 : 0x8a7a5a, 1.75));
+	sun = new T.DirectionalLight(L.sun, L.k); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera, q = o.shadow || 9; s.left = s.bottom = -q; s.right = s.top = q; s.near = 1; s.far = 80; sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; scene.add(sun, sun.target);
+	mats = { grass: lam(tile(L.grass, 5)), dirt: lam(tile(['#79553a', '#866043', '#6d4b33', '#8f6a4b'], 9)), bark: lam(tile(['#5a4530', '#665038', '#4e3b28'], 3)), leaf: lam(tile(L.leaf, 4, .16), { alphaTest: .5, side: T.DoubleSide }), blade: lam(tile([], 1, 1, (c, r) => { for (let i = 0; i < 7; i++) { const x = 1 + i * 2, h = 4 + r() * 9; c.fillStyle = L.grass[i % 4]; c.fillRect(x + (i % 2), 16 - h, 1, h); } }), { alphaTest: .5, side: T.DoubleSide }),
+		plank: lam(tile(['#a07a4a', '#ab8452', '#946f42'], 7, 0, c => { c.fillStyle = '#6f5231'; for (const y of [3, 7, 11, 15]) c.fillRect(0, y, 16, 1); })), stone: lam(tile(['#7d7d7d', '#888888', '#727272', '#8f8f8f'], 8)), brick: lam(tile(['#93503f', '#9c5947', '#874838'], 12, 0, c => { c.fillStyle = '#b9a698'; for (const y of [3, 7, 11, 15]) c.fillRect(0, y, 16, 1); for (let y = 0; y < 4; y++) c.fillRect(y % 2 * 4 + 3, y * 4, 1, 4), c.fillRect(y % 2 * 4 + 11, y * 4, 1, 4); })),
+		twig: lam(tile(['#6b5334', '#7d6340', '#594428', '#8c7049'], 14)) };
+	if (!o.air) {
+		const half = 60; block(-half, -1, -half, 2 * half, 1, 2 * half, mats.grass, false);
+		const r = rand(o.seed || 7), free = o.free || (() => false);
+		for (let i = 0; i < (o.tufts ?? 240); i++) {
+			const x = Math.floor(r() * 44 - 22) + .5, z = Math.floor(r() * 44 - 26) + .5; if (free(x, z, 1)) continue;
+			for (const a of [PI / 4, -PI / 4]) { const m = new T.Mesh(new T.PlaneGeometry(1, .8), mats.blade); m.position.set(x, .4, z); m.rotation.y = a; m.receiveShadow = true; scene.add(m); }
+		}
+		for (let i = 0; i < (o.trees ?? 34); i++) {
+			const a = r() * 2 * PI, d = 11 + r() * 30, x = Math.round(cos(a) * d), z = Math.round(sin(a) * d); if (free(x, z, 4)) continue;
+			const h = 4 + Math.floor(r() * 3); block(x, 0, z, 1, h, 1, mats.bark); block(x - 2, h - 2, z - 2, 5, 2, 5, mats.leaf); block(x - 1, h, z - 1, 3, 2, 3, mats.leaf);
+		}
+		for (let i = 0; i < 12; i++) { const x = Math.floor(r() * 80 - 40), z = -28 - Math.floor(r() * 24), w = 8 + Math.floor(r() * 14), h = 1 + Math.floor(r() * 4); block(x, 0, z, w, h, 9, mats.grass, false); }
+	}
+	step = null;
+}
+const look = (x, y, z, tx, ty, tz) => { cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); sun.target.position.set(tx, ty, tz); sun.position.set(tx + 9, ty + 17, tz + 11); };
+const say = (a, b) => { cap.innerHTML = `${a}<small>${b}</small>`; };
+const tag = (text, x, y) => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = text; e.style.left = x * W + 'px'; e.style.top = y * H + 'px'; document.body.append(e); };
+const add = async (...k) => { const a = await Animal.load(...k); scene.add(a.root); herd.push(a); return a; };
+const E = -PI / 2; // walks towards high x
+function puffs(n, color, size) { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .55, depthWrite: false }); return Array.from({ length: n }, () => { const p = new T.Mesh(new T.BoxGeometry(size, size, size), m); p.visible = false; scene.add(p); return p; }); }
+
+const shots = {
+	async deer_walk() {
+		world('fall', { free: (x, z, m) => Math.abs(z) < 2 + m || z > 0 && m > 1 }); const a = await add('stag'), b = await add('hind'); say('Red deer', 'walk in small herds');
+		step = t => { const x = -3 + t * 1.35; a.at(x, 0, 0, E); M.deerWalk(a, t); b.at(x - 3.1, 0, -1.6, E); M.deerWalk(b, t + .4); look(x + 1.6, 1.8, 8.4, x - 1.0, 1.45, 0); };
+	},
+	async deer_roar() {
+		world('fall', { seed: 3, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 && m > 1 }); const a = await add('stag'); say('Red deer', 'in fall the stags roar'); const p = puffs(14, 0xffffff, .07);
+		step = t => { a.at(0, 0, 0, E + .35); M.deerRoar(a, t); look(4.6 - t * .12, 1.3, 4.6, .7, 1.75, .1);
+			const h = a.p.jaw.getWorldPosition(new T.Vector3()); p.forEach((q, i) => { const s = t - 1.2 - i * .11, u = s / .9; q.visible = u > 0 && u < 1; if (q.visible) { q.position.set(h.x + .25 + u * .8 + .05 * sin(i * 7), h.y + .1 + u * .5 + .06 * cos(i * 5), h.z + .1 * sin(i * 3)); q.scale.setScalar(.6 + 1.6 * u * (1 - u * .6)); } }); };
+	},
+	async deer_run() {
+		world('winter', { seed: 5, trees: 60, free: (x, z, m) => Math.abs(z) < 2.4 + m || z > 0 && m > 1, tufts: 120 }); const a = await add('stag', '_winter'), b = await add('hind', '_winter'), c = await add('hind', '_winter'); say('Red deer', 'winter coat, and off they go');
+		step = t => { const x = -17 + t * 8.5; for (const [d, dx, dz, o] of [[a, 0, 0, 0], [b, -3.2, -1.7, .21], [c, -5.4, .5, .37]]) { d.at(x + dx, 0, dz, E); M.deerRun(d, t + o); } look(x + .6, 1.7, 8.2, x - 2, 1.15, 0); };
+	},
+	async bear_walk() {
+		world('summer', { seed: 11, free: (x, z, m) => Math.abs(z) < 2.4 + m || z > 0 && m > 1 }); const a = await add('bear'); say('Brown bear', 'heavy, rolling steps');
+		step = t => { const x = -2 + t * 1.15; a.at(x, 0, 0, E); M.bearWalk(a, t); look(x + 3.4, 1.5, 5.2, x + .1, .95, 0); };
+	},
+	async bear_rise() {
+		world('summer', { seed: 12, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 && m > 1 }); const a = await add('bear'); say('Brown bear', 'stands up to sniff the air');
+		step = t => { a.at(0, 0, 0, E - .85 + PI * 0); a.root.rotation.y = -PI * .78; M.bearRise(a, t); look(1.2, 1.4, 7.6, .1, 1.35, 0); };
+	},
+	async bear_sleep() {
+		world('winter', { seed: 2, free: (x, z, m) => Math.hypot(x, z) < 4 + m || z > 0 && m > 1, tufts: 40 }); for (const [x, y, z, w, h, d] of [[-3, 0, -3, 1, 2, 4], [2, 0, -3, 1, 2, 4], [-2, 0, -3, 4, 2, 1], [-3, 2, -3, 6, 1, 4]]) block(x, y, z, w, h, d, mats.stone); block(-3, 3, -3, 6, .25, 4, mats.grass);
+		const a = await add('bear', '_asleep'); scene.add(new T.PointLight(0xffe2c0, 4, 9)).children.at(-1).position.set(0, 1.3, 2.2); say('Brown bear', 'sleeps through the winter in a den'); const p = puffs(9, 0xffffff, .06);
+		const flakes = new T.InstancedMesh(new T.BoxGeometry(.035, .035, .035), new T.MeshBasicMaterial({ color: 0xffffff }), 260), r = rand(4), f = Array.from({ length: 260 }, () => [r() * 12 - 6, r() * 6, r() * 8 - 1.5, r()]), m = new T.Matrix4(); scene.add(flakes); flakes.frustumCulled = false;
+		step = t => { a.at(-.1, 0, -.9, PI * .68); M.bearSleep(a, t); look(1.4 - t * .1, 1.7, 6, 0, .85, -.8); const h = a.p.head.getWorldPosition(new T.Vector3());
+			p.forEach((q, i) => { const u = frac(t * 1.25 / (2 * PI) - .3) * 2 - .1 * i; q.visible = u > 0 && u < .8; if (q.visible) { q.position.set(h.x + .15 * u + .05 * sin(i * 4), h.y + .1 + .5 * u, h.z + .55 + .3 * u); q.scale.setScalar(.5 + u); } });
+			f.forEach(([x, y, z, k], i) => { m.setPosition(x + .2 * sin(t + i), (y - t * (.6 + .4 * k) + 12) % 6, z > -1 ? z + 1 : z + 3); flakes.setMatrixAt(i, m); }); flakes.instanceMatrix.needsUpdate = true; };
+	},
+	async squirrel() {
+		world('fall', { seed: 8, fov: 26, free: (x, z, m) => Math.abs(z) < 1 + m || z > 0 }); const a = await add('squirrel'); say('Squirrel', 'leaps from tree to tree, and buries nuts in fall that grow into trees');
+		const nut = new T.Mesh(new T.BoxGeometry(.07, .08, .07), new T.MeshLambertMaterial({ color: 0x8a5a2b })); scene.add(nut); const top = new T.Mesh(new T.BoxGeometry(.085, .03, .085), new T.MeshLambertMaterial({ color: 0x4f3518 })); top.position.y = .045; nut.add(top);
+		const stop = 1.8;
+		step = t => { const x = (Math.min(t, stop) - stop) * 3.6; const k = ease(t, stop + .05, stop + .4); a.at(x, 0, 0, E - .5 * k); t < stop ? M.squirrelRun(a, t) : M.squirrelEat(a, t, k);
+			a.root.updateMatrixWorld(true); const l = a.p.left_front_foot.getWorldPosition(new T.Vector3()), r = a.p.right_front_foot.getWorldPosition(new T.Vector3()); nut.visible = k > .5; nut.position.copy(l).add(r).multiplyScalar(.5); nut.position.y += .03; nut.rotation.y = t * 3;
+			const zoom = ease(t, 1.3, 2.5); look(x * .85 + 1 * zoom, mix(.7, .55, zoom), mix(4.6, 2.5, zoom), x * .95 + .02, .33, 0); };
+	},
+	async hedgehog() {
+		world('summer', { seed: 9, fov: 22, free: (x, z, m) => Math.abs(z) < 1 + m || z > 0 }); const a = await add('hedgehog'); say('Hedgehog', 'eats what harms your crops, and rolls up when scared');
+		const stop = 2.0;
+		step = t => { const x = (Math.min(t, stop) - stop) * .55; a.at(x, 0, 0, E - .45); a.root.position.z = -x * -.27 * 0; const k = hold(t, stop + .15, stop + .65, 4.3, 5.1);
+			a.root.rotation.y = E - .35; a.root.position.set(x * cos(.35), 0, -x * sin(-.35) * 1); t < stop ? M.hedgehogWalk(a, t) : M.hedgehogCurl(a, t, k); look(.9, .75, 2.9, a.root.position.x * .6 + .02, .2, a.root.position.z * .6); };
+	},
+	async robin() {
+		world('winter', { seed: 6, fov: 17, trees: 26, free: (x, z, m) => Math.hypot(x, z) < 1 + m || z > 0, tufts: 60 }); block(-1.2, 0, -.5, 3, .5, 1, mats.bark); block(-1.2, .5, -.5, 3, .06, 1, mats.grass); const a = await add('robin'), b = await add('blue_tit'); say('Songbirds', 'robins and tits sing around your house in winter');
+		const hop = [[.5, -.45, -.2], [.85, -.2, .1], [1.9, .05, .5]];
+		step = t => { let x = -.7, y = 0, air = 0, yaw = E - .5; for (const [s, to] of hop) { const u = clamp((t - s) / .2); air += u > 0 && u < 1 ? sin(u * PI) : 0; x = mix(x, to, ease(u)); }
+			const peck = hold(t, 1.2, 1.28, 1.34, 1.42) + hold(t, 1.5, 1.57, 1.62, 1.7), sing = hold(t, 2.3, 2.45, 3.3, 3.45), look1 = .7 * hold(t, .05, .1, .35, .4) - .8 * hold(t, 2.1, 2.14, 2.24, 2.28) + .6 * hold(t, 3.5, 3.55, 3.75, 3.8);
+			const fly = t - 3.95;
+			if (fly < 0) { M.songbirdStand(a, t, { peck, sing, look: look1, tilt: hold(t, .06, .12, .3, .38), crouch: air * .6 + hold(t, 3.8, 3.92, 3.93, 3.95), tail: sing * .3 + .8 * Math.max(0, sin(t * 9)) * hold(t, 3.45, 3.5, 3.7, 3.8) }); a.at(x, .56 + .09 * air, 0, yaw); }
+			else { M.songbirdFly(a, fly, 11, { pitch: -.55 }); a.at(x + fly * 1.6 + fly * fly * 1.2, .6 + fly * 1.4, fly * .5, yaw + .3); }
+			const land = t - .9; if (land < 0) { M.songbirdFly(b, t, 11, { pitch: -.5 }); b.at(.7 - land * 1.5, .56 - land * .9 + .02, -.2 + land * .4, PI * .6); } else { M.songbirdStand(b, t, { look: .8 * sin(Math.floor(t * 1.6) * 2.1), tilt: sin(Math.floor(t * 1.1) * 3), crouch: hold(land, 0, .06, .1, .25), peck: hold(t, 2.9, 2.97, 3.02, 3.1) }); b.at(.7, .56, -.2, PI * .72); }
+			look(.5, 1.0, 5.0, .12, .74, 0); };
+	},
+	async geese() {
+		world('fall', { air: true, fov: 34, fog: [40, 160], shadow: 14 }); const L = LOOK.fall, g = []; const r = rand(3);
+		for (let i = -14; i < 14; i++) for (let j = -14; j < 6; j++) { const h = 1 + Math.floor(2.2 * (1 + sin(i * .7) * cos(j * .6))); block(i * 6, -16, j * 6, 6, h, 6, mats.grass, false); if (r() < .5) { const x = i * 6 + 1 + Math.floor(r() * 3), z = j * 6 + 1 + Math.floor(r() * 3); block(x, -16 + h, z, 1, 2, 1, mats.bark, false); block(x - 1, -14 + h, z - 1, 3, 3, 3, mats.leaf, false); } }
+		for (let i = 0; i < 7; i++) g.push(await add('goose')); say('Wild geese', 'fly south over your land in fall and come back in spring');
+		step = t => { g.forEach((a, i) => { const row = Math.ceil(i / 2), s = i % 2 ? 1 : -1, ph = i * .37; a.at(t * 5 - row * 1.35 + .08 * sin(t + ph * 3), .1 * sin(t * 1.3 + ph * 5), s * row * 1.25, E); M.gooseFly(a, t + ph * .28 + (i % 3) * .07); a.root.rotation.z = 0; });
+			const x = t * 5; look(x + 8.5 - t * .9, 6.2 - t * .7, 9.5, x - 2.0, -.3, 0); };
+	},
+	async stork() {
+		world('spring', { seed: 4, fov: 32, free: (x, z, m) => Math.hypot(x, z + 1) < 6 + m || z > 0 && m > 1 }); block(-3, 0, -4, 6, 3, 4, mats.plank); for (let i = 0; i < 3; i++) block(-3.5, 3 + i, -4.5 + i, 7, 1, 5 - 2 * i, mats.brick); block(-.5, 3, -2.5, 1, 4, 1, mats.stone);
+		block(-.95, 7, -2.95, 1.9, .3, 1.9, mats.twig); for (let i = 0; i < 26; i++) { const m = block(0, 0, 0, .09, .09, .9, mats.twig); const q = i / 26 * 2 * PI; m.position.set(cos(q) * .85, 7.3 + (i % 3) * .06, -2 + sin(q) * .85); m.rotation.set(.15 * sin(i * 5), -q + .3 * cos(i * 3), 0); }
+		const a = await add('stork'), b = await add('stork'); say('Stork', 'nests on village chimneys in spring, a good sign for families');
+		step = t => { const td = 1.9, u = clamp(t / td), Y = 7.3;
+			M.storkClatter(a, t, hold(t, 2.3, 2.8, 4.4, 5.0)); a.at(-.58, Y, -2.1, E + .15);
+			if (t < td) { const k = 1 - u; const br = ease(u, .45, .9); M.storkFly(b, t, mix(.0, 1, br), 2.3, ease(u, .5, .95)); b.at(.62 + 7.5 * k * (k * .55 + .45), Y + 1.7 * k * (1 - .3 * k), -1.95 + .9 * k, PI / 2 + .15); }
+			else { const f = clamp((t - td) / .55); M.storkClatter(b, t + .013, hold(t, 2.55, 3.05, 4.2, 4.8)); b.at(.62, Y, -1.95, PI / 2 + .15); if (f < 1) { const o = 1 - ease(f); b.wings(o, .55 * o, .2, .2 * o); b.move('body', 0, .9 * sin(f * PI)); b.p.body.rotation.x += .15 * sin(f * PI); } }
+			look(1.1, 8.3, 4.6, .15, 8.15, -2); };
+	},
+	async owl() {
+		world('dusk', { seed: 15, fov: 26, free: (x, z, m) => Math.abs(z) < 2 + m || z > 0 }); block(-.5, 0, -.5, 1, .9, 1, mats.plank).scale.set(.3, 1, .3); for (const x of [-4, 4]) block(x - .5, 0, -.5, 1, .9, 1, mats.plank).scale.set(.3, 1, .3); for (const y of [.35, .7]) block(-4, y, -.06, 8, .16, .12, mats.plank);
+		const a = await add('barn_owl'); say('Barn owl', 'screeches at night, but flies without a sound');
+		const go = 2.7;
+		step = t => { const lk = 2.3 * hold(t, .35, .75, 1.35, 1.75) - .5 * hold(t, 1.9, 2.1, 2.5, 2.65), bob = sin((t - 1.9) * 11) * hold(t, 1.85, 1.95, 2.35, 2.5);
+			if (t < go) { M.owlSit(a, t, lk, .3 * hold(t, .9, 1.05, 1.2, 1.35), bob); a.at(0, .9, 0, PI + .45); const c = hold(t, 2.45, 2.65, 2.69, 2.7); a.move('body', 0, .7 * c); look(.8, 1.35, 3.6, .05, 1.2, 0); }
+			else { const f = t - go, b = f < 1.0 ? 1 : 1 - ease(f, 1.0, 1.35) + ease(f, 1.9, 2.2); M.owlFly(a, f + .02, clamp(b), 2.9, -.5 * (1 - ease(f, 0, .8)));
+				const s = 2.2 * f + .9 * f * f * .5, turn = PI + .45 - 1.15 * ease(f, .2, 1.3); const k = ease(f, .2, 1.3); a.at(-s * mix(.35, .95, k), .95 + .75 * ease(f, 0, 1.1) - .25 * ease(f, 1.1, 2), s * mix(.65, .1, k) * .5, turn); a.root.rotation.z = .28 * hold(f, .3, .7, .9, 1.4); const p = a.root.position; const m = ease(f, 0, .8); look(mix(.8, p.x + 1.4, m), mix(1.35, 1.75, m), mix(3.6, p.z + 3.9, m), mix(.05, p.x, m), mix(1.2, p.y + .25, m), mix(0, p.z, m)); }
+		};
+	},
+	async cow() {
+		world('summer', { seed: 21, fov: 30, free: (x, z, m) => Math.abs(z) < 3 + m || z > 0 && m > 1 }); const o = await add('cow', '', await (await fetch('/vanilla/cow.json')).json(), '/vanilla/cow_temperate.png'), n = await add('cow');
+		tag('Minecraft now', .27, .07); tag('Our look', .73, .07); const stop = 4.2;
+		step = t => { const s = 1.05, x = Math.min(t, stop) * s, k = ease(t, stop + .2, stop + 1.1); const e = clamp((stop - t) / .4 + 1);
+			o.at(x - 1.75, 0, 0, E - .35); n.at(x + 1.75, 0, 0, E - .35); o.root.rotation.y = n.root.rotation.y = E; t < stop ? M.oldCowWalk(o, t) : M.oldCowGraze(o); t < stop ? M.cowWalk(n, t) : M.cowGraze(n, t, k); look(x + 1.0, 1.75, 7.6, x, .85, 0); };
+	},
+	// Still pictures of every design.
+	async still(name) {
+		if (name.startsWith('row_')) return this.row(name.slice(4));
+		const S = { deer: 'fall', bear: 'summer', squirrel: 'fall', hedgehog: 'summer', songbirds: 'spring', geese: 'fall', owl: 'dusk', stork: 'spring' }[name], small = { squirrel: 1, hedgehog: 1, songbirds: 1, owl: 1 }[name];
+		world(S, { seed: 31, fov: small ? 20 : 30, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 || m > 1 && z > -13 });
+		if (name === 'deer') { const a = await add('stag'), b = await add('hind'), c = await add('fawn'); a.at(-.7, 0, 0, E - .5); M.deerStand(a, 1); b.at(1.5, 0, -1.4, E - .9); M.deerStand(b, .4, 1); c.at(1.55, 0, .5, PI * .75); M.deerStand(c, 1); look(.6, 1.7, 8.0, .2, 1.4, 0); }
+		if (name === 'bear') { const a = await add('bear'); a.at(0, 0, 0, E - .55); M.bearWalk(a, .3); look(.6, 1.5, 6.2, .1, .95, 0); }
+		if (name === 'squirrel') { const a = await add('squirrel'), b = await add('squirrel', '_winter'); a.at(-.35, 0, 0, E - .5); M.squirrelEat(a, .5); b.at(.55, 0, -.1, PI * .85); M.squirrelRun(b, 0.07); look(.2, .8, 3.7, .0, .32, 0); }
+		if (name === 'hedgehog') { const a = await add('hedgehog'), b = await add('hedgehog'); a.at(-.3, 0, .1, E - .6); M.hedgehogWalk(a, .2); b.at(.5, 0, -.2, 0); M.hedgehogCurl(b, 0, 1); look(.2, .8, 3.4, .0, .2, 0); }
+		if (name === 'songbirds') { block(-1.4, 0, -.3, 2.8, .4, .6, mats.bark); let i = 0; for (const n of ['robin', 'blue_tit', 'bullfinch', 'swallow']) { const a = await add(n); a.at(-.63 + i * .42, .4, 0, (i % 2 ? PI * .8 : -PI * .72)); M.songbirdStand(a, i, { look: .3 * (i % 2 ? 1 : -1) }); i++; } look(.1, .9, 3.6, 0, .6, 0); }
+		if (name === 'geese') { const a = await add('goose'), b = await add('goose'); a.at(-.75, 0, .2, E - .5); M.gooseStand(a, 1); b.at(.75, 1.0, -.2, PI / 2 + .5); M.gooseFly(b, .03); look(.1, 1.7, 5.8, .1, 1.05, 0); }
+		if (name === 'owl') { block(-.9, 0, -.15, .3, .9, .3, mats.plank); const a = await add('barn_owl'), b = await add('barn_owl'); a.at(-.75, .9, 0, PI + .4); M.owlSit(a, 0, -.3); b.at(.6, 1.0, 0, PI * .8); M.owlFly(b, .06, 1, 2.9, -.35); look(.1, 1.5, 4.9, .05, 1.2, 0); }
+		if (name === 'stork') { const a = await add('stork'), b = await add('stork'); a.at(-1.1, 0, .2, E - .5); M.storkClatter(a, 1, 0); b.at(1.1, 1.0, -.6, PI * .7); M.storkFly(b, .05, 1, 1.9); look(.1, 1.7, 7.4, .15, 1.45, 0); }
+		step = () => {};
+	},
+	// All looks of one animal beside each other.
+	async row(name) {
+		const R = { deer: [['stag', '', '_dark', '_pale', '_white'], 1.9, M.deerStand], deer_winter: [['stag', '_winter', '_dark_winter', '_pale_winter', '_white_winter'], 1.9, M.deerStand], hinds: [['hind', '', '_dark', '_pale', '_white'], 1.6, M.deerStand], young: [['', 'buck', 'buck_dark', 'fawn', 'fawn_dark', 'fawn_pale', 'fawn_white'], 1.5, M.deerStand],
+			bear: [['bear', '', '_cinnamon', '_black', '_spirit'], 2.2, a => M.bearWalk(a, .3)], squirrel: [['squirrel', '', '_winter', '_gray', '_gray_winter', '_black', '_white'], .62, M.squirrelEat], hedgehog: [['hedgehog', '', '_blond', '_dark', '_white'], .62, a => M.hedgehogWalk(a, .2)],
+			birds: [['', 'great_tit', 'goldfinch', 'chaffinch', 'chaffinch_female', 'sparrow', 'sparrow_female'], .4, M.songbirdStand], birds2: [['', 'blackbird', 'blackbird_female', 'cardinal', 'cardinal_female', 'bullfinch', 'bullfinch_female'], .4, M.songbirdStand],
+			goose: [['goose', '', '_canada', '_barnacle', '_snow'], 1.1, M.gooseStand], goose_fly: [['goose', '', '_canada', '_barnacle', '_snow'], 2.6, a => M.gooseFly(a, .03)], owl: [['barn_owl', '', '_dark', '_white'], .6, a => M.owlSit(a, 0, 0)], owl_fly: [['barn_owl', '', '_dark', '_white'], 1.9, a => M.owlFly(a, .06, 1, 2.9, -.35)], stork: [['stork', '', '_black'], 1.3, a => M.storkClatter(a, 1, 0)] }[name];
+		const [[base, ...skins], gap, pose] = R, wide = gap * skins.length; world('summer', { seed: 31, fov: name === 'owl' || name === 'stork' ? 34 : name[0] === 'b' && name[1] === 'i' ? 13 : 20, tufts: 0, trees: 20, free: (x, z, m) => z > -14 });
+		for (let i = 0; i < skins.length; i++) { const [, n, k] = base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white)?)$/); const a = await add(n, k); a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, 0); }
+		const d = wide * 1.75; look(0, d * .2, d, 0, wide * .11, 0); step = () => {};
+	},
+};
+window.shot = async (n, arg) => { await shots[n](arg); };
+window.frame = t => { step(t); herd.forEach(a => a.settle()); gl.render(scene, cam); };
+window.ready = true;
+// How far a standing foot slips, in blocks, at worst: must stay near zero.
+window.slip = async (name, move, speed) => { world('summer'); const a = await add(name); let worst = 0; const last = {};
+	for (let i = 0; i < 400; i++) { const t = i / 100; a.at(t * speed, 0, 0, E); M[move](a, t, speed); a.root.updateMatrixWorld(true);
+		for (const l of ['left_hind', 'left_front', 'right_hind', 'right_front']) { const p = a.p[l + '_foot'].getWorldPosition(new T.Vector3()), low = p.y < a.scale * (24 - a.stand(l)[1]) / 16 + .004; if (low && last[l]) worst = Math.max(worst, Math.abs(p.x - last[l].x)); last[l] = low ? p : null; } }
+	return worst; };

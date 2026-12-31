@@ -7748,6 +7748,630 @@
     ]
    },
    {
+    "id": "deer",
+    "parent": "spot",
+    "icon": "minecraft:wheat",
+    "frame": "task",
+    "title": "It Heard You First",
+    "description": "Watch a red deer through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:apple",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/deer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "deer_roar",
+    "parent": "deer",
+    "icon": "minecraft:oak_leaves",
+    "frame": "goal",
+    "title": "The King of the Clearing",
+    "description": "Stand close while a stag roars in fall",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/roar"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bear",
+    "parent": "deer",
+    "icon": "minecraft:sweet_berries",
+    "frame": "goal",
+    "title": "The Biggest Nose in the Woods",
+    "description": "Watch a brown bear through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/bear"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bear_fish",
+    "parent": "bear",
+    "icon": "minecraft:salmon",
+    "frame": "goal",
+    "title": "Salmon for One",
+    "description": "See a brown bear catch its supper",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/fishing"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "bear_den",
+    "parent": "bear",
+    "icon": "minecraft:mossy_cobblestone",
+    "frame": "challenge",
+    "title": "Do Not Disturb Until Spring",
+    "description": "Find a bear that sleeps in its den in winter",
+    "reward": [
+     {
+      "item": "minecraft:honey_bottle",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/den"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "squirrel",
+    "parent": "spot",
+    "icon": "minecraft:spruce_sapling",
+    "frame": "task",
+    "title": "Nuts to You",
+    "description": "Watch a squirrel through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:oak_sapling",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/squirrel"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "squirrel_nut",
+    "parent": "squirrel",
+    "icon": "minecraft:oak_sapling",
+    "frame": "goal",
+    "title": "It Will Forget Where",
+    "description": "See a squirrel bury a nut",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/nut"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hedgehog",
+    "parent": "squirrel",
+    "icon": "minecraft:dead_bush",
+    "frame": "task",
+    "title": "Rush Hour in the Garden",
+    "description": "Watch a hedgehog through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:beetroot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/hedgehog"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hedgehog_curl",
+    "parent": "hedgehog",
+    "icon": "minecraft:cactus",
+    "frame": "goal",
+    "title": "Not Today",
+    "description": "Make a hedgehog roll up",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/curl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hedgehog_guard",
+    "parent": "hedgehog",
+    "icon": "minecraft:wheat_seeds",
+    "frame": "goal",
+    "title": "Paid in Slugs",
+    "description": "Let a hedgehog look after your field",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 48
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/guarded"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songbird",
+    "parent": "spot",
+    "icon": "minecraft:feather",
+    "frame": "task",
+    "title": "Something in the Leaves",
+    "description": "Watch a songbird through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:wheat_seeds",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/songbird"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songbirds",
+    "parent": "songbird",
+    "icon": "minecraft:jukebox",
+    "frame": "goal",
+    "title": "A Quintet in the Oak",
+    "description": "Watch five different songbirds through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/songbird"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "songbirds_all",
+    "parent": "songbirds",
+    "icon": "minecraft:music_disc_cat",
+    "frame": "challenge",
+    "title": "The Whole Choir",
+    "description": "Watch all ten songbirds through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:music_disc_relic",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:cookie",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/songbird"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "goose",
+    "parent": "songbird",
+    "icon": "minecraft:feather",
+    "frame": "task",
+    "title": "Honk",
+    "description": "Watch a wild goose through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:wheat",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/wild_goose"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "geese",
+    "parent": "goose",
+    "icon": "minecraft:compass",
+    "frame": "goal",
+    "title": "South, and Don't Dawdle",
+    "description": "See a flock of geese cross the sky",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/flock"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "barn_owl",
+    "parent": "songbird",
+    "icon": "minecraft:hay_block",
+    "frame": "goal",
+    "title": "Two Black Eyes in the Barn",
+    "description": "Watch a barn owl through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:hay_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/barn_owl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stork",
+    "parent": "songbird",
+    "icon": "minecraft:brick",
+    "frame": "goal",
+    "title": "Good Luck on the Roof",
+    "description": "Watch a stork through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/stork"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "wild_all",
+    "parent": "bear_den",
+    "icon": "minecraft:spyglass",
+    "frame": "challenge",
+    "title": "They Know Your Footsteps",
+    "description": "Watch all eight of the wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/deer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/bear"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/squirrel"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/hedgehog"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "spot/songbird"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "spot/wild_goose"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "spot/barn_owl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     },
+     {
+      "stats": [
+       "spot/stork"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "7_"
+     }
+    ]
+   },
+   {
+    "id": "looks",
+    "parent": "deer",
+    "icon": "minecraft:leather",
+    "frame": "goal",
+    "title": "No Two Alike",
+    "description": "Watch ten different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "look_rare",
+    "parent": "looks",
+    "icon": "minecraft:white_wool",
+    "frame": "challenge",
+    "title": "Ghost of the Forest",
+    "description": "Watch a white animal or a spirit bear through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "rare_look"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "looks_all",
+    "parent": "look_rare",
+    "icon": "minecraft:painting",
+    "frame": "challenge",
+    "title": "Someone Should Paint This",
+    "description": "Watch 20 different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 20,
+      "steps": 20,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "geese_all",
+    "parent": "goose",
+    "icon": "minecraft:egg",
+    "frame": "goal",
+    "title": "Birds of Four Feathers",
+    "description": "Watch a greylag, a Canada, a barnacle and a snow goose through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/wild_goose_greylag"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_canada"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_barnacle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "look/wild_goose_snow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
     "id": "ride_pig",
     "parent": null,
     "icon": "minecraft:carrot_on_a_stick",

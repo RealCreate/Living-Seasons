@@ -3,6 +3,25 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.92.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Eight wild animals and birds live by the seasons**, with their own movements and recorded voices:
+  - Deer in herds, with fawns in spring and stags that roar in fall.
+  - Bears that fish for salmon and sleep in a den all winter.
+  - Squirrels that run up trees and bury nuts. Some nuts grow into trees.
+  - Hedgehogs that look after your crops and roll up when scared.
+  - Ten songbirds: robin, blue tit, great tit, chaffinch, bullfinch, blackbird, goldfinch, cardinal, sparrow and swallow. Each has its own song.
+  - Wild geese that cross the sky in a V in fall and spring.
+  - Barn owls that sleep on your hay and hunt at night.
+  - Storks that nest on village roofs and make families happier.
+- **They come in many looks**: 25 coats, from cinnamon and black bears to Canada and snow geese and black storks. A few are very rare, like a white stag or a spirit bear. Young ones take the coat of a parent.
+- **Birds sing in the woods**, most of all on spring mornings.
+- They have a spawn limit of their own, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` and `birdsong` switch them off.
+- 22 new advancements, and a new guide page.
+
 ## 1.91.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

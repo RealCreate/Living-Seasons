@@ -59,7 +59,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			number("leafParticleMultiplier", 0, 20, 1, SettingsScreen::times), flag("blizzardFog"),
 			flag("seasonDial"), flag("seasonDialPinned"),
 			choice("seasonDialSize", "small", "medium", "large"), flag("compassRing"), flag("runestonesOnMaps"), flag("distantSeasons"),
-			flag("placeTitles"), flag("ownMusic"), flag("storyVoice"), flag("storySubtitles"), flag("bossBars"), flag("leaderboardPinned"),
+			flag("placeTitles"), flag("ownMusic"), flag("birdsong"), flag("storyVoice"), flag("storySubtitles"), flag("bossBars"), flag("leaderboardPinned"),
 			flag("tradingStyle"), flag("advancementStyle"));
 		worldPart = true;
 		list.addHeader(text(guest() ? "seasons.server" : "seasons"));
@@ -72,7 +72,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			flag("avalanches"), flag("blizzards"),
 			flag("thinIce"), flag("meltwaterAndFloods"),
 			flag("winterStopsGrowth"), flag("seasonalCrops"),
-			flag("seasonalAnimals"), flag("seasonalMobs"),
+			flag("wildAnimals"), flag("seasonalAnimals"), flag("seasonalMobs"),
 			flag("biomeEvents"), flag("terrainEffects"),
 			flag("pondsDryInSummer"), flag("wildfires"),
 			number("dryLightningChancePerHour", 0, 50, 0.01, SettingsScreen::percent), flag("burnedGroundRegrows"));

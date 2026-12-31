@@ -1,0 +1,29 @@
+package net.livingseasons.wild;
+
+import net.livingseasons.LivingSeasons;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+
+/** Recordings of real animals, cut by tools/animals/game_sounds.py. The numbers are how many blocks they carry, the same as in sounds.json. */
+public final class WildSounds {
+	public static final SoundEvent DEER_ROAR = sound("deer.roar", 80), DEER_BARK = sound("deer.bark", 40);
+	public static final SoundEvent BEAR_GROWL = sound("bear.growl", 16), BEAR_ROAR = sound("bear.roar", 32), BEAR_SNORE = sound("bear.snore", 12);
+	public static final SoundEvent SQUIRREL_CHATTER = sound("squirrel.chatter", 24), SQUIRREL_EAT = sound("squirrel.eat", 10);
+	public static final SoundEvent HEDGEHOG_SNUFFLE = sound("hedgehog.snuffle", 10), HEDGEHOG_HUFF = sound("hedgehog.huff", 12);
+	public static final SoundEvent GOOSE_HONK = sound("goose.honk", 90), CANADA_GOOSE_HONK = sound("canada_goose.honk", 90);
+	public static final SoundEvent OWL_SCREECH = sound("barn_owl.screech", 48), OWL_CALL = sound("barn_owl.call", 32);
+	public static final SoundEvent STORK_CLATTER = sound("stork.clatter", 56);
+	public static final SoundEvent LEAVES = sound("leaves", 12);
+
+	private WildSounds() {
+	}
+
+	static SoundEvent sound(String name, float range) {
+		var id = LivingSeasons.id("wild." + name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createFixedRangeEvent(id, range));
+	}
+
+	static void init() {
+	}
+}
