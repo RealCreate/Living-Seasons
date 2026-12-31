@@ -1,0 +1,24 @@
+{
+  "values": [
+    "livingseasons:cart",
+    "livingseasons:ship",
+    "livingseasons:cage",
+    "livingseasons:wreath",
+    "livingseasons:light_string",
+    "livingseasons:guard",
+    "livingseasons:ally",
+    "livingseasons:marauder",
+    "livingseasons:boss_prop",
+    "livingseasons:thorn_stag",
+    "livingseasons:cinder_giant",
+    "livingseasons:hollow_reaper",
+    "livingseasons:frost_matriarch",
+    "livingseasons:elder_dragon",
+    "livingseasons:elder_bolt",
+    "livingseasons:cannonball",
+    {
+      "id": "livingseasons:way_door",
+      "required": false
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import java.util.function.Consumer;
  * How a pipe is set, and also what a coffer may hold. Most of its places only show things: a click with something in the hand writes it
  * down there and leaves it in the hand.
  */
+@IPNIgnore
 public class PipeMenu extends AbstractContainerMenu {
 	/** What the page is about. A coffer has no pipe. */
 	public record Opening(int kind, int open) {

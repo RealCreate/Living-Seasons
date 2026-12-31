@@ -100,6 +100,10 @@ dependencies {
 	clientCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 	clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	clientCompileOnly "maven.modrinth:jade:${project.jade_version}"
+	// Lootr gives every player their own loot. Inventory Profiles Next and Mouse Tweaks only read our annotations.
+	compileOnly "maven.modrinth:lootr:${project.lootr_version}"
+	compileOnly "maven.modrinth:inventory-profiles-next:${project.inventory_profiles_version}"
+	clientCompileOnly "maven.modrinth:mouse-tweaks:${project.mouse_tweaks_version}"
 	// Season colors and runestones on the maps of other mods. Each has a part that we need in a jar inside its own.
 	clientCompileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
 	clientCompileOnly "maven.modrinth:xaeros-world-map:${project.xaero_world_map_version}"
