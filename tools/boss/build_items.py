@@ -135,6 +135,21 @@ def pictures():
     i = Icon("frozen_candle")
     i.fill((np.abs(i.x - 8) < 2.6) & (i.y > 6) & (i.y < 13), ICE).disc(8, 13, 5, 1.6, ("6b7f96", "9fb4c8", "dcecf7")).line((8, 5.6), (8, 1.8), 2.8, ("6fe0ff", "b6f4ff", "ffffff"), 0.8).dots("ffffff", (6, 7), (6, 8)).dots("effbff", (5, 10), (10, 9)).save("123a5c")
 
+    # The harvest feast.
+    ROAST = ("7a3a12", "a9571c", "d6852c", "f3b75a", "ffe0a0")
+    i = Icon("feast_turkey").disc(8, 12.4, 7, 2, ("8a5a1c", "c8902e", "ffe08a")).disc(8, 8.4, 5.4, 4.2, ROAST).disc(4.4, 9.8, 2.2, 1.8, ROAST).disc(11.8, 9.8, 2.2, 1.8, ROAST)
+    i.line((4, 7.2), (2, 3.6), 1.4, ("cdbb98", "fff6e0")).line((12, 7.2), (14, 3.6), 1.4, ("cdbb98", "fff6e0"))
+    i.dots("fff2c8", (6, 5), (7, 5), (5, 6)).dots("6cab4a", (3, 12), (12, 12), (5, 13), (10, 13)).dots("d8342a", (4, 12), (11, 12)).save()
+    i = Icon("feast_pie")
+    i.fill((i.y > 8) & (i.y < 13.4) & (np.abs(i.x - 8) < 7.4 - 0.34 * (i.y - 8)), ("8a4d18", "b86f26", "dda04a")).disc(8, 7.6, 7, 3.6, ("b86f26", "e0a04c", "f6cd84")).disc(8, 7.3, 5.4, 2.4, ("c8540e", "ea7a1a", "ff9e34")).disc(8, 6, 2.2, 1.3, ("d9cbb4", "fff8ea", "ffffff"))
+    i.dots("b8480a", (4, 7), (11, 8), (6, 9)).dots("ffffff", (8, 4)).save()
+    i = Icon("feast_corn").line((3.4, 12.8), (12, 4.2), 5.2, ("c8860c", "f0b41e", "ffd94a", "fff09a"), 3.4)
+    for x in range(16):
+        for y in range(16):
+            if i.on[y, x] and (x + 2 * y) % 5 == 0:
+                i.rgb[y, x] = hexes("b8780a")[0]
+    i.line((2.4, 13.8), (8.6, 11.6), 2.2, LEAF, 0.8).line((2.4, 13.8), (4.4, 7.4), 2.2, LEAF, 0.8).dots("fffbe0", (8, 6), (9, 6), (9, 7), (8, 7)).dots("fff0b0", (10, 7)).save()
+
     # Weapons.
     def lance(i, k):
         i.line((3.5 * k, 3.5 * k), (i.n - 1.5, i.n - 1.5), 2.2, BARK)
@@ -159,7 +174,7 @@ def pictures():
     i.disc(10.4, 5.6, 4, None, ICE).line((9, 3), (5.6, 1.6), 2, ICE, 0.8).line((13, 7), (14.4, 10.6), 2, ICE, 0.8).line((12, 4), (14.8, 1.2), 2.4, ICE, 0.8).disc(7.6, 8.4, 1.6, None, GOLD).dots("ffffff", (8, 4), (9, 3), (9, 4)).save("123a5c")
 
     # Eggs, in the colors of each boss.
-    for name, a, b in (("thorn_stag", BARK, BLOOM), ("cinder_giant", ROCK, FIRE), ("hollow_reaper", DEAD, SOUL), ("frost_matriarch", ("4a5f7c", "738cab", "aec3d9"), ICE)):
+    for name, a, b in (("thorn_stag", BARK, BLOOM), ("cinder_giant", ROCK, FIRE), ("hollow_reaper", ("6a3514", "8f4d1e", "b86a28"), GOLD), ("frost_matriarch", ("4a5f7c", "738cab", "aec3d9"), ICE)):
         i = Icon(name + "_spawn_egg")
         egg = ((i.x - 8) / (4.9 - 0.12 * (8 - i.y))) ** 2 + ((i.y - 8.6) / 6) ** 2 <= 1
         i.fill(egg, a)
@@ -223,6 +238,8 @@ def files(names):
                 "description": {"translate": f"enchantment.{NS}.{rune}"}, "supported_items": f"#{NS}:holds_{what}_legends", "weight": 1, "max_level": 3,
                 "min_cost": linear(60, 10), "max_cost": linear(120, 10), "anvil_cost": 8, "slots": ["mainhand" if what == "weapon" else "armor"],
                 "exclusive_set": f"#{NS}:legendary"})
+    for name in ("feast_turkey", "feast_pie", "feast_corn"):
+        item(name)
     write(ASSETS / "models/item/thornlance_in_hand.json", {"parent": "minecraft:item/spear_in_hand", "textures": {"layer0": f"{NS}:item/thornlance_in_hand"}})
     write(ASSETS / "items/thornlance.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": f"{NS}:item/thornlance"}}],
@@ -268,7 +285,7 @@ def files(names):
     path = ASSETS / "lang/en_us.json"
     lang = json.loads(path.read_text())
     for k, v in names.items():
-        lang[k if k.startswith(("livingseasons.", "death.")) else k.replace(".", f".{NS}.", 1)] = v
+        lang[k if k.startswith(("livingseasons.", "death.", "subtitles.")) else k.replace(".", f".{NS}.", 1)] = v
     text = path.read_text()
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + ("\n" if text.endswith("\n") else ""))
 
@@ -277,23 +294,23 @@ NAMES = {
     "structure.season_circle": "Season Circle",
     "livingseasons.circle_map": "Map to a Season Circle",
     "livingseasons.lore.beasts": "Four Beasts",
-    "livingseasons.lore.beasts.text": "\"Before there were stones, we thanked every season where it came out of the ground. A wreath in spring, a bowl of embers in summer, a sheaf in fall, a candle in winter. Then it stood before us, a stag or a giant, a reaper or a mother of ice, and it was glad to be seen.\"\n\"The houses did not call them to thank them. They called them to keep them. Nobody has brought anything since. I would not go there without a sword.\"",
+    "livingseasons.lore.beasts.text": "\"Before there were stones, we thanked every season where it came out of the ground. A wreath in spring, a bowl of embers in summer, a sheaf in fall, a candle in winter. Then it stood before us, a stag or a giant, a great bird or a mother of ice, and it was glad to be seen.\"\n\"The houses did not call them to thank them. They called them to keep them. Nobody has brought anything since. I would not go there without a sword.\"",
     "livingseasons.lore.beasts.lost": "Left on an altar in the middle of an old stone circle. The clans know where they stand: beat one of their armies.",
-    "entity.thorn_stag": "Thorn Stag", "entity.cinder_giant": "Cinder Giant", "entity.hollow_reaper": "Hollow Reaper", "entity.frost_matriarch": "Frost Matriarch", "entity.boss_prop": "Wrath of the Season",
-    "item.thorn_stag_spawn_egg": "Thorn Stag Spawn Egg", "item.cinder_giant_spawn_egg": "Cinder Giant Spawn Egg", "item.hollow_reaper_spawn_egg": "Hollow Reaper Spawn Egg", "item.frost_matriarch_spawn_egg": "Frost Matriarch Spawn Egg",
+    "entity.thorn_stag": "Thorn Stag", "entity.cinder_giant": "Cinder Giant", "entity.hollow_reaper": "Harvestwing", "entity.frost_matriarch": "Frost Matriarch", "entity.boss_prop": "Wrath of the Season",
+    "item.thorn_stag_spawn_egg": "Thorn Stag Spawn Egg", "item.cinder_giant_spawn_egg": "Cinder Giant Spawn Egg", "item.hollow_reaper_spawn_egg": "Harvestwing Spawn Egg", "item.frost_matriarch_spawn_egg": "Frost Matriarch Spawn Egg",
     "item.living_thorn": "Living Thorn", "item.living_thorn.tip": "Left by the Thorn Stag. For its legendary runes and weapon",
     "item.ember_slag": "Ember Slag", "item.ember_slag.tip": "Left by the Cinder Giant. For its legendary runes and weapon",
-    "item.hollow_wood": "Hollow Wood", "item.hollow_wood.tip": "Left by the Hollow Reaper. For its legendary runes and weapon",
+    "item.hollow_wood": "Hollow Wood", "item.hollow_wood.tip": "Left by the Harvestwing. For its legendary runes and weapon",
     "item.eternal_ice": "Eternal Ice", "item.eternal_ice.tip": "Left by the Frost Matriarch. For its legendary runes and weapon",
     "item.thornheart": "Thornheart", "item.thornheart.tip": "Still beats. Makes a Thornlance, and makes it stronger",
     "item.cinderheart": "Cinderheart", "item.cinderheart.tip": "Never cools. Makes a Cinder Axe, and makes it stronger",
-    "item.hollowheart": "Hollowheart", "item.hollowheart.tip": "Whispers. Makes a Reaper's Scythe, and makes it stronger",
+    "item.hollowheart": "Hollowheart", "item.hollowheart.tip": "Whispers. Makes a Harvest Scythe, and makes it stronger",
     "item.frostheart": "Frostheart", "item.frostheart.tip": "Never melts. Makes a Frost Tusk, and makes it stronger",
     "item.blossom_wreath": "Blossom Wreath", "item.blossom_wreath.tip": "An offering for a season circle, in spring",
     "item.ember_bowl": "Ember Bowl", "item.ember_bowl.tip": "An offering for a season circle, in summer",
     "item.harvest_sheaf": "Harvest Sheaf", "item.harvest_sheaf.tip": "An offering for a season circle, in fall",
     "item.frozen_candle": "Frozen Candle", "item.frozen_candle.tip": "An offering for a season circle, in winter",
-    "item.thornlance": "Thornlance", "item.cinder_axe": "Cinder Axe", "item.reaper_scythe": "Reaper's Scythe", "item.frost_tusk": "Frost Tusk",
+    "item.thornlance": "Thornlance", "item.cinder_axe": "Cinder Axe", "item.reaper_scythe": "Harvest Scythe", "item.frost_tusk": "Frost Tusk",
     "livingseasons.weapon.thorn_stag": "Bramble · Level %s", "livingseasons.weapon.thorn_stag.tip": "Roots hold what it hits",
     "livingseasons.weapon.cinder_giant": "Eruption · Level %s", "livingseasons.weapon.cinder_giant.tip": "Every fourth blow bursts into fire",
     "livingseasons.weapon.hollow_reaper": "Harvest · Level %s", "livingseasons.weapon.hollow_reaper.tip": "Every kill heals you and withers those around it",
@@ -316,17 +333,27 @@ NAMES = {
     "livingseasons.boss.thorn_stag.title": "Root and Crown of Spring", "livingseasons.boss.cinder_giant.title": "The Summer That Never Ended", "livingseasons.boss.hollow_reaper.title": "It Comes for the Harvest", "livingseasons.boss.frost_matriarch.title": "Mother of the Long Night",
     "livingseasons.boss.thorn_stag.stage1": "Its roots go deeper", "livingseasons.boss.thorn_stag.stage2": "The whole wood is angry",
     "livingseasons.boss.cinder_giant.stage1": "Its heart burns hotter", "livingseasons.boss.cinder_giant.stage2": "The mountain wakes",
-    "livingseasons.boss.hollow_reaper.stage1": "The fog grows thicker", "livingseasons.boss.hollow_reaper.stage2": "It has come for you",
+    "livingseasons.boss.hollow_reaper.stage1": "The leaves blow thicker", "livingseasons.boss.hollow_reaper.stage2": "Its whole tail burns",
     "livingseasons.boss.frost_matriarch.stage1": "The cold bites", "livingseasons.boss.frost_matriarch.stage2": "The longest night begins",
     "livingseasons.boss.thorn_stag.bloom": "Flowers feed it. Cut them down!", "livingseasons.boss.thorn_stag.stunned": "It ran into the stone. Strike now!",
     "livingseasons.boss.cinder_giant.heat": "Its heart opens. Hide behind a stone!", "livingseasons.boss.cinder_giant.cooled": "Its rock has gone cold. Strike now!",
-    "livingseasons.boss.hollow_reaper.harvest": "It draws you in. Run!", "livingseasons.boss.hollow_reaper.fog": "Only one of them is real. Look for the light in its eyes", "livingseasons.boss.hollow_reaper.found": "You found it. Strike now!",
+    "livingseasons.boss.hollow_reaper.harvest": "It draws you in. Run!", "livingseasons.boss.hollow_reaper.fog": "Only one of them is real. Look for the tail that glows", "livingseasons.boss.hollow_reaper.found": "You found it. Strike now!",
     "livingseasons.boss.frost_matriarch.blizzard": "A blizzard! Stay close to a fire",
     "death.attack.livingseasons.season_wrath": "%1$s fell to the %2$s", "death.attack.livingseasons.season_wrath.player": "%1$s fell to the %2$s",
-    "livingseasons.viewer.from.legendary_rune": "The four season bosses leave them: the Thorn Stag in spring, the Cinder Giant in summer, the Hollow Reaper in fall and the Frost Matriarch in winter. Nothing stands in for them at the rune table.",
+    "livingseasons.viewer.from.legendary_rune": "The four season bosses leave them: the Thorn Stag in spring, the Cinder Giant in summer, the Harvestwing in fall and the Frost Matriarch in winter. Nothing stands in for them at the rune table.",
     "livingseasons.viewer.from.season_material": "Its season boss leaves it, more with every win. Call the boss with an offering at a season circle.",
     "livingseasons.viewer.from.season_heart": "Its season boss leaves one with the first win, and more with later ones. It makes a season weapon at a smithing table, and makes that weapon stronger.",
     "livingseasons.viewer.from.season_altar": "Stands in the middle of every season circle, from about 2,000 blocks from the start. It can't be mined.",
+    "item.feast_turkey": "Golden Harvest Turkey",
+    "item.feast_turkey.tip": "Heals and guards you and every player at your table",
+    "item.feast_pie": "Harvest Pie",
+    "item.feast_pie.tip": "You and every player at your table dig faster",
+    "item.feast_corn": "Buttered Corn",
+    "item.feast_corn.tip": "You and every player at your table run faster",
+    "livingseasons.feast.shared": "%s shares the harvest feast with you",
+    "subtitles.livingseasons.entity.harvestwing.gobble": "Harvestwing gobbles",
+    "subtitles.livingseasons.entity.young_turkey.gobble": "Young turkey gobbles",
+    "livingseasons.viewer.from.season_feast": "The Harvestwing leaves it in fall, more with every win. Eat it, and everyone within 8 blocks gets the same good of it.",
     "livingseasons.viewer.rune.legendary": "Dust can't stand in for a legendary rune",
 }
 

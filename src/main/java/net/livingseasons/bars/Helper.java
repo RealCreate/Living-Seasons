@@ -7,7 +7,7 @@ import net.livingseasons.halls.House;
  * textures/gui/bars/marks.png, which tools/bars/build_bars.py draws.
  */
 public enum Helper {
-	FLOWER(false), CROW(false), SHARDLING(true), CRYSTAL(true), PHANTOM(true),
+	FLOWER(false), TURKEY(false), SHARDLING(true), CRYSTAL(true), PHANTOM(true),
 	GUARD_THORN(true), GUARD_CINDER(true), GUARD_HOLLOW(true), GUARD_FROST(true), GUARD_CLOSED(true),
 	RAIDER_THORN(true), RAIDER_CINDER(true), RAIDER_HOLLOW(true), RAIDER_FROST(true),
 	CAPTAIN_THORN(true), CAPTAIN_CINDER(true), CAPTAIN_HOLLOW(true), CAPTAIN_FROST(true),
@@ -15,7 +15,7 @@ public enum Helper {
 
 	private static final Helper[] ALL = values();
 
-	/** Whether it is gone only when somebody beats it. Flowers wither and crows fly into walls. */
+	/** Whether it is gone only when somebody beats it. Flowers wither, and young turkeys run off after a while. */
 	final boolean fights;
 
 	Helper(boolean fights) {

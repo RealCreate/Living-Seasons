@@ -1,1 +1,1 @@
-{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"livingseasons:hollowheart"},"title":"You Reap What It Sows","description":"Beat the Hollow Reaper","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}
+{"parent":"livingseasons:wrath/boss","display":{"icon":{"id":"livingseasons:hollowheart"},"title":"Talk Turkey","description":"Beat the Harvestwing","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}
