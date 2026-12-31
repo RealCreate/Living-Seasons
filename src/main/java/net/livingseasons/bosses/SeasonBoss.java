@@ -256,7 +256,7 @@ public abstract class SeasonBoss extends Monster {
 			bar(players);
 			List<BossProp> called = level.getEntitiesOfClass(BossProp.class, getBoundingBox().inflate(64), p -> p.helps(this));
 			helpers.look(Helper.FLOWER, called.stream().filter(p -> p.kind() == BossProp.Kind.FLOWER).toList());
-			helpers.look(Helper.CROW, called.stream().filter(p -> p.kind() == BossProp.Kind.CROW).toList());
+			helpers.look(Helper.TURKEY, called.stream().filter(p -> p.kind() == BossProp.Kind.TURKEY).toList());
 			helpers.tell(false);
 		}
 		if (getTarget() == null || !(getTarget() instanceof ServerPlayer now) || !players.contains(now) || tickCount % 200 == 0) {

@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -28,6 +27,7 @@ final class Look {
 	private final TestServerContext server;
 	private final List<WildAnimal> cast = new ArrayList<>();
 	private BlockPos wood, spot;
+	private Runnable later = () -> { };
 	/** From the spot to the camera, and to its left. */
 	private Vec3 front, left;
 
@@ -44,7 +44,7 @@ final class Look {
 		context.getInput().resizeWindow(WIDE, HIGH);
 		context.getInput().pressKey(InputConstants.KEY_F1);
 		cmd("gamerule spawn_mobs false");
-		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(BiomeTags.IS_FOREST), p.blockPosition(), 3000, 32, 64).getFirst());
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.FOREST) || b.is(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST), p.blockPosition(), 6000, 32, 64).getFirst());
 		go(wood, 20);
 		context.waitTicks(200);
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
@@ -59,7 +59,7 @@ final class Look {
 			});
 			add(WildAnimals.DEER, 3.2, -3, -80, a -> a.setKind(Deer.HIND));
 		});
-		scene("roar", "fall 4", 1200, 4, 5.5, 1.1, () -> add(WildAnimals.DEER, 0, 0, 60, a -> a.act(Deer.ROAR, 0)));
+		scene("roar", "fall 4", 1200, 4, 5.5, 1.1, () -> add(WildAnimals.DEER, 0, 0, 60, a -> later = () -> a.act(Deer.ROAR, 0)));
 		scene("bear", "summer 4", 2200, 4, 6, 1.4, () -> {
 			add(WildAnimals.BEAR, 0.5, 0, 50, a -> { });
 			add(WildAnimals.BEAR, -1.8, 0.9, 30, a -> a.setAge(-20000));
@@ -74,18 +74,19 @@ final class Look {
 			add(WildAnimals.HEDGEHOG, 0.35, 0.1, 50, a -> { });
 			add(WildAnimals.HEDGEHOG, -0.45, -0.2, 0, a -> a.act(Hedgehog.CURL, 0));
 		});
-		scene("songbirds", "winter 4", 2200, 2, 2.3, 1.35, () -> {
-			for (int i = -1; i <= 1; i++) {
-				BlockPos p = BlockPos.containing(at(i, 0));
-				WildTest.on(server, s -> s.level().setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState()));
-			}
-			for (int i = 0; i < 3; i++) {
+		scene("songbirds", "winter 4", 2200, 2, 2.7, 1.75, () -> {
+			Direction along = Direction.getApproximateNearest(left);
+			WildTest.on(server, s -> {
+				for (int i = -2; i <= 2; i++) {
+					s.level().setBlockAndUpdate(spot.relative(along, i), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, along.getAxis()));
+				}
+				return 0;
+			});
+			for (int i = 0; i < 4; i++) {
 				int n = i;
-				add(WildAnimals.SONGBIRD, (i - 1) * 0.62, 0, new int[]{40, -20, -60}[i], a -> {
+				add(WildAnimals.SONGBIRD, 0, 0, new int[]{35, 60, -20, -50}[i], a -> {
 					a.setKind(n);
-					Vec3 v = a.position();
-					BlockPos post = BlockPos.containing(at(n - 1, 0));
-					a.setPos(post.getX() + 0.5, post.getY() + 1, post.getZ() + 0.5);
+					a.setPos(Vec3.atBottomCenterOf(spot).add(0, 1, 0).add(Vec3.atLowerCornerOf(along.getUnitVec3i()).scale(n * 0.62 - 0.93)));
 					if (n == 0) {
 						a.act(Songbird.SING, 0);
 					}
@@ -95,6 +96,79 @@ final class Look {
 		den();
 		geese();
 		village();
+		film("film_deer", "summer 4", 5, 9, 1.8, 110, () -> {
+			for (int i = 0; i < 5; i++) {
+				int n = i;
+				add(WildAnimals.DEER, 9 + i * 1.6 - (i == 4 ? 3 : 0), -1.5 + (i * 37 % 5) * 0.7, 90, a -> {
+					a.setNoAi(false);
+					a.setKind(n == 1 ? Deer.STAG : Deer.HIND);
+					if (n == 4) {
+						a.setAge(-20000);
+					}
+				});
+			}
+		}, t -> {
+			for (int i = 0; i < cast.size() && (t == 0 || t == 62); i++) {
+				Vec3 to = cast.get(i).position().add(left.scale(t == 0 ? 11 : 26));
+				cast.get(i).getNavigation().moveTo(to.x, to.y, to.z, t == 0 ? 0.72 : 1.7);
+			}
+		});
+		film("film_bear", "fall 4", 4, 7.5, 1.6, 150, () -> add(WildAnimals.BEAR, 5, -0.5, 90, a -> a.setNoAi(false)), t -> {
+			WildAnimal b = cast.getFirst();
+			if (t == 0) {
+				Vec3 to = b.position().add(left.scale(5.5));
+				b.getNavigation().moveTo(to.x, to.y, to.z, 0.68);
+			} else if (t == 85) {
+				b.getNavigation().stop();
+				b.act(Bear.RISE, 100);
+			}
+		});
+		film("film_squirrel", "summer 4", 3, 5, 1.2, 130, () -> add(WildAnimals.SQUIRREL, 0, 0, 90, a -> a.setNoAi(false)), t -> {
+			Squirrel q = (Squirrel) cast.getFirst();
+			if (t < 70) {
+				q.calm = 100;
+				if (t == 0) {
+					q.act(Squirrel.EAT, 30);
+				} else if (t > 30 && t % 10 == 0 && !q.isClimbing()) {
+					q.frightened((ServerLevel) q.level(), null);
+				}
+			}
+		});
+	}
+
+	/** A picture every tick. The camera stays, and turns after the first of the cast. */
+	private void film(String name, String season, int radius, double far, double up, int ticks, Runnable set, java.util.function.IntConsumer act) {
+		if (!name.matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("season set " + season, "time set 2200", "kill @e[type=!player]");
+		go(wood, 20);
+		WildTest.on(server, p -> {
+			find(p.level(), radius, far, up);
+			return 0;
+		});
+		set.run();
+		Vec3 from = Vec3.atBottomCenterOf(spot).add(front.scale(far)).add(0, up, 0), middle = Vec3.atBottomCenterOf(spot).add(0, up * 0.6, 0);
+		Vec3[] aim = {middle};
+		for (int i = -40; i < ticks; i++) {
+			int t = i;
+			WildTest.on(server, p -> {
+				if (t < 0) {
+					cast.forEach(a -> a.getNavigation().stop());
+				} else {
+					act.accept(t);
+				}
+				Vec3 who = cast.getFirst().position().add(0, up * 0.5, 0);
+				aim[0] = aim[0].lerp(middle.lerp(who, name.equals("film_squirrel") ? 1 : 0.35), 0.15);
+				look(p, from, aim[0]);
+				return 0;
+			});
+			context.waitTick();
+			if (t >= 0) {
+				context.takeScreenshot(TestScreenshotOptions.of(String.format("%s_%03d", name, t)).withSize(960, 540));
+			}
+		}
+		clear();
 	}
 
 	private void den() {
@@ -113,7 +187,11 @@ final class Look {
 				}
 				return 0;
 			});
-			add(WildAnimals.BEAR, 0, -0.6, 60, a -> a.act(Bear.SLEEP, 0));
+			add(WildAnimals.BEAR, 0, 0, 65, a -> {
+				Vec3 v = Vec3.atBottomCenterOf(spot).add(front.scale(-0.7));
+				a.setPos(v.x, spot.getY(), v.z);
+				a.act(Bear.SLEEP, 0);
+			});
 		});
 	}
 
@@ -132,7 +210,8 @@ final class Look {
 			for (int i = 0; i < 2; i++) {
 				int n = i;
 				add(WildAnimals.SQUIRREL, 0, 0, 0, a -> {
-					Direction d = Direction.getApproximateNearest(n == 0 ? front : left);
+					Direction d = Direction.getApproximateNearest(front.add(left.scale(0.1)));
+					d = n == 0 ? d : d.getClockWise().getUnitVec3().dot(front) > 0 ? d.getClockWise() : d.getCounterClockWise();
 					a.setPos(spot.getX() + 0.5 + d.getStepX() * 0.72, spot.getY() + 1.2 + n * 0.8, spot.getZ() + 0.5 + d.getStepZ() * 0.72);
 					a.setYRot(d.getOpposite().toYRot());
 					((Squirrel) a).go(n == 0 ? Squirrel.Way.UP : Squirrel.Way.DOWN);
@@ -159,8 +238,8 @@ final class Look {
 					return false;
 				}
 				Vec3 first = all.getFirst().position();
-				p.connection.teleport(first.x - 13, first.y - 7, first.z + 5, 0, 0);
-				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, first.add(0, -0.5, -4));
+				p.connection.teleport(first.x - 7, first.y - 9, first.z + 9, 0, 0);
+				p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, first.add(0, -0.5, -5));
 				return n > 8;
 			});
 			if (there) {
@@ -248,7 +327,11 @@ final class Look {
 
 	private void hold(int ticks, Consumer<ServerPlayer> camera) {
 		for (int i = 0; i < ticks; i++) {
+			int n = i;
 			WildTest.on(server, p -> {
+				if (n == ticks - 26) {
+					later.run();
+				}
 				cast.forEach(a -> a.setOnGround(true));
 				camera.accept(p);
 				return 0;
@@ -343,6 +426,7 @@ final class Look {
 		WildTest.on(server, p -> {
 			cast.forEach(WildAnimal::discard);
 			cast.clear();
+			later = () -> { };
 			return 0;
 		});
 	}

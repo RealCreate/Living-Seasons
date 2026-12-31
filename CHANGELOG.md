@@ -3,6 +3,16 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.90.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The fall boss is new: the Harvestwing**, a turkey as tall as a house with a tail of burning leaves. It takes the place of the Hollow Reaper. It pecks, beats its wings, leaps at you, shoots burning feathers and calls its flock. It still draws you in, and in a storm of leaves it still hides among false copies: look for the tail that glows.
+- **A harvest feast on top of the old loot:** a Golden Harvest Turkey, Harvest Pie and Buttered Corn. Everyone close by gets the good of a dish that one of you eats.
+- Runes, Hollow Wood, Hollowhearts, armor steps and wins stay as they are. The Reaper's Scythe is now called Harvest Scythe, and yours keeps its level.
+- A new battle song, a new boss bar with marks for the flock, and a voice from real turkeys.
+- Four new advancements.
+
 ## 1.89.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

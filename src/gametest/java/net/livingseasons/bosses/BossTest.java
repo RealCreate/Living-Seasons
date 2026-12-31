@@ -14,6 +14,7 @@ import net.livingseasons.skills.SkillData;
 import net.livingseasons.skills.Skills;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
@@ -48,8 +49,8 @@ public class BossTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
 	private static final String SCENES = System.getenv().getOrDefault("LS_SCENES", ".*");
 	private static final Pattern BIOME = Pattern.compile("^(?!.*(snow|frost|froz|cold|larch|taiga)).*(plains|meadow|flower|birch|maple|valley|steppe)");
-	/** When each act shows best. */
-	private static final int[][] MOMENTS = {{27, 38, 40, 24}, {26, 40, 70, 20}, {18, 75, 30, 45}, {24, 24, 50, 90}};
+	/** When each act shows best. The seventh is the second blow of the first act. */
+	private static final int[][] MOMENTS = {{27, 38, 40, 24}, {26, 40, 70, 20}, {18, 78, 34, 45, 28, 28, 41}, {24, 24, 50, 90}};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -111,7 +112,7 @@ public class BossTest implements FabricClientGameTest {
 				if (kind == BossKind.THORN_STAG) {
 					BossCalls.flowers(b, 3);
 				} else if (kind == BossKind.HOLLOW_REAPER) {
-					BossCalls.crows(b, 7);
+					BossCalls.turkeys(b, 7);
 				}
 			});
 			context.waitTicks(16);
@@ -200,16 +201,20 @@ public class BossTest implements FabricClientGameTest {
 					p.getInventory().clearContent();
 					offer(p, altar, kind);
 					use(bots[1].player(), altar, new ItemStack(BossItems.offering(kind)));
+					if (kind == BossKind.HOLLOW_REAPER) {
+						boss(s, altar).setNoGravity(true); // as an older version of the mod saved it
+					}
 					check(boss(s, altar).rank() == rank, "rank " + boss(s, altar).rank() + " instead of " + rank);
 					bots[1].player().getInventory().clearContent();
 				});
 				context.waitTicks(SeasonBoss.RISING + 10);
+				server.runOnServer(s -> check(kind != BossKind.HOLLOW_REAPER || boss(s, altar).act() == Harvestwing.LEAP || !boss(s, altar).isNoGravity(), "it still floats"));
 				// Both strike once every 12 ticks from close by, with what a strong sword does.
 				int ticks = 0;
 				float[] lost = new float[2];
 				while (ticks < 20 * 240) {
 					boolean over = server.computeOnServer(s -> {
-						var all = s.overworld().getEntitiesOfClass(SeasonBoss.class, new AABB(altar).inflate(60), b -> b.isAlive() && !(b instanceof HollowReaper r && r.isShade()));
+						var all = s.overworld().getEntitiesOfClass(SeasonBoss.class, new AABB(altar).inflate(60), b -> b.isAlive() && !(b instanceof Harvestwing w && w.isShade()));
 						if (all.isEmpty()) {
 							return true;
 						}
@@ -238,6 +243,9 @@ public class BossTest implements FabricClientGameTest {
 						check(p.getInventory().countItem(BossItems.material(kind)) == BossRewards.materials(rank), "materials of " + kind.id + ": " + p.getInventory().countItem(BossItems.material(kind)));
 						check(p.getInventory().countItem(BossItems.heart(kind)) == BossRewards.hearts(rank), "hearts of " + kind.id);
 						check(p.getInventory().countItem(Carving.GREATER) == 1, "a legendary rune from " + kind.id);
+						if (kind == BossKind.HOLLOW_REAPER) {
+							Feast.loot(rank).forEach(dish -> check(p.getInventory().countItem(dish.getItem()) == dish.getCount(), "feast: " + dish));
+						}
 						for (ItemStack stack : p.getInventory()) {
 							check(RuneItem.rune(stack) == null || RuneItem.rune(stack).is(BossPowers.runes(kind).get(rank)), "the wrong rune from " + kind.id + ": " + stack);
 						}
@@ -250,6 +258,7 @@ public class BossTest implements FabricClientGameTest {
 			}
 		}
 		check(before == server.computeOnServer(s -> ground(s, altar)), "the bosses have changed the ground");
+		server.runOnServer(s -> feast(bots[0].player(), bots[1].player()));
 		// Nobody left: it goes back to sleep.
 		server.runCommand("season set spring 3");
 		context.waitTicks(45);
@@ -261,6 +270,20 @@ public class BossTest implements FabricClientGameTest {
 		});
 		context.waitTicks(560);
 		server.runOnServer(s -> check(s.overworld().getEntitiesOfClass(SeasonBoss.class, new AABB(altar).inflate(60)).isEmpty(), "a boss that nobody fights stays"));
+	}
+
+	/** One eats, both at the table get the good of it, and nobody further away. */
+	private static void feast(ServerPlayer eater, ServerPlayer guest) {
+		for (boolean close : new boolean[]{false, true}) {
+			for (var dish : java.util.Map.of(Feast.TURKEY, MobEffects.ABSORPTION, Feast.PIE, MobEffects.HASTE, Feast.CORN, MobEffects.SPEED).entrySet()) {
+				eater.removeAllEffects();
+				guest.removeAllEffects();
+				guest.teleportTo(eater.getX() + (close ? 3 : 12), eater.getY(), eater.getZ());
+				ItemStack left = new ItemStack(dish.getKey(), 2).finishUsingItem(eater.level(), eater);
+				check(left.getCount() == 1 && eater.hasEffect(dish.getValue()) && guest.hasEffect(dish.getValue()) == close, "feast " + dish.getKey() + ", close: " + close);
+			}
+			check(Deeds.count(eater, "kinds/feast") == 3 && Deeds.count(eater, "feast_shared") == (close ? 3 : 0), "the feast does not count");
+		}
 	}
 
 	/** Every block of the arena, as one number. Snow and leaves come and go with the seasons. */
@@ -409,7 +432,7 @@ public class BossTest implements FabricClientGameTest {
 			if (!kind.id.matches(SCENES)) {
 				continue;
 			}
-			server.runCommand("time set " + new int[]{1500, 12300, 12900, 23300}[kind.ordinal()]);
+			server.runCommand("time set " + new int[]{1500, 12300, 11900, 23300}[kind.ordinal()]);
 			server.runCommand("season set " + kind.season.id() + " 5");
 			server.runOnServer(s -> stand(bot[0], m));
 			look(server, m.add(24, 17, 24), m.add(0, 1, 0));
@@ -420,8 +443,8 @@ public class BossTest implements FabricClientGameTest {
 			context.waitTicks(72);
 			shot(context, "boss_" + kind.id + "_rise");
 			context.waitTicks(28);
-			for (int i = 0; i < 4; i++) {
-				int act = SeasonBoss.OWN + i;
+			for (int i = 0; i < MOMENTS[kind.ordinal()].length; i++) {
+				int act = SeasonBoss.OWN + i % 6;
 				server.runOnServer(s -> {
 					stand(bot[0], m);
 					SeasonBoss b = boss(s, altar);
@@ -430,7 +453,7 @@ public class BossTest implements FabricClientGameTest {
 				});
 				context.waitTicks(MOMENTS[kind.ordinal()][i] - 4);
 				Vec3 at = server.computeOnServer(s -> boss(s, altar).position());
-				look(server, at.add(12, 2.6, 7.5), at.add(1, 3.8, 0));
+				look(server, kind == BossKind.HOLLOW_REAPER ? at.add(9.5, 2.4, 5.5) : at.add(12, 2.6, 7.5), at.add(1, kind == BossKind.HOLLOW_REAPER ? 3.4 : 3.8, 0));
 				context.waitTicks(4);
 				shot(context, "boss_" + kind.id + "_" + (i + 1));
 			}
@@ -457,7 +480,7 @@ public class BossTest implements FabricClientGameTest {
 	}
 
 	static SeasonBoss boss(MinecraftServer s, BlockPos altar) {
-		var all = s.overworld().getEntitiesOfClass(SeasonBoss.class, new AABB(altar).inflate(60), b -> !(b instanceof HollowReaper reaper && reaper.isShade()));
+		var all = s.overworld().getEntitiesOfClass(SeasonBoss.class, new AABB(altar).inflate(60), b -> !(b instanceof Harvestwing w && w.isShade()));
 		check(all.size() == 1, all.size() + " bosses instead of one");
 		return all.getFirst();
 	}

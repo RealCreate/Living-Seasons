@@ -289,12 +289,15 @@ final class Moves {
 		squirrelStand(a, s.time, dig);
 		over(a, s.going, () -> squirrelRun(a, s.step, s.stride));
 		over(a, eat, () -> squirrelEat(a, s.time));
-		if (s.falling && s.trunk == 0) {
+		if (s.trunk != 0) {
+			a.reset();
+			squirrelClimb(a, s.time);
+		} else if (s.falling) {
 			a.reset();
 			squirrelLeap(a, s.time);
 		}
 		a.show("nut", eat > 0.5f);
-		look(a, s, "head", "head", (1 - s.going) * (1 - eat) * 0.7);
+		look(a, s, "head", "head", s.trunk != 0 ? 0 : (1 - s.going) * (1 - eat) * 0.7);
 	}
 
 	private static void squirrelTail(Rig a, double w, double k, double base) {
@@ -342,6 +345,19 @@ final class Moves {
 			a.part(s + "_hind_low").xRot = 0.25f;
 			a.part(s + "_hind_foot").xRot = 0.6f;
 		});
+	}
+
+	/** Pressed to the bark, claws spread, one pair of paws after the other. */
+	private static void squirrelClimb(Rig a, double t) {
+		double w = t * 21, n = sin(w);
+		a.move("body", 0, 1.3, 0);
+		a.turn("body", 0, 0.07 * n, 0);
+		a.turn("chest", 0, -0.14 * n, 0);
+		a.turn("head", -0.35, 0.1 * n, 0);
+		squirrelTail(a, w * 0.5, 0.1, -0.3);
+		Rig.both((s, k) -> a.turn(s + "_ear", -0.3));
+		double[] one = {0.9, 0.9 * max(0, cos(w)), -1.5 * n}, two = {-0.9, 0.9 * max(0, -cos(w)), 1.5 * n};
+		a.plant(one, new double[]{0.9, two[1], two[2]}, two, new double[]{-0.9, one[1], one[2]});
 	}
 
 	/** Sits up and turns a nut in its paws. */

@@ -24167,8 +24167,8 @@
     "parent": "boss",
     "icon": "livingseasons:hollowheart",
     "frame": "challenge",
-    "title": "You Reap What It Sows",
-    "description": "Beat the Hollow Reaper",
+    "title": "Talk Turkey",
+    "description": "Beat the Harvestwing",
     "reward": [
      {
       "item": "minecraft:netherite_scrap",
@@ -24312,7 +24312,7 @@
     "icon": "minecraft:ender_eye",
     "frame": "goal",
     "title": "The Real One, Please",
-    "description": "Find the Hollow Reaper among its false copies",
+    "description": "Find the Harvestwing among its false copies",
     "reward": [
      {
       "item": "minecraft:experience_bottle",
@@ -24323,6 +24323,118 @@
      {
       "stats": [
        "boss_trick/hollow_reaper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "flock",
+    "parent": "boss_fall",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "Stuffed",
+    "description": "Send off 30 young turkeys of the Harvestwing",
+    "reward": [
+     {
+      "item": "minecraft:experience_bottle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "flock"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "feast",
+    "parent": "boss_fall",
+    "icon": "livingseasons:feast_corn",
+    "frame": "task",
+    "title": "Thanks for the Meal",
+    "description": "Eat a dish of the harvest feast",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "feast"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "feast_all",
+    "parent": "feast",
+    "icon": "livingseasons:feast_pie",
+    "frame": "goal",
+    "title": "Always Room for Pie",
+    "description": "Eat all three dishes of the harvest feast",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "feast/feast_turkey"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "feast/feast_pie"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "feast/feast_corn"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     }
+    ]
+   },
+   {
+    "id": "feast_shared",
+    "parent": "feast",
+    "icon": "livingseasons:feast_turkey",
+    "frame": "goal",
+    "title": "Everyone at the Table",
+    "description": "Eat of the harvest feast with another player beside you",
+    "reward": [
+     {
+      "item": "minecraft:cake",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "feast_shared"
       ],
       "need": 1,
       "steps": 1,

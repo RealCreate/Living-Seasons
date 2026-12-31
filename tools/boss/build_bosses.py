@@ -261,88 +261,185 @@ def cinder_giant():
 
 # ---------------------------------------------------------------- fall
 
-def hollow_reaper():
-    c = Creature("hollow_reaper", 256, FOLDER)
-    wood = ("241a1c", "33262a", "443338", "574348", "6d565a")
-    grain = strands(wood, "150e10")
-    cloth = ("2a1420", "3a1b2b", "4d2435", "63303f", "7a3d46")
-    fall = ("8a2f12", "b04a16", "cf6c1c", "e2912a", "f0b545")
-    soul = ("9a4dff", "c78bff", "f0dcff")
-    rag = strands(cloth, "190b14")
-    leaves = all_of(fall, 0.38)
+COPPER = ("2a1610", "3d2014", "56301a", "74431f", "955c28")
+GOLD = ("8a5a14", "b57d1e", "dba432", "f3cb5c", "ffeaa0")
+STRAW = ("9a7226", "b98d35", "d3a94a", "e6c46a", "f2da90")
+WICKER = ("5a3816", "76501f", "93682c", "ae8140", "c79a55")
+VINE = ("23401c", "335a26", "467833", "5f9641")
+PUMPKIN = ("a8430c", "c9570f", "e26f16", "f28a28", "f9a544")
+LEAF = ("8a2412", "b03d14", "cf5f1a", "e28a26", "efb23e")
 
-    def hem(depth):
-        def draw(piece, g, m, a, r):
-            h, w = m.shape
+
+def c1(h):
+    return hexes(h)[0]
+
+
+def feathers(fw=6, fh=5, base=("5a2c18", "7d4420", "b06628", "d58f3a"), edge="24120d", tip=None, shine=("2f6a4a", "7a3f7c", "c98a2c")):
+    """Rows of round feathers with a dark rim, and a glance of green and gold on them."""
+    b, sh = hexes(*base), hexes(*shine)
+
+    def draw(piece, g, m, a, r):
+        h, w = m.shape
+        if not h or not w:
+            return
+        for y in range(h):
+            row, v = divmod(y, fh)
             for x in range(w):
-                for y in range(h):
-                    if r.random() < (y / h) ** 2.2 * 0.75:
-                        piece[y, x] = hexes(*fall)[int(r.integers(0, 5))]
-        return both(rag, draw, ragged(depth))
+                q = (x + (row % 2) * (fw // 2)) % fw
+                k = min(len(b) - 1, int(v / fh * len(b) + r.random() * .8))
+                c = b[k] * (.94 + .12 * r.random())
+                if q == fw // 2:
+                    c = c * 1.14
+                if r.random() < .13:
+                    c = c * .55 + sh[int(r.integers(0, len(sh)))] * .45
+                if v == fh - 1 or v == fh - 2 and q in (0, fw - 1):
+                    c = c1(edge)
+                if tip and v == fh - 2 and 0 < q < fw - 1:
+                    c = c1(tip) * (.92 + .1 * r.random())
+                piece[y, x] = c
+    return draw
 
-    c.part("body", (0, -20, 0))
-    # A cage of ribs with a purple light in it.
-    c.box((-2, 0, 1), (4, 22, 4), wood, all=grain)
-    c.box((-3, 4, -3), (6, 8, 5), soul, all=shining)
-    for i in range(5):
-        w = 16 - i * 2
-        c.box((-w / 2, 1 + i * 4, -5), (w, 2, 1), wood, all=grain)
-        c.box((-w / 2, 1 + i * 4, -4), (1, 2, 8), wood, all=grain)
-        c.box((w / 2 - 1, 1 + i * 4, -4), (1, 2, 8), wood, all=grain)
-    c.box((-11, -3, -4), (22, 5, 9), wood, all=grain)
-    # The cloak hangs from the shoulders in pieces.
-    c.part("mantle", (0, -4, 0), "body")
-    c.box((-13, 0, -6), (26, 9, 13), cloth, all=both(rag, ragged(5)), up=all_of(fall + cloth[:2]), down=nothing)
-    c.box((-15, -2, -7), (30, 5, 15), fall, all=leaves)
-    c.part("cloak", (0, -2, 5), "body", rot(6))
-    c.box((-13, 0, 0), (26, 50, 0), cloth, all=hem(14))
-    c.part("cloak_mid", (0, 0, 2), "cloak", rot(5))
-    c.box((-10, 0, 0), (20, 56, 0), cloth, all=hem(16))
+
+def plume(kind="tail"):
+    """One great feather: a shaft, bars, a glowing eye and a round end. The tip is on top."""
+    def draw(piece, g, m, a, r):
+        h, w = m.shape
+        if not h or not w:
+            return
+        mid = (w - 1) / 2
+        ramp = hexes("f6d27a", "f0b23c", "e58424", "cc5418", "a03212", "6c2010", "43160e", "2a100c")
+        for y in range(h):
+            v = y / h
+            c = ramp[min(7, int(v * 8.4))]
+            # A leaf: round at the end, slim at the root.
+            half = (w / 2 + .3) * min(1, .42 + (y + 1) / w * 1.05) * (1 if v < .55 else 1 - (v - .55) * 1.1)
+            for x in range(w):
+                d = abs(x - mid)
+                p = c * (.9 + .2 * r.random())
+                if (y + int(d * .8)) % 6 == 5 and v > .3:
+                    p = p * .5
+                if 5 <= y + int(d * .5) <= 7:
+                    p = c1("3a120c") * (.9 + .3 * r.random())
+                if y + int(d * .5) <= 1:
+                    p = c1("fff0c4")
+                if d < .8:
+                    p = p * .55 + c1("ffe3a0") * .45
+                a[y, x] = 255 if d < half and not (d > half - 1.2 and r.random() < .22) else 0
+                g[y, x], m[y, x] = p, .6 * (1 - .6 * v) * (a[y, x] > 0)  # embers in the whole leaf
+                e = ((x - mid) / 3.1) ** 2 + ((y - 13) / 4.6) ** 2
+                if e < 1.35:
+                    p = c1("2a0d10")
+                if e < .85:
+                    p = c1("ff8a1e") if e > .4 else c1("ffe08a") if e > .1 else c1("fff8dc")
+                    g[y, x], m[y, x] = p, 1
+                piece[y, x] = p
+    return draw
+
+
+def barred(light="e8d9b8", dark="3a2418", tip=0):
+    """Wing feathers side by side, barred."""
+    def draw(piece, g, m, a, r):
+        h, w = m.shape
+        if not h or not w:
+            return
+        for x in range(w):
+            f, q = divmod(x, 5)
+            end = h - 1 - (f * 3 % 5) - (1 if q in (0, 4) else 0) if tip else h
+            for y in range(h):
+                c = c1(light if (y + q // 2 + f) % 6 < 3 else dark) * (.88 + .16 * r.random())
+                piece[y, x] = c * .6 if q == 0 else c
+                if y >= end:
+                    a[y, x] = 0
+    return draw
+
+
+def turkey(name, king=True):
+    """King: the Harvestwing. Otherwise one of its flock, with a small tail and no crown."""
+    c = Creature(name, 512, FOLDER)
+    fe, fine = feathers(), feathers(4, 4, ("4a2418", "6e391d", "a35a24", "d08a34"), tip="efb95a")
+    red, blue, bone = ("7d1512", "a31f18", "c8322a", "e25a48"), ("50708f", "7296b4", "9dbdd2", "cfe0e8"), ("6a4a1c", "a07a34", "d2ac58", "f0d692")
+    rump = feathers(7, 6, ("4a2414", "7a3c18", "b2611f", "dc9434"), tip="f4c860")
+    c.part("body", (0, -14, 0))
+    c.box((-13, -13, -14), (26, 26, 27), COPPER, all=fe)
+    c.box((-10, -16, -10), (20, 4, 22), COPPER, all=fe)
+    c.box((-11, -9, -20), (22, 23, 7), COPPER, all=fine)
+    c.box((-8, -5, -24), (16, 15, 5), COPPER, all=fine)
+    c.box((-9, 12, -11), (18, 4, 21), COPPER, all=fine)
+    c.box((-10, -14, 12), (20, 19, 7), COPPER, all=rump)
+    c.box((-7, -11, 18), (14, 12, 5), COPPER, all=rump)
+    # The beard on its breast.
+    c.part("beard", (0, 6, -24), "body", rot(10))
+    c.box((-1.5, 0, -1), (3, 14, 2), ("120c0c", "231817", "3a2a26"), all=both(strands(("120c0c", "231817", "3a2a26")), ragged(4)))
+    # A neck that can stretch and strike.
+    c.part("neck", (0, -8, -17), "body", rot(38))
+    c.box((-6, -11, -5), (12, 14, 11), COPPER, all=fine)
+    c.part("neck_mid", (0, -10, 0), "neck", rot(-22))
+    c.box((-4.5, -11, -4), (9, 13, 8), COPPER, all=both(fine, cover(red, 5, 2)))
+    c.part("neck_top", (0, -10, 0), "neck_mid", rot(-20))
+    c.box((-3.5, -9, -3.5), (7, 11, 7), red, all=all_of(red))
+    for x, y, z in ((-4, -4, -4.5), (1, -2, -5), (-1, -6, -4.5), (-4.5, -1, -2), (2.5, -5, -3)):
+        c.box((x, y, z), (3, 3, 3), red, all=all_of(red[1:]))
+    c.part("head", (0, -8, 0), "neck_top", rot(4))
+    eye = pixels(["ddddd", "dfofd", "dowod", "ddddd"], dict(d="1c1420", o="ff9a1e", f="ffd35a", w="fff6d0"), (2, 2), "ofw")
+    c.box((-4, -8, -8), (8, 8, 11), blue, all=all_of(blue), west=eye, east=eye)
+    c.box((-4.5, -9, -7), (9, 2, 8), blue, all=all_of(("3a5670", "50708f", "6c8dab")))
+    c.part("beak", (0, -4, -8), "head")
+    c.box((-2.5, -2, -6), (5, 3, 6), bone)
+    c.box((-1.5, -1, -8), (3, 4, 3), bone)
+    c.part("jaw", (0, 0, -7), "head", rot(6))
+    c.box((-2, -2, -6), (4, 2, 6), bone)
+    c.part("wattle", (0, 0, -5), "head", rot(4))
+    c.box((-1, 0, -3), (2, 10, 5), red, all=both(all_of(red[1:]), ragged(3)))
+    c.part("snood", (0, -7, -8), "head")
+    c.box((-1.5, -2, -2), (3, 3, 3), red)
+    c.box((1, -1, -2), (2, 10, 2), red, all=all_of(red[1:]))
     for side, s in SIDES:
-        c.part(side + "_cloak", (11 * s, 0, 0), "body", rot(0, 0, -7 * s))
-        c.box((0, 0, -6), (0, 44, 12), cloth, all=hem(14))
-        c.part(side + "_front", (8 * s, 1, -5), "body", rot(-4, 0, -3 * s))
-        c.box((-4, 0, 0), (8, 40, 0), cloth, all=hem(14))
-    # Roots where its legs should be.
-    for i, (x, z, n, tx, tz) in enumerate(((0, 0, 24, 8, 0), (-4, -1, 20, 4, 12), (4, 0, 21, 6, -12), (-2, 2, 17, 26, 8), (3, 3, 18, 28, -9))):
-        c.part(f"root_{i}", (x, 20, z), "body", rot(tx, 0, tz))
-        c.box((-1.5, 0, -1.5), (3, n // 2 + 1, 3), wood, all=grain)
-        c.part(f"root_{i}_low", (0, n // 2, 0), f"root_{i}", rot(14, 0, 0))
-        c.box((-1, 0, -1), (2, n // 2 + 2, 2), wood, all=grain)
-    c.part("neck", (0, -3, 0), "body", rot(24))
-    c.box((-2, -8, -2), (4, 9, 4), wood, all=grain)
-    c.part("head", (0, -7, 0), "neck", rot(-24))
-    # A long mask of dead wood under a hood.
-    c.box((-5, -12, -6), (10, 13, 9), wood, all=grain, north=pixels(["..........", "..........", ".dd....dd.", "dvvd..dvvd", "dvwvddvwvd", ".dvvddvvd.", "..dd..dd..", "....dd....", "....dd....", "..d.dd.d..", ".dvdvvdvd.", "..dvddvd.."], dict(d="0c0608", v="b266ff", w="ffffff"), (0, 0), "vw"))
-    c.box((-3, 0, -6), (6, 7, 5), wood, all=grain, north=pixels(["dvddvd", ".dvvd.", ".d..d."], dict(d="0c0608", v="b266ff"), (0, 0), "v"))
-    c.part("hood", (0, 0, 0), "head")
-    c.box((-7, -14, -5), (14, 19, 12), cloth, all=both(rag, ragged(4)), north=nothing, down=nothing, up=both(rag, cover(fall, 5)))
-    for side, s in SIDES:
-        c.part(side + "_branch", (4 * s, -13, 0), "head", rot(-16, 0, 26 * s))
-        c.box((-1.5, -13, -1.5), (3, 14, 3), wood, all=grain)
-        c.part(side + "_branch_top", (0, -12, 0), side + "_branch", rot(10, 0, 26 * s))
-        c.box((-1, -12, -1), (2, 13, 2), wood, all=grain)
-        for i, (y, n, tx, tz, up) in enumerate(((-5, 10, 30, 52, 0), (-9, 11, -34, -44, 0), (-4, 9, 20, -56, 1), (-8, 8, -20, 50, 1))):
-            c.part(f"{side}_twig_{i}", (0, y, 0), side + ("_branch_top" if up else "_branch"), rot(tx, 0, tz * s))
-            c.box((-0.5, -n, -0.5), (1, n, 1), wood, all=grain)
-            c.box((-2.5, -n - 1, -2.5), (5, 4, 5), fall, all=all_of(fall, 0.5))
-        c.part(side + "_arm", (12 * s, -1, 0), "body", rot(-18, 0, -14 * s))
-        c.box((-2, -2, -2), (4, 21, 4), wood, all=grain)
-        c.box((-4, -3, -4), (8, 18, 8), cloth, all=both(rag, ragged(8)), down=nothing)
-        c.part(side + "_hand", (0, 18, 0), side + "_arm", rot(-52))
-        c.box((-1.5, -1, -1.5), (3, 19, 3), wood, all=grain)
-        c.box((-3, 0, -3), (6, 12, 6), cloth, all=both(rag, ragged(9)), down=nothing)
-        for i in range(4):
-            c.box((-2.5 + i * 1.5, 17, -2 + (i % 2)), (1, 8, 1), ("6d565a", "8a7075", "b09a94"))
-    # The scythe lies in its right hand.
-    c.part("scythe", (0, 20, 0), "right_hand", rot(66, 0, 6))
-    c.box((-1, -40, -1), (2, 66, 2), wood, all=grain)
-    c.box((-1.5, -39, -1.5), (3, 6, 3), ("8a6a2a", "b58c3a", "e0bb5c"))
-    c.part("blade", (0, -38, 0), "scythe")
-    steel = ("b9a6c9", "d6c8e2", "f1eaf7")
-    edge = both(all_of(steel), cracks(soul, 2))
-    for i, (y, z, n, h) in enumerate(((-2, -8, 8, 7), (-1, -16, 8, 6), (2, -23, 7, 5), (6, -29, 6, 4), (10, -34, 5, 3))):
-        c.box((-0.5, y, z), (1, h, n + 1), steel, all=edge, down=all_of(soul, 0, 1.0))
+        # The wing folds up on itself: three plates that lie on each other.
+        c.part(side + "_wing", (13 * s, -11, -8), "body", rot(0, 0, 0))
+        o = -1 if s > 0 else 0
+        c.box((o + .5 * s, 0, -4), (1, 20, 26), COPPER, all=feathers(5, 5, ("4a2416", "6b3719", "9a5a22", "c98a34")))
+        c.part(side + "_wing_mid", (1.2 * s, 19, 0), side + "_wing", rot(0, 0, 0))
+        c.box((o + .5 * s, 0, -4), (1, 20, 30), COPPER, all=both(barred(), cover(("6b3719", "9a5a22", "c98a34"), 7)))
+        c.part(side + "_wing_tip", (1.2 * s, 19, 0), side + "_wing_mid", rot(0, 0, 0))
+        c.box((o + .5 * s, 0, -2), (1, 26, 28), COPPER, all=barred(tip=1), down=nothing)
+        c.part(side + "_leg", (8 * s, 9, 1), "body", rot(-14))
+        c.box((-5, -4, -6), (10, 15, 12), COPPER, all=fine)
+        c.part(side + "_leg_low", (0, 10, 0), side + "_leg", rot(30))
+        scale = ("7a4a3a", "9a6650", "b8836a", "cf9f86")
+        c.box((-2.5, -1, -2.5), (5, 16, 5), scale)
+        c.box((-1, 9, 2), (2, 2, 6), GOLD)
+        c.part(side + "_leg_foot", (0, 15, 0), side + "_leg_low", rot(-16))
+        for i, y in enumerate((-24, 0, 24)):
+            c.part(f"{side}_toe_{i}", (0, 0, -1), side + "_leg_foot", rot(0, y, 0))
+            c.box((-1.5, -1, -11), (3, 3, 12), scale)
+            c.box((-1, 0, -15), (2, 2, 4), ("2a1c18", "4a342a", "6d5040"))
+        c.box((-1, 0, 0), (2, 2, 6), scale)
+    c.part("fan", (0, -9, 17), "body", rot(-4))
+    if not king:
+        for i in range(5):
+            c.part(f"fan_{i}", (0, 0, 1 + i * .3), "fan", rot(0, 0, (i - 2) * 9))
+            c.box((-6, -34, 0), (12, 34, 0), COPPER, all=plume())
+        c.write()
+        c.paint()
+        return
+    for i in range(15):
+        c.part(f"fan_{i}", (0, 0, 2 + .22 * abs(i - 7) + .05 * i), "fan", rot(0, 0, (i - 7) * 14.5))
+        c.box((-8, -60, 0), (16, 60, 0), COPPER, all=plume())
+    for i in range(11):
+        c.part(f"small_{i}", (0, 0, -1 + .15 * abs(i - 5) + .04 * i), "fan", rot(0, 0, (i - 5) * 17))
+        c.box((-6, -32, 0), (12, 32, 0), COPPER, all=feathers(12, 8, ("4a2012", "8a3c14", "c96f1e", "efb23e"), tip="ffe9b0"))
+    # A crown of wheat, and a collar of the harvest.
+    for i, (x, z, tx, tz) in enumerate(((0, -5, 6, 0), (-3, -4, 2, -20), (3, -4, 2, 20), (-4, 0, -14, -34), (4, 0, -14, 34))):
+        n = 15 - abs(tz) // 7
+        c.part(f"wheat_{i}", (x, -9, z), "head", rot(tx, 0, tz))
+        c.box((-.5, -6, -.5), (1, 7, 1), GOLD)
+        c.box((-1.5, -n, -1.5), (3, n - 5, 3), GOLD, all=both(strands(GOLD, "8a5a14"), lambda p, g, m, a, r: (g.__setitem__(slice(None), p * .12), m.__setitem__(slice(None), 1))))
+        c.box((-.5, -n - 4, -.5), (1, 4, 1), GOLD)
+    c.part("collar", (0, -1, 0), "neck", rot(6))
+    c.box((-8, -2, -7), (16, 4, 15), WICKER, all=strands(WICKER, "3a2410"))
+    for i, (x, y, z, w, col) in enumerate(((-9, 0, -11, 7, PUMPKIN), (-2, 1, -12, 5, ("6a1020", "93182c", "bf2c3c")), (3, 0, -11, 6, STRAW), (-11, 0, -4, 5, LEAF), (7, 0, -5, 6, PUMPKIN), (-5, 5, -11, 4, ("4a2a5c", "6a3f80", "8f5ca6")), (1, 5, -11, 4, PUMPKIN))):
+        c.box((x, y, z), (w, w - 1, w), col, all=strands(col, col[0]) if col is PUMPKIN else all_of(col))
+        c.box((x + w / 2 - .5, y - 2, z + w / 2 - .5), (1, 2, 1), VINE)
     c.write()
     c.paint()
 
@@ -452,18 +549,12 @@ def props():
     c.write()
     c.paint()
 
-    feather = ("0c0a12", "15111f", "1f1930", "2b2342")
-    c = Creature("boss_crow", 64, FOLDER)
-    c.part("body", (0, 19, 0))
-    c.box((-2, -2, -4), (4, 4, 8), feather)
-    c.box((-1.5, -4, -7), (3, 3, 4), feather, west=pixels(["v"], dict(v="c78bff"), (2, 1), "v"), east=pixels(["v"], dict(v="c78bff"), (1, 1), "v"))
-    c.box((-0.5, -3, -10), (1, 1, 3), ("6a5a3a", "8a7648"))
-    c.box((-2, -1, 4), (4, 1, 4), feather)
-    for side, s in SIDES:
-        c.part(side + "_wing", (2 * s, -1, 0), "body")
-        c.box((0 if s > 0 else -6, 0, -3), (6, 1, 6), feather, s < 0)
-        c.part(side + "_tip", (6 * s, 0, 0), side + "_wing")
-        c.box((0 if s > 0 else -6, 0, -2), (6, 1, 5), feather, s < 0, up=ragged(2), down=ragged(2))
+    # A feather out of the tail of the Harvestwing, its tip ahead.
+    c = Creature("boss_quill", 32, FOLDER)
+    c.part("quill", (0, 16, 0), None, rot(90))
+    for turn in (0, 90):
+        c.part(f"vane_{turn}", (0, 0, 0), "quill", rot(0, turn, 0))
+        c.box((-4, -13, 0), (8, 26, 0), COPPER, all=plume())
     c.write()
     c.paint()
 
@@ -487,5 +578,6 @@ if __name__ == "__main__":
     props()
     thorn_stag()
     cinder_giant()
-    hollow_reaper()
+    turkey("harvestwing")
+    turkey("boss_turkey", False)
     frost_matriarch()

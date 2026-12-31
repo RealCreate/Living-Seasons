@@ -146,19 +146,31 @@ def cinder_giant(a):
         a.dot([(x, 17), (x+1, 18), (x+2, 18)], g[1]); a.dot([(x+9, 26), (x+10, 27), (x+11, 26)], g[1]); a.dot([(x+1, 18), (x+10, 27)], g[2])
     a.mirror()
 def hollow_reaper(a):
-    wood = hexes('100b12 1d1520 2d2130 423247 5e4a63'); o = hexes('070409')[0]; s = hexes('4b1d78 8a3fd1 b266ff e3c4ff'); steel = hexes('2b2636 4a4259 736a87 a79dbb ddd5ec')
-    for x in range(34, 78):  # torn cloth hangs from it
-        n = [2, 4, 5, 3, 6, 4, 2, 1, 3, 5, 3][x % 11] if (x//11) % 2 == 0 else [1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1][x % 11]
-        a.px[28:28+n, x] = (*wood[1 if x % 3 else 2], 255)
-    rail(a, wood, o, .35, 0, .5)
-    a.part(stroke([(26, 38), (24, 28), (22, 17), (19, 4)], 1.5, 1.2), wood, o)
-    blade = poly([(21, 3), (12, 2), (5, 7), (1, 15), (1, 25), (4, 17), (9, 11), (15, 9), (21, 9)])
-    a.part(blade, steel, o, 2, .1); a.flat(blade & ~np.roll(blade, -1, 0), s[2]); a.dot([(3, 17), (6, 12)], s[3])
-    a.part(ell(28, 22.5, 6, 7), wood, o); a.flat(ell(28, 22.5, 3.2, 4), s[0]); a.flat(ell(28, 22.5, 2.2, 3), s[2]); a.flat(rect(27.4, 20, 28.6, 25), hexes('1a0626')[0])
-    a.dot([(27, 20)], s[3])
-    for x, y in [(12, 27), (8, 31), (15, 32), (6, 23), (18, 23)]: a.dot([(x, y)], s[1]); a.dot([(x, y-1)], s[2])
-    lf = hexes('8a3d10 cf6c1c f2a03f')
-    for x, y in [(48, 17), (77, 28), (99, 17)]: a.dot([(x, y), (x+1, y)], lf[1]); a.dot([(x+1, y-1)], lf[2]); a.dot([(x, y+1)], lf[0])
+    """The Harvestwing: its tail of leaves at both ends, a pumpkin before it, and a woven rail with corn and wheat."""
+    wick = hexes('3a1f0c 5f3715 8a5522 b57c36 dcae62'); o = hexes('1a0c05')[0]; gold = hexes('8a5a12 c8902a f0c050 ffe79a')
+    for i, d in enumerate((-76, -56, -36, -16, 4, 24)):
+        t = math.radians(d-90); c = (math.cos(t), math.sin(t)); at = lambda r, s=0: (29+c[0]*r-c[1]*s, 25+c[1]*r+c[0]*s)
+        if d < -60: at = lambda r, s=0, c=c: (29+c[0]*r-c[1]*s, 26+c[1]*r+c[0]*s)
+        L = 27 if d < -20 else 23
+        f = poly([at(5, -1.5), at(L-7, -4.2), at(L-2, -3.2), at(L), at(L-2, 3.2), at(L-7, 4.2), at(5, 1.5)])
+        a.part(f, hexes('6d1f0a 9c3310 c9521a ec7d28') if i % 2 == 0 else hexes('8a4a0c b86c14 e09a26 f7c653'), o, 2, .3)
+        far = np.hypot(XX-29, YY-25)
+        a.flat(f & (far > L-7) & (far < L-5), hexes('3c1408')[0]); a.flat(f & (far > L-3.2), hexes('ffe3a0')[0]); a.flat(stroke([at(6), at(L-7)], .5) & f, wick[0])
+    rail(a, wick, o, .15, 0, .3)
+    for x in range(40, 121):  # woven
+        if (x//3) % 2: a.px[Y0-3, x, :3] = wick[4]; a.px[Y1+1, x, :3] = wick[1]
+        else: a.px[Y0-2, x, :3] = wick[1]; a.px[Y1+2, x, :3] = wick[4]
+    for x, y, d in [(46, 28, 1), (72, 16, 1), (98, 28, -1)]:  # corn
+        a.part(ell(x+3, y+.5, 5, 2.1), gold, o, 2, .5); a.dot([(x+k, y+(k % 2)) for k in range(0, 7, 2)], hexes('b8780a')[0])
+        leaf(a, x-3 if d > 0 else x+8, y, -d); leaf(a, x-2 if d > 0 else x+7, y+1, -d)
+    for x, y in [(58, 17), (86, 28), (110, 17)]: a.dot([(x, y), (x+1, y)], hexes('cf5a18')[0]); a.dot([(x+1, y-1)], hexes('ff9d35')[0]); a.dot([(x, y+1)], hexes('8a2f10')[0])
+    p = hexes('8a3208 c4560e ee7c18 ffa63a ffcb70')
+    a.part(ell(22.5, 29.5, 8.5, 7.2), p, o, 4, .15)
+    for k in (-1, 0, 1): a.flat((abs((XX-22.5)-k*4.4*np.sqrt(np.clip(1-((YY-29.5)/7.2)**2, 0, 1))) < .55) & ell(22.5, 29.5, 7.6, 6.4), p[0 if k else 1])
+    a.part(stroke([(22.5, 23), (23, 20.5), (25, 19)], 1.3, .9), hexes('2f5a24 4f8a34 86c050'), o, 1, .1); leaf(a, 18, 22, -1); leaf(a, 17, 23, -1); leaf(a, 27, 23, 1)
+    for s in (0, 1, 2):  # wheat
+        x0, x1, y1 = 31+s*2, 34+s*3, 37-s*1.6
+        a.flat(stroke([(28, 30), (x0, 33), (x1, y1)], .5), gold[1]); a.dot([(x1, y1), (x1-1, y1-1.5), (x1+1, y1+1), (x1-2, y1-.5)], gold[2]); a.dot([(x1+1, y1-1)], gold[3])
     a.mirror()
 def frost_matriarch(a):
     ice = hexes('2f5f94 4f8fc8 7fbdea b5e2fa f2fdff'); o = hexes('173354')[0]; fur = hexes('1f2c52 2e4070 41588f 5a74ac 7d97c8'); tusk = hexes('6b93b8 9cc3de c9e6f3 eaf8fd ffffff')
@@ -300,7 +312,7 @@ def army(a, clan='thorn', lord=False):
 BARS = {  # name, art, what flows, its colours, colour of the name
  'thorn_stag': ('Thorn Stag', thorn_stag, 'leaf', '2f6b1e 57a532 8fe05a d8ffa0', 'c9f7a0'),
  'cinder_giant': ('Cinder Giant', cinder_giant, 'lava', '8c1c06 e0480c ff961e ffe27a', 'ffc477'),
- 'hollow_reaper': ('Hollow Reaper', hollow_reaper, 'soul', '3d1466 7a30c0 b266ff e8ccff', 'd9b3ff'),
+ 'hollow_reaper': ('Harvestwing', hollow_reaper, 'leaf', '8a2f0a d05f12 f7a92c ffe99c', 'ffd27a'),
  'frost_matriarch': ('Frost Matriarch', frost_matriarch, 'ice', '2a64a8 4f9fe0 86cdf3 f0fcff', 'd5f3ff'),
  'keeper_thorn': ('Bramble Knight', keeper_thorn, 'leaf', '1f5a1a 3f8a2a 6cc53f b6f57a', 'c3e8a0'),
  'keeper_cinder': ('Last Smith', keeper_cinder, 'metal', '9a2c08 e8620e ffa52a fff0a0', 'ffcf8a'),
@@ -315,7 +327,7 @@ BARS = {  # name, art, what flows, its colours, colour of the name
 # --- the marks of the helpers, one each below the bar ---
 MARKS = {
  'flower': (['..p.p..', '.pPpPp.', 'pPwywPp', '.pwywp.', 'pPwywPp', '.pPpPp.', '..pgp..'], 'p d978a6 P f7a8cb w ffe3ef y ffd75e g 6fbf3f'),
- 'crow': (['.......', 'b.....b', 'bb.b.bb', '.bbvbb.', '..bbb..', '..b.b..', '.......'], 'b 9a7cc4 v ffe0ff'),
+ 'turkey': (['.r.o.r.', 'rororor', 'orobbro', '.obbbyy', '.bbbbR.', '..bbb..', '..y.y..'], 'r b8431a o f2a03f b 8a5a34 y ffd257 R e0322a'),
  'guard': (['..ccc..', '.cCCCc.', 'cCkkkCc', 'cCekeCc', 'cCkkkCc', '.ccccc.', 'cc.c.cc'], 'k 141018'),
  'captain': (['.......', 'i.kkk.i', 'ikkkkki', '.kekek.', '.kkkkk.', '..CCC..', '.CCCCC.'], 'k 3b3036 i c4c8ce'),
  'shard': (['...w...', '..wa...', '.wwab..', '.wabb..', '.wabbd.', '..abd..', '...d...'], 'w e8feff a 7fe0f5 b 3fa8d8 d 7a55d6'),
@@ -377,7 +389,7 @@ if __name__ == '__main__':
         else: save(key, key)
     # The marks: one column each in the order of helpers/Helper, alive above and fallen below.
     house = {'thorn': '4fa032', 'cinder': 'ff8c1a', 'hollow': 'a862f0', 'frost': '5fd0ff', 'closed': 'f7d264'}
-    columns = [(k, None) for k in ('flower', 'crow', 'shard', 'crystal', 'phantom')]+[('guard', c) for c in house.values()]
+    columns = [(k, None) for k in ('flower', 'turkey', 'shard', 'crystal', 'phantom')]+[('guard', c) for c in house.values()]
     columns += [(k, c) for k in ('raider', 'captain', 'lord') for c in list(house.values())[:4]]
     sheet = Image.new('RGBA', (256, 32))
     for i, (k, c) in enumerate(columns): mark(sheet, k, i*10+1, 1, True, c); mark(sheet, k, i*10+1, 11, False, c)

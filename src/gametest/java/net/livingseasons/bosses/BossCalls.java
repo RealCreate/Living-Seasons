@@ -14,9 +14,9 @@ public final class BossCalls {
 		}
 	}
 
-	public static void crows(SeasonBoss boss, int n) {
+	public static void turkeys(SeasonBoss boss, int n) {
 		for (int i = 0; i < n; i++) {
-			BossProp.add(boss, BossProp.Kind.CROW, boss.position().add(Math.cos(i * 2) * 4, 5, Math.sin(i * 2) * 4), 25, 1);
+			BossProp.add(boss, BossProp.Kind.TURKEY, boss.position().add(Math.cos(i * 2) * 4, 0, Math.sin(i * 2) * 4), 25, 1);
 		}
 	}
 

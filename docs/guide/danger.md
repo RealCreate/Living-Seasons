@@ -69,7 +69,7 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
 
 ## Boss bars
 
-Every boss and army has a bar of its own at the top of the screen: antlers for the Thorn Stag, scythes for the Hollow Reaper, a great key for the Waymaker. The bar of the elder dragon changes with its breath.
+Every boss and army has a bar of its own at the top of the screen: antlers for the Thorn Stag, feathers and pumpkins for the Harvestwing, a great key for the Waymaker. The bar of the elder dragon changes with its breath.
 
 ![The bars of all bosses and armies](../pictures/boss-bars.png)
 
@@ -78,7 +78,7 @@ Every boss and army has a bar of its own at the top of the screen: antlers for t
   | | Its helpers |
   |---|---|
   | Thorn Stag | Flowers that heal it |
-  | Hollow Reaper | Crows |
+  | Harvestwing | Young turkeys |
   | The keepers of the halls | Guards of their house |
   | Crystal Colossus | Shardlings. Nothing hurts it while they stand, so crystal closes over its bar |
   | Ender Dragon | End crystals and phantoms |
@@ -104,18 +104,19 @@ Lay the [offering of the season](recipes.md#season-bosses) on the altar, and the
 |---|---|---|---|
 | **Thorn Stag** | Spring | Thorns from the ground, a charge across the whole circle | Stand in front of a stone when it charges, so that it runs into it. Cut down the flowers that feed it |
 | **Cinder Giant** | Summer | Slams that send a wave of fire, burning rocks | Jump over the waves. Hide behind a stone when its heart opens. Water bottles, snowballs and rain cool its rock until it stands still |
-| **Hollow Reaper** | Fall | A wide scythe, crows, and a pull towards it | Run when it draws you in. In the fog only the real one has light in its eyes |
+| **Harvestwing** | Fall | Leaps, burning feathers, a flock of young turkeys, and a pull towards it | Leave the ring before it lands, and run when it draws you in. In the storm of leaves only the tail of the real one glows: strike it, and it stands still |
 | **Frost Matriarch** | Winter | Tusks, ice from below and from above | Move out of the rings. Stay close to a campfire in the blizzard |
 
 <table>
 <tr>
 <td width="33%"><img src="../pictures/cinder-giant.jpg" alt="The Cinder Giant"></td>
-<td width="33%"><img src="../pictures/hollow-reaper.jpg" alt="The Hollow Reaper"></td>
+<td width="33%"><img src="../pictures/harvestwing.jpg" alt="The Harvestwing fans its burning tail"></td>
 <td width="33%"><img src="../pictures/frost-matriarch.jpg" alt="The Frost Matriarch"></td>
 </tr>
 </table>
 
 - **Every attack shows itself first**, as a ring on the ground or a move you learn to know. Their blows go through armor, but not through Protection.
+- **A feast in fall.** On top of everything else the Harvestwing leaves a [harvest feast](recipes.md#season-bosses). Everyone within 8 blocks of whoever eats gets the same good of it, so eat together.
 - **Three stages.** At two thirds and one third of its health a boss gets faster and does more.
 - **One win per season** for each player. The next year it comes back stronger, and leaves more. It also grows with your weapon skill and with every player who fights.
 - **Everyone who helps gets their own reward:** its material, its heart, and a **legendary rune**. The first win gives the one for weapons, the second the one for armor, and every win after that both.
@@ -132,7 +133,7 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 |---|---|---|
 | Thorn Stag | **Bramble:** roots hold what you hit, and hurt it | **Second Spring:** close to death you heal fast, every 90 seconds |
 | Cinder Giant | **Eruption:** every fourth blow bursts into fire | **Ember Skin:** whoever hits you burns, and fire goes out on you |
-| Hollow Reaper | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
+| Harvestwing | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
 | Frost Matriarch | **Rime:** frost slows what you hit and jumps to those around | **Ice Shell:** below 60% health, ice takes the next blows, every minute |
 
 ### Season weapons

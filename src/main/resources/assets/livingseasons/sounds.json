@@ -1,4 +1,21 @@
 {
+  "entity.harvestwing.gobble": {
+    "sounds": [
+      "livingseasons:entity/harvestwing_1",
+      "livingseasons:entity/harvestwing_2",
+      "livingseasons:entity/harvestwing_3"
+    ],
+    "subtitle": "subtitles.livingseasons.entity.harvestwing.gobble"
+  },
+  "entity.young_turkey.gobble": {
+    "sounds": [
+      "livingseasons:entity/young_turkey_1",
+      "livingseasons:entity/young_turkey_2",
+      "livingseasons:entity/young_turkey_3",
+      "livingseasons:entity/young_turkey_4"
+    ],
+    "subtitle": "subtitles.livingseasons.entity.young_turkey.gobble"
+  },
   "music.battle_army": {
     "sounds": [
       {

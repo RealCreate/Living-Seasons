@@ -227,7 +227,10 @@ public abstract class WildBird extends WildAnimal {
 				continue;
 			}
 			BlockState on = level().getBlockState(p.below());
-			boolean up = p.getY() > level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) || on.is(BlockTags.FENCES) || on.is(BlockTags.LOGS);
+			if (on.is(BlockTags.FENCES) || on.is(BlockTags.WALLS)) {
+				continue; // one would hover over those
+			}
+			boolean up = p.getY() > level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) || on.is(BlockTags.LOGS);
 			Vec3 at = Vec3.atBottomCenterOf(p);
 			if (up == high) {
 				return at;

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/feast","display":{"icon":{"id":"livingseasons:feast_turkey"},"title":"Everyone at the Table","description":"Eat of the harvest feast with another player beside you","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

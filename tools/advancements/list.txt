@@ -1028,12 +1028,16 @@ offering | - | livingseasons:blossom_wreath | goal | Not Quite a Thank You | Lay
 boss | offering | nether_star | challenge | Bigger Than the Weather | Beat a season boss | boss | diamond x 8
 boss_spring | boss | livingseasons:thornheart | challenge | Trim the Hedge | Beat the Thorn Stag | boss/thorn_stag | netherite_scrap x 4
 boss_summer | boss | livingseasons:cinderheart | challenge | Heat Wave, Over | Beat the Cinder Giant | boss/cinder_giant | netherite_scrap x 4
-boss_fall | boss | livingseasons:hollowheart | challenge | You Reap What It Sows | Beat the Hollow Reaper | boss/hollow_reaper | netherite_scrap x 4
+boss_fall | boss | livingseasons:hollowheart | challenge | Talk Turkey | Beat the Harvestwing | boss/hollow_reaper | netherite_scrap x 4
 boss_winter | boss | livingseasons:frostheart | challenge | The Ice Is Broken | Beat the Frost Matriarch | boss/frost_matriarch | netherite_scrap x 4
 boss_year | boss | clock | challenge | A Year to Remember | Beat all four season bosses | boss/thorn_stag, boss/cinder_giant, boss/hollow_reaper, boss/frost_matriarch | netherite_ingot x 4
 trick_spring | boss_spring | mossy_cobblestone | goal | Mind the Pillar | Let the Thorn Stag run into a standing stone | boss_trick/thorn_stag | experience_bottle x 16
 trick_summer | boss_summer | water_bucket | goal | Cooler Heads | Cool the Cinder Giant down until its rock goes dark | boss_trick/cinder_giant | experience_bottle x 16
-trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Hollow Reaper among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Harvestwing among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+flock | boss_fall | feather | goal | Stuffed | Send off 30 young turkeys of the Harvestwing | flock x 30 | experience_bottle x 16
+feast | boss_fall | livingseasons:feast_corn | task | Thanks for the Meal | Eat a dish of the harvest feast | feast | golden_carrot x 8
+feast_all | feast | livingseasons:feast_pie | goal | Always Room for Pie | Eat all three dishes of the harvest feast | feast/feast_turkey, feast/feast_pie, feast/feast_corn | golden_apple x 4
+feast_shared | feast | livingseasons:feast_turkey | goal | Everyone at the Table | Eat of the harvest feast with another player beside you | feast_shared | cake
 trick_winter | boss_winter | campfire | goal | Snowed In, Warmed Up | Stay warm through a whole blizzard of the Frost Matriarch | boss_trick/frost_matriarch | experience_bottle x 16
 boss_friends | boss | cake | challenge | Safety in Numbers | Beat a season boss together with another player | together/season_boss | diamond x 8
 legend | boss | livingseasons:greater_rune | challenge | One of a Kind | Put a legendary rune on something | rune/bramble|rune/second_spring|rune/eruption|rune/ember_skin|rune/harvest|rune/fading|rune/rime|rune/ice_shell | amethyst_block x 16
