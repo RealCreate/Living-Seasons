@@ -1,12 +1,12 @@
 # What the voice of the First says. One moment per block:
 #   [id] music bed | title in the book
-#   mood | pause after it in seconds | sentence, as spoken and as shown
+#   mood | pause after it in seconds (from .7 on the voice starts a new paragraph) | sentence, as spoken and as shown
 [wake] wonder | How It Began
-warm | 0.3 | Ahhh! There you are.
+warm | 0.3 | Ah... There you are.
 story | 0.8 | I was beginning to think you meant to sleep right through the spring.
 warm | 0.5 | Well then. Where does one begin?
 story | 0.7 | Not with the dragons. Everybody always wants to begin with the dragons.
-calm | 0.7 | No. It began with a breath.
+calm | 0.7 | No... It began with a breath.
 calm | 0.5 | Out... and the whole world turned green.
 calm | 0.9 | In... and the leaves came down.
 calm | 0.4 | You knew this, once. You knew it better than anyone.
