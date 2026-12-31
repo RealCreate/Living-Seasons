@@ -22,6 +22,8 @@ def room(x, sr):
 
 
 def best(takes, id, i, mood, text):
+	if (HERE / f"chosen/{id}-{i}.wav").exists():  # picked by ear, whatever the points say
+		return HERE / f"chosen/{id}-{i}.wav"
 	found = [(score(mood, json.loads(f.read_text())), json.loads(f.read_text()), f.with_suffix(".wav")) for f in sorted(takes.glob(f"{id}-{i}-?.json"))]
 	assert found, f"{id} {i} is not recorded: {text}"
 	points, info, file = min(found, key=lambda f: f[0])

@@ -2,7 +2,7 @@
 #   [id] music bed | title in the book
 #   mood | pause after it in seconds | sentence, as spoken and as shown
 [wake] wonder | How It Began
-warm | 0.5 | Ah. There you are.
+warm | 0.3 | Ahhh! There you are.
 story | 0.8 | I was beginning to think you meant to sleep right through the spring.
 warm | 0.5 | Well then. Where does one begin?
 story | 0.7 | Not with the dragons. Everybody always wants to begin with the dragons.

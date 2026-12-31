@@ -131,8 +131,11 @@ public class VoiceTest implements FabricClientGameTest {
 				// In the book it can be heard again.
 				context.waitTicks(20);
 				context.runOnClient(mc -> ClientCompat.setScreen(mc, new OpenBook(OpenBook.Part.STORY)));
+				context.getInput().resizeWindow(1600, 900);
 				context.waitTicks(60);
 				context.takeScreenshot("voice_book");
+				context.getInput().resizeWindow(854, 480);
+				context.waitTicks(10);
 				context.runOnClient(mc -> {
 					String title = Language.getInstance().getOrDefault("livingseasons.voice.boss");
 					var line = ClientCompat.screen(mc).children().stream().filter(c -> c instanceof AbstractButton b && b.getMessage().getString().equals(title)).findFirst();
