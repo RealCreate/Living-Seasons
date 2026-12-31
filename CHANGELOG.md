@@ -18,6 +18,7 @@ For Minecraft 26.4.1. Works in worlds you already have.
 - They share the spawn limit of the other wild animals, so farms and normal spawning stay the same.
 - Works on servers. `wildAnimals` switches them off.
 - 13 new advancements, and new pages in the guide.
+- **Fixed:** a server could stand still for a long time when winter came to a lake beside land that was still being made.
 
 ## 1.92.0
 
