@@ -3,6 +3,21 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.85.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Vault and coffers:** a tall cabinet with ten shelves, and coffers in six sizes that hold from 1,000 to over a million things each. A gem shows how full one is, and a coffer keeps what is in it when you carry it away.
+- **Ledger:** a big book that shows everything you own on one page. Search, sort, take, put away and craft right there.
+- **23 pipes**, and you see everything that moves in them. Plain ones carry, pull, sort, drop or burn things. Rune pipes find the way by themselves, bring what you ask for and keep a chest filled. Fluid pipes and casks do it with water and lava.
+- **Crafting that runs by itself:** write a recipe on a scroll, put it in a Crafting Pipe, and order things in the Ledger. What is missing for them gets made first.
+- **Rune Gates** join two places however far apart, and great ones even two dimensions. Nothing needs power.
+- **Your backpack** opens the Ledger, puts everything away and fills up its stacks from afar, further with every level. The Elder Backpack does it from everywhere.
+- The storehouse of your village can belong to your storage. Give friends a key, and they can use it too.
+- **31 new advancements** in a chapter of their own: The Endless Pantry.
+- JEI and REI show the new recipes, and their + lays them out in the Ledger.
+- Mob farms work as before.
+
 ## 1.82.0
 
 For Minecraft 26.4.1. Works in worlds you already have, and elder dragons you beat before count.
