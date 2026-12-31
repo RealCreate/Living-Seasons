@@ -3,6 +3,7 @@ package net.livingseasons.client.mixin;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.client.LeafTint;
 import net.livingseasons.client.SeasonalColors;
+import net.livingseasons.client.distant.FarTints;
 import net.livingseasons.client.SeasonalLeaves;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -62,6 +63,7 @@ public abstract class BlockColorsMixin {
 	private static void livingseasons$wrap(BlockColors colors, Block block, LeafTint tint) {
 		// Cherry, azalea, pale oak and poplar have no tint of their own: treat it as white.
 		BlockTintSource original = colors.getTintSource(block.defaultBlockState(), 0);
+		SeasonalColors.TINTS.put(block, tint);
 		colors.register(List.of(new BlockTintSource() {
 			@Override
 			public int color(BlockState state) {
@@ -70,7 +72,8 @@ public abstract class BlockColorsMixin {
 
 			@Override
 			public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-				return tint.color(state, level, pos, original == null ? -1 : original.colorInWorld(state, level, pos));
+				int base = original == null ? -1 : original.colorInWorld(state, level, pos);
+				return FarTints.ask(level) ? base : tint.color(state, level, pos, base);
 			}
 
 			@Override

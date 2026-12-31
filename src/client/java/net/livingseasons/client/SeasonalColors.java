@@ -12,9 +12,13 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Season tints for leaves and grass. Pure arithmetic on top of the vanilla color, so it costs almost nothing
@@ -34,9 +38,17 @@ public final class SeasonalColors {
 		if (level != null && ClimateZone.of(biome) == ClimateZone.RIVER) {
 			local = Climate.localBiome(level, BlockPos.containing(x, level.getSeaLevel() + 1, z)).value();
 		}
-		int t = Math.clamp(Math.round(local.getBaseTemperature() * 100f), 0, 255);
-		return ARGB.color(255, t, Math.round(ClimateZone.of(local).leafSwing * 255f), 0);
+		return climate(local);
 	};
+
+	/** What {@link #CLIMATE_RESOLVER} says for a biome. */
+	public static int climate(Biome biome) {
+		int t = Math.clamp(Math.round(biome.getBaseTemperature() * 100f), 0, 255);
+		return ARGB.color(255, t, Math.round(ClimateZone.of(biome).leafSwing * 255f), 0);
+	}
+
+	/** The seasonal tint of each leaf block that has one. Filled in by BlockColorsMixin. */
+	public static final Map<Block, LeafTint> TINTS = new ConcurrentHashMap<>();
 
 	private static final int YELLOW = 0xFFF0B838;
 	private static final int ORANGE = 0xFFE88428;
@@ -67,7 +79,7 @@ public final class SeasonalColors {
 	// --- Leaves that turn in fall ---
 
 	/** Soft patches a few blocks wide, 0..1, so colors change in clumps and not block by block. */
-	private static float patches(BlockPos pos, int salt) {
+	public static float patches(BlockPos pos, int salt) {
 		final float size = 3f;
 		float x = pos.getX() / size;
 		float y = pos.getY() / size;

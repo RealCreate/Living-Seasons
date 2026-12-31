@@ -97,6 +97,8 @@ public final class SeasonsConfig {
 	public boolean seasonalColors = true;
 	public boolean bareTreesInWinter = true;
 	public boolean blizzardFog = true;
+	/** The land that Distant Horizons draws far away gets the colors, snow and ice of the season, if it is installed. */
+	public boolean distantSeasons = true;
 	/** Multiplier for falling leaf particles in fall. Set to 0 to turn the extra particles off. */
 	public float leafParticleMultiplier = 6.0f;
 

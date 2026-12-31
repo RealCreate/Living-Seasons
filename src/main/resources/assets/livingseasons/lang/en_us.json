@@ -2237,6 +2237,8 @@
   "livingseasons.settings.compassRing.tip": "The ring around the dial that turns with you and shows your waypoints.",
   "livingseasons.settings.runestonesOnMaps": "Runestones on Maps",
   "livingseasons.settings.runestonesOnMaps.tip": "Marks the runestones you have woken on Xaero's World Map and JourneyMap, if you have one of them.",
+  "livingseasons.settings.distantSeasons": "Seasons Far Away",
+  "livingseasons.settings.distantSeasons.tip": "Season colors, snow and ice on the far land of Distant Horizons, if you have it.",
   "livingseasons.settings.placeTitles": "Names of Places",
   "livingseasons.settings.placeTitles.tip": "The name of a biome or dimension when you enter it.",
   "livingseasons.settings.leaderboardPinned": "Keep the Leaderboard",
