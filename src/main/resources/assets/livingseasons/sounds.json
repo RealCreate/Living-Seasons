@@ -375,5 +375,229 @@
         "stream": true
       }
     ]
+  },
+  "voice.wake": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/wake",
+        "stream": true
+      }
+    ]
+  },
+  "voice.village": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/village",
+        "stream": true
+      }
+    ]
+  },
+  "voice.stone": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/stone",
+        "stream": true
+      }
+    ]
+  },
+  "voice.mine": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/mine",
+        "stream": true
+      }
+    ]
+  },
+  "voice.spring": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/spring",
+        "stream": true
+      }
+    ]
+  },
+  "voice.summer": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/summer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fall": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/fall",
+        "stream": true
+      }
+    ]
+  },
+  "voice.winter": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/winter",
+        "stream": true
+      }
+    ]
+  },
+  "voice.far": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/far",
+        "stream": true
+      }
+    ]
+  },
+  "voice.healer": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/healer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.army": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/army",
+        "stream": true
+      }
+    ]
+  },
+  "voice.circle": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/circle",
+        "stream": true
+      }
+    ]
+  },
+  "voice.boss": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/boss",
+        "stream": true
+      }
+    ]
+  },
+  "voice.thorn": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/thorn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.cinder": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/cinder",
+        "stream": true
+      }
+    ]
+  },
+  "voice.hollow": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/hollow",
+        "stream": true
+      }
+    ]
+  },
+  "voice.frost": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/frost",
+        "stream": true
+      }
+    ]
+  },
+  "voice.closed": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.nether": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/nether",
+        "stream": true
+      }
+    ]
+  },
+  "voice.gate": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/gate",
+        "stream": true
+      }
+    ]
+  },
+  "voice.end": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/end",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wing": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/wing",
+        "stream": true
+      }
+    ]
+  },
+  "voice.stayed": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/stayed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.hatch": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/hatch",
+        "stream": true
+      }
+    ]
+  },
+  "voice.flight": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/flight",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lair": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/lair",
+        "stream": true
+      }
+    ]
+  },
+  "voice.won": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/won",
+        "stream": true
+      }
+    ]
+  },
+  "voice.ridden": {
+    "sounds": [
+      {
+        "name": "livingseasons:voice/ridden",
+        "stream": true
+      }
+    ]
   }
 }

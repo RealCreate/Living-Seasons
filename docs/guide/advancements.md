@@ -8,7 +8,7 @@ The trophy hall and the leaderboard.
 
 ![The trophy hall, open at The Turning Year](../chronicle.png)
 
-1038 advancements in 37 chapters, each with a reward that fits it. Many are about going out to see the world:
+1043 advancements in 37 chapters, each with a reward that fits it. Many are about going out to see the world:
 
 - **The Wide World**: Minecraft's own lands and seas, how far you got from the center of the world, and how many regions (512 by 512 blocks) you walked in.
 - **Ruins and Roads**: villages, ruins, dungeons and giant trees, and the roads and bridges between villages. Stand in or next to a place and it counts, the same place once.

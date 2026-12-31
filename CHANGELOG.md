@@ -3,6 +3,18 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.91.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **A voice tells the story while you play.** 28 short moments with subtitles, each once, at the places that matter: when you wake up, in your first village, in every new season, when an army marches, in the halls, the Nether and the End, and with the dragons. No cutscenes, you just keep playing.
+- **Whose voice it is** you only learn if you go far enough.
+- The music goes down while it speaks, and the voice has quiet music of its own. It waits until a fight is over.
+- **Hear it again in the book**, on the new page The Voice at the feather.
+- Minecraft's Voice/Speech slider sets how loud it is. `storyVoice` and `storySubtitles` switch the voice and the subtitles off.
+- Works on servers. Everyone hears their own story.
+- Five new advancements, and a new guide page about the voice.
+
 ## 1.90.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

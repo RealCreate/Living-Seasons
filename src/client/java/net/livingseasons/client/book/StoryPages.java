@@ -1,8 +1,12 @@
 package net.livingseasons.client.book;
 
 import net.livingseasons.client.deeds.Seals;
+import net.livingseasons.client.voice.Narrator;
 import net.livingseasons.story.Lore;
+import net.livingseasons.voice.VoiceBook;
+import net.livingseasons.voice.Voices;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +21,10 @@ final class StoryPages {
 	}
 
 	static void add(OpenBook book, List<Page> pages) {
+		List<VoiceBook.Moment> told = VoiceBook.MOMENTS.values().stream().filter(m -> Voices.heard(book.player(), m.id())).toList();
+		for (int from = 0; from == 0 || from < told.size(); from += Told.ROWS) {
+			pages.add(new Told(book, told.subList(from, Math.min(told.size(), from + Told.ROWS)), told.size()));
+		}
 		for (Lore.Page lore : Lore.PAGES) {
 			if (!Lore.has(book.player(), lore) && lore != Lore.PAGES.getFirst()) {
 				pages.add(new Torn(book, lore));
@@ -34,7 +42,43 @@ final class StoryPages {
 
 	/** Changes when a page came back, because the pages after it may move. */
 	static int found(OpenBook book) {
-		return (int) Lore.PAGES.stream().filter(p -> Lore.has(book.player(), p)).count();
+		return (int) (Lore.PAGES.stream().filter(p -> Lore.has(book.player(), p)).count()
+			+ VoiceBook.MOMENTS.keySet().stream().filter(id -> Voices.heard(book.player(), id)).count());
+	}
+
+	/** What the voice has told so far. A click puts the book away and lets it speak again. */
+	private static final class Told extends Page {
+		static final int ROWS = 10;
+		private final List<VoiceBook.Moment> moments;
+		private final int all;
+
+		Told(OpenBook book, List<VoiceBook.Moment> moments, int all) {
+			super(book);
+			this.moments = moments;
+			this.all = all;
+		}
+
+		@Override
+		void build() {
+			int y = 62;
+			for (VoiceBook.Moment moment : moments) {
+				add(new WordSpot(X + 6, y, W - 12, 13, moment.title(), Seals.INK) {
+					@Override
+					public void onPress(InputWithModifiers input) {
+						book.onClose();
+						Narrator.tell(moment.id());
+					}
+				});
+				y += 15;
+			}
+		}
+
+		@Override
+		void draw(GuiGraphicsExtractor g) {
+			title(g, Component.translatable("livingseasons.book.voice"));
+			writeCentered(g, Component.translatable("livingseasons.book.voice.count", all, VoiceBook.MOMENTS.size()), 38, W - 20, Seals.INK);
+			writeCentered(g, Component.translatable("livingseasons.book.voice.tip"), 49, W - 4, Seals.FADED);
+		}
 	}
 
 	private static final class Written extends Page {

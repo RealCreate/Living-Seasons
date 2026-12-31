@@ -30,6 +30,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 | `/village` | Shows what the village you are in thinks of you. |
 | `/village reputation <player> <points>` | Sets it, from 0 to 1000. |
 | `/story chapter <player> <1-10>` | Puts a player at the start of a chapter. `/story next <player>` finishes the current step. |
+| `/voice <player> tell <moment>` | Lets the [voice](voice.md) tell a moment of the story. `/voice <player> forget` starts it over. |
 | `/army call [warlord]` | Sends an army at you. `/army stop` ends it, `/army off` and `/army on` switch armies for everyone. |
 | `/dragonwish ask [kind]` | Has the village you are in ask for a dragon. `/dragonwish stop` ends the wish, `/dragonwish heal` brings a beaten dragon back. |
 | `/danger` | Shows how dangerous the place is where you stand. |
