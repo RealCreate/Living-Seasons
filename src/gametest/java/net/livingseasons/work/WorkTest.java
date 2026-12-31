@@ -237,7 +237,6 @@ public class WorkTest implements FabricClientGameTest {
 			p.teleportTo(place.getX() + 0.5, place.getY() + 1, place.getZ() - 5 + 0.5);
 			return 0;
 		});
-		StorageTest.house(server, on(server, p -> Works.of(p.level().getServer(), town.id()).desk().orElseThrow()), (p, item) -> store(p).stock().stream().filter(x -> x.one().is(item)).mapToInt(Store.Stock::count).sum());
 		context.waitTicks(20);
 		context.runOnClient(mc -> ClientPlayNetworking.send(new WorkPayloads.StoreAsk(WorkPayloads.StoreAsk.Wish.OPEN, ItemStack.EMPTY, 0)));
 		context.waitTicks(10);
@@ -279,6 +278,8 @@ public class WorkTest implements FabricClientGameTest {
 		check(on(server, p -> Works.of(p.level().getServer(), town.id()).post(new BlockPos(place.getX() - 15, place.getY(), place.getZ() + 14)).radius()) == 10, "Larger by a click");
 		context.runOnClient(mc -> ClientCompat.screen(mc).onClose());
 		context.waitTicks(5);
+		// Last, because the rewards for it fill the hotbar.
+		StorageTest.house(server, on(server, p -> Works.of(p.level().getServer(), town.id()).desk().orElseThrow()), (p, item) -> store(p).stock().stream().filter(x -> x.one().is(item)).mapToInt(Store.Stock::count).sum());
 	}
 
 	private Store store(ServerPlayer p) {
