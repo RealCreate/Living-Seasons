@@ -568,6 +568,10 @@ These have no recipe. This is where they come from.
 <td><b>Dragonsmith's Scroll</b><br>An Endling dragonsmith sells it for 24 star shards and 8 lumen fruit. One in ten treasure chests in end cities holds one.</td>
 </tr>
 <tr>
+<td align="center"><img src="../pictures/items/battle_scrap.png" alt="Battle Scrap" width="64"></td>
+<td><b>Battle Scrap</b><br>The rune mill makes it out of netherite armor that you won from mobs you fought yourself. It pays for the <a href="dragons.md#steps-without-an-end">steps of netherite armor</a></td>
+</tr>
+<tr>
 <td align="center"><img src="../pictures/items/dragon_scale.png" alt="Dragon Scale" width="64"></td>
 <td><b>Dragon Scale</b><br>Everyone who helps to beat the Ender Dragon gets some.</td>
 </tr>
