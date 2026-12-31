@@ -44,7 +44,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** The halls of the houses. LS_PART: plans, play, relics or photos. LS_SCENES picks houses by a pattern. */
+/** The halls of the houses. LS_PART: plans, play, relics, photos or bars (only when named). LS_SCENES picks houses by a pattern. */
 public class HallTest implements FabricClientGameTest {
 	private static final String PART = System.getenv().getOrDefault("LS_PART", ".*");
 	private static final String SCENES = System.getenv().getOrDefault("LS_SCENES", ".*");
@@ -69,6 +69,13 @@ public class HallTest implements FabricClientGameTest {
 			}
 			if ("relics".matches(PART)) {
 				relics(context, server);
+			}
+			if (PART.equals("bars")) {
+				for (House house : House.values()) {
+					if (house.id.matches(SCENES)) {
+						bars(context, server, find(context, server, house));
+					}
+				}
 			}
 			if ("play".matches(PART) || "photos".matches(PART) && !PART.equals(".*")) {
 				for (House house : House.values()) {
@@ -515,6 +522,48 @@ public class HallTest implements FabricClientGameTest {
 			}
 			check(s.overworld().getEntitiesOfClass(HallGuard.class, AABB.of(hall.inside(room))).isEmpty(), "guards stay when the keeper has fallen");
 		});
+	}
+
+	/** The bar of a keeper shows the guards that it calls. The player of this game fights itself, because bots see no bars. */
+	private static void bars(ClientGameTestContext context, TestServerContext server, Halls.Found hall) {
+		House house = hall.plan().house;
+		server.runCommand("gamemode survival @a");
+		server.runCommand("effect give @a resistance infinite 4 true");
+		server.runCommand("effect give @a night_vision infinite 0 true");
+		server.runOnServer(s -> stand(s.getPlayerList().getPlayers().getFirst(), hall, hall.plan().keeper()));
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(mc -> mc.options.guiScale().set(3));
+		context.waitTicks(Keeper.RISING + 15);
+		int helper = net.livingseasons.bars.Helper.guard(house).ordinal(), called = 0;
+		for (int i = 0; i < 200 && called == 0; i++) {
+			server.runOnServer(s -> {
+				ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+				p.setHealth(p.getMaxHealth());
+				Keeper k = Halls.keepers(s.overworld(), hall).getFirst();
+				k.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(p), 40);
+			});
+			context.waitTicks(12);
+			called = guards(context, helper, false);
+		}
+		check(called >= 2, "the guards of " + house.id + " have no marks");
+		server.runOnServer(s -> {
+			s.overworld().getEntitiesOfClass(HallGuard.class, AABB.of(hall.inside(hall.plan().keeper())).inflate(2)).getFirst().discard();
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Halls.keepers(s.overworld(), hall).getFirst().position().add(0, 3, 0));
+		});
+		context.waitTicks(15);
+		check(guards(context, helper, false) == called && guards(context, helper, true) == called - 1, "a fallen guard of " + house.id);
+		TestCompat.clearToasts(context);
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+		context.takeScreenshot(TestScreenshotOptions.of("bars_keeper_" + house.id).withSize(1920, 1080));
+		server.runCommand("gamemode spectator @a");
+		System.out.println("[Hall] the bar of " + house.id + " shows " + called + " guards");
+	}
+
+	private static int guards(ClientGameTestContext context, int helper, boolean alive) {
+		return context.computeOnClient(mc -> ((net.livingseasons.client.mixin.BossOverlayAccessor) mc.gui.hud.getBossOverlay()).livingseasons$events().keySet().stream()
+			.map(net.livingseasons.client.bars.BossBars::helpers).filter(java.util.Objects::nonNull).flatMap(p -> p.groups().stream()).filter(g -> g.helper() == helper)
+			.mapToInt(g -> alive ? g.alive() : g.total()).sum());
 	}
 
 	// --- What the keepers leave ---

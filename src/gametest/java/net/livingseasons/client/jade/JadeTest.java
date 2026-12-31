@@ -51,6 +51,11 @@ public class JadeTest implements FabricClientGameTest {
 				return null;
 			});
 			shot(context, "villager");
+			// Our boss bars take more room than Minecraft's, and Jade has to go below them too.
+			server.runCommand("bossbar add ls:b {\"translate\":\"entity.livingseasons.thorn_stag\"}");
+			server.runCommand("bossbar set ls:b players @a");
+			shot(context, "villager_boss_bar");
+			server.runCommand("bossbar remove ls:b");
 			server.runCommand("kill @e[type=villager]");
 			context.waitTicks(25);
 			for (String[] crop : new String[][]{{"summer", "farmland", "wheat[age=3]"}, {"summer", "farmland", "carrots[age=3]"}, {"winter 5", "farmland", "carrots[age=3]"}, {"winter 5", "campfire", "livingseasons:waking_dragon_egg"}}) {

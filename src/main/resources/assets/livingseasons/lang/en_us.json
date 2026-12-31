@@ -3329,5 +3329,7 @@
   "livingseasons.voice.ridden.4": "Welcome home, Waymaker!",
   "livingseasons.voice.ridden.5": "Now hold on tight.",
   "livingseasons.voice.ridden.6": "There is a whole world down there, and it has only just begun!",
-  "livingseasons.voice.ridden": "Welcome Home"
+  "livingseasons.voice.ridden": "Welcome Home",
+  "livingseasons.settings.bossBars": "Boss Bars",
+  "livingseasons.settings.bossBars.tip": "Every boss has a bar of its own, with a mark for each of its helpers. Off brings back Minecraft's bars."
 }

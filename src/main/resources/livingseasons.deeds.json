@@ -11167,6 +11167,78 @@
     ]
    },
    {
+    "id": "helpers_out",
+    "parent": "battle_song",
+    "icon": "minecraft:shield",
+    "frame": "task",
+    "title": "Now It's Just You and Me",
+    "description": "See the last helper of a boss, or the last raider of a wave, fall while the boss bar is on your screen",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "helpers_out"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "helpers_kinds",
+    "parent": "helpers_out",
+    "icon": "minecraft:bone",
+    "frame": "goal",
+    "title": "Nobody Left to Call",
+    "description": "Get through 4 kinds of helpers: raiders, hall guards, shardlings, end crystals, phantoms, captains or warlords",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/helpers_out"
+      ],
+      "need": 4,
+      "steps": 4,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "helpers_many",
+    "parent": "helpers_kinds",
+    "icon": "minecraft:player_head",
+    "frame": "challenge",
+    "title": "Staff Shortage",
+    "description": "Beat the helpers of bosses and armies 30 times",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "helpers_out"
+      ],
+      "need": 30,
+      "steps": 30,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "deeds_done",
     "parent": "hunt_all",
     "icon": "minecraft:dragon_head",
