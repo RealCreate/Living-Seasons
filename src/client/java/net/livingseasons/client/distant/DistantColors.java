@@ -1,5 +1,8 @@
 package net.livingseasons.client.distant;
 
+import com.seibel.distanthorizons.api.interfaces.block.IDhApiBiomeWrapper;
+import com.seibel.distanthorizons.api.objects.data.DhApiTerrainDataPoint;
+import com.seibel.distanthorizons.api.objects.data.IDhApiFullDataSource;
 import net.livingseasons.block.ModBlocks;
 import net.livingseasons.client.ClientSeasons;
 import net.livingseasons.client.LeafTint;
@@ -11,6 +14,7 @@ import net.livingseasons.world.Climate;
 import net.livingseasons.world.ClimateZone;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
@@ -24,6 +28,9 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -57,13 +64,18 @@ final class DistantColors {
 
 	/** Where a thread is in the column of blocks it is drawing, from the top down. */
 	private static final class Column {
-		private Object source;
+		private IDhApiFullDataSource source;
+		/** What {@link #landNear} found in the source. */
+		private Biome land;
 		private int x, y, z;
 		private boolean open;
 		private boolean openBelow;
 
 		/** Whether nothing solid lies above this block. */
-		private boolean enter(Object source, int x, int y, int z, BlockState state) {
+		private boolean enter(IDhApiFullDataSource source, int x, int y, int z, BlockState state) {
+			if (source != this.source) {
+				this.land = null;
+			}
 			if (source != this.source || x != this.x || z != this.z || y > this.y) {
 				this.source = source;
 				this.x = x;
@@ -76,6 +88,29 @@ final class DistantColors {
 			this.openBelow = this.open && (state.is(Blocks.SNOW) || state.getBlock() instanceof LeavesBlock || state.canBeReplaced() && state.getFluidState().isEmpty());
 			return this.open;
 		}
+
+		/** Land may not have been drawn yet when its river is. Then this looks for some in the same piece of far land. */
+		private Biome landNear(Biome river) {
+			if (this.land == null) {
+				this.land = river;
+				int width = this.source.getWidthInDataColumns();
+				for (int i = 0; i < 25 && this.land == river; i++) {
+					List<DhApiTerrainDataPoint> column = this.source.getApiDataPointColumn((i % 5 * 2 + 1) * width / 10, (i / 5 * 2 + 1) * width / 10);
+					for (int j = column == null ? 0 : column.size(); --j >= 0 && this.land == river; ) {
+						Biome biome = column.get(j).biomeWrapper == null ? null : biome(column.get(j).biomeWrapper);
+						if (biome != null && isLand(biome)) {
+							this.land = biome;
+						}
+					}
+				}
+			}
+			return this.land;
+		}
+	}
+
+	private static boolean isLand(Biome biome) {
+		ClimateZone zone = ClimateZone.of(biome);
+		return biome.hasPrecipitation() && zone != ClimateZone.COASTAL && zone != ClimateZone.RIVER;
 	}
 
 	private static final ThreadLocal<Column> COLUMN = ThreadLocal.withInitial(Column::new);
@@ -85,9 +120,9 @@ final class DistantColors {
 	 * @param texture the average color of the block's texture
 	 * @param tint    the tint of the biome, white for a block without one
 	 */
-	static int color(BlockState state, Biome biome, Object source, int x, int y, int z, int normal, int texture, int tint) {
+	static int color(BlockState state, Biome biome, IDhApiFullDataSource source, int x, int y, int z, int normal, int texture, int tint) {
 		boolean open = COLUMN.get().enter(source, x, y, z, state);
-		Biome climate = climate(biome, x, z);
+		Biome climate = climate(biome, source, x, z);
 		BlockPos pos = new BlockPos(x, y, z);
 		int color = grown(state, climate, pos, normal, texture, tint);
 		if (!open || !biome.hasPrecipitation()) {
@@ -145,11 +180,11 @@ final class DistantColors {
 			+ SeasonClock.temperatureOffset(zone, biome.getBaseTemperature(), pos.getY(), sea);
 	}
 
-	private static Biome climate(Biome biome, int x, int z) {
+	private static Biome climate(Biome biome, IDhApiFullDataSource source, int x, int z) {
 		int cx = x >> 6;
 		int cz = z >> 6;
 		if (ClimateZone.of(biome) != ClimateZone.RIVER) {
-			if (biome.hasPrecipitation() && ClimateZone.of(biome) != ClimateZone.COASTAL) {
+			if (isLand(biome)) {
 				LAND.putIfAbsent(cell(cx, cz), biome);
 			}
 			return biome;
@@ -164,7 +199,13 @@ final class DistantColors {
 				}
 			}
 		}
-		return biome;
+		return COLUMN.get().landNear(biome);
+	}
+
+	/** The biome of a block of theirs. */
+	static @Nullable Biome biome(IDhApiBiomeWrapper wrapper) {
+		Object biome = wrapper.getWrappedMcObject();
+		return (biome instanceof Holder<?> holder ? holder.value() : biome) instanceof Biome found ? found : null;
 	}
 
 	private static long cell(int x, int z) {

@@ -1,6 +1,7 @@
 package net.livingseasons.client.distant;
 
 import com.seibel.distanthorizons.api.DhApi;
+import com.seibel.distanthorizons.api.enums.rendering.EDhApiBlockMaterial;
 import com.seibel.distanthorizons.api.methods.events.DhApiEventRegister;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockColorOverrideEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockStateWrapperCreatedEvent;
@@ -11,8 +12,8 @@ import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.season.SeasonClock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -42,6 +43,10 @@ public final class DistantLand {
 				public void blockStateWrapperCreated(DhApiEventParam<EventParam> event) {
 					if (!event.value.getBlockStateWrapper().isAir()) {
 						event.value.setAllowApiColorOverride(true);
+						// Their grass blocks have sides of bare dirt, which draw dark lines on every snowy slope.
+						if (SeasonsConfig.INSTANCE.distantSeasons && event.value.getBlockStateWrapper().getWrappedMcObject() instanceof BlockState state && state.is(Blocks.GRASS_BLOCK)) {
+							event.value.setBlockMaterial(EDhApiBlockMaterial.DIRT);
+						}
 					}
 				}
 			});
@@ -62,8 +67,7 @@ public final class DistantLand {
 			if (!enabled() || !(block.getBlockStateWrapper().getWrappedMcObject() instanceof BlockState state)) {
 				return;
 			}
-			Object wrapped = block.getBiomeWrapper().getWrappedMcObject();
-			Biome biome = wrapped instanceof Holder<?> holder && holder.value() instanceof Biome b ? b : wrapped instanceof Biome b ? b : null;
+			Biome biome = DistantColors.biome(block.getBiomeWrapper());
 			if (biome == null) {
 				return;
 			}

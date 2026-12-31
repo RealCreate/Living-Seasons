@@ -11,6 +11,9 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.livingseasons.config.SeasonsConfig;
 import net.livingseasons.test.TestCompat;
 import net.livingseasons.worldgen.WorldSettings;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.apache.commons.io.FileUtils;
 
 import java.io.IOException;
@@ -20,10 +23,13 @@ import java.nio.file.Path;
 
 /**
  * Pictures of the far land of Distant Horizons through the year. Runs with LS_ONLY=DistantLandTest and Distant Horizons in
- * -Dfabric.addMods=FOLDER. LS_SEED, LS_AT="x y z yaw pitch", LS_FAR (chunks), LS_WAIT (seconds for the land to be made),
+ * -Dfabric.addMods=FOLDER. LS_SEED, LS_AT="x y z" or "village x z" for the village nearest to there, LS_LOOKS="yaw pitch,yaw pitch", LS_FAR (chunks), LS_WAIT (seconds for the land to be made),
  * LS_SEASONS="summer 3,winter 4,winter 4 off", where "off" shows it without our seasons.
  */
 public class DistantLandTest implements FabricClientGameTest {
+	private static String at = env("LS_AT", "872 190 -536");
+	private static String look = "30 12";
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (!getClass().getSimpleName().equals(System.getenv("LS_ONLY")) || !FabricLoader.getInstance().isModLoaded("distanthorizons")) {
@@ -65,11 +71,21 @@ public class DistantLandTest implements FabricClientGameTest {
 	private static void pictures(ClientGameTestContext context, TestSingleplayerContext sp, int far) {
 		TestServerContext server = sp.getServer();
 		for (String c : new String[]{"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule show_advancement_messages false", "gamerule send_command_feedback false",
-			"time set 6000", "weather clear", "season set summer 3", "gamemode spectator @a", "tp @a " + env("LS_AT", "872 190 -536 30 12")}) {
+			"time set 6000", "weather clear", "season set summer 3", "gamemode spectator @a"}) {
 			server.runCommand(c);
 		}
+		if (at.startsWith("village")) {
+			String[] near = at.split(" ");
+			BlockPos village = server.computeOnServer(s -> s.overworld().findNearestMapStructure(StructureTags.VILLAGE, new BlockPos(Integer.parseInt(near[1]), 64, Integer.parseInt(near[2])), 50, false));
+			int ground = server.computeOnServer(s -> s.overworld().getChunkSource().getGenerator().getBaseHeight(village.getX(), village.getZ(), Heightmap.Types.WORLD_SURFACE_WG, s.overworld(), s.overworld().getChunkSource().randomState()));
+			at = (village.getX() - 150) + " " + (ground + 75) + " " + (village.getZ() - 150);
+			look = "-45 14";
+			System.out.println("[DistantLandTest] village at " + village + ", ground " + ground);
+		}
+		server.runCommand("tp @a " + at + " " + look);
 		context.runOnClient(mc -> {
 			DhApi.Delayed.configs.graphics().chunkRenderDistance().setValue(far);
+			DhApi.Delayed.configs.graphics().fog().enableDhFog().setValue(false);
 			DhApi.Delayed.configs.multiThreading().threadCount().setValue(4);
 			DhApi.Delayed.configs.worldGenerator().enableDistantWorldGeneration().setValue(true);
 			DhApi.Delayed.configs.worldGenerator().GeneratorPlan().setValue(EDhApiGeneratorPlan.valueOf(env("LS_PLAN", "CHUNKS_ONLY")));
@@ -88,9 +104,32 @@ public class DistantLandTest implements FabricClientGameTest {
 			TestCompat.waitForChunksRender(sp);
 			TestCompat.clearToasts(context);
 			context.getInput().resizeWindow(1280, 720);
-			context.waitTicks(20);
-			context.takeScreenshot("far_" + season.replace(" ", ""));
+			for (String to : env("LS_LOOKS", look).split(",")) {
+				server.runCommand("tp @a " + at + " " + to);
+				context.waitTicks(20);
+				context.takeScreenshot("far_" + season.replace(" ", "") + "_" + to.replace(" ", "_"));
+			}
 			context.getInput().resizeWindow(160, 90);
+		}
+		if (System.getenv("LS_REDRAW") != null) {
+			redraw(context);
+		}
+	}
+
+	/** What the player notices when the far land is drawn again: how long the game stands still, and pictures of the moments after. */
+	private static void redraw(ClientGameTestContext context) {
+		context.getInput().resizeWindow(640, 360);
+		context.waitTicks(20);
+		context.takeScreenshot("redraw_before");
+		long took = context.computeOnClient(mc -> {
+			long start = System.nanoTime();
+			DhApi.Delayed.renderProxy.reloadRenderDataCache();
+			return System.nanoTime() - start;
+		});
+		System.out.println("[DistantLandTest] redraw held the game for " + took / 1000 + " microseconds");
+		for (int ticks = 1; ticks <= 81; ticks += 20) {
+			context.waitTicks(ticks == 1 ? 1 : 20);
+			context.takeScreenshot("redraw_after_" + ticks);
 		}
 	}
 
