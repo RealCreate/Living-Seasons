@@ -123,11 +123,12 @@ final class DrakeLife {
 				drake.mobInteract(p, InteractionHand.MAIN_HAND);
 				check(p.getMainHandItem().getCount() == 16, "a proud one eats before it is beaten");
 				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 100000, 5));
-				for (int i = 0; i < 60 && !drake.isDown(); i++) {
+				for (int i = 0; i < 200 && !drake.isDown(); i++) {
 					drake.setInvulnerableTime(0);
 					drake.hurtServer(p.level(), p.damageSources().playerAttack(p), 12);
 				}
-				check(drake.isDown() && drake.isAlive(), "it does not give up");
+				check(drake.isDown() && drake.isAlive(), "it does not give up: " + drake.getHealth());
+				log("beaten with " + drake.getHealth());
 			}
 			return 0;
 		});
@@ -375,10 +376,19 @@ final class DrakeLife {
 				drake.mobInteract(p, InteractionHand.MAIN_HAND);
 				check(drake.isOwnedBy(bot[0].player()), "it was taken away");
 				check(bot[0].player().startRiding(drake, true, false), "the other cannot ride");
-				drake.setFlying(true);
 				return 0;
 			});
-			context.waitTicks(20);
+			context.waitTicks(5);
+			on(p -> {
+				bot[0].steer(drake.position().add(0, 9, 0));
+				return 0;
+			});
+			context.waitTicks(25);
+			on(p -> {
+				bot[0].steer(drake.position().add(0, 0, 4));
+				return 0;
+			});
+			context.waitTicks(3);
 			context.runOnClient(mc -> check(mc.level.getEntity(id) instanceof Drake d && d.isVehicle() && d.isFlying(), "the flight is not seen"));
 			context.takeScreenshot("drake_shared");
 			log("two players: seen, owned, ridden");

@@ -45,6 +45,9 @@ public class DrakeTest implements FabricClientGameTest {
 				stage(context, server);
 			}
 		}
+		if (PART.equals("pictures")) {
+			new DrakePictures(context).run();
+		}
 		if ("life".matches(PART)) {
 			new DrakeLife(context).run();
 		}
