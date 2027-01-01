@@ -166,9 +166,11 @@ def mossback():
 def galewing():
     """Wings with a dragon between them. Two legs, a long neck and a sail on its head to steer by."""
     b = bone("body", None, (0, -3, 0))
-    box(b, (-6, -6, -13), (12, 13, 15), "hide")
+    box(b, (-5, -6, -14), (10, 9, 6), "hide")
+    box(b, (-6, -6, -9), (12, 12, 11), "hide")
     box(b, (-5, -5, 1), (10, 10, 11), "hide")
-    box(b, (-4, 6, -12), (8, 3, 13), "plate")
+    box(b, (-3, 3, -13), (6, 2, 5), "plate")
+    box(b, (-4, 5, -8), (8, 2, 10), "plate")
     box(b, (-7, -7, -11), (14, 7, 9), "hide")
     saddle((0, -6, 0), 12, 13)
 
