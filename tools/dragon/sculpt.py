@@ -70,7 +70,7 @@ MOVED = {"hatched": {"brow": (-1.1, 0.9, 0)}, "elder": {"brow": (-0.9, 0.9, 0)}}
 # Crystals and the like: bones whose boxes stand on each other and become one point.
 STACKS = {"elder": ("blade", "nose", "crystal")}
 # What looks right as it is.
-SQUARE = {"elder": ("heart", "arc", "relic", "saddle", "beard", "whisker")}
+PLAIN = {"elder": ("heart", "arc", "relic", "saddle", "beard", "whisker")}
 # Sheets that the round shape does without.
 GONE = {"rimefeather": ("mask",)}
 SHARDS = ("mane",) + tuple(f"kind{i}" for i in range(7))
@@ -79,6 +79,8 @@ ROUND = ("bud", "stone", "leaf", "cap", "stem", "bark", "lantern")
 SIDES = 14
 # Cut like wood: square pieces with slanted corners and flat faces. Without it everything is round and smooth.
 CUT = True
+# Separate blocks with hard corners, each of them slanted, as they are carved for a mask. It is a kind of CUT.
+SQUARE = True
 
 
 class Shape:
@@ -92,6 +94,7 @@ class Shape:
                 p[0], p[1], p[2] = p[0] + k * x, p[1] + y, p[2] + z
         self.bind = {k: (np.array(m, float), np.array(o, float)) for k, (m, o) in bd.chain({}).items()}
         self.verts, self.quads, self.charts, self.lumps = [], [], {}, []
+        self.piece, self.blocks = None, []
 
     # --- Lumps ---
 
@@ -125,7 +128,7 @@ class Shape:
         return len(self.verts) - 1
 
     def quad(self, corners, bone, skin):
-        self.quads.append(dict(at=corners, bone=bone, skin=skin))
+        self.quads.append(dict(at=corners, bone=bone, skin=skin, piece=self.piece))
 
     def rings(self, rings, owners, skins, start=None, end=None):
         """Joins rings of corners. owners: the bone whose picture is used after each ring. start and end: a place where it closes."""
@@ -164,6 +167,8 @@ class Shape:
                     w, h, d = b["cubes"][0]["size"]
                     s = 1 if side == "left" else -1
                     self.lump("body", (b["pivot"][0] - s * 0.8, b["pivot"][1] + 0.5, b["pivot"][2]), (w * 0.55, h * 0.36, d * 0.72), "hide")
+        if SQUARE:
+            return self.slabs(chain)
         joints = [self.bind[n][1][2] for n in chain]
         lumps = self.lumps
         front = min(l["at"][2] - l["half"][2] for l in lumps if l["bone"] == "head")
@@ -247,6 +252,78 @@ class Shape:
             rows.append([(0.68 * w, t, 0), (w, upper[i], 0), (v, lower[i], 0), (0.66 * v, l, 0), (-0.66 * v, l, 0), (-v, lower[i], 0), (-w, upper[i], 0), (-0.68 * w, t, 0)])
         return np.array(rows), None
 
+    def block(self, bone, at, size, skin, front=(1, 1), back=(1, 1), top=1.0, bottom=1.0, hold=0.5, along=2):
+        """One slanted block. front and back: how wide and high its ends are; top and bottom: how wide it is there; hold: what stays level (0 its top, 1 its bottom)."""
+        at, size = np.array(at, float), np.array(size, float)
+        u, v = [k for k in range(3) if k != along]
+        rings = []
+        m, o = self.bind[bone]
+        self.piece = len(self.quads) + 1
+        for end, (a, b) in ((0, front), (1, back)):
+            middle, half = at[u] + size[u] / 2, size[u] / 2 * a
+            high = size[v] * b
+            low = at[v] + (size[v] - high) * hold
+            ring = []
+            for x, y in ((-top, 0), (top, 0), (bottom, 1), (-bottom, 1)):
+                q = np.zeros(3)
+                q[u], q[v], q[along] = middle + x * half, low + y * high, at[along] + size[along] * end
+                ring.append(q)
+            rings.append(ring)
+        self.blocks.append(dict(bone=bone, along=along, rings=np.array(rings)))
+        rows = [[self.vertex(m @ q + o, [(bone, 1)]) for q in ring] for ring in rings]
+        ends = [self.vertex(m @ np.mean(ring, 0) + o, [(bone, 1)]) for ring in rings]
+        self.rings(rows, [bone] * 2, [skin] * 2, *ends)
+        self.piece = None
+        return self.blocks[-1]
+
+    def side(self, block, y, z):
+        """How far out the left side of a block is at a place."""
+        a, b = block["rings"]
+        t = np.clip((z - a[0][2]) / (b[0][2] - a[0][2]), 0, 1)
+        ring = a + (b - a) * t
+        k = np.clip((y - ring[1][1]) / (ring[2][1] - ring[1][1]), 0, 1)
+        return ring[1][0] + (ring[2][0] - ring[1][0]) * k
+
+    def slabs(self, chain):
+        """The spine from separate blocks: every box of the armature, slanted towards what comes after it."""
+        b = chain.index("body")
+        body = [c for c in self.by["body"]["cubes"] if c["skin"] in FLESH and not c["faces"]]
+        ahead, behind = min(c["at"][2] for c in body), max(c["at"][2] + c["size"][2] for c in body)
+        for i, n in enumerate(chain):
+            cubes = [c for c in self.by[n]["cubes"] if (c["skin"] in FLESH or c["skin"] in HORN and n in ("head", "body") and c["skin"] not in ("beak", "gold")) and not c["faces"]]
+            after = chain[i - 1] if i < b else chain[i + 1] if b < i < len(chain) - 1 else None
+            for k, c in enumerate(cubes):
+                at, size, skin = c["at"], c["size"], c["skin"]
+                soft = skin in ("moss", "armor", "ruff")
+                if n == "head":
+                    first = k == 0
+                    self.skull = self.block(n, at, size, skin, (0.8, 0.8), (1, 1), 0.84, 1, 1) if first else getattr(self, "skull", None)
+                    if not first:
+                        self.block(n, at, size, skin, (0.74, 0.72) if skin == "snout" else (0.7, 0.6), (1, 1), 0.8, 1, 1)
+                elif n == "body":
+                    front = 0.8 if at[2] - ahead < 4 else 0.92
+                    end = 0.8 if behind - at[2] - size[2] < 4 else 0.92
+                    if skin == "plate":
+                        self.block(n, at, size, skin, (0.8, 1), (0.8, 1), 1, 0.72)
+                    elif soft:
+                        self.block(n, at, size, skin, (0.84, 0.75), (0.84, 0.75), 0.8, 1, 1)
+                    else:
+                        self.block(n, at, size, skin, (front, front), (end, end), 0.86, 0.84, 0.35)
+                else:
+                    share = 0.8
+                    if k == 0 and after:
+                        share = min(1, self.by[after]["cubes"][0]["size"][0] / size[0]) * 0.96 if after != "head" else 0.9
+                    elif k == 0:
+                        share = 0.45
+                    small, full = (share, share), (1.04, 1.04)
+                    self.block(n, at, size, skin, *((small, full) if i < b else (full, small)), 0.8, 0.9 if skin != "moss" else 1)
+        for n, at, half, skin in CLAY.get(self.name, []):
+            if n in chain and at[0]:
+                at, half = np.array(at, float), np.array(half, float) * (1, 0.9, 0.95)
+                self.twin = True
+                self.block(n, at - half, half * 2, skin, (0.6, 0.55), (0.8, 0.8), 0.62, 0.8, 0.6)
+                self.twin = False
+
     def owner(self, z, chain, joints):
         """Necks hang on their back end and tails on their front end."""
         b = chain.index("body")
@@ -282,14 +359,14 @@ class Shape:
             m, o = self.bind[bone]
             ring = []
             if CUT:
-                sides = 8 if sides >= 7 else 4
+                sides = 8 if sides >= 7 and not (SQUARE and rough == 0) else 4
             for j in range(sides):
                 a = 2 * math.pi * (j + 0.5 * (sides % 2 == 0 and sides < 8)) / sides
                 q = np.array(at, float)
                 wide = 1 + rough * (luck.random() * 2 - 1)
                 x, y = math.cos(a), math.sin(a)
                 if CUT:
-                    x, y = [(0.82 * math.copysign(1, x), 0.82 * math.copysign(1, y))] [0] if sides == 4 else ((1, 0.62), (0.62, 1), (-0.62, 1), (-1, 0.62), (-1, -0.62), (-0.62, -1), (0.62, -1), (1, -0.62))[j]
+                    x, y = [(0.88 * math.copysign(1, x), 0.88 * math.copysign(1, y))] [0] if sides == 4 else ((1, 0.62), (0.62, 1), (-0.62, 1), (-1, 0.62), (-1, -0.62), (-0.62, -1), (0.62, -1), (1, -0.62))[j]
                 q[u] += x * ru * wide
                 q[v] += y * rv * wide
                 q[axis] += rough * (luck.random() - 0.5) * 2 * min(ru, rv)
@@ -326,6 +403,15 @@ class Shape:
                      (A, (0, long * 0.58, 0), (w * 0.85, d * 0.84), one(A)), (A, (0, long * 0.82, 0), (kw, kd), two(A, B, 0.15)), (B, (0, 0, 0), (kw * 1.05, kd * 1.02), two(A, B, 0.5)),
                      (B, (0, low * 0.16, 0), (lw * 1.1, ld * 1.15), two(A, B, 0.85)), (B, (0, low * 0.34, 0.25 * ld), (lw * 1.12, ld * 1.2), one(B)), (B, (0, low * 0.62, 0), (lw * 0.9, ld * 0.86), one(B)),
                      (B, (0, low * 0.88, 0), (lw * 0.8, ld * 0.74), two(B, C, 0.1)), (C, (0, 0.3, 0), (lw * 0.9, ld * 0.85), two(B, C, 0.6))]
+            if SQUARE:
+                thigh, shin = a_["cubes"][0], b_["cubes"][0]
+                # The hip slants out to its widest place, then in to the knee.
+                (x, y, z), (w, h, l) = thigh["at"], thigh["size"]
+                self.block(A, (x, y, z), (w, h * 0.34, l), skin, (0.62, 0.66), (1.06, 1.06), 1, 1, 0.5, 1)
+                self.block(A, (x, y + h * 0.34, z), (w, h * 0.66, l), skin, (1.06, 1.06), (0.66, 0.7), 1, 1, 0.5, 1)
+                self.block(B, shin["at"], shin["size"], skin, (1.08, 1.12), (0.78, 0.74), 1, 1, 0.5, 1)
+                self.paw(C, c_, skin)
+                continue
             if CUT:
                 stops = [stops[k] for k in (0, 1, 3, 5, 7, 9, 10)]
             self.tube(stops, 8, skin, 1)
@@ -339,6 +425,15 @@ class Shape:
         on = [(C, 1)]
         claws = [c for c in bone["cubes"][1:] if c["skin"] == "claw"]
         half = fh / 2
+        if SQUARE:
+            # A wedge that rises to the ankle, and a block for each toe.
+            self.block(C, (x0 + fw * 0.06, y0 - 0.4, z0 + fl * 0.3), (fw * 0.88, fh + 0.4, fl * 0.7), skin, (1.05, 0.55), (0.7, 1), 0.72, 1, 1)
+            wide = fw / max(1, len(claws))
+            for c in claws:
+                x = c["at"][0] + 0.5
+                self.block(C, (x * 1.05 - wide * 0.36, sole - fh * 0.62, z0 - 0.2), (wide * 0.72, fh * 0.62, fl * 0.45), skin, (0.85, 0.75), (1, 1), 0.72, 1, 1)
+                self.block(C, (x * 1.05 - 0.6, sole - fh * 0.45, z0 - 3.0), (1.2, fh * 0.45, 3.2), "claw", (0.2, 0.2), (1, 1), 0.7, 1, 1)
+            return
         # The middle of the foot and the heel.
         mid = lambda z, w, h: (C, (0, sole - h, z), (w, h), on)
         back = z0 + fl
@@ -408,7 +503,7 @@ class Shape:
         """Horns, teeth and claws. A row of bones becomes one horn."""
         for b in bd.BONES:
             n = b["name"]
-            if n in done or n.endswith("_right") or n.startswith(SQUARE.get(self.name, ("-",))) or not any(self.long(c) and not c["faces"] for c in b["cubes"]):
+            if n in done or n.endswith("_right") or n.startswith(PLAIN.get(self.name, ("-",))) or not any(self.long(c) and not c["faces"] for c in b["cubes"]):
                 continue
             row = [b]
             while True:
@@ -445,7 +540,15 @@ class Shape:
                         # Teeth grow out of the round lip.
                         there = self.bind[x["name"]][1] + mid
                         heads = [l for l in self.lumps if l["bone"] == "head"]
-                        if c["skin"] == "tooth" and x["parent"] == "head" and heads:
+                        if SQUARE and c["skin"] == "tooth" and x["parent"] in ("head", "jaw"):
+                            p = there - self.bind[x["parent"]][1]
+                            on = [k for k in self.blocks if k["bone"] == x["parent"] and k["rings"][0][0][2] <= p[2] <= k["rings"][1][0][2] and k["along"] == 2]
+                            lip = [(self.side(k, 99 if x["parent"] == "head" else -99, p[2]), k) for k in on]
+                            if lip:
+                                far, k = max(lip, key=lambda v: v[0])
+                                mid = mid - ((p[0] - min(p[0], far - 0.55)), 0.5 if x["parent"] == "head" else -0.3, 0)
+                                c = dict(c, at=(mid - half).tolist())
+                        elif c["skin"] == "tooth" and x["parent"] == "head" and heads:
                             there[1] -= half[1]
                             moved = 0
                             while self.field(there, heads, 1.5) > -0.45 and moved < 16:
@@ -477,7 +580,7 @@ class Shape:
             if b["name"] == "saddle":
                 self.straps(b)
                 continue
-            if b["name"].startswith(SQUARE.get(self.name, ("-",)) + STACKS.get(self.name, ("-",))):
+            if b["name"].startswith(PLAIN.get(self.name, ("-",)) + STACKS.get(self.name, ("-",))):
                 continue
             loose = b["name"] not in done
             for c in b["cubes"]:
@@ -486,6 +589,13 @@ class Shape:
                 if c["faces"] or not (skin in ROUND or plate or loose and skin in FLESH):
                     continue
                 self.twin = b["name"].endswith("_left")
+                if SQUARE and skin in ("stone", "leaf", "cap", "stem", "bark", "bud") + FLESH and skin != "gold":
+                    wide = {"stone": (0.66, 1.0), "leaf": (0.78, 0.9), "cap": (0.62, 1), "stem": (0.8, 1), "bark": (0.75, 1.1), "bud": (0.8, 0.8)}.get(skin)
+                    if wide:
+                        self.block(b["name"], c["at"], c["size"], skin, (wide[0],) * 2, (wide[1],) * 2, 1, 1, 0.5, 1)
+                    else:
+                        self.block(b["name"], c["at"], c["size"], skin, (1, 1), (0.6, 0.6) if c["size"][2] > 5 and not plate else (0.85, 0.85), 0.85, 0.95)
+                    continue
                 form = ((0.03, 0.75), (0.25, 1.0), (0.75, 1.0), (0.97, 0.75)) if plate else forms.get(skin, forms["ear"])
                 axis = 1 if skin in ("leaf", "cap", "stem", "bark", "stone") else int(np.argmin(c["size"]) if skin == "gold" else np.argmax(c["size"]))
                 u, v = [k for k in range(3) if k != axis]
@@ -556,6 +666,11 @@ class Shape:
         for c in boxes:
             half = np.array(c["size"]) / 2
             self.lump("jaw", np.array(c["at"]) + half, half * (1.0, 1.15, 1), "jaw", 2.8)
+        if SQUARE:
+            self.lumps = keep
+            for c in boxes:
+                self.block("jaw", c["at"], c["size"], "jaw", (0.74, 0.7), (1, 1), 1, 0.78, 0)
+            return
         front, back = min(c["at"][2] for c in boxes), max(c["at"][2] + c["size"][2] for c in boxes)
         zs = np.linspace(front + 0.4, back - 0.6, 4 if CUT else 9)
         y = np.mean([c["at"][1] + c["size"][1] / 2 for c in boxes])
@@ -577,6 +692,19 @@ class Shape:
         """Balls in the head, and lids that are drawn over them."""
         ez, ey, big = self.spec["eye"]
         m, o = self.bind["head"]
+        if SQUARE:
+            # The eye is painted on the side of the skull. The lid is a slab over it.
+            high, long = self.spec.get("painted", (big + 0.7, big * 1.45 + 0.6))
+            lid, where = self.by["lid_left"], lambda y, z: self.side(self.skull, y, z)
+            lid["pivot"] = [where(ey, ez), ey - high, ez]
+            self.by["lid_right"]["pivot"] = [-lid["pivot"][0], *lid["pivot"][1:]]
+            self.bind["lid_left"] = m, o + lid["pivot"]
+            self.piece = "lid"
+            rows = [[self.vertex(np.array((where(y, z) + out, y, z)) + o, [("lid_left", 1)]) for y, z in ((ey - high, ez - long), (ey - high, ez + long), (ey + high, ez + long), (ey + high, ez - long))] for out in (-0.3, 0.4)]
+            tip = self.vertex(np.mean([self.verts[i][0] for i in rows[1]], 0), [("lid_left", 1)])
+            self.rings(rows, ["lid_left"] * 2, ["lid"] * 2, None, tip)
+            self.piece = None
+            return
         big *= 1.15
         far = np.linspace(14, 0, 300)
         lumps = [l for l in self.lumps if l["bone"] == "head"]
@@ -640,14 +768,14 @@ class Shape:
             side = n * (1.15, 1, 0.85 if q["bone"] in ("head", "body", "jaw") or q["bone"].startswith(("neck", "tail")) else 1)
             k = int(np.argmax(np.abs(side)))
             q["face"] = (("west", "east"), ("top", "belly"), ("north", "south"))[k][int(n[k] > 0)]
-            self.charts.setdefault((q["bone"], q["skin"]), []).append(q)
+            self.charts.setdefault((q["bone"], q["skin"], q["piece"]), []).append(q)
         if CUT:
             self.split()
         for b in bd.BONES:
             b["solid"] = b["cubes"]
-            b["cubes"] = [c for c in b["cubes"] if c["faces"] or b["name"].startswith(("saddle",) + SQUARE.get(self.name, ())) or c["skin"] not in SHARDS + FLESH + HORN + ROUND + ("lid", "spike", "spiketip")]
+            b["cubes"] = [c for c in b["cubes"] if c["faces"] or b["name"].startswith(("saddle",) + PLAIN.get(self.name, ())) or c["skin"] not in SHARDS + FLESH + HORN + ROUND + ("lid", "spike", "spiketip")]
             b["cubes"] = [c for c in b["cubes"] if c["skin"] not in GONE.get(self.name, ())]
-        for (bone, skin), quads in self.charts.items():
+        for (bone, skin, _), quads in self.charts.items():
             p = np.concatenate([q["local"] for q in quads])
             lo, hi = np.floor(p.min(0) - 0.01), np.ceil(p.max(0) + 0.01)
             c = dict(at=lo.tolist(), size=[int(v) for v in hi - lo], skin="sculpt", faces=None, mirror=False, quads=quads, bone=bone)
@@ -743,6 +871,7 @@ class Shape:
             w = size[2] if face in ("west", "east") else size[0]
             h = size[1] if upright else size[2]
             x, y, z = (at[..., k] + flat[k] for k in range(3))
+            skin = c["quads"][0]["skin"]
             skin = c["quads"][0]["skin"]
             if skin is None and own:
                 space = at @ m.T + o

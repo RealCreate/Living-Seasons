@@ -80,7 +80,7 @@ def lids(spec):
 
 
 def painter(name, spec, coat, season):
-    blind = dict(spec, eye=(999, 999, 0.1))
+    blind = spec if sculpt.SQUARE else dict(spec, eye=(999, 999, 0.1))
 
     def paint(skin, face, x, y, z, i, j, w, h, bone):
         if skin == "eyeball":
