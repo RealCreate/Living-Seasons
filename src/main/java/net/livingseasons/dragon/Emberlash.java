@@ -13,13 +13,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A lizard of the embers. It cracks its burning tail all around it, walks over lava as if it were land, and melts ore for whoever holds it out. */
 public class Emberlash extends Drake {
@@ -27,6 +31,8 @@ public class Emberlash extends Drake {
 	/** How long the tail swings, and when it hits. */
 	private static final int SWINGS = 16, HITS = 7;
 	private static final int MELTS = 16, COOLS = 200;
+
+	private static final VoxelShape ON_LAVA = Block.column(16, 0, 8);
 
 	private int lash;
 	private int hot;
@@ -40,6 +46,38 @@ public class Emberlash extends Drake {
 	@Override
 	public boolean canStandOnFluid(FluidState fluid) {
 		return fluid.is(FluidTags.LAVA);
+	}
+
+	/** What its feet find on lava. */
+	@Override
+	public VoxelShape getLiquidCollisionShape() {
+		return ON_LAVA;
+	}
+
+	@Override
+	protected void registerGoals() {
+		super.registerGoals();
+		// It would hop all the time on lava.
+		goalSelector.removeAllGoals(goal -> goal instanceof FloatGoal);
+		goalSelector.addGoal(0, new FloatGoal(this) {
+			@Override
+			public boolean canUse() {
+				return !isInLava() && super.canUse();
+			}
+		});
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (isInLava() && !isFlying()) {
+			if (CollisionContext.of(this).isAbove(ON_LAVA, blockPosition(), true) && !level().getFluidState(blockPosition().above()).is(FluidTags.LAVA)) {
+				setOnGround(true);
+			} else {
+				// Below the surface: up again.
+				setDeltaMovement(getDeltaMovement().scale(0.5).add(0, 0.1, 0));
+			}
+		}
 	}
 
 	@Override

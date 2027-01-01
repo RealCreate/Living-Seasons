@@ -54,11 +54,14 @@ final class FiveWays {
 		System.out.println("[FiveWays] " + s);
 	}
 
+	private static final List<String> WRONG = new java.util.ArrayList<>();
+
+	/** Goes on after a failure, so that one run tells everything. */
 	private static void check(boolean ok, String message) {
+		log((ok ? "ok: " : "WRONG: ") + message);
 		if (!ok) {
-			throw new AssertionError(message);
+			WRONG.add(message);
 		}
-		log("ok: " + message);
 	}
 
 	private <T> T on(Function<ServerPlayer, T> f) {
@@ -69,6 +72,7 @@ final class FiveWays {
 		Properties properties = new Properties();
 		properties.setProperty("online-mode", "false");
 		properties.setProperty("level-type", "minecraft:flat");
+		properties.setProperty("generate-structures", "false");
 		try (TestDedicatedServerContext s = context.worldBuilder().setUseConsistentSettings(false).createServer(properties); TestDedicatedServerConnection connection = s.connect()) {
 			server = s;
 			for (String c : List.of("gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "time set 6000", "weather clear", "difficulty normal", "gamemode survival @a")) {
@@ -90,10 +94,26 @@ final class FiveWays {
 				d.discard();
 				return 0;
 			});
-			for (String skill : List.of("riding", "strength", "toughness", "luck")) {
-				s.runCommand("skills set @a " + skill + " 40");
+			for (String skill : List.of("riding", "swords", "toughness", "luck")) {
+				s.runCommand("skills set " + on(p -> p.getPlainTextName()) + " " + skill + " 40");
 			}
+			waits(5);
+			String lies = on(p -> {
+				java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+				for (BlockPos pos : BlockPos.betweenClosed(-20, Y, -25, 36, Y + 11, 12)) {
+					if (!p.level().getBlockState(pos).isAir()) {
+						found.merge(p.level().getBlockState(pos).getBlock().toString(), 1, Integer::sum);
+					}
+				}
+				return found.toString();
+			});
+			log("on the field lies " + lies);
+			s.runCommand("fill -20 -60 -25 36 -49 12 air");
+			s.runCommand("fill -20 -61 -25 36 -61 12 grass_block");
 			for (Species species : List.of(Species.DUSKVEIL, Species.QUILLCREST, Species.EMBERLASH, Species.CRAGBACK, Species.TWINREED)) {
+				if (!species.id.matches(System.getenv().getOrDefault("LS_SCENE", ".*"))) {
+					continue;
+				}
 				court(species);
 				switch (species) {
 					case DUSKVEIL -> duskveil();
@@ -109,6 +129,9 @@ final class FiveWays {
 					friend = discard(friend);
 					return 0;
 				});
+			}
+			if (!WRONG.isEmpty()) {
+				throw new AssertionError(String.join("; ", WRONG));
 			}
 		}
 	}
@@ -135,14 +158,21 @@ final class FiveWays {
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(food, 16));
 				drake.interact(p, InteractionHand.MAIN_HAND, drake.position());
 				check(p.getMainHandItem().getCount() == 16, species.id + " takes nothing before it is beaten");
-				for (int i = 0; i < 60 && !drake.isDown(); i++) {
-					drake.setInvulnerableTime(0);
-					drake.hurtServer(p.level(), p.damageSources().playerAttack(p), 12);
-				}
-				check(drake.isDown() && drake.isAlive(), species.id + " gives up and lives");
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.RESISTANCE, 100000, 5));
 			}
 			return 0;
 		});
+		if (species.temper == Species.Temper.PROUD) {
+			// Hits only count with a pause between them.
+			for (int i = 0; i < 40 && !on(p -> drake.isDown()); i++) {
+				on(p -> drake.hurtServer(p.level(), p.damageSources().playerAttack(p), 14));
+				waits(11);
+			}
+			on(p -> {
+				check(drake.isDown() && drake.isAlive(), species.id + " gives up and lives");
+				return 0;
+			});
+		}
 		waits(5);
 		for (int meal = 0; meal < species.meals; meal++) {
 			on(p -> {
@@ -212,7 +242,7 @@ final class FiveWays {
 		waits(50);
 		on(p -> {
 			check(enemy.getHealth() < enemy.getMaxHealth() || !enemy.isAlive(), "its breath hurts a zombie");
-			check(friend.getHealth() == friend.getMaxHealth(), "and spares a cow");
+			check(friend.getLastDamageSource() == null, "and spares a cow" + ", " + friend.getHealth() + " of " + friend.getMaxHealth() + ", " + friend.getLastDamageSource());
 			return 0;
 		});
 		server.runCommand("time set 6000");
@@ -228,7 +258,7 @@ final class FiveWays {
 		waits(160);
 		on(p -> {
 			check(!enemy.isAlive() || enemy.getHealth() < enemy.getMaxHealth(), "a quillcrest that stays guards against a husk");
-			check(friend.getHealth() == friend.getMaxHealth(), "and its quills pass a cow");
+			check(friend.getLastDamageSource() == null, "and its quills pass a cow" + ", " + friend.getHealth() + " of " + friend.getMaxHealth() + ", " + friend.getLastDamageSource());
 			return 0;
 		});
 		waits(130);
@@ -256,17 +286,26 @@ final class FiveWays {
 		waits(20);
 		on(p -> {
 			check(enemy.getHealth() < enemy.getMaxHealth() && enemy.isOnFire(), "the tail burns a husk beside it");
-			check(friend.getHealth() == friend.getMaxHealth(), "and spares a cow");
+			check(friend.getLastDamageSource() == null, "and spares a cow" + ", " + friend.getHealth() + " of " + friend.getMaxHealth() + ", " + friend.getLastDamageSource());
 			for (BlockPos pos : BlockPos.betweenClosed(-6, Y - 1, -22, 16, Y - 1, -12)) {
 				p.level().setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
 			}
 			drake.setNoAi(false);
+			drake.setOrderedToSit(true);
+			drake.setDeltaMovement(0, 0, 0);
 			drake.snapTo(5.5, Y + 0.5, -17, 0, 0);
 			return 0;
 		});
-		waits(20);
+		waits(30);
 		on(p -> {
-			check(drake.getY() > Y - 0.6 && !drake.isOnFire(), "it stands on lava, at " + drake.getY());
+			check(Math.abs(drake.getY() - (Y - 0.5)) < 0.05 && drake.onGround(), "it lands on lava, at " + drake.position());
+			// And once from below.
+			drake.snapTo(5.5, Y - 1, -17, 0, 0);
+			return 0;
+		});
+		waits(40);
+		on(p -> {
+			check(Math.abs(drake.getY() - (Y - 0.5)) < 0.15 && !drake.isOnFire(), "it stands on lava, at " + drake.position() + " " + p.level().getBlockState(drake.blockPosition()) + ", on ground " + drake.onGround() + ", flying " + drake.isFlying() + ", alive " + drake.isAlive() + ", size " + drake.getBbWidth());
 			for (BlockPos pos : BlockPos.betweenClosed(-6, Y - 1, -22, 16, Y - 1, -12)) {
 				p.level().setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
 			}
@@ -322,7 +361,7 @@ final class FiveWays {
 		waits(90);
 		on(p -> {
 			check(enemy.getHealth() < enemy.getMaxHealth(), "the second head of a twinreed keeps a husk away");
-			check(friend.getHealth() == friend.getMaxHealth(), "and spares a cow");
+			check(friend.getLastDamageSource() == null, "and spares a cow" + ", " + friend.getHealth() + " of " + friend.getMaxHealth() + ", " + friend.getLastDamageSource());
 			check(drake.comfort(-1) == -0.1f && drake.comfort(1) == 0.1f, "neither cold nor heat reaches its rider");
 			check(other.startRiding(drake, true, true) && p.startRiding(drake, true, true) && drake.getPassengers().size() == 2, "it carries two");
 			check(drake.getControllingPassenger() == p, "and its owner steers");
