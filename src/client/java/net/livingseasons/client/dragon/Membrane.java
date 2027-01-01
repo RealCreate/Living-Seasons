@@ -25,7 +25,7 @@ final class Membrane extends ModelPart.Cube {
 
 	private static final int ALONG = 4;
 	private static final int DOWN = 4;
-	private static final int SIDES = 5;
+	private static final int SIDES = 4;
 	/** The fan is cut every 15 degrees. Every second cut is a finger. */
 	static final int FAN = 6;
 
@@ -194,12 +194,13 @@ final class Membrane extends ModelPart.Cube {
 			for (int k = 0; k < SIDES; k++) {
 				for (int n = 0; n < 4; n++) {
 					int down = j + (n == 1 || n == 2 ? 1 : 0);
-					float a = Mth.TWO_PI * (k + (n > 1 ? 1 : 0)) / SIDES, r = thick * (1 - 0.85f * down / DOWN);
+					float a = Mth.TWO_PI * (k + (n > 1 ? 1 : 0)) / SIDES, flat = Mth.TWO_PI * (k + 0.5f) / SIDES, r = thick * (1 - 0.85f * down / DOWN);
 					Vector3f normal = new Vector3f(side).mul(Mth.cos(a)).add(up.x * Mth.sin(a), up.y * Mth.sin(a), up.z * Mth.sin(a));
 					Vector3f at = new Vector3f(line[down]).add(normal.x * r, normal.y * r, normal.z * r);
 					if (down == DOWN) {
 						at.sub(along.x * 0.6f, along.y * 0.6f, along.z * 0.6f);
 					}
+					normal.set(side).mul(Mth.cos(flat)).add(up.x * Mth.sin(flat), up.y * Mth.sin(flat), up.z * Mth.sin(flat));
 					pose.transformNormal(normal, normal);
 					corner(pose, out, light, overlay, color, sheets[part], part, i, down, at, normal);
 				}

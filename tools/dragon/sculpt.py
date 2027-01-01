@@ -77,6 +77,8 @@ SHARDS = ("mane",) + tuple(f"kind{i}" for i in range(7))
 GARDEN = ("moss", "leaf", "vine", "cap", "stem")
 ROUND = ("bud", "stone", "leaf", "cap", "stem", "bark", "lantern")
 SIDES = 14
+# Cut like wood: square pieces with slanted corners and flat faces. Without it everything is round and smooth.
+CUT = True
 
 
 class Shape:
@@ -95,6 +97,7 @@ class Shape:
 
     def lump(self, bone, at, half, skin, soft=2.4):
         m, o = self.bind[bone]
+        soft = 7 if CUT else soft
         self.lumps.append(dict(bone=bone, at=m @ np.array(at, float) + o, half=np.array(half, float), skin=skin, soft=soft))
 
     def field(self, p, lumps, k):
@@ -171,6 +174,8 @@ class Shape:
         while z < back - 1.2:
             zs.append(z)
             z += step(z)
+        if CUT:
+            zs = self.cuts(front, back, chain, joints)
         zs = np.array(zs)
         # The line through the middle, from the lumps.
         mids = []
@@ -195,10 +200,11 @@ class Shape:
             q = r.copy()
             q[1:-1] = (r[:-2] + 2 * r[1:-1] + r[2:]) / 4
             r = np.where(head, 0.75 * r + 0.25 * q, q)
-        self.centers, self.zs = mids, zs
+        if CUT:
+            way, r = self.sections(zs, mids, lumps, np.where(zs < joints[0] + 1, 1.0, 2.0))
         rings, owners, skins = [], [], []
         for i, z in enumerate(zs):
-            at = way * r[i][:, None] + (0, mids[i], z)
+            at = way[i] + (0, 0, z) if CUT else way * r[i][:, None] + (0, mids[i], z)
             on = self.holders(z, chain, joints)
             rings.append([self.vertex(v, on) for v in at])
             n = self.owner(z + 0.01, chain, joints)
@@ -209,6 +215,37 @@ class Shape:
         nose = self.vertex((0, mids[0], front), [("head", 1)])
         end = self.vertex((0, mids[-1], back), self.holders(back, chain, joints))
         self.rings(rings, owners, skins, nose, end)
+
+    def cuts(self, front, back, chain, joints):
+        """Where it is cut: at every joint, so that it bends there and is straight between, and a few times along the body and the head."""
+        b = chain.index("body")
+        head, neck, hip = joints[0], joints[b - 1], joints[b + 1] if b + 1 < len(joints) else back - 1
+        n = max(3, round((head - front) / 4.4))
+        zs = [front + 0.3 + (head - front - 0.3) * k / n for k in range(n)]
+        zs += joints[:b]
+        m = max(3, round((hip - neck) / 5.5))
+        zs += [neck + (hip - neck) * k / m for k in range(1, m)]
+        zs += joints[b + 1:]
+        if back - zs[-1] > 5:
+            zs.append(back - 1.5)
+        return sorted(zs)
+
+    def sections(self, zs, mids, lumps, k):
+        """Eight corners for each cut: a flat back, straight sides, a flat belly, and slanted faces between them."""
+        far = np.linspace(34, 0.2, 340)
+
+        def reach(way, high):
+            p = np.stack([way[0] * far[None] + 0 * zs[:, None], high[:, None] + way[1] * far[None], zs[:, None] + 0 * far[None]], -1)
+            hit = self.field(p, lumps, k[:, None]) < 0
+            return far[np.where(hit.any(-1), hit.argmax(-1), len(far) - 1)]
+        up, down = reach((0, -1), mids), reach((0, 1), mids)
+        upper, lower = mids - 0.6 * up, mids + 0.58 * down
+        a, b = reach((1, 0), upper), reach((1, 0), lower)
+        rows = []
+        for i in range(len(zs)):
+            t, l, w, v = mids[i] - up[i], mids[i] + down[i], a[i], b[i]
+            rows.append([(0.68 * w, t, 0), (w, upper[i], 0), (v, lower[i], 0), (0.66 * v, l, 0), (-0.66 * v, l, 0), (-v, lower[i], 0), (-w, upper[i], 0), (-0.68 * w, t, 0)])
+        return np.array(rows), None
 
     def owner(self, z, chain, joints):
         """Necks hang on their back end and tails on their front end."""
@@ -244,12 +281,17 @@ class Shape:
         for bone, at, (ru, rv), on, *own in stops:
             m, o = self.bind[bone]
             ring = []
+            if CUT:
+                sides = 8 if sides >= 7 else 4
             for j in range(sides):
                 a = 2 * math.pi * (j + 0.5 * (sides % 2 == 0 and sides < 8)) / sides
                 q = np.array(at, float)
                 wide = 1 + rough * (luck.random() * 2 - 1)
-                q[u] += math.cos(a) * ru * wide
-                q[v] += math.sin(a) * rv * wide
+                x, y = math.cos(a), math.sin(a)
+                if CUT:
+                    x, y = [(0.82 * math.copysign(1, x), 0.82 * math.copysign(1, y))] [0] if sides == 4 else ((1, 0.62), (0.62, 1), (-0.62, 1), (-1, 0.62), (-1, -0.62), (-0.62, -1), (0.62, -1), (1, -0.62))[j]
+                q[u] += x * ru * wide
+                q[v] += y * rv * wide
                 q[axis] += rough * (luck.random() - 0.5) * 2 * min(ru, rv)
                 ring.append(self.vertex(m @ q + o, on))
             rings.append(ring)
@@ -284,6 +326,8 @@ class Shape:
                      (A, (0, long * 0.58, 0), (w * 0.85, d * 0.84), one(A)), (A, (0, long * 0.82, 0), (kw, kd), two(A, B, 0.15)), (B, (0, 0, 0), (kw * 1.05, kd * 1.02), two(A, B, 0.5)),
                      (B, (0, low * 0.16, 0), (lw * 1.1, ld * 1.15), two(A, B, 0.85)), (B, (0, low * 0.34, 0.25 * ld), (lw * 1.12, ld * 1.2), one(B)), (B, (0, low * 0.62, 0), (lw * 0.9, ld * 0.86), one(B)),
                      (B, (0, low * 0.88, 0), (lw * 0.8, ld * 0.74), two(B, C, 0.1)), (C, (0, 0.3, 0), (lw * 0.9, ld * 0.85), two(B, C, 0.6))]
+            if CUT:
+                stops = [stops[k] for k in (0, 1, 3, 5, 7, 9, 10)]
             self.tube(stops, 8, skin, 1)
             self.paw(C, c_, skin)
 
@@ -513,7 +557,7 @@ class Shape:
             half = np.array(c["size"]) / 2
             self.lump("jaw", np.array(c["at"]) + half, half * (1.0, 1.15, 1), "jaw", 2.8)
         front, back = min(c["at"][2] for c in boxes), max(c["at"][2] + c["size"][2] for c in boxes)
-        zs = np.linspace(front + 0.4, back - 0.6, 9)
+        zs = np.linspace(front + 0.4, back - 0.6, 4 if CUT else 9)
         y = np.mean([c["at"][1] + c["size"][1] / 2 for c in boxes])
         a = np.arange(10) * 2 * np.pi / 10
         way = np.stack([np.sin(a), -np.cos(a), 0 * a], -1)
@@ -523,7 +567,10 @@ class Shape:
         r = far[np.where(hit.any(-1), hit.argmax(-1), len(far) - 1)]
         r[1:-1] = (r[:-2] + 2 * r[1:-1] + r[2:]) / 4
         rings = [[self.vertex(v + o, [("jaw", 1)]) for v in way * r[i][:, None] + (0, y, z)] for i, z in enumerate(zs)]
-        self.rings(rings, ["jaw"] * 9, ["jaw"] * 9, self.vertex(o + (0, y, front), [("jaw", 1)]), self.vertex(o + (0, y, back), [("jaw", 1)]))
+        if CUT:
+            way, _ = self.sections(zs + o[2], 0 * zs + y + o[1], self.lumps, 0 * zs + 0.6)
+            rings = [[self.vertex(v + (0, 0, z + o[2]), [("jaw", 1)]) for v in way[i]] for i, z in enumerate(zs)]
+        self.rings(rings, ["jaw"] * len(zs), ["jaw"] * len(zs), self.vertex(o + (0, y, front), [("jaw", 1)]), self.vertex(o + (0, y, back), [("jaw", 1)]))
         self.lumps = keep
 
     def eyes(self):
@@ -556,15 +603,15 @@ class Shape:
             return
         for bone, skin, at, grow in (("head", "eyeball", (x, ey, ez), 1.0), ("lid_left", "lid", (0, big + 0.3, 0), 1.16)):
             rings = []
-            for out, wide in ((-0.25, 1.0), (0.28, 0.93), (0.62, 0.62)):
+            for out, wide in ((-0.6, 1.0), (0.22, 0.95)) if CUT else ((-0.25, 1.0), (0.28, 0.93), (0.62, 0.62)):
                 ring = []
                 for j in range(10):
                     a = 2 * np.pi * j / 10
                     q = np.array(at) + (out * big * 0.85 * (1.25 if grow > 1 else 1), np.sin(a) * big * wide * grow, np.cos(a) * big * 1.3 * wide * grow)
                     ring.append(self.vertex(self.bind[bone][0] @ q + self.bind[bone][1], [(bone, 1)]))
                 rings.append(ring)
-            tip = self.vertex(self.bind[bone][0] @ (np.array(at) + (0.78 * big * 0.85 * (1.25 if grow > 1 else 1), 0, 0)) + self.bind[bone][1], [(bone, 1)])
-            self.rings(rings, [bone] * 3, [skin] * 3, None, tip)
+            tip = self.vertex(self.bind[bone][0] @ (np.array(at) + ((0.24 if CUT else 0.78) * big * 0.85 * (1.25 if grow > 1 else 1), 0, 0)) + self.bind[bone][1], [(bone, 1)])
+            self.rings(rings, [bone] * len(rings), [skin] * len(rings), None, tip)
 
     # --- Pictures ---
 
@@ -594,6 +641,8 @@ class Shape:
             k = int(np.argmax(np.abs(side)))
             q["face"] = (("west", "east"), ("top", "belly"), ("north", "south"))[k][int(n[k] > 0)]
             self.charts.setdefault((q["bone"], q["skin"]), []).append(q)
+        if CUT:
+            self.split()
         for b in bd.BONES:
             b["solid"] = b["cubes"]
             b["cubes"] = [c for c in b["cubes"] if c["faces"] or b["name"].startswith(("saddle",) + SQUARE.get(self.name, ())) or c["skin"] not in SHARDS + FLESH + HORN + ROUND + ("lid", "spike", "spiketip")]
@@ -657,8 +706,9 @@ class Shape:
             n = int(np.ceil(max(np.ptp(uv[:, 0]), np.ptp(uv[:, 1])) * 1.6)) + 2
             s, t = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n))
             w = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t], -1).reshape(-1, 4)
+            flat = np.repeat(q["normal"][None], 4, 0) if CUT else self.normals[list(q["at"])]
             x, y = np.clip((w @ uv[:, 0]).astype(int), 0, wide - 1), np.clip((w @ uv[:, 1]).astype(int), 0, high - 1)
-            at[y, x], look[y, x], known[y, x] = w @ q["local"], w @ self.normals[list(q["at"])], True
+            at[y, x], look[y, x], known[y, x] = w @ q["local"], w @ flat, True
         for _ in range(5):
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 there = np.zeros_like(known)
@@ -710,14 +760,31 @@ class Shape:
                 put(place, r, r.keep & mask, 1 if s == "eyeball" else self.shade(at @ m.T + o, look, bone)[..., None], (x, y, z))
 
     def shade(self, p, n, bone):
-        """Darker in the folds: where something else is close above the skin."""
+        """Darker in the folds: where something else is close above the skin. The slanted faces of a cut shape catch the light at its edges."""
+        edge = np.ones(p.shape[:-1])
+        if CUT:
+            a = np.sort(np.abs(n), -1)
+            slanted = a[..., 1] > 0.38
+            edge = np.where(slanted & (n[..., 1] < 0.2), 1.2, np.where(slanted, 0.86, 1.0))
         if not self.lumps or bone.startswith(("wing", "mid", "tip")):
-            return np.ones(p.shape[:-1])
+            return edge
         total = np.zeros(p.shape[:-1])
         for far, much in ((1.2, 0.5), (3, 0.35)):
             d = self.field(p + n * far, self.lumps, 1.5)
             total += much * np.clip(1 - d / far, 0, 1)
-        return np.round((1 - 0.42 * np.clip(total * 1.5 - 0.3, 0, 1)) * 12) / 12
+        return edge * np.round((1 - 0.42 * np.clip(total * 1.5 - 0.3, 0, 1)) * 12) / 12
+
+    def split(self):
+        """Gives every face corners of its own, so that the light breaks at the edges."""
+        verts, normals = [], []
+        for q in self.quads:
+            at = []
+            for i in q["at"]:
+                at.append(len(verts))
+                verts.append(self.verts[i])
+                normals.append(q["normal"])
+            q["at"] = tuple(at)
+        self.verts, self.normals = verts, np.array(normals)
 
     def mesh(self):
         """What the game reads: bones, corners (place, normal, one or two bones with their share) and quads (corners, place in the picture)."""
