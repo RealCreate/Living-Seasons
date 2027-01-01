@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/vault","display":{"icon":{"id":"livingseasons:ledger"},"title":"Dear Diary: Cobblestone","description":"Set up a Ledger","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

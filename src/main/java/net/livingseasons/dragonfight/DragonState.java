@@ -46,6 +46,8 @@ final class DragonState {
 	int nextVolley = 160;
 	int nextCharge = 200;
 	int nextGust = 60;
+	/** The marks below the bar. */
+	net.livingseasons.bars.@org.jspecify.annotations.Nullable Helpers helpers;
 
 	private DragonState(int rank, int stage, long lastFight, List<BlockPos> broken, List<UUID> fighters) {
 		this.rank = rank;

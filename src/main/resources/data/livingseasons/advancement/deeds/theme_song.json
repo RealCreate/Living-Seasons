@@ -1,0 +1,1 @@
+{"parent":"livingseasons:deeds/battle_songs","display":{"icon":{"id":"minecraft:clock"},"title":"Breath of the Seasons","description":"Beat the Ender Dragon or the elder dragon and hear the theme of Living Seasons","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

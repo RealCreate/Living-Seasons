@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "livingseasons:cask",
+					"modifier": {
+						"type": "minecraft:copy_components",
+						"source": "block_entity",
+						"include": [
+							"livingseasons:cask"
+						]
+					}
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "livingseasons:blocks/cask"
+}

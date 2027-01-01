@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/pipe","display":{"icon":{"id":"livingseasons:ember_pipe"},"title":"No Way Back","description":"Build an Ember Pipe","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

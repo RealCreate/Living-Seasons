@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/heron","display":{"icon":{"id":"minecraft:tropical_fish"},"title":"Still, Still, Still, Now","description":"See a heron catch a fish","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

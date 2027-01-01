@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/goose","display":{"icon":{"id":"minecraft:compass"},"title":"South, and Don't Dawdle","description":"See a flock of geese cross the sky","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:stores/coffers","display":{"icon":{"id":"livingseasons:elder_coffer"},"title":"Room for a Million","description":"Put an Elder Coffer in a Vault","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

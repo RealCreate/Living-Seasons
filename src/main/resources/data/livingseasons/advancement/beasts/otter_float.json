@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/otter","display":{"icon":{"id":"minecraft:salmon"},"title":"Dinner on the Belly","description":"See an otter float on its back with a fish","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

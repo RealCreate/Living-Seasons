@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper_hollow","display":{"icon":{"id":"minecraft:soul_torch"},"title":"Peekaboo","description":"Strike the Lantern Bearer while it is dark","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

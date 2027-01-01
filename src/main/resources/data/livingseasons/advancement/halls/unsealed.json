@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/closed_map","display":{"icon":{"id":"livingseasons:closed_gate"},"title":"Open After All","description":"Open the place where the stones were closed","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

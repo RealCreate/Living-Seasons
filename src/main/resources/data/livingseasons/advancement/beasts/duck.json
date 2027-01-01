@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/otter","display":{"icon":{"id":"minecraft:wheat_seeds"},"title":"Like Water off Its Back","description":"Watch a duck through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

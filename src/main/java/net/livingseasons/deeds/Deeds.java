@@ -124,6 +124,7 @@ public final class Deeds {
 	/** Something happened n times: counts it as "kind", by season, by key and by both, and counts how many different keys there were. */
 	public static void event(ServerPlayer player, String kind, String key, int n) {
 		net.livingseasons.paths.Paths.deed(player, kind, key);
+		net.livingseasons.music.Songs.onDeed(player, kind, key);
 		if (!kind.equals("biome")) { // challenges look for lands themselves, because this is only told once
 			Challenges.happened(player, kind, key, n);
 		}

@@ -1,5 +1,6 @@
 package net.livingseasons.villagers;
 
+import net.livingseasons.compat.PersonalChests;
 import net.livingseasons.paths.PathPerk;
 import net.livingseasons.paths.Paths;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -76,6 +77,9 @@ public final class Villages {
 		long raid = -1000;
 		/** An open chest of a village. */
 		@Nullable BlockPos chest;
+		/** With Lootr: what is in that chest for this player, and how much that was. */
+		@Nullable Container box;
+		int had;
 	}
 
 	private static final Map<ServerPlayer, Visit> VISITS = new WeakHashMap<>();
@@ -134,7 +138,9 @@ public final class Villages {
 		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
 			if (entity != null && player instanceof ServerPlayer p && VillagerConfig.INSTANCE.reputation && !p.isCreative() && ofVillage(p.level(), pos, entity)
-				&& entity instanceof Container c && (treasure(entity) || !c.isEmpty())) {
+				&& entity instanceof Container c && (treasure(entity) || !c.isEmpty())
+				// Lootr only lets those break its chests who sneak.
+				&& (!PersonalChests.is(state) || p.isShiftKeyDown())) {
 				change(p, p.level(), pos, VillagerConfig.INSTANCE.stolen, "theft");
 			}
 			return true;
@@ -414,6 +420,13 @@ public final class Villages {
 		if (town == null) {
 			return;
 		}
+		if (PersonalChests.is(entity.getBlockState())) {
+			// What is in it for this player shows when it is open.
+			Visit visit = VISITS.computeIfAbsent(player, p -> new Visit());
+			visit.chest = pos.immutable();
+			visit.box = null;
+			return;
+		}
 		boolean fresh = treasure(entity);
 		if (fresh) {
 			((RandomizableContainer) entity).unpackLootTable(player);
@@ -421,7 +434,9 @@ public final class Villages {
 		int theirs = fresh ? count(container) : Math.min(count(container), entity.getAttachedOrElse(OF_VILLAGE, 0));
 		entity.setAttached(OF_VILLAGE, theirs);
 		if (theirs > 0) {
-			VISITS.computeIfAbsent(player, p -> new Visit()).chest = pos.immutable();
+			Visit visit = VISITS.computeIfAbsent(player, p -> new Visit());
+			visit.chest = pos.immutable();
+			visit.box = null;
 			player.sendSystemMessage(Component.translatable("livingseasons.village.chest", town.name()).withStyle(net.minecraft.ChatFormatting.GOLD), true);
 		}
 	}
@@ -437,10 +452,25 @@ public final class Villages {
 	/** Waits until the chest is closed again, and then counts what is missing. */
 	private static void watchChest(ServerPlayer player, Visit visit) {
 		if (player.hasContainerOpen()) {
+			if (visit.box == null && player.level().isLoaded(visit.chest) && PersonalChests.is(player.level().getBlockState(visit.chest))) {
+				visit.box = player.containerMenu.getSlot(0).container;
+				visit.had = count(visit.box);
+				Town town = Towns.at(player.level(), visit.chest);
+				if (visit.had > 0 && town != null) {
+					player.sendSystemMessage(Component.translatable("livingseasons.village.chest", town.name()).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+				}
+			}
 			return;
 		}
 		BlockPos pos = visit.chest;
 		visit.chest = null;
+		if (visit.box != null) {
+			if (count(visit.box) < visit.had) {
+				change(player, player.level(), pos, VillagerConfig.INSTANCE.stolen, "theft");
+			}
+			visit.box = null;
+			return;
+		}
 		if (!player.level().isLoaded(pos) || !(player.level().getBlockEntity(pos) instanceof Container container)) {
 			return;
 		}

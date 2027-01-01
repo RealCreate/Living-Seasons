@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/hedgehog","display":{"icon":{"id":"minecraft:wheat_seeds"},"title":"Paid in Slugs","description":"Let a hedgehog look after your field","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

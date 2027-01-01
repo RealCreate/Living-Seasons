@@ -11,10 +11,14 @@ import net.minecraft.world.level.levelgen.ChunkTerrainBuilder;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.NoiseColumn;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.EnumSet;
+import java.util.Set;
+
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +34,13 @@ public abstract class NoiseBasedChunkGeneratorMixin {
 		}
 		((GroundShape.Target) builder).livingseasons$caves(RiverCaves.of((ChunkGenerator) (Object) this, random));
 		fill.call(builder, chunk, noise, carving);
+		// The game doesn't keep heights up to date here. Distant Horizons plants one chunk before the next has land, and whoever looks
+		// over the edge then leaves "no ground" behind, so that nothing would grow there.
+		Set<Heightmap.Types> known = EnumSet.noneOf(Heightmap.Types.class);
+		chunk.getHeightmaps().forEach(map -> known.add(map.getKey()));
+		if (!known.isEmpty()) {
+			Heightmap.primeHeightmaps(chunk, known);
+		}
 	}
 
 	/** Whoever asks for the height of a column gets it with the caves of rivers. */

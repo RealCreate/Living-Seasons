@@ -3,6 +3,159 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.94.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Fixed:** the otter's voice was a person who said something like "yes". It now has the whistles of a real animal.
+- One of the crocodile's hisses is cut better.
+
+## 1.94.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Seven new animals live at rivers, lakes and in swamps**, with their own movements and recorded voices:
+  - Crocodiles that lie in the sun with open jaws and wait in the water with only their eyes showing. They bite, but hiss first on land. Ones you fed leave you alone.
+  - Otters that catch fish and eat them floating on their backs.
+  - Beavers that gnaw at trees, carry sticks and slap the water with their tails. The trees stay.
+  - Ducks: mallards, mandarin ducks and teals, with ducklings that follow their mother.
+  - Swans: mute, black and black-necked. They raise their wings when you come too close.
+  - Herons that stand still in shallow water until they strike.
+  - Kingfishers that dive for fish from a branch.
+- They come in 22 looks, and a white crocodile is very rare.
+- They share the spawn limit of the other wild animals, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 18 new advancements, and new pages in the guide.
+- **Fixed:** wild animals could make the server wait for land that was still being made.
+
+## 1.93.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Six new animals live in the cold lands**, with their own movements and recorded voices:
+  - Moose in the taigas. They wade into ponds and call in fall. A bull in fall and a cow with a calf warn you first, and then they charge.
+  - Four kinds of penguins: emperor, king, Adélie and rockhopper. They slide on their bellies, swim and dive for fish, and have fluffy chicks.
+  - Seals that rest on the ice and hurry into the sea when you run at them, with white pups.
+  - Puffins that fly out to sea and come home with a beak full of fish.
+  - Arctic hares that turn white in winter.
+  - Snowy owls that hunt by day.
+- They come in many looks, and a white moose is very rare.
+- They share the spawn limit of the other wild animals, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 13 new advancements, and new pages in the guide.
+- **Fixed:** a server could stand still for a long time when winter came to a lake beside land that was still being made.
+
+## 1.92.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Eight wild animals and birds live by the seasons**, with their own movements and recorded voices:
+  - Deer in herds, with fawns in spring and stags that roar in fall.
+  - Bears that fish for salmon and sleep in a den all winter.
+  - Squirrels that run up trees and bury nuts. Some nuts grow into trees.
+  - Hedgehogs that look after your crops and roll up when scared.
+  - Ten songbirds: robin, blue tit, great tit, chaffinch, bullfinch, blackbird, goldfinch, cardinal, sparrow and swallow. Each has its own song.
+  - Wild geese that cross the sky in a V in fall and spring.
+  - Barn owls that sleep on your hay and hunt at night.
+  - Storks that nest on village roofs and make families happier.
+- **They come in many looks**: 25 coats, from cinnamon and black bears to Canada and snow geese and black storks. A few are very rare, like a white stag or a spirit bear. Young ones take the coat of a parent.
+- **Birds sing in the woods**, most of all on spring mornings.
+- They have a spawn limit of their own, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` and `birdsong` switch them off.
+- 22 new advancements, and a new guide page.
+
+## 1.91.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **A voice tells the story while you play.** 28 short moments with subtitles, each once, at the places that matter: when you wake up, in your first village, in every new season, when an army marches, in the halls, the Nether and the End, and with the dragons. No cutscenes, you just keep playing.
+- **Whose voice it is** you only learn if you go far enough.
+- The music goes down while it speaks, and the voice has quiet music of its own. It waits until a fight is over.
+- **Hear it again in the book**, on the new page The Voice at the feather.
+- Minecraft's Voice/Speech slider sets how loud it is. `storyVoice` and `storySubtitles` switch the voice and the subtitles off.
+- Works on servers. Everyone hears their own story.
+- Five new advancements, and a new guide page about the voice.
+
+## 1.90.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The fall boss is new: the Harvestwing**, a turkey as tall as a house with a tail of burning leaves. It takes the place of the Hollow Reaper. It pecks, beats its wings, leaps at you, shoots burning feathers and calls its flock. It still draws you in, and in a storm of leaves it still hides among false copies: look for the tail that glows.
+- **A harvest feast on top of the old loot:** a Golden Harvest Turkey, Harvest Pie and Buttered Corn. Everyone close by gets the good of a dish that one of you eats.
+- Runes, Hollow Wood, Hollowhearts, armor steps and wins stay as they are. The Reaper's Scythe is now called Harvest Scythe, and yours keeps its level.
+- A new battle song, a new boss bar with marks for the flock, and a voice from real turkeys.
+- Four new advancements.
+
+## 1.89.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Every boss has a boss bar of its own**: antlers for the Thorn Stag, scythes for the Hollow Reaper, a great key for the Waymaker, dragon heads for the Ender Dragon. Armies march under the banners of their clan, warlords under skulls. The bar of the elder dragon changes with its breath.
+- **Helpers have marks below the bar**, and a mark goes dark when its helper falls: flowers, crows, hall guards, shardlings, end crystals, phantoms and every raider. Crystal closes over the bar of the Crystal Colossus while nothing can hurt it.
+- A hit leaves a light in the bar for a moment. With several bosses at once the first bar is big and the others are slim.
+- Works on servers, and everyone in the fight sees the same. `bossBars` brings back Minecraft's bars.
+- Three new advancements.
+
+## 1.88.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Living Seasons has its own music.** A theme song, 31 songs for 15 kinds of land with caves, the Nether and the End, and 3 for villages. Minecraft's music still plays too, they take turns.
+- **Every boss has an epic battle song of its own**: the four season bosses, the five keepers of the halls, the Ender Dragon, the elder dragon and the Crystal Colossus. Armies march to theirs, and a warlord brings a worse one. Win, and you hear the horns.
+- It follows the Music slider, and `ownMusic` switches ours off.
+- Works on servers. Every player hears the music for where they are.
+- Eight new advancements, and a new guide page about the music.
+
+## 1.87.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Works with Distant Horizons.** Far land follows the seasons to the horizon: yellow and red forests in fall, bare trees in winter, snow and ice where it is cold.
+- Our mountains, rivers, villages and roads show far away too. Far forests no longer have strips without trees. Far land you already have keeps them until you make it new, see the guide.
+- Every player's own game does it, so it works on servers. Without Distant Horizons nothing changes.
+- Switch it off with `distantSeasons` or in the settings.
+- Two new advancements: Blue Hills Beyond and Same Hill, Four Pictures.
+
+## 1.86.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Works together with Inventory Profiles Next, Mouse Tweaks, Carry On and Lootr.** Tested in the game with all four.
+- Inventory Profiles Next and Mouse Tweaks no longer change the filters of pipes and coffers.
+- Carry On can no longer pick up runestones, rune gates, pipes, strongboxes, carts, ships, guards or keepers. That left half a runestone behind.
+- With Lootr, robber camps go away again, the treasure sense leaves out chests you have opened, and stealing from a village counts.
+- WTHIT and AppleSkin work too.
+
+## 1.86.0
+
+For Minecraft 26.4.1. Works in worlds you already have. Halls are in new land only.
+
+- **Four halls of the old houses** lie deep under the ground, from 800 blocks out: the Thorn Keep in forests, the Cinder Forge in hot lands, the Hollow Crypt in swamps and dark woods, the Frost Hall in the snow. No two have the same rooms, and they get bigger and harder with danger.
+- **Traps, riddles and guards** in their rooms, and strongboxes with a share for every player.
+- **Four keepers**, each with a way to throw it off balance. The first win gives everyone who helped its relic: a **Vine Hook** that pulls you up walls, a **Forge Hammer** that smelts what it mines, a **Seeing Lantern** that shows monsters and chests through walls, or a **Frost Horn** that freezes monsters.
+- **A fifth hall.** The four seals open the Hall of the Closed Stones. Its keeper has the **Waymaker's Key**, which opens a door to any runestone you have woken, in every world, for your friends too.
+- In its own season a hall is harder and holds more. Every hall fills again after a year.
+- **Torn Maps** show the way. Caravans sell them, and robber chiefs drop some.
+- **Carved stones, season murals, icicles and five banner patterns** to build with, and five new story pages.
+- **38 new advancements** in a chapter of their own: Halls of the Four Houses.
+- YUNG's dungeons and mob farms stay as they were.
+- For servers: `config/livingseasons-halls.json`.
+
+## 1.85.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Vault and coffers:** a tall cabinet with ten shelves, and coffers in six sizes that hold from 1,000 to over a million things each. A gem shows how full one is, and a coffer keeps what is in it when you carry it away.
+- **Ledger:** a big book that shows everything you own on one page. Search, sort, take, put away and craft right there.
+- **23 pipes**, and you see everything that moves in them. Plain ones carry, pull, sort, drop or burn things. Rune pipes find the way by themselves, bring what you ask for and keep a chest filled. Fluid pipes and casks do it with water and lava.
+- **Crafting that runs by itself:** write a recipe on a scroll, put it in a Crafting Pipe, and order things in the Ledger. What is missing for them gets made first.
+- **Rune Gates** join two places however far apart, and great ones even two dimensions. Nothing needs power.
+- **Your backpack** opens the Ledger, puts everything away and fills up its stacks from afar, further with every level. The Elder Backpack does it from everywhere.
+- The storehouse of your village can belong to your storage. Give friends a key, and they can use it too.
+- **31 new advancements** in a chapter of their own: The Endless Pantry.
+- JEI and REI show the new recipes, and their + lays them out in the Ledger.
+- Mob farms work as before.
+
 ## 1.84.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

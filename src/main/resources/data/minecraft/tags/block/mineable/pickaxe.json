@@ -19,6 +19,24 @@
     "livingseasons:star_lamp",
     "livingseasons:dragon_forge",
     "livingseasons:fire_opal_ore",
-    "livingseasons:rune_mill"
+    "livingseasons:rune_mill",
+    "livingseasons:carved_thorn_stone",
+    "livingseasons:carved_cinder_stone",
+    "livingseasons:carved_hollow_stone",
+    "livingseasons:carved_frost_stone",
+    "livingseasons:carved_closed_stone",
+    "livingseasons:rune_mural",
+    "livingseasons:hall_vent",
+    "livingseasons:hall_coffer",
+    "livingseasons:icicle",
+    "livingseasons:rune_pipe",
+    "livingseasons:offer_pipe",
+    "livingseasons:request_pipe",
+    "livingseasons:stock_pipe",
+    "livingseasons:match_pipe",
+    "livingseasons:storage_pipe",
+    "livingseasons:craft_pipe",
+    "livingseasons:rune_gate",
+    "livingseasons:great_rune_gate"
   ]
 }

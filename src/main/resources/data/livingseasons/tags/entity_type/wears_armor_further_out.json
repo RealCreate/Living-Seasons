@@ -51,6 +51,7 @@
     {
       "id": "minecraft:zombified_piglin",
       "required": false
-    }
+    },
+    "livingseasons:hall_guard"
   ]
 }

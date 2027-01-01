@@ -67,6 +67,30 @@ When you beat [the elder dragon](dragons.md#the-elder-dragon), the world outside
 - **Groups and wins.** Each further player adds three quarters of its first toughness and a tenth to its hits. Each win adds 15% to the next dragon, up to Ender Dragon V.
 - **Rewards.** Everyone who fought and is still online gets dragon scales, two or more greater runes, and experience in their best weapon and Toughness. Each win leaves a dragon egg.
 
+## Boss bars
+
+Every boss and army has a bar of its own at the top of the screen: antlers for the Thorn Stag, feathers and pumpkins for the Harvestwing, a great key for the Waymaker. The bar of the elder dragon changes with its breath.
+
+![The bars of all bosses and armies](../pictures/boss-bars.png)
+
+- **Helpers have marks.** Whoever a boss calls gets a small mark below its bar, and the mark goes dark when they fall. When there are more than 14, the bar counts them instead.
+
+  | | Its helpers |
+  |---|---|
+  | Thorn Stag | Flowers that heal it |
+  | Harvestwing | Young turkeys |
+  | The keepers of the halls | Guards of their house |
+  | Crystal Colossus | Shardlings. Nothing hurts it while they stand, so crystal closes over its bar |
+  | Ender Dragon | End crystals and phantoms |
+  | Armies | Every raider of the wave, captains and warlords too |
+
+  The Cinder Giant, the Frost Matriarch and the elder dragon fight alone.
+
+  ![The Crystal Colossus behind its shardlings](../pictures/boss-bar-helpers.jpg)
+- **A hit leaves a light** in the bar for a moment, so you see how much it did.
+- **Several at once:** the first bar is big, those below it are slim and count their helpers.
+- Everyone in the fight sees the same marks. `bossBars` or the settings button brings back Minecraft's bars.
+
 ## The season bosses
 
 ![The Thorn Stag in its stone circle](../pictures/thorn-stag.jpg)
@@ -80,18 +104,19 @@ Lay the [offering of the season](recipes.md#season-bosses) on the altar, and the
 |---|---|---|---|
 | **Thorn Stag** | Spring | Thorns from the ground, a charge across the whole circle | Stand in front of a stone when it charges, so that it runs into it. Cut down the flowers that feed it |
 | **Cinder Giant** | Summer | Slams that send a wave of fire, burning rocks | Jump over the waves. Hide behind a stone when its heart opens. Water bottles, snowballs and rain cool its rock until it stands still |
-| **Hollow Reaper** | Fall | A wide scythe, crows, and a pull towards it | Run when it draws you in. In the fog only the real one has light in its eyes |
+| **Harvestwing** | Fall | Leaps, burning feathers, a flock of young turkeys, and a pull towards it | Leave the ring before it lands, and run when it draws you in. In the storm of leaves only the tail of the real one glows: strike it, and it stands still |
 | **Frost Matriarch** | Winter | Tusks, ice from below and from above | Move out of the rings. Stay close to a campfire in the blizzard |
 
 <table>
 <tr>
 <td width="33%"><img src="../pictures/cinder-giant.jpg" alt="The Cinder Giant"></td>
-<td width="33%"><img src="../pictures/hollow-reaper.jpg" alt="The Hollow Reaper"></td>
+<td width="33%"><img src="../pictures/harvestwing.jpg" alt="The Harvestwing fans its burning tail"></td>
 <td width="33%"><img src="../pictures/frost-matriarch.jpg" alt="The Frost Matriarch"></td>
 </tr>
 </table>
 
 - **Every attack shows itself first**, as a ring on the ground or a move you learn to know. Their blows go through armor, but not through Protection.
+- **A feast in fall.** On top of everything else the Harvestwing leaves a [harvest feast](recipes.md#season-bosses). Everyone within 8 blocks of whoever eats gets the same good of it, so eat together.
 - **Three stages.** At two thirds and one third of its health a boss gets faster and does more.
 - **One win per season** for each player. The next year it comes back stronger, and leaves more. It also grows with your weapon skill and with every player who fights.
 - **Everyone who helps gets their own reward:** its material, its heart, and a **legendary rune**. The first win gives the one for weapons, the second the one for armor, and every win after that both.
@@ -108,13 +133,53 @@ rune table, for more of the same rune and what its boss leaves. Nothing can stan
 |---|---|---|
 | Thorn Stag | **Bramble:** roots hold what you hit, and hurt it | **Second Spring:** close to death you heal fast, every 90 seconds |
 | Cinder Giant | **Eruption:** every fourth blow bursts into fire | **Ember Skin:** whoever hits you burns, and fire goes out on you |
-| Hollow Reaper | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
+| Harvestwing | **Harvest:** kills heal you and wither those around, weak enemies fall faster | **Fading:** now and then a blow goes right through you |
 | Frost Matriarch | **Rime:** frost slows what you hit and jumps to those around | **Ice Shell:** below 60% health, ice takes the next blows, every minute |
 
 ### Season weapons
 
 A **heart** turns a netherite spear, axe, sword or a mace into a [season weapon](recipes.md#season-bosses), with the runes it has. The power of its boss is already in it, so
 it can hold a legendary rune of another boss as well. **More hearts of the same boss** make it stronger at the smithing table, up to level X. [All recipes](recipes.md#season-bosses)
+
+## The halls of the four houses
+
+![The keeper of a Frost Hall](../pictures/hall-frost.jpg)
+
+Before the war every house had a hall of its own, and someone always stayed behind. The halls lie deep under the ground in land that nobody has walked yet, from 800 blocks from the start.
+A ruin on the surface marks the way down. Inside, rooms, traps and riddles are put together anew for every hall, and a hall gets bigger, deeper and harder with [danger](#danger-by-distance).
+
+| | Where | Keeper | How to throw the keeper off balance | What it leaves the first time |
+|---|---|---|---|---|
+| **Thorn Keep** | Forests and jungles | Bramble Knight | Stand behind a column when he throws his hook | **Vine Hook**: pulls you up walls and across gaps |
+| **Cinder Forge** | Deserts, savannas, badlands | Last Smith | Jump over the waves until his hammer is stuck in the floor | **Forge Hammer**: smelts what it mines |
+| **Hollow Crypt** | Swamps, dark forests, pale gardens | Lantern Bearer | Find it in the dark by its lantern, and strike first | **Seeing Lantern**: shows monsters and chests through walls |
+| **Frost Hall** | Snowy lands and peaks | Horn Blower | Get out of the way of the horn, so that it catches nobody | **Frost Horn**: freezes the monsters around you |
+
+<table>
+<tr>
+<td width="33%"><img src="../pictures/hall-thorn.jpg" alt="The Bramble Knight in a Thorn Keep"></td>
+<td width="33%"><img src="../pictures/hall-cinder.jpg" alt="The Last Smith in a Cinder Forge"></td>
+<td width="33%"><img src="../pictures/hall-hollow.jpg" alt="The Lantern Bearer in a Hollow Crypt"></td>
+</tr>
+</table>
+
+- **Finding one.** Caravans sell a **Torn Map**, and robber chiefs drop one now and then. Open it to see the way to the closest hall.
+- **Guards** wake when you step into their room. Further out they wear better armor, up to netherite, for your [rune mill](skills.md#rune-mill).
+- **Traps.** Grates in the floor strike in a beat, row after row. They light up first, and some tiles in between are always safe.
+- **Riddles** open the bars before a treasure room. Turn the season dials until they stand like the mural on a wall in the same hall, or touch the stones in the order in which they light up.
+- **Strongboxes** give every player their own share: runes, food, gems, and what the season boss of that house leaves. Never its heart.
+- **The keeper** waits at the bottom. As long as it has never fallen, the walls of its hall can't be mined. Everyone who helps gets the relic, a seal, runes, diamonds and more.
+- **In its own season** a hall is harder and its strongboxes hold more: Thorn in spring, Cinder in summer, Hollow in fall, Frost in winter.
+- **Every year** a hall that someone woke fills again: guards, riddles, strongboxes and keeper.
+
+### The fifth hall
+
+![The Waymaker in the Hall of the Closed Stones](../pictures/hall-closed.jpg)
+
+Each keeper leaves the seal of its house. All four make a [Fourfold Seal](recipes.md#the-halls). Open it in your hand for a map to the closest **Hall of the Closed Stones**, more than 3,500 blocks out,
+and use it on the gate between the four leaning stones. Down there sits the **Waymaker**, who turned the key for the houses. It takes over the blows of the other four keepers one after another, and what helps against them helps here too.
+
+The first win gives you the **Waymaker's Key**. Hold it and use it to pick any runestone you have woken, also in the Nether and the End. A door opens for fifteen seconds, and friends and tamed animals can walk through with you.
 
 ## The End
 

@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "minecraft:diamond_block",
+	"base": "livingseasons:blackforged_coffer",
+	"addition": "livingseasons:dragon_scale",
+	"result": {
+		"id": "livingseasons:dragonscale_coffer"
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:smithing_transform",
+	"template": "livingseasons:greater_rune_dust",
+	"base": "livingseasons:dragonscale_coffer",
+	"addition": "livingseasons:elder_scale",
+	"result": {
+		"id": "livingseasons:elder_coffer"
+	}
+}

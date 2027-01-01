@@ -67,7 +67,7 @@ public final class BossRewards {
 	}
 
 	/** The number of this season. Goes up whenever the season changes. */
-	private static int season(MinecraftServer server) {
+	public static int season(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		int now = SeasonClock.season().ordinal(), known = level.getAttachedOrElse(SEASONS, -1);
 		if (known < 0 || known % 4 != now) {
@@ -92,7 +92,7 @@ public final class BossRewards {
 	}
 
 	/** What a player's skill adds to a boss's health: it grows with them. */
-	static float grown(ServerPlayer player) {
+	public static float grown(ServerPlayer player) {
 		if (!SkillsConfig.INSTANCE.skills) {
 			return 1;
 		}
@@ -164,6 +164,9 @@ public final class BossRewards {
 		int rank = about.getIntOr(RANK, 0);
 		give(player, new ItemStack(BossItems.material(kind), materials(rank)));
 		give(player, new ItemStack(BossItems.heart(kind), hearts(rank)));
+		if (kind == BossKind.HOLLOW_REAPER) {
+			Feast.loot(rank).forEach(stack -> give(player, stack));
+		}
 		if (RuneConfig.INSTANCE.runes) {
 			// First the one for weapons, then the one for armor, and from the third win on both.
 			for (int i = 0; i < 2; i++) {

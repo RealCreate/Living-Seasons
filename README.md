@@ -152,6 +152,10 @@ Sail your own **ship** down the rivers and over the sea. It starts as a rowboat 
 
 Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your back and draws in items, and dragon scales give it more powers. You improve it step by step.
 
+<p><img src="docs/pictures/storage.jpg" alt="Two Vaults with coffers, a Ledger between them, and pipes to chests and a crafting table" width="100%"></p>
+
+**All your things on one page.** Keep them in **Vaults**, search and craft in the **Ledger**, and let **pipes** bring, sort and make things, from any distance and without any power. [Read more →](https://github.com/RealCreate/Living-Seasons/wiki/Vault-Ledger-and-pipes)
+
 **[Read more about getting around →](https://github.com/RealCreate/Living-Seasons/wiki/Getting-around)**
 
 ## 📖 Skills and runes
@@ -170,7 +174,11 @@ Wear a **backpack** beside your armor. It holds up to 108 stacks, guards your ba
 - **Whole trees fall** when you chop the bottom log, and bigger ones as you get better.
 - **Netherite armor never stops growing.** Win armor in fights far out, take it apart, and forge one step after another onto your own, with a new look every ten steps.
 - **Danger grows with distance.** Mobs get stronger the further you go, and the loot gets better. The Nether gets worse much sooner. Beat the elder dragon and it keeps growing, up to danger C. Farms keep working as always.
-- **952 advancements** wait in a trophy hall of their own, each with a reward.
+- **A voice that tells the story** while you play, with subtitles: 28 moments at the places that matter, and one secret. [Who said that? →](https://github.com/RealCreate/Living-Seasons/wiki/The-voice)
+- **Every boss has its own boss bar**, and small marks below it show which of its helpers still stand.
+- **Wild animals**: deer, bears, squirrels, hedgehogs, songbirds, geese, owls, storks, moose, penguins, seals, puffins, crocodiles, otters, beavers, ducks, swans, herons and kingfishers that live by the seasons, with recorded voices. Birds sing in the woods. [Meet them →](https://github.com/RealCreate/Living-Seasons/wiki/Wild-animals)
+- **Its own music**: a theme song, songs for every kind of land, and an epic battle song for every boss, next to Minecraft's own. [Listen up →](https://github.com/RealCreate/Living-Seasons/wiki/Music)
+- **1096 advancements** wait in a trophy hall of their own, each with a reward.
 
 **[How it all fits together →](https://github.com/RealCreate/Living-Seasons/wiki/How-progression-works)** · **[Skills, runes and trees →](https://github.com/RealCreate/Living-Seasons/wiki/Skills-runes-and-trees)** · **[Crafting recipes →](https://github.com/RealCreate/Living-Seasons/wiki/Crafting-recipes)** · **[Danger →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End)** · **[Advancements →](https://github.com/RealCreate/Living-Seasons/wiki/Advancements)**
 
@@ -199,14 +207,31 @@ Six new biomes fill the Nether, with lava seas, great halls and giant fungi. Bey
 <td><img src="docs/pictures/cinder-giant.jpg" alt="The Cinder Giant at sunset, about to slam the ground"></td>
 </tr>
 <tr>
-<td><img src="docs/pictures/hollow-reaper.jpg" alt="The Hollow Reaper swings its scythe"></td>
+<td><img src="docs/pictures/harvestwing.jpg" alt="The Harvestwing, a giant turkey, fans its tail of burning leaves"></td>
 <td><img src="docs/pictures/frost-matriarch.jpg" alt="The Frost Matriarch, a mammoth of ice, calls icicles"></td>
 </tr>
 </table>
 
-Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a reaper or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
+Old stone circles stand in the wild. Bring the offering of the season and its beast wakes: a stag, a giant, a great turkey with a burning tail or a mammoth of ice. Beat them for **legendary runes** and for hearts that make **season weapons**. Every year they come back stronger, and leave more.
 
 **[Read more about the season bosses →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-season-bosses)**
+
+## 🗝️ Halls of the four houses
+
+<table>
+<tr>
+<td><img src="docs/pictures/hall-thorn.jpg" alt="The Bramble Knight in a Thorn Keep"></td>
+<td><img src="docs/pictures/hall-cinder.jpg" alt="The Last Smith in a Cinder Forge"></td>
+</tr>
+<tr>
+<td><img src="docs/pictures/hall-hollow.jpg" alt="The Lantern Bearer in a Hollow Crypt"></td>
+<td><img src="docs/pictures/hall-frost.jpg" alt="The Horn Blower in a Frost Hall"></td>
+</tr>
+</table>
+
+Every old house left a hall deep under its land, with guards, traps, riddles and a keeper. Win a hook that pulls you up walls, a hammer that smelts, a lantern that sees through stone or a horn that freezes monsters. The four seals open a **fifth hall**, and its keeper has a key to every runestone you know. No two halls are alike, and they fill again every year.
+
+**[Read more about the halls →](https://github.com/RealCreate/Living-Seasons/wiki/Danger-and-the-End#the-halls-of-the-four-houses)**
 
 ## 🐉 Raise a dragon
 
@@ -292,9 +317,13 @@ Yes. Most features have their own switch, and `cozy` difficulty keeps the season
 
 ## Credits and license
 
-Living Seasons is [MIT licensed](LICENSE), except for two parts made by others:
+Living Seasons is [MIT licensed](LICENSE), except for three parts made by others:
 
 - The dungeons, mineshafts, strongholds and other structures in [`yungs`](yungs) are changed copies of [YUNG's mods](https://github.com/YUNG-GANG/YUNGs-Mods) by **YUNGNICKYOUNG** and **Acarii**, under the [LGPL-3.0](yungs/LICENSE). They are a jar of their own inside ours. [What was changed](yungs/README.md).
 - The boulder shapes in `src/main/resources/data/livingseasons/boulders` are from [Huge Rock/Boulder Pack v2](https://www.planetminecraft.com/project/huge-rock-boulder-pack-25-shapes-in-5-styles-at-6-different-sizes/) by **Dannypan**, made from 3D models by **ashkan.fancy**, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were changed, see `CREDITS.txt` there.
+- The instruments heard in the music are from the MuseScore General SoundFont by **S. Christian Collins**, based on FluidR3 by **Frank Wen** and **Michael Cowgill**, under the MIT license, with samples by **Sam Gossner** and others in the public domain. See `CREDITS.txt` in `src/main/resources/assets/livingseasons/sounds`. The songs are our own.
+- The voices of the animals are recordings from [Freesound](https://freesound.org). Nine of them are by **dobroide** ([104655](https://freesound.org/s/104655/), [269223](https://freesound.org/s/269223/), [65264](https://freesound.org/s/65264/)), **Vortichez** ([545415](https://freesound.org/s/545415/)), **wjoojoo** ([337999](https://freesound.org/s/337999/)), **DrinkingWindGames** ([572954](https://freesound.org/s/572954/)), **Garuda1982** ([539299](https://freesound.org/s/539299/)), **klankbeeld** ([271367](https://freesound.org/s/271367/)) and **reinsamba** ([15025](https://freesound.org/s/15025/)), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut and changed by us, the others are in the public domain (CC0). All are listed in `CREDITS.txt` in `src/main/resources/assets/livingseasons/sounds/wild`.
+
+The voice that tells the story is a computer voice, made with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0).
 
 Want to build it yourself? See [building and releasing](https://github.com/RealCreate/Living-Seasons/wiki/Building-and-releasing).

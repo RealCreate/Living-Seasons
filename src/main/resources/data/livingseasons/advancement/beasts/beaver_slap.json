@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/beaver","display":{"icon":{"id":"minecraft:slime_ball"},"title":"Slap! Everybody Down!","description":"Scare a beaver until it slaps the water with its tail","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

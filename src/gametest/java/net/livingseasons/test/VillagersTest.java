@@ -69,6 +69,9 @@ public class VillagersTest implements FabricClientGameTest {
 				trades(context, server);
 				elsewhere(context, server);
 			}
+			if ("chest".equals(part)) {
+				chest(context, server);
+			}
 			if (part == null || part.equals("help")) {
 				help(context, server);
 			}
@@ -84,7 +87,7 @@ public class VillagersTest implements FabricClientGameTest {
 			}
 			points = points(server);
 		}
-		if ("deeds".equals(part) || "help".equals(part) || "page".equals(part)) {
+		if ("deeds".equals(part) || "chest".equals(part) || "help".equals(part) || "page".equals(part)) {
 			return;
 		}
 		try (TestSingleplayerContext sp = save.open()) {
@@ -197,7 +200,11 @@ public class VillagersTest implements FabricClientGameTest {
 		}
 		check(points(server) == START + 40, "Monsters give up to 40 a day: " + points(server));
 
-		// A chest of the village: looking is free, taking is not, and what you put in is yours.
+		chest(context, server);
+	}
+
+	/** A chest of the village: looking is free, taking is not, and what you put in is yours. */
+	private void chest(ClientGameTestContext context, TestServerContext server) {
 		set(server, START);
 		BlockPos house = on(server, p -> {
 			var level = p.level();
@@ -214,9 +221,16 @@ public class VillagersTest implements FabricClientGameTest {
 		server.runCommand("setblock " + house.getX() + " " + (house.getY() + 1) + " " + house.getZ() + " air");
 		server.runCommand("gamemode survival @p");
 		server.runCommand("tp @p " + (house.getX() + 0.5) + " " + (house.getY() + 1) + " " + (house.getZ() + 0.5) + " 0 90");
-		context.waitTicks(20);
+		boolean lootr = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("lootr");
+		context.waitTicks(lootr ? 80 : 20);
+		check(lootr == on(server, p -> net.livingseasons.compat.PersonalChests.is(p.level().getBlockState(house))), "Lootr takes the chests over");
 		check(open(context, server, house, -1) == START, "Looking into a chest is free");
 		check(open(context, server, house, 0) == START - 30, "Taking from it costs 30");
+		if (lootr) {
+			home(server);
+			context.waitTicks(10);
+			return;
+		}
 		set(server, START);
 		on(server, p -> {
 			p.getInventory().clearContent();
