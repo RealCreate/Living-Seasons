@@ -155,3 +155,130 @@ export function cowGraze(a, t, k) {
 /** Minecraft's own way: straight legs that swing. */
 export function oldCowWalk(a, t) { a.reset(); const s = cos(t * 2.8) * .29; a.p.leg_0.rotation.x = s; a.p.leg_1.rotation.x = -s; a.p.leg_2.rotation.x = -s; a.p.leg_3.rotation.x = s; }
 export function oldCowGraze(a) { a.reset(); }
+
+// ---- The cold lands ----
+
+const noise = (n, seed) => frac(sin(n * 12.9898 + seed * 78.233) * 43758.5453) * 2 - 1;
+const glance = (t, pace, seed) => { const n = Math.floor(t * pace); return mix(noise(n - 1, seed), noise(n, seed), ease(frac(t * pace) / pace, 0, .14)); };
+const mooseEars = (a, t) => a.both((s, k) => a.turn(s + '_ear', .45 * flick(t + k * .35, 2.3, 1.2), k * .7 * flick(t + k * .4, 3.1, .5, .4), 0));
+/** Long legs that step high, as if there was always snow or water below. */
+export function mooseWalk(a, t, speed = 1.25) {
+	a.reset(); const c = 1.25, w = t / c * 2 * PI;
+	a.move('body', .3 * sin(w), .45 * cos(w * 2) + .1); a.turn('body', .012 * sin(w * 2), 0, .025 * sin(w)); a.turn('chest', 0, .03 * sin(w)); a.turn('rump', 0, -.04 * sin(w), -.02 * sin(w));
+	a.turn('neck', .16 + .07 * sin(w * 2 + .6)); a.turn('neck_top', -.02 * sin(w * 2 + .3)); a.turn('head', -.08 - .05 * sin(w * 2 + .2), 0, -.02 * sin(w)); a.turn('bell', .22 * sin(w * 2 - .6), 0, .2 * sin(w - .5)); a.turn('jaw', .03);
+	mooseEars(a, t); a.gait(t, speed, { cycle: c, duty: .63, lift: 4.6, phases: WALK });
+}
+/** Trots with its head low in front: the legs go in crossed pairs, the back stays level. */
+export function mooseRun(a, t, speed = 6.6) {
+	a.reset(); const c = .62, w = t / c * 2 * PI;
+	a.move('body', 0, .4 - 1.3 * Math.abs(sin(w + .4))); a.turn('body', .02 * sin(w * 2), 0, .03 * sin(w)); a.turn('chest', 0, .05 * sin(w)); a.turn('rump', 0, -.06 * sin(w));
+	a.turn('neck', .42 + .05 * sin(w * 2)); a.turn('head', -.42 - .04 * sin(w * 2 - .4)); a.turn('bell', .5 + .25 * sin(w * 2 - .8)); a.both((s, k) => a.turn(s + '_ear', -.6, 0, k * .2)); a.turn('tail', .5);
+	a.gait(t, speed, { cycle: c, duty: .34, lift: 6, phases: [0, .5, .5, 0], front: -1 });
+}
+/** k: down to the grass or into the water. */
+export function mooseStand(a, t, k = 0) {
+	a.reset(); breath(a, t); a.move('body', 0, .25 + 2.2 * k); a.turn('body', .2 * k); const pull = hold(frac(t / 1.1), .4, .6, .65, .95) * k;
+	a.turn('neck', 1.36 * k + .02 * sin(t * 1.2)); a.turn('neck_top', .4 * k); a.turn('head', -.62 * k - .14 * pull, .22 * (1 - k) * sin(t * .6) + .12 * k * sin(t * 1.3), .1 * pull); a.turn('jaw', .06 * (1 + sin(t * 6)) * (k + .4 * (1 - k)), .08 * sin(t * 6 + 1)); a.turn('bell', -.7 * k + .05 * sin(t * 1.2 - 1), 0, .08 * sin(t * 1.6));
+	mooseEars(a, t); a.turn('tail', 0, .5 * flick(t, 2.7, .5, .5) * sin(t * 22)); a.plant({ left_front: [1.4 * k, 0, -5 * k], right_front: [-1.4 * k, 0, 1.2 * k] });
+}
+/** Stretches its neck and calls over the lake. 0 to 4 s */
+export function mooseCall(a, t) {
+	a.reset(); const k = hold(t, .1, .9, 3.0, 3.9), o = hold(t, .9, 1.2, 2.7, 3.1), v = o * sin(t * 34);
+	breath(a, t, 1 + 3 * k); a.move('body', 0, .25 + .4 * k); a.turn('neck', .34 * k + .012 * v); a.turn('neck_top', .14 * k); a.turn('head', -.78 * k + .012 * v); a.turn('jaw', .4 * o + .02 * v); a.turn('bell', .5 * k + .12 * v, 0, .1 * v);
+	a.both((s, q) => a.turn(s + '_ear', -.5 * k, 0, q * .2 * k)); a.plant({ left_front: [0, 0, -2 * k], right_hind: [0, 0, 1.6 * k] });
+}
+/** Shakes its antlers, low before its chest: come no closer. */
+export function mooseThreat(a, t, k = 1) {
+	a.reset(); breath(a, t, 2); const s = k * sin(t * 7), paw = hold(frac(t / 1.3), .1, .3, .5, .7) * k; a.move('body', 0, .4 * k);
+	a.turn('neck', .62 * k, .1 * s); a.turn('neck_top', .1 * k); a.turn('head', .22 * k, .12 * s, .22 * s); a.turn('bell', -.3 * k, 0, -.4 * k * sin(t * 7 - .7)); a.both((q, e) => a.turn(q + '_ear', -.8 * k, 0, e * .3 * k));
+	a.plant({ left_front: [0, 2.6 * paw, -2 * k + 3 * (hold(frac(t / 1.3), .3, .5, .52, .8) * k), .5 * paw], right_front: [0, 0, 1 * k] });
+}
+
+// Penguins. Upright they roll from foot to foot, on their bellies they slide, and below the water they fly.
+export function penguinStand(a, t, o = {}) {
+	a.reset(); const call = o.call || 0, flap = o.flap || 0, preen = o.preen || 0, u = call * sin(t * 30);
+	breath(a, t, 1.5, 'body'); a.move('body', 0, .1 - .35 * call); a.turn('body', -.1 * call - .06 * flap + .06 * sin(t * .8) * .3, 0, .012 * sin(t * .9));
+	a.move('neck', 0, -.8 * call); a.turn('neck', -.12 * call + .1 * preen, .7 * preen); a.turn('head', -.85 * call + .02 * u + .85 * preen + .08 * preen * sin(t * 17), .9 * glance(t, .8, 1) * (1 - call) * (1 - preen) + .5 * preen, .18 * glance(t, .5, 2) * (1 - call)); a.turn('jaw', .42 * call * (.6 + .4 * sin(t * 13)));
+	a.both((s, k) => { a.turn(s + '_flipper', .5 * call + .3 * flap * sin(t * 19), 0, -k * (.06 + .5 * call + .06 * call * sin(t * 13) + .9 * flap + .5 * flap * sin(t * 19 + 1))); a.turn(s + '_flipper_tip', 0, 0, -k * (.08 + .2 * flap * sin(t * 19))); a.turn(s + '_crest_0', .1 * u); });
+	a.turn('tail', .5 * flick(t, 2.2, 1, .5) * sin(t * 20) * .4, .6 * flick(t, 3.4, 1.4, .6) * sin(t * 22)); a.gait(0, 0, { cycle: 1, duty: .6, lift: 0, phases: [0, .5] }, 0);
+}
+export function penguinWalk(a, t, speed = .55) {
+	a.reset(); const c = .56, w = t / c * 2 * PI; // rolls over the foot that stands
+	a.move('body', -1.0 * sin(w - .3), .1 - .5 * Math.abs(cos(w - .3))); a.turn('body', .05, .16 * sin(w), .2 * sin(w - .3)); a.turn('neck', .04, -.08 * sin(w), -.06 * sin(w - .3)); a.turn('head', -.05 + .05 * sin(w * 2), -.1 * sin(w), -.13 * sin(w - .3));
+	a.both((s, k) => { a.turn(s + '_flipper', .22 + .1 * k * sin(w), 0, -k * (.42 + .16 * k * sin(w - .6))); a.turn(s + '_flipper_tip', 0, 0, -k * (.18 + .1 * k * sin(w - 1.0))); }); a.turn('tail', 0, -.25 * sin(w));
+	a.gait(t, speed, { cycle: c, duty: .6, lift: 1.3, phases: [0, .5] });
+}
+/** Lies on its belly and pushes itself over the snow. k: how far down it is. */
+export function penguinSlide(a, t, k = 1, speed = 1) {
+	a.reset(); const w = t * 7.5, push = speed * Math.max(0, sin(w)), l = ease(k);
+	a.turn('body', 1.5 * l, 0, .05 * speed * sin(w * .5)); a.move('body', 0, 1.75 * l - .15 * push - 3 * sin(PI * k) * .6, -3 * sin(PI * k) * .4); a.turn('neck', -.5 * l); a.move('neck', 0, 0, 0); a.turn('head', -.85 * l, .12 * speed * sin(w * .5));
+	a.both((s, q) => { const f = speed * sin(w * .5 + (q > 0 ? 0 : PI)); a.turn(s + '_flipper', -.1 * l, 0, -q * (.75 * l + .45 * f * l)); a.turn(s + '_flipper_tip', 0, 0, -q * (.2 + .2 * f) * l); a.turn(s + '_leg', .25 * l + .55 * l * f); a.turn(s + '_shin', .2 * l); a.turn(s + '_foot', (.9 + .5 * Math.max(0, f)) * l); }); a.turn('tail', .3 * l);
+}
+/** Flies through the water with strokes of its flippers. */
+export function penguinSwim(a, t, speed = 1, climb = 0) {
+	a.reset(); const w = t * 9 * (.5 + .5 * speed), f = sin(w), k = .35 + .65 * speed;
+	a.turn('body', 1.5 - climb, 0, .08 * sin(t * 1.7)); a.move('body', 0, -7 + .6 * k * sin(w - 1.2)); a.turn('neck', -.4 + .04 * f); a.turn('head', -.9 - .05 * sin(w - .8), .2 * sin(t * 1.1));
+	a.both((s, q) => { a.turn(s + '_flipper', -.75 * f * k + .1, -q * .25 * sin(w + 1.4) * k, -q * (1.0 + .12 * sin(w + .9))); a.turn(s + '_flipper_tip', -.55 * sin(w - .9) * k, 0, -q * .1); a.turn(s + '_leg', .35); a.turn(s + '_shin', .1); a.turn(s + '_foot', 1.3 + .1 * sin(w)); }); a.turn('tail', .5 + .1 * sin(w - 1.5));
+}
+
+// Seals
+const whiskers = (a, t) => a.both((s, k) => a.turn(s + '_whiskers', 0, k * .14 * flick(t, 1.7, .5, .3) * sin(t * 40), 0));
+export function sealLie(a, t, o = {}) {
+	a.reset(); const bow = o.bow || 0, bark = o.bark || 0, scratch = o.scratch || 0, sleep = o.sleep || 0, b = sin(t * (sleep ? 1.1 : 1.7));
+	const s = 1 + .012 * b; a.p.body.scale.set(s, s, 1); a.move('body', 0, -.05 * b);
+	a.turn('chest', -.3 * bow - .26 * bark, 0, 0); a.turn('neck', -.4 * bow - .5 * bark + .28 * sleep + .06 * sin(t * .9) * (1 - sleep), .3 * glance(t, .45, 1) * (1 - sleep)); a.turn('head', -.2 * bow - .15 * bark + .1 * bark * sin(t * 11) + .14 * sleep, .45 * glance(t, .45, 1) * (1 - sleep), .12 * glance(t, .3, 4) * (1 - sleep)); a.turn('jaw', bark * (.28 + .28 * sin(t * 11)));
+	a.turn('hips', .34 * bow); a.turn('tail', .5 * bow + .05 * sin(t * 1.3)); a.both((q, k) => a.turn(q + '_fluke', .3 * bow + .12 * sin(t * 1.3 - .6), k * .3 * bow));
+	a.turn('body', 0, 0, .5 * scratch); a.move('body', 0, -.9 * scratch); const r = scratch * sin(t * 15) * hold(frac(t / 1.6), .05, .15, .7, .8);
+	a.turn('left_flipper', 0, 0, -.12 * bark); a.turn('right_flipper', 0, .9 * scratch + .22 * r, .5 * scratch + .1 * r); a.turn('right_flipper_tip', 0, .7 * scratch + .3 * r); a.turn('left_flipper', 0, 0, -.5 * scratch); whiskers(a, t);
+}
+/** Moves over land like a caterpillar: the chest heaves forward, the hips are pulled after. */
+export function sealCrawl(a, t, speed = .9) {
+	a.reset(); const c = .72, w = t / c * 2 * PI, up = Math.max(0, sin(w)), pull = Math.max(0, sin(w - 2.1));
+	a.move('body', 0, -1.5 * up - .7 * pull, -1.2 * sin(w)); a.turn('body', -.1 * sin(w)); a.turn('chest', -.24 * up + .1 * pull); a.turn('neck', -.16 + .22 * sin(w - .5)); a.turn('head', -.02 - .16 * sin(w - .8));
+	a.turn('hips', .1 * up - .24 * pull); a.turn('tail', .12 * up + .22 * pull); a.both((s, k) => { a.turn(s + '_fluke', .3 * sin(w - 1)); a.turn(s + '_flipper', 0, k * .5 * sin(w + .4), k * (.32 * up)); a.turn(s + '_flipper_tip', 0, k * .3 * sin(w), 0); }); whiskers(a, t);
+}
+/** Its whole back end sweeps from side to side, the front flippers steer. */
+export function sealSwim(a, t, speed = 1, climb = 0) {
+	a.reset(); const w = t * (2.4 + 4.6 * speed), k = .4 + .6 * speed;
+	a.move('body', 0, -4 + .4 * sin(t * 1.4)); a.turn('body', -climb, .07 * sin(w) * k, .14 * sin(t * .7)); a.turn('chest', 0, -.09 * sin(w + .5) * k); a.turn('neck', .14, -.05 * sin(w + .8) * k); a.turn('head', -.02, -.04 * sin(w + 1) * k);
+	a.turn('hips', 0, .3 * sin(w - .8) * k); a.turn('tail', 0, .42 * sin(w - 1.5) * k); a.both((s, q) => { a.turn(s + '_fluke', 0, .4 * sin(w - 2.1) * k + q * .1, q * .75); a.turn(s + '_flipper', 0, -q * (.62 - .3 * (1 - speed)), q * (.35 + .18 * sin(t * 1.9 + q) * (1.3 - speed))); });
+}
+
+// Puffin
+export function puffinStand(a, t, o = {}) {
+	a.reset(); const flap = o.flap || 0, bow = o.bow || 0; a.wings(0); if (flap > .02) { const h = a.beat(t * 7, .5 * flap, { open: flap, rise: .25 }); a.move('body', 0, -h * .5 * flap); }
+	breath(a, t * 1.5, 1.5, 'body'); a.turn('body', -.3 * flap + .3 * bow); a.turn('head', .3 * flap + .25 * bow + .14 * bow * sin(t * 8), .95 * glance(t, 1.1, 1) * (1 - bow), .3 * glance(t, .8, 2) * (1 - bow)); a.turn('jaw', .3 * bow * (.5 + .5 * sin(t * 16))); a.turn('tail', -.3 * flick(t, 2.1, .8, .3)); if (a.p.fish) a.p.fish.visible = !!o.fish;
+	a.gait(0, 0, { cycle: 1, duty: .6, lift: 0, phases: [0, .5] }, 0);
+}
+export function puffinWalk(a, t, speed = .5, fish = false) {
+	a.reset(); a.wings(0); const c = .4, w = t / c * 2 * PI; a.move('body', -.35 * sin(w - .3), .1 - .25 * Math.abs(cos(w))); a.turn('body', .1, .09 * sin(w), .13 * sin(w - .3)); a.turn('head', -.06 + .07 * sin(w * 2), -.06 * sin(w), -.1 * sin(w - .3)); a.p.fish.visible = fish;
+	a.gait(t, speed, { cycle: c, duty: .6, lift: 1.2, phases: [0, .5] });
+}
+export function puffinFly(a, t, o = {}) {
+	a.reset(); const land = o.land || 0, h = a.beat(t * (o.rate || 8.5), mix(.62, .85, land), { rise: .18 + .1 * land, sweep: .12 }); a.p.fish.visible = !!o.fish; a.move('body', 0, -h * .5); a.turn('body', mix(.62, .05, land) - (o.climb || 0)); a.turn('head', mix(-.62, -.05, land) + (o.climb || 0));
+	a.both((s, k) => { a.turn(s + '_leg', mix(1.25, .1, land), 0, -k * .5); a.turn(s + '_shin', .1); a.turn(s + '_foot', mix(1.2, .5, land), 0, 0); }); a.turn('tail', .1 - .3 * land);
+}
+export function puffinDive(a, t, speed = 1, climb = 0) {
+	a.reset(); const f = t * 3.2, h = a.beat(f, .55, { open: .62, rise: 0, sweep: .5 }); a.p.fish.visible = false; a.move('body', 0, -4 - h * .5); a.turn('body', .66 - climb); a.turn('head', -.6); a.both(s => { a.turn(s + '_leg', 1.3); a.turn(s + '_foot', 1.1 + .3 * sin(t * 14)); });
+}
+
+// Arctic hare
+const hareEars = (a, t, back = 0) => a.both((s, k) => a.turn(s + '_ear', -.75 * back + .25 * flick(t + k * .3, 2.4, 1, .3), k * .5 * flick(t + k * .5, 3.2, .7, .5) * (1 - back), k * .05));
+export function hareSit(a, t, o = {}) {
+	a.reset(); const up = o.up || 0, wash = o.wash || 0, n = sin(t * 16) * hold(frac(t / 1.5), .05, .12, .75, .85), k = Math.max(up, wash * .72);
+	breath(a, t * 2.4, 2); a.move('body', 0, .7 * (1 - k) - 2.2 * up + .3 * k, 1.6 * k); a.turn('body', -.12 - 1.02 * k); a.turn('chest', -.1 * k); a.turn('head', .12 + 1.05 * up + 1.15 * wash + .12 * n * wash, .8 * glance(t, .7, 1) * (1 - wash), .1 * n * wash); a.move('head', 0, .1 * sin(t * 12) * (1 - wash) * .4); hareEars(a, t, .0); a.both((s, q) => a.turn(s + '_ear', .55 * wash + .2 * wash * n * q));
+	a.plant(); if (k > .02) a.both((s, q) => { const f = s + '_front', g = ease(k, .05, .6); a.p[f].rotation.x = mix(a.p[f].rotation.x, .55 - .95 * wash + .2 * n * q * wash, g); a.p[f + '_low'].rotation.x = mix(a.p[f + '_low'].rotation.x, -.9 - .5 * wash, g); a.p[f + '_foot'].rotation.x = mix(a.p[f + '_foot'].rotation.x, .7, g); });
+}
+/** Long flat leaps, the big hind feet reach past the front ones. */
+export function hareRun(a, t, speed = 7, amount = 1) {
+	a.reset(); const c = mix(.62, .4, amount), w = t / c * 2 * PI, k = mix(.55, 1, amount);
+	a.move('body', 0, .9 - 4.4 * k * Math.max(0, sin(w - .9)) + .5 * cos(w)); a.turn('body', -.34 * k * sin(w - .2)); a.turn('chest', .3 * k * cos(w - .4)); a.turn('head', .2 * k * sin(w - .3) - .12 * cos(w)); hareEars(a, t, .35 + .65 * amount + .12 * sin(w)); a.turn('tail', -.5 * k);
+	a.gait(t, speed, { cycle: c, duty: mix(.42, .25, amount), lift: mix(2.6, 4.2, amount), phases: [0, .5, .03, .57], front: -.8, hind: -1.6 * k });
+}
+
+// Snowy owl
+export function snowySit(a, t, o = {}) {
+	a.reset(); a.wings(0); const hoot = o.hoot || 0, h = hoot * (.5 + .5 * sin(t * 7)); breath(a, t, 1.5, 'body'); a.turn('body', .75 * hoot); a.move('body', 0, .6 * hoot); a.turn('head', -.55 * hoot - .1 * h, (o.look ?? 1.9 * glance(t, .4, 1)) * (1 - hoot), .3 * glance(t, .5, 2) * (1 - hoot)); a.move('head', 0, 0, -.5 * h); a.turn('tail', .75 * hoot); a.turn('beak', .1 * h);
+	a.both((s, k) => { a.turn(s + '_leg', -.75 * hoot); a.turn(s + '_fold', 0, 0, -k * .12 * hoot); });
+}
+export const snowyFly = (a, t, beat, rate = 2.1, pitch = 0) => owlFly(a, t, beat, rate, pitch);

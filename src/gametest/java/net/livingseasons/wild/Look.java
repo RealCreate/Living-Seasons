@@ -27,6 +27,10 @@ final class Look {
 	private final TestServerContext server;
 	private final List<WildAnimal> cast = new ArrayList<>();
 	private BlockPos wood, spot;
+	/** Whether a picture wants water behind it instead of trees. */
+	private boolean coast;
+	/** Whether nothing at all may stand before those in the picture. */
+	private boolean clearing;
 	private Runnable later = () -> { };
 	/** From the spot to the camera, and to its left. */
 	private Vec3 front, left;
@@ -47,6 +51,7 @@ final class Look {
 		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.FOREST) || b.is(net.minecraft.world.level.biome.Biomes.FLOWER_FOREST), p.blockPosition(), 6000, 32, 64).getFirst());
 		go(wood, 20);
 		context.waitTicks(200);
+		cold();
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
 			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
 			add(WildAnimals.DEER, -2.2, -1.5, 110, a -> {
@@ -222,6 +227,66 @@ final class Look {
 		Vec3 v = a.position().add(Vec3.directionFromRotation(0, a.getYRot()).scale(speed / 20));
 		int ground = a.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(v.x), net.minecraft.util.Mth.floor(v.z));
 		a.setPos(v.x, a.getY() + Math.clamp(ground - a.getY(), -0.25, 0.25), v.z);
+	}
+
+	private void cold() {
+		if (java.util.stream.Stream.of("moose", "moose_calf", "coats_moose", "hare", "snowy", "penguins", "penguin_chicks", "seals", "puffins").noneMatch(n -> n.matches(WildTest.SCENES))) {
+			return;
+		}
+		BlockPos home = wood;
+		clearing = true;
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.TAIGA), p.blockPosition(), 6000, 32, 64).getFirst());
+		go(wood, 20);
+		context.waitTicks(200);
+		scene("moose", "fall 4", 2200, 4, 8.5, 1.9, () -> add(WildAnimals.MOOSE, 0, 0, -40, a -> a.setKind(Moose.BULL)));
+		scene("moose_calf", "summer 4", 2200, 4, 6.5, 1.4, () -> {
+			add(WildAnimals.MOOSE, 0.6, -0.4, 60, a -> a.setKind(Moose.COW));
+			add(WildAnimals.MOOSE, -1.6, 0.9, 40, a -> a.setAge(-20000));
+		});
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS), p.blockPosition(), 6000, 32, 64).getFirst());
+		go(wood, 20);
+		context.waitTicks(200);
+		scene("coats_moose", "winter 4", 2200, 5, 12, 2.4, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.MOOSE, -4.8 + i * 3.2, -0.8 * (i % 2), 38, i, Moose.BULL);
+			}
+		});
+		scene("hare", "winter 4", 2200, 2, 2.8, 0.55, () -> {
+			add(WildAnimals.ARCTIC_HARE, 0.5, 0, 50, a -> a.act(ArcticHare.UP, 0));
+			add(WildAnimals.ARCTIC_HARE, -0.6, -0.2, 65, a -> a.setCoat(1));
+		});
+		scene("snowy", "winter 4", 2200, 2, 3.2, 0.7, () -> {
+			for (int i = 0; i < 3; i++) {
+				coat(WildAnimals.SNOWY_OWL, -0.95 + i * 0.95, -0.2 * (i % 2), 18 - i * 14, i, 0);
+			}
+		});
+		coast = true;
+		wood = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN), p.blockPosition(), 6000, 32, 64).getFirst());
+		go(wood, 20);
+		context.waitTicks(200);
+		scene("penguins", "winter 4", 2200, 3, 4.6, 0.9, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.PENGUIN, -1.65 + i * 1.1, -0.25 * (i % 2), 40 - i * 22, i, 0);
+			}
+		});
+		scene("penguin_chicks", "winter 4", 2200, 2, 3.4, 0.8, () -> {
+			add(WildAnimals.PENGUIN, 0.5, -0.2, 35, a -> a.setCoat(0));
+			add(WildAnimals.PENGUIN, -0.4, 0.3, 15, a -> a.setAge(-20000));
+			add(WildAnimals.PENGUIN, -1, 0, -20, a -> a.setAge(-20000));
+		});
+		scene("seals", "winter 4", 2200, 3, 4.6, 0.9, () -> {
+			add(WildAnimals.SEAL, 0.9, -0.5, 55, a -> a.setCoat(0));
+			add(WildAnimals.SEAL, -1.2, -0.6, -50, a -> a.setCoat(2));
+			add(WildAnimals.SEAL, -0.1, 0.7, 30, a -> a.setAge(-20000));
+		});
+		scene("puffins", "summer 4", 2200, 2, 2.4, 0.5, () -> {
+			add(WildAnimals.PUFFIN, 0.45, 0, 45, a -> a.setKind(Puffin.FISH));
+			add(WildAnimals.PUFFIN, -0.4, -0.15, -40, a -> { });
+		});
+		coast = clearing = false;
+		wood = home;
+		go(wood, 20);
+		context.waitTicks(100);
 	}
 
 	/** A picture every tick. The camera stays, and turns after the first of the cast. */
@@ -444,6 +509,10 @@ final class Look {
 		set.run();
 		hold(70, p -> look(p, Vec3.atBottomCenterOf(spot).add(front.scale(far)).add(0, up, 0), Vec3.atBottomCenterOf(spot).add(0, up * 0.62, 0)));
 		context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name).withSize(WIDE, HIGH));
+		for (int i = 1; i < 5 && name.equals("snowy"); i++) { // they look here and there
+			context.waitTicks(23);
+			context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name + i).withSize(WIDE, HIGH));
+		}
 		clear();
 	}
 
@@ -478,7 +547,12 @@ final class Look {
 			}
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 			BlockPos p = new BlockPos(x, y, z);
-			if (!level.getBlockState(p.below()).is(BlockTags.DIRT) && !level.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
+			var on = level.getBlockState(p.below());
+			if (!level.getFluidState(p).isEmpty() || level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)) {
+				continue;
+			}
+			boolean shore = coast && (on.is(BlockTags.ICE) || on.is(BlockTags.SNOW) || on.is(BlockTags.SAND) || on.is(BlockTags.BASE_STONE_OVERWORLD));
+			if (!shore && !level.getBlockState(p.below()).is(BlockTags.DIRT) && !level.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
 				continue;
 			}
 			double score = 0;
@@ -494,13 +568,18 @@ final class Look {
 				double a = k * Math.PI / 4;
 				Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)), mid = Vec3.atBottomCenterOf(p).add(0, 0.6, 0);
 				var hit = level.clip(new ClipContext(mid.add(d.scale(far + 1)).add(0, up, 0), mid, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
-				if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+				if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS || clearing && !isClear(level, mid, d, radius, far, up)) {
 					continue;
 				}
 				int trees = 0;
 				for (int r = 4; r < 20; r += 2) {
 					for (int s = -6; s <= 6; s += 2) {
 						Vec3 b = mid.add(d.scale(-r)).add(d.z * s, 1.5, -d.x * s);
+						if (coast) {
+							BlockPos q = BlockPos.containing(b);
+							trees += level.getFluidState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q).below()).isEmpty() ? 0 : 2;
+							continue;
+						}
 						trees += level.getBlockState(BlockPos.containing(b)).is(BlockTags.LOGS) ? 3 : level.getBlockState(BlockPos.containing(b).above(4)).is(BlockTags.LEAVES) ? 1 : 0;
 					}
 				}
@@ -512,13 +591,53 @@ final class Look {
 				}
 			}
 		}
+		if (clearing) { // no ferns before their legs
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-9, -2, -9), spot.offset(9, 3, 9))) {
+				var there = level.getBlockState(q);
+				if (there.getCollisionShape(level, q).isEmpty() && level.getFluidState(q).isEmpty() && !there.is(net.minecraft.world.level.block.Blocks.SNOW)) {
+					level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+				}
+			}
+		}
+		if (clearing && !coast && net.livingseasons.season.SeasonClock.season() == net.livingseasons.season.Season.WINTER) { // the first snow of the year has fallen
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-40, 0, -40), spot.offset(40, 0, 40))) {
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q);
+				var snow = net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState();
+				if (level.getBlockState(top).canBeReplaced() && !level.getBlockState(top).is(snow.getBlock()) && level.getFluidState(top).isEmpty() && snow.canSurvive(level, top)) {
+					level.setBlockAndUpdate(top, snow);
+				}
+			}
+		}
+		while (!level.getBlockState(spot).getCollisionShape(level, spot).isEmpty()) { // deep snow
+			spot = spot.above();
+		}
 		WildTest.log("spot " + spot + " " + most);
+	}
+
+	private static boolean isClear(ServerLevel level, Vec3 mid, Vec3 d, int radius, double far, double up) {
+		Vec3 eye = mid.add(d.scale(far + 1)).add(0, up, 0);
+		for (int s = -radius; s <= radius; s++) {
+			for (int h = 0; h < 3; h++) {
+				Vec3 to = mid.add(d.z * s, h * up * 0.6, -d.x * s);
+				if (level.clip(new ClipContext(eye, to, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() != net.minecraft.world.phys.HitResult.Type.MISS && level.clip(new ClipContext(eye, to, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/** So far to the left of the picture's middle and so far to the front. */
 	private Vec3 at(double side, double near) {
 		Vec3 v = Vec3.atBottomCenterOf(spot).add(left.scale(-side)).add(front.scale(near));
-		return new Vec3(v.x, WildTest.<Integer>on(server, p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(v.x), net.minecraft.util.Mth.floor(v.z))), v.z);
+		return new Vec3(v.x, WildTest.<Double>on(server, p -> {
+			BlockPos q = p.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(v));
+			double y = q.getY();
+			for (var shape = p.level().getBlockState(q).getCollisionShape(p.level(), q); !shape.isEmpty(); q = q.above(), shape = p.level().getBlockState(q).getCollisionShape(p.level(), q)) {
+				y = q.getY() + shape.max(Direction.Axis.Y);
+			}
+			return y;
+		}), v.z);
 	}
 
 	/** Turned that many degrees away from the camera. */

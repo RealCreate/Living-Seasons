@@ -19,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Two players on a real server in the woods: who they see, what they hear, and what it costs. */
 final class Shared {
+	/** LS_SCENE=cold: by a cold sea instead of in the woods. */
+	private static final boolean COLD = WildTest.SCENES.equals("cold");
 	private final ClientGameTestContext context;
 	private final Map<String, Integer> heard = new ConcurrentHashMap<>();
 
@@ -39,14 +41,22 @@ final class Shared {
 				mc.getSoundManager().addListener((sound, set, range, relative) -> count(sound));
 			});
 			context.getInput().resizeWindow(320, 200);
+			// Never waits for the land on the server's own thread: far away it can take a minute until all roads are planned.
+			BlockPos at = server.computeOnServer(s -> {
+				var me = s.getPlayerList().getPlayers().getFirst();
+				BlockPos p = s.overworld().findClosestBiome3d(b -> COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
+				me.getAbilities().flying = true;
+				me.onUpdateAbilities();
+				me.teleportTo(s.overworld(), p.getX() + 0.5, 140, p.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+				return p;
+			});
+			for (int i = 0; i < 200 && !server.computeOnServer(s -> s.overworld().isPositionEntityTicking(at)); i++) {
+				context.waitTicks(20);
+			}
 			server.runOnServer(s -> {
 				ServerLevel level = s.overworld();
 				var me = s.getPlayerList().getPlayers().getFirst();
-				BlockPos at = level.findClosestBiome3d(b -> b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
-				level.getChunk(at);
 				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
-				me.getAbilities().flying = true;
-				me.onUpdateAbilities();
 				me.teleportTo(level, at.getX() + 0.5, y + 3, at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
 				var other = Bot.join(s, "Other").player();
 				other.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
@@ -77,7 +87,7 @@ final class Shared {
 			heard.clear();
 			context.waitTicks(600);
 			WildTest.log("a winter day: " + heard);
-			WildTest.check(spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
+			WildTest.check(COLD || spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
 			server.runCommand("time set 16000");
 			context.waitTicks(20);
 			heard.clear();

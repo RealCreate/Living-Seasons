@@ -8169,7 +8169,7 @@
     "icon": "minecraft:spyglass",
     "frame": "challenge",
     "title": "They Know Your Footsteps",
-    "description": "Watch all eight of the wild animals through a spyglass",
+    "description": "Watch all eight animals of the woods and meadows through a spyglass",
     "reward": [
      {
       "item": "minecraft:diamond",
@@ -8368,6 +8368,394 @@
       "need": 1,
       "steps": 1,
       "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "moose",
+    "parent": "bear",
+    "icon": "minecraft:spruce_leaves",
+    "frame": "goal",
+    "title": "Legs for Days",
+    "description": "Watch a moose through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:apple",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/moose"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "moose_call",
+    "parent": "moose",
+    "icon": "minecraft:goat_horn",
+    "frame": "goal",
+    "title": "It Means You Too",
+    "description": "Stand close while a moose calls in fall",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/moose_call"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "moose_charge",
+    "parent": "moose",
+    "icon": "minecraft:shield",
+    "frame": "challenge",
+    "title": "It Did Warn You",
+    "description": "Stay too long in front of a moose that shakes its head",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/moose_charge"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seal",
+    "parent": "spot",
+    "icon": "minecraft:ice",
+    "frame": "task",
+    "title": "Banana on Ice",
+    "description": "Watch a seal through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/seal"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "penguin",
+    "parent": "seal",
+    "icon": "minecraft:snowball",
+    "frame": "task",
+    "title": "Dressed for Dinner",
+    "description": "Watch a penguin through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/penguin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "penguin_slide",
+    "parent": "penguin",
+    "icon": "minecraft:packed_ice",
+    "frame": "goal",
+    "title": "Belly First",
+    "description": "See a penguin slide over the snow",
+    "reward": [
+     {
+      "item": "minecraft:packed_ice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/slide"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "penguins_all",
+    "parent": "penguin",
+    "icon": "minecraft:black_wool",
+    "frame": "challenge",
+    "title": "Black Tie Only",
+    "description": "Watch an emperor, a king, an Ad\u00e9lie and a rockhopper penguin through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     },
+     {
+      "item": "minecraft:cod",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/penguin_emperor"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/penguin_king"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/penguin_adelie"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "look/penguin_rockhopper"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "puffin",
+    "parent": "seal",
+    "icon": "minecraft:orange_wool",
+    "frame": "task",
+    "title": "Clown of the Cliffs",
+    "description": "Watch a puffin through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/puffin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "puffin_fish",
+    "parent": "puffin",
+    "icon": "minecraft:cod",
+    "frame": "goal",
+    "title": "Six at Once",
+    "description": "See a puffin come home with fish in its beak",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/puffin_fish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "arctic_hare",
+    "parent": "moose",
+    "icon": "minecraft:rabbit_foot",
+    "frame": "task",
+    "title": "Now You See It",
+    "description": "Watch an arctic hare through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/arctic_hare"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "snowy_owl",
+    "parent": "arctic_hare",
+    "icon": "minecraft:snow_block",
+    "frame": "goal",
+    "title": "Eyes in the Snow",
+    "description": "Watch a snowy owl through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:rabbit",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/snowy_owl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "cold_all",
+    "parent": "snowy_owl",
+    "icon": "minecraft:powder_snow_bucket",
+    "frame": "challenge",
+    "title": "Warm Hearts, Cold Feet",
+    "description": "Watch all six animals of the cold lands through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/moose"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/penguin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/seal"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/puffin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "spot/arctic_hare"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "spot/snowy_owl"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     }
+    ]
+   },
+   {
+    "id": "looks_most",
+    "parent": "looks_all",
+    "icon": "minecraft:glow_item_frame",
+    "frame": "challenge",
+    "title": "The Whole Album",
+    "description": "Watch 35 different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 16
+     },
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 35,
+      "steps": 35,
+      "name": "0_"
      }
     ]
    },

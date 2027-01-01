@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/moose","display":{"icon":{"id":"minecraft:rabbit_foot"},"title":"Now You See It","description":"Watch an arctic hare through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

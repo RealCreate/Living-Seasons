@@ -7,7 +7,12 @@ import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.wild.BarnOwl;
 import net.livingseasons.wild.Bear;
+import net.livingseasons.wild.ArcticHare;
 import net.livingseasons.wild.Deer;
+import net.livingseasons.wild.Moose;
+import net.livingseasons.wild.Puffin;
+import net.livingseasons.wild.Seal;
+import net.livingseasons.wild.SnowyOwl;
 import net.livingseasons.wild.Hedgehog;
 import net.livingseasons.wild.Motion;
 import net.livingseasons.wild.Songbird;
@@ -63,6 +68,12 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		register(WildAnimals.WILD_GOOSE, Moves::goose, 0.32f, a -> 0, WildAnimal::coat, looks("goose", WildGoose.COATS, null));
 		register(WildAnimals.BARN_OWL, Moves::owl, 0.22f, a -> 0, WildAnimal::coat, looks("barn_owl", BarnOwl.COATS, null));
 		register(WildAnimals.STORK, Moves::stork, 0.32f, a -> 0, WildAnimal::coat, looks("stork", Stork.COATS, null));
+		register(WildAnimals.MOOSE, Moves::moose, 0.9f, a -> a.isBaby() ? 2 : a.kind(), WildAnimal::coat, looks("moose", Moose.COATS, null), looks("moose_cow", Moose.COATS, null), looks("moose_calf", Moose.COATS, null));
+		register(WildAnimals.PENGUIN, Moves::penguin, 0.3f, a -> a.isBaby() ? 4 : a.coat(), a -> 0, "emperor", "king", "adelie", "rockhopper", "penguin_chick");
+		register(WildAnimals.SEAL, Moves::seal, 0.6f, a -> 0, a -> a.isBaby() ? 4 : a.coat(), looks("seal", Seal.COATS, null) + " seal_pup");
+		register(WildAnimals.PUFFIN, Moves::puffin, 0.18f, a -> 0, a -> isWinter() ? 1 : 0, "puffin puffin_winter");
+		register(WildAnimals.ARCTIC_HARE, Moves::hare, 0.28f, a -> 0, a -> a.coat() * 2 + (a.isWhite(isWinter()) ? 1 : 0), looks("arctic_hare", ArcticHare.COATS, "_winter"));
+		register(WildAnimals.SNOWY_OWL, Moves::snowyOwl, 0.26f, a -> 0, WildAnimal::coat, looks("snowy_owl", SnowyOwl.COATS, null));
 	}
 
 	/** The skins of a shape: every coat, and after each the same one in its other state. */
@@ -94,7 +105,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 				rigs.add(new Rig(names[0], pose));
 				skins[i] = Arrays.stream(names).map(n -> LivingSeasons.id("textures/entity/wild/" + n + ".png")).toArray(Identifier[]::new);
 			}
-			return new WildRenderer<>(context, rigs, skins, shadow, type == WildAnimals.DEER, shape, skin);
+			return new WildRenderer<>(context, rigs, skins, shadow, type == WildAnimals.DEER || type == WildAnimals.MOOSE || type == WildAnimals.PENGUIN, shape, skin);
 		});
 	}
 
@@ -130,6 +141,8 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		s.power = Mth.lerp(partial, m.powerO, m.power);
 		s.climb = Mth.lerp(partial, m.climbO, m.climb);
 		s.lean = Mth.lerp(partial, m.leanO, m.lean);
+		s.swim = Mth.lerp(partial, m.swimO, m.swim);
+		s.fish = a instanceof Puffin p && p.hasFish();
 		for (int i = 1; i < s.acts.length; i++) {
 			s.acts[i] = m.act(i, partial);
 			s.since[i] = (m.since[i] + partial) / 20;
@@ -159,6 +172,8 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 			if (s.trunk == 2) {
 				pose.rotateDegrees(Axis.YP, 180);
 			}
+		} else if (s.swim > 0) {
+			pose.rotateDegrees(Axis.ZP, s.lean * s.swim * Mth.RAD_TO_DEG);
 		} else if (s.air > 0) {
 			pose.translate(0, 0.3f, 0);
 			pose.rotateDegrees(Axis.ZP, s.lean * s.air * Mth.RAD_TO_DEG);

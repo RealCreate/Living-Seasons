@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -85,7 +86,7 @@ public final class WildSpawns {
 		RandomSource random = level.getRandom();
 		boolean night = level.isDarkOutside();
 		Season season = season();
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 5; i++) {
 			EntityType<? extends WildAnimal> type = WildAnimals.all().get(random.nextInt(WildAnimals.all().size()));
 			long same = here.stream().filter(a -> a.getType() == type).count();
 			if (type == WildAnimals.DEER && same < 3 && random.nextInt(3) == 0) {
@@ -106,6 +107,18 @@ public final class WildSpawns {
 				gaggle(level, player, random, season);
 			} else if (type == WildAnimals.BARN_OWL && same < 1 && night && random.nextInt(3) == 0) {
 				put(level, WildAnimals.BARN_OWL, tree(level, spot(level, player, random, 24, 44, b -> isWood(b) || isMeadow(b))), a -> { });
+			} else if (type == WildAnimals.MOOSE && same < 1 && random.nextInt(3) == 0) {
+				moose(level, player, random, season);
+			} else if (type == WildAnimals.PENGUIN && same < 3) {
+				colony(level, WildAnimals.PENGUIN, shore(level, player, random, WildSpawns::isPolar), random, 5 + random.nextInt(4), season == Season.SPRING || season == Season.SUMMER ? 4 : 0, true);
+			} else if (type == WildAnimals.SEAL && same < 2) {
+				colony(level, WildAnimals.SEAL, shore(level, player, random, WildSpawns::isColdCoast), random, 2 + random.nextInt(3), season == Season.SPRING || season == Season.WINTER ? 3 : 0, false);
+			} else if (type == WildAnimals.PUFFIN && same < 3 && !night) {
+				colony(level, WildAnimals.PUFFIN, shore(level, player, random, WildSpawns::isColdCoast), random, 3 + random.nextInt(4), 0, false);
+			} else if (type == WildAnimals.ARCTIC_HARE && same < 3) {
+				put(level, WildAnimals.ARCTIC_HARE, spot(level, player, random, 22, 44, WildSpawns::isSnowy), a -> { });
+			} else if (type == WildAnimals.SNOWY_OWL && same < 1 && random.nextInt(3) == 0) {
+				put(level, WildAnimals.SNOWY_OWL, spot(level, player, random, 24, 48, b -> isSnowy(b) && !b.is(BiomeTags.IS_TAIGA)), a -> { });
 			}
 		}
 	}
@@ -115,7 +128,95 @@ public final class WildSpawns {
 	}
 
 	private static boolean isMeadow(Holder<Biome> biome) {
-		return biome.is(ConventionalBiomeTags.IS_PLAINS) || biome.is(ConventionalBiomeTags.IS_SWAMP) || biome.is(net.minecraft.world.level.biome.Biomes.MEADOW);
+		return biome.is(ConventionalBiomeTags.IS_PLAINS) || biome.is(ConventionalBiomeTags.IS_SWAMP) || biome.is(Biomes.MEADOW);
+	}
+
+	private static boolean isSnowy(Holder<Biome> biome) {
+		return biome.is(ConventionalBiomeTags.IS_SNOWY) || biome.is(ConventionalBiomeTags.IS_ICY);
+	}
+
+	/** Where penguins live: ice and snow, but not the woods. */
+	private static boolean isPolar(Holder<Biome> biome) {
+		return isSnowy(biome) && !isWood(biome) && !biome.is(ConventionalBiomeTags.IS_MOUNTAIN);
+	}
+
+	/** Shores and ice of a cold sea. */
+	private static boolean isColdCoast(Holder<Biome> biome) {
+		return biome.is(ConventionalBiomeTags.IS_STONY_SHORES) || biome.is(Biomes.SNOWY_BEACH) || biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN) || biome.is(BiomeTags.IS_BEACH) && biome.value().getBaseTemperature() < 0.5f;
+	}
+
+	/** Alone, or a cow with her calf. */
+	private static void moose(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
+		boolean bull = random.nextInt(5) < 2, young = !bull && season != Season.WINTER && random.nextInt(2) == 0;
+		for (int i = 0; i < 4; i++) { // it needs more room than others
+			BlockPos at = spot(level, player, random, 32, 60, b -> b.is(BiomeTags.IS_TAIGA) || isSnowy(b) && isWood(b));
+			if (at == null || Towns.at(level, at) != null || !put(level, WildAnimals.MOOSE, at, a -> a.setKind(bull ? Moose.BULL : Moose.COW))) {
+				continue;
+			}
+			if (young) {
+				put(level, WildAnimals.MOOSE, beside(level, at, random, 3), a -> {
+					a.setKind(random.nextInt(2));
+					a.setAge(-48000);
+				});
+			}
+			return;
+		}
+	}
+
+	/** Many of a kind close together. One in so many is young, or none if that is 0. */
+	private static <T extends WildAnimal> void colony(ServerLevel level, EntityType<T> type, @Nullable BlockPos at, RandomSource random, int many, int young, boolean alike) {
+		if (at == null || Towns.at(level, at) != null) {
+			return;
+		}
+		int coat = coat(level, type, at);
+		for (int i = 0; i < many; i++) {
+			BlockPos p = at;
+			for (int k = 0; k < 6 && i > 0; k++) {
+				BlockPos q = at.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4);
+				q = new BlockPos(q.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()), q.getZ());
+				if (Math.abs(q.getY() - at.getY()) < 4 && isShore(level, q)) {
+					p = q;
+					break;
+				}
+			}
+			boolean baby = i > 1 && young > 0 && random.nextInt(young) == 0;
+			put(level, type, p, a -> {
+				if (alike) {
+					a.setCoat(coat);
+				}
+				if (baby) {
+					a.setAge(-48000);
+				}
+			});
+		}
+	}
+
+	/** Ground that nobody built: ice, snow, stone, sand and earth. */
+	private static boolean isShore(ServerLevel level, BlockPos p) {
+		BlockState on = level.getBlockState(p.below());
+		return isGround(level, p) || level.getFluidState(p).isEmpty() && (on.is(BlockTags.ICE) || on.is(BlockTags.SAND) || on.is(BlockTags.BASE_STONE_OVERWORLD) || on.is(net.minecraft.world.level.block.Blocks.GRAVEL))
+			&& level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+	}
+
+	/** A place on such ground with water or ice close by. */
+	private static @Nullable BlockPos shore(ServerLevel level, ServerPlayer player, RandomSource random, java.util.function.Predicate<Holder<Biome>> land) {
+		for (int i = 0; i < 10; i++) {
+			BlockPos p = column(level, player, random, 24, 52);
+			if (p == null || !land.test(level.getBiome(p)) || !isShore(level, p) || Math.abs(p.getY() - player.getY()) > 40) {
+				continue;
+			}
+			for (int k = 0; k < 16; k++) {
+				BlockPos q = p.offset(random.nextInt(25) - 12, 0, random.nextInt(25) - 12);
+				if (level.hasChunkAt(q)) {
+					int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()) - 1;
+					q = new BlockPos(q.getX(), y, q.getZ());
+					if (p.getY() - y < 12 && (level.getFluidState(q).is(FluidTags.WATER) || level.getBlockState(q).is(BlockTags.ICE))) {
+						return p;
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	private static void herd(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
@@ -358,7 +459,8 @@ public final class WildSpawns {
 
 	private static boolean isGround(ServerLevel level, BlockPos p) {
 		BlockState on = level.getBlockState(p.below());
-		return level.getFluidState(p).isEmpty() && (on.is(BlockTags.ANIMALS_SPAWNABLE_ON) || on.is(BlockTags.DIRT) || on.is(BlockTags.SNOW)) && level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+		return level.getFluidState(p).isEmpty() && (on.is(BlockTags.ANIMALS_SPAWNABLE_ON) || on.is(BlockTags.DIRT) || on.is(BlockTags.SNOW)) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+			&& !level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.POWDER_SNOW);
 	}
 
 	private static @Nullable BlockPos beside(ServerLevel level, BlockPos at, RandomSource random, int far) {
@@ -399,7 +501,10 @@ public final class WildSpawns {
 		}
 		animal.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
 		if (!level.noCollision(animal)) {
-			return false;
+			animal.setPos(animal.position().add(0, 1, 0)); // a big one on a slope
+			if (!level.noCollision(animal)) {
+				return false;
+			}
 		}
 		animal.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.NATURAL, null);
 		set.accept(animal);

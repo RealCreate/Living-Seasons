@@ -29,6 +29,18 @@ EGGS = {
         ["............", "..ww....ww..", ".wwwwrrwwww.", ".wwwwwwwwww.", ".wkkwwwwkkw.", ".wkkwbbwkkw.", ".wwwwbbwwww.", "..wwwbbwww..", "..rwwwwwwr..", "...rwwwwr...", "....wwww....", "............"]),
     "stork": ("fdfaf3 ece7dc d2ccbf", dict(r="d8432a", d="ad2f1c", k="1a1816", g="33302e"),
         ["............", "............", "............", "..k......k..", "..k.rrrr.k..", "....rrrr....", ".....rr.....", ".....dd.....", ".....rr.....", "gg...dd...gg", "ggg......ggg", ".gggggggggg.", "..gggggggg.."]),
+    "moose": ("5f4533 4a3426 352419", dict(a="c9b083", d="9d855a", k="120c09", b="9b8874", n="1a120d"),
+        ["aa.a....a.aa", "aaaaa..aaaaa", ".aaddaaddaa.", "...dd..dd...", "............", "...k....k...", "............", "....bbbb....", "...bbbbbb...", "...bnbbnb...", "...bbbbbb...", "....bbbb....", ".....bb....."]),
+    "penguin": ("2f343d 23272e 171a1f", dict(w="f4f4f1", g="efad38", o="e58a3a", k="0b0c0e", e="6d7480"),
+        ["............", "............", "..k......k..", "..e......e..", ".gg..oo..gg.", ".gg.oooo.gg.", "..gg.oo.gg..", "..gwwwwwwg..", "..wwwwwwww..", "..wwwwwwww..", "..wwwwwwww..", "...wwwwww...", "....wwww...."]),
+    "seal": ("a3abaf 899194 6c7478", dict(k="121314", s="545c61", w="d6dad8", n="1c1c1d", h="efece4"),
+        ["....s.......", "..s.....s...", ".....s......", "............", "..kk....kk..", "..kk....kk..", "............", "...wwnnww...", "h.wwwnnwww.h", ".hwwwwwwwwh.", "h.wwwwwwww.h", "...wwwwww...", "............"]),
+    "puffin": ("2a2d34 1e2026 121318", dict(w="f3f2ee", k="0b0b0d", r="c8381f", o="ec7328", y="f0cf5e", b="5b6a80"),
+        ["............", "............", "..wwwwwwww..", ".wwr.bb.rww.", ".wwk.bb.kww.", ".wwr.yy.rww.", ".wwwwyywwww.", "..wwwoowww..", "....woow....", "....woow....", "...wwoowww..", "..wwwwwwww..", "...wwwwww..."]),
+    "arctic_hare": ("fbfdfd e8ecee ccd3d7", dict(k="14151a", p="e3bcb0", n="c08d84", g="dde2e5"),
+        ["..k......k..", "..kp....pk..", "...p....p...", "...p....p...", "............", "............", "..kk....kk..", "..kk....kk..", "............", ".....nn.....", "....gnng....", ".....gg.....", "............"]),
+    "snowy_owl": ("fbfcfc e9ecee ccd2d6", dict(y="f4c21b", k="141417", f="b3aba1", g="8c857d"),
+        ["....f..f....", "..f......f..", "............", "..gg....gg..", ".yyy....yyy.", ".ykk.kk.kky.", ".....kk.....", "......k.....", "............", "..f......f..", "....f..f....", ".f..f..f..f.", "............"]),
 }
 
 
@@ -54,7 +66,7 @@ def egg(name, fur, colours, face):
 
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)
-    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest):
+    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl):
         f(t)
     skins = ASSETS / "textures/entity/wild"
     skins.mkdir(parents=True, exist_ok=True)

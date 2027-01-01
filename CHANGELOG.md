@@ -3,6 +3,23 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.93.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Six new animals live in the cold lands**, with their own movements and recorded voices:
+  - Moose in the taigas. They wade into ponds and call in fall. A bull in fall and a cow with a calf warn you first, and then they charge.
+  - Four kinds of penguins: emperor, king, Adélie and rockhopper. They slide on their bellies, swim and dive for fish, and have fluffy chicks.
+  - Seals that rest on the ice and hurry into the sea when you run at them, with white pups.
+  - Puffins that fly out to sea and come home with a beak full of fish.
+  - Arctic hares that turn white in winter.
+  - Snowy owls that hunt by day.
+- They come in many looks, and a white moose is very rare.
+- They share the spawn limit of the other wild animals, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 13 new advancements, and new pages in the guide.
+- **Fixed:** a server could stand still for a long time when winter came to a lake beside land that was still being made.
+
 ## 1.92.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/seal","display":{"icon":{"id":"minecraft:orange_wool"},"title":"Clown of the Cliffs","description":"Watch a puffin through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

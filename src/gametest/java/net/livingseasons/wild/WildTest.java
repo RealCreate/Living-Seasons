@@ -172,6 +172,36 @@ public class WildTest implements FabricClientGameTest {
 		film(context, server, "stork_walk", WildAnimals.STORK, 0.8, 5, 0.9, 5, 5, a -> { }, (a, t) -> { });
 		film(context, server, "stork_clatter", WildAnimals.STORK, 0, 5, 0.9, 3, 5, a -> a.act(Stork.CLATTER, 0), (a, t) -> { });
 		film(context, server, "stork_peck", WildAnimals.STORK, 0, 5, 0.9, 2, 6, a -> a.act(Stork.PECK, 0), (a, t) -> { });
+		film(context, server, "moose_walk", WildAnimals.MOOSE, 1.25, 9, 1.5, 6, 4, a -> { }, (a, t) -> { });
+		film(context, server, "moose_trot", WildAnimals.MOOSE, 6.6, 10, 1.5, 5, 2, a -> { }, (a, t) -> { });
+		film(context, server, "moose_graze", WildAnimals.MOOSE, 0, 9, 1.5, 2, 12, a -> a.act(Moose.GRAZE, 0), (a, t) -> { });
+		film(context, server, "moose_call", WildAnimals.MOOSE, 0, 9, 1.5, 3, 14, a -> a.act(Moose.CALL, 80), (a, t) -> { });
+		film(context, server, "moose_threat", WildAnimals.MOOSE, 0, 9, 1.5, 3, 6, a -> a.act(Moose.THREAT, 0), (a, t) -> { });
+		film(context, server, "moose_calf", WildAnimals.MOOSE, 0.9, 6, 0.8, 2, 5, a -> a.setAge(-9000), (a, t) -> { });
+		for (int i = 0; i < 4; i++) {
+			int coat = i;
+			film(context, server, "penguin_" + Penguin.COATS.get(i), WildAnimals.PENGUIN, 0.5, 4.5, 0.6, 3, 3, a -> a.setCoat(coat), (a, t) -> { });
+		}
+		film(context, server, "penguin_chick", WildAnimals.PENGUIN, 0.3, 3, 0.4, 2, 5, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "penguin_call", WildAnimals.PENGUIN, 0, 4.5, 0.7, 2, 6, a -> a.act(Penguin.CALL, 0), (a, t) -> { });
+		film(context, server, "penguin_slide", WildAnimals.PENGUIN, 2, 4.5, 0.4, 5, 3, a -> { }, (a, t) -> {
+			if (t == 14) {
+				a.act(Penguin.SLIDE, 0);
+			}
+		});
+		film(context, server, "seal_crawl", WildAnimals.SEAL, 0.9, 5, 0.5, 4, 3, a -> { }, (a, t) -> { });
+		film(context, server, "seal_bow", WildAnimals.SEAL, 0, 5, 0.5, 2, 10, a -> a.act(Seal.BOW, 0), (a, t) -> { });
+		film(context, server, "seal_pup", WildAnimals.SEAL, 0, 3, 0.3, 2, 10, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "puffin_walk", WildAnimals.PUFFIN, 0.5, 2.6, 0.3, 3, 2, a -> a.setKind(Puffin.FISH), (a, t) -> { });
+		film(context, server, "puffin_fly", WildAnimals.PUFFIN, 8, 3.2, 0.3, 4, 1, a -> {
+			a.setKind(Puffin.FISH);
+			a.setFlying(true);
+		}, (a, t) -> { });
+		film(context, server, "hare_run", WildAnimals.ARCTIC_HARE, 7, 3.4, 0.4, 6, 1, a -> { }, (a, t) -> { });
+		film(context, server, "hare_up", WildAnimals.ARCTIC_HARE, 0, 3, 0.4, 2, 9, a -> a.act(ArcticHare.UP, 0), (a, t) -> { });
+		film(context, server, "snowy_sit", WildAnimals.SNOWY_OWL, 0, 3.4, 0.4, 3, 9, a -> a.setCoat(1), (a, t) -> { });
+		film(context, server, "snowy_hoot", WildAnimals.SNOWY_OWL, 0, 3.4, 0.4, 2, 6, a -> a.act(SnowyOwl.HOOT, 0), (a, t) -> { });
+		film(context, server, "snowy_fly", WildAnimals.SNOWY_OWL, 6, 4.5, 0.5, 5, 2, a -> a.setFlying(true), (a, t) -> { });
 		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
 	}
 

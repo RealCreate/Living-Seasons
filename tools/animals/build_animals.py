@@ -821,6 +821,456 @@ def stork(folder):
     a.save(folder, paint, ("", "_black"))
 
 
+# ---------------------------------------------------------------- moose
+
+def moose(folder):
+    # The body, the legs and belly, the pale parts of the legs.
+    coats = {
+        "": (("3d2b20", "493527", "553f2f", "634b39"), ("2a1d15", "34251b", "3f2e22"), ("8b7a68", "988674", "a59380")),
+        "_dark": (("1f1814", "28201a", "322821", "3d3129"), ("14100d", "1c1612", "251d18"), ("6b5d50", "78695b", "857667")),
+        "_tawny": (("6a4c31", "785839", "866543", "95734f"), ("48321f", "553d28", "624831"), ("ac9779", "b9a586", "c6b394")),
+        "_white": (("d9d2c6", "e5dfd4", "f0ebe2", "faf7f0"), ("c5bcad", "d1c9bb", "ddd6ca"), ("ece7dd", "f4f0e8", "fcfaf5")),
+    }
+    for name in ("moose", "moose_cow", "moose_calf"):
+        bull, calf = name == "moose", name == "moose_calf"
+        a = Animal(name, {"moose": 1.38, "moose_cow": 1.25, "moose_calf": .68}[name], 256)
+        a.part("body", (0, 21, 0))
+        a.part("chest", (0, 21, -1), "body")
+        a.box((-4.5, 14, -12), (9, 12, 12))
+        a.box((-3, 25, -11), (6, 3, 9), .25)
+        a.box((-3.5, 13, -11.5), (7, 2, 9), .1)
+        a.part("rump", (0, 21, 0), "body")
+        a.box((-4.5, 15, -1), (9, 10, 7), -.1)
+        a.box((-4.5, 15, 5), (9, 9, 6), .1)
+        a.part("tail", (0, 23, 11), "rump", (14, 0, 0))
+        a.box((-1, 20, 10.5), (2, 3, 1), .1)
+        a.part("neck", (0, 23, -10.5), "chest", (64, 0, 0))
+        a.box((-3, 20, -13.5), (6, 8, 7), .1)
+        a.part("neck_top", (0, 27, -10.5), "neck", (-8, 0, 0))
+        a.box((-2.5, 25.5, -13), (5, 5, 6))
+        a.part("head", (0, 30.5, -10.5), "neck_top", (-46, 0, 0))
+        a.box((-2.5, 28, -15), (5, 6, 7))
+        a.box((-2, 27.4, -21), (4, 5, 7), .1)
+        a.box((-2.5, 26.2, -24), (5, 5, 5), .05)
+        a.part("jaw", (0, 28, -13.5), "head")
+        a.box((-1.5, 25.6, -22), (3, 2, 9), .05)
+        if not calf:
+            a.part("bell", (0, 27, -13), "head")
+            a.box((-.5, 21.5 if bull else 23, -14.5), (1, 6 if bull else 4, 3), .15)
+        for side, s in SIDES:
+            a.part(side + "_ear", (2.4 * s, 32.5, -9.5), "head", (0, 0, 58 * s))
+            a.box((2.4 * s - 1, 32.5, -10), (2, 5, 1), .15)
+            if bull:
+                a.part(side + "_antler", (2.2 * s, 33.5, -10.5), "head", (0, 0, 74 * s))
+                a.box((2.2 * s - .5, 33.5, -11), (1, 6, 1), .35)
+                a.part(side + "_palm", (2.2 * s, 39, -10.5), side + "_antler", (-14, 0, -44 * s))
+                a.box((2.2 * s - .5, 38, -14), (1, 8, 7), .12)
+                a.box((2.2 * s - .5, 45.5, -12.5), (1, 3, 6), .02)
+                for i, (y, z, n, turn) in enumerate(((39, -14, 4, 66), (42.5, -14, 4, 44), (45.5, -13, 4, 24), (48, -10.5, 3, 6), (48, -8, 3, -14), (45.5, -6.8, 3, -38))):
+                    a.part(f"{side}_tine_{i}", (2.2 * s, y, z), side + "_palm", (turn, 0, 0))
+                    a.box((2.2 * s - .5, y, z - .5), (1, n, 1), .02 * (3 - i))
+        legs(a, "front", 2.9, 18, -8.6, (3, 10, 4), (2, 9, 2), (3, 2, 4), 8, 8.8, "chest", (4, 10, 6, 3, 0))
+        legs(a, "hind", 2.9, 18.5, 7.8, (3, 10, 5), (2, 9, 2), (3, 2, 4), 8.3, 9, "rump", (4, 12, 8, 4, 0))
+
+        def paint(p, skin):
+            coat, dark, pale = coats[skin]
+            k, white = p.part, skin == "_white"
+            if calf and not white:
+                coat, dark, pale = ("8a5a38", "966541", "a3714b", "b07e57"), ("6a4329", "774e31", "845939"), ("b99a7c", "c5a788", "d1b495")
+            if "antler" in k or "palm" in k or "tine" in k:
+                return p.fur("dccba6", "e8d9b8", "f2e6ca") if "tine" in k else p.fur("8a7350", "9a825d", "aa926b", "bba37b") if "palm" in k else p.fur("6b563b", "7a6447")
+            if k.endswith("foot"):
+                return p.fur("18120f", "221a15") if not white else p.fur("8a7d70", "988b7d")
+            if k.endswith("ear"):
+                return p.fur(*pale) if p.front and abs(p.ax - 2.4) < .6 and p.y < 36.5 else p.fur(*dark)
+            if k in ("head", "jaw"):
+                if k == "head" and p.side and p.at(31, -14):
+                    return DARK
+                if k == "head" and p.side and (p.at(32, -14) or p.at(31, -13)):
+                    return p.fur(*dark, bias=-.2)
+                if k == "head" and p.z < -23.9 and math.floor(p.y) == 29 and 1 < p.ax < 2:
+                    return rgb("14100e")
+                if k == "head" and p.side and p.at(29, -23):
+                    return rgb("14100e") if not white else rgb("b08a80")
+                if p.z < -20:
+                    return p.fur(*pale, bias=-.15) if p.y < 28.2 or p.front else p.fur(*coat, bias=.35)
+                return p.fur(*coat, bias=.22 if p.z < -14.5 else .05)
+            if k == "bell":
+                return p.fur(*dark)
+            if ("front" in k or "hind" in k) and p.y < 11 + 2 * p.c:
+                return p.fur(*pale, bias=(p.y - 5) * -.03)
+            if k in ("chest", "rump") and p.y > 24:
+                return p.fur(*coat, bias=.25)
+            if p.down:
+                return p.fur(*dark)
+            if k in ("chest", "rump", "neck") and p.y < 17 + p.c:
+                return p.fur(*dark)
+            return p.fur(*coat, bias=(p.y - 20) * .025)
+        a.save(folder, paint, list(coats))
+
+
+# ---------------------------------------------------------------- penguins
+
+def penguins(folder):
+    """Four kinds and the gray chick. They differ in size, beak, head and in how high the white goes."""
+    kinds = {
+        "emperor": dict(scale=1.02, beak=4, back=("23262d", "2c3038", "363b44", "424852"), gold=("e9a62c", "f2b843", "f7cd6c")),
+        "king": dict(scale=.86, beak=5, back=("4b5563", "566171", "616d7e", "6e7b8c"), gold=("ee7f14", "f59124", "faa43f")),
+        "adelie": dict(scale=.66, beak=2, back=("15181f", "1d212a", "262b35", "303642"), gold=None),
+        "rockhopper": dict(scale=.55, beak=2, back=("1b2029", "242a35", "2e3541", "39414f"), gold=("f1d02c", "f8dd4d", "fdec86")),
+        "penguin_chick": dict(scale=.42, beak=2, back=("8b8f94", "989ca1", "a5a9ae", "b3b7bb"), gold=None),
+    }
+    for name, l in kinds.items():
+        chick, slim = name == "penguin_chick", name == "king"
+        a = Animal(name, l["scale"])
+        a.part("body", (0, 5, 0))
+        w = 3.5 if slim else 4
+        a.box((-w, 3, -3), (int(2 * w), 9, 7), .15 if not chick else .5)
+        a.box((-w + .5, 11, -2.6), (int(2 * w - 1), 5, 6), .1 if not chick else .35)
+        a.box((-3, 2, -2), (6, 2, 6))
+        a.part("tail", (0, 3.4, 3.6), "body", (-38, 0, 0))
+        a.box((-1.5, 2.9, 3.2), (3, 1, 4), -.05)
+        a.part("neck", (0, 15.6, .2), "body")
+        a.box((-2.5, 15, -2.3), (5, 3, 5), .15 if not chick else .4)
+        a.part("head", (0, 18, 0), "neck")
+        a.box((-2.5, 17.4, -3), (5, 4, 5), .12 if not chick else .3)
+        a.part("beak", (0, 19, -3), "head", (4, 0, 0))
+        a.box((-.5, 19, -3 - l["beak"]), (1, 1, l["beak"]), .12 if name != "rockhopper" else .3)
+        a.part("jaw", (0, 18.7, -3), "head", (4, 0, 0))
+        a.box((-.5, 18, -2.6 - l["beak"]), (1, 1, l["beak"]), 0 if name != "rockhopper" else .15)
+        for side, s in SIDES:
+            if name == "rockhopper":
+                for i, (turn, out) in enumerate(((38, 30), (18, 52), (62, 14))):
+                    a.part(f"{side}_crest_{i}", (2 * s, 20.8, -2 + i * .8), "head", (-turn, out * s, 0))
+                    a.box((2 * s - .5, 20.4, -2 + i * .8), (1, 1, 5 - i), -.22)
+            x = w + .1
+            a.part(side + "_flipper", (x * s, 14.4, .4), "body", (0, 0, 7 * s))
+            a.box((x * s - (0 if s > 0 else 1), 8, -1.4), (1, 7, 4), 0 if not chick else .15)
+            a.part(side + "_flipper_tip", ((x + .5) * s, 8.2, .6), side + "_flipper", (0, 0, 5 * s))
+            a.box((x * s - (0 if s > 0 else 1), 4.6, -.9), (1, 4, 3), -.08)
+            a.part(side + "_leg", (2 * s, 4.6, .6), "body")
+            a.box((2 * s - 1, 2.4, -.6), (2, 3, 3), .05)
+            a.part(side + "_shin", (2 * s, 2.7, .6), side + "_leg")
+            a.box((2 * s - 1, .5, -.4), (2, 3, 2), -.1)
+            a.part(side + "_foot", (2 * s, .7, .6), side + "_shin")
+            a.box((2 * s - 1.5, 0, -3), (3, 1, 5), -.05)
+
+        def paint(p, skin, name=name, l=l, chick=chick):
+            k, y = p.part, math.floor(p.y)
+            back, gold = l["back"], l["gold"]
+            white = ("e6e6e2", "f1f1ee", "fbfbf9") if not chick else ("c9ccce", "d5d8da", "e1e3e5")
+            black = ("0f1116", "171a20", "1f232a")
+            if "crest" in k:
+                return p.fur(*gold)
+            if k in ("beak", "jaw"):
+                if name == "rockhopper":
+                    return p.fur("b8461c", "c95526")
+                if name == "adelie":
+                    return p.fur("1c1516", "4a2620")
+                if chick:
+                    return p.fur("1b1c1f", "26272b")
+                return p.fur("e58a3a", "ef9c52") if k == "jaw" else p.fur("15161a", "202228")
+            if "foot" in k or "shin" in k:
+                return p.fur("d99a8e", "e4aa9e") if name in ("adelie", "rockhopper") else p.fur("1c1d21", "282a2f")
+            if "leg" in k:
+                return p.fur(*back)
+            if "flipper" in k:
+                inner = p.n[0] * p.x < 0 and p.side
+                return p.fur(*white) if inner else p.fur(*back, bias=.2 if p.front else 0)
+            if k == "tail":
+                return p.fur(*black)
+            if k == "head":
+                if p.side and p.at(19, -2):
+                    return DARK if name != "rockhopper" else rgb("c4281e")
+                if chick:
+                    mask = p.z < -1 and (p.side and 17.5 < p.y < 20.6 or p.front) and not (p.front and p.y > 20.4)
+                    return p.fur("f0f1f1", "fafafa") if mask else p.fur(*black)
+                if name == "adelie" and p.side and (p.at(19, -3) or p.at(19, -1) or p.at(20, -2) or p.at(18, -2)):
+                    return p.fur("f2f2ef", "ffffff")
+                if name in ("emperor", "king") and p.side and -1.4 < p.z < 1.2 and p.y < 20.2:
+                    return p.fur(*gold)
+                if name == "rockhopper" and p.side and p.z < -1.6 and y == 20:
+                    return p.fur(*gold)
+                return p.fur(*black)
+            if k == "neck":
+                if chick:
+                    return p.fur(*(white if p.front else back))
+                if name in ("emperor", "king"):
+                    if p.side and -1.6 < p.z < 1.4:
+                        return p.fur(*gold)
+                    if p.front:
+                        return p.fur(*(gold if p.y < 16.8 or name == "king" and p.ax < 1.8 else black))
+                    return p.fur(*(black if p.z < 1 else back))
+                return p.fur(*(white if p.front and p.y < (16.4 if name == "adelie" else 15.4) else black))
+            # The white front, with a dark edge towards the back.
+            front = p.front or p.side and p.z < -1.2 or p.down
+            if chick:
+                return p.fur(*(white if p.front else back))
+            if gold and name != "rockhopper" and front and p.y > 14.2:
+                return p.fur(*gold, bias=.35)
+            if front:
+                return p.fur(*white, bias=.1)
+            if p.side and p.z < -.2:
+                return p.fur(*black)
+            return p.fur(*back, bias=(p.y - 9) * .02)
+        a.save(folder, paint)
+
+
+# ---------------------------------------------------------------- seal
+
+def seal(folder):
+    a = Animal("seal", 1.0)
+    a.part("body", (0, 4, 0))
+    a.box((-5, 0, -5), (10, 8, 9), .1)
+    a.part("chest", (0, 4, -4), "body")
+    a.box((-4.5, .2, -11), (9, 8, 8), .05)
+    a.part("neck", (0, 5, -10), "chest", (-20, 0, 0))
+    a.box((-3.5, 1.4, -14), (7, 7, 6), .1)
+    a.part("head", (0, 5.6, -13.4), "neck", (20, 0, 0))
+    a.box((-3, 3, -18), (6, 6, 6), .1)
+    a.box((-2, 3, -20), (4, 3, 3), .1)
+    a.part("jaw", (0, 3.4, -16), "head")
+    a.box((-1.5, 2.3, -19.4), (3, 1, 4), .05)
+    for side, s in SIDES:
+        a.part(side + "_whiskers", (2 * s, 4, -19), "head", (0, 28 * s, 0))
+        a.box((2 * s - (0 if s > 0 else 3), 3, -19), (3, 2, 0))
+    a.part("hips", (0, 3.8, 3.5), "body")
+    a.box((-4, .1, 3), (8, 7, 6), .05)
+    a.part("tail", (0, 3, 8.5), "hips")
+    a.box((-2.5, .3, 8), (5, 5, 5), .1)
+    for side, s in SIDES:
+        a.part(side + "_fluke", (1.4 * s, 2.2, 12.5), "tail", (0, 14 * s, 0))
+        a.box((1.4 * s - 1.5, 1.7, 12), (3, 1, 6), 0)
+        a.part(side + "_flipper", (4.4 * s, 2.2, -7.5), "chest", (0, -32 * s, 12 * s))
+        a.box((4.4 * s - (0 if s > 0 else 7), 1.4, -9), (7, 1, 4), 0)
+        a.part(side + "_flipper_tip", (10.4 * s, 1.9, -7.4), side + "_flipper", (0, -22 * s, 0))
+        a.box((10.4 * s - (0 if s > 0 else 4), 1.4, -8.6), (4, 1, 3), -.05)
+    # The coat, the belly, and the spots.
+    coats = {
+        "": (("72777a", "7e8386", "8b9093", "989da0"), ("b4b7b5", "c1c4c2", "ced1cf"), "43484c"),
+        "_dark": (("2f3236", "393d41", "44484d", "50555a"), ("565b60", "62676c", "6e7378"), "85898c"),
+        "_sandy": (("9c8361", "a98f6c", "b69c78", "c4aa86"), ("d3c0a0", "ddccae", "e7d7bc"), "6b543a"),
+        "_silver": (("b5bdc4", "c1c9d0", "ced5db", "dbe1e6"), ("dfe4e8", "e9edf0", "f4f6f8"), "8d99a4"),
+        "_pup": (("dedcd3", "e9e7df", "f3f2ec", "fdfcf8"), ("eae8e0", "f4f2ec", "fefdfb"), None),
+    }
+
+    def paint(p, skin):
+        coat, belly, spot = coats[skin]
+        k = p.part
+        if "whiskers" in k:
+            return rgb("e9e4d8") if (math.floor(p.x * 2) + math.floor(p.y)) % 2 == 0 else None
+        if "flipper" in k or "fluke" in k:
+            edge = "tip" in k or "fluke" in k and p.z > 16
+            c = p.fur(*coat, bias=-.25 if edge else -.05)
+            return c * .86 if int(p.z * 1 + 60) % 2 and not p.side else c
+        if k == "head":
+            if p.front and p.at(6, -19) and 1.2 < p.ax < 3 or p.side and p.at(6, -18):
+                return DARK
+            if p.front and p.z < -19.9:
+                return DARK if p.y > 4.9 and p.ax < 1 else p.fur(*belly)
+            if p.z < -18.2:
+                return rgb("1b1a1b") if p.up and p.z < -19 and p.ax < 1 else p.fur(*belly)
+            return p.fur(*coat, bias=.15)
+        if k == "jaw":
+            return p.fur(*belly, bias=-.2)
+        if p.down or p.y < 2.2 + 1.2 * p.c:
+            return p.fur(*belly)
+        if spot and soft(p.x if not p.side else p.x * .3, p.y, p.z, 1.5, 23) > .63:
+            return p.fur(spot, spot) * (.92 + .16 * p.r)
+        return p.fur(*coat, bias=(p.y - 5) * .05)
+    a.save(folder, paint, list(coats))
+
+
+# ---------------------------------------------------------------- puffin
+
+def puffin(folder):
+    a = Animal("puffin", .6)
+    a.part("body", (0, 8, 0), turn=(-38, 0, 0))
+    a.box((-3.5, 4, -4), (7, 7, 9))
+    a.box((-2.5, 4.6, 4.5), (5, 5, 3), .1)
+    a.part("head", (0, 11, -3.5), "body", (38, 0, 0))
+    a.box((-3, 10, -7), (6, 6, 6), .1)
+    a.part("beak", (0, 12.6, -7), "head", (6, 0, 0))
+    a.box((-.5, 11.6, -9), (1, 4, 2), .35)
+    a.box((-.5, 12, -11), (1, 3, 2), .15)
+    a.part("jaw", (0, 11.7, -7), "head", (6, 0, 0))
+    a.box((-.5, 10.8, -10), (1, 1, 3), .2)
+    a.part("fish", (0, 12, -9.4), "head")
+    a.box((-1, 11.4, -10), (2, 1, 2), -.1)
+    for side, s in SIDES:  # three to each side, hanging down
+        for i, (z, turn, long) in enumerate(((-10.4, 34, 4), (-9.4, 52, 3), (-8.5, 40, 3))):
+            a.part(f"{side}_fish_{i}", (.6 * s, 12, z), "fish", (0, 0, turn * s))
+            a.box((.6 * s - (0 if s > 0 else long), 11.4, z - .5), (long, 1, 1), .02)
+    a.part("tail", (0, 8.4, 7), "body", (10, 0, 0))
+    a.box((-1.5, 8, 6.8), (3, 1, 3), -.05)
+    wings(a, 3.5, 9.6, -2, (4, 4, 5), (5, 4, 3), fold=((3.5, 5, -3), (5, 9)))
+    for side, s in SIDES:
+        a.part(side + "_leg", (1.6 * s, 4.4, 2.4), "body", (38, 0, 0))
+        a.box((1.6 * s - .5, 2, 1.9), (1, 3, 1), .1)
+        a.part(side + "_shin", (1.6 * s, 2.6, 2.4), side + "_leg")
+        a.box((1.6 * s - .5, .4, 1.9), (1, 3, 1), 0)
+        a.part(side + "_foot", (1.6 * s, .6, 2.4), side + "_shin")
+        a.box((1.6 * s - 1.5, 0, -.6), (3, 1, 4), -.15)
+
+    def paint(p, skin):
+        k = p.part
+        black, white = ("121318", "1b1d23", "25272f"), ("e9e8e4", "f4f3f0", "fdfdfb")
+        orange = ("e0601a", "ec7328", "f5883d")
+        dull = skin == "_winter"
+        if k in ("beak", "jaw"):
+            if p.z > -8 and k == "beak":
+                return p.fur("4d5b70", "5b6a80") if not dull else p.fur("4a4a50", "57575e")
+            if k == "beak" and -8.9 < p.z < -8 or k == "jaw" and p.z > -8:
+                return p.fur("f0cf5e", "f7dd80") if not dull else p.fur("8d8268", "9b9076")
+            return p.fur(*orange) if not dull else p.fur("a8623a", "b67148")
+        if "fish" in k:
+            if k == "fish":
+                return p.fur("a9bccb", "c4d3de")
+            return p.fur("4f6b85", "62809b") if p.up or p.ax > (3 if "0" in k else 2.4) else p.fur("b9cad7", "d2dee7", "e9f0f4")
+        if "foot" in k or "shin" in k or "leg" in k:
+            return p.fur(*orange) if not dull else p.fur("c47a48", "d08a58")
+        if k == "head":
+            if p.side and p.at(13, -5):
+                return DARK
+            if p.side and (p.at(14, -5) or p.at(12, -5)):
+                return p.fur("c8381f", "d5472b") if not dull else p.fur("8b8b90", "98989d")
+            cheek = p.side and p.z < -2 and 10.6 < p.y < 15 or p.front and p.ax > .9 and p.y < 15
+            if cheek:
+                return p.fur(*white, bias=-.2) if not dull else p.fur("8f9299", "9da0a7", "abaeb5")
+            return p.fur(*black)
+        if "fold" in k:
+            return p.fur(*black)
+        if "wing" in k:
+            if p.z < .5:
+                return p.fur(*black)
+            return feather(p, black if not p.down else ("4a4d55", "565962"), -1, 5 if "tip" not in k else 3)
+        if k == "tail":
+            return p.fur(*black)
+        if p.z < -2.4 and p.y > 8.6 or p.front and p.y > 9.6:
+            return p.fur(*black)
+        if p.up or p.side and p.y > 8.8 or p.back and p.y > 8:
+            return p.fur(*black)
+        return p.fur(*white)
+    a.save(folder, paint, ("", "_winter"))
+
+
+# ---------------------------------------------------------------- arctic hare
+
+def hare(folder):
+    a = Animal("arctic_hare", .72)
+    a.part("body", (0, 7, 3))
+    a.box((-3.5, 3.5, -2), (7, 8, 8), .1)
+    a.part("chest", (0, 8, -1), "body")
+    a.box((-3, 4.5, -6), (6, 6, 6), .05)
+    a.part("head", (0, 10, -5), "chest")
+    a.box((-2.5, 8, -10), (5, 5, 6), .1)
+    a.box((-1.5, 8, -11.5), (3, 3, 2), .15)
+    for side, s in SIDES:
+        a.part(side + "_ear", (1.4 * s, 12.8, -5.5), "head", (-20, 0, 9 * s))
+        a.box((1.4 * s - 1, 12.6, -6), (2, 7, 1), .05)
+    a.part("tail", (0, 8.4, 9), "body", (-10, 0, 0))
+    a.box((-1.5, 7, 8.6), (3, 3, 2), .1)
+    legs(a, "front", 1.7, 7, -4, (2, 4, 2), (2, 4, 2), (2, 1, 3), 3, 3.5, "chest")
+    legs(a, "hind", 2.8, 7, 5, (3, 6, 6), (2, 4, 2), (3, 1, 7), 3, 3.5, "body")
+    snow = ("dfe3e6", "eaedef", "f4f6f7", "fdfefe")
+    # The coat, the belly, the ears inside.
+    coats = {
+        "": (("8a7a66", "978672", "a4937f", "b2a18d"), ("dcd6cb", "e8e3da", "f3efe8"), ("c9a593", "d6b4a3")),
+        "_blue": (("66707a", "727c86", "7f8993", "8c96a0"), ("c5cbd0", "d1d7dc", "dee3e7"), ("b39c9a", "c0aaa8")),
+        "_winter": (snow, snow, ("e3bcb0", "eccac0")),
+    }
+    coats["_blue_winter"] = (("cfd6dc", "dbe1e6", "e6ebef", "f1f4f7"), snow, ("d5b7b2", "e0c5c0"))
+
+    def paint(p, skin):
+        coat, belly, pink = coats[skin]
+        k = p.part
+        if "ear" in k:
+            if p.y > 17.4:
+                return p.fur("15161a", "202126")
+            return p.fur(*pink) if p.front and abs(p.ax - 1.4) < .6 else p.fur(*coat)
+        if k == "head":
+            if p.side and p.at(10, -9):
+                return DARK
+            if p.side and (p.at(11, -9) or p.at(10, -8) or p.at(10, -10)):
+                return p.fur(*belly, bias=.1)
+            if p.z < -11.4 and math.floor(p.y) == 10 and p.ax < 1:
+                return p.fur("b98a80", "c6988e")
+            return p.fur(*belly) if p.y < 9 or p.down else p.fur(*coat, bias=.08)
+        if k == "tail":
+            return p.fur(*belly, bias=.2)
+        if "foot" in k:
+            return p.fur(*belly)
+        if p.down or p.y < 5.2 + p.c:
+            return p.fur(*belly)
+        return p.fur(*coat, bias=(p.y - 7) * .04)
+    a.save(folder, paint, list(coats))
+
+
+# ---------------------------------------------------------------- snowy owl
+
+def snowy_owl(folder):
+    a = Animal("snowy_owl", .78)
+    a.part("body", (0, 9, 0), turn=(-10, 0, 0))
+    a.box((-4.5, 3.6, -4), (9, 11, 8))
+    a.box((-3.5, 2.6, 0), (7, 5, 5), .1)
+    a.part("head", (0, 14.4, 0), "body", (10, 0, 0))
+    a.box((-4, 14, -4), (8, 7, 7), .2)
+    a.box((-3, 20.6, -3), (6, 1, 5), .1)
+    a.box((-3.5, 14.8, -4.8), (7, 5, 1))
+    a.part("beak", (0, 17, -4.8), "head", (10, 0, 0))
+    a.box((-.5, 15.6, -5.6), (1, 2, 1), .05)
+    a.part("tail", (0, 5, 4), "body", (-48, 0, 0))
+    a.box((-2.5, 4.5, 3.4), (5, 1, 6))
+    wings(a, 4.5, 12.6, -1.5, (8, 9, 9), (8, 8, 7), fold=((4.5, 3.6, -3.4), (10, 8)))
+    for side, s in SIDES:
+        a.part(side + "_leg", (2 * s, 4.4, 0), "body", (10, 0, 0))
+        a.box((2 * s - 1.5, 1, -1.5), (3, 4, 3))
+        a.part(side + "_foot", (2 * s, 1, 0), side + "_leg")
+        a.box((2 * s - 1.5, 0, -2.6), (3, 1, 4), .1)
+
+    def paint(p, skin):
+        k = p.part
+        white = ("e6e8ea", "f1f3f4", "fbfcfc")
+        # Old males are almost pure white, females and young ones have soft flecks. Never whole rows of them: short ones, here and there.
+        many = {"": .04, "_speckled": .58, "_dark": .86}[skin]
+        soft_ = p.fur("a69d93", "b3aba1", "beb7ae") if skin == "_dark" else p.fur("bab3aa", "c5bfb7", "d0cbc4")
+        deep = p.fur("7d746b", "8a8178", "988f86") if skin == "_dark" else p.fur("9f968c", "aaa299", "b6aea6")
+
+        def fleck(u, v, much, plain):
+            """A fleck is two pixels wide, and every second row is set off by half of one, as feathers lie."""
+            u, v = math.floor(u + 40), math.floor(v + 40)
+            if v % 2:
+                return plain
+            u += v // 2 % 2 * 2
+            h = math.sin((u // 4) * 12.9898 + v * 78.233 + (p.n[0] * 3 + p.n[2]) * 5.1) * 43758.5453
+            h -= math.floor(h)
+            if h > many * much or u % 4 > 1:
+                return plain
+            return deep if u % 4 == int(h * 97) % 2 and not p.front else soft_
+        if k == "beak":
+            return p.fur("1a1a1e", "26262b")
+        if k == "head":
+            if p.front and p.z < -4.6:
+                x, y = p.ax, math.floor(p.y)
+                if y in (17, 18) and x > 1.5:
+                    return DARK if x < 2.5 and y == 17 else rgb("f7c81e") if y == 17 else rgb("e0ab12")
+                if y == 19 and x > 1.5:
+                    return p.fur("8c857d", "9b948b")
+                return p.fur(*white)
+            return p.fur(*white) if p.front else fleck(p.z if p.side else p.x, p.y if not p.up else p.z, .55, p.fur(*white))
+        if "leg" in k or "foot" in k:
+            return p.fur("17171a", "e4e6e8") if "foot" in k and p.z < -2.4 else p.fur(*white)
+        if "wing" in k or k == "tail":
+            c = feather(p, white, -.5 if "wing" in k else 3, (8 if "tip" not in k else 7) if "wing" in k else 9)
+            if c is None or p.down:
+                return c
+            return fleck(p.x, p.z, .9, c)
+        # Most on the back, few on the breast.
+        across, down = (p.z, p.y) if p.side else (p.x, p.z) if p.up or p.down else (p.x, p.y)
+        return fleck(across, down, .42 if p.front else 1.0, p.fur(*white))
+    a.save(folder, paint, ("", "_speckled", "_dark"))
+
+
 # ---------------------------------------------------------------- Minecraft's own animals, made new
 
 def nest(folder):
@@ -923,5 +1373,5 @@ def cow(folder):
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow):
+    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow, moose, penguins, seal, puffin, hare, snowy_owl):
         f(out)

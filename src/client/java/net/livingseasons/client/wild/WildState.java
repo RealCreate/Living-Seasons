@@ -10,12 +10,12 @@ class WildState extends LivingEntityRenderState {
 	float size = 1;
 	/** Seconds that differ from one animal to the next, so that no two do the same. */
 	double time;
-	float step, stride, going, running, air, flap, power, climb, lean;
+	float step, stride, going, running, air, flap, power, climb, lean, swim;
 	final float[] acts = new float[WildAnimal.ACTS];
 	/** Seconds since each act began. */
 	final float[] since = new float[WildAnimal.ACTS];
 	/** 0 on its feet, 1 up a trunk, 2 down it. */
 	int trunk;
-	boolean water, falling, night;
+	boolean water, falling, night, fish;
 	float swing;
 }

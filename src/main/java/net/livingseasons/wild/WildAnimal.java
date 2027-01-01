@@ -168,6 +168,21 @@ public abstract class WildAnimal extends Animal {
 		return false;
 	}
 
+	/** Swims below the water, and not just on it. */
+	public boolean isDiving() {
+		return false;
+	}
+
+	/** Those from the cold lands do not mind powder snow. */
+	@Override
+	public boolean canFreeze() {
+		return !WildAnimals.COLD.contains(getType()) && super.canFreeze();
+	}
+
+	protected static boolean isCoat(EntityDataAccessor<?> data) {
+		return COAT.equals(data);
+	}
+
 	public boolean isClimbing() {
 		return false;
 	}
