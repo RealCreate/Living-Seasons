@@ -40,7 +40,7 @@ final class DrakeLife {
 	}
 
 	void run() {
-		if (!"trust".matches(PARTS) && !"attack".matches(PARTS) && !"garden".matches(PARTS)) {
+		if (!"comfort".matches(PARTS) && !"trust".matches(PARTS) && !"attack".matches(PARTS) && !"garden".matches(PARTS)) {
 			real();
 			return;
 		}
@@ -63,6 +63,11 @@ final class DrakeLife {
 				for (Species s : Species.values()) {
 					attack(s);
 				}
+			}
+			if ("comfort".matches(PARTS)) {
+				comfort(Species.RIMEFEATHER, "winter", "midnight");
+				comfort(Species.DUNESTRIDER, "summer", "noon");
+				comfort(Species.ASHMANE, "summer", "noon");
 			}
 			if ("garden".matches(PARTS)) {
 				garden();
@@ -256,6 +261,39 @@ final class DrakeLife {
 		check(species != Species.DUNESTRIDER || blind, "no sand");
 		check(species != Species.MOSSBACK || slow && up > 0.3, "no stamp");
 		check(species != Species.GALEWING || up > 0.3, "no gale");
+	}
+
+	/** What it does for who sits on it. */
+	private void comfort(Species species, String season, String time) {
+		server.runCommand("season set " + season + " 4");
+		server.runCommand("time set " + time);
+		if (species == Species.DUNESTRIDER) {
+			server.runCommand("fillbiome -20 -64 -20 20 -40 20 desert");
+		}
+		put(species, 0.5, 4.5);
+		context.waitTicks(20);
+		on(p -> {
+			p.removeAllEffects();
+			float before = net.livingseasons.survival.BodyTemperature.feelsLike(p.level(), p);
+			var husk = EntityTypes.HUSK.create(p.level(), EntitySpawnReason.COMMAND);
+			husk.snapTo(0.5, Y, 20.5, 180, 0);
+			double seen = p.getVisibilityPercent(p.level(), husk);
+			drake.won(p);
+			drake.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+			check(p.startRiding(drake, true, false), "cannot sit on it");
+			float after = net.livingseasons.survival.BodyTemperature.feelsLike(p.level(), p);
+			double hidden = p.getVisibilityPercent(p.level(), husk);
+			log("%s: feels %.2f on foot and %.2f on it, seen %.2f and %.2f".formatted(species.id, before, after, seen, hidden));
+			check(species != Species.RIMEFEATHER || before < -0.1 && after > -0.06 && hidden < seen * 0.5, "no warmth or no hiding");
+			check(species != Species.DUNESTRIDER || before > 0.3 && after < 0.31, "no shade");
+			return 0;
+		});
+		context.waitTicks(25);
+		on(p -> {
+			check(species != Species.ASHMANE || p.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "no help against fire");
+			p.stopRiding();
+			return 0;
+		});
 	}
 
 	private void garden() {
