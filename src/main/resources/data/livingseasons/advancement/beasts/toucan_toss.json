@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/toucan","display":{"icon":{"id":"minecraft:sweet_berries"},"title":"Good Catch","description":"See a toucan throw a berry into the air","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

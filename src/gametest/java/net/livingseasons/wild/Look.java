@@ -53,6 +53,7 @@ final class Look {
 		context.waitTicks(200);
 		cold();
 		river();
+		warm();
 		sea();
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
 			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
@@ -327,6 +328,187 @@ final class Look {
 			set.accept(a);
 			a.setPos(a.getX(), spot.getY() - 0.11 - (a instanceof Waterfowl w ? w.draft() : deep), a.getZ());
 		});
+	}
+
+	private void land(net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome) {
+		wood = WildTest.on(server, p -> { // the most even one of several
+			ServerLevel level = p.level();
+			var land = level.getChunkSource();
+			BlockPos best = null;
+			int least = Integer.MAX_VALUE;
+			for (int i = 0; i < 10; i++) {
+				BlockPos from = new BlockPos((int) (Math.cos(i * 0.63) * (600 + i * 350)), 70, (int) (Math.sin(i * 0.63) * (600 + i * 350)));
+				var found = level.findClosestBiome3d(b -> b.is(biome), from, 6000, 32, 64);
+				if (found == null) {
+					continue;
+				}
+				for (int k = 0; k < 9; k++) {
+					BlockPos at = found.getFirst().offset((k % 3 - 1) * 60, 0, (k / 3 - 1) * 60);
+					if (k != 4 && !level.getUncachedBiome(at.getX() >> 2, at.getY() >> 2, at.getZ() >> 2).is(biome)) {
+						continue;
+					}
+					int low = 999, high = -999;
+					for (int x = -40; x <= 40; x += 16) {
+						for (int z = -40; z <= 40; z += 16) {
+							int y = land.getGenerator().getFirstFreeHeight(at.getX() + x, at.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, land.randomState());
+							low = Math.min(low, y);
+							high = Math.max(high, y);
+						}
+					}
+					int bad = high - low + (low < 63 ? 20 : 0);
+					if (bad < least) {
+						least = bad;
+						best = at;
+					}
+				}
+			}
+			WildTest.log("land " + best + " uneven " + least);
+			return best;
+		});
+		go(wood, 20);
+		context.waitTicks(200);
+	}
+
+	/** No bushes between their legs or before the camera. */
+	private void bushes() {
+		WildTest.on(server, p -> {
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-16, -1, -16), spot.offset(16, 5, 16))) {
+				if (p.level().getBlockState(q).is(BlockTags.LEAVES)) {
+					p.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+			}
+			return 0;
+		});
+	}
+
+	/** The warm lands: the savanna, a pond in it, and the jungle. */
+	private void warm() {
+		if (java.util.stream.Stream.of("elephants", "elephant_shower", "giraffes", "giraffe_drink", "zebras", "lions", "rhino", "flamingos", "toucans", "peacock", "coats_elephant", "coats_giraffe", "coats_zebra", "coats_lion").noneMatch(n -> n.matches(WildTest.SCENES))) {
+			return;
+		}
+		BlockPos home = wood;
+		clearing = true;
+		land(net.minecraft.world.level.biome.Biomes.SAVANNA);
+		scene("elephants", "summer 4", 2200, 6, 14, 2.6, () -> {
+			bushes();
+			add(WildAnimals.ELEPHANT, 2.2, -1.5, 55, a -> a.setKind(Elephant.BULL));
+			add(WildAnimals.ELEPHANT, -3.2, -2, -50, a -> {
+				a.setKind(Elephant.COW);
+				a.setCoat(1);
+			});
+			add(WildAnimals.ELEPHANT, -1.2, 2.2, 40, a -> a.setAge(-20000));
+		});
+		scene("elephant_shower", "summer 4", 2200, 5, 11, 2.6, () -> {
+			pond(1);
+			afloat(WildAnimals.ELEPHANT, -1, -0.5, 75, 0.85, a -> {
+				a.setKind(Elephant.COW);
+				a.setNoAi(false);
+				a.act(Elephant.SPRAY, 110);
+			});
+			afloat(WildAnimals.ELEPHANT, 2.6, 0.5, -60, 0.85, a -> a.setAge(-20000));
+		});
+		scene("giraffes", "summer 4", 2200, 5, 14, 3.2, () -> {
+			add(WildAnimals.GIRAFFE, 1.6, -0.5, 50, a -> { });
+			add(WildAnimals.GIRAFFE, -2.8, -2.5, -55, a -> a.setCoat(1));
+			add(WildAnimals.GIRAFFE, -0.9, 1.6, 40, a -> a.setAge(-20000));
+		});
+		scene("giraffe_drink", "summer 4", 2200, 6, 9, 1.9, () -> {
+			bushes();
+			pond(1);
+			WildTest.on(server, p -> { // the bank on one side is nearer
+				for (BlockPos q : BlockPos.betweenClosed(spot.offset(-12, -1, -12), spot.offset(12, -1, 12))) {
+					if (Vec3.atBottomCenterOf(q).subtract(Vec3.atBottomCenterOf(spot)).dot(left) < -1.2 && !p.level().getFluidState(q).isEmpty()) {
+						p.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+					}
+				}
+				return 0;
+			});
+			add(WildAnimals.GIRAFFE, 2.7, 0, -75, a -> {
+				a.setCoat(2);
+				a.act(Giraffe.DRINK, 0);
+			});
+		});
+		scene("zebras", "summer 4", 2200, 5, 9, 1.7, () -> {
+			add(WildAnimals.ZEBRA, 1.2, -0.3, 55, a -> { });
+			add(WildAnimals.ZEBRA, -2, -1.6, -60, a -> a.act(Zebra.GRAZE, 0));
+			add(WildAnimals.ZEBRA, 3.2, -2.8, -40, a -> a.setCoat(1));
+			add(WildAnimals.ZEBRA, -0.8, 1.5, 50, a -> a.setAge(-20000));
+		});
+		scene("lions", "summer 4", 2200, 4, 7.5, 1.4, () -> {
+			add(WildAnimals.LION, 1.1, -0.6, 35, a -> later = () -> a.act(Lion.ROAR, 0));
+			add(WildAnimals.LION, -1.7, -0.4, -45, a -> {
+				a.setKind(Lion.FEMALE);
+				a.act(Lion.LIE, 0);
+			});
+			add(WildAnimals.LION, -0.3, 1.5, 30, a -> a.setAge(-20000));
+		});
+		scene("rhino", "summer 4", 2200, 4, 8.5, 1.5, () -> {
+			add(WildAnimals.RHINO, 0.5, -0.3, 48, a -> { });
+			add(WildAnimals.RHINO, -2.1, 1, 35, a -> a.setAge(-20000));
+		});
+		scene("coats_elephant", "summer 4", 2200, 7, 17, 3, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.ELEPHANT, -6.6 + i * 4.4, -0.8 * (i % 2), 35, i, i % 2);
+			}
+		});
+		scene("coats_giraffe", "summer 4", 2200, 5, 14, 3.3, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.GIRAFFE, -4 + i * 2.6, -0.8 * (i % 2), 40, i, 0);
+			}
+		});
+		scene("coats_zebra", "summer 4", 2200, 5, 9, 1.7, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.ZEBRA, -3.2 + i * 2.1, -0.6 * (i % 2), 42, i, 0);
+			}
+		});
+		scene("coats_lion", "summer 4", 2200, 5, 9, 1.6, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.LION, -3.3 + i * 2.2, -0.6 * (i % 2), 32, i, i == 2 ? 1 : 0);
+			}
+		});
+		scene("flamingos", "summer 4", 2200, 4, 7, 1.5, () -> {
+			pond(1);
+			int[] coats = {0, 1, 2, 0, 3, 0, 1, 2};
+			for (int i = 0; i < 8; i++) {
+				int n = i;
+				afloat(WildAnimals.FLAMINGO, -3 + i * 0.9, i % 3 * -1.2 - 0.4, i % 2 == 0 ? 50 : -55, 0.85, a -> {
+					a.setCoat(coats[n]);
+					if (n % 4 != 1) {
+						a.act(n % 4 == 2 ? Flamingo.FEED : n == 3 ? Flamingo.ONE : Flamingo.HIGH, 0);
+					}
+				});
+			}
+		});
+		land(net.minecraft.world.level.biome.Biomes.JUNGLE);
+		scene("toucans", "summer 4", 6000, 2, 3.2, 1.5, () -> {
+			bushes();
+			Direction along = Direction.getApproximateNearest(left);
+			left = Vec3.atLowerCornerOf(along.getUnitVec3i());
+			front = Vec3.atLowerCornerOf((front.dot(Vec3.atLowerCornerOf(along.getClockWise().getUnitVec3i())) > 0 ? along.getClockWise() : along.getCounterClockWise()).getUnitVec3i());
+			WildTest.on(server, s -> {
+				for (int i = -2; i <= 2; i++) {
+					s.level().setBlockAndUpdate(spot.relative(along, i), net.minecraft.world.level.block.Blocks.JUNGLE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, along.getAxis()));
+				}
+				return 0;
+			});
+			for (int i = 0; i < 4; i++) {
+				int n = i;
+				coat(WildAnimals.TOUCAN, 0, 0, i % 2 == 0 ? 40 : -40, i, 0);
+				WildTest.on(server, s -> {
+					cast.get(n).setPos(Vec3.atBottomCenterOf(spot).add(0, 1, 0).add(Vec3.atLowerCornerOf(along.getUnitVec3i()).scale(n * 0.8 - 1.2)));
+					return 0;
+				});
+			}
+		});
+		land(net.minecraft.world.level.biome.Biomes.SPARSE_JUNGLE);
+		scene("peacock", "spring 5", 2200, 3, 5.2, 1.3, () -> {
+			add(WildAnimals.PEACOCK, 0.5, -0.4, 14, a -> a.act(Peafowl.FAN, 0));
+			add(WildAnimals.PEACOCK, -1.5, 0.3, 60, a -> a.setKind(Peafowl.HEN));
+		});
+		clearing = false;
+		wood = home;
+		go(wood, 20);
+		context.waitTicks(100);
 	}
 
 	private void river() {

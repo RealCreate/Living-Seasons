@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/zebra","display":{"icon":{"id":"minecraft:brown_dye"},"title":"The Printer Ran Out","description":"Watch a golden and a dotted zebra through a spyglass","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"},"1_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"],["1_1"]],"rewards":{"experience":200}}

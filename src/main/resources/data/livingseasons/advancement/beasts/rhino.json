@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/elephant","display":{"icon":{"id":"minecraft:pointed_dripstone"},"title":"Small Eyes, Big Horn","description":"Watch a rhino through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -5,34 +5,43 @@ import com.mojang.math.Axis;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
+import net.livingseasons.wild.ArcticHare;
 import net.livingseasons.wild.BarnOwl;
 import net.livingseasons.wild.Bear;
-import net.livingseasons.wild.ArcticHare;
 import net.livingseasons.wild.Beaver;
 import net.livingseasons.wild.Crocodile;
-import net.livingseasons.wild.Duck;
-import net.livingseasons.wild.Heron;
-import net.livingseasons.wild.Kingfisher;
-import net.livingseasons.wild.Otter;
-import net.livingseasons.wild.Swan;
 import net.livingseasons.wild.Deer;
-import net.livingseasons.wild.Moose;
-import net.livingseasons.wild.Seal;
+import net.livingseasons.wild.Duck;
+import net.livingseasons.wild.Elephant;
+import net.livingseasons.wild.Flamingo;
+import net.livingseasons.wild.Giraffe;
+import net.livingseasons.wild.Hedgehog;
+import net.livingseasons.wild.Heron;
 import net.livingseasons.wild.Jellyfish;
+import net.livingseasons.wild.Kingfisher;
+import net.livingseasons.wild.Lion;
+import net.livingseasons.wild.Moose;
+import net.livingseasons.wild.Motion;
+import net.livingseasons.wild.Otter;
+import net.livingseasons.wild.Peafowl;
+import net.livingseasons.wild.PlainsAnimal;
 import net.livingseasons.wild.Ray;
+import net.livingseasons.wild.Rhino;
 import net.livingseasons.wild.SeaAnimal;
 import net.livingseasons.wild.Seahorse;
+import net.livingseasons.wild.Seal;
 import net.livingseasons.wild.Shark;
 import net.livingseasons.wild.SnowyOwl;
-import net.livingseasons.wild.Whale;
-import net.livingseasons.wild.Hedgehog;
-import net.livingseasons.wild.Motion;
 import net.livingseasons.wild.Songbird;
 import net.livingseasons.wild.Squirrel;
 import net.livingseasons.wild.Stork;
+import net.livingseasons.wild.Swan;
+import net.livingseasons.wild.Toucan;
+import net.livingseasons.wild.Whale;
 import net.livingseasons.wild.WildAnimal;
 import net.livingseasons.wild.WildAnimals;
 import net.livingseasons.wild.WildGoose;
+import net.livingseasons.wild.Zebra;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -58,7 +67,8 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 	private static final float YOUNG = 0.5f;
 
 	/** Those whose young have a shape of their own, in its real size. */
-	private static final Set<EntityType<?>> OWN_YOUNG = Set.of(WildAnimals.DEER, WildAnimals.MOOSE, WildAnimals.PENGUIN, WildAnimals.CROCODILE, WildAnimals.DUCK, WildAnimals.SWAN);
+	private static final Set<EntityType<?>> OWN_YOUNG = Set.of(WildAnimals.DEER, WildAnimals.MOOSE, WildAnimals.PENGUIN, WildAnimals.CROCODILE, WildAnimals.DUCK, WildAnimals.SWAN,
+		WildAnimals.ELEPHANT, WildAnimals.GIRAFFE, WildAnimals.ZEBRA, WildAnimals.LION, WildAnimals.RHINO);
 
 	private final List<Rig> rigs;
 	private final Identifier[][] skins;
@@ -76,7 +86,8 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 
 	static void init() {
 		sea();
-		register(WildAnimals.DEER, Moves::deer, 0.6f, a -> a.isBaby() ? 3 : !a.isStag() ? 2 : size(a) < 0.35f ? 1 : 0, a -> a.coat() * 2 + (isWinter() ? 1 : 0),
+		warm();
+		register(WildAnimals.DEER, Moves::deer, 0.6f, a -> a.isBaby() ? 3 : !a.isStag() ? 2 : a.grown() < 0.35f ? 1 : 0, a -> a.coat() * 2 + (isWinter() ? 1 : 0),
 			looks("stag", Deer.COATS, "_winter"), looks("buck", Deer.COATS, "_winter"), looks("hind", Deer.COATS, "_winter"), looks("fawn", Deer.COATS, "_winter"));
 		register(WildAnimals.BEAR, Moves::bear, 0.9f, a -> 0, a -> a.coat() * 2 + (a.act() == Bear.SLEEP ? 1 : 0), looks("bear", Bear.COATS, "_asleep"));
 		register(WildAnimals.SQUIRREL, Moves::squirrel, 0.2f, a -> 0, a -> a.coat() * 2 + (isWinter() ? 1 : 0), looks("squirrel", Squirrel.COATS, "_winter"));
@@ -99,6 +110,17 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		register(WildAnimals.HERON, RiverMoves::heron, 0.32f, a -> 0, WildAnimal::coat, looks("heron", Heron.COATS, null));
 		register(WildAnimals.KINGFISHER, RiverMoves::kingfisher, 0.14f, a -> 0, WildAnimal::coat, looks("kingfisher", Kingfisher.COATS, null));
 		register(WildAnimals.SNOWY_OWL, Moves::snowyOwl, 0.26f, a -> 0, WildAnimal::coat, looks("snowy_owl", SnowyOwl.COATS, null));
+	}
+
+	private static void warm() {
+		register(WildAnimals.ELEPHANT, WarmMoves::elephant, 1.5f, a -> a.isBaby() ? 2 : a.kind(), WildAnimal::coat, looks("elephant", Elephant.COATS, null), looks("elephant_cow", Elephant.COATS, null), looks("elephant_calf", Elephant.COATS, null));
+		register(WildAnimals.GIRAFFE, WarmMoves::giraffe, 0.9f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("giraffe", Giraffe.COATS, null), looks("giraffe_calf", Giraffe.COATS, null));
+		register(WildAnimals.ZEBRA, WarmMoves::zebra, 0.7f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("zebra", Zebra.COATS, null), looks("zebra_foal", Zebra.COATS, null));
+		register(WildAnimals.LION, WarmMoves::lion, 0.7f, a -> a.isBaby() ? 2 : a.kind(), WildAnimal::coat, looks("lion", Lion.COATS, null), looks("lioness", Lion.COATS, null), looks("lion_cub", Lion.COATS, null));
+		register(WildAnimals.RHINO, WarmMoves::rhino, 1.1f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("rhino", Rhino.COATS, null), looks("rhino_calf", Rhino.COATS, null));
+		register(WildAnimals.FLAMINGO, WarmMoves::flamingo, 0.3f, a -> 0, WildAnimal::coat, looks("flamingo", Flamingo.COATS, null));
+		register(WildAnimals.TOUCAN, WarmMoves::toucan, 0.16f, a -> 0, WildAnimal::coat, looks("toucan", Toucan.COATS, null));
+		register(WildAnimals.PEACOCK, WarmMoves::peacock, 0.35f, a -> a.isCock() ? 0 : 1, WildAnimal::coat, looks("peacock", Peafowl.COATS, null), looks("peahen", Peafowl.COATS, null));
 	}
 
 	private static void sea() {
@@ -130,11 +152,6 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 			}
 		}
 		return String.join(" ", names);
-	}
-
-	/** How big it grew, from 0 to 1. Everyone sees the same, and it stays so for life. */
-	private static float size(WildAnimal a) {
-		return Math.floorMod(a.getUUID().hashCode() * 0x9E3779B1 >>> 8, 1000) / 1000f;
 	}
 
 	/** Each entry is one shape with the names of its skins, and the first of those is also the name of the shape. */
@@ -173,7 +190,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		Motion m = a.motion;
 		s.shape = Math.clamp(shape.applyAsInt(a), 0, rigs.size() - 1);
 		s.skin = skin.applyAsInt(a);
-		s.size = 0.93f + 0.14f * size(a);
+		s.size = a.size();
 		s.time = (a.tickCount + partial) / 20.0 + a.getId() % 97 * 7.31;
 		s.step = Mth.lerp(partial, m.stepO, m.step);
 		s.stride = Mth.lerp(partial, m.strideO, m.stride);
@@ -242,6 +259,6 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 
 	@Override
 	protected AABB getBoundingBoxForCulling(T animal, float partial) {
-		return super.getBoundingBoxForCulling(animal, partial).inflate(animal instanceof SeaAnimal ? 1 + animal.getBbWidth() * 2.6 : 1);
+		return super.getBoundingBoxForCulling(animal, partial).inflate(animal instanceof SeaAnimal ? 1 + animal.getBbWidth() * 2.6 : animal instanceof PlainsAnimal || animal instanceof Peafowl ? 2.5 : 1);
 	}
 }

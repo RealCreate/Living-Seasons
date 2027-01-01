@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/lion","display":{"icon":{"id":"minecraft:tall_grass"},"title":"Dinner Runs Too","description":"See a lioness leap at a zebra","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

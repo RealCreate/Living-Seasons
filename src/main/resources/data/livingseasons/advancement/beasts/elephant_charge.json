@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/elephant","display":{"icon":{"id":"minecraft:anvil"},"title":"Five Tons of Mother","description":"Stay too close to an elephant calf","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

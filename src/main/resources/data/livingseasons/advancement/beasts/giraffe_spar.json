@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/giraffe","display":{"icon":{"id":"minecraft:lead"},"title":"Neck and Neck","description":"See two giraffes measure their strength","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

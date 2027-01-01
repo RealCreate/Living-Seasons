@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Animal, PI, sin, cos, frac, clamp, mix, ease, hold, texture } from './animal.js';
 import * as M from './moves.js';
+import * as V from './warm.js';
 
 const W = innerWidth, H = innerHeight;
 const gl = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; document.body.prepend(gl.domElement);
@@ -14,6 +15,8 @@ const LOOK = {
 	summer: { sky: [0x5ea6e6, 0xcfe6f5], grass: ['#5f9a3a', '#69a641', '#74b149', '#578f34'], leaf: ['#3f7a2c', '#4a8a34', '#56983d', '#38702a'], sun: 0xfff2d6, k: 2.7 },
 	fall: { sky: [0x8db0cc, 0xf3dcc0], grass: ['#8f8a3e', '#9a9445', '#a58f3f', '#857f38'], leaf: ['#c9571f', '#d97a26', '#e0a232', '#b0421c'], sun: 0xffdcae, k: 2.5 },
 	winter: { sky: [0x9fb7cc, 0xe6eef4], grass: ['#eef3f7', '#f7fafc', '#e6edf3', '#ffffff'], leaf: ['#e9f0f5', '#f8fbfd', '#40603f', '#dfe9f0'], sun: 0xfff1e0, k: 2.0 },
+	savanna: { sky: [0x6fb1e6, 0xf3e3c2], grass: ['#b8a24e', '#c3ad58', '#ad9746', '#cbb662'], leaf: ['#7d8f3a', '#8a9c44', '#718333', '#97a84e'], sun: 0xffecc8, k: 2.7 },
+	jungle: { sky: [0x6bb4e8, 0xd5f0dc], grass: ['#4fa62f', '#58b136', '#62bb3f', '#489a2a'], leaf: ['#2f8a24', '#38962b', '#2a7c20', '#43a234'], sun: 0xfff4da, k: 2.6 },
 	dusk: { sky: [0x25325e, 0xe39a6a], grass: ['#5c7a3c', '#648343', '#6d8c49', '#557138'], leaf: ['#365c2e', '#3f6a35', '#48763c', '#2f5229'], sun: 0xffc08a, k: 2.0 },
 };
 function tile(colors, seed, holes = 0, draw) {
@@ -59,6 +62,11 @@ const tag = (text, x, y) => { const e = document.createElement('div'); e.classNa
 const add = async (...k) => { const a = await Animal.load(...k); scene.add(a.root); herd.push(a); return a; };
 const E = -PI / 2; // walks towards high x
 function puffs(n, color, size) { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .55, depthWrite: false }); return Array.from({ length: n }, () => { const p = new T.Mesh(new T.BoxGeometry(size, size, size), m); p.visible = false; scene.add(p); return p; }); }
+
+/** A flat-topped tree of the savanna. */
+function acacia(x, z, h) { for (let i = 0; i < h; i++) block(x + Math.max(0, i - h + 3) * .7, i, z, 1, 1, 1, mats.bark); const q = x + 1.4; block(q - 3, h, z - 3, 7, 1, 7, mats.leaf); block(q - 2, h + 1, z - 2, 5, 1, 5, mats.leaf); }
+/** Dry grass and a few acacias. */
+function plains(o = {}) { world('savanna', { ...o, trees: 0, tufts: 330, fog: o.far ? [30, 95] : [20, 70], shadow: o.far ? 15 : 9 }); const r = rand(o.seed || 3); for (let i = 0; i < (o.trees ?? 18); i++) acacia(Math.floor(r() * 90 - 45), -9 - Math.floor(r() * 36), 4 + Math.floor(r() * 3)); }
 
 /** A river along x: a bank in front, one behind with trees and reeds, and water between them. */
 function river(season, o = {}) {
@@ -267,6 +275,51 @@ const shots = {
 				const s = 2.2 * f + .9 * f * f * .5, turn = PI + .45 - 1.15 * ease(f, .2, 1.3); const k = ease(f, .2, 1.3); a.at(-s * mix(.35, .95, k), .95 + .75 * ease(f, 0, 1.1) - .25 * ease(f, 1.1, 2), s * mix(.65, .1, k) * .5, turn); a.root.rotation.z = .28 * hold(f, .3, .7, .9, 1.4); const p = a.root.position; const m = ease(f, 0, .8); look(mix(.8, p.x + 1.4, m), mix(1.35, 1.75, m), mix(3.6, p.z + 3.9, m), mix(.05, p.x, m), mix(1.2, p.y + .25, m), mix(0, p.z, m)); }
 		};
 	},
+	// The warm lands
+	async elephants() {
+		plains({ seed: 4, fov: 30, far: 1 }); const a = await add('elephant'), b = await add('elephant_cow'), c = await add('elephant_calf'), d = await add('elephant_cow', '_dusty'); say('Elephants', 'the herd walks together, the calf stays close');
+		step = t => { const x = -5 + t * 1.3; a.at(x + 3.6, 0, -2.2, E); V.elephantWalk(a, t, 1.3, { up: hold(t, 1.9, 2.5, 3.9, 4.6), out: hold(t, 1.7, 2.3, 4.2, 5) }); b.at(x - 2.6, 0, -.6, E); V.elephantWalk(b, t + .6, 1.3); c.at(x - .6, 0, 1.5, E); V.elephantWalk(c, t * 1.9, 1.3 / 1.9); d.at(x - 7.6, 0, -2.4, E); V.elephantWalk(d, t + 1.1, 1.3); look(x + 3.8, 2.8, 18, x - .9, 1.8, 0); };
+	},
+	async elephant_bath() {
+		river('savanna', { seed: 6, fov: 30, back: -6, near: 2, reeds: 30 }); scene.fog.near = 30; const a = await add('elephant_cow'), b = await add('elephant_calf'), p = puffs(120, 0xd8eeff, .1); p.forEach(m => m.material.opacity = .8); say('Elephants', 'bathe in hot summers and shower each other');
+		step = t => { const up = hold(t, .6, 1.5, 3.6, 4.4), y = -.95; a.at(-1.6, y, -2, E + .15); V.elephantStand(a, t, { up, curl: 1, reach: hold(t, -1, -.5, .2, .9) + hold(t, 4.2, 4.8, 9, 10), out: up * .6 }); b.at(1.8, y + .25, -1.3, -E + .3); V.elephantStand(b, t * 1.5, { up: .5 * hold(t, 2.4, 2.9, 4, 4.6), out: .7 });
+			a.root.updateMatrixWorld(true); const tip = a.p.trunk_5.localToWorld(new T.Vector3(0, 5, 0)), bx = a.root.position.x - tip.x, bz = a.root.position.z - tip.z;
+			p.forEach((m, i) => { const s = frac(i / 120 + t * 1.25), at = t - s / 1.25, w = .05 + .4 * s; m.visible = at > 1.5 && at < 3.7; m.position.set(tip.x + bx * 1.05 * s + w * sin(i * 9), tip.y + 2.5 * s - 4.1 * s * s + w * .6 * cos(i * 5), tip.z + bz * 1.05 * s + w * sin(i * 3.7)); }); look(1.4, 2.1, 9.2, .2, 1.35, -1.6); };
+	},
+	async giraffes() {
+		plains({ seed: 9, fov: 30, far: 1, trees: 9 }); acacia(3.4, -1.6, 5); const a = await add('giraffe'), b = await add('giraffe', '_dark'), c = await add('giraffe_calf'); say('Giraffes', 'eat the leaves that nobody else can reach');
+		step = t => { a.at(.9, 0, -1.3, E); V.giraffeStand(a, t, { browse: hold(t, -.5, 0, 9, 10) }); const x = -7.5 + t * 1.5; b.at(x, 0, -3.5, E); V.giraffeWalk(b, t, 1.5); c.at(x + 1.9, 0, .6, E); V.giraffeWalk(c, t * 1.6, 1.5 / 1.6); look(-1.5, 2.9, 14.5, -.6, 2.7, 0); };
+	},
+	async giraffe_drink() {
+		river('savanna', { seed: 9, fov: 28, back: -6, near: -1.6, reeds: 26 }); scene.fog.near = 30; const a = await add('giraffe', '_golden'), q = rings(3); say('Giraffe', 'spreads its legs wide to reach the water'); a.root.position.set(0, 0, 0);
+		step = t => { a.at(-.6, 0, .3, E + .75); V.giraffeStand(a, t, { drink: hold(t, .3, 2.2, 4.3, 5.6) }); for (let i = 0; i < 3; i++) q(i, 1.5, -2.2, t > 2.1 && t < 4.4 ? .15 + .7 * frac(t * .7 + i / 3) : 0); look(3.4, 2.5, 10.8, .1, 2, 0); };
+	},
+	async chase() {
+		plains({ seed: 12, fov: 32, far: 1, trees: 26 }); const l = [await add('zebra'), await add('zebra'), await add('zebra', '_brown'), await add('zebra_foal')], h = await add('lioness'); say('Zebras', 'run as one when a lioness comes out of the grass');
+		step = t => { const X = -9 + t * 7.4; [[0, 0, 0], [-2.3, -1.9, .13], [1.9, -2.6, .29], [-.4, 1.5, .2]].forEach(([x, z, o], i) => { l[i].at(X + x + .3 * sin(t + i), 0, z, E); i === 3 ? V.zebraRun(l[i], t * 1.3 + o, 7.4 / 1.3) : V.zebraRun(l[i], t + o, 7.4); }); h.at(X - 7.6 + t * .55, 0, -.5, E); V.lionRun(h, t, 7.95); look(X - 2 + 1.4, 1.8, 11.5, X - 2.3, .9, 0); };
+	},
+	async lions() {
+		plains({ seed: 14, fov: 24, trees: 14 }); const r = [1.5, .7]; block(-1.8, 0, -1.6, 3, .8, 2, mats.stone); block(-1.2, .8, -1.4, 1.6, .3, 1.3, mats.stone); const a = await add('lion'), b = await add('lioness'), c = await add('lion_cub'), d = await add('lion_cub'); say('Lions', 'the roar of a male is heard all over the plain');
+		step = t => { a.at(-.5, 1.1, -.75, E - .45); V.lionStand(a, t, { roar: hold(t, .9, 1.4, 3.7, 4.3) }); b.at(2.1, 0, -.2, E - 1.1); V.lionLie(b, t); const x = -2.4 + t * .62; c.at(x, 0, 1.1, E); V.lionWalk(c, t * 1.6, .62 / 1.6); d.at(1.0, 0, .9, PI * .75); V.lionLie(d, t + 2); look(1.5, 1.7, 8.6, .2, 1.05, 0); };
+	},
+	async rhinos() {
+		plains({ seed: 17, fov: 28, trees: 16 }); const a = await add('rhino'), b = await add('rhino_calf'), p = puffs(24, 0xcbb27a, .22); say('Rhino', 'scrapes the ground first. Then it is time to go'); const go = 1.9;
+		step = t => { b.at(-3.4, 0, -1.8, E + .3); V.rhinoStand(b, t, { graze: 1 }); if (t < go) { a.at(-2.2, 0, 0, E); V.rhinoStand(a, t, { paw: 1 - ease(t, 1.7, 1.9) }); } else { const f = t - go; a.at(-2.2 + 6.4 * f * clamp(f, .35, 1), 0, 0, E); V.rhinoRun(a, f, 6.4, 1); }
+			const ax = a.root.position.x; p.forEach((m, i) => { const s = frac(t * 1.1 + i / 24); m.visible = t > .3; m.position.set((t < go ? -1.2 : ax - 1.1) - s * 1.2, .1 + s * .5, .4 * sin(i * 7)); m.scale.setScalar(1 - s * .8); }); const k = ax - .2; look(mix(1.4, k + 1.5, ease(t, go, go + .9)), 1.6, 9, mix(-.9, k, ease(t, go, go + .9)), .85, 0); };
+	},
+	async flamingos() {
+		river('savanna', { seed: 21, fov: 30, back: -10, near: 3, reeds: 50 }); scene.fog.near = 26; const l = []; for (let i = 0; i < 9; i++) l.push(await add('flamingo', ['', '_pale', '', '_scarlet', '', '', '_pale', '', '_grey'][i])); say('Flamingos', 'march and dance together, and fly up as a pink cloud');
+		step = t => { l.forEach((a, i) => { const turn = Math.floor(t / 1.9) % 2, z = -1.2 - (i % 3) * 1.25, x0 = -2.2 + Math.floor(i / 3) * 1.15 + .3 * sin(i * 5), up = t - 4 - .11 * ((i * 4) % 9); const mx = t < 1.9 ? t * .75 : 1.9 * .75 - Math.min(t - 1.9, 2.1) * .75, yaw = mix(E, -E, ease(t, 1.8, 2.05)); 
+			if (up < 0 && t < 4) { a.at(x0 + mx, -.88, z, yaw + .08 * sin(i)); V.flamingoWalk(a, t + i * .17, .75, { high: 1 }); } else if (up < 0) { a.at(x0 + mx, -.88, z, yaw); V.flamingoStand(a, t + i, { high: 1, salute: ease(up, -.3, 0) * .8 }); } else { a.at(x0 + mx - up * (1 + 2.6 * up), -.88 + 1.5 * up + .7 * up * up, z, yaw); V.flamingoFly(a, t + i * .13, 1, { land: 1 - ease(up, 0, .7) }); } }); look(.9, 1.7, 7.6, -.6, .95, -2); };
+	},
+	async toucans() {
+		world('jungle', { seed: 23, fov: 20, trees: 46, tufts: 120, free: (x, z, m) => Math.hypot(x, z) < 2 + m || z > 0 }); block(-3, 1.2, -.3, 6, .5, .6, mats.bark); for (const [x, y, z] of [[-3, 1.7, -2], [1.6, 1.4, -2], [-3, .2, -2]]) block(x, y, z, 2, 1, 1.5, mats.leaf); const a = await add('toucan'), b = await add('toucan', '_rainbow'), berry = block(0, 0, 0, .07, .07, .07, new T.MeshLambertMaterial({ color: 0xc42b3a })); say('Toucans', 'throw a berry up and catch it with that huge beak');
+		step = t => { const u = clamp((t - 1) / 1.1); a.at(-.5, 1.7, 0, E - .35); V.toucanSit(a, t, { toss: u, call: hold(t, 2.9, 3.1, 4.4, 4.7) }); const f = clamp((u - .28) / .36); berry.visible = u < .64; berry.position.set(.03 - .1 * ease(u, 0, .28) - .2 * f, (u < .28 ? 2.18 + .3 * ease(u, 0, .28) : 2.5 + 1.1 * f * (1 - f)), .07); if (t < .9) { const k = 1 - t / .9; V.toucanFly(b, t, { land: 1 - k * 1.1 > 0 ? 1 - k : 0 }); b.at(1.0 + 2.6 * k, 1.7 + .7 * k, -.02, PI / 2 + .3); } else { V.toucanSit(b, t + 2, { call: hold(t, 3.2, 3.4, 4.6, 4.9) }); b.at(1.0, 1.7, -.02, PI / 2 + .3); } look(.5, 2.35, 5.3, .22, 2.1, 0); };
+	},
+	async peacock() {
+		world('jungle', { seed: 29, fov: 26, trees: 40, free: (x, z, m) => Math.hypot(x, z) < 3 + m || z > 0 }); const a = await add('peacock'), b = await add('peahen'); say('Peacock', 'opens his wheel in spring, and she is not always impressed');
+		step = t => { a.at(-.4, 0, 0, mix(E - .2, PI + .35, ease(t, .6, 1.7))); V.peacockStand(a, t, { fan: ease(t, 1, 2.3) * (1 - ease(t, 6, 7)), rattle: hold(t, 2.5, 2.7, 4.2, 4.5), call: hold(t, .1, .25, .7, .85) }); b.at(1.5, 0, 1.0, -E - .2); V.peacockStand(b, t, { peck: hold(t, .4, .7, 1.9, 2.2) + hold(t, 4.3, 4.6, 9, 10) }); look(.6, 1.5, 7.4, .1, 1.15, 0); };
+	},
 	// The sea
 	async humpbacks() {
 		deep({ seed: 4, floor: -13, fog: [14, 62], fov: 38, far: 1 }); const a = await add('humpback'), b = await add('humpback'); b.root.scale.setScalar(.42); say('Humpback whale', 'sings, and its calf swims close by'); const p = puffs(40, 0xffffff, .12);
@@ -350,10 +403,15 @@ const shots = {
 			whales: [['', 'humpback', 'blue_whale', 'sperm_whale'], 17, a => M.whaleSwim(a, 1)], humpback: [['humpback', '', '_white'], 14, (a, t, i) => M.whaleSwim(a, 1, 1, 0, { lunge: i })], orcas: [['', 'orca', 'orca_cow', 'orca_old', 'orca_cow_white'], 5.4, (a, t, i) => M.whaleSwim(a, 1, 1, 0, { rate: 2, jaw: i === 2 ? .4 : 0 })],
 			sharks: [['', 'great_white', 'hammerhead', 'reef_shark', 'whale_shark'], 6.2, (a, t, i) => M.sharkSwim(a, 1, 1, 0, { bite: 0 })], sharks2: [['', 'great_white_dark', 'great_white_bronze', 'hammerhead_gray', 'reef_shark_silver'], 4.6, (a, t, i) => M.sharkSwim(a, 1, 1, 0, { bite: i === 1 ? 1 : 0 })], rays: [['', 'manta', 'manta_black', 'eagle_ray', 'stingray', 'stingray_blue'], 4.6, (a, t, i) => M.rayFly(a, .7 + i, { ripple: i > 2 ? 1 : 0, roll: -.25, climb: -.35 })],
 			jellies: [['', 'moon_jelly', 'moon_jelly_blue', 'lion_jelly', 'lion_jelly_gold', 'sting_jelly', 'sting_jelly_amber'], 1.5, (a, t, i) => M.jellyPulse(a, .5 + i * .4)], seahorses: [['seahorse', '', '_orange', '_purple', '_pink', '_green', '_white'], .55, (a, t, i) => M.seahorseSwim(a, 1 + i, { hold: i % 2 })],
+			elephants: [['', 'elephant', 'elephant_cow', 'elephant_calf', 'elephant_cow_dusty', 'elephant_dark', 'elephant_cow_white'], 5.6, (a, t, i) => i === 1 ? V.elephantStand(a, 1.3, { eat: 1 }) : i === 4 ? V.elephantStand(a, 1, { up: 1, out: 1 }) : V.elephantWalk(a, .4 + i * .3)], giraffes: [['', 'giraffe', 'giraffe_dark', 'giraffe_calf', 'giraffe_golden', 'giraffe_white'], 4.6, (a, t, i) => i === 1 ? V.giraffeStand(a, 1, { drink: 1 }) : V.giraffeWalk(a, .3 + i * .3)],
+			zebras: [['', 'zebra', 'zebra_brown', 'zebra_foal', 'zebra_golden', 'zebra_dotted'], 2.4, (a, t, i) => i === 1 ? V.zebraStand(a, 1, { graze: 1 }) : i === 3 ? V.zebraRun(a, .1) : V.zebraWalk(a, .3 + i * .2)], lions: [['', 'lion', 'lioness', 'lion_cub', 'lion_dark', 'lioness_pale', 'lion_white'], 2.3, (a, t, i) => i === 1 ? V.lionLie(a, 1) : i === 3 ? V.lionStand(a, 1, { roar: 1 }) : i === 4 ? V.lionRun(a, .12) : V.lionWalk(a, .3 + i * .2)],
+			rhinos: [['', 'rhino', 'rhino_dark', 'rhino_calf', 'rhino_mud', 'rhino_white'], 3.5, (a, t, i) => i === 1 ? V.rhinoRun(a, .2) : i === 3 ? V.rhinoStand(a, 1, { graze: 1 }) : V.rhinoWalk(a, .3 + i * .2)], flamingos: [['flamingo', '', '_pale', '_scarlet', '_grey'], 1.5, (a, t, i) => V.flamingoStand(a, 1, { one: i === 0 ? 1 : 0, feed: i === 1 ? 1 : 0, high: i === 2 ? 1 : 0 })], flamingo_fly: [['flamingo', '', '_pale', '_scarlet'], 3.4, a => V.flamingoFly(a, .03)],
+			toucans: [['toucan', '', '_rainbow', '_chestnut', '_red'], .75, (a, t, i) => V.toucanSit(a, .2, { toss: i === 1 ? .4 : 0 })], toucan_fly: [['toucan', '', '_rainbow'], 1.3, a => V.toucanFly(a, .02)], peacocks: [['', 'peacock', 'peahen', 'peacock_green', 'peacock_white'], 2.9, (a, t, i) => V.peacockStand(a, 1, { fan: i === 2 ? 1 : 0, peck: i === 1 ? 1 : 0 })], fans: [['peacock', '', '_white'], 3.4, a => V.peacockStand(a, 1, { fan: 1 })],
+			all1: [['', 'elephant', 'giraffe', 'rhino', 'elephant_calf'], 5, (a, t, i) => [() => V.elephantStand(a, 1, { up: .9, out: 1 }), () => V.giraffeStand(a, 1), () => V.rhinoWalk(a, .3), () => V.elephantStand(a, 1)][i]()], near1: [['', 'elephant', 'rhino'], 5.4, (a, t, i) => i ? V.rhinoStand(a, 1) : V.elephantStand(a, 1)], near2: [['', 'lion', 'lioness', 'zebra'], 2.3, (a, t, i) => i === 2 ? V.zebraStand(a, 1) : V.lionStand(a, 1)], near3: [['', 'flamingo', 'flamingo_scarlet', 'flamingo_pale'], 1.7, (a, t, i) => V.flamingoStand(a, 1, { one: i === 0 ? 1 : 0, high: i === 1 ? 1 : 0 })], near4: [['', 'giraffe', 'giraffe_calf'], 4, a => V.giraffeStand(a, 1)],
 			stork: [['stork', '', '_black'], 1.3, a => M.storkClatter(a, 1, 0)] }[name];
 		const [[base, ...skins], gap, pose] = R, wide = gap * skins.length; world('summer', { seed: 31, fov: ['owl', 'stork', 'moose', 'penguins', 'puffin', 'snowy', 'hare', 'swan', 'heron'].includes(name) ? 30 : name[0] === 'b' && name[1] === 'i' ? 13 : 20, tufts: 0, trees: 20, fog: wide > 20 ? [60, 200] : undefined, free: (x, z, m) => z > -14 });
-		for (let i = 0; i < skins.length; i++) { const [, n, k] = skins[i] === 'great_white' ? [0, 'great_white', ''] : base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white|_tawny|_speckled|_hen|_teal|_mandarin_hen|_teal_hen|_black|_necked|_old|_gray|_bronze|_blue|_gold|_amber)?)$/); const a = await add(n, k); a.skin = k; a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, i); }
-		const d = wide * (['crocodile', 'croc_walk', 'otter', 'beaver', 'ducks', 'ducklings', 'duck_fly', 'swan_fly', 'heron_fly', 'king_fly', 'king', 'whales', 'humpback', 'orcas', 'sharks', 'sharks2', 'rays'].includes(name) ? 1.05 : name === 'swan' ? .8 : name === 'heron' ? 1.3 : 1.75); look(0, d * .2, d, 0, wide * .11, 0); step = () => {};
+		for (let i = 0; i < skins.length; i++) { const [, n, k] = skins[i] === 'great_white' ? [0, 'great_white', ''] : base ? [0, base, skins[i]] : skins[i].match(/^(.*?)((?:_female|_dark|_pale|_white|_tawny|_speckled|_hen|_teal|_mandarin_hen|_teal_hen|_black|_necked|_old|_gray|_bronze|_blue|_gold|_amber|_dusty|_golden|_scarlet|_brown|_dotted|_mud|_green)?)$/); const a = await add(n, k); a.skin = k; a.at((i - (skins.length - 1) / 2) * gap, 0, 0, name.startsWith('bird') || name === 'owl' ? (i % 2 ? PI * .78 : -PI * .78) : E - .55); pose(a, 1, i); }
+		const d = wide * (['crocodile', 'croc_walk', 'otter', 'beaver', 'ducks', 'ducklings', 'duck_fly', 'swan_fly', 'heron_fly', 'king_fly', 'king', 'whales', 'humpback', 'orcas', 'sharks', 'sharks2', 'rays', 'elephants', 'giraffes', 'zebras', 'lions', 'rhinos', 'flamingo_fly', 'toucan_fly', 'fans', 'peacocks', 'flamingos', 'toucans', 'near1', 'near2', 'near3', 'near4'].includes(name) ? 1.05 : name === 'swan' ? .8 : name === 'heron' ? 1.3 : 1.75); const q = { near3: 2.1, near1: 1.7, near2: 1.3, flamingos: 1.6, near4: 2, giraffes: 1.3, elephants: 1.25, zebras: 1.25, lions: 1.25, rhinos: 1.25, peacocks: 1.2, toucans: 1.2 }[name] || 1; look(0, d * .2 * q, d * q, 0, name === "near4" ? 2.7 : name === "flamingos" || name === "near3" ? 1.25 : wide * .11, 0); step = () => {};
 	},
 };
 window.shot = async (n, arg) => { await shots[n](arg); };
@@ -361,6 +419,6 @@ window.frame = t => { step(t); herd.forEach(a => a.settle()); gl.render(scene, c
 window.ready = true;
 // How far a standing foot slips, in blocks, at worst: must stay near zero.
 window.slip = async (name, move, speed) => { world('summer'); const a = await add(name); let worst = 0; const last = {};
-	for (let i = 0; i < 400; i++) { const t = i / 100; a.at(t * speed, 0, 0, E); M[move](a, t, speed); a.root.updateMatrixWorld(true);
+	for (let i = 0; i < 400; i++) { const t = i / 100; a.at(t * speed, 0, 0, E); (M[move] || V[move])(a, t, speed); a.root.updateMatrixWorld(true);
 		for (const l of ['left_hind', 'left_front', 'right_hind', 'right_front', 'left', 'right']) { if (!a.p[l + '_foot']) continue; const p = a.p[l + '_foot'].getWorldPosition(new T.Vector3()), low = p.y < a.scale * (24 - a.stand(l)[1]) / 16 + .004; if (low && last[l]) worst = Math.max(worst, Math.abs(p.x - last[l].x)); last[l] = low ? p : null; } }
 	return worst; };

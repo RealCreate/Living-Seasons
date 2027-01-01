@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/toucan","display":{"icon":{"id":"minecraft:blue_dye"},"title":"The Overdressed Guest","description":"Watch a peacock or a peahen through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
