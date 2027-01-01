@@ -468,15 +468,15 @@ final class Look {
 				swim(WildAnimals.HAMMERHEAD_SHARK, 2.4 - i * 2.4, -1.5 * i, 0.9 * i - 0.5, 50, a -> a.setCoat(n % 2));
 			}
 		});
-		water("sea_reef", warm, "summer 4", 6000, 8, FLOOR, 7, 2, () -> {
-			swim(WildAnimals.REEF_SHARK, 1.2, 0.5, 1.6, 55, a -> { });
-			swim(WildAnimals.REEF_SHARK, -1.6, -1, 1, 70, a -> a.setCoat(1));
-			swim(WildAnimals.EAGLE_RAY, -0.5, -2.5, 3, 40, a -> { });
+		water("sea_reef", warm, "summer 4", 6000, 12, OPEN, 7, 2, () -> {
+			swim(WildAnimals.REEF_SHARK, 1.3, 1, 0.3, 50, a -> { });
+			swim(WildAnimals.REEF_SHARK, -1.4, 0, -0.4, 65, a -> a.setCoat(1));
+			swim(WildAnimals.EAGLE_RAY, 0.3, -2.5, 0.2, 35, a -> { });
 		});
 		water("sea_whale_shark", warm, "summer 4", 6000, 12, OPEN, 15, 0.5, () -> swim(WildAnimals.WHALE_SHARK, 0, 0, -0.5, 50, a -> { }));
-		water("sea_mantas", warm, "summer 4", 6000, 12, OPEN, 11, -1.5, () -> {
-			swim(WildAnimals.MANTA_RAY, 1.6, 0, 0.6, 40, a -> { });
-			swim(WildAnimals.MANTA_RAY, -3, -4, 1.5, 55, a -> a.setCoat(1));
+		water("sea_mantas", warm, "summer 4", 6000, 12, OPEN, 11, 5, () -> {
+			swim(WildAnimals.MANTA_RAY, 2.6, 1, 0, 30, a -> { });
+			swim(WildAnimals.MANTA_RAY, -3, -2.5, 0, 45, a -> a.setCoat(1));
 		});
 		water("sea_stingrays", warm, "summer 4", 6000, 6, FLOOR, 5, 2.4, () -> {
 			swim(WildAnimals.STINGRAY, 1, 0, 0.5, 40, a -> { });
@@ -516,7 +516,7 @@ final class Look {
 		live("sea_leap", mild, "summer 4", 18, WildAnimals.ORCA, 15, 3, w -> w.leapIn(1), w -> w.stage() == Whale.Stage.AIR && w.getDeltaMovement().y < 0.1);
 		live("sea_blow", mild, "summer 4", 22, WildAnimals.BLUE_WHALE, 26, 6, w -> w.breatheIn(1), w -> w.act() == Whale.BLOW && w.motion != null && (w.tickCount & 1) == 0 && w.actLeft() < 9);
 		live("sea_fluke", mild, "summer 4", 22, WildAnimals.HUMPBACK_WHALE, 20, 4, w -> w.breatheIn(1), w -> w.act() == Whale.FLUKE && w.actLeft() < 42);
-		live("sea_spy", mild, "summer 4", 18, WildAnimals.ORCA, 10, 2, w -> w.breatheIn(1), w -> w.act() == Whale.SPY && w.actLeft() < 60);
+		live("sea_spy", mild, "summer 4", 18, WildAnimals.ORCA, 10, 2, Whale::lookAround, w -> w.act() == Whale.SPY && w.actLeft() < 60);
 	}
 
 	/** A picture in the sea: in the open water, over the ground, or at the surface. */
@@ -526,10 +526,14 @@ final class Look {
 		}
 		cmd("season set " + season, "time set " + time, "kill @e[type=!player]");
 		place(where, deep, mode, far);
+		if (time < 12000) {
+			cmd("effect give @a night_vision infinite 0 true");
+		}
 		set.run();
 		Vec3 middle = Vec3.atCenterOf(spot);
 		hold(90, p -> look(p, middle.add(front.scale(far)).add(0, up, 0), middle.add(0, mode == FLOOR ? 0.4 : 0, 0)));
 		context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name).withSize(WIDE, HIGH));
+		cmd("effect clear @a");
 		clear();
 	}
 
@@ -546,7 +550,7 @@ final class Look {
 			});
 		}
 		go(sea, 12);
-		context.waitTicks(60);
+		context.waitTicks(160);
 		boolean ok = WildTest.on(server, p -> {
 			var random = net.minecraft.util.RandomSource.create(5);
 			var level = p.level();
@@ -554,7 +558,7 @@ final class Look {
 			for (int i = 0; i < 4000; i++) {
 				int x = sea.getX() + random.nextInt(161) - 80, z = sea.getZ() + random.nextInt(161) - 80;
 				SeaAnimal.Water w = SeaAnimal.water(level, x, z);
-				if (w == null || w.deep() < deep) {
+				if (w == null || w.deep() < deep || where.stream().noneMatch(level.getBiome(new BlockPos(x, (int) w.surface(), z))::is)) {
 					continue;
 				}
 				double turn = random.nextInt(8) * Math.PI / 4, score = mode == FLOOR ? -Math.abs(w.deep() - 11) * 0.4 : -Math.abs(w.deep() - deep - 4) * 0.1;
@@ -563,6 +567,10 @@ final class Look {
 				for (double d = -12; d <= far + 2; d += 2) {
 					for (int side = -6; side <= 6; side += 3) {
 						SeaAnimal.Water q = SeaAnimal.water(level, (int) Math.floor(x + f.x * d - f.z * side * 0.8), (int) Math.floor(z + f.z * d + f.x * side * 0.8));
+						if (where.size() == 1 && q != null && d < 1) { // a reef behind them
+							var on = level.getBlockState(new BlockPos((int) Math.floor(x + f.x * d - f.z * side * 0.8), q.bottom(), (int) Math.floor(z + f.z * d + f.x * side * 0.8)));
+							score += on.is(BlockTags.CORALS) || on.is(BlockTags.CORAL_BLOCKS) || level.getBlockState(new BlockPos((int) Math.floor(x + f.x * d - f.z * side * 0.8), q.bottom() - 1, (int) Math.floor(z + f.z * d + f.x * side * 0.8))).is(BlockTags.CORAL_BLOCKS) ? 3 : 0;
+						}
 						score -= q == null ? 20 : mode == FLOOR ? d > -5 ? Math.abs(q.bottom() - y) * (d > 0 ? 1.2 : 0.4) : 0 : Math.max(0, q.bottom() + 4 - y) * 2;
 					}
 				}
@@ -571,6 +579,18 @@ final class Look {
 					spot = new BlockPos(x, y, z);
 					front = f;
 					left = new Vec3(f.z, 0, -f.x);
+				}
+			}
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-28, mode == FLOOR ? 0 : -7, -28), spot.offset(28, 18, 28))) { // nothing in front of them
+				Vec3 d = Vec3.atCenterOf(q).subtract(Vec3.atCenterOf(spot));
+				if (d.dot(front) > -5 && Math.abs(d.dot(left)) < 12 && level.getBlockState(q).getCollisionShape(level, q).isEmpty() && level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.KELP) | level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.KELP_PLANT)) {
+					level.setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2 | 16);
+				}
+			}
+			for (BlockPos q : mode == FLOOR ? BlockPos.betweenClosed(spot.offset(-12, 0, -12), spot.offset(12, 12, 12)) : List.<BlockPos>of()) { // and no coral either
+				Vec3 d = Vec3.atCenterOf(q).subtract(Vec3.atCenterOf(spot));
+				if (d.dot(front) > -2.5 && d.dot(front) < far + 2 && Math.abs(d.dot(left)) < 4.5 && level.getFluidState(q.above()).is(net.minecraft.tags.FluidTags.WATER)) {
+					level.setBlock(q, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2 | 16);
 				}
 			}
 			WildTest.log("sea spot " + spot + " " + most);

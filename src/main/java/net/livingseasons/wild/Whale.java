@@ -28,6 +28,7 @@ public class Whale extends SeaAnimal {
 	}
 
 	private Stage stage = Stage.SWIM;
+	private boolean curious;
 	private int time, breath = 200 + random.nextInt(900), blows, spout, leapIn = -1;
 
 	public Whale(EntityType<? extends Whale> type, Level level) {
@@ -57,6 +58,12 @@ public class Whale extends SeaAnimal {
 	/** It wants to breathe soon. */
 	void breatheIn(int ticks) {
 		breath = ticks;
+	}
+
+	/** Looks around after its next breath. */
+	void lookAround() {
+		breath = 1;
+		curious = true;
 	}
 
 	void leapIn(int ticks) {
@@ -215,7 +222,8 @@ public class Whale extends SeaAnimal {
 					breath = 1300 + random.nextInt(1500);
 					if (w.deep() < 8 || isBaby()) {
 						go(Stage.SWIM);
-					} else if (isOrca() && random.nextInt(3) == 0) {
+					} else if (isOrca() && (curious || random.nextInt(3) == 0)) {
+						curious = false;
 						go(Stage.SPY);
 						act(SPY, 130);
 						Deeds.near(level, blockPosition(), 48, "wild/spy_hop");
@@ -265,6 +273,10 @@ public class Whale extends SeaAnimal {
 				}
 			}
 			case AIR -> {
+				// Water runs off it.
+				Vec3 f = forward().scale((random.nextDouble() - 0.5) * getBbWidth() * 2.4);
+				level.sendParticles(ParticleTypes.FALLING_WATER, true, false, getX() + f.x, getY() + 0.3, getZ() + f.z, 8, 0.5, 0.3, 0.5, 0);
+				level.sendParticles(ParticleTypes.SPLASH, true, false, getX() + f.x, getY(), getZ() + f.z, 6, 0.5, 0.3, 0.5, 0.1);
 				if (getDeltaMovement().y < 0 && over < 0.2 || time > 140) {
 					splash(level, w.surface(), 1.1, WildSounds.WHALE_SPLASH);
 					landed();
@@ -330,7 +342,7 @@ public class Whale extends SeaAnimal {
 		}
 		for (int i = 0; i < 7; i++) {
 			double up = random.nextDouble();
-			level.sendParticles(ParticleTypes.CLOUD, true, false, at.x, at.y + up * 1.2 * size, at.z, 0, (random.nextGaussian() * 0.03 + (isSperm() ? f.x * 0.16 : 0)) * size, (0.25 + up * 0.45) * size, (random.nextGaussian() * 0.03 + (isSperm() ? f.z * 0.16 : 0)) * size, 1);
+			level.sendParticles(ParticleTypes.CLOUD, true, false, at.x, at.y + up * 1.2 * size, at.z, 0, (random.nextGaussian() * 0.045 + (isSperm() ? f.x * 0.16 : 0)) * size, (0.25 + up * 0.45) * size, (random.nextGaussian() * 0.045 + (isSperm() ? f.z * 0.16 : 0)) * size, 1);
 		}
 		level.sendParticles(ParticleTypes.SPLASH, true, false, at.x, at.y, at.z, 8, 0.4 * size, 0.2, 0.4 * size, 0.3);
 	}

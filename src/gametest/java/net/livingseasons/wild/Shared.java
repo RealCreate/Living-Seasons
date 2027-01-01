@@ -44,7 +44,7 @@ final class Shared {
 			// Never waits for the land on the server's own thread: far away it can take a minute until all roads are planned.
 			BlockPos at = server.computeOnServer(s -> {
 				var me = s.getPlayerList().getPlayers().getFirst();
-				BlockPos p = s.overworld().findClosestBiome3d(b -> SEA ? b.is(Biomes.DEEP_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN) : RIVER ? b.is(Biomes.RIVER) : COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
+				BlockPos p = s.overworld().findClosestBiome3d(b -> SEA ? b.is(Biomes.DEEP_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN) : RIVER ? b.is(Biomes.RIVER) : COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 64, 64).getFirst();
 				me.getAbilities().flying = true;
 				me.onUpdateAbilities();
 				me.teleportTo(s.overworld(), p.getX() + 0.5, 140, p.getZ() + 0.5, java.util.Set.of(), 0, 0, true);

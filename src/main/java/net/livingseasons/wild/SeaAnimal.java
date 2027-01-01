@@ -439,7 +439,11 @@ public abstract class SeaAnimal extends WildAnimal {
 	protected void splash(ServerLevel level, double surface, double size, SoundEvent sound) {
 		double w = getBbWidth() * size;
 		level.sendParticles(ParticleTypes.SPLASH, true, false, getX(), surface + 0.2, getZ(), (int) (60 * w), w, 0.3, w, 0.4);
-		level.sendParticles(ParticleTypes.CLOUD, true, false, getX(), surface + 0.3, getZ(), (int) (14 * w), w * 0.7, 0.5, w * 0.7, 0.06);
+		level.sendParticles(ParticleTypes.CLOUD, true, false, getX(), surface + 0.3, getZ(), (int) (22 * w), w * 0.7, 0.5, w * 0.7, 0.08);
+		for (int i = 0; i < 18 * w; i++) { // a crown of water that flies up and out
+			double a = random.nextDouble() * Math.PI * 2, out = 0.1 + random.nextDouble() * 0.16;
+			level.sendParticles(ParticleTypes.CLOUD, true, false, getX() + Math.cos(a) * w * 0.6, surface + 0.2, getZ() + Math.sin(a) * w * 0.6, 0, Math.cos(a) * out, 0.25 + random.nextDouble() * 0.3, Math.sin(a) * out, 1);
+		}
 		playSound(sound, 1, 0.9f + random.nextFloat() * 0.2f);
 	}
 
