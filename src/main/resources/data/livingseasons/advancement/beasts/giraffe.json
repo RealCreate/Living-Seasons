@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/zebra","display":{"icon":{"id":"minecraft:acacia_leaves"},"title":"How Is the Weather up There?","description":"Watch a giraffe through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

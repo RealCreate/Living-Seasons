@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/flamingo","display":{"icon":{"id":"minecraft:jukebox"},"title":"Left, Left, Right, Salute","description":"See flamingos dance","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

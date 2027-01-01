@@ -281,9 +281,10 @@ const shots = {
 		step = t => { const x = -5 + t * 1.3; a.at(x + 3.6, 0, -2.2, E); V.elephantWalk(a, t, 1.3, { up: hold(t, 1.9, 2.5, 3.9, 4.6), out: hold(t, 1.7, 2.3, 4.2, 5) }); b.at(x - 2.6, 0, -.6, E); V.elephantWalk(b, t + .6, 1.3); c.at(x - .6, 0, 1.5, E); V.elephantWalk(c, t * 1.9, 1.3 / 1.9); d.at(x - 7.6, 0, -2.4, E); V.elephantWalk(d, t + 1.1, 1.3); look(x + 3.8, 2.8, 18, x - .9, 1.8, 0); };
 	},
 	async elephant_bath() {
-		river('savanna', { seed: 6, fov: 30, back: -6, near: 2, reeds: 30 }); scene.fog.near = 30; const a = await add('elephant_cow'), b = await add('elephant_calf'), p = puffs(40, 0xd8eeff, .11); p.forEach(m => m.material.opacity = .8); say('Elephants', 'bathe in hot summers and shower each other');
-		step = t => { const up = hold(t, .6, 1.5, 3.6, 4.4), y = -.95; a.at(-1.6, y, -2, E + .15); V.elephantStand(a, t, { up, reach: hold(t, -1, -.5, .2, .9) + hold(t, 4.2, 4.8, 9, 10), out: up * .6 }); b.at(1.8, y + .25, -1.3, -E + .3); V.elephantStand(b, t * 1.5, { up: .5 * hold(t, 2.4, 2.9, 4, 4.6), out: .7 });
-			p.forEach((m, i) => { const s = frac(i / 40 + t * .9), at = t - s / .9; m.visible = at > 1.5 && at < 3.7; m.position.set(-.3 + s * 3.4 + .5 * sin(i * 9), 2.6 + 2.1 * s - 5.2 * s * s + .3 * cos(i * 5), -1.9 + .6 * sin(i * 3.7) * s + .6 * s); }); look(1.4, 2.1, 9.2, .2, 1.35, -1.6); };
+		river('savanna', { seed: 6, fov: 30, back: -6, near: 2, reeds: 30 }); scene.fog.near = 30; const a = await add('elephant_cow'), b = await add('elephant_calf'), p = puffs(120, 0xd8eeff, .1); p.forEach(m => m.material.opacity = .8); say('Elephants', 'bathe in hot summers and shower each other');
+		step = t => { const up = hold(t, .6, 1.5, 3.6, 4.4), y = -.95; a.at(-1.6, y, -2, E + .15); V.elephantStand(a, t, { up, curl: 1, reach: hold(t, -1, -.5, .2, .9) + hold(t, 4.2, 4.8, 9, 10), out: up * .6 }); b.at(1.8, y + .25, -1.3, -E + .3); V.elephantStand(b, t * 1.5, { up: .5 * hold(t, 2.4, 2.9, 4, 4.6), out: .7 });
+			a.root.updateMatrixWorld(true); const tip = a.p.trunk_5.localToWorld(new T.Vector3(0, 5, 0)), bx = a.root.position.x - tip.x, bz = a.root.position.z - tip.z;
+			p.forEach((m, i) => { const s = frac(i / 120 + t * 1.25), at = t - s / 1.25, w = .05 + .4 * s; m.visible = at > 1.5 && at < 3.7; m.position.set(tip.x + bx * 1.05 * s + w * sin(i * 9), tip.y + 2.5 * s - 4.1 * s * s + w * .6 * cos(i * 5), tip.z + bz * 1.05 * s + w * sin(i * 3.7)); }); look(1.4, 2.1, 9.2, .2, 1.35, -1.6); };
 	},
 	async giraffes() {
 		plains({ seed: 9, fov: 30, far: 1, trees: 9 }); acacia(3.4, -1.6, 5); const a = await add('giraffe'), b = await add('giraffe', '_dark'), c = await add('giraffe_calf'); say('Giraffes', 'eat the leaves that nobody else can reach');

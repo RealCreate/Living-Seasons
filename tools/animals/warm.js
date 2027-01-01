@@ -10,10 +10,10 @@ const swish = (a, t, k = 1) => { const s = hold(frac(t / 2.9), .3, .4, .75, .95)
 
 // Elephant. The ears lie back at .9 and stand out at 0.
 function trunk(a, t, o = {}) {
-	const up = o.up || 0, eat = o.eat || 0, reach = o.reach || 0, w = t * 1.35, still = 1 - max(up, eat, reach);
+	const up = o.up || 0, curl = o.curl || 0, eat = o.eat || 0, reach = o.reach || 0, w = t * 1.35, still = 1 - max(up, eat, reach);
 	for (let i = 0; i < 6; i++) {
 		const sway = .05 + .025 * i;
-		a.turn('trunk_' + i, still * (.05 * sin(w * 1.3 - i * .7) - .02) - up * [.5, .55, .55, .4, .2, -.3][i] + eat * [.1, .15, .5, .85, .8, .5][i] * 1 + reach * [.25, -.1, -.1, -.05, -.3, -.5][i],
+		a.turn('trunk_' + i, still * (.05 * sin(w * 1.3 - i * .7) - .02) - up * mix([.5, .55, .55, .4, .2, -.3][i], [.5, .6, .65, .6, .5, .35][i], curl) + eat * [.1, .15, .5, .85, .8, .5][i] * 1 + reach * [.25, -.1, -.1, -.05, -.3, -.5][i],
 			0, still * sway * sin(w - i * .55) + (o.swing || 0) * sway * 2 * sin((o.beat || 0) - i * .5));
 	}
 }
@@ -24,7 +24,7 @@ export function elephantWalk(a, t, speed = 1.3, o = {}) {
 	a.turn('neck', .03 + .035 * sin(w * 2 + .6) - .12 * (o.out || 0), -.04 * sin(w)); a.turn('head', .04 * sin(w * 2 + .2) - .1 * (o.out || 0), 0, -.03 * sin(w)); trunk(a, t, { up: o.up, swing: 1, beat: w }); elephantEars(a, t, o.out || 0); swish(a, t, .5); a.turn('tail', .5 * run);
 	a.gait(t, speed, { cycle: c, duty: mix(.7, .56, run), lift: 1.7 + run, phases: WALK });
 }
-/** up: the trunk in the air, to trumpet or to spray. eat: it brings grass to the mouth. reach: it feels over the ground. rear: 0 to 1, up on the hind legs for the leaves. */
+/** up: the trunk in the air, to trumpet. curl: bent back over the head, to spray. eat: it brings grass to the mouth. reach: it feels over the ground. rear: 0 to 1, up on the hind legs for the leaves. */
 export function elephantStand(a, t, o = {}) {
 	a.reset(); breath(a, t * .7, 1.2); const up = o.up || 0, v = (o.call || 0) * sin(t * 36); a.move('body', .35 * sin(t * .8), .2); a.turn('body', 0, 0, .018 * sin(t * .8));
 	a.turn('neck', -.16 * up + .03 * sin(t * .9) + .05 * (o.reach || 0), .12 * glance(t, .3, 1)); a.turn('head', -.3 * up + .015 * v, 0, .03 * sin(t * .8)); a.turn('jaw', .35 * up + .02 * v + (o.eat || 0) * .1 * (1 + sin(t * 6)));

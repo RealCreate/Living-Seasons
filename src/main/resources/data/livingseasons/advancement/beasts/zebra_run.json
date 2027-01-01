@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/zebra","display":{"icon":{"id":"minecraft:leather_boots"},"title":"Nobody Asked Why","description":"Make a whole herd of zebras run","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

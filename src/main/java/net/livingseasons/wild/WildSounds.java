@@ -25,6 +25,10 @@ public final class WildSounds {
 	public static final SoundEvent HERON_CROAK = sound("heron.croak", 56), KINGFISHER_CALL = sound("kingfisher.call", 40);
 	public static final SoundEvent HUMPBACK_SONG = sound("humpback.song", 96), BLUE_WHALE_SONG = sound("blue_whale.song", 112), SPERM_WHALE_CLICK = sound("sperm_whale.click", 64);
 	public static final SoundEvent ORCA_CALL = sound("orca.call", 72), ORCA_BLOW = sound("orca.blow", 40), WHALE_BLOW = sound("whale.blow", 72), WHALE_SPLASH = sound("whale.splash", 72);
+	public static final SoundEvent ELEPHANT_TRUMPET = sound("elephant.trumpet", 96), ELEPHANT_RUMBLE = sound("elephant.rumble", 48), ELEPHANT_SPRAY = sound("elephant.spray", 20);
+	public static final SoundEvent GIRAFFE_SNORT = sound("giraffe.snort", 20), GIRAFFE_EAT = sound("giraffe.eat", 12), ZEBRA_BARK = sound("zebra.bark", 64), ZEBRA_SNORT = sound("zebra.snort", 24);
+	public static final SoundEvent LION_ROAR = sound("lion.roar", 112), LION_GROWL = sound("lion.growl", 20), RHINO_CALL = sound("rhino.call", 28), RHINO_SNORT = sound("rhino.snort", 28);
+	public static final SoundEvent FLAMINGO_HONK = sound("flamingo.honk", 40), TOUCAN_CALL = sound("toucan.call", 48), PEACOCK_SCREAM = sound("peacock.scream", 72), PEACOCK_RATTLE = sound("peacock.rattle", 12);
 	public static final SoundEvent LEAVES = sound("leaves", 12);
 
 	private WildSounds() {

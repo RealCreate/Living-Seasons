@@ -246,6 +246,11 @@ final class Rig extends EntityModel<WildState> {
 		}
 	}
 
+	/** Pulls up one foot of a bird, this far up and back. */
+	void lift(int leg, double up, double back, double pitch) {
+		foot(legs[leg], legs[leg].x, legs[leg].y - up, legs[leg].z + back, pitch);
+	}
+
 	/** All feet on the ground, each moved by x, up and z, in the order of {@link #LEGS}. */
 	void plant(double[]... by) {
 		for (int i = 0; i < 4; i++) {

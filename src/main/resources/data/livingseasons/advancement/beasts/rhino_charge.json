@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/rhino","display":{"icon":{"id":"minecraft:goat_horn"},"title":"It Charges First and Asks Later","description":"Make a rhino run at you","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

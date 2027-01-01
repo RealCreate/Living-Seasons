@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/peacock","display":{"icon":{"id":"minecraft:ender_eye"},"title":"A Hundred Eyes on You","description":"See a peacock open his wheel","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
