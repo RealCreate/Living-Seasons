@@ -3,6 +3,13 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.94.1
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Fixed:** the otter's voice was a person who said something like "yes". It now has the whistles of a real animal.
+- One of the crocodile's hisses is cut better.
+
 ## 1.94.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

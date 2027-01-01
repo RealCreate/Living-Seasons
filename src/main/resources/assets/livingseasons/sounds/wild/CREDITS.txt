@@ -1,6 +1,7 @@
 The sounds in this folder are recordings of real animals, shared on freesound.org. They were cut, filtered and cleaned for the game (tools/animals/game_sounds.py).
 
 heron.croak: recording 15025 by reinsamba, CC BY 4.0, https://freesound.org/s/15025/
+otter.call: recording 23142 by stackpool, CC0, https://freesound.org/s/23142/
 kingfisher.call: recording 61510 by visionari1, CC0, https://freesound.org/s/61510/
 heron.croak: recording 65264 by dobroide, CC BY 4.0, https://freesound.org/s/65264/
 barn_owl.screech: recording 101344 by raoul_slayer, CC0, https://freesound.org/s/101344/
@@ -48,7 +49,6 @@ penguin.trumpet: recording 545415 by Vortichez, CC BY 4.0, https://freesound.org
 goldfinch.sing: recording 567130 by TRP, CC0, https://freesound.org/s/567130/
 leaves: recording 570301 by ffdown, CC0, https://freesound.org/s/570301/
 squirrel.eat: recording 570988 by TRP, CC0, https://freesound.org/s/570988/
-otter.call: recording 572680 by marmar182, CC0, https://freesound.org/s/572680/
 duckling.peep: recording 572954 by DrinkingWindGames, CC BY 4.0, https://freesound.org/s/572954/
 sparrow.sing: recording 574280 by TRP, CC0, https://freesound.org/s/574280/
 cardinal.sing: recording 574287 by TRP, CC0, https://freesound.org/s/574287/
