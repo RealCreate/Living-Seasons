@@ -57,27 +57,33 @@ final class DrakePictures {
 	private void shoot(Species species) {
 		String wanted = switch (species) {
 			case GALEWING -> "windswept_hills|meadow";
-			case RIMEFEATHER -> "snowy_plains|snowy_slopes";
+			case RIMEFEATHER -> "snowy_plains|snowy_taiga";
 			case ASHMANE -> "badlands";
 			case DUNESTRIDER -> "desert";
-			case MOSSBACK -> "forest|flower_forest";
+			case MOSSBACK -> "flower_forest|birch_forest|forest";
 		};
-		var found = on(p -> p.level().findClosestBiome3d(b -> b.unwrapKey().filter(k -> k.identifier().getPath().matches(wanted)).isPresent(), p.blockPosition(), 6400, 64, 64));
-		if (found == null) {
-			System.out.println("[DrakeTest] no " + wanted);
-			return;
+		for (int go = 0; go < 6; go++) {
+			BlockPos start = new BlockPos(go % 3 * 2500 - 2500, 80, go / 3 * 3000);
+			var found = on(p -> p.level().findClosestBiome3d(b -> b.unwrapKey().filter(k -> k.identifier().getPath().matches(wanted)).isPresent(), start, 2400, 64, 400));
+			if (found == null) {
+				continue;
+			}
+			BlockPos at = found.getFirst();
+			on(p -> {
+				p.teleportTo(p.level(), at.getX() + 0.5, 150, at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
+				return 0;
+			});
+			for (int i = 0; i < 100 && !on(p -> p.level().isPositionEntityTicking(at)); i++) {
+				context.waitTicks(20);
+			}
+			context.waitTicks(200);
+			double bad = on(p -> flattest(p.level(), at));
+			System.out.println("[DrakeTest] " + species.id + " at " + at + ", uneven " + bad);
+			if (bad < 160) {
+				break;
+			}
 		}
-		BlockPos at = found.getFirst();
 		on(p -> {
-			p.teleportTo(p.level(), at.getX() + 0.5, 150, at.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
-			return 0;
-		});
-		for (int i = 0; i < 100 && !on(p -> p.level().isPositionEntityTicking(at)); i++) {
-			context.waitTicks(20);
-		}
-		context.waitTicks(200);
-		on(p -> {
-			flattest(p.level(), at);
 			drake = species.type().create(p.level(), EntitySpawnReason.COMMAND);
 			drake.setNoAi(true);
 			drake.setPersistenceRequired();
@@ -158,7 +164,7 @@ final class DrakePictures {
 	}
 
 	/** The evenest stretch of open land near here. */
-	private void flattest(ServerLevel level, BlockPos at) {
+	private double flattest(ServerLevel level, BlockPos at) {
 		double best = Double.MAX_VALUE;
 		for (int n = 0; n < 600; n++) {
 			double x = at.getX() + level.getRandom().nextInt(90) - 45, z = at.getZ() + level.getRandom().nextInt(90) - 45, a = level.getRandom().nextDouble() * Math.PI * 2;
@@ -178,6 +184,7 @@ final class DrakePictures {
 				way = new Vec3(Math.cos(a), 0, Math.sin(a));
 			}
 		}
+		return best;
 	}
 
 	private void move(double speed, double high) {

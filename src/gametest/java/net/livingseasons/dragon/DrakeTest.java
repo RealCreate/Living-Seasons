@@ -74,6 +74,16 @@ public class DrakeTest implements FabricClientGameTest {
 					d.breathe();
 				}
 			});
+			if ((s.id + "_edge").matches(SCENE)) {
+				// One side of it stands a block higher, and then its front.
+				server.runCommand("fill -12 -60 1 12 -60 9 sandstone");
+				film(context, server, s, "edge", 0, 50, 10, 1, 12, d -> { }, (d, t) -> { });
+				film(context, server, s, "edge", 0, 90, 10, 1, 12, d -> { }, (d, t) -> { });
+				server.runCommand("fill -12 -60 1 12 -60 9 air");
+				server.runCommand("fill 1 -60 -9 12 -60 9 sandstone");
+				film(context, server, s, "edge", 0, 80, 10, 1, 12, d -> { }, (d, t) -> { });
+				server.runCommand("fill 1 -60 -9 12 -60 9 air");
+			}
 			film(context, server, s, "young", 1, 60, 8, 2, 8, d -> d.setGrowth(0.3f), (d, t) -> { });
 			for (String coat : s.coats) {
 				film(context, server, s, "coat_" + coat, 0, 50, 10, 1, 6, d -> d.setCoat(coat), (d, t) -> { });

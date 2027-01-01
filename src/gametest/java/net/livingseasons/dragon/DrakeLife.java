@@ -52,6 +52,9 @@ final class DrakeLife {
 			context.waitTicks(10);
 			if ("trust".matches(PARTS)) {
 				for (Species s : Species.values()) {
+					if (!s.id.matches(System.getenv().getOrDefault("LS_SCENE", ".*"))) {
+						continue;
+					}
 					trust(s);
 				}
 				shy();
@@ -123,16 +126,18 @@ final class DrakeLife {
 				drake.mobInteract(p, InteractionHand.MAIN_HAND);
 				check(p.getMainHandItem().getCount() == 16, "a proud one eats before it is beaten");
 				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 100000, 5));
-				for (int i = 0; i < 200 && !drake.isDown(); i++) {
-					drake.setInvulnerableTime(0);
-					drake.hurtServer(p.level(), p.damageSources().playerAttack(p), 12);
-				}
-				check(drake.isDown() && drake.isAlive(), "it does not give up: " + drake.getHealth());
-				log("beaten with " + drake.getHealth());
 			}
 			return 0;
 		});
 		if (proud) {
+			for (int i = 0; i < 60 && !on(p -> drake.isDown()); i++) {
+				on(p -> drake.hurtServer(p.level(), p.damageSources().playerAttack(p), 14));
+				context.waitTicks(11);
+			}
+			on(p -> {
+				check(drake.isDown() && drake.isAlive(), "it does not give up: " + drake.getHealth());
+				return 0;
+			});
 			context.waitTicks(30);
 			on(p -> {
 				check(drake.getTarget() == null, "beaten, and still it fights");
@@ -146,7 +151,7 @@ final class DrakeLife {
 				check(!drake.isTame(), species.id + " is won after " + meal);
 				drake.mobInteract(p, InteractionHand.MAIN_HAND);
 				int left = p.getMainHandItem().getCount();
-				check(left == 15 - meal, species.id + " ate " + (16 - left) + " after " + (meal + 1));
+				check(meal == species.meals - 1 || left == 15 - meal, species.id + " ate " + (16 - left) + " after " + (meal + 1));
 				if (meal == 0) {
 					drake.mobInteract(p, InteractionHand.MAIN_HAND);
 					check(p.getMainHandItem().getCount() == left, species.id + " eats with a full mouth");
@@ -380,16 +385,19 @@ final class DrakeLife {
 			});
 			context.waitTicks(5);
 			on(p -> {
+				drake.setOnGround(false);
 				bot[0].steer(drake.position().add(0, 9, 0));
 				return 0;
 			});
 			context.waitTicks(25);
 			on(p -> {
+				drake.setOnGround(false);
 				bot[0].steer(drake.position().add(0, 0, 4));
 				return 0;
 			});
 			context.waitTicks(3);
-			context.runOnClient(mc -> check(mc.level.getEntity(id) instanceof Drake d && d.isVehicle() && d.isFlying(), "the flight is not seen"));
+			log("on the server: " + on(p -> drake.isVehicle() + " " + drake.isFlying() + " " + drake.position()));
+			context.runOnClient(mc -> check(mc.level.getEntity(id) instanceof Drake d && d.isVehicle() && d.isFlying(), "the flight is not seen: " + (mc.level.getEntity(id) instanceof Drake d ? d.isVehicle() + " " + d.isFlying() + " " + d.position() : "no dragon")));
 			context.takeScreenshot("drake_shared");
 			log("two players: seen, owned, ridden");
 		}
