@@ -68,6 +68,13 @@ final class Farm {
 		film("calf", "cow{Age:-9000}", 3.5, 4, 0.5, 8, 2);
 		film("mooshroom", "mooshroom", 1, 6, 0.8, 4, 5);
 		film("mooshroom_calf", "mooshroom{Type:\"brown\",Age:-9000}", 1, 4, 0.5, 4, 5);
+		if ("hen_sit".matches(WildTest.SCENES)) {
+			cmd("time set 18000", "effect give @a night_vision infinite 0 true", "tp @a 0.5 -60.6 3.2 180 8", "summon chicken 0.5 -60 0.5 {NoAI:1b,Rotation:[-60f,0f],Tags:[\"farm\"]}", "summon chicken -0.6 -60 0.3 {NoAI:1b,variant:\"minecraft:cold\",Rotation:[-60f,0f],Tags:[\"farm\"]}");
+			shots("hen_sit", 8, 20);
+			WildTest.log(context.computeOnClient(mc -> FarmLooks.about(mc.level.entitiesForRendering())));
+			cmd("time set 5000", "effect clear @a");
+			clear();
+		}
 		if ("hen_fall".matches(WildTest.SCENES)) { // with a mind of its own
 			cmd("tp @a 0.5 -58.5 9 180 5");
 			cmd("fill -2 -60 -1 2 -57 2 barrier hollow", "fill -2 -57 -1 2 -57 2 air", "summon chicken 0.5 -56 0.5 {Rotation:[-90f,0f],Tags:[\"farm\"]}");
