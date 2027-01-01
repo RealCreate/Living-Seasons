@@ -9284,6 +9284,934 @@
     ]
    },
    {
+    "id": "humpback_whale",
+    "parent": "dolphin",
+    "icon": "minecraft:heart_of_the_sea",
+    "frame": "goal",
+    "title": "Thirty Tons of Opera",
+    "description": "Watch a humpback whale through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/humpback_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "whale_song",
+    "parent": "humpback_whale",
+    "icon": "minecraft:note_block",
+    "frame": "goal",
+    "title": "The Long, Slow Song",
+    "description": "Hear a humpback whale sing",
+    "reward": [
+     {
+      "item": "minecraft:note_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/whale_song"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "whale_breach",
+    "parent": "humpback_whale",
+    "icon": "minecraft:slime_block",
+    "frame": "challenge",
+    "title": "It Just Felt Like It",
+    "description": "See a humpback whale leap out of the sea",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/breach"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "whale_blow",
+    "parent": "humpback_whale",
+    "icon": "minecraft:water_bucket",
+    "frame": "goal",
+    "title": "Thar She Blows",
+    "description": "See a whale come up to breathe",
+    "reward": [
+     {
+      "item": "minecraft:lantern",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/blow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "whale_fluke",
+    "parent": "whale_blow",
+    "icon": "minecraft:phantom_membrane",
+    "frame": "goal",
+    "title": "Bye, Tail",
+    "description": "See a whale lift its tail and dive",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_crystals",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/fluke"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "blue_whale",
+    "parent": "humpback_whale",
+    "icon": "minecraft:blue_dye",
+    "frame": "challenge",
+    "title": "Nothing Was Ever Bigger",
+    "description": "Watch a blue whale through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/blue_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "sperm_whale",
+    "parent": "blue_whale",
+    "icon": "minecraft:ink_sac",
+    "frame": "challenge",
+    "title": "Call Me Ishmael",
+    "description": "Watch a sperm whale through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/sperm_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "orca",
+    "parent": "dolphin",
+    "icon": "minecraft:black_dye",
+    "frame": "goal",
+    "title": "Black and White and Smart All Over",
+    "description": "Watch an orca through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/orca"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "orca_leap",
+    "parent": "orca",
+    "icon": "minecraft:rabbit_foot",
+    "frame": "goal",
+    "title": "The Whole Family Jumps",
+    "description": "See an orca leap",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/orca_leap"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "orca_spy",
+    "parent": "orca",
+    "icon": "minecraft:spyglass",
+    "frame": "challenge",
+    "title": "No, You Look at Me",
+    "description": "See an orca look around with its head out of the water",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/spy_hop"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "reef_shark",
+    "parent": "dolphin",
+    "icon": "minecraft:tube_coral",
+    "frame": "task",
+    "title": "Small Shark, Big Reef",
+    "description": "Watch a reef shark through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/reef_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "great_white",
+    "parent": "reef_shark",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "You're Gonna Need a Bigger Spyglass",
+    "description": "Watch a great white shark through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/great_white_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "hammerhead",
+    "parent": "reef_shark",
+    "icon": "minecraft:mace",
+    "frame": "goal",
+    "title": "Every Problem Looks Like a Nail",
+    "description": "Watch a hammerhead shark through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:iron_ingot",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/hammerhead_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "whale_shark",
+    "parent": "reef_shark",
+    "icon": "minecraft:glowstone_dust",
+    "frame": "goal",
+    "title": "The Gentlest Mouth in the Sea",
+    "description": "Watch a whale shark through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:glowstone_dust",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/whale_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "shark_bite",
+    "parent": "great_white",
+    "icon": "minecraft:bone",
+    "frame": "challenge",
+    "title": "Just a Nibble",
+    "description": "Be bitten by a shark and live",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/shark_bite"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "manta_ray",
+    "parent": "dolphin",
+    "icon": "minecraft:black_carpet",
+    "frame": "goal",
+    "title": "The Flying Carpet",
+    "description": "Watch a manta ray through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_shard",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/manta_ray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "manta_loop",
+    "parent": "manta_ray",
+    "icon": "minecraft:wind_charge",
+    "frame": "goal",
+    "title": "Loop the Loop",
+    "description": "See a manta ray turn a somersault",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_shard",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/manta_loop"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "eagle_ray",
+    "parent": "manta_ray",
+    "icon": "minecraft:white_dye",
+    "frame": "task",
+    "title": "Stars on Its Back",
+    "description": "Watch an eagle ray through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_shard",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/eagle_ray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stingray",
+    "parent": "manta_ray",
+    "icon": "minecraft:sand",
+    "frame": "task",
+    "title": "The Sand Has Eyes",
+    "description": "Watch a stingray through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:sand",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/stingray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "moon_jellyfish",
+    "parent": "dolphin",
+    "icon": "minecraft:light_blue_stained_glass",
+    "frame": "task",
+    "title": "No Brain, No Worries",
+    "description": "Watch a moon jellyfish through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:slime_ball",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/moon_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "stung",
+    "parent": "moon_jellyfish",
+    "icon": "minecraft:poisonous_potato",
+    "frame": "goal",
+    "title": "Look, Don't Touch",
+    "description": "Be stung by a jellyfish or a stingray",
+    "reward": [
+     {
+      "item": "minecraft:milk_bucket",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/stung"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lions_mane",
+    "parent": "moon_jellyfish",
+    "icon": "minecraft:orange_dye",
+    "frame": "goal",
+    "title": "A Very Bad Hair Day",
+    "description": "Watch a lion's mane jellyfish through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:slime_ball",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/lions_mane_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "night_light",
+    "parent": "moon_jellyfish",
+    "icon": "minecraft:glow_ink_sac",
+    "frame": "goal",
+    "title": "Deep Sea Disco",
+    "description": "Watch a night-light jellyfish through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:glow_ink_sac",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/night_light_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seahorse",
+    "parent": "moon_jellyfish",
+    "icon": "minecraft:saddle",
+    "frame": "task",
+    "title": "Too Small to Ride",
+    "description": "Watch a seahorse through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:seagrass",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/seahorse"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seahorse_dance",
+    "parent": "seahorse",
+    "icon": "minecraft:jukebox",
+    "frame": "goal",
+    "title": "Shall We?",
+    "description": "See two seahorses dance with each other",
+    "reward": [
+     {
+      "item": "minecraft:sea_pickle",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/seahorse_dance"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "seahorses_all",
+    "parent": "seahorse",
+    "icon": "minecraft:brain_coral",
+    "frame": "challenge",
+    "title": "The Smallest Stable in the World",
+    "description": "Watch a yellow, an orange, a purple, a pink and a green seahorse through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     },
+     {
+      "item": "minecraft:sea_pickle",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/seahorse_yellow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/seahorse_orange"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/seahorse_purple"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "look/seahorse_pink"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "look/seahorse_green"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     }
+    ]
+   },
+   {
+    "id": "sharks_all",
+    "parent": "great_white",
+    "icon": "minecraft:prismarine",
+    "frame": "challenge",
+    "title": "Fin",
+    "description": "Watch all four sharks through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/great_white_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/hammerhead_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/reef_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/whale_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "whales_all",
+    "parent": "sperm_whale",
+    "icon": "minecraft:nautilus_shell",
+    "frame": "challenge",
+    "title": "All the Giants",
+    "description": "Watch a humpback, a blue, a sperm whale and an orca through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:heart_of_the_sea",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/humpback_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/blue_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/sperm_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/orca"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "sea_all",
+    "parent": "whales_all",
+    "icon": "minecraft:conduit",
+    "frame": "challenge",
+    "title": "Friends in Deep Places",
+    "description": "Watch all fifteen animals of the sea through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 12
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/humpback_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/blue_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/sperm_whale"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/orca"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "spot/great_white_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "spot/hammerhead_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "spot/reef_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     },
+     {
+      "stats": [
+       "spot/whale_shark"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "7_"
+     },
+     {
+      "stats": [
+       "spot/manta_ray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "8_"
+     },
+     {
+      "stats": [
+       "spot/eagle_ray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "9_"
+     },
+     {
+      "stats": [
+       "spot/stingray"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "10_"
+     },
+     {
+      "stats": [
+       "spot/moon_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "11_"
+     },
+     {
+      "stats": [
+       "spot/lions_mane_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "12_"
+     },
+     {
+      "stats": [
+       "spot/night_light_jellyfish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "13_"
+     },
+     {
+      "stats": [
+       "spot/seahorse"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "14_"
+     }
+    ]
+   },
+   {
+    "id": "looks_every",
+    "parent": "looks_nearly",
+    "icon": "minecraft:filled_map",
+    "frame": "challenge",
+    "title": "The Shelf Is Full",
+    "description": "Watch 75 different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 1
+     },
+     {
+      "item": "minecraft:diamond",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 75,
+      "steps": 75,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "ride_pig",
     "parent": null,
     "icon": "minecraft:carrot_on_a_stick",

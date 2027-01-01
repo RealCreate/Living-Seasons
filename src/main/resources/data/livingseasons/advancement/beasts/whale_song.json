@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/humpback_whale","display":{"icon":{"id":"minecraft:note_block"},"title":"The Long, Slow Song","description":"Hear a humpback whale sing","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

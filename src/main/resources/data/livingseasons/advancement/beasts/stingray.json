@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/manta_ray","display":{"icon":{"id":"minecraft:sand"},"title":"The Sand Has Eyes","description":"Watch a stingray through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

@@ -239,6 +239,26 @@ public class WildTest implements FabricClientGameTest {
 		film(context, server, "heron_fly", WildAnimals.HERON, 6.5, 7, 1, 3, 3, a -> a.setFlying(true), (a, t) -> { });
 		film(context, server, "king_sit", WildAnimals.KINGFISHER, 0, 1.8, 0.2, 1, 9, a -> a.setKind(Kingfisher.FISH), (a, t) -> { });
 		film(context, server, "king_fly", WildAnimals.KINGFISHER, 8, 2.6, 0.3, 2, 1, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "sea_humpback", WildAnimals.HUMPBACK_WHALE, 2.5, 26, 1.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_blue", WildAnimals.BLUE_WHALE, 2.5, 32, 1.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_sperm", WildAnimals.SPERM_WHALE, 2.5, 27, 1.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_orca", WildAnimals.ORCA, 3.5, 14, 0.9, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_great", WildAnimals.GREAT_WHITE_SHARK, 3, 12, 0.9, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_hammer", WildAnimals.HAMMERHEAD_SHARK, 3, 9, 0.7, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_reef", WildAnimals.REEF_SHARK, 3, 6, 0.4, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_whale_shark", WildAnimals.WHALE_SHARK, 2, 20, 1.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_manta", WildAnimals.MANTA_RAY, 2.5, 14, 0.6, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_eagle", WildAnimals.EAGLE_RAY, 3, 8, 0.5, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_stingray", WildAnimals.STINGRAY, 1.5, 5, 0.4, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_moon", WildAnimals.MOON_JELLYFISH, 0, 2.5, 0.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_lion", WildAnimals.LIONS_MANE_JELLYFISH, 0, 9, 0.3, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_night", WildAnimals.NIGHT_LIGHT_JELLYFISH, 0, 3, 0.2, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_seahorse", WildAnimals.SEAHORSE, 0, 2.5, 0.4, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "sea_bite", WildAnimals.GREAT_WHITE_SHARK, 3, 9, 0.9, 1, 9, a -> a.act(Shark.BITE, 0), (a, t) -> { });
+		film(context, server, "sea_fluke", WildAnimals.HUMPBACK_WHALE, 2, 26, 1.3, 1, 30, a -> a.act(Whale.FLUKE, 0), (a, t) -> { });
+		film(context, server, "sea_spy", WildAnimals.ORCA, 0, 14, 1, 1, 30, a -> a.act(Whale.SPY, 0), (a, t) -> { });
+		film(context, server, "sea_loop", WildAnimals.MANTA_RAY, 2, 14, 0.6, 4, 14, a -> a.act(Ray.LOOP, 0), (a, t) -> { });
+		film(context, server, "sea_hide", WildAnimals.STINGRAY, 0, 5, 0.4, 1, 20, a -> a.act(Ray.HIDE, 0), (a, t) -> { });
 		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
 	}
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 import build_animals as b
+import sea
 
 ASSETS = Path(__file__).parents[2] / "src/main/resources/assets/livingseasons"
 EGG = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (3, 12), (3, 12), (4, 11), (6, 9)]
@@ -55,6 +56,36 @@ EGGS = {
         ["..kkkkkkkk..", ".kkkwwwwkkk.", "..wwwwwwww..", "..yk.ww.ky..", "..kk.yy.kk..", "....wyyw....", "....wyyw....", ".....yy.....", ".....dd.....", ".....dd.....", "...w....w...", "..w.w..w.w..", "............"]),
     "kingfisher": ("2f9fd6 1f78b8 175789", dict(o="ea7d2c", d="c9601a", k="101216", w="f4f0e6", l="8fd8f2"),
         ["..l..l..l...", "...l..l..l..", "............", ".okk....kko.", ".okk.kk.kko.", ".oo..kk..oo.", ".ww..kk..ww.", "...wwkkww...", "...oodkoo...", "..oooooooo..", "..oooooooo..", "..oooooooo..", "...oooooo..."]),
+    "humpback_whale": ("2c333d 20262f 151a21", dict(w="e9edef", g="b9c2c8", k="0a0c0f", b="6d7b88", d="8e99a2"),
+        ["....b.b.....", "..b......b..", "............", "............", ".k........k.", "............", "wwwwwwwwwwww", "dwdwdwdwdwdw", "wdwdwdwdwdwd", "dwdwdwdwdwdw", "wdwdwdwdwdwd", ".wdwdwdwdwd.", "..wwwwwwww.."]),
+    "blue_whale": ("7fa3bd 5f86a3 426480", dict(l="a9c6d8", k="10171e", d="4d7190", w="c9d8e0"),
+        ["..l....l....", ".....l....l.", ".l.......l..", "....l..l....", "............", ".k........k.", "dddddddddddd", "............", "wlwlwlwlwlwl", "lwlwlwlwlwlw", "wlwlwlwlwlwl", ".lwlwlwlwlw.", "..wwwwwwww.."]),
+    "sperm_whale": ("6b6660 524e49 383531", dict(k="0f0e0d", w="d9d4cb", l="8b857d", r="c79a92"),
+        ["............", "..l.....l...", "......l.....", "............", "...l........", ".........l..", "............", ".k........k.", "............", "....wwww....", "...wrrrrw...", "...wrrrrw...", "....wwww...."]),
+    "orca": ("23262c 191b20 101216", dict(w="f7f8f8", k="050607", r="d98f8f", g="6a7078"),
+        ["............", "............", "............", "www......www", ".www....www.", "..k......k..", "............", "............", "...wwwwww...", "..wrrrrrrw..", "..wwwwwwww..", "..wwwwwwww..", "...wwwwww..."]),
+    "great_white_shark": ("8c98a1 707c86 525c65", dict(w="f3f4f2", k="08090b", r="b8433f", d="5f6a73", m="6b1f22"),
+        ["............", "............", "..d......d..", "............", ".kk......kk.", ".kk......kk.", "............", "..wrrrrrrw..", ".wrwmwmwmrw.", ".wrmmmmmmrw.", ".wrwmwmwmrw.", "..wrrrrrrw..", "...wwwwww..."]),
+    "hammerhead_shark": ("a08c6a 85734f 64563a", dict(k="0d0c0a", d="5a4c33", w="efe9da", y="e6d9a8"),
+        ["............", "............", "dddddddddddd", "dddddddddddd", "yk........ky", "yk........ky", "dddddddddddd", "....d..d....", "............", "...wwwwww...", "..wwkkkkww..", "..wwwwwwww..", "...wwwwww..."]),
+    "reef_shark": ("b7a685 9a8a6b 776a50", dict(k="141517", w="f1efe8", y="e9e0c0"),
+        [".....kk.....", "....kkkk....", "....kkkk....", "............", "..yk....ky..", "..yk....ky..", "............", "............", "..wwwwwwww..", "..wwkkkkww..", "..wwwwwwww..", "k.wwwwwwww.k", "kk.wwwwww.kk"]),
+    "whale_shark": ("4b6680 38506a 263a50", dict(w="eef3f5", k="0a0f14", l="8fa9bd"),
+        ["...w..w..w..", ".w..w..w..w.", "...w..w..w..", ".w..w..w..w.", "...w..w..w..", ".w..w..w..w.", "k..........k", "............", "kkkkkkkkkkkk", "llllllllllll", "wwwwwwwwwwww", ".wwwwwwwwww.", "..wwwwwwww.."]),
+    "manta_ray": ("39414f 2a303c 1b202a", dict(w="e9edf0", k="0a0c10", l="aab4bf"),
+        ["............", ".w........w.", ".ww......ww.", "..ww....ww..", "............", "............", "..kk....kk..", "..kk....kk..", "k..........k", "kkllllllllkk", "kwwwwwwwwwwk", ".wwwwwwwwww.", "..wwwwwwww.."]),
+    "eagle_ray": ("3a4a6e 2b3956 1c273d", dict(w="eef1f4", k="0b0e15"),
+        [".w..w..w..w.", "...w..w..w..", ".w..w..w..w.", "...w..w..w..", ".w........w.", "..k......k..", "..k......k..", "....wwww....", "...wwwwww...", "...wwkkww...", "....wwww....", ".....ww.....", "............"]),
+    "stingray": ("d8bd8a bda06b 94794b", dict(b="3f8fe0", k="15110b", l="ecd9b0", d="8a7047"),
+        ["............", "..b......b..", ".....b......", ".b........b.", "...kk..kk...", "...kk..kk...", ".........b..", ".b..b.......", "......b...b.", "..b.........", ".....dd..b..", "..b..dd.....", ".....dd....."]),
+    "moon_jellyfish": ("eaf4fb c6dbea 97b4cb", dict(p="d8a6d6", w="ffffff", l="b3cde0", d="7fa0ba"),
+        ["............", "............", "...pp..pp...", "..p..pp..p..", "..p..pp..p..", "...pp..pp...", "............", "wwwwwwwwwwww", "............", ".d..d..d..d.", ".d..d..d..d.", "..d..dd..d..", "..d..dd..d.."]),
+    "lions_mane_jellyfish": ("d9753a bb5526 8a3817", dict(y="f0b35e", d="7a2d12", l="e99552", k="5d200c"),
+        ["............", "...l....l...", "............", ".l...ll...l.", "............", "yyyyyyyyyyyy", "kdkdkdkdkdkd", "yd.dy.yd.dyd", ".d.dy.yd.dy.", "yd.dy.yd.d.d", ".dy.dy.dy.d.", ".dy.dy.dy.d.", "..y.dy.dy..."]),
+    "night_light_jellyfish": ("f08ae6 cf55cf 8f2f9b", dict(w="fff0ff", y="ffd6fa", d="6f1f80", l="ffb5f6"),
+        ["....wwww....", "..ww....ww..", "..w......w..", ".....yy.....", "....yyyy....", ".....yy.....", "llllllllllll", ".d..d..d..d.", ".l..l..l..l.", ".d..d..d..d.", "..l..ll..l..", "..d..dd..d..", "..l..ll..l.."]),
+    "seahorse": ("f6c445 dd9c2b a86d17", dict(k="17110a", l="ffe38f", d="99600f", o="e07f22"),
+        [".d..d.......", ".dd.dd......", "............", "............", "..kk........", "..kk...ddddd", ".......ddddd", "............", "ooooooo.....", ".....o.o....", "ooooooo.oo..", ".....o.o....", "ooooooo....."]),
 }
 
 
@@ -80,12 +111,16 @@ def egg(name, fur, colours, face):
 
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)
-    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher):
+    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher, *sea.ALL):
         f(t)
     skins = ASSETS / "textures/entity/wild"
     skins.mkdir(parents=True, exist_ok=True)
     for p in sorted(t.glob("*.png")):
         shutil.copy(p, skins / p.name)
+        if "_jelly" in p.name: # light shines through
+            im = Image.open(p).convert("RGBA")
+            im.putalpha(im.getchannel("A").point(lambda a: a * (225 if p.name.startswith("lion") else 190) // 255))
+            im.save(skins / p.name)
     for p in sorted(t.glob("*.json")):
         shutil.copy(p, ASSETS / f"creatures/wild_{p.name}")
 for name, (fur, colours, face) in EGGS.items():

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/seahorse","display":{"icon":{"id":"minecraft:jukebox"},"title":"Shall We?","description":"See two seahorses dance with each other","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -382,7 +382,7 @@ def reef_shark(folder):
         if p.down or p.y < 9.8 + .8 * soft(0, 0, p.z, 1.6, 7) and "dorsal" not in k and k != "caudal":
             return p.fur(*white)
         return p.fur(*back, bias=(p.y - 12) * .05)
-    a.save(folder, paint, ["", "_white"])
+    a.save(folder, paint, ["", "_silver"])
 
 
 def whale_shark(folder):

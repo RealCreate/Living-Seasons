@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/reef_shark","display":{"icon":{"id":"minecraft:iron_sword"},"title":"You're Gonna Need a Bigger Spyglass","description":"Watch a great white shark through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

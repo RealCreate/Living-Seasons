@@ -53,6 +53,7 @@ final class Look {
 		context.waitTicks(200);
 		cold();
 		river();
+		sea();
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
 			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
 			add(WildAnimals.DEER, -2.2, -1.5, 110, a -> {
@@ -432,6 +433,204 @@ final class Look {
 			}
 		});
 		clearing = false;
+	}
+
+	private static final int OPEN = 0, FLOOR = 1, TOP = 2;
+
+	private void sea() {
+		var warm = List.of(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+		var mild = List.of(net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_OCEAN);
+		water("sea_humpback", mild, "winter 4", 6000, 20, OPEN, 19, 1, () -> {
+			swim(WildAnimals.HUMPBACK_WHALE, 0, -2, -1, 55, a -> { });
+			swim(WildAnimals.HUMPBACK_WHALE, 3.5, 1.5, 3, 55, a -> a.setAge(-20000));
+		});
+		water("sea_blue", mild, "summer 4", 6000, 24, OPEN, 24, 1, () -> swim(WildAnimals.BLUE_WHALE, 0, -2, 0, 55, a -> { }));
+		water("sea_sperm", mild, "summer 4", 6000, 24, OPEN, 20, 0, () -> {
+			swim(WildAnimals.SPERM_WHALE, 2, -2, 1, 50, a -> { });
+			swim(WildAnimals.SPERM_WHALE, -4, -9, -3, 60, a -> a.setCoat(1));
+		});
+		water("sea_orcas", mild, "summer 4", 6000, 18, OPEN, 13, 1, () -> {
+			swim(WildAnimals.ORCA, 2.5, 0, 0.5, 55, a -> { });
+			swim(WildAnimals.ORCA, -2, -2, -0.5, 60, a -> a.setKind(Whale.COW));
+			swim(WildAnimals.ORCA, -2.5, 1.5, 1.6, 60, a -> a.setAge(-20000));
+			swim(WildAnimals.ORCA, 0, -7, 2, 50, a -> {
+				a.setKind(Whale.COW);
+				a.setCoat(1);
+			});
+		});
+		water("sea_great_white", mild, "summer 4", 6000, 16, OPEN, 9, 0.5, () -> {
+			swim(WildAnimals.GREAT_WHITE_SHARK, 0.5, 0, 0, 40, a -> { });
+			swim(WildAnimals.GREAT_WHITE_SHARK, -4, -7, 1, 60, a -> a.setCoat(2));
+		});
+		water("sea_hammerheads", warm, "summer 4", 6000, 10, OPEN, 8, 0.5, () -> {
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				swim(WildAnimals.HAMMERHEAD_SHARK, 2.4 - i * 2.4, -1.5 * i, 0.9 * i - 0.5, 50, a -> a.setCoat(n % 2));
+			}
+		});
+		water("sea_reef", warm, "summer 4", 6000, 8, FLOOR, 7, 2, () -> {
+			swim(WildAnimals.REEF_SHARK, 1.2, 0.5, 1.6, 55, a -> { });
+			swim(WildAnimals.REEF_SHARK, -1.6, -1, 1, 70, a -> a.setCoat(1));
+			swim(WildAnimals.EAGLE_RAY, -0.5, -2.5, 3, 40, a -> { });
+		});
+		water("sea_whale_shark", warm, "summer 4", 6000, 12, OPEN, 15, 0.5, () -> swim(WildAnimals.WHALE_SHARK, 0, 0, -0.5, 50, a -> { }));
+		water("sea_mantas", warm, "summer 4", 6000, 12, OPEN, 11, -1.5, () -> {
+			swim(WildAnimals.MANTA_RAY, 1.6, 0, 0.6, 40, a -> { });
+			swim(WildAnimals.MANTA_RAY, -3, -4, 1.5, 55, a -> a.setCoat(1));
+		});
+		water("sea_stingrays", warm, "summer 4", 6000, 6, FLOOR, 5, 2.4, () -> {
+			swim(WildAnimals.STINGRAY, 1, 0, 0.5, 40, a -> { });
+			swim(WildAnimals.STINGRAY, -1.2, 0.2, 0, 70, a -> {
+				a.setCoat(1);
+				a.act(Ray.HIDE, 0);
+			});
+		});
+		water("sea_jellyfish", mild, "summer 4", 6000, 14, OPEN, 6, 0, () -> {
+			swim(WildAnimals.LIONS_MANE_JELLYFISH, 1, -0.5, 0.4, 20, a -> { });
+			double[][] at = {{-1.6, 0.5, 0.6}, {-2.6, -1, -0.4}, {-0.7, 1, -0.9}, {2.8, 0, -0.6}};
+			for (int i = 0; i < 4; i++) {
+				int n = i;
+				swim(WildAnimals.MOON_JELLYFISH, at[i][0], at[i][1], at[i][2], 0, a -> a.setCoat(n % 2));
+			}
+		});
+		water("sea_night", mild, "summer 4", 18000, 14, OPEN, 5, 0, () -> {
+			double[][] at = {{-1.6, 0.5, 0.3}, {-2.4, -2, -0.9}, {-0.5, 0.8, -0.9}, {1.7, 0, -0.5}, {0.8, -1, 0.9}, {2.6, -3, 0.9}};
+			for (int i = 0; i < 6; i++) {
+				int n = i;
+				swim(WildAnimals.NIGHT_LIGHT_JELLYFISH, at[i][0], at[i][1], at[i][2], 0, a -> a.setCoat(n % 3 == 2 ? 1 : 0));
+			}
+		});
+		water("sea_seahorses", warm, "summer 4", 6000, 6, FLOOR, 3.4, 0.9, () -> {
+			for (int i = 0; i < 6; i++) {
+				int n = i;
+				swim(WildAnimals.SEAHORSE, 1.55 - i * 0.62, -0.5 * (i % 2), 0.25, i % 2 == 0 ? 60 : -60, a -> {
+					a.setCoat(n);
+					if (n > 3) {
+						a.act(Seahorse.HOLD, 0);
+					}
+				});
+			}
+		});
+		// These do it by themselves.
+		live("sea_breach", mild, "winter 4", 20, WildAnimals.HUMPBACK_WHALE, 26, 5, w -> w.leapIn(1), w -> w.stage() == Whale.Stage.AIR && w.getDeltaMovement().y < 0.16);
+		live("sea_leap", mild, "summer 4", 18, WildAnimals.ORCA, 15, 3, w -> w.leapIn(1), w -> w.stage() == Whale.Stage.AIR && w.getDeltaMovement().y < 0.1);
+		live("sea_blow", mild, "summer 4", 22, WildAnimals.BLUE_WHALE, 26, 6, w -> w.breatheIn(1), w -> w.act() == Whale.BLOW && w.motion != null && (w.tickCount & 1) == 0 && w.actLeft() < 9);
+		live("sea_fluke", mild, "summer 4", 22, WildAnimals.HUMPBACK_WHALE, 20, 4, w -> w.breatheIn(1), w -> w.act() == Whale.FLUKE && w.actLeft() < 42);
+		live("sea_spy", mild, "summer 4", 18, WildAnimals.ORCA, 10, 2, w -> w.breatheIn(1), w -> w.act() == Whale.SPY && w.actLeft() < 60);
+	}
+
+	/** A picture in the sea: in the open water, over the ground, or at the surface. */
+	private void water(String name, List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> where, String season, int time, int deep, int mode, double far, double up, Runnable set) {
+		if (!name.matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("season set " + season, "time set " + time, "kill @e[type=!player]");
+		place(where, deep, mode, far);
+		set.run();
+		Vec3 middle = Vec3.atCenterOf(spot);
+		hold(90, p -> look(p, middle.add(front.scale(far)).add(0, up, 0), middle.add(0, mode == FLOOR ? 0.4 : 0, 0)));
+		context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name).withSize(WIDE, HIGH));
+		clear();
+	}
+
+	private BlockPos sea;
+	private List<?> seaOf;
+
+	private void place(List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> where, int deep, int mode, double far) {
+		if (seaOf != where) {
+			seaOf = where;
+			sea = WildTest.on(server, p -> {
+				var found = p.level().findClosestBiome3d(b -> where.stream().anyMatch(b::is), p.blockPosition(), 6400, 64, 64);
+				WildTest.check(found != null, "no " + where);
+				return found.getFirst();
+			});
+		}
+		go(sea, 12);
+		context.waitTicks(60);
+		boolean ok = WildTest.on(server, p -> {
+			var random = net.minecraft.util.RandomSource.create(5);
+			var level = p.level();
+			double most = -1e9;
+			for (int i = 0; i < 4000; i++) {
+				int x = sea.getX() + random.nextInt(161) - 80, z = sea.getZ() + random.nextInt(161) - 80;
+				SeaAnimal.Water w = SeaAnimal.water(level, x, z);
+				if (w == null || w.deep() < deep) {
+					continue;
+				}
+				double turn = random.nextInt(8) * Math.PI / 4, score = mode == FLOOR ? -Math.abs(w.deep() - 11) * 0.4 : -Math.abs(w.deep() - deep - 4) * 0.1;
+				Vec3 f = new Vec3(Math.cos(turn), 0, Math.sin(turn));
+				int y = mode == FLOOR ? w.bottom() : mode == TOP ? (int) w.surface() : (int) w.surface() - Math.min(10, deep / 2);
+				for (double d = -12; d <= far + 2; d += 2) {
+					for (int side = -6; side <= 6; side += 3) {
+						SeaAnimal.Water q = SeaAnimal.water(level, (int) Math.floor(x + f.x * d - f.z * side * 0.8), (int) Math.floor(z + f.z * d + f.x * side * 0.8));
+						score -= q == null ? 20 : mode == FLOOR ? d > -5 ? Math.abs(q.bottom() - y) * (d > 0 ? 1.2 : 0.4) : 0 : Math.max(0, q.bottom() + 4 - y) * 2;
+					}
+				}
+				if (score > most) {
+					most = score;
+					spot = new BlockPos(x, y, z);
+					front = f;
+					left = new Vec3(f.z, 0, -f.x);
+				}
+			}
+			WildTest.log("sea spot " + spot + " " + most);
+			return most > -1e9;
+		});
+		WildTest.check(ok, "nowhere deep enough");
+	}
+
+	private void swim(EntityType<? extends WildAnimal> type, double side, double near, double high, float turn, Consumer<WildAnimal> set) {
+		WildTest.on(server, p -> {
+			WildAnimal a = type.create(p.level(), EntitySpawnReason.EVENT);
+			a.setNoAi(true);
+			set.accept(a);
+			Vec3 v = Vec3.atCenterOf(spot).add(left.scale(-side)).add(front.scale(near));
+			a.snapTo(v.x, v.y + high - a.getBbHeight() / 2, v.z, 0, 0);
+			face(a, turn);
+			a.setPersistenceRequired();
+			p.level().addFreshEntity(a);
+			cast.add(a);
+			return 0;
+		});
+	}
+
+	/** One that lives, seen from above the water when it does something. */
+	private void live(String name, List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>> where, String season, int deep, EntityType<Whale> type, double far, double up, Consumer<Whale> start, java.util.function.Predicate<Whale> now) {
+		if (!name.matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("season set " + season, "time set 2200", "kill @e[type=!player]");
+		place(where, deep, OPEN, far);
+		double top = WildTest.on(server, p -> SeaAnimal.water(p.level(), spot.getX(), spot.getZ()).surface());
+		swim(type, 0, 0, 0, 70, a -> { });
+		Whale w = (Whale) cast.getFirst();
+		WildTest.on(server, p -> {
+			w.setNoAi(false);
+			start.accept(w);
+			return 0;
+		});
+		for (int i = 0; i < 1600; i++) {
+			int n = i;
+			boolean done = WildTest.on(server, p -> {
+				if (n % 500 == 499 && w.stage() == Whale.Stage.SWIM) {
+					start.accept(w);
+				}
+				Vec3 m = w.position();
+				Vec3 beside = new Vec3(-w.forward().z, 0, w.forward().x);
+				if (beside.dot(front) < 0) {
+					beside = beside.scale(-1);
+				}
+				look(p, new Vec3(m.x, top, m.z).add(beside.scale(far)).add(0, up, 0), new Vec3(m.x, Math.max(m.y + 1, top), m.z));
+				return now.test(w);
+			});
+			context.waitTick();
+			if (done) {
+				context.takeScreenshot(TestScreenshotOptions.of("wild_look_" + name).withSize(WIDE, HIGH));
+				clear();
+				return;
+			}
+		}
+		WildTest.check(false, name + " never happened: " + w.stage() + w.position());
 	}
 
 	/** A picture every tick. The camera stays, and turns after the first of the cast. */
