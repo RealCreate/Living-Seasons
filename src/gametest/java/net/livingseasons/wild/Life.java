@@ -56,6 +56,13 @@ final class Life {
 		scene("penguins", this::penguins);
 		scene("seals", this::seals);
 		scene("puffins", this::puffins);
+		scene("crocodile", this::crocodile);
+		scene("otter", this::otter);
+		scene("beaver", this::beaver);
+		scene("ducks", this::ducks);
+		scene("swans", this::swans);
+		scene("heron", this::heron);
+		scene("kingfisher", this::kingfisher);
 		WildTest.check(failed.isEmpty(), "failed: " + failed);
 	}
 
@@ -390,6 +397,177 @@ final class Life {
 		until("dives", 400, () -> where(a), () -> a.isDiving() && a.getY() < -61.8);
 		until("brings fish home", 3000, () -> where(a), () -> a.hasFish() && !a.isInWater() && !a.isFlying() && a.onGround());
 		until("hands it over", 1200, () -> where(a), () -> !a.hasFish());
+		land();
+	}
+
+	/** A lake beside grass, with a shallow edge. */
+	private void lake() {
+		sea();
+		cmd("season set summer 3", "fill 0 -61 -15 16 -61 15 grass_block", "fill -3 -62 -15 -1 -62 15 dirt");
+	}
+
+	private void crocodile() {
+		lake();
+		Crocodile c = spawn(WildAnimals.CROCODILE, 8.5, Y, 0.5);
+		until("basks", 1500, () -> where(c), () -> c.act() == Crocodile.GAPE);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+			put(c.position().add(4.6, 0, 0));
+		});
+		until("hisses", 60, () -> where(c), () -> c.act() == Crocodile.HISS);
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() == 20, "bites from far away");
+			put(c.position().add(2.4, 0, 0));
+		});
+		until("bites", 200, () -> where(c), () -> bot.player().getHealth() < 20);
+		server.runOnServer(s -> {
+			bot.player().setHealth(20);
+			c.setPersistenceRequired();
+			put(c.position().add(2.4, 0, 0));
+		});
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() == 20, "bites the one who fed it");
+			away();
+			c.discard();
+		});
+		Crocodile w = spawn(WildAnimals.CROCODILE, -7.5, -61.5, -8.5);
+		context.waitTicks(60);
+		server.runOnServer(s -> WildTest.check(w.isDiving() && w.getY() > -62.6, "does not float: " + where(w)));
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+		});
+		until("stalks and bites a swimmer", 900, () -> where(w), () -> {
+			if (w.distanceToSqr(-8, -61.5, 4) > 1) {
+				put(new Vec3(-8, -61.5, 4));
+			}
+			return bot.player().getHealth() < 20;
+		});
+		server.runOnServer(s -> away());
+		until("comes ashore", 4000, () -> where(w) + " " + w.trip(), () -> !w.isInWater() && w.onGround() && w.getX() > -0.4);
+		land();
+	}
+
+	private void otter() {
+		lake();
+		Otter o = spawn(WildAnimals.OTTER, 6.5, Y, 0.5);
+		until("stands up", 1500, () -> where(o), () -> o.act() == Otter.STAND);
+		server.runOnServer(s -> put(new Vec3(14.5, Y, -14))); // or the fish leave the world
+		cmd("summon cod -8 -62 0", "summon cod -6 -62 4", "summon cod -9 -62 -5");
+		server.runOnServer(s -> o.toSea(0));
+		until("dives", 900, () -> where(o), o::isDiving);
+		until("catches a fish and floats", 2500, () -> where(o) + " fish " + o.hasFish() + " left " + level.getEntitiesOfClass(net.minecraft.world.entity.animal.fish.AbstractFish.class, new AABB(BlockPos.ZERO).inflate(60)).stream().map(Object::toString).toList(), () -> o.hasFish() && o.act() == Otter.FLOAT && o.getY() > -60.7);
+		context.waitTicks(40);
+		server.runOnServer(s -> WildTest.check(o.getY() > -60.7 && o.getY() < -60.2, "floats too low or high: " + where(o)));
+		until("has eaten it", 600, () -> where(o), () -> !o.hasFish());
+		until("comes home", 4000, () -> where(o) + " " + o.trip(), () -> !o.isInWater() && o.onGround());
+		server.runOnServer(s -> WildTest.check(o.getHealth() == o.getMaxHealth(), "hurt"));
+		land();
+	}
+
+	private void beaver() {
+		lake();
+		tree(6, 3, "birch");
+		Beaver b = spawn(WildAnimals.BEAVER, 4.5, Y, 0.5);
+		until("gnaws at the tree", 2500, () -> where(b), () -> b.act() == Beaver.GNAW);
+		until("has a stick", 600, () -> where(b), b::hasStick);
+		until("takes it into the water", 1500, () -> where(b), () -> b.isDiving() && b.hasStick());
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setSprinting(true);
+			WildTest.check(level.getBlockState(new BlockPos(6, Y, 3)).is(Blocks.BIRCH_LOG), "the tree is gone");
+		});
+		until("slaps the water", 400, () -> where(b), () -> {
+			bot.player().setSprinting(true);
+			put(new Vec3(1.5, Y, Math.clamp(b.getZ(), -14, 14)));
+			if (b.getX() < -6) {
+				b.setPos(-4.5, b.getY(), b.getZ());
+			}
+			return b.act() == Beaver.SLAP;
+		});
+		server.runOnServer(s -> {
+			bot.player().setSprinting(false);
+			away();
+		});
+		until("comes home", 4500, () -> where(b) + " " + b.trip(), () -> !b.isInWater() && b.onGround());
+		land();
+	}
+
+	private void ducks() {
+		lake();
+		Duck hen = spawn(WildAnimals.DUCK, -7.5, -60.3, 0.5), small = spawn(WildAnimals.DUCK, -6.5, -60.3, 1.5);
+		server.runOnServer(s -> {
+			hen.setKind(Duck.HEN);
+			small.setAge(-20000);
+		});
+		context.waitTicks(40);
+		server.runOnServer(s -> WildTest.check(hen.getY() > -60.45 && hen.getY() < -60, "does not lie on the water: " + where(hen)));
+		boolean[] did = new boolean[4];
+		double[] way = {0};
+		Vec3[] was = {null};
+		until("swims, tips over and preens", 3000, () -> where(hen) + " " + java.util.Arrays.toString(did) + way[0], () -> {
+			did[hen.act()] = true;
+			way[0] += was[0] == null || hen.isFlying() ? 0 : was[0].distanceTo(hen.position());
+			was[0] = hen.position();
+			return did[1] && did[2] && way[0] > 8;
+		});
+		until("the duckling is with her", 900, () -> where(hen) + ", " + where(small), () -> hen.distanceToSqr(small) < 4 && hen.isInWater() && small.isInWater());
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(hen.position().add(-3, 0, 0));
+		});
+		until("flies up", 60, () -> where(hen), hen::isFlying);
+		server.runOnServer(s -> away());
+		until("lands", 900, () -> where(hen), () -> !hen.isFlying());
+		server.runOnServer(s -> WildTest.check(!small.isFlying() && small.getHealth() == small.getMaxHealth(), "the duckling " + where(small)));
+		land();
+	}
+
+	private void swans() {
+		lake();
+		Swan a = spawn(WildAnimals.SWAN, -7.5, -60.3, 0.5), small = spawn(WildAnimals.SWAN, -6.5, -60.3, 1.5);
+		server.runOnServer(s -> small.setAge(-20000));
+		until("dips its neck", 3000, () -> where(a), () -> a.act() == Swan.DIP);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(a.position().add(5, 0, 0));
+		});
+		until("raises its wings at who comes close", 200, () -> where(a), () -> a.act() == Swan.PROUD && !a.isFlying());
+		server.runOnServer(s -> away());
+		until("goes ashore or flies", 6000, () -> where(a), () -> a.isFlying());
+		land();
+	}
+
+	private void heron() {
+		lake();
+		Heron h = spawn(WildAnimals.HERON, 9.5, Y, 0.5);
+		until("wades in shallow water", 3500, () -> where(h), () -> h.isInWater() && !h.isFlying() && h.onGround());
+		until("strikes", 4000, () -> where(h), () -> h.act() == Heron.STRIKE);
+		until("has a fish", 4000, () -> where(h), h::hasFish);
+		until("swallows it", 200, () -> where(h), () -> !h.hasFish());
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(h.position().add(4, 1, 0));
+		});
+		until("flies off", 60, () -> where(h), h::isFlying);
+		server.runOnServer(s -> away());
+		until("lands", 1200, () -> where(h), () -> !h.isFlying());
+		land();
+	}
+
+	private void kingfisher() {
+		lake();
+		tree(2, 0, "oak");
+		Kingfisher k = spawn(WildAnimals.KINGFISHER, 2.5, -51.9, 0.5);
+		until("dives", 3000, () -> where(k), k::isInWater);
+		until("is back on a branch", 400, () -> where(k), () -> !k.isInWater() && !k.isFlying() && k.onGround());
+		until("brings a fish", 6000, () -> where(k), () -> k.hasFish() && !k.isFlying() && k.onGround() && k.act() == Kingfisher.BEAT);
+		until("eats it", 200, () -> where(k), () -> !k.hasFish());
+		server.runOnServer(s -> WildTest.check(k.getHealth() == k.getMaxHealth(), "hurt"));
 		land();
 	}
 

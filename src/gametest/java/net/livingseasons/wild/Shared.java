@@ -19,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Two players on a real server in the woods: who they see, what they hear, and what it costs. */
 final class Shared {
-	/** LS_SCENE=cold: by a cold sea instead of in the woods. */
-	private static final boolean COLD = WildTest.SCENES.equals("cold");
+	/** LS_SCENE=cold: by a cold sea instead of in the woods, and river: at a river. */
+	private static final boolean RIVER = WildTest.SCENES.equals("river"), COLD = WildTest.SCENES.equals("cold");
 	private final ClientGameTestContext context;
 	private final Map<String, Integer> heard = new ConcurrentHashMap<>();
 
@@ -44,7 +44,7 @@ final class Shared {
 			// Never waits for the land on the server's own thread: far away it can take a minute until all roads are planned.
 			BlockPos at = server.computeOnServer(s -> {
 				var me = s.getPlayerList().getPlayers().getFirst();
-				BlockPos p = s.overworld().findClosestBiome3d(b -> COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
+				BlockPos p = s.overworld().findClosestBiome3d(b -> RIVER ? b.is(Biomes.RIVER) : COLD ? b.is(Biomes.SNOWY_BEACH) || b.is(Biomes.FROZEN_OCEAN) : b.is(Biomes.FOREST) || b.is(Biomes.FLOWER_FOREST), me.blockPosition(), 6000, 32, 64).getFirst();
 				me.getAbilities().flying = true;
 				me.onUpdateAbilities();
 				me.teleportTo(s.overworld(), p.getX() + 0.5, 140, p.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
@@ -87,7 +87,7 @@ final class Shared {
 			heard.clear();
 			context.waitTicks(600);
 			WildTest.log("a winter day: " + heard);
-			WildTest.check(COLD || spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
+			WildTest.check(COLD || RIVER || spring >= 8 && spring > songs(), "songs: " + spring + " and " + songs());
 			server.runCommand("time set 16000");
 			context.waitTicks(20);
 			heard.clear();

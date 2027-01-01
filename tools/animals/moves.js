@@ -282,3 +282,110 @@ export function snowySit(a, t, o = {}) {
 	a.both((s, k) => { a.turn(s + '_leg', -.75 * hoot); a.turn(s + '_fold', 0, 0, -k * .12 * hoot); });
 }
 export const snowyFly = (a, t, beat, rate = 2.1, pitch = 0) => owlFly(a, t, beat, rate, pitch);
+
+// Crocodile
+/** A wave runs from the shoulders to the end of the tail. */
+const crocTail = (a, w, k, base = 0) => { for (let i = 0; i < 5; i++) a.turn('tail_' + i, base, k * (.55 + .16 * i) * sin(w - .55 * i)); };
+export function crocWalk(a, t, speed = .8) {
+	a.reset(); const c = mix(1.25, .5, clamp((speed - .8) / 3.4)), w = t / c * 2 * PI, run = clamp((speed - .8) / 3.4);
+	a.move('body', .5 * sin(w), -1.1 - .6 * run + .25 * sin(w * 2)); a.turn('body', -.02, .1 * sin(w), .05 * sin(w - .5)); a.turn('chest', 0, -.16 * sin(w)); a.turn('neck', 0, -.06 * sin(w)); a.turn('head', -.05, .08 * sin(w)); crocTail(a, w - 1, .3, -.03);
+	a.turn('tail_0', .1); a.gait(t, speed, { cycle: c, duty: mix(.68, .52, run), lift: 1.7, phases: [0, .5, .5, 0] });
+}
+export function crocLie(a, t, o = {}) {
+	a.reset(); const gape = o.gape || 0, hiss = o.hiss || 0, b = 1 + .014 * sin(t * 1.1); a.move('body', 0, 2.1 - .9 * hiss); a.p.body.scale.set(b, b, 1); a.turn('chest', -.05 * gape - .1 * hiss); a.turn('neck', -.06 * gape - .08 * hiss, .1 * glance(t, .12, 2)); a.turn('head', -.34 * gape - .14 * hiss, .16 * glance(t, .12, 2)); a.turn('jaw', .42 * gape + .3 * hiss + .03 * hiss * sin(t * 30));
+	for (let i = 0; i < 5; i++) a.turn('tail_' + i, i ? 0 : -.05, .09 + .05 * sin(t * .5 - i * .7) + hiss * .2 * sin(t * 5 - i * .8)); a.both((s, k) => { a.turn(s + '_eye', 0); });
+	const y = 2.1; a.both((s, k) => { for (const l of ['front', 'hind']) { const [x, fy, z] = a.stand(s + '_' + l); a.foot(s + '_' + l, x + k * 1.5 * (1 - hiss), fy, z + (l === 'front' ? .6 : 1.6), 0, l === 'front'); } });
+}
+/** Out of the water in one bound, and the jaws shut. u from 0 to 1. */
+export function crocSnap(a, t, u) {
+	a.reset(); const open = hold(u, .05, .3, .5, .58), up = hold(u, .1, .42, .62, .95); a.move('body', 0, 1.6 - 1.4 * up, -4 * up); a.turn('body', -.3 * up); a.turn('chest', -.16 * up); a.turn('neck', -.1 * up, .3 * sin(u * 26) * hold(u, .58, .64, .9, 1)); a.turn('head', -.5 * open - .05 * up); a.turn('jaw', .62 * open); crocTail(a, u * 9, .3); a.turn('tail_0', .22 * up); a.plant();
+}
+/** Legs along the body, all the work is done by the tail. float 1: only eyes and nose above the water. */
+export function crocSwim(a, t, speed = 1, climb = 0) {
+	a.reset(); const w = t * (1.6 + 3.2 * speed), k = .35 + .65 * speed; a.move('body', 0, -1 + .2 * sin(t)); a.turn('body', -climb, .05 * sin(w) * k); a.turn('chest', 0, -.07 * sin(w + .6) * k); a.turn('head', -.03, -.05 * sin(w + 1) * k); crocTail(a, w - .7, .5 * k);
+	a.both((s, q) => { a.turn(s + '_front', 1.25, 0, -q * .28); a.turn(s + '_front_low', .15); a.turn(s + '_front_foot', 1.0); a.turn(s + '_hind', 1.3, 0, -q * .22); a.turn(s + '_hind_low', .1); a.turn(s + '_hind_foot', 1.1); });
+}
+
+// Otter
+const otterTail = (a, w, k, base = 0) => { for (let i = 0; i < 3; i++) a.turn('tail_' + i, base + k * sin(w - .8 * i), .14 * k * sin(w * .5 - i)); };
+export function otterStand(a, t, o = {}) {
+	a.reset(); const up = o.up || 0, n = glance(t, .6, 3); breath(a, t * 1.6, 1.5); a.p.fish.visible = !!o.fish; a.move('body', 0, .2 - 1.6 * up, 2.4 * up); a.turn('body', -1.08 * up); a.turn('chest', -.16 * up); a.turn('neck', .34 * up); a.turn('head', .86 * up + .1 * sin(t * 1.3), .7 * n, .15 * n); a.turn('tail_0', 1.3 * up); a.turn('tail_1', -.15 * up); otterTail(a, t * 1.4, .07, 0); whiskers(a, t);
+	a.plant(); if (up > .02) a.both((s, q) => { const f = s + '_front', g = ease(up, .05, .6); a.p[f].rotation.x = mix(a.p[f].rotation.x, .5, g); a.p[f + '_low'].rotation.x = mix(a.p[f + '_low'].rotation.x, -.6, g); a.p[f + '_foot'].rotation.x = mix(a.p[f + '_foot'].rotation.x, .8, g); });
+}
+/** An arched back that closes and stretches, as all weasels run. */
+export function otterRun(a, t, speed = 3.4) {
+	a.reset(); const k = clamp((speed - .8) / 2.2), c = mix(.62, .44, k), w = t / c * 2 * PI; a.p.fish.visible = false;
+	a.move('body', 0, -.4 - 1.5 * k * Math.max(0, sin(w - .9)) + .2 * sin(w * 2) * (1 - k), 0); a.turn('body', -.26 * k * sin(w - .2) + .05, .08 * (1 - k) * sin(w)); a.turn('chest', .42 * k * cos(w - .4) + .06, -.12 * (1 - k) * sin(w)); a.turn('neck', -.18 * k * cos(w - .4)); a.turn('head', -.16 * k * cos(w - .5) + .16 * k * sin(w - .2)); otterTail(a, w - .8, mix(.07, .22, k), -.06);
+	a.gait(t, speed, { cycle: c, duty: mix(.62, .4, k), lift: mix(1.3, 2.2, k), phases: k > .4 ? [0, .5, .06, .56] : [0, .75, .5, .25] });
+}
+export function otterSwim(a, t, speed = 1, climb = 0) {
+	a.reset(); const w = t * (2.5 + 5.5 * speed), k = .4 + .6 * speed; a.p.fish.visible = false; a.move('body', 0, -2 + .7 * sin(w) * k); a.turn('body', -climb + .14 * cos(w) * k, 0, .2 * sin(t * .9)); a.turn('chest', -.2 * cos(w + .7) * k); a.turn('neck', .1 - .08 * cos(w + 1) * k); a.turn('head', -.06); otterTail(a, w - .9, .34 * k, .1);
+	a.both((s, q) => { a.turn(s + '_front', 1.2, 0, -q * .1); a.turn(s + '_front_foot', .9); a.turn(s + '_hind', 1.1 + .3 * sin(w + q * .4) * k); a.turn(s + '_hind_low', .3); a.turn(s + '_hind_foot', .9 + .5 * sin(w - .8 + q * .4) * k); });
+}
+/** On its back, with lunch on its belly. */
+export function otterFloat(a, t, o = {}) {
+	a.reset(); const eat = o.eat || 0, n = sin(t * 7); a.p.fish.visible = !!o.fish; a.turn('body', .12 + .03 * sin(t * 1.3), 0, PI + .08 * sin(t * .8)); a.move('body', 0, 1.2 + .4 * sin(t * 1.3)); a.turn('chest', .2); a.turn('neck', .46 + .2 * eat); a.turn('head', .34 + .1 * n * eat, .35 * glance(t, .5, 2) * (1 - eat)); a.turn('jaw', .22 * eat * (.5 + .5 * n)); otterTail(a, t * 1.8, .1, .1); whiskers(a, t);
+	a.both((s, q) => { a.turn(s + '_front', -.75 - .25 * eat + .08 * n * q * eat, 0, q * .34); a.turn(s + '_front_low', -.9); a.turn(s + '_front_foot', .5); a.turn(s + '_hind', .55 + .2 * sin(t * 1.8 + q), 0, -q * .25); a.turn(s + '_hind_foot', .5 + .25 * sin(t * 1.8 + q)); });
+}
+
+// Beaver
+export function beaverStand(a, t, o = {}) {
+	a.reset(); const g = o.gnaw || 0, slap = o.slap || 0, n = sin(t * 19) * g; breath(a, t * 1.4, 1.5, 'body'); a.p.stick.visible = !!o.stick; a.move('body', 0, -1.5 * g, 2.2 * g); a.turn('body', -.72 * g); a.turn('chest', -.12 * g); a.turn('head', .42 * g + .07 * n, .6 * glance(t, .4, 1) * (1 - g) + .22 * sin(t * 1.9) * g, .36 * g); a.turn('jaw', .16 * g * (1 + n)); a.turn('tail', .7 * g - .75 * slap); a.turn('tail_flat', .12 * g - .2 * slap); whiskers(a, t); a.both((s, k) => a.turn(s + '_ear', 0, k * .5 * flick(t + k * .3, 2.6, 1, .3)));
+	a.plant(); if (g > .02) a.both((s, q) => { const f = s + '_front', e = ease(g, .05, .7); a.p[f].rotation.x = mix(a.p[f].rotation.x, -.55 + .06 * n * q, e); a.p[f + '_low'].rotation.x = mix(a.p[f + '_low'].rotation.x, -.5, e); a.p[f + '_foot'].rotation.x = mix(a.p[f + '_foot'].rotation.x, .3, e); });
+}
+export function beaverWalk(a, t, speed = .7, stick = false) {
+	a.reset(); const c = mix(.8, .42, clamp((speed - .7) / 2)), w = t / c * 2 * PI; a.p.stick.visible = stick; a.move('body', -.5 * sin(w), -.2 + .25 * sin(w * 2)); a.turn('body', .02 * sin(w * 2), .06 * sin(w), .11 * sin(w)); a.turn('chest', 0, -.07 * sin(w), -.05 * sin(w)); a.turn('head', -.03 * sin(w * 2), 0, -.05 * sin(w)); a.turn('tail', .02, .12 * sin(w - .8)); a.turn('tail_flat', .05 * sin(w * 2), .12 * sin(w - 1.3)); whiskers(a, t);
+	a.gait(t, speed, { cycle: c, duty: .64, lift: 1.4, phases: WALK });
+}
+export function beaverSwim(a, t, speed = 1, climb = 0, stick = false) {
+	a.reset(); const w = t * (2 + 4 * speed), k = .4 + .6 * speed; a.p.stick.visible = stick; a.move('body', 0, -1 + .25 * sin(w)); a.turn('body', -climb - .04, .03 * sin(w * .5)); a.turn('head', -.1 + .03 * sin(w)); a.turn('tail', .1 + .2 * sin(w - .6) * k); a.turn('tail_flat', .3 * sin(w - 1.3) * k);
+	a.both((s, q) => { a.turn(s + '_front', .9, 0, -q * .1); a.turn(s + '_front_low', -.9); a.turn(s + '_front_foot', .8); a.turn(s + '_hind', .7 + .55 * sin(w + q * PI / 2) * k); a.turn(s + '_hind_low', .3); a.turn(s + '_hind_foot', .6 + .6 * sin(w - 1 + q * PI / 2) * k); });
+}
+
+// Ducks
+const drake = (a, o) => { if (a.p.curl) a.p.curl.visible = !/hen/.test(o.skin || ''); };
+export function duckWalk(a, t, speed = .5, o = {}) {
+	a.reset(); drake(a, o); a.wings(0); const c = .46, w = t / c * 2 * PI; a.move('body', -.45 * sin(w - .3), .15 - .25 * Math.abs(cos(w))); a.turn('body', .02, .1 * sin(w), .13 * sin(w - .3)); a.turn('neck', .1 * sin(w * 2)); a.turn('head', -.1 * sin(w * 2), -.1 * sin(w), -.12 * sin(w - .3)); a.turn('tail', 0, .25 * sin(w * 2)); a.gait(t, speed, { cycle: c, duty: .62, lift: 1.3, phases: [0, .5] });
+}
+/** On the water. tip: head down and tail up; preen: into its own feathers. */
+export function duckSwim(a, t, o = {}) {
+	a.reset(); drake(a, o); a.wings(0); const tip = o.tip || 0, pr = o.preen || 0, call = o.call || 0, speed = o.speed ?? 1, w = t * 9; a.move('body', 0, 2.6 + .16 * sin(t * 2.1) - 1.2 * tip); a.turn('body', 1.45 * tip + .03 * sin(t * 2.1) - .1 * call, 0, .03 * sin(t * 1.3)); a.turn('neck', .05 + .5 * tip - .5 * pr + .05 * sin(w * .5) * speed * (1 - tip) - .12 * call, 1.1 * pr); a.turn('head', .35 * tip + .5 * pr + .14 * sin(t * 15) * (pr + .5 * tip) - .1 * call, 1.3 * pr + .5 * glance(t, .6, 2) * (1 - tip) * (1 - pr)); a.turn('jaw', .34 * call * (.5 + .5 * sin(t * 20)) + .12 * tip * sin(t * 20)); a.turn('tail', -.15 - .25 * tip, .5 * flick(t, 2.4, .6, .5) * sin(t * 26));
+	a.both((s, q) => { const k = tip > .5 ? 1.2 : speed; a.turn(s + '_leg', .5 + .65 * sin(w + q * PI / 2) * k); a.turn(s + '_shin', .2); a.turn(s + '_foot', .5 + .6 * sin(w - .9 + q * PI / 2) * k); });
+}
+export function duckFly(a, t, o = {}) {
+	a.reset(); drake(a, o); const land = o.land || 0, h = a.beat(t * (o.rate || 6), mix(.72, .9, land), { rise: .12 + .1 * land }); a.move('body', 0, -h * .9); a.turn('body', .04 - .6 * land - (o.climb || 0)); a.turn('neck', mix(.95, .5, land)); a.turn('head', mix(-.95, .1, land) + (o.climb || 0)); a.both(s => { a.turn(s + '_leg', mix(1.35, -.35, land)); a.turn(s + '_foot', mix(1.2, -.3, land)); }); a.turn('tail', -.25 * land); return h;
+}
+
+// Swan
+export function swanSwim(a, t, o = {}) {
+	a.reset(); a.wings(0); const proud = o.proud || 0, dip = o.dip || 0, speed = o.speed ?? 1, w = t * 4.2; a.move('body', 0, 3.4 + .2 * sin(t * 1.5)); a.turn('body', .02 * sin(t * 1.5), 0, .02 * sin(t * 1.1)); a.turn('neck', -.18 * proud + .03 * sin(w) * speed + 1.45 * dip); a.turn('neck_mid', .1 * proud + .03 * sin(t * 1.1) + .62 * dip); a.turn('neck_top', .34 * proud + .8 * dip); a.turn('head', .1 * proud - .5 * dip + .1 * dip * sin(t * 11), .5 * glance(t, .35, 1) * (1 - dip)); a.turn('tail', -.1, .4 * flick(t, 3.1, 1, .5) * sin(t * 22));
+	a.both((s, q) => { a.turn(s + '_fold', .17 * proud, q * .2 * proud, -q * .3 * proud); a.move(s + '_fold', q * .8 * proud, -.9 * proud); a.turn(s + '_leg', .4 + .6 * sin(w + q * PI / 2) * speed); a.turn(s + '_foot', .6 + .5 * sin(w - .9 + q * PI / 2) * speed); });
+}
+export function swanWalk(a, t, speed = .6, o = {}) {
+	a.reset(); a.wings(0); const c = .78, w = t / c * 2 * PI; a.move('body', -.7 * sin(w - .3), -.3 * Math.abs(cos(w))); a.turn('body', 0, .06 * sin(w), .09 * sin(w - .3)); a.turn('neck', .05 * sin(w * 2)); a.turn('neck_mid', -.04 * sin(w * 2)); a.turn('head', 0, -.06 * sin(w), -.08 * sin(w - .3)); a.turn('tail', 0, .1 * sin(w * 2)); a.gait(t, speed, { cycle: c, duty: .64, lift: 1.8, phases: [0, .5] });
+}
+export function swanFly(a, t, o = {}) {
+	a.reset(); const beat = o.beat ?? 1, land = o.land || 0, h = beat > .02 ? a.beat(t * (o.rate || 2.3), .68 * beat, { rise: .14 }) : (a.wings(1, .16, -.1, .05), 0); a.move('body', 0, -h * 1.6); a.turn('body', .03 * h - .4 * land - (o.climb || 0)); a.turn('neck', mix(1.0, .7, land) - .05 * h); a.turn('neck_mid', .36); a.turn('neck_top', .12 + .03 * h); a.turn('head', -1.35 + .03 * h + .3 * land); a.both(s => { a.turn(s + '_leg', mix(1.35, -.3, land)); a.turn(s + '_foot', mix(1.25, -.35, land)); }); a.turn('tail', -.2 * land - .05 * h); return h;
+}
+
+// Heron
+const heronNeck = (a, coil) => { a.turn('neck', -.15 * coil); a.turn('neck_mid', .95 * coil); a.turn('neck_top', -1.35 * coil); a.turn('head', .55 * coil); };
+export function heronStand(a, t, o = {}) {
+	a.reset(); a.wings(0); a.p.fish.visible = !!o.fish; const s = o.strike || 0, one = o.one || 0, aim = o.aim || 0, gulp = o.gulp || 0; breath(a, t, 1.2, 'body'); heronNeck(a, .55 * one + .35 * aim * (1 - s)); a.turn('body', .24 * aim + .5 * s); a.turn('neck', .15 * aim + .62 * s - .2 * gulp); a.turn('neck_mid', .22 * s + .2 * aim); a.turn('neck_top', .4 * s - .1 * gulp); a.turn('head', .28 * aim + .1 * s - .75 * gulp, .45 * glance(t, .3, 1) * (1 - aim) * (1 - s)); a.turn('jaw', .18 * Math.max(gulp * (.5 + .5 * sin(t * 9)), hold(s, .3, .5, .8, .95))); a.turn('crest', -.2 * s + .05 * sin(t * 1.7)); a.turn('plumes', .06 * sin(t * 1.3));
+	a.gait(0, 0, { cycle: 1, duty: .6, lift: 0, phases: [0, .5] }, 0); if (one > .02) { a.p.right_leg.rotation.x = mix(a.p.right_leg.rotation.x, -.75, one); a.p.right_shin.rotation.x = mix(a.p.right_shin.rotation.x, 2.2, one); a.p.right_foot.rotation.x = mix(a.p.right_foot.rotation.x, .5, one); }
+}
+/** One slow step after the other. The head stays where it is and then follows at once. */
+export function heronWalk(a, t, speed = .55) {
+	a.reset(); a.wings(0); a.p.fish.visible = false; const c = 1.5, w = t / c * 2 * PI, u = frac(t / c * 2), d = (ease(u, .55, .95) - u) * 1; a.move('body', -.25 * sin(w), -.2 * cos(w * 2)); a.turn('body', .06 + .02 * sin(w * 2)); heronNeck(a, .22); a.turn('neck', .1 - .22 * d); a.turn('neck_mid', .14 * d); a.turn('head', .12 + .1 * d); a.turn('plumes', .08 * sin(w - .6)); a.gait(t, speed, { cycle: c, duty: .66, lift: 5, phases: [0, .5] });
+}
+export function heronFly(a, t, o = {}) {
+	a.reset(); a.p.fish.visible = !!o.fish; const land = o.land || 0, beat = o.beat ?? 1, h = beat > .02 ? a.beat(t * (o.rate || 1.55), .78 * beat, { rise: .1, bend: .16, sweep: .05 }) : (a.wings(1, .1 + .02 * sin(t * 2), .12, .05), 0); a.move('body', 0, -h * 1.7); a.turn('body', .42 - .6 * land - (o.climb || 0)); heronNeck(a, mix(1.3, .45, land)); a.turn('neck', .1 + .04 * h); a.turn('head', .1 - .35 * (1 - land)); a.both(s => { a.turn(s + '_leg', mix(1.16, .15, land)); a.turn(s + '_shin', mix(.05, -.3, land)); a.turn(s + '_foot', mix(1.3, .2, land)); }); a.turn('tail', .35 * land); return h;
+}
+
+// Kingfisher
+export function kingSit(a, t, o = {}) {
+	a.reset(); a.wings(0); a.p.fish.visible = !!o.fish; const bob = flick(t, 1.3, .4, .28), beat = o.beat || 0, hit = beat * hold(frac(t * 1.7), .1, .3, .36, .5), ready = o.ready || 0; breath(a, t * 2, 1.5, 'body'); a.move('body', 0, -.5 * bob); a.turn('body', .2 * hit + .35 * ready); a.turn('head', -.1 * bob + .3 * ready, (.9 * glance(t, .9, 1) * (1 - ready) * (1 - beat)) + 1.0 * (hit - .5 * beat), .2 * glance(t, .7, 2) * (1 - beat)); a.turn('tail', -.5 * flick(t, 1.3, .55, .3)); a.turn('crest', -.3 * beat - .2 * bob); a.both(s => a.turn(s + '_leg', -.2 * hit - .35 * ready));
+}
+export function kingFly(a, t, o = {}) {
+	a.reset(); a.p.fish.visible = !!o.fish; const dive = o.dive || 0, hover = o.hover || 0; let h = 0; if (dive > .6) a.wings(.5, -.1, .2, 1.1); else h = a.beat(t * (o.rate || 9), mix(.8, 1.0, hover), { rise: .15 }); a.move('body', 0, -h * .5); a.turn('body', mix(.55, .05, hover) + .95 * dive - (o.climb || 0)); a.turn('head', mix(-.55, .55, hover) * (1 - dive) + (o.climb || 0)); a.turn('tail', .1 - .3 * hover); a.turn('crest', .3 * dive); a.both(s => { a.turn(s + '_leg', 1.1); a.turn(s + '_foot', .9); });
+}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/beaver","display":{"icon":{"id":"minecraft:lily_pad"},"title":"That Log Has Eyes","description":"Watch a crocodile through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -190,7 +190,7 @@ public class Stork extends WildBird {
 		homeward = false;
 		for (int i = 0; i < 20; i++) {
 			int x = getBlockX() + random.nextInt(61) - 30, z = getBlockZ() + random.nextInt(61) - 30;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);

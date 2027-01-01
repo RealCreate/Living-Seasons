@@ -161,7 +161,7 @@ public class BarnOwl extends WildBird {
 	private @Nullable BlockPos findRoost(ServerLevel level) {
 		BlockPos here = blockPosition();
 		for (BlockPos p : BlockPos.withinBoxByManhattanDistance(here, 20, 8, 20)) {
-			if (level.hasChunkAt(p) && level.getBlockState(p).is(Blocks.HAY_BLOCK) && level.isEmptyBlock(p.above()) && level.isEmptyBlock(p.above(2)) && isCovered(level, p.above())) {
+			if (WildAnimal.isThere(level, p) && level.getBlockState(p).is(Blocks.HAY_BLOCK) && level.isEmptyBlock(p.above()) && level.isEmptyBlock(p.above(2)) && isCovered(level, p.above())) {
 				BlockPos on = p.above().immutable();
 				Vec3 eye = Vec3.atCenterOf(on);
 				if (level.clip(new net.minecraft.world.level.ClipContext(getEyePosition(), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getLocation().distanceToSqr(eye) < 2) {

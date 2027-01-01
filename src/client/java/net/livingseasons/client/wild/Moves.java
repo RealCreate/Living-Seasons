@@ -27,8 +27,8 @@ final class Moves {
 		void set(Rig a, WildState s);
 	}
 
-	private static final double TURN = 2 * PI;
-	private static final double[] WALK = {0, 0.75, 0.5, 0.25};
+	static final double TURN = 2 * PI;
+	static final double[] WALK = {0, 0.75, 0.5, 0.25};
 	private static final Rig.Steps DEER_WALK = new Rig.Steps(0.64, 2.3, WALK), DEER_RUN = new Rig.Steps(0.24, 5.6, new double[]{0, 0.56, 0.09, 0.47}, -1.5, -0.5);
 	private static final Rig.Steps BEAR_WALK = new Rig.Steps(0.66, 2.2, WALK), BEAR_RUN = new Rig.Steps(0.3, 4.2, new double[]{0, 0.54, 0.12, 0.44}, -1.2, -0.5);
 	private static final Rig.Steps SQUIRREL_RUN = new Rig.Steps(0.27, 3.4, 0, 0.5, 0.04, 0.55), HEDGEHOG_WALK = new Rig.Steps(0.6, 1.1, WALK);
@@ -65,39 +65,39 @@ final class Moves {
 	}
 
 	/** A short twitch now and then. */
-	private static double flick(double t, double every, double at, double length) {
+	static double flick(double t, double every, double at, double length) {
 		double u = frac(t / every) * every - at;
 		return u > 0 && u < length ? sin(u / length * PI) : 0;
 	}
 
-	private static double flick(double t, double every, double at) {
+	static double flick(double t, double every, double at) {
 		return flick(t, every, at, 0.22);
 	}
 
 	/** Turns quickly to a new side, holds still, and turns again, as birds look around. */
-	private static double glance(double t, double pace, int seed) {
+	static double glance(double t, double pace, int seed) {
 		double n = Math.floor(t * pace);
 		return mix(noise(n - 1, seed), noise(n, seed), ease(frac(t * pace) / pace, 0, 0.14));
 	}
 
-	private static double noise(double n, int seed) {
+	static double noise(double n, int seed) {
 		return frac(sin(n * 12.9898 + seed * 78.233) * 43758.5453) * 2 - 1;
 	}
 
-	private static void breathe(Rig a, String part, double t, double k) {
+	static void breathe(Rig a, String part, double t, double k) {
 		double s = 1 + 0.012 * k * sin(t * 1.9);
 		a.size(part, s, s, 1);
 	}
 
 	/** The head goes where the animal looks. */
-	private static void look(Rig a, WildState s, String low, String high, double k) {
+	static void look(Rig a, WildState s, String low, String high, double k) {
 		double y = Math.clamp(Math.toRadians(s.yRot), -1.1, 1.1) * k, x = Math.clamp(Math.toRadians(s.xRot), -0.6, 0.6) * k;
 		a.turn(low, x * 0.4, y * 0.45, 0);
 		a.turn(high, x * 0.6, y * 0.55, 0);
 	}
 
 	/** Puts one pose over the last, as far as k says. */
-	private static void over(Rig a, float k, Runnable pose) {
+	static void over(Rig a, float k, Runnable pose) {
 		if (k > 0.001f) {
 			if (k < 0.999f) {
 				a.keep();
@@ -434,7 +434,7 @@ final class Moves {
 	// --- Birds ---
 
 	/** From sitting to flying and back, with the wings folding in between. */
-	private static void bird(Rig a, WildState s, Runnable fly) {
+	static void bird(Rig a, WildState s, Runnable fly) {
 		over(a, s.air, fly);
 		if (s.air > 0 && s.air < 1) {
 			Rig.both((side, k) -> {
@@ -758,7 +758,7 @@ final class Moves {
 		over(a, s.swim, () -> sealSwim(a, s.time, s.flap, s.power, s.climb));
 	}
 
-	private static void whiskers(Rig a, double t) {
+	static void whiskers(Rig a, double t) {
 		Rig.both((s, k) -> a.turn(s + "_whiskers", 0, k * 0.14 * flick(t, 1.7, 0.5, 0.3) * sin(t * 40), 0));
 	}
 

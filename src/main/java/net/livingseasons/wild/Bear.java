@@ -300,7 +300,7 @@ public class Bear extends WildAnimal {
 			wait = 40;
 			den = null;
 			for (BlockPos p : BlockPos.withinBoxByManhattanDistance(blockPosition(), 12, 3, 12)) {
-				if (level().hasChunkAt(p) && isDen(level(), p)) {
+				if (WildAnimal.isThere(level(), p) && isDen(level(), p)) {
 					den = p.immutable();
 					break;
 				}
@@ -353,7 +353,7 @@ public class Bear extends WildAnimal {
 			}
 			for (int i = 0; i < 120; i++) {
 				BlockPos p = blockPosition().offset(random.nextInt(29) - 14, random.nextInt(9) - 5, random.nextInt(29) - 14);
-				if (!level().hasChunkAt(p)) {
+				if (!WildAnimal.isThere(level(), p)) {
 					continue;
 				}
 				BlockState state = level().getBlockState(p);

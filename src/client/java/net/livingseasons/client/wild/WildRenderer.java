@@ -8,9 +8,15 @@ import net.livingseasons.season.SeasonClock;
 import net.livingseasons.wild.BarnOwl;
 import net.livingseasons.wild.Bear;
 import net.livingseasons.wild.ArcticHare;
+import net.livingseasons.wild.Beaver;
+import net.livingseasons.wild.Crocodile;
+import net.livingseasons.wild.Duck;
+import net.livingseasons.wild.Heron;
+import net.livingseasons.wild.Kingfisher;
+import net.livingseasons.wild.Otter;
+import net.livingseasons.wild.Swan;
 import net.livingseasons.wild.Deer;
 import net.livingseasons.wild.Moose;
-import net.livingseasons.wild.Puffin;
 import net.livingseasons.wild.Seal;
 import net.livingseasons.wild.SnowyOwl;
 import net.livingseasons.wild.Hedgehog;
@@ -37,12 +43,16 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 /** Draws all of our animals. Each has several coats, some another one for winter, and no two are quite the same size. */
 final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState, Rig> {
 	/** How large a young one is that has no shape of its own. */
 	private static final float YOUNG = 0.5f;
+
+	/** Those whose young have a shape of their own, in its real size. */
+	private static final Set<EntityType<?>> OWN_YOUNG = Set.of(WildAnimals.DEER, WildAnimals.MOOSE, WildAnimals.PENGUIN, WildAnimals.CROCODILE, WildAnimals.DUCK, WildAnimals.SWAN);
 
 	private final List<Rig> rigs;
 	private final Identifier[][] skins;
@@ -73,6 +83,14 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		register(WildAnimals.SEAL, Moves::seal, 0.6f, a -> 0, a -> a.isBaby() ? 4 : a.coat(), looks("seal", Seal.COATS, null) + " seal_pup");
 		register(WildAnimals.PUFFIN, Moves::puffin, 0.18f, a -> 0, a -> isWinter() ? 1 : 0, "puffin puffin_winter");
 		register(WildAnimals.ARCTIC_HARE, Moves::hare, 0.28f, a -> 0, a -> a.coat() * 2 + (a.isWhite(isWinter()) ? 1 : 0), looks("arctic_hare", ArcticHare.COATS, "_winter"));
+		register(WildAnimals.CROCODILE, RiverMoves::crocodile, 0.8f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("crocodile", Crocodile.COATS, null), looks("crocodile_young", Crocodile.COATS, null));
+		register(WildAnimals.OTTER, RiverMoves::otter, 0.35f, a -> 0, a -> a.isBaby() ? 3 : a.coat(), looks("otter", Otter.COATS, null) + " otter_pup");
+		register(WildAnimals.BEAVER, RiverMoves::beaver, 0.4f, a -> 0, WildAnimal::coat, looks("beaver", Beaver.COATS, null));
+		register(WildAnimals.DUCK, RiverMoves::duck, 0.25f, a -> a.isBaby() ? 2 : a.coat() == 1 && a.kind() == Duck.DRAKE ? 1 : 0, a -> a.isBaby() ? a.coat() : a.kind() == Duck.DRAKE ? a.coat() == 2 ? 1 : 0 : 2 + a.coat(),
+			"duck duck_teal duck_hen duck_mandarin_hen duck_teal_hen", "mandarin", looks("duckling", Duck.COATS, null));
+		register(WildAnimals.SWAN, RiverMoves::swan, 0.45f, a -> a.isBaby() ? 1 : 0, a -> a.isBaby() ? a.coat() == 1 ? 1 : 0 : a.coat(), looks("swan", Swan.COATS, null), "cygnet cygnet_black");
+		register(WildAnimals.HERON, RiverMoves::heron, 0.32f, a -> 0, WildAnimal::coat, looks("heron", Heron.COATS, null));
+		register(WildAnimals.KINGFISHER, RiverMoves::kingfisher, 0.14f, a -> 0, WildAnimal::coat, looks("kingfisher", Kingfisher.COATS, null));
 		register(WildAnimals.SNOWY_OWL, Moves::snowyOwl, 0.26f, a -> 0, WildAnimal::coat, looks("snowy_owl", SnowyOwl.COATS, null));
 	}
 
@@ -105,7 +123,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 				rigs.add(new Rig(names[0], pose));
 				skins[i] = Arrays.stream(names).map(n -> LivingSeasons.id("textures/entity/wild/" + n + ".png")).toArray(Identifier[]::new);
 			}
-			return new WildRenderer<>(context, rigs, skins, shadow, type == WildAnimals.DEER || type == WildAnimals.MOOSE || type == WildAnimals.PENGUIN, shape, skin);
+			return new WildRenderer<>(context, rigs, skins, shadow, OWN_YOUNG.contains(type), shape, skin);
 		});
 	}
 
@@ -142,7 +160,8 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		s.climb = Mth.lerp(partial, m.climbO, m.climb);
 		s.lean = Mth.lerp(partial, m.leanO, m.lean);
 		s.swim = Mth.lerp(partial, m.swimO, m.swim);
-		s.fish = a instanceof Puffin p && p.hasFish();
+		s.fish = a.hasFish();
+		s.stick = a instanceof Beaver b && b.hasStick();
 		for (int i = 1; i < s.acts.length; i++) {
 			s.acts[i] = m.act(i, partial);
 			s.since[i] = (m.since[i] + partial) / 20;

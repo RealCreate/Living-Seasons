@@ -268,7 +268,7 @@ public class Moose extends WildAnimal {
 			pond = null;
 			for (int i = 0; i < 30 && pond == null; i++) {
 				int x = getBlockX() + random.nextInt(41) - 20, z = getBlockZ() + random.nextInt(41) - 20;
-				if (level().hasChunkAt(new BlockPos(x, 0, z))) {
+				if (WildAnimal.isThere(level(), new BlockPos(x, 0, z))) {
 					BlockPos p = new BlockPos(x, top(level(), x, z) - 1, z);
 					if (level().getFluidState(p).is(FluidTags.WATER) && level().getFluidState(p.below()).isEmpty()) {
 						pond = p;

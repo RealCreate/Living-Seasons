@@ -202,6 +202,43 @@ public class WildTest implements FabricClientGameTest {
 		film(context, server, "snowy_sit", WildAnimals.SNOWY_OWL, 0, 3.4, 0.4, 3, 9, a -> a.setCoat(1), (a, t) -> { });
 		film(context, server, "snowy_hoot", WildAnimals.SNOWY_OWL, 0, 3.4, 0.4, 2, 6, a -> a.act(SnowyOwl.HOOT, 0), (a, t) -> { });
 		film(context, server, "snowy_fly", WildAnimals.SNOWY_OWL, 6, 4.5, 0.5, 5, 2, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "croc_walk", WildAnimals.CROCODILE, 0.8, 8, 0.7, 4, 6, a -> { }, (a, t) -> { });
+		film(context, server, "croc_gape", WildAnimals.CROCODILE, 0, 8, 0.7, 1, 12, a -> a.act(Crocodile.GAPE, 0), (a, t) -> { });
+		film(context, server, "croc_snap", WildAnimals.CROCODILE, 0, 8, 0.7, 5, 3, a -> { }, (a, t) -> {
+			if (t == 12) {
+				a.act(Crocodile.SNAP, 0);
+			}
+		});
+		film(context, server, "croc_young", WildAnimals.CROCODILE, 0.4, 4, 0.3, 1, 6, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "otter_run", WildAnimals.OTTER, 3.4, 4, 0.4, 5, 2, a -> { }, (a, t) -> { });
+		film(context, server, "otter_stand", WildAnimals.OTTER, 0, 4, 0.5, 1, 12, a -> a.act(Otter.STAND, 0), (a, t) -> { });
+		film(context, server, "otter_float", WildAnimals.OTTER, 0, 4, 0.4, 2, 12, a -> {
+			a.setKind(Otter.FISH);
+			a.act(Otter.FLOAT, 0);
+		}, (a, t) -> { });
+		film(context, server, "beaver_walk", WildAnimals.BEAVER, 0.7, 4, 0.4, 3, 4, a -> a.setKind(Beaver.STICK), (a, t) -> { });
+		film(context, server, "beaver_gnaw", WildAnimals.BEAVER, 0, 4, 0.5, 2, 9, a -> a.act(Beaver.GNAW, 0), (a, t) -> { });
+		for (int i = 0; i < 6; i++) {
+			int n = i;
+			film(context, server, "duck_" + Duck.COATS.get(i / 2) + i % 2, WildAnimals.DUCK, 0.5, 2.8, 0.35, 1, 4, a -> {
+				a.setCoat(n / 2);
+				a.setKind(n % 2);
+			}, (a, t) -> { });
+		}
+		film(context, server, "duckling", WildAnimals.DUCK, 0.3, 1.8, 0.2, 1, 4, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "duck_fly", WildAnimals.DUCK, 9, 3.6, 0.4, 3, 1, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "swan_walk", WildAnimals.SWAN, 0.6, 5, 0.7, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "swan_proud", WildAnimals.SWAN, 0, 5, 0.7, 1, 12, a -> a.act(Swan.PROUD, 0), (a, t) -> { });
+		film(context, server, "swan_fly", WildAnimals.SWAN, 8, 7, 0.7, 3, 2, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "heron_walk", WildAnimals.HERON, 0.55, 6, 1, 3, 7, a -> { }, (a, t) -> { });
+		film(context, server, "heron_strike", WildAnimals.HERON, 0, 6, 1, 6, 6, a -> { }, (a, t) -> {
+			if (t == 6) {
+				a.act(Heron.STRIKE, 0);
+			}
+		});
+		film(context, server, "heron_fly", WildAnimals.HERON, 6.5, 7, 1, 3, 3, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "king_sit", WildAnimals.KINGFISHER, 0, 1.8, 0.2, 1, 9, a -> a.setKind(Kingfisher.FISH), (a, t) -> { });
+		film(context, server, "king_fly", WildAnimals.KINGFISHER, 8, 2.6, 0.3, 2, 1, a -> a.setFlying(true), (a, t) -> { });
 		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
 	}
 

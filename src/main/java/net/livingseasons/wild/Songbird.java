@@ -213,7 +213,7 @@ public class Songbird extends WildBird {
 			// Hunts for flies in wide curves over the ground.
 			double a = (getYRot() + 90 + random.nextInt(120) - 60) * Mth.DEG_TO_RAD, r = 10 + random.nextInt(10);
 			int x = Mth.floor(getX() + Math.cos(a) * r), z = Mth.floor(getZ() + Math.sin(a) * r);
-			if (level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				flyTo(new Vec3(x + 0.5, top(level, x, z) + 2 + random.nextInt(9), z + 0.5), 0.5, false);
 				return;
 			}
@@ -230,7 +230,7 @@ public class Songbird extends WildBird {
 		Vec3 to = position().add(away.scale(12 + random.nextInt(8))).add(random.nextInt(9) - 4, 0, random.nextInt(9) - 4);
 		int x = Mth.floor(to.x), z = Mth.floor(to.z);
 		rest = 120 + random.nextInt(100);
-		if (level().hasChunkAt(new BlockPos(x, 0, z))) {
+		if (WildAnimal.isThere(level(), new BlockPos(x, 0, z))) {
 			playSound(SoundEvents.PARROT_FLY, 0.4f, 1.6f);
 			flyTo(new Vec3(x + 0.5, top(level(), x, z) + (level().getFluidState(new BlockPos(x, top(level(), x, z) - 1, z)).isEmpty() ? 0 : 5), z + 0.5), cruisingPace() * 1.15, true);
 		}

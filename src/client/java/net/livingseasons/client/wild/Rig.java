@@ -254,6 +254,14 @@ final class Rig extends EntityModel<WildState> {
 		}
 	}
 
+	/** Lets a front leg go from the ground and hang like this instead. */
+	void hang(String leg, double up, double low, double foot, double much) {
+		ModelPart a = parts.get(leg), b = parts.get(leg + "_low"), c = parts.get(leg + "_foot");
+		a.xRot = (float) Moves.mix(a.xRot, up, much);
+		b.xRot = (float) Moves.mix(b.xRot, low, much);
+		c.xRot = (float) Moves.mix(c.xRot, foot, much);
+	}
+
 	// --- Wings ---
 
 	/** Wings: open 0 to 1, up in radians, bend droops the outer parts, sweep turns them back. */

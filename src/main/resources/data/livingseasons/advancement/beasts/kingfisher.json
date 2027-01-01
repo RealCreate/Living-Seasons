@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/heron","display":{"icon":{"id":"minecraft:blue_dye"},"title":"A Flash of Blue","description":"Watch a kingfisher through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

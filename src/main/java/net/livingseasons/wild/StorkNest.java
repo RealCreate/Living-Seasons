@@ -88,7 +88,7 @@ public class StorkNest extends Entity {
 	private void arrive(ServerLevel level) {
 		Stork stork = WildAnimals.STORK.create(level, EntitySpawnReason.EVENT);
 		Vec3 from = position().add(random.nextInt(31) - 15, 18, 48);
-		if (stork == null || !level.hasChunkAt(BlockPos.containing(from))) {
+		if (stork == null || !WildAnimal.isThere(level, BlockPos.containing(from))) {
 			return;
 		}
 		stork.setCoat(coat());

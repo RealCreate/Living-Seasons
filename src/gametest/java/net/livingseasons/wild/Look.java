@@ -52,6 +52,7 @@ final class Look {
 		go(wood, 20);
 		context.waitTicks(200);
 		cold();
+		river();
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
 			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
 			add(WildAnimals.DEER, -2.2, -1.5, 110, a -> {
@@ -287,6 +288,150 @@ final class Look {
 		wood = home;
 		go(wood, 20);
 		context.waitTicks(100);
+	}
+
+	/** A pond with reeds, low in front, in a real forest. Animals lie on it, or stand at its edge. */
+	private void pond(int depth) {
+		WildTest.on(server, p -> {
+			var b = p.level();
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-12, 0, -12), spot.offset(12, 0, 12))) {
+				Vec3 d = Vec3.atBottomCenterOf(q).subtract(Vec3.atBottomCenterOf(spot));
+				double along = d.dot(front), side = d.dot(this.left), wave = Math.sin(side * 1.3) * 0.5;
+				if (along > 3.2 || along < -5 + wave || Math.abs(side) > 7.5) {
+					continue;
+				}
+				for (int y = -1; y >= -depth - 1; y--) {
+					b.setBlock(q.above(y), (y < -depth ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 2 | 16);
+				}
+				for (int y = 0; y < 3; y++) {
+					b.setBlock(q.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+				}
+			}
+			for (BlockPos q : BlockPos.betweenClosed(spot.offset(-12, 0, -12), spot.offset(12, 0, 12))) {
+				Vec3 d = Vec3.atBottomCenterOf(q).subtract(Vec3.atBottomCenterOf(spot));
+				var on = b.getBlockState(q.below());
+				if (d.dot(front) < -4 && q.hashCode() % 3 != 0 && (on.is(BlockTags.DIRT) || on.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) && b.getBlockState(q).isAir() && net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState().canSurvive(b, q)) {
+					for (int y = 0; y < 1 + Math.abs(q.hashCode() % 2); y++) {
+						b.setBlock(q.above(y), net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState(), 2 | 16);
+					}
+				}
+			}
+			return 0;
+		});
+	}
+
+	/** Lies on the water, or as deep in it. */
+	private void afloat(EntityType<? extends WildAnimal> type, double side, double near, float turn, double deep, Consumer<WildAnimal> set) {
+		add(type, side, near, turn, a -> {
+			set.accept(a);
+			a.setPos(a.getX(), spot.getY() - 0.11 - (a instanceof Waterfowl w ? w.draft() : deep), a.getZ());
+		});
+	}
+
+	private void river() {
+		if (java.util.stream.Stream.of("crocodile", "crocodile_water", "coats_crocodile", "otters", "otter_float", "beaver", "coats_duck", "ducks", "swans", "herons", "kingfishers").noneMatch(n -> n.matches(WildTest.SCENES))) {
+			return;
+		}
+		clearing = true;
+		scene("coats_crocodile", "summer 4", 2200, 5, 9, 2.2, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.CROCODILE, -3.6 + i * 2.4, -0.6 * (i % 2), 30, i, 0);
+			}
+		});
+		scene("crocodile", "summer 4", 2200, 3, 6.5, 1.2, () -> {
+			add(WildAnimals.CROCODILE, 0.4, 0, 50, a -> a.act(Crocodile.GAPE, 0));
+			add(WildAnimals.CROCODILE, -1.9, 0.9, 40, a -> a.setAge(-20000));
+		});
+		scene("crocodile_water", "summer 4", 2200, 7, 5.5, 1, () -> {
+			pond(2);
+			afloat(WildAnimals.CROCODILE, 0.3, -1, 35, 0.5, a -> { });
+		});
+		scene("otters", "summer 4", 2200, 2, 3.4, 0.7, () -> {
+			coat(WildAnimals.OTTER, 0.9, -0.1, 45, 0, 0);
+			add(WildAnimals.OTTER, -0.2, -0.4, 20, a -> {
+				a.setCoat(1);
+				a.act(Otter.STAND, 0);
+			});
+			coat(WildAnimals.OTTER, -1.2, 0.1, -50, 2, 0);
+		});
+		scene("otter_float", "summer 4", 2200, 7, 3.6, 1.3, () -> {
+			pond(2);
+			afloat(WildAnimals.OTTER, 0, -0.6, 60, 0.1, a -> {
+				a.setKind(Otter.FISH);
+				a.act(Otter.FLOAT, 0);
+			});
+		});
+		scene("beaver", "fall 4", 2200, 3, 4, 0.9, () -> {
+			WildTest.on(server, p -> {
+				BlockPos t = BlockPos.containing(Vec3.atBottomCenterOf(spot).add(left.scale(-0.9)));
+				for (int y = 0; y < 7; y++) {
+					p.level().setBlockAndUpdate(t.above(y), net.minecraft.world.level.block.Blocks.BIRCH_LOG.defaultBlockState());
+				}
+				return 0;
+			});
+			add(WildAnimals.BEAVER, -0.35, 0.1, 90, a -> a.act(Beaver.GNAW, 0));
+			add(WildAnimals.BEAVER, -1.5, 0.3, -40, a -> {
+				a.setCoat(2);
+				a.setKind(Beaver.STICK);
+			});
+		});
+		scene("coats_duck", "spring 5", 2200, 2, 3.4, 0.8, () -> {
+			for (int i = 0; i < 6; i++) {
+				coat(WildAnimals.DUCK, -1.55 + i * 0.62, -0.3 * (i % 2), 50, i / 2, i % 2 == 0 ? Duck.DRAKE : Duck.HEN);
+			}
+		});
+		scene("ducks", "spring 5", 2200, 7, 4.4, 1.2, () -> {
+			pond(2);
+			afloat(WildAnimals.DUCK, 0.9, -0.6, 60, 0, a -> a.setKind(Duck.HEN));
+			for (int i = 0; i < 4; i++) {
+				afloat(WildAnimals.DUCK, 0.1 - i * 0.42, -0.5 + 0.2 * (i % 2), 65, 0, a -> a.setAge(-20000));
+			}
+			afloat(WildAnimals.DUCK, -0.4, -1.9, 50, 0, a -> a.setKind(Duck.DRAKE));
+		});
+		scene("swans", "spring 5", 2200, 7, 6, 1.5, () -> {
+			pond(2);
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				afloat(WildAnimals.SWAN, -1.9 + i * 1.8, -1 - 0.5 * (i % 2), 60 - i * 15, 0, a -> {
+					a.setCoat(n);
+					if (n == 0) {
+						a.act(Swan.PROUD, 0);
+					}
+				});
+			}
+			afloat(WildAnimals.SWAN, -0.8, 0.3, 60, 0, a -> a.setAge(-20000));
+			afloat(WildAnimals.SWAN, -1.5, 0.5, 60, 0, a -> a.setAge(-20000));
+		});
+		scene("herons", "summer 4", 2200, 7, 5.5, 1.5, () -> {
+			pond(1);
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				afloat(WildAnimals.HERON, -1.6 + i * 1.6, -0.9 - 0.4 * (i % 2), 50 - i * 25, 0.89, a -> {
+					a.setCoat(n);
+					if (n == 1) {
+						a.setKind(Heron.FISH);
+					}
+				});
+			}
+		});
+		scene("kingfishers", "summer 4", 2200, 2, 2, 1.2, () -> {
+			Direction along = Direction.getApproximateNearest(left);
+			WildTest.on(server, s -> {
+				for (int i = -2; i <= 2; i++) {
+					s.level().setBlockAndUpdate(spot.relative(along, i), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, along.getAxis()));
+				}
+				return 0;
+			});
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				add(WildAnimals.KINGFISHER, 0, 0, new int[]{-35, 35, 45}[i], a -> {
+					a.setCoat(n);
+					a.setKind(n == 1 ? Kingfisher.FISH : 0);
+					a.setPos(Vec3.atBottomCenterOf(spot).add(0, 1, 0).add(Vec3.atLowerCornerOf(along.getUnitVec3i()).scale(n * 0.55 - 0.55)));
+				});
+			}
+		});
+		clearing = false;
 	}
 
 	/** A picture every tick. The camera stays, and turns after the first of the cast. */
