@@ -7,12 +7,14 @@ elephant.rumble: recording 35142 by roubignolle, CC BY 4.0, https://freesound.or
 giraffe.eat: recording 35143 by roubignolle, CC BY 4.0, https://freesound.org/s/35143/
 peacock.scream: recording 59186 by dobroide, CC BY 4.0, https://freesound.org/s/59186/
 kingfisher.call: recording 61510 by visionari1, CC0, https://freesound.org/s/61510/
+woodpecker.call: recording 64063 by Benboncan, CC BY 4.0, https://freesound.org/s/64063/
 heron.croak: recording 65264 by dobroide, CC BY 4.0, https://freesound.org/s/65264/
 barn_owl.screech: recording 101344 by raoul_slayer, CC0, https://freesound.org/s/101344/
 elephant.trumpet: recording 103117 by geronimo83, CC0, https://freesound.org/s/103117/
 deer.roar: recording 104655 by dobroide, CC BY 4.0, https://freesound.org/s/104655/
 penguin.call: recording 150861 by al.barbosa, CC0, https://freesound.org/s/150861/
 penguin.call: recording 150873 by al.barbosa, CC0, https://freesound.org/s/150873/
+lynx.call: recording 156416 by reinsamba, CC BY 4.0, https://freesound.org/s/156416/
 zebra.bark: recording 157763 by felix.blume, CC0, https://freesound.org/s/157763/
 orca.call: recording 161691 by felix.blume, CC0, https://freesound.org/s/161691/
 toucan.call: recording 163115 by agarwalkunal, CC0, https://freesound.org/s/163115/
@@ -29,6 +31,8 @@ beaver.gnaw: recording 196123 by Yuval, CC0, https://freesound.org/s/196123/
 orca.blow and whale.blow: recording 198937 by mikewest, CC0, https://freesound.org/s/198937/
 deer.bark: recording 203593 by raoul_slayer, CC0, https://freesound.org/s/203593/
 swan.trumpet: recording 223697 by PerMagnusLindborg, CC0, https://freesound.org/s/223697/
+boar.grunt: recording 233173 by JarredGibb, CC0, https://freesound.org/s/233173/
+lynx.growl: recording 243496 by YleArkisto, CC BY 4.0, https://freesound.org/s/243496/
 stork.clatter: recording 269223 by dobroide, CC BY 4.0, https://freesound.org/s/269223/
 lion.growl: recording 270383 by stratcat322, CC0, https://freesound.org/s/270383/
 swan.wings: recording 271367 by klankbeeld, CC BY 4.0, https://freesound.org/s/271367/
@@ -36,10 +40,13 @@ chaffinch.sing: recording 332851 by Travesia_Sonora, CC0, https://freesound.org/
 rockhopper.call: recording 337999 by wjoojoo, CC BY 4.0, https://freesound.org/s/337999/
 blue_whale.song: recording 343682 by MBARI_MARS, CC BY 4.0, https://freesound.org/s/343682/
 lion.growl: recording 344820 by YleArkisto, CC BY 4.0, https://freesound.org/s/344820/
+eagle.call: recording 350753 by CCCanary, CC0, https://freesound.org/s/350753/
+boar.squeal: recording 352698 by Jofae, CC0, https://freesound.org/s/352698/
 robin.sing: recording 372219 by BeeProductive, CC0, https://freesound.org/s/372219/
 toucan.call: recording 376669 by felix.blume, CC0, https://freesound.org/s/376669/
 puffin.call: recording 385797 by geraldfiebig, CC0, https://freesound.org/s/385797/
 flamingo.honk: recording 386396 by BeeProductive, CC0, https://freesound.org/s/386396/
+woodpecker.tap: recording 389304 by AlanCat, CC0, https://freesound.org/s/389304/
 great_tit.sing: recording 389404 by BeeProductive, CC0, https://freesound.org/s/389404/
 swallow.sing: recording 393804 by emanuele.caro, CC0, https://freesound.org/s/393804/
 humpback.song: recording 399609 by alanmcki, CC BY 4.0, https://freesound.org/s/399609/
@@ -49,12 +56,16 @@ duck.whistle: recording 407489 by mike_stranks, CC0, https://freesound.org/s/407
 goose.honk: recording 407490 by mike_stranks, CC0, https://freesound.org/s/407490/
 robin.sing: recording 418425 by naturenotesuk, CC0, https://freesound.org/s/418425/
 canada_goose.honk: recording 423346 by Kinoton, CC0, https://freesound.org/s/423346/
+boar.squeal and boarlet.squeak: recording 425241 by Garuda1982, CC0, https://freesound.org/s/425241/
 blue_tit.sing: recording 427402 by naturenotesuk, CC0, https://freesound.org/s/427402/
+woodpecker.drum: recording 428146 by naturenotesuk, CC0, https://freesound.org/s/428146/
 great_tit.sing: recording 429156 by isbeorn, CC0, https://freesound.org/s/429156/
 giraffe.snort and rhino.snort and zebra.snort: recording 437099 by craigsmith, CC0, https://freesound.org/s/437099/
 crocodile.growl: recording 437933 by craigsmith, CC0, https://freesound.org/s/437933/
 sperm_whale.click: recording 437947 by craigsmith, CC0, https://freesound.org/s/437947/
+eagle.call: recording 437968 by craigsmith, CC0, https://freesound.org/s/437968/
 lion.roar: recording 458902 by eardeer, CC BY 4.0, https://freesound.org/s/458902/
+woodpecker.call: recording 459676 by Karola3206, CC0, https://freesound.org/s/459676/
 cardinal.sing: recording 467956 by JPBILLINGSLEYJR, CC0, https://freesound.org/s/467956/
 rhino.snort and zebra.snort: recording 475483 by o_ciz, CC0, https://freesound.org/s/475483/
 snowy_owl.hoot: recording 479588 by craigsmith, CC0, https://freesound.org/s/479588/
@@ -63,24 +74,34 @@ moose.call and moose.grunt: recording 486554 by gleith, CC0, https://freesound.o
 seal.bark: recording 499564 by felix.blume, CC0, https://freesound.org/s/499564/
 crocodile.chirp: recording 511430 by iwanPlays, CC0, https://freesound.org/s/511430/
 blue_tit.sing: recording 517482 by Artemis_R_Swann, CC0, https://freesound.org/s/517482/
-bear.growl and bear.snore: recording 519596 by Nivatius, CC0, https://freesound.org/s/519596/
+badger.growl and bear.growl and bear.snore: recording 519596 by Nivatius, CC0, https://freesound.org/s/519596/
 bear.roar: recording 519599 by Nivatius, CC0, https://freesound.org/s/519599/
 peacock.scream: recording 520484 by Sheyvan, CC0, https://freesound.org/s/520484/
+badger.eat: recording 527390 by TEDAgame, CC0, https://freesound.org/s/527390/
 hedgehog.huff: recording 528177 by fthgurdy, CC0, https://freesound.org/s/528177/
 hedgehog.snuffle: recording 528191 by fthgurdy, CC0, https://freesound.org/s/528191/
 rhino.call: recording 535810 by Breviceps, CC0, https://freesound.org/s/535810/
 crocodile.hiss and swan.hiss: recording 539299 by Garuda1982, CC BY 4.0, https://freesound.org/s/539299/
 penguin.trumpet: recording 545415 by Vortichez, CC BY 4.0, https://freesound.org/s/545415/
+woodpecker.drum: recording 556136 by Walking.With.Microphones, CC BY 4.0, https://freesound.org/s/556136/
+woodpecker.call: recording 556236 by Walking.With.Microphones, CC BY 4.0, https://freesound.org/s/556236/
 goldfinch.sing: recording 567130 by TRP, CC0, https://freesound.org/s/567130/
 leaves and peacock.rattle: recording 570301 by ffdown, CC0, https://freesound.org/s/570301/
 squirrel.eat: recording 570988 by TRP, CC0, https://freesound.org/s/570988/
+raccoon.chitter: recording 570989 by TRP, CC0, https://freesound.org/s/570989/
+badger.snuffle and raccoon.hiss: recording 571212 by TRP, CC0, https://freesound.org/s/571212/
 duckling.peep: recording 572954 by DrinkingWindGames, CC BY 4.0, https://freesound.org/s/572954/
 sparrow.sing: recording 574280 by TRP, CC0, https://freesound.org/s/574280/
 cardinal.sing: recording 574287 by TRP, CC0, https://freesound.org/s/574287/
 swan.trumpet: recording 574430 by TRP, CC0, https://freesound.org/s/574430/
 duck.quack: recording 579416 by noetzli, CC0, https://freesound.org/s/579416/
 great_tit.sing: recording 607242 by D4XX, CC0, https://freesound.org/s/607242/
+boar.grunt: recording 612679 by Foleyhaven, CC0, https://freesound.org/s/612679/
+raccoon.chitter and raccoon.hiss: recording 616622 by TRP, CC0, https://freesound.org/s/616622/
 goldfinch.sing: recording 616983 by TRP, CC0, https://freesound.org/s/616983/
+boar.grunt and boarlet.squeak: recording 620079 by Foleyhaven, CC0, https://freesound.org/s/620079/
+boar.grunt and boarlet.squeak: recording 624338 by Foleyhaven, CC0, https://freesound.org/s/624338/
+woodpecker.call: recording 626987 by klankbeeld, CC BY 4.0, https://freesound.org/s/626987/
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 CC0: https://creativecommons.org/publicdomain/zero/1.0/
