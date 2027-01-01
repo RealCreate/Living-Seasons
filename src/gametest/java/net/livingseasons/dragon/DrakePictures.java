@@ -63,7 +63,7 @@ final class DrakePictures {
 			case MOSSBACK -> "flower_forest|birch_forest|forest";
 			case DUSKVEIL -> "plains|meadow";
 			case QUILLCREST -> "savanna|savanna_plateau|sunflower_plains";
-			case EMBERLASH -> "badlands|windswept_savanna";
+			case EMBERLASH -> "badlands|eroded_badlands";
 			case CRAGBACK -> "windswept_gravelly_hills|windswept_hills|stony_shore";
 			case TWINREED -> "swamp|river|beach";
 		};

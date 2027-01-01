@@ -32,7 +32,7 @@ WILD = {
                   (28, 24, 24, 10), [(4, 2, 2), (3, 2, 3), (2, 1, 3)]),
     "cragback": (["brown_mushroom", "red_mushroom", "amethyst_shard", "beetroot"], ["stony_peaks", "windswept_hills", "windswept_gravelly_hills", "stony_shore", "windswept_forest"],
                  (16, 20, 18, 8), [(4, 1, 1), (3, 1, 1), (2, 1, 2)]),
-    "twinreed": (["cod", "salmon", "seagrass", "kelp"], ["swamp", "mangrove_swamp", "river", "beach", "lush_caves"],
+    "twinreed": (["cod", "salmon", "seagrass", "kelp"], ["swamp", "mangrove_swamp", "river", "beach"],
                  (20, 12, 12, 8), [(5, 0, 3), (5, 1, 2), (3, 0, 3), (3, 1, 2)]),
 }
 GARDEN = {

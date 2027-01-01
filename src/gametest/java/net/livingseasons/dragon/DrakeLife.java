@@ -311,6 +311,9 @@ final class DrakeLife {
 			}
 			context.runOnClient(mc -> mc.options.renderDistance().set(8));
 			for (Species species : Species.values()) {
+				if (!species.id.matches(System.getenv().getOrDefault("LS_SCENE", ".*"))) {
+					continue;
+				}
 				var found = on(p -> p.level().findClosestBiome3d(b -> b.is(species.home), p.blockPosition(), 6000, 64, 64));
 				if (found == null) {
 					log("no land for " + species.id);

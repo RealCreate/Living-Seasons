@@ -84,7 +84,7 @@ Not every dragon hatches from the egg of the End. Ten kinds were born in the Ove
 | **Quillcrest** | savannas, plains, wooded badlands | carrots, potatoes, apples, beetroots | The best guard. Tell it to stay, and it throws quills at every monster within 18 blocks. It sheds 4 to 8 arrows every ten minutes. |
 | **Emberlash** | badlands, stony peaks, windswept savannas | magma cream, raw chicken, blaze powder | Walks on lava, and no fire harms its riders. Hold out raw metal or ore and it melts up to 16 at once, every ten seconds. Its burning tail hits everyone around it. |
 | **Cragback** | stony peaks and shores, windswept hills | mushrooms, beetroots, amethyst shards | Has no wings. Rolls into a ball, throws enemies aside and digs a tunnel through stone with you on its back. Ores fall out of the wall. Sparks show you the nearest ore. |
-| **Twinreed** | swamps, rivers, beaches, lush caves | cod, salmon, seagrass, kelp | Two heads. One breathes frost, the other steam, and the second one watches your back. Keeps both cold and heat off you. |
+| **Twinreed** | swamps, rivers, beaches | cod, salmon, seagrass, kelp | Two heads. One breathes frost, the other steam, and the second one watches your back. Keeps both cold and heat off you. |
 
 **How to win one over**
 
