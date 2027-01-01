@@ -1972,5 +1972,6 @@ if __name__ == "__main__":
         f(out)
     import sea
     import warm
-    for f in sea.ALL + warm.ALL:
+    import woods
+    for f in sea.ALL + warm.ALL + woods.ALL:
         f(out)

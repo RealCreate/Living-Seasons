@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/raccoon","display":{"icon":{"id":"minecraft:coarse_dirt"},"title":"The Night Shift","description":"Watch a badger through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

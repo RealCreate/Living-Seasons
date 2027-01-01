@@ -80,6 +80,17 @@ public abstract class WildBird extends WildAnimal {
 		setFlying(true);
 	}
 
+	/** Goes that way right now, for one that finds its own way. */
+	protected void steer(Vec3 motion) {
+		way = motion;
+		noPhysics = onlyLeaves(level(), getBoundingBox().expandTowards(motion).inflate(0.05));
+		setDeltaMovement(motion);
+		if (motion.horizontalDistanceSqr() > 0.0004) {
+			setYRot(Mth.rotLerp(0.3f, getYRot(), (float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90));
+		}
+		yBodyRot = yHeadRot = getYRot();
+	}
+
 	/** The straight way, for places below a roof. */
 	protected void flyStraight(Vec3 to, double blocksPerTick) {
 		flyTo(to, blocksPerTick, true);

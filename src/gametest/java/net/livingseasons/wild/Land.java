@@ -34,6 +34,9 @@ final class Land {
 		if ("warm".matches(WildTest.SCENES) || "mangrove".matches(WildTest.SCENES)) {
 			warm();
 		}
+		if ("high".matches(WildTest.SCENES) || "peaks".matches(WildTest.SCENES)) {
+			high();
+		}
 		if ("sea".matches(WildTest.SCENES)) {
 			sea();
 		}
@@ -210,6 +213,64 @@ final class Land {
 		}
 		WildTest.log("met " + met);
 		for (String n : "warm".matches(WildTest.SCENES) ? new String[]{"elephant", "giraffe", "zebra", "lion", "rhino", "flamingo", "toucan", "peacock"} : new String[]{"flamingo"}) {
+			WildTest.check(met.contains(n), "never met: " + n);
+		}
+	}
+
+	/** Who comes to the woods and the mountains. Fall is looked at by night. */
+	private void high() {
+		java.util.Set<String> met = new java.util.TreeSet<>();
+		for (var biome : java.util.List.of(net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.DARK_FOREST, net.minecraft.world.level.biome.Biomes.TAIGA, net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS, net.minecraft.world.level.biome.Biomes.GROVE, net.minecraft.world.level.biome.Biomes.STONY_PEAKS, net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA)) {
+			String name = biome.identifier().getPath();
+			if ("high".matches(WildTest.SCENES) != (name.endsWith("forest") || name.equals("taiga"))) {
+				continue; // in two halves, because it takes long
+			}
+			var found = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(biome), p.blockPosition(), 6000, 32, 64));
+			if (found == null) {
+				WildTest.log("no " + name);
+				continue;
+			}
+			server.runCommand("gamemode creative @a");
+			go(found.getFirst());
+			context.waitTicks(100);
+			for (String season : new String[]{"summer", "winter", "spring", "fall"}) {
+				server.runCommand("kill @e[type=!player]");
+				context.waitTicks(40);
+				server.runCommand("season set " + season + " 3");
+				server.runCommand("time set " + (season.equals("fall") ? 15000 : 1500));
+				WildTest.on(server, p -> {
+					p.getAbilities().flying = true;
+					p.onUpdateAbilities();
+					long start = System.nanoTime();
+					for (int i = 0; i < 60; i++) {
+						WildSpawns.someone(p.level(), p);
+					}
+					Map<String, Integer> who = count(p.level());
+					int all = who.values().stream().mapToInt(i -> i).sum();
+					WildTest.log("%s, %s: after three minutes %s, %.2f ms a try".formatted(name, season, who, (System.nanoTime() - start) / 6e7));
+					WildTest.check(all <= 34, "too many: " + all);
+					who.keySet().forEach(n -> met.add(n.split(" ")[0]));
+					return 0;
+				});
+				int before = WildTest.on(server, p -> count(p.level()).values().stream().mapToInt(i -> i).sum());
+				context.waitTicks(400);
+				WildTest.on(server, p -> {
+					int hurt = 0, all = 0;
+					for (var e : p.level().getAllEntities()) {
+						if (e instanceof WildAnimal a) {
+							all++;
+							hurt += a.getHealth() < a.getMaxHealth() ? 1 : 0;
+						}
+					}
+					WildTest.log("  twenty seconds later " + all + " of " + before + ", hurt " + hurt);
+					WildTest.check(all >= before - 3 && hurt <= 2, "they do not do well");
+					return 0;
+				});
+			}
+			context.takeScreenshot("wild_high_land_" + name);
+		}
+		WildTest.log("met " + met);
+		for (String n : "high".matches(WildTest.SCENES) ? new String[]{"eagle", "woodpecker", "badger", "raccoon", "lynx", "boar"} : new String[]{"eagle", "lynx"}) {
 			WildTest.check(met.contains(n), "never met: " + n);
 		}
 	}

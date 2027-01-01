@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/raccoon","display":{"icon":{"id":"minecraft:bread"},"title":"That Was Mine","description":"Throw food on the ground and let a raccoon take it","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

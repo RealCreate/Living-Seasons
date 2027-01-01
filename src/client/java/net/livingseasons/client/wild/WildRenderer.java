@@ -6,12 +6,15 @@ import net.livingseasons.LivingSeasons;
 import net.livingseasons.season.Season;
 import net.livingseasons.season.SeasonClock;
 import net.livingseasons.wild.ArcticHare;
+import net.livingseasons.wild.Badger;
 import net.livingseasons.wild.BarnOwl;
 import net.livingseasons.wild.Bear;
 import net.livingseasons.wild.Beaver;
+import net.livingseasons.wild.Boar;
 import net.livingseasons.wild.Crocodile;
 import net.livingseasons.wild.Deer;
 import net.livingseasons.wild.Duck;
+import net.livingseasons.wild.Eagle;
 import net.livingseasons.wild.Elephant;
 import net.livingseasons.wild.Flamingo;
 import net.livingseasons.wild.Giraffe;
@@ -20,11 +23,13 @@ import net.livingseasons.wild.Heron;
 import net.livingseasons.wild.Jellyfish;
 import net.livingseasons.wild.Kingfisher;
 import net.livingseasons.wild.Lion;
+import net.livingseasons.wild.Lynx;
 import net.livingseasons.wild.Moose;
 import net.livingseasons.wild.Motion;
 import net.livingseasons.wild.Otter;
 import net.livingseasons.wild.Peafowl;
 import net.livingseasons.wild.PlainsAnimal;
+import net.livingseasons.wild.Raccoon;
 import net.livingseasons.wild.Ray;
 import net.livingseasons.wild.Rhino;
 import net.livingseasons.wild.SeaAnimal;
@@ -41,6 +46,7 @@ import net.livingseasons.wild.Whale;
 import net.livingseasons.wild.WildAnimal;
 import net.livingseasons.wild.WildAnimals;
 import net.livingseasons.wild.WildGoose;
+import net.livingseasons.wild.Woodpecker;
 import net.livingseasons.wild.Zebra;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -68,7 +74,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 
 	/** Those whose young have a shape of their own, in its real size. */
 	private static final Set<EntityType<?>> OWN_YOUNG = Set.of(WildAnimals.DEER, WildAnimals.MOOSE, WildAnimals.PENGUIN, WildAnimals.CROCODILE, WildAnimals.DUCK, WildAnimals.SWAN,
-		WildAnimals.ELEPHANT, WildAnimals.GIRAFFE, WildAnimals.ZEBRA, WildAnimals.LION, WildAnimals.RHINO);
+		WildAnimals.ELEPHANT, WildAnimals.GIRAFFE, WildAnimals.ZEBRA, WildAnimals.LION, WildAnimals.RHINO, WildAnimals.BADGER, WildAnimals.LYNX, WildAnimals.BOAR);
 
 	private final List<Rig> rigs;
 	private final Identifier[][] skins;
@@ -87,6 +93,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 	static void init() {
 		sea();
 		warm();
+		woods();
 		register(WildAnimals.DEER, Moves::deer, 0.6f, a -> a.isBaby() ? 3 : !a.isStag() ? 2 : a.grown() < 0.35f ? 1 : 0, a -> a.coat() * 2 + (isWinter() ? 1 : 0),
 			looks("stag", Deer.COATS, "_winter"), looks("buck", Deer.COATS, "_winter"), looks("hind", Deer.COATS, "_winter"), looks("fawn", Deer.COATS, "_winter"));
 		register(WildAnimals.BEAR, Moves::bear, 0.9f, a -> 0, a -> a.coat() * 2 + (a.act() == Bear.SLEEP ? 1 : 0), looks("bear", Bear.COATS, "_asleep"));
@@ -121,6 +128,15 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		register(WildAnimals.FLAMINGO, WarmMoves::flamingo, 0.3f, a -> 0, WildAnimal::coat, looks("flamingo", Flamingo.COATS, null));
 		register(WildAnimals.TOUCAN, WarmMoves::toucan, 0.16f, a -> 0, WildAnimal::coat, looks("toucan", Toucan.COATS, null));
 		register(WildAnimals.PEACOCK, WarmMoves::peacock, 0.35f, a -> a.isCock() ? 0 : 1, WildAnimal::coat, looks("peacock", Peafowl.COATS, null), looks("peahen", Peafowl.COATS, null));
+	}
+
+	private static void woods() {
+		register(WildAnimals.EAGLE, WoodMoves::eagle, 0.35f, a -> 0, WildAnimal::coat, looks("eagle", Eagle.COATS, null));
+		register(WildAnimals.WOODPECKER, WoodMoves::woodpecker, 0.13f, a -> 0, WildAnimal::coat, looks("woodpecker", Woodpecker.COATS, null));
+		register(WildAnimals.BADGER, WoodMoves::badger, 0.45f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("badger", Badger.COATS, null), looks("badger_cub", Badger.COATS, null));
+		register(WildAnimals.RACCOON, WoodMoves::raccoon, 0.35f, a -> 0, WildAnimal::coat, looks("raccoon", Raccoon.COATS, null));
+		register(WildAnimals.LYNX, WoodMoves::lynx, 0.45f, a -> a.isBaby() ? 1 : 0, WildAnimal::coat, looks("lynx", Lynx.COATS, null), looks("lynx_kitten", Lynx.COATS, null));
+		register(WildAnimals.BOAR, WoodMoves::boar, 0.65f, a -> a.isBaby() ? 2 : a.kind(), WildAnimal::coat, looks("boar", Boar.COATS, null), looks("boar_sow", Boar.COATS, null), looks("boarlet", Boar.COATS, null));
 	}
 
 	private static void sea() {
@@ -209,6 +225,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 			s.since[i] = (m.since[i] + partial) / 20;
 		}
 		s.trunk = a instanceof Squirrel q && q.isClimbing() ? q.isGoingDown() ? 2 : 1 : 0;
+		s.cling = a instanceof Woodpecker && a.isClimbing();
 		s.water = a.isInWater();
 		s.sea = a instanceof SeaAnimal;
 		s.deep = a.getType() == WildAnimals.HUMPBACK_WHALE || a.getType() == WildAnimals.LIONS_MANE_JELLYFISH;

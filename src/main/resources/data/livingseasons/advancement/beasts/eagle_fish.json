@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/eagle","display":{"icon":{"id":"minecraft:salmon"},"title":"Takeaway","description":"See an eagle pull a fish out of the water","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

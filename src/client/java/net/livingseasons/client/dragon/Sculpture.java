@@ -16,13 +16,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The round skin of a dragon, from tools/dragon/sculpt.py. It is one piece over many bones: a corner near a joint is held
- * by both of its bones, so that a neck bends and does not break. The bones themselves are the parts of the model.
+ * The skin of a dragon, from tools/dragon/sculpt.py. It lies over many bones, and a corner can be held by
+ * two of them, so that what is drawn over a joint bends and does not break. The bones themselves are the parts of the model.
  */
-final class Sculpture extends ModelPart.Cube {
+public final class Sculpture extends ModelPart.Cube {
 	private static final int CORNER = 6, QUAD = 12;
 
 	private final ModelPart[] bones;
+	/** Where each bone is in the model, as in ModelPart.visit. */
+	private final String[] paths;
 	/** The bone that each one hangs on, or -1. They come before it. */
 	private final int[] parents;
 	private final Matrix4f[] rest;
@@ -44,6 +46,7 @@ final class Sculpture extends ModelPart.Cube {
 		super(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, width, height, Set.of());
 		int count = shape.size();
 		bones = new ModelPart[count];
+		paths = new String[count];
 		parents = new int[count];
 		rest = new Matrix4f[count];
 		now = new Matrix4f[count];
@@ -54,6 +57,7 @@ final class Sculpture extends ModelPart.Cube {
 			String name = bone.get("name").getAsString();
 			parents[i] = bone.has("parent") ? numbers.get(bone.get("parent").getAsString()) : -1;
 			bones[i] = (parents[i] < 0 ? root : bones[parents[i]]).getChild(name);
+			paths[i] = (parents[i] < 0 ? "" : paths[parents[i]]) + "/" + name;
 			numbers.put(name, i);
 			PartPose at = bones[i].getInitialPose();
 			now[i] = place(parents[i] < 0 ? new Matrix4f() : new Matrix4f(now[parents[i]]), at.x(), at.y(), at.z(), at.xRot(), at.yRot(), at.zRot(), 1, 1, 1);
@@ -155,5 +159,30 @@ final class Sculpture extends ModelPart.Cube {
 				out.addVertex(at.x, at.y, at.z, color, pictures[i * 8 + 2 * k], pictures[i * 8 + 2 * k + 1], overlay, light, normal.x, normal.y, normal.z);
 			}
 		}
+	}
+
+	/** Where every corner that shows is now, and its bone. For tests. */
+	public void corners(PoseStack.Pose pose, Corner each) {
+		for (int i = 0; i < shares.length; i++) {
+			if (shown[holders[i][0]]) {
+				int c = i * CORNER;
+				each.at(paths[holders[i][0]], pose.pose().transformPosition(posed[c] / 16, posed[c + 1] / 16, posed[c + 2] / 16, new Vector3f()));
+			}
+		}
+	}
+
+	/** Where a bone is now: its place, and the way that its front looks. For tests. */
+	public Vector3f[] bone(PoseStack.Pose pose, String name) {
+		for (int i = 0; i < paths.length; i++) {
+			if (paths[i].endsWith("/" + name)) {
+				Vector3f at = now[i].getTranslation(new Vector3f()).div(16);
+				return new Vector3f[] {pose.pose().transformPosition(at), pose.transformNormal(now[i].transformDirection(new Vector3f(0, 0, -1)), new Vector3f())};
+			}
+		}
+		throw new IllegalArgumentException(name);
+	}
+
+	public interface Corner {
+		void at(String path, Vector3f place);
 	}
 }

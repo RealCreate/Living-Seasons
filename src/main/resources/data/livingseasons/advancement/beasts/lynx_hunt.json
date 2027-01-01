@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/lynx","display":{"icon":{"id":"minecraft:rabbit_hide"},"title":"Look Before It Leaps","description":"See a lynx leap at a hare or a rabbit","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

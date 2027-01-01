@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/badger","display":{"icon":{"id":"minecraft:brown_mushroom"},"title":"A Snout for Trouble","description":"Watch a wild boar through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

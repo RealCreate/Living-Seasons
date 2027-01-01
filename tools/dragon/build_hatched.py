@@ -17,7 +17,7 @@ import paint
 import sculpt
 import species_paint as sp
 
-EYE = (-5.5, -1.3, 1.5)
+EYE = (-5.0, -0.5, 1.5)
 FINERY = ("swept", "crown", "antler", "ram", "fin", "tail_spade", "tail_spikes", "tail_fan")
 SHEETS = ("sail1", "sail2", "sail3", "fin", "fan", "spade")
 
@@ -60,6 +60,8 @@ def painter(kind):
             s.color[at] = color
             if light:
                 s.glow[at], s.shine[at] = light[:3], light[3] / 255
+        if sculpt.SQUARE and bone == "head" and skin == "hide" and face in ("east", "west"):
+            sp.eye(s, coat, "east", y, z, EYE, "galewing")
         return s
     return draw
 

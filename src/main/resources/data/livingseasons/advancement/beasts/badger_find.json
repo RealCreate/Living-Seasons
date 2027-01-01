@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/badger","display":{"icon":{"id":"minecraft:bone"},"title":"Finders, Diggers","description":"See a badger dig something up","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

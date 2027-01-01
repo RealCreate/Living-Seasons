@@ -328,6 +328,46 @@ public class WildTest implements FabricClientGameTest {
 			a.act(Peafowl.PECK, 0);
 		}, (a, t) -> { });
 		film(context, server, "warm_peacock_fly", WildAnimals.PEACOCK, 7.5, 7, 0.8, 3, 2, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "woods_eagle_sit", WildAnimals.EAGLE, 0, 4.5, 0.5, 1, 10, a -> { }, (a, t) -> { });
+		film(context, server, "woods_eagle_call", WildAnimals.EAGLE, 0, 4.5, 0.5, 1, 12, a -> { a.act(Eagle.CALL, 0); }, (a, t) -> { });
+		film(context, server, "woods_eagle_spread", WildAnimals.EAGLE, 0, 6, 0.5, 1, 20, a -> { a.setCoat(1); a.act(Eagle.SPREAD, 0); }, (a, t) -> { });
+		film(context, server, "woods_eagle_eat", WildAnimals.EAGLE, 0, 4.5, 0.5, 1, 16, a -> { a.setKind(1); a.act(Eagle.EAT, 0); }, (a, t) -> { });
+		film(context, server, "woods_eagle_fly", WildAnimals.EAGLE, 7, 7, 0.6, 3, 3, a -> { a.setFlying(true); }, (a, t) -> { });
+		film(context, server, "woods_eagle_dive", WildAnimals.EAGLE, 10, 7, 0.6, 1, 5, a -> { a.setFlying(true); a.act(Eagle.DIVE, 0); }, (a, t) -> { });
+		film(context, server, "woods_eagle_grab", WildAnimals.EAGLE, 10, 7, 0.6, 1, 5, a -> { a.setFlying(true); a.setKind(1); a.act(Eagle.GRAB, 0); }, (a, t) -> { });
+		film(context, server, "woods_pecker_sit", WildAnimals.WOODPECKER, 0, 2.2, 0.2, 1, 10, a -> { }, (a, t) -> { });
+		film(context, server, "woods_pecker_peck", WildAnimals.WOODPECKER, 0, 2.2, 0.2, 2, 4, a -> { a.act(Woodpecker.PECK, 0); }, (a, t) -> { });
+		film(context, server, "woods_pecker_fly", WildAnimals.WOODPECKER, 6, 3, 0.2, 4, 3, a -> { a.setFlying(true); }, (a, t) -> { });
+		film(context, server, "woods_badger_walk", WildAnimals.BADGER, 0.9, 4.5, 0.4, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "woods_badger_run", WildAnimals.BADGER, 4, 4.5, 0.4, 2, 2, a -> { }, (a, t) -> { });
+		film(context, server, "woods_badger_dig", WildAnimals.BADGER, 0, 4.5, 0.4, 6, 4, a -> { a.act(Badger.DIG, 0); }, (a, t) -> {
+			if (t % 3 == 0) {
+				a.scatter((net.minecraft.server.level.ServerLevel) a.level());
+			}
+		});
+		film(context, server, "woods_badger_sleep", WildAnimals.BADGER, 0, 4.5, 0.4, 1, 30, a -> { a.act(Badger.SLEEP, 0); }, (a, t) -> { });
+		film(context, server, "woods_badger_growl", WildAnimals.BADGER, 0, 4.5, 0.4, 1, 20, a -> { a.act(Badger.GROWL, 0); }, (a, t) -> { });
+		film(context, server, "woods_badger_cub", WildAnimals.BADGER, 0.5, 3, 0.3, 1, 6, a -> { a.setAge(-9000); }, (a, t) -> { });
+		film(context, server, "woods_raccoon_walk", WildAnimals.RACCOON, 1, 4.5, 0.4, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "woods_raccoon_run", WildAnimals.RACCOON, 5, 4.5, 0.4, 2, 2, a -> { }, (a, t) -> { });
+		film(context, server, "woods_raccoon_wash", WildAnimals.RACCOON, 0, 4.5, 0.4, 1, 20, a -> { a.act(Raccoon.WASH, 0); }, (a, t) -> { });
+		film(context, server, "woods_raccoon_eat", WildAnimals.RACCOON, 0, 4.5, 0.4, 1, 20, a -> { a.act(Raccoon.EAT, 0); }, (a, t) -> { });
+		film(context, server, "woods_raccoon_up", WildAnimals.RACCOON, 0, 4.5, 0.4, 1, 20, a -> { a.act(Raccoon.UP, 0); }, (a, t) -> { });
+		film(context, server, "woods_lynx_walk", WildAnimals.LYNX, 1.1, 6, 0.6, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "woods_lynx_run", WildAnimals.LYNX, 8.5, 6.5, 0.6, 3, 2, a -> { }, (a, t) -> { });
+		film(context, server, "woods_lynx_sit", WildAnimals.LYNX, 0, 6, 0.6, 1, 25, a -> { a.act(Lynx.SIT, 0); }, (a, t) -> { });
+		film(context, server, "woods_lynx_wash", WildAnimals.LYNX, 0, 6, 0.6, 1, 25, a -> { a.act(Lynx.WASH, 0); }, (a, t) -> { });
+		film(context, server, "woods_lynx_yawn", WildAnimals.LYNX, 0, 6, 0.6, 2, 8, a -> { }, (a, t) -> { if (t == 12) { a.act(Lynx.YAWN, 0); } });
+		film(context, server, "woods_lynx_stalk", WildAnimals.LYNX, 0.7, 6, 0.6, 1, 15, a -> { a.act(Lynx.STALK, 0); }, (a, t) -> { });
+		film(context, server, "woods_lynx_pounce", WildAnimals.LYNX, 0, 6, 0.6, 3, 5, a -> { }, (a, t) -> { if (t == 12) { a.act(Lynx.POUNCE, 0); } });
+		film(context, server, "woods_lynx_kitten", WildAnimals.LYNX, 0.5, 3.5, 0.4, 1, 6, a -> { a.setAge(-9000); }, (a, t) -> { });
+		film(context, server, "woods_boar_walk", WildAnimals.BOAR, 1.1, 6.5, 0.6, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "woods_boar_run", WildAnimals.BOAR, 7, 7, 0.6, 2, 2, a -> { }, (a, t) -> { });
+		film(context, server, "woods_boar_root", WildAnimals.BOAR, 0, 6.5, 0.6, 2, 10, a -> { a.act(Boar.ROOT, 0); }, (a, t) -> { });
+		film(context, server, "woods_boar_threat", WildAnimals.BOAR, 0, 6.5, 0.6, 1, 14, a -> { a.act(Boar.THREAT, 0); }, (a, t) -> { });
+		film(context, server, "woods_boar_wallow", WildAnimals.BOAR, 0, 6.5, 0.6, 2, 16, a -> { a.act(Boar.WALLOW, 0); }, (a, t) -> { });
+		film(context, server, "woods_boar_sow", WildAnimals.BOAR, 1, 6.5, 0.6, 1, 6, a -> { a.setKind(1); }, (a, t) -> { });
+		film(context, server, "woods_boar_let", WildAnimals.BOAR, 0.5, 3.5, 0.4, 1, 6, a -> { a.setAge(-9000); }, (a, t) -> { });
 	}
 
 	static <R> R on(TestServerContext server, Function<ServerPlayer, R> f) {

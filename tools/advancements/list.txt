@@ -437,6 +437,24 @@ peacock | toucan | blue_dye | task | The Overdressed Guest | Watch a peacock or 
 peacock_fan | peacock | ender_eye | goal | A Hundred Eyes on You | See a peacock open his wheel | wild/peacock_fan | emerald x 12
 peacock_guard | peacock | bell | challenge | Louder Than a Dog | Keep a peacock or a peahen that screams when a monster comes | wild/peacock_guard | diamond x 4
 warm_all | lion | recovery_compass | challenge | No Cage Between You | Watch all eight animals of the warm lands through a spyglass | spot/elephant, spot/giraffe, spot/zebra, spot/lion, spot/rhino, spot/flamingo, spot/toucan, spot/peacock | diamond x 10 + golden_apple x 3
+raccoon | squirrel | sweet_berries | task | Masked, Not Guilty | Watch a raccoon through a spyglass | spot/raccoon | sweet_berries x 16
+raccoon_wash | raccoon | water_bucket | goal | Wash Your Hands First | See a raccoon wash its dinner | wild/raccoon_wash | cooked_cod x 16
+raccoon_snack | raccoon | bread | goal | That Was Mine | Throw food on the ground and let a raccoon take it | wild/raccoon_snack | cookie x 16
+badger | raccoon | coarse_dirt | task | The Night Shift | Watch a badger through a spyglass | spot/badger | sweet_berries x 24
+badger_find | badger | bone | challenge | Finders, Diggers | See a badger dig something up | wild/badger_find | golden_carrot x 16
+boar | badger | brown_mushroom | task | A Snout for Trouble | Watch a wild boar through a spyglass | spot/boar | potato x 16
+boar_find | boar | red_mushroom | goal | Free Mushroom Delivery | See a wild boar turn up a mushroom | wild/boar_find | mushroom_stew
+boar_wallow | boar | mud | goal | A Good Mud Bath | See a wild boar roll in the mud | wild/boar_wallow | packed_mud x 32
+boar_charge | boar | shield | challenge | She Did Warn You | Stay too close to a wild boar | wild/boar_charge | cooked_porkchop x 16
+woodpecker | raccoon | oak_log | task | Knock Knock | Watch a woodpecker through a spyglass | spot/woodpecker | oak_log x 32
+woodpecker_drum | woodpecker | note_block | goal | No Headache Yet | Be close by when a woodpecker drums | wild/woodpecker_drum | note_block x 4
+woodpeckers_all | woodpecker | red_dye | challenge | Four Heads Are Harder Than One | Watch all four kinds of woodpeckers through a spyglass | look/woodpecker_spotted, look/woodpecker_green, look/woodpecker_pileated, look/woodpecker_redhead | diamond x 6
+eagle | woodpecker | feather | goal | The View from Up There | Watch an eagle through a spyglass | spot/eagle | cod x 16
+eagle_call | eagle | phantom_membrane | goal | Round and Round and Round | Stand below an eagle that circles and calls | wild/eagle_call | feather x 24
+eagle_fish | eagle | salmon | challenge | Takeaway | See an eagle pull a fish out of the water | wild/eagle_fish | diamond x 3
+lynx | eagle | rabbit_foot | goal | Ears with Tips | Watch a lynx through a spyglass | spot/lynx | cooked_rabbit x 12
+lynx_hunt | lynx | rabbit_hide | challenge | Look Before It Leaps | See a lynx leap at a hare or a rabbit | wild/lynx_hunt | diamond x 4
+woods_all | lynx | filled_map | challenge | Out of the Woods | Watch all six animals of the mountains and the deep woods through a spyglass | spot/eagle, spot/woodpecker, spot/badger, spot/raccoon, spot/lynx, spot/boar | diamond x 8 + golden_apple x 3
 looks_hundred | looks_every | writable_book | challenge | A Hundred Portraits | Watch 100 different coats of wild animals through a spyglass | kinds/look x 100 | netherite_ingot x 2 + diamond x 16
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
