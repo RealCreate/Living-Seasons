@@ -1391,17 +1391,27 @@
     "sounds": [
       {
         "name": "livingseasons:wild/otter_call1",
-        "volume": 0.45,
+        "volume": 0.35,
         "attenuation_distance": 28
       },
       {
         "name": "livingseasons:wild/otter_call2",
-        "volume": 0.45,
+        "volume": 0.35,
         "attenuation_distance": 28
       },
       {
         "name": "livingseasons:wild/otter_call3",
-        "volume": 0.45,
+        "volume": 0.35,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/otter_call4",
+        "volume": 0.35,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/otter_call5",
+        "volume": 0.35,
         "attenuation_distance": 28
       }
     ],
