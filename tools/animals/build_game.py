@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 import build_animals as b
+import farm
 import sea
 import warm
 import woods
@@ -141,7 +142,7 @@ def egg(name, fur, colours, face):
 
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)
-    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher, *sea.ALL, *warm.ALL, *woods.ALL):
+    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher, *sea.ALL, *warm.ALL, *farm.ALL, *woods.ALL):
         f(t)
     skins = ASSETS / "textures/entity/wild"
     skins.mkdir(parents=True, exist_ok=True)

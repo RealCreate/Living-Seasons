@@ -25,6 +25,8 @@
 		"BossOverlayMixin",
 		"ToastInstanceMixin",
 		"ToastManagerMixin",
+		"FarmRendererMixin",
+		"FarmRenderersMixin",
 		"VillagerRendererMixin",
 		"VillagerModelMixin",
 		"VillagerProfessionLayerMixin",

@@ -43,6 +43,13 @@ public class WildTest implements FabricClientGameTest {
 				stage(context, server);
 			}
 		}
+		if ("farm".matches(PART)) {
+			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
+				ready(context, sp.getServer());
+				sp.getServer().runCommand("gamerule spawn_mobs false");
+				new Farm(context, sp.getServer()).run();
+			}
+		}
 		if ("life".matches(PART)) {
 			try (TestSingleplayerContext sp = context.worldBuilder().create()) {
 				ready(context, sp.getServer());

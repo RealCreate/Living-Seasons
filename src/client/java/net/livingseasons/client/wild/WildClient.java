@@ -1,5 +1,6 @@
 package net.livingseasons.client.wild;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.livingseasons.wild.WildAnimals;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -16,6 +17,7 @@ public final class WildClient {
 	public static void init() {
 		WildRenderer.init();
 		EntityRenderers.register((WritableRegistry<EntityRendererProvider<?>>) BuiltInClientRegistries.ENTITY_RENDERER, WildAnimals.STORK_NEST, StorkNestRenderer::new);
+		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> mc.getSoundManager().addListener((sound, events, range, silent) -> FarmLooks.heard(sound)));
 		ClientTickEvents.END_CLIENT_TICK.register(Birdsong::tick);
 	}
 }

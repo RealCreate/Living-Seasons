@@ -3344,6 +3344,8 @@
   "livingseasons.voice.ridden.6": "There is a whole world down there, and it has only just begun!",
   "livingseasons.settings.birdsong": "Birdsong",
   "livingseasons.settings.birdsong.tip": "Birds sing from the trees, most of all on spring mornings, and owls call at night.",
+  "livingseasons.settings.newAnimalLooks": "New Farm Animals",
+  "livingseasons.settings.newAnimalLooks.tip": "Chickens, cows and mooshrooms with new looks and movements. Animals that a resource pack changes keep the look of the pack.",
   "livingseasons.settings.wildAnimals": "Wild Animals",
   "livingseasons.settings.wildAnimals.tip": "Deer, bears, birds, penguins, otters, crocodiles, whales, sharks and many more. They count for none of Minecraft's spawn limits.",
   "entity.livingseasons.deer": "Red Deer",

@@ -105,6 +105,8 @@ public final class SeasonsConfig {
 	public boolean ownMusic = true;
 	/** Birds sing from the trees around you, by season and time of day. */
 	public boolean birdsong = true;
+	/** Minecraft's own animals in our looks, unless a resource pack changes them. */
+	public boolean newAnimalLooks = true;
 	/** The voice that tells the story at the places that matter. Its loudness is the slider for Voice/Speech. */
 	public boolean storyVoice = true;
 	/** What the voice says, at the bottom of the screen. */
