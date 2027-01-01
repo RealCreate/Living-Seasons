@@ -91,7 +91,7 @@ public final class WildSpawns {
 		RandomSource random = level.getRandom();
 		boolean night = level.isDarkOutside();
 		Season season = season();
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 7; i++) {
 			EntityType<? extends WildAnimal> type = WildAnimals.LAND.get(random.nextInt(WildAnimals.LAND.size()));
 			long same = here.stream().filter(a -> a.getType() == type).count();
 			if (type == WildAnimals.DEER && same < 3 && random.nextInt(3) == 0) {
@@ -143,6 +143,25 @@ public final class WildSpawns {
 			} else if (type == WildAnimals.KINGFISHER && same < 2 && !night) {
 				BlockPos at = tree(level, unfrozen(level, shore(level, player, random, WildSpawns::isFresh)));
 				put(level, WildAnimals.KINGFISHER, at, a -> { });
+			} else if (type == WildAnimals.ELEPHANT && same < 1) {
+				plains(level, type, player, random, 1 + random.nextInt(3), season == Season.WINTER ? 0 : 1 + random.nextInt(2), 36);
+			} else if (type == WildAnimals.GIRAFFE && same < 2) {
+				plains(level, type, player, random, 2 + random.nextInt(2), isYoungTime(season) ? random.nextInt(2) : 0, 32);
+			} else if (type == WildAnimals.ZEBRA && same < 3) {
+				plains(level, type, player, random, 4 + random.nextInt(4), isYoungTime(season) ? 1 + random.nextInt(2) : 0, 32);
+			} else if (type == WildAnimals.LION && same < 1 && random.nextInt(2) == 0) {
+				plains(level, type, player, random, 2 + random.nextInt(3), random.nextInt(3), 38);
+			} else if (type == WildAnimals.RHINO && same < 1 && random.nextInt(2) == 0) {
+				plains(level, type, player, random, 1, random.nextInt(3) == 0 ? 1 : 0, 34);
+			} else if (type == WildAnimals.FLAMINGO && same < 3) {
+				flamingos(level, player, random);
+			} else if (type == WildAnimals.TOUCAN && same < 4 && !night) {
+				BlockPos at = spot(level, player, random, 18, 40, b -> b.is(BiomeTags.IS_JUNGLE));
+				for (int k = random.nextInt(3); at != null && k >= 0; k--) {
+					put(level, WildAnimals.TOUCAN, tree(level, beside(level, at, random, 4)), a -> { });
+				}
+			} else if (type == WildAnimals.PEACOCK && same < 2) {
+				peafowl(level, player, random);
 			}
 		}
 	}
@@ -405,6 +424,58 @@ public final class WildSpawns {
 					}
 				});
 				break;
+			}
+		}
+	}
+
+	// --- The warm lands ---
+
+	/** A herd or a pride on the savanna. Of the old ones the first is a male, the others are females for the most part. */
+	private static <T extends WildAnimal> void plains(ServerLevel level, EntityType<T> type, ServerPlayer player, RandomSource random, int old, int young, int near) {
+		for (int i = 0; i < 4; i++) { // some need a lot of room
+			BlockPos at = spot(level, player, random, near, 62, b -> b.is(BiomeTags.IS_SAVANNA));
+			if (at == null || Towns.at(level, at) != null || !put(level, type, at, a -> a.setKind(type == WildAnimals.ELEPHANT && old > 1 ? 1 : 0))) {
+				continue;
+			}
+			int far = type == WildAnimals.ELEPHANT ? 7 : 5;
+			for (int k = 1; k < old + young; k++) {
+				int n = k;
+				for (int q = 0; q < 3; q++) {
+					if (put(level, type, beside(level, at, random, far), a -> {
+						a.setKind(type == WildAnimals.GIRAFFE ? random.nextInt(2) : 1);
+						if (n >= old) {
+							a.setKind(random.nextInt(2));
+							a.setAge(-48000);
+						}
+					})) {
+						break;
+					}
+				}
+			}
+			return;
+		}
+	}
+
+	private static boolean isHot(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_JUNGLE) || b.is(BiomeTags.IS_BADLANDS) || b.is(Biomes.DESERT) || b.is(Biomes.MANGROVE_SWAMP);
+	}
+
+	/** A flock in the shallows of a hot land. */
+	private static void flamingos(ServerLevel level, ServerPlayer player, RandomSource random) {
+		BlockPos at = shore(level, player, random, b -> isFresh(b) || isHot(b) || b.is(BiomeTags.IS_BEACH));
+		if (at != null && (isHot(level.getBiome(at)) || isBy(level, at, WildSpawns::isHot))) {
+			colony(level, WildAnimals.FLAMINGO, at, random, 5 + random.nextInt(5), 0, false);
+		}
+	}
+
+	/** A peacock and his hens, in the jungle and below cherry trees. */
+	private static void peafowl(ServerLevel level, ServerPlayer player, RandomSource random) {
+		BlockPos at = spot(level, player, random, 20, 44, b -> b.is(BiomeTags.IS_JUNGLE) || b.is(Biomes.CHERRY_GROVE));
+		if (at != null) {
+			int many = 2 + random.nextInt(2);
+			for (int i = 0; i < many; i++) {
+				int n = i;
+				put(level, WildAnimals.PEACOCK, i == 0 ? at : beside(level, at, random, 4), a -> a.setKind(n == 0 ? Peafowl.COCK : Peafowl.HEN));
 			}
 		}
 	}

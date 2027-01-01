@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/flamingo","display":{"icon":{"id":"minecraft:pink_wool"},"title":"A Pink Cloud","description":"See a flock of flamingos fly up","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

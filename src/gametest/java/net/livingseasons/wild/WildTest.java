@@ -260,6 +260,74 @@ public class WildTest implements FabricClientGameTest {
 		film(context, server, "sea_loop", WildAnimals.MANTA_RAY, 2, 14, 0.6, 4, 14, a -> a.act(Ray.LOOP, 0), (a, t) -> { });
 		film(context, server, "sea_hide", WildAnimals.STINGRAY, 0, 5, 0.4, 1, 20, a -> a.act(Ray.HIDE, 0), (a, t) -> { });
 		film(context, server, "stork_fly", WildAnimals.STORK, 7, 6, 0.9, 5, 2, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "warm_elephant_walk", WildAnimals.ELEPHANT, 1.3, 16, 2, 3, 9, a -> { }, (a, t) -> { });
+		film(context, server, "warm_elephant_run", WildAnimals.ELEPHANT, 5, 16, 2, 2, 4, a -> { }, (a, t) -> { });
+		film(context, server, "warm_elephant_eat", WildAnimals.ELEPHANT, 0, 16, 2, 3, 14, a -> a.act(Elephant.EAT, 0), (a, t) -> { });
+		film(context, server, "warm_elephant_spray", WildAnimals.ELEPHANT, 0, 16, 2, 3, 20, a -> a.setKind(1), (a, t) -> {
+			if (t == 4) {
+				a.act(Elephant.SPRAY, 0);
+			}
+		});
+		film(context, server, "warm_elephant_threat", WildAnimals.ELEPHANT, 0, 16, 2, 1, 10, a -> a.act(Elephant.THREAT, 0), (a, t) -> { });
+		film(context, server, "warm_elephant_calf", WildAnimals.ELEPHANT, 0.8, 7, 0.8, 1, 9, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "warm_giraffe_walk", WildAnimals.GIRAFFE, 1.5, 20, 2.8, 3, 8, a -> { }, (a, t) -> { });
+		film(context, server, "warm_giraffe_run", WildAnimals.GIRAFFE, 8, 20, 2.8, 3, 4, a -> { }, (a, t) -> { });
+		film(context, server, "warm_giraffe_drink", WildAnimals.GIRAFFE, 0, 20, 2.8, 2, 24, a -> a.act(Giraffe.DRINK, 0), (a, t) -> { });
+		film(context, server, "warm_giraffe_browse", WildAnimals.GIRAFFE, 0, 20, 2.8, 1, 24, a -> a.act(Giraffe.BROWSE, 0), (a, t) -> { });
+		film(context, server, "warm_giraffe_spar", WildAnimals.GIRAFFE, 0, 20, 2.8, 4, 11, a -> a.act(Giraffe.SPAR_LEFT, 0), (a, t) -> { });
+		film(context, server, "warm_giraffe_calf", WildAnimals.GIRAFFE, 1, 10, 1.4, 1, 8, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "warm_zebra_walk", WildAnimals.ZEBRA, 1.35, 9, 1.2, 3, 5, a -> { }, (a, t) -> { });
+		film(context, server, "warm_zebra_run", WildAnimals.ZEBRA, 8.5, 9, 1.2, 4, 2, a -> { }, (a, t) -> { });
+		film(context, server, "warm_zebra_graze", WildAnimals.ZEBRA, 0, 9, 1.2, 1, 24, a -> a.act(Zebra.GRAZE, 0), (a, t) -> { });
+		film(context, server, "warm_zebra_kick", WildAnimals.ZEBRA, 0, 9, 1.2, 4, 4, a -> { }, (a, t) -> {
+			if (t == 12) {
+				a.act(Zebra.KICK, 0);
+			}
+		});
+		film(context, server, "warm_zebra_foal", WildAnimals.ZEBRA, 1, 6, 0.8, 1, 5, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "warm_lion_walk", WildAnimals.LION, 1.1, 9, 0.9, 3, 6, a -> { }, (a, t) -> { });
+		film(context, server, "warm_lion_run", WildAnimals.LION, 9, 9, 0.9, 4, 2, a -> a.setKind(1), (a, t) -> { });
+		film(context, server, "warm_lion_roar", WildAnimals.LION, 0, 9, 0.9, 1, 20, a -> a.act(Lion.ROAR, 0), (a, t) -> { });
+		film(context, server, "warm_lion_lie", WildAnimals.LION, 0, 9, 0.9, 1, 30, a -> a.act(Lion.LIE, 0), (a, t) -> { });
+		film(context, server, "warm_lion_sleep", WildAnimals.LION, 0, 9, 0.9, 1, 50, a -> a.act(Lion.SLEEP, 0), (a, t) -> { });
+		film(context, server, "warm_lion_stalk", WildAnimals.LION, 0.7, 9, 0.9, 2, 9, a -> {
+			a.setKind(1);
+			a.act(Lion.STALK, 0);
+		}, (a, t) -> { });
+		film(context, server, "warm_lion_pounce", WildAnimals.LION, 0, 9, 0.9, 4, 4, a -> a.setKind(1), (a, t) -> {
+			if (t == 12) {
+				a.act(Lion.POUNCE, 0);
+			}
+		});
+		film(context, server, "warm_lion_cub", WildAnimals.LION, 0.6, 5, 0.5, 1, 6, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "warm_rhino_walk", WildAnimals.RHINO, 1.1, 11, 1.1, 3, 7, a -> { }, (a, t) -> { });
+		film(context, server, "warm_rhino_run", WildAnimals.RHINO, 7, 11, 1.1, 3, 3, a -> { }, (a, t) -> { });
+		film(context, server, "warm_rhino_paw", WildAnimals.RHINO, 0, 11, 1.1, 3, 7, a -> a.act(Rhino.PAW, 0), (a, t) -> { });
+		film(context, server, "warm_rhino_graze", WildAnimals.RHINO, 0, 11, 1.1, 1, 24, a -> a.act(Rhino.GRAZE, 0), (a, t) -> { });
+		film(context, server, "warm_rhino_calf", WildAnimals.RHINO, 0.7, 6, 0.6, 1, 6, a -> a.setAge(-9000), (a, t) -> { });
+		film(context, server, "warm_flamingo_walk", WildAnimals.FLAMINGO, 0.8, 7, 1, 2, 6, a -> { }, (a, t) -> { });
+		film(context, server, "warm_flamingo_feed", WildAnimals.FLAMINGO, 0, 7, 1, 1, 24, a -> a.act(Flamingo.FEED, 0), (a, t) -> { });
+		film(context, server, "warm_flamingo_one", WildAnimals.FLAMINGO, 0, 7, 1, 1, 24, a -> a.act(Flamingo.ONE, 0), (a, t) -> { });
+		film(context, server, "warm_flamingo_high", WildAnimals.FLAMINGO, 0.8, 7, 1, 2, 10, a -> a.act(Flamingo.HIGH, 0), (a, t) -> { });
+		film(context, server, "warm_flamingo_salute", WildAnimals.FLAMINGO, 0, 7, 1, 1, 18, a -> a.act(Flamingo.SALUTE, 0), (a, t) -> { });
+		film(context, server, "warm_flamingo_fly", WildAnimals.FLAMINGO, 8, 8, 1, 4, 2, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "warm_toucan_sit", WildAnimals.TOUCAN, 0, 2.6, 0.3, 1, 10, a -> { }, (a, t) -> { });
+		film(context, server, "warm_toucan_toss", WildAnimals.TOUCAN, 0, 2.6, 0.3, 3, 5, a -> { }, (a, t) -> {
+			if (t == 12) {
+				a.act(Toucan.TOSS, 0);
+			}
+		});
+		film(context, server, "warm_toucan_call", WildAnimals.TOUCAN, 0, 2.6, 0.3, 1, 10, a -> a.act(Toucan.CALL, 0), (a, t) -> { });
+		film(context, server, "warm_toucan_fly", WildAnimals.TOUCAN, 7, 3.5, 0.4, 5, 4, a -> a.setFlying(true), (a, t) -> { });
+		film(context, server, "warm_peacock_walk", WildAnimals.PEACOCK, 0.9, 6, 0.8, 2, 5, a -> { }, (a, t) -> { });
+		film(context, server, "warm_peacock_run", WildAnimals.PEACOCK, 3.9, 6, 0.8, 2, 3, a -> { }, (a, t) -> { });
+		film(context, server, "warm_peacock_fan", WildAnimals.PEACOCK, 0, 7, 1, 4, 10, a -> a.act(Peafowl.FAN, 0), (a, t) -> { });
+		film(context, server, "warm_peacock_call", WildAnimals.PEACOCK, 0, 6, 0.8, 1, 16, a -> a.act(Peafowl.CALL, 0), (a, t) -> { });
+		film(context, server, "warm_peacock_peck", WildAnimals.PEACOCK, 0, 6, 0.8, 1, 16, a -> {
+			a.setKind(1);
+			a.act(Peafowl.PECK, 0);
+		}, (a, t) -> { });
+		film(context, server, "warm_peacock_fly", WildAnimals.PEACOCK, 7.5, 7, 0.8, 3, 2, a -> a.setFlying(true), (a, t) -> { });
 	}
 
 	static <R> R on(TestServerContext server, Function<ServerPlayer, R> f) {

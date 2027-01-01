@@ -194,6 +194,6 @@ Tools go the same way.
 - **[Netherite armor](dragons.md#steps-without-an-end)** can always go one step further.
 - **Three new challenges** come with every season.
 - **Armies** keep coming, and pay better the further out you are.
-- **21 blends** of dragon dust, seven kinds of dragon and 1126 advancements are waiting.
+- **21 blends** of dragon dust, seven kinds of dragon and 1152 advancements are waiting.
 
 **Next:** [Every crafting recipe →](recipes.md)

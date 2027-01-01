@@ -412,6 +412,32 @@ sharks_all | great_white | prismarine | challenge | Fin | Watch all four sharks 
 whales_all | sperm_whale | nautilus_shell | challenge | All the Giants | Watch a humpback, a blue, a sperm whale and an orca through a spyglass | spot/humpback_whale, spot/blue_whale, spot/sperm_whale, spot/orca | heart_of_the_sea + diamond x 6
 sea_all | whales_all | conduit | challenge | Friends in Deep Places | Watch all fifteen animals of the sea through a spyglass | spot/humpback_whale, spot/blue_whale, spot/sperm_whale, spot/orca, spot/great_white_shark, spot/hammerhead_shark, spot/reef_shark, spot/whale_shark, spot/manta_ray, spot/eagle_ray, spot/stingray, spot/moon_jellyfish, spot/lions_mane_jellyfish, spot/night_light_jellyfish, spot/seahorse | diamond x 12 + golden_apple x 4
 looks_every | looks_nearly | filled_map | challenge | The Shelf Is Full | Watch 75 different coats of wild animals through a spyglass | kinds/look x 75 | netherite_ingot + diamond x 16
+zebra | crocodile | black_dye | task | White on Black or Black on White? | Watch a zebra through a spyglass | spot/zebra | wheat x 16
+zebra_run | zebra | leather_boots | goal | Nobody Asked Why | Make a whole herd of zebras run | wild/zebra_run | golden_carrot x 8
+zebras_odd | zebra | brown_dye | challenge | The Printer Ran Out | Watch a golden and a dotted zebra through a spyglass | look/zebra_golden, look/zebra_dotted | diamond x 6
+giraffe | zebra | acacia_leaves | task | How Is the Weather up There? | Watch a giraffe through a spyglass | spot/giraffe | apple x 12
+giraffe_drink | giraffe | water_bucket | goal | A Long Way Down | See a giraffe drink | wild/giraffe_drink | golden_apple
+giraffe_spar | giraffe | lead | challenge | Neck and Neck | See two giraffes measure their strength | wild/giraffe_spar | golden_apple x 2
+elephant | giraffe | melon | goal | The Elephant in the Room | Watch an elephant through a spyglass | spot/elephant | melon_slice x 32
+elephant_shower | elephant | wet_sponge | goal | Bring Your Own Shower | See an elephant shower itself | wild/elephant_shower | sponge x 2
+elephant_trumpet | elephant | goat_horn | goal | The Brass Section | Stand close while an elephant trumpets | wild/trumpet | note_block x 4
+elephant_charge | elephant | anvil | challenge | Five Tons of Mother | Stay too close to an elephant calf | wild/elephant_charge | golden_apple x 3
+rhino | elephant | pointed_dripstone | goal | Small Eyes, Big Horn | Watch a rhino through a spyglass | spot/rhino | hay_block x 8
+rhino_charge | rhino | goat_horn | challenge | It Charges First and Asks Later | Make a rhino run at you | wild/rhino_charge | golden_carrot x 16
+lion | zebra | golden_helmet | goal | The Mane Attraction | Watch a lion through a spyglass | spot/lion | cooked_beef x 16
+lion_roar | lion | bell | goal | Heard You the First Time | Hear a lion roar | wild/lion_roar | cooked_mutton x 24
+lion_hunt | lion | tall_grass | challenge | Dinner Runs Too | See a lioness leap at a zebra | wild/lion_hunt | diamond x 3
+flamingo | giraffe | pink_dye | task | You Are What You Eat | Watch a flamingo through a spyglass | spot/flamingo | pink_dye x 16
+flamingo_cloud | flamingo | pink_wool | goal | A Pink Cloud | See a flock of flamingos fly up | wild/flamingo_cloud | feather x 24
+flamingo_dance | flamingo | jukebox | challenge | Left, Left, Right, Salute | See flamingos dance | wild/flamingo_dance | diamond x 3
+toucan | flamingo | cocoa_beans | task | Mostly Beak | Watch a toucan through a spyglass | spot/toucan | cocoa_beans x 16
+toucan_toss | toucan | sweet_berries | goal | Good Catch | See a toucan throw a berry into the air | wild/toucan_toss | sweet_berries x 32
+toucans_all | toucan | orange_dye | challenge | Here Is the Bill | Watch all four kinds of toucans through a spyglass | look/toucan_toco, look/toucan_rainbow, look/toucan_chestnut, look/toucan_red | diamond x 6
+peacock | toucan | blue_dye | task | The Overdressed Guest | Watch a peacock or a peahen through a spyglass | spot/peacock | wheat_seeds x 32
+peacock_fan | peacock | ender_eye | goal | A Hundred Eyes on You | See a peacock open his wheel | wild/peacock_fan | emerald x 12
+peacock_guard | peacock | bell | challenge | Louder Than a Dog | Keep a peacock or a peahen that screams when a monster comes | wild/peacock_guard | diamond x 4
+warm_all | lion | recovery_compass | challenge | No Cage Between You | Watch all eight animals of the warm lands through a spyglass | spot/elephant, spot/giraffe, spot/zebra, spot/lion, spot/rhino, spot/flamingo, spot/toucan, spot/peacock | diamond x 10 + golden_apple x 3
+looks_hundred | looks_every | writable_book | challenge | A Hundred Portraits | Watch 100 different coats of wild animals through a spyglass | kinds/look x 100 | netherite_ingot x 2 + diamond x 16
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6
