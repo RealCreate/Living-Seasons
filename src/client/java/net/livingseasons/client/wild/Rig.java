@@ -40,11 +40,11 @@ final class Rig extends EntityModel<WildState> {
 	private final Vector3f v = new Vector3f();
 
 	Rig(String name, Moves.Pose pose) {
-		this(CreatureShape.read("wild_" + name), pose);
+		this(CreatureShape.read("wild_" + name), pose, name.endsWith("_jelly"));
 	}
 
-	private Rig(CreatureShape shape, Moves.Pose pose) {
-		super(shape.root, RenderTypes::entityCutoutCull); // or the two sides of a thin wing flicker
+	private Rig(CreatureShape shape, Moves.Pose pose, boolean clear) {
+		super(shape.root, clear ? RenderTypes::entityTranslucent : RenderTypes::entityCutoutCull); // or the two sides of a thin wing flicker
 		this.pose = pose;
 		scale = shape.scale;
 		parts = shape.parts();

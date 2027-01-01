@@ -63,6 +63,13 @@ final class Life {
 		scene("swans", this::swans);
 		scene("heron", this::heron);
 		scene("kingfisher", this::kingfisher);
+		scene("whale", this::whale);
+		scene("orcas", this::orcas);
+		scene("shark", this::shark);
+		scene("rays", this::rays);
+		scene("jellyfish", this::jellyfish);
+		scene("seahorses", this::seahorses);
+		scene("stranded", this::stranded);
 		WildTest.check(failed.isEmpty(), "failed: " + failed);
 	}
 
@@ -569,6 +576,222 @@ final class Life {
 		until("eats it", 200, () -> where(k), () -> !k.hasFish());
 		server.runOnServer(s -> WildTest.check(k.getHealth() == k.getMaxHealth(), "hurt"));
 		land();
+	}
+
+	/** A piece of the sea, 20 blocks deep, with sand and some grass at the bottom. */
+	private void tank() {
+		cmd("fill -41 -61 -41 41 -61 41 sand");
+		for (int y = -60; y <= -41; y += 4) {
+			cmd("fill -41 %d -41 41 %d 41 glass hollow".formatted(y, y + 3), "fill -40 %d -40 40 %d 40 water".formatted(y, y + 3));
+		}
+		cmd("fill -3 -60 -3 3 -60 3 seagrass", "fill -2 -60 -2 2 -60 2 water");
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			SeaAnimal.Water w = SeaAnimal.water(level, 5, 5);
+			WildTest.check(w != null && w.bottom() == -60 && Math.abs(w.surface() + 40.1) < 0.1, "the tank is " + w);
+		});
+	}
+
+	private void drain() {
+		cmd("kill @e[type=!player]");
+		for (int y = -60; y <= -41; y += 4) {
+			cmd("fill -41 %d -41 41 %d 41 air".formatted(y, y + 3));
+		}
+		cmd("fill -41 -61 -41 41 -61 41 grass_block");
+	}
+
+	private <T extends WildAnimal> T swim(EntityType<T> type, double x, double y, double z) {
+		T a = spawn(type, x, y, z);
+		server.runOnServer(s -> a.setPersistenceRequired());
+		return a;
+	}
+
+	private void whale() {
+		tank();
+		for (EntityType<Whale> type : List.of(WildAnimals.HUMPBACK_WHALE, WildAnimals.SPERM_WHALE, WildAnimals.BLUE_WHALE)) {
+			Whale w = swim(type, 0, -53, 0), calf = swim(type, 4, -52, 0);
+			server.runOnServer(s -> calf.setAge(-20000));
+			Vec3[] was = {w.position(), w.position()};
+			double[] far = {0, 0};
+			until("swims about", 900, () -> where(w) + " " + far[0], () -> {
+				double step = was[0].distanceTo(w.position());
+				far[0] += step;
+				far[1] = Math.max(far[1], step);
+				was[0] = w.position();
+				return far[0] > 40;
+			});
+			server.runOnServer(s -> {
+				WildTest.check(far[1] < 0.5, "jumps: " + far[1]);
+				WildTest.check(calf.distanceTo(w) < 16, "the calf is far: " + where(calf) + where(w));
+				w.breatheIn(1);
+			});
+			until("blows", 900, () -> where(w) + w.stage(), () -> w.act() == Whale.BLOW);
+			server.runOnServer(s -> WildTest.check(w.getY() > -43.5 && w.getY() < -41.3, "blows at " + where(w)));
+			until("lifts its tail", 600, () -> where(w) + w.stage(), () -> w.act() == Whale.FLUKE);
+			until("is down again", 400, () -> where(w) + w.stage(), () -> w.getY() < -50 && w.stage() == Whale.Stage.SWIM);
+			if (type == WildAnimals.HUMPBACK_WHALE) {
+				server.runOnServer(s -> w.leapIn(1));
+				double[] high = {-99};
+				until("leaps", 900, () -> where(w) + w.stage(), () -> w.act() == Whale.BREACH);
+				until("falls back", 200, () -> where(w) + w.stage(), () -> {
+					high[0] = Math.max(high[0], w.getY() + 40);
+					return w.stage() != Whale.Stage.AIR;
+				});
+				WildTest.log("  its leap is " + high[0] + " high");
+				server.runOnServer(s -> WildTest.check(high[0] > 2.5 && high[0] < 8 && w.isInWater(), "leaps " + high[0] + where(w)));
+				context.waitTicks(200);
+			}
+			server.runOnServer(s -> {
+				WildTest.check(w.getHealth() == w.getMaxHealth() && calf.getHealth() == calf.getMaxHealth(), "hurt");
+				w.discard();
+				calf.discard();
+			});
+		}
+		drain();
+	}
+
+	private void orcas() {
+		tank();
+		Whale a = swim(WildAnimals.ORCA, 0, -52, 0), b = swim(WildAnimals.ORCA, 4, -52, 2), c = swim(WildAnimals.ORCA, -4, -52, 2);
+		server.runOnServer(s -> c.setAge(-20000));
+		context.waitTicks(600);
+		server.runOnServer(s -> {
+			WildTest.check(b.isFollowing() && c.isFollowing() && a.distanceTo(b) < 16 && a.distanceTo(c) < 16, "no pod: " + where(a) + where(b) + where(c));
+			a.leapIn(1);
+		});
+		boolean[] both = new boolean[2];
+		until("leap together", 1200, () -> where(a) + a.stage() + where(b) + b.stage(), () -> {
+			both[0] |= a.act() == Whale.BREACH;
+			both[1] |= b.act() == Whale.BREACH;
+			return both[0] && both[1];
+		});
+		until("looks out of the water", 9000, () -> where(a) + a.stage(), () -> {
+			if (a.stage() == Whale.Stage.SWIM && a.tickCount % 200 == 0) {
+				a.breatheIn(1);
+			}
+			return a.stage() == Whale.Stage.SPY && a.getY() > -41.6;
+		});
+		feed(a, "salmon", () -> a.act() == Whale.LUNGE);
+		server.runOnServer(s -> WildTest.check(a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "hurt"));
+		drain();
+	}
+
+	/** Fish that nobody is near go by themselves, so new ones come. */
+	private void feed(SeaAnimal a, String fish, BooleanSupplier done) {
+		server.runOnServer(s -> a.hungry());
+		int[] n = {0};
+		until("eats a fish", 2000, () -> where(a), () -> {
+			if (n[0]++ % 50 == 0) {
+				Vec3 at = a.position().add(a.forward().scale(7));
+				var one = (fish.equals("cod") ? net.minecraft.world.entity.EntityTypes.COD : net.minecraft.world.entity.EntityTypes.SALMON).create(level, EntitySpawnReason.EVENT);
+				one.snapTo(Math.clamp(at.x, -38, 38), Math.clamp(at.y, -58, -44), Math.clamp(at.z, -38, 38), 0, 0);
+				level.addFreshEntity(one);
+				put(new Vec3(41.5, -40, 0.5));
+			}
+			return done.getAsBoolean();
+		});
+		server.runOnServer(s -> away());
+	}
+
+	private void swimmer(float health, double x, double y, double z) {
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(health);
+			bot.player().removeAllEffects();
+			bot.player().setAirSupply(300);
+			put(new Vec3(x, y, z));
+		});
+	}
+
+	private void shark() {
+		tank();
+		Shark w = swim(WildAnimals.GREAT_WHITE_SHARK, 6, -50, 0), r = swim(WildAnimals.REEF_SHARK, -6, -50, 0), big = swim(WildAnimals.WHALE_SHARK, 0, -52, 12);
+		for (int i = 0; i < 20; i++) {
+			swimmer(20, 0, -50, 0);
+			context.waitTicks(10);
+		}
+		server.runOnServer(s -> WildTest.check(bot.player().getHealth() == 20, "bites someone who is well"));
+		int[] left = {0};
+		until("comes for one who is hurt", 1500, () -> where(w) + " " + bot.player().position(), () -> {
+			if (w.act() != Shark.BITE) {
+				bot.player().setHealth(8);
+				bot.player().setAirSupply(300);
+				if (left[0]++ % 20 == 0) {
+					put(new Vec3(0, -50, 0));
+				}
+			}
+			return w.act() == Shark.BITE && bot.player().getHealth() < 8;
+		});
+		server.runOnServer(s -> {
+			away();
+			w.discard();
+		});
+		swimmer(6, big.getX() + 5, -50, big.getZ());
+		context.waitTicks(100);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() >= 6, "a harmless one bites");
+			r.hurtServer(level, level.damageSources().playerAttack(bot.player()), 1);
+			away();
+		});
+		feed(r, "cod", () -> r.act() == Shark.BITE);
+		drain();
+	}
+
+	private void rays() {
+		tank();
+		Ray m = swim(WildAnimals.MANTA_RAY, 0, -50, 0), e = swim(WildAnimals.EAGLE_RAY, 6, -50, 0), q = swim(WildAnimals.STINGRAY, -6, -59, 0);
+		until("turns a somersault", 4000, () -> where(m), () -> m.act() == Ray.LOOP);
+		double[] high = {-99, 99};
+		double start = m.getY();
+		until("and swims on", 120, () -> where(m), () -> {
+			high[0] = Math.max(high[0], m.getY());
+			return m.act() != Ray.LOOP;
+		});
+		server.runOnServer(s -> WildTest.check(high[0] - start > 2 && Math.abs(m.getY() - start) < 1.2, "the loop goes from " + start + " to " + high[0] + " and " + m.getY()));
+		until("hides in the sand", 3000, () -> where(q), () -> q.act() == Ray.HIDE);
+		context.waitTicks(30);
+		server.runOnServer(s -> WildTest.check(q.getY() < -59.9, "floats: " + where(q)));
+		swimmer(20, q.getX(), q.getY(), q.getZ());
+		until("stings who steps on it", 60, () -> where(q), () -> bot.player().getHealth() < 20 && bot.player().hasEffect(net.minecraft.world.effect.MobEffects.POISON));
+		until("and is off", 100, () -> where(q), () -> q.act() != Ray.HIDE && q.distanceTo(bot.player()) > 3);
+		server.runOnServer(s -> {
+			away();
+			WildTest.check(m.getHealth() == m.getMaxHealth() && e.getHealth() == e.getMaxHealth(), "hurt");
+		});
+		drain();
+	}
+
+	private void jellyfish() {
+		tank();
+		Jellyfish moon = swim(WildAnimals.MOON_JELLYFISH, 0, -50, 0), night = swim(WildAnimals.NIGHT_LIGHT_JELLYFISH, 4, -56, 0), lion = swim(WildAnimals.LIONS_MANE_JELLYFISH, -6, -50, 0);
+		context.waitTicks(200);
+		swimmer(20, moon.getX(), moon.getY(), moon.getZ());
+		context.waitTicks(30);
+		server.runOnServer(s -> WildTest.check(bot.player().getHealth() == 20 && !bot.player().hasEffect(net.minecraft.world.effect.MobEffects.POISON), "the moon jellyfish stings"));
+		swimmer(20, lion.getX(), lion.getY(), lion.getZ());
+		until("stings", 60, () -> where(lion), () -> bot.player().hasEffect(net.minecraft.world.effect.MobEffects.POISON));
+		server.runOnServer(s -> away());
+		cmd("time set 15000");
+		until("comes up at night", 4000, () -> where(night), () -> night.getY() > -45);
+		server.runOnServer(s -> WildTest.check(moon.isInWater() && lion.isInWater() && moon.getHealth() == moon.getMaxHealth(), where(moon) + where(lion)));
+		drain();
+	}
+
+	private void seahorses() {
+		tank();
+		Seahorse a = swim(WildAnimals.SEAHORSE, 5, -59, 0), b = swim(WildAnimals.SEAHORSE, 5, -59, 3);
+		until("holds on to the grass", 2500, () -> where(a), () -> a.act() == Seahorse.HOLD && Seahorse.isPlant(level.getBlockState(a.blockPosition())));
+		until("two dance", 4000, () -> where(a) + where(b), () -> a.act() == Seahorse.DANCE && b.act() == Seahorse.DANCE);
+		context.waitTicks(100);
+		server.runOnServer(s -> WildTest.check(a.distanceTo(b) < 1.6, "far apart " + a.distanceTo(b)));
+		drain();
+	}
+
+	private void stranded() {
+		cmd("fill -4 -63 -4 4 -61 4 water");
+		Shark r = swim(WildAnimals.REEF_SHARK, 9.5, Y, 0.5);
+		until("gets back into the water", 1200, () -> where(r), r::isInWater);
+		cmd("fill -4 -63 -4 4 -62 4 dirt", "fill -4 -61 -4 4 -61 4 grass_block");
 	}
 
 	private void coats() {

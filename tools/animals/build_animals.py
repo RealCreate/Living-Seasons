@@ -77,7 +77,7 @@ class Animal:
         """The box of the last part, in the place it has when nothing is turned."""
         part = self.parts[-1]
         o = self.pivots[part["name"]]
-        b = {"from": [round(start[0] - o[0], 3), round(o[1] - start[1] - size[1], 3), round(start[2] - o[2], 3)], "size": list(size)}
+        b = {"from": [round(start[0] - o[0], 3), round(o[1] - start[1] - size[1], 3), round(start[2] - o[2], 3)], "size": [round(v) for v in size]}
         if grow:
             b["grow"] = grow
         part["boxes"].append(b)
@@ -1969,4 +1969,7 @@ if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow, moose, penguins, seal, puffin, hare, snowy_owl, crocodile, otter, beaver, ducks, swan, heron, kingfisher):
+        f(out)
+    import sea
+    for f in sea.ALL:
         f(out)

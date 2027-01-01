@@ -43,6 +43,8 @@ public final class WildSpawns {
 	private static final int AROUND = 80;
 	/** How many there are around one player at most, all kinds together. */
 	private static final int LIMIT = 26;
+	/** The sea has room for its own. */
+	private static final int SEA_LIMIT = 14;
 	private static final int STORK_CHEER = 4;
 
 	private WildSpawns() {
@@ -64,6 +66,9 @@ public final class WildSpawns {
 			if (time % 60 == 0) {
 				someone(level, player);
 			}
+			if (time % 60 == 30) {
+				sea(level, player);
+			}
 			if (time % 200 == 100) {
 				flock(level, player, false);
 			}
@@ -79,7 +84,7 @@ public final class WildSpawns {
 
 	static void someone(ServerLevel level, ServerPlayer player) {
 		AABB box = player.getBoundingBox().inflate(AROUND, 64, AROUND);
-		List<WildAnimal> here = level.getEntitiesOfClass(WildAnimal.class, box, a -> a.isWild() && !(a instanceof Stork) && !(a instanceof WildGoose g && g.isMigrating()));
+		List<WildAnimal> here = level.getEntitiesOfClass(WildAnimal.class, box, a -> a.isWild() && !(a instanceof SeaAnimal) && !(a instanceof Stork) && !(a instanceof WildGoose g && g.isMigrating()));
 		if (here.size() >= LIMIT) {
 			return;
 		}
@@ -87,7 +92,7 @@ public final class WildSpawns {
 		boolean night = level.isDarkOutside();
 		Season season = season();
 		for (int i = 0; i < 5; i++) {
-			EntityType<? extends WildAnimal> type = WildAnimals.all().get(random.nextInt(WildAnimals.all().size()));
+			EntityType<? extends WildAnimal> type = WildAnimals.LAND.get(random.nextInt(WildAnimals.LAND.size()));
 			long same = here.stream().filter(a -> a.getType() == type).count();
 			if (type == WildAnimals.DEER && same < 3 && random.nextInt(3) == 0) {
 				herd(level, player, random, season);
@@ -138,6 +143,153 @@ public final class WildSpawns {
 			} else if (type == WildAnimals.KINGFISHER && same < 2 && !night) {
 				BlockPos at = tree(level, unfrozen(level, shore(level, player, random, WildSpawns::isFresh)));
 				put(level, WildAnimals.KINGFISHER, at, a -> { });
+			}
+		}
+	}
+
+	// --- The sea ---
+
+	private static boolean isWarmSea(Holder<Biome> b) {
+		return b.is(Biomes.WARM_OCEAN) || b.is(Biomes.LUKEWARM_OCEAN) || b.is(Biomes.DEEP_LUKEWARM_OCEAN);
+	}
+
+	private static boolean isColdSea(Holder<Biome> b) {
+		return b.is(Biomes.COLD_OCEAN) || b.is(Biomes.DEEP_COLD_OCEAN) || b.is(Biomes.FROZEN_OCEAN) || b.is(Biomes.DEEP_FROZEN_OCEAN);
+	}
+
+	private static boolean isSea(Holder<Biome> b) {
+		return b.is(BiomeTags.IS_OCEAN);
+	}
+
+	static void sea(ServerLevel level, ServerPlayer player) {
+		RandomSource random = level.getRandom();
+		BlockPos at = column(level, player, random, 30, 68);
+		if (at == null || !isSea(level.getBiome(at))) {
+			return;
+		}
+		SeaAnimal.Water w = SeaAnimal.water(level, at.getX(), at.getZ());
+		if (w == null || w.deep() < 3 || Math.abs(w.surface() - player.getY()) > 70) {
+			return;
+		}
+		List<SeaAnimal> here = level.getEntitiesOfClass(SeaAnimal.class, player.getBoundingBox().inflate(AROUND, 80, AROUND), SeaAnimal::isWild);
+		if (here.size() >= SEA_LIMIT) {
+			return;
+		}
+		Holder<Biome> b = level.getBiome(at);
+		boolean warm = isWarmSea(b), cold = isColdSea(b), night = level.isDarkOutside();
+		Season season = season();
+		boolean winter = season == Season.WINTER || season == Season.SPRING;
+		long whales = here.stream().filter(a -> a instanceof Whale q && !q.isOrca()).count();
+		for (int i = 0; i < 3; i++) {
+			EntityType<? extends WildAnimal> type = WildAnimals.SEA.get(random.nextInt(WildAnimals.SEA.size()));
+			long same = here.stream().filter(a -> a.getType() == type).count();
+			if (type == WildAnimals.HUMPBACK_WHALE) {
+				// They have their calves in warm seas in winter, and eat in cold ones in summer.
+				if (whales == 0 && w.deep() >= 14 && (winter ? !cold : !warm)) {
+					pod(level, type, at, w, random, 1 + random.nextInt(2), winter && random.nextInt(2) == 0 ? 1 : 0);
+					return;
+				}
+			} else if (type == WildAnimals.BLUE_WHALE) {
+				if (whales == 0 && w.deep() >= 20 && random.nextInt(2) == 0) {
+					pod(level, type, at, w, random, 1, random.nextInt(5) == 0 ? 1 : 0);
+					return;
+				}
+			} else if (type == WildAnimals.SPERM_WHALE) {
+				if (whales == 0 && w.deep() >= 24) {
+					pod(level, type, at, w, random, 1 + random.nextInt(2), random.nextInt(3) == 0 ? 1 : 0);
+					return;
+				}
+			} else if (type == WildAnimals.ORCA) {
+				if (same == 0 && w.deep() >= 11 && !warm && random.nextInt(2) == 0) {
+					pod(level, type, at, w, random, 2 + random.nextInt(3), random.nextInt(2));
+					return;
+				}
+			} else if (type == WildAnimals.GREAT_WHITE_SHARK) {
+				if (same == 0 && w.deep() >= 9 && !b.is(Biomes.WARM_OCEAN) && !b.is(Biomes.FROZEN_OCEAN) && !b.is(Biomes.DEEP_FROZEN_OCEAN) && random.nextInt(2) == 0) {
+					pod(level, type, at, w, random, 1, 0);
+					return;
+				}
+			} else if (type == WildAnimals.HAMMERHEAD_SHARK) {
+				if (same == 0 && w.deep() >= 8 && warm) {
+					pod(level, type, at, w, random, 1 + random.nextInt(3), 0);
+					return;
+				}
+			} else if (type == WildAnimals.REEF_SHARK) {
+				if (same < 2 && w.deep() >= 5 && warm) {
+					pod(level, type, at, w, random, 1 + random.nextInt(2), 0);
+					return;
+				}
+			} else if (type == WildAnimals.WHALE_SHARK) {
+				if (same == 0 && w.deep() >= 12 && warm && random.nextInt(2) == 0) {
+					pod(level, type, at, w, random, 1, 0);
+					return;
+				}
+			} else if (type == WildAnimals.MANTA_RAY) {
+				if (same == 0 && w.deep() >= 9 && warm) {
+					pod(level, type, at, w, random, 1 + random.nextInt(3), 0);
+					return;
+				}
+			} else if (type == WildAnimals.EAGLE_RAY) {
+				if (same == 0 && w.deep() >= 5 && warm) {
+					pod(level, type, at, w, random, 2 + random.nextInt(3), 0);
+					return;
+				}
+			} else if (type == WildAnimals.STINGRAY) {
+				if (same < 2 && w.deep() < 26 && !cold) {
+					pod(level, type, at, w, random, 1, 0);
+					return;
+				}
+			} else if (type == WildAnimals.MOON_JELLYFISH) {
+				if (same == 0 && w.deep() >= 4 && !b.is(Biomes.FROZEN_OCEAN) && !b.is(Biomes.DEEP_FROZEN_OCEAN) && season != Season.WINTER) {
+					pod(level, type, at, w, random, 3 + random.nextInt(4), 0);
+					return;
+				}
+			} else if (type == WildAnimals.LIONS_MANE_JELLYFISH) {
+				if (same == 0 && w.deep() >= 7 && !warm) {
+					pod(level, type, at, w, random, 1 + random.nextInt(2), 0);
+					return;
+				}
+			} else if (type == WildAnimals.NIGHT_LIGHT_JELLYFISH) {
+				if (same == 0 && w.deep() >= 5 && !cold && (night || random.nextInt(4) == 0)) {
+					pod(level, type, at, w, random, 3 + random.nextInt(4), 0);
+					return;
+				}
+			} else if (type == WildAnimals.SEAHORSE && same < 3 && warm) {
+				BlockPos grass = Seahorse.plant(level, new BlockPos(at.getX(), w.bottom() + 2, at.getZ()), 8, random);
+				if (grass != null && SeaAnimal.water(level, grass.getX(), grass.getZ()) instanceof SeaAnimal.Water g) {
+					pod(level, type, grass, g, random, 2 + random.nextInt(2), 0);
+					return;
+				}
+			}
+		}
+	}
+
+	/** Some of a kind under water, and their young. */
+	private static void pod(ServerLevel level, EntityType<? extends WildAnimal> type, BlockPos at, SeaAnimal.Water w, RandomSource random, int old, int young) {
+		float yaw = random.nextFloat() * 360, wide = type.getWidth(), high = type.getHeight();
+		double deep = type == WildAnimals.STINGRAY || type == WildAnimals.SEAHORSE ? 0.3 : (w.deep() - high - 2) * random.nextDouble() * 0.8 + 0.6;
+		int far = Math.max(2, Mth.ceil(wide * 2.2));
+		boolean one = type == WildAnimals.ORCA;
+		for (int i = 0; i < old + young; i++) {
+			int n = i;
+			for (int k = 0; k < 8; k++) {
+				int x = i == 0 ? at.getX() : at.getX() + random.nextInt(far * 2 + 1) - far, z = i == 0 ? at.getZ() : at.getZ() + random.nextInt(far * 2 + 1) - far;
+				SeaAnimal.Water q = SeaAnimal.water(level, x, z);
+				if (q == null || q.deep() < high + 1) {
+					continue;
+				}
+				int y = Mth.floor(Math.min(q.bottom() + deep, q.surface() - high - 0.5));
+				if (put(level, type, new BlockPos(x, Math.max(y, q.bottom()), z), a -> {
+					a.setKind(one ? (n == 0 ? Whale.BULL : Whale.COW) : 0);
+					a.setYRot(yaw);
+					a.yBodyRot = a.yHeadRot = yaw;
+					if (n >= old) {
+						a.setKind(Whale.COW);
+						a.setAge(-48000);
+					}
+				})) {
+					break;
+				}
 			}
 		}
 	}

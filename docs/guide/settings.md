@@ -59,7 +59,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 
 `dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), `worldGrowsStronger` (true) lets the danger grow by five levels with every elder dragon a player beats, up to C, and `dangerMessages` (true) shows the line above the hotbar.
 
-Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `wildAnimals` ([ours](animals.md)), `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
+Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `wildAnimals` ([ours](animals.md)), `wildDragons` ([those of the Overworld](dragons.md#wild-dragons)), `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 ### Runes
 

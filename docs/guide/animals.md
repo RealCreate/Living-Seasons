@@ -2,7 +2,7 @@
 
 # Wild animals
 
-Twenty-one kinds of animals and birds live by the seasons, and birds sing in the woods. Each has several looks, and a few are very rare.
+Thirty-six kinds of animals and birds live by the seasons on land and in the sea, and birds sing in the woods. Each has several looks, and a few are very rare.
 
 <table>
 <tr>
@@ -21,10 +21,14 @@ Twenty-one kinds of animals and birds live by the seasons, and birds sing in the
 <td><img src="../pictures/animals-crocodile.jpg" alt="A crocodile with open jaws and a young one"></td>
 <td><img src="../pictures/animals-ducks.jpg" alt="A mallard pair with four ducklings on a pond"></td>
 </tr>
+<tr>
+<td><img src="../pictures/animals-sea-breach.jpg" alt="A humpback whale leaps out of the sea"></td>
+<td><img src="../pictures/animals-sea-orcas.jpg" alt="A family of orcas under water"></td>
+</tr>
 </table>
 
 - **They come by themselves** in worlds you already have, by land, season and time of day.
-- **They have a spawn limit of their own.** They count for none of Minecraft's, so farms and normal spawning stay as they are.
+- **They have a spawn limit of their own.** They count for none of Minecraft's, so farms and normal spawning stay as they are. The sea has another one.
 - **Wild ones leave** when everyone is far away. One that you fed, named or bred stays.
 - **Move slowly.** Sneak, and most of them let you come close. Run, and they are gone.
 - **A spyglass** counts them for the [advancements](advancements.md) in *Fur and Feather*.
@@ -54,6 +58,18 @@ Twenty-one kinds of animals and birds live by the seasons, and birds sing in the
 | [Swans](#swans) | Rivers, lakes and swamps | All year, young in spring and summer | Seeds, bread, seagrass |
 | [Heron](#herons) | The edge of rivers, lakes and swamps | All year | Cod, salmon |
 | [Kingfisher](#kingfishers) | Rivers, lakes and swamps | By day | None |
+| [Humpback whale](#whales) | Deep water: warm seas in winter and spring, cold ones in summer and fall | All year, calves in winter and spring | None |
+| [Blue whale](#whales) | Deep oceans | All year | None |
+| [Sperm whale](#whales) | The deepest oceans | All year | None |
+| [Orca](#orcas) | Oceans, also cold and frozen ones, not warm ones | All year | None |
+| [Great white shark](#sharks) | Oceans, not where it is hot or frozen | All year | None |
+| [Hammerhead, reef shark, whale shark](#sharks) | Warm and lukewarm oceans | All year | None |
+| [Manta ray, eagle ray](#rays) | Warm and lukewarm oceans | All year | None |
+| [Stingray](#rays) | The ground of oceans that are not cold | All year | None |
+| [Moon jellyfish](#jellyfish) | All oceans but frozen ones | Spring to fall | None |
+| [Lion's mane jellyfish](#jellyfish) | Cold and normal oceans | All year | None |
+| [Night-light jellyfish](#jellyfish) | Oceans that are not cold | Most at night | None |
+| [Seahorse](#seahorses) | Seagrass, kelp and coral in warm and lukewarm oceans | All year | None |
 
 Two that you feed have young ones. Those of rivers and lakes stay away from frozen water.
 
@@ -103,6 +119,18 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 | Swan | Mute, black, black-necked | |
 | Heron | Gray, white egret, purple | |
 | Kingfisher | Blue, belted, ruddy | |
+| Humpback whale | Black | White |
+| Sperm whale | Gray | White |
+| Orca | Black, old gray ones | White |
+| Great white shark | Gray, dark, bronze | |
+| Hammerhead | Brown, gray | |
+| Reef shark | Blacktip, whitetip | |
+| Manta ray | Pale back, black | |
+| Stingray | Sandy, blue-spotted | |
+| Moon jellyfish | Clear, blue | |
+| Lion's mane jellyfish | Red, gold | |
+| Night-light jellyfish | Violet, amber | |
+| Seahorse | Yellow, orange, purple, pink, green | White |
 
 - **The land decides.** Dark deer, brown and cinnamon bears, red squirrels and snow geese are more common where it is cold. Black bears and gray squirrels like it warmer.
 - **Young ones take the coat of a parent.** So one white deer that you feed can become a white herd.
@@ -277,6 +305,87 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 
 - They sit above the water, **dive straight in** and beat the fish on the branch before they eat it.
 
+## Whales
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-sea-humpback.jpg" alt="A humpback whale and its calf under water"></td>
+<td width="50%"><img src="../pictures/animals-sea-blow.jpg" alt="A blue whale blows at the surface"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-sea-fluke.jpg" alt="A whale lifts its tail before it dives"></td>
+<td><img src="../pictures/animals-sea-sperm.jpg" alt="A gray sperm whale and a white one"></td>
+</tr>
+</table>
+
+- **Every minute or two they come up to breathe.** They blow three times, lift their tails out of the water and dive.
+- **Humpbacks sing**, and you hear it far through the sea. After a dive, one may leap right out of the water.
+- The blue whale is the biggest animal of all. Sperm whales stay close to the ground of the deepest seas and click.
+- They look for a free place to come up, away from boats and ships.
+- They are gentle and drop nothing.
+
+## Orcas
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-sea-leap.jpg" alt="An orca leaps"></td>
+<td width="50%"><img src="../pictures/animals-sea-spy.jpg" alt="An orca looks out of the water"></td>
+</tr>
+</table>
+
+- They live in families. The bull has the tall fin, and the young one swims close to the others.
+- **When one leaps, others follow.** Sometimes one stands in the water with its head out and looks around.
+- They hunt fish, and leave you alone.
+
+## Sharks
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-sea-great-white.jpg" alt="Two great white sharks"></td>
+<td width="50%"><img src="../pictures/animals-sea-hammerheads.jpg" alt="Three hammerhead sharks"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-sea-reef.jpg" alt="Two reef sharks and an eagle ray over a reef"></td>
+<td><img src="../pictures/animals-sea-whale-shark.jpg" alt="A whale shark"></td>
+</tr>
+</table>
+
+- **Great whites and hammerheads come for swimmers who are hurt**: those with less than half of their health, and those who hit one. They circle first. Get out of the water, or into a boat, and you are safe.
+- One bite, and it leaves you alone for a while. On peaceful they bite no one.
+- Reef sharks and whale sharks are harmless.
+
+## Rays
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-sea-mantas.jpg" alt="Two manta rays"></td>
+<td width="50%"><img src="../pictures/animals-sea-stingrays.jpg" alt="Two stingrays on the sand"></td>
+</tr>
+</table>
+
+- Mantas beat their wings like slow birds, and **now and then one turns a somersault**.
+- **Stingrays hide in the sand.** Step on one, and it stings. That poisons you for a few seconds.
+
+## Jellyfish
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-sea-jellyfish.jpg" alt="A lion's mane jellyfish among moon jellyfish"></td>
+<td width="50%"><img src="../pictures/animals-sea-night.jpg" alt="Glowing jellyfish at night"></td>
+</tr>
+</table>
+
+- They go where the water takes them.
+- **Lion's mane and night-light jellyfish sting** when you touch them. Milk helps. Moon jellyfish are harmless.
+- **At night the night-light ones come up and glow.** They can drop glow ink, the others slime.
+
+## Seahorses
+
+![Six seahorses: yellow, orange, purple, pink, green and white](../pictures/animals-sea-seahorses.jpg)
+
+- They hold on to seagrass, kelp and coral with their tails.
+- **Two of them dance**, around each other and face to face, and bow.
+
 ## Birdsong
 
 - Birds sing from the trees around you, wherever there are leaves. You hear which way it comes from.
@@ -284,7 +393,7 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 - At night owls call.
 - It follows the Ambient slider.
 
-All voices are recordings of real animals.
+All voices are recordings of real animals. Where there was no free recording, a close relative stands in: orcas and sperm whales have the voices of dolphins, slowed down.
 
 ## Settings
 

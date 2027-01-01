@@ -80,6 +80,19 @@ final class FiveWays {
 				other.setGameMode(GameType.SURVIVAL);
 			});
 			waits(40);
+			on(p -> {
+				Drake d = Species.DUSKVEIL.type().create(p.level(), EntitySpawnReason.COMMAND);
+				d.snapTo(3.5, Y, 0.5);
+				p.level().addFreshEntity(d);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RABBIT, 16));
+				d.interact(p, InteractionHand.MAIN_HAND, d.position());
+				check(p.getMainHandItem().getCount() == 16 && !d.knows(p), "a duskveil eats nothing from someone who cannot ride it yet");
+				d.discard();
+				return 0;
+			});
+			for (String skill : List.of("riding", "strength", "toughness", "luck")) {
+				s.runCommand("skills set @a " + skill + " 40");
+			}
 			for (Species species : List.of(Species.DUSKVEIL, Species.QUILLCREST, Species.EMBERLASH, Species.CRAGBACK, Species.TWINREED)) {
 				court(species);
 				switch (species) {
@@ -135,8 +148,7 @@ final class FiveWays {
 			on(p -> {
 				Item food = p.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM).getOrThrow(species.food).get(0).value();
 				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(food, 16));
-				var result = drake.interact(p, InteractionHand.MAIN_HAND, drake.position());
-				log(species.id + " is offered " + food + ": " + result + ", knows them " + drake.knows(p) + ", tame " + drake.isTame() + ", free " + drake.isFree() + ", left " + p.getMainHandItem().getCount() + ", there " + drake.isAlive());
+				drake.interact(p, InteractionHand.MAIN_HAND, drake.position());
 				return 0;
 			});
 			// Swallowed at once, or the test would take minutes.

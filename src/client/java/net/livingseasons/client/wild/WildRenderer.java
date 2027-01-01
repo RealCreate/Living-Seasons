@@ -18,7 +18,13 @@ import net.livingseasons.wild.Swan;
 import net.livingseasons.wild.Deer;
 import net.livingseasons.wild.Moose;
 import net.livingseasons.wild.Seal;
+import net.livingseasons.wild.Jellyfish;
+import net.livingseasons.wild.Ray;
+import net.livingseasons.wild.SeaAnimal;
+import net.livingseasons.wild.Seahorse;
+import net.livingseasons.wild.Shark;
 import net.livingseasons.wild.SnowyOwl;
+import net.livingseasons.wild.Whale;
 import net.livingseasons.wild.Hedgehog;
 import net.livingseasons.wild.Motion;
 import net.livingseasons.wild.Songbird;
@@ -69,6 +75,7 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 	}
 
 	static void init() {
+		sea();
 		register(WildAnimals.DEER, Moves::deer, 0.6f, a -> a.isBaby() ? 3 : !a.isStag() ? 2 : size(a) < 0.35f ? 1 : 0, a -> a.coat() * 2 + (isWinter() ? 1 : 0),
 			looks("stag", Deer.COATS, "_winter"), looks("buck", Deer.COATS, "_winter"), looks("hind", Deer.COATS, "_winter"), looks("fawn", Deer.COATS, "_winter"));
 		register(WildAnimals.BEAR, Moves::bear, 0.9f, a -> 0, a -> a.coat() * 2 + (a.act() == Bear.SLEEP ? 1 : 0), looks("bear", Bear.COATS, "_asleep"));
@@ -92,6 +99,24 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		register(WildAnimals.HERON, RiverMoves::heron, 0.32f, a -> 0, WildAnimal::coat, looks("heron", Heron.COATS, null));
 		register(WildAnimals.KINGFISHER, RiverMoves::kingfisher, 0.14f, a -> 0, WildAnimal::coat, looks("kingfisher", Kingfisher.COATS, null));
 		register(WildAnimals.SNOWY_OWL, Moves::snowyOwl, 0.26f, a -> 0, WildAnimal::coat, looks("snowy_owl", SnowyOwl.COATS, null));
+	}
+
+	private static void sea() {
+		register(WildAnimals.HUMPBACK_WHALE, SeaMoves::whale, 0, a -> 0, WildAnimal::coat, looks("humpback", Whale.HUMPBACK, null));
+		register(WildAnimals.BLUE_WHALE, SeaMoves::whale, 0, a -> 0, WildAnimal::coat, looks("blue_whale", Whale.BLUE, null));
+		register(WildAnimals.SPERM_WHALE, SeaMoves::whale, 0, a -> 0, WildAnimal::coat, looks("sperm_whale", Whale.SPERM, null));
+		register(WildAnimals.ORCA, SeaMoves::whale, 0, a -> a.isBaby() ? Whale.COW : a.kind(), WildAnimal::coat, looks("orca", Whale.ORCA, null), looks("orca_cow", Whale.ORCA, null));
+		register(WildAnimals.GREAT_WHITE_SHARK, SeaMoves::shark, 0, a -> 0, WildAnimal::coat, looks("great_white", Shark.GREAT_WHITE, null));
+		register(WildAnimals.HAMMERHEAD_SHARK, SeaMoves::shark, 0, a -> 0, WildAnimal::coat, looks("hammerhead", Shark.HAMMERHEAD, null));
+		register(WildAnimals.REEF_SHARK, SeaMoves::shark, 0, a -> 0, WildAnimal::coat, looks("reef_shark", Shark.REEF, null));
+		register(WildAnimals.WHALE_SHARK, SeaMoves::shark, 0, a -> 0, WildAnimal::coat, looks("whale_shark", Shark.WHALE_SHARK, null));
+		register(WildAnimals.MANTA_RAY, SeaMoves::ray, 0, a -> 0, WildAnimal::coat, looks("manta", Ray.MANTA, null));
+		register(WildAnimals.EAGLE_RAY, SeaMoves::ray, 0, a -> 0, WildAnimal::coat, looks("eagle_ray", Ray.EAGLE, null));
+		register(WildAnimals.STINGRAY, SeaMoves::stingray, 0.4f, a -> 0, WildAnimal::coat, looks("stingray", Ray.STINGRAY, null));
+		register(WildAnimals.MOON_JELLYFISH, SeaMoves::jellyfish, 0, a -> 0, WildAnimal::coat, looks("moon_jelly", Jellyfish.MOON, null));
+		register(WildAnimals.LIONS_MANE_JELLYFISH, SeaMoves::jellyfish, 0, a -> 0, WildAnimal::coat, looks("lion_jelly", Jellyfish.LION, null));
+		register(WildAnimals.NIGHT_LIGHT_JELLYFISH, SeaMoves::jellyfish, 0, a -> 0, WildAnimal::coat, looks("sting_jelly", Jellyfish.NIGHT, null));
+		register(WildAnimals.SEAHORSE, SeaMoves::seahorse, 0, a -> 0, WildAnimal::coat, looks("seahorse", Seahorse.COATS, null));
 	}
 
 	/** The skins of a shape: every coat, and after each the same one in its other state. */
@@ -168,6 +193,11 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 		}
 		s.trunk = a instanceof Squirrel q && q.isClimbing() ? q.isGoingDown() ? 2 : 1 : 0;
 		s.water = a.isInWater();
+		s.sea = a instanceof SeaAnimal;
+		s.deep = a.getType() == WildAnimals.HUMPBACK_WHALE || a.getType() == WildAnimals.LIONS_MANE_JELLYFISH;
+		if (a instanceof Jellyfish j && j.glows() && a.level().isDarkOutside()) {
+			s.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
+		}
 		s.falling = !a.onGround() && !a.isFlying() && !a.isInWater();
 		s.night = a.level().isDarkOutside();
 		s.swing = a.getSwingAnimation(partial);
@@ -185,7 +215,11 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 	@Override
 	protected void setupRotations(WildState s, PoseStack pose, float bodyRot, float scale) {
 		super.setupRotations(s, pose, bodyRot, scale);
-		if (s.trunk != 0) { // flat on the bark, nose up or down
+		if (s.sea) { // its middle is in the middle of its box, and it leans around that
+			pose.translate(0, s.boundingBoxHeight / 2, 0);
+			pose.rotateDegrees(Axis.ZP, s.lean * s.swim * Mth.RAD_TO_DEG);
+			pose.translate(0, -0.75f * rigs.get(s.shape).scale * s.size * (s.isBaby ? YOUNG : 1), 0);
+		} else if (s.trunk != 0) { // flat on the bark, nose up or down
 			pose.translate(0, 0.2f, -0.24f);
 			pose.rotateDegrees(Axis.XP, 90);
 			if (s.trunk == 2) {
@@ -208,6 +242,6 @@ final class WildRenderer<T extends WildAnimal> extends MobRenderer<T, WildState,
 
 	@Override
 	protected AABB getBoundingBoxForCulling(T animal, float partial) {
-		return super.getBoundingBoxForCulling(animal, partial).inflate(1);
+		return super.getBoundingBoxForCulling(animal, partial).inflate(animal instanceof SeaAnimal ? 1 + animal.getBbWidth() * 2.6 : 1);
 	}
 }

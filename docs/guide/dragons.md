@@ -2,7 +2,7 @@
 
 # Dragons
 
-Hatch one, find the oldest one, and wear their scales.
+Hatch one, win a wild one over, find the oldest one, and wear their scales.
 
 ## Your own dragon
 
@@ -52,6 +52,43 @@ A plain saddle is enough to fly. A saddle made for dragons does more:
 It fits every grown dragon of your own. The elder dragon keeps its own saddle. [How to make them](recipes.md#dragon-saddles)
 
 Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a-village).
+
+## Wild dragons
+
+<table><tr>
+<td width="50%"><img src="../pictures/wild-galewing.jpg" alt="A galewing in flight over windswept hills"></td>
+<td width="50%"><img src="../pictures/wild-rimefeather.jpg" alt="A rimefeather in the snow"></td>
+</tr><tr>
+<td><img src="../pictures/wild-ashmane.jpg" alt="An ashmane in the badlands"></td>
+<td><img src="../pictures/wild-dunestrider.jpg" alt="A dunestrider in the desert"></td>
+</tr></table>
+
+Not every dragon hatches from the egg of the End. Five kinds were born in the Overworld, and each is good at something else.
+
+| Kind | Lives in | Eats | What it is good for |
+|---|---|---|---|
+| **Galewing** | windswept hills, meadows, cherry groves, shores | cod, salmon, tropical fish | The fastest flyer, faster in rain and fastest in a thunderstorm. Its breath is a gale that throws enemies back. Lightning does not hurt it. |
+| **Rimefeather** | snowy lands and peaks | raw rabbit, chicken, mutton | Flies without a sound, and monsters hardly notice its rider. Keeps you warm in any cold. Its breath is frost. Sleeps by day. |
+| **Ashmane** | badlands, windswept savannas, stony peaks | raw beef, raw porkchops, magma cream | The strongest fighter. No fire harms its riders. Its breath burns. |
+| **Dunestrider** | deserts, savannas | melon slices, cacti, cactus flowers | Has no wings. The fastest runner, and it leaps over canyons. Keeps the heat off you. Its breath is sand that blinds. |
+| **Mossback** | woods, swamps, jungles | sweet berries, glow berries, pumpkins, moss blocks | Slow and hard to kill. Carries a garden that you can harvest. Crops and saplings grow faster around it. Stamps the ground, which throws enemies up and slows them. |
+
+**How to win one over**
+
+1. **Find one.** They are rare, and you never meet more than one at a time, sometimes with a young one. None come near villages.
+2. **Get close.** Galewings and dunestriders are shy and run from people. Sneak, or hold out their food and stand still: then they come to you. Never run at them. Rimefeathers and mossbacks let you come close.
+3. **Feed it** three to five times, with a pause of 15 seconds between meals. Young ones need one meal less.
+4. **An ashmane wants to be beaten first.** It attacks whoever comes near. When it is almost beaten it gives up and lies down for a minute and a half. Feed it then. It lives only where the [danger](danger.md) is at level 2 or higher.
+
+From then on it is like a dragon of your own: it follows, stays, takes dragon saddles and protects you. Before it carries you it asks for Riding, Strength, Toughness and Luck, but less of each than a dragon from an egg: Riding 12 for a mossback, 16 for a dunestrider, 22 for a rimefeather, 24 for a galewing and 30 for an ashmane. When it falls it leaves an egg. It keeps its kind, its colors and its size.
+
+- **Colors:** each kind has two common coats and a rare one, which one in twenty wears.
+- **The garden of a mossback:** cut it with shears. What falls depends on the season, and it grows back in 15 minutes. You see the season on its back, too.
+
+![A mossback with its garden in spring, summer, fall and winter](../pictures/wild-mossback.jpg)
+
+- **They leave your farms alone.** They count for none of the game's spawn limits. You can switch them off in the [settings](settings.md).
+- Each has a spawn egg in the creative inventory. Click the ground for a tame one with a saddle, sneak and click for a free one, or click a grown one of its kind for a young one.
 
 ## The elder dragon
 

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "livingseasons:item/lions_mane_jellyfish_spawn_egg"
+  }
+}

@@ -45,6 +45,9 @@ public class DrakeTest implements FabricClientGameTest {
 				stage(context, server);
 			}
 		}
+		if (PART.equals("pictures")) {
+			new DrakePictures(context).run();
+		}
 		if ("life".matches(PART)) {
 			new DrakeLife(context).run();
 		}
@@ -63,7 +66,9 @@ public class DrakeTest implements FabricClientGameTest {
 				film(context, server, s, "glide", 16, 55, 18, 4, 7, d -> d.setFlying(true), (d, t) -> { });
 				film(context, server, s, "beat", 1.5, 40, -12, 6, 4, d -> d.setFlying(true), (d, t) -> { });
 				film(context, server, s, "above", 6, 150, 50, 4, 5, d -> d.setFlying(true), (d, t) -> { });
-				film(context, server, s, "folded", 0, 205, 22, 2, 8, d -> { }, (d, t) -> { });
+				film(context, server, s, "folded", 0, 215, 30, 1, 8, d -> { }, (d, t) -> { });
+				film(context, server, s, "near", 2, 130, 35, 6, 4, d -> d.setFlying(true), (d, t) -> { });
+				film(context, server, s, "folded_side", 0, 90, 10, 1, 8, d -> { }, (d, t) -> { });
 				film(context, server, s, "takeoff", 0, 120, 12, 6, 3, d -> { }, (d, t) -> d.setFlying(t > 14));
 			}
 			film(context, server, s, "sleep", 0, 60, 16, 1, 130, d -> d.setInSittingPose(true), (d, t) -> d.resting = 1600);
@@ -79,6 +84,16 @@ public class DrakeTest implements FabricClientGameTest {
 						d.breathe();
 					}
 				});
+			}
+			if ((s.id + "_edge").matches(SCENE)) {
+				// One side of it stands a block higher, and then its front.
+				server.runCommand("fill -12 -60 1 12 -60 9 sandstone");
+				film(context, server, s, "edge", 0, 50, 10, 1, 12, d -> { }, (d, t) -> { });
+				film(context, server, s, "edge", 0, 90, 10, 1, 12, d -> { }, (d, t) -> { });
+				server.runCommand("fill -12 -60 1 12 -60 9 air");
+				server.runCommand("fill 1 -60 -9 12 -60 9 sandstone");
+				film(context, server, s, "edge", 0, 80, 10, 1, 12, d -> { }, (d, t) -> { });
+				server.runCommand("fill 1 -60 -9 12 -60 9 air");
 			}
 			film(context, server, s, "young", 1, 60, 8, 2, 8, d -> d.setGrowth(0.3f), (d, t) -> { });
 			for (String coat : s.coats) {
@@ -98,6 +113,7 @@ public class DrakeTest implements FabricClientGameTest {
 			Drake d = species.type().create(p.level(), EntitySpawnReason.COMMAND);
 			d.setNoAi(true);
 			d.setPersistenceRequired();
+			d.scared = 100000;
 			set.accept(d);
 			boolean flies = d.isFlying();
 			d.snapTo(0.5, Y + (flies ? 14 : 0), 0.5, -90, 0);
@@ -106,7 +122,7 @@ public class DrakeTest implements FabricClientGameTest {
 			subject = d;
 			return 0;
 		});
-		double far = (species.flies() && what.matches("glide|beat|above|takeoff") ? 27 : 17) * species.build().scale() * (what.equals("young") ? 0.5 : 1);
+		double far = (species.flies() && what.matches("glide|beat|above|takeoff") ? 27 : what.equals("folded") || what.equals("near") ? 8 : 14) * species.build().scale() * (what.equals("young") ? 0.5 : 1);
 		Runnable next = () -> {
 			on(server, p -> {
 				Drake d = subject;

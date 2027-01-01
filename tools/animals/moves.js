@@ -389,3 +389,38 @@ export function kingSit(a, t, o = {}) {
 export function kingFly(a, t, o = {}) {
 	a.reset(); a.p.fish.visible = !!o.fish; const dive = o.dive || 0, hover = o.hover || 0; let h = 0; if (dive > .6) a.wings(.5, -.1, .2, 1.1); else h = a.beat(t * (o.rate || 9), mix(.8, 1.0, hover), { rise: .15 }); a.move('body', 0, -h * .5); a.turn('body', mix(.55, .05, hover) + .95 * dive - (o.climb || 0)); a.turn('head', mix(-.55, .55, hover) * (1 - dive) + (o.climb || 0)); a.turn('tail', .1 - .3 * hover); a.turn('crest', .3 * dive); a.both(s => { a.turn(s + '_leg', 1.1); a.turn(s + '_foot', .9); });
 }
+
+// The sea
+/** Whales and orcas: a wave up and down, from the shoulders to the flukes. rate: beats, lunge: mouth open, fluke: the tail high before a deep dive, bow: bent in the air. */
+export function whaleSwim(a, t, speed = 1, climb = 0, o = {}) {
+	a.reset(); const w = t * (o.rate || 1.3) * (.55 + .75 * speed), k = .45 + .55 * speed, up = o.fluke || 0, lunge = o.lunge || 0, bow = o.bow || 0;
+	a.move('body', 0, -.9 * k * sin(w + .5)); a.turn('body', -climb + .045 * k * sin(w), o.yaw || 0, o.roll || .04 * sin(t * .5)); a.turn('head', .05 * k * sin(w + .7) - .12 * lunge - .14 * bow); a.turn('jaw', .5 * lunge + (o.jaw || 0));
+	a.turn('tail_0', .1 * k * sin(w - .7) + .3 * up - .16 * bow); a.turn('tail_1', .17 * k * sin(w - 1.4) + .34 * up - .2 * bow); a.turn('tail_2', .22 * k * sin(w - 2) + .3 * up - .22 * bow);
+	a.both((s, q) => { a.turn(s + '_fluke', .34 * k * sin(w - 2.7) + .15 * up, 0, q * .07 * sin(w - 2.9)); a.turn(s + '_flipper', .1 * sin(t * .8 + q), -q * .22 * (speed - .5), q * (.1 * sin(t * .9 + .5 * q) - .55 * (o.spread || 0))); a.turn(s + '_flipper_tip', 0, 0, q * (.12 * sin(t * .9 - .8 + .5 * q) - .2 * (o.spread || 0))); });
+}
+/** Sharks: a wave from side to side. bite: the head comes up, and the jaws come forward. */
+export function sharkSwim(a, t, speed = 1, climb = 0, o = {}) {
+	a.reset(); const w = t * (o.rate || 1) * (1.9 + 3.2 * speed), k = .5 + .5 * speed, b = o.bite || 0;
+	a.move('body', .5 * k * sin(w + 1)); a.turn('body', -climb, .07 * k * sin(w) + (o.yaw || 0), .05 * sin(w - .6) + (o.roll || 0)); a.turn('head', -.34 * b, -.12 * k * sin(w + .7) + .22 * b * sin(t * 16) * (o.shake || 0)); a.turn('jaw', .62 * b + .03 * (1 + sin(t * 1.4))); a.move('jaw', 0, 0, -1.2 * b); a.move('teeth_up', 0, .9 * b, -.5 * b);
+	a.turn('tail_0', 0, .16 * k * sin(w - .9)); a.turn('tail_1', 0, .25 * k * sin(w - 1.7)); a.turn('tail_2', 0, .3 * k * sin(w - 2.4)); a.turn('caudal', 0, .36 * k * sin(w - 3));
+	a.both((s, q) => { a.turn(s + '_flipper', .07 * sin(t * .9 + q), 0, q * .06 * sin(t * 1.1 + q)); a.turn(s + '_pelvic', 0, 0, q * .05 * sin(w - 1)); });
+}
+/** Rays fly: the beat runs out along the wings, and back over their edge. glide: 0 beats, 1 glides. ripple: the stingray's small quick waves. */
+export function rayFly(a, t, o = {}) {
+	a.reset(); const w = t * (o.rate || 2.6), g = o.glide || 0, rip = o.ripple || 0, n = a.p.left_wing_4 ? 5 : 4, size = (o.size || .24) * (1 - .8 * g);
+	a.move('body', 0, 1.6 * size / .24 * sin(w - .6) * (1 - rip)); a.turn('body', -(o.climb || 0) + .05 * sin(w + .8) * (1 - g) * (1 - rip), o.yaw || 0, o.roll || 0);
+	a.both((s, q) => { for (let i = 0; i < n; i++) { const beat = size * (.5 + .28 * i) * sin(w - .62 * i) + .035, wave = .17 * sin(t * 9 - 1.1 * i); a.turn(`${s}_wing_${i}`, mix(.12 * size / .24 * cos(w - .62 * i), .05 * cos(t * 9 - 1.1 * i), rip), 0, -q * mix(beat, wave, rip)); } a.turn(s + '_horn', .08 * sin(t * 1.3), -q * (.1 + .1 * sin(t * .8)) * (1 - (o.feed || 0)) + q * .3 * (o.feed || 0), 0); a.turn(s + '_pelvic', 0, q * .1 * sin(w)); });
+	for (let i = 0; i < 5; i++) a.turn('whip_' + i, .05 * sin(w - 1 - .7 * i) + (i ? 0 : -(o.sting || 0) * .5) - (o.sting || 0) * .42, .07 * sin(t * 1.1 - .6 * i));
+}
+/** A jellyfish closes its bell, glides on, and its threads come after. */
+export function jellyPulse(a, t, o = {}) {
+	a.reset(); const c = o.cycle || 2.3, u = frac(t / c), late = d => { const v = frac(t / c - d); return hold(v, 0, .22, .3, .85); }, s = hold(u, 0, .22, .3, .85), big = a.name.startsWith('lion') ? .7 : 1;
+	a.p.bell.scale.set(1 - .2 * s, 1 + .2 * s, 1 - .2 * s); a.p.rim.scale.set(1 - .24 * late(.06), 1, 1 - .24 * late(.06)); a.move('bell', 0, -3.2 * big * (late(.12) - .5)); a.turn('bell', .1 * sin(t * .5) + (o.tilt || 0), 0, .1 * sin(t * .37 + 1));
+	for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) a.turn(`arm_${i}_${j}`, .1 * sin(t * 1.3 - j * .9 + i) * (1 + .3 * j) + (j ? 0 : (i < 2 ? -1 : 1) * .1 * (1 - late(.1))), 0, .1 * sin(t * 1.1 - j * .8 + i * 2));
+	for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) a.turn(`string_${i}_${j}`, (j ? .1 : .34) * (late(.1 + .09 * j) - .35) * (j ? 1.6 : 1) + .09 * sin(t * 1.2 - j * 1.1 + i), 0, .08 * sin(t * .9 - j + i * 1.7));
+}
+/** Stands upright in the water. hold: the tail around a blade of grass. bow: two of them greet each other. */
+export function seahorseSwim(a, t, o = {}) {
+	a.reset(); const h = o.hold || 0, bow = o.bow || 0; a.move('body', .25 * sin(t * .9) * (1 - h), .9 * sin(t * 1.4) * (1 - .6 * h)); a.turn('body', .1 + .18 * (o.speed || 0) + .06 * sin(t * 1.2) + .2 * bow, .2 * glance(t, .35, 2) * (1 - bow), .07 * sin(t * .8) * (1 + h)); a.turn('neck', .05 * sin(t * 1.2 + 1) + .2 * bow); a.turn('head', .08 * sin(t * 1.1 + .6) + .3 * bow, .35 * glance(t, .5, 1) * (1 - bow));
+	a.turn('dorsal', 0, .5 * sin(t * 42)); a.both((s, q) => a.turn(s + '_fin', 0, q * .45 * sin(t * 38 + q), 0)); for (let i = 0; i < 6; i++) a.turn('tail_' + i, -(mix(.1 + .11 * i, .62 + .1 * i, h)) - .05 * sin(t * 1.3 - i * .5) * (1 - h), 0, .03 * sin(t - i));
+}

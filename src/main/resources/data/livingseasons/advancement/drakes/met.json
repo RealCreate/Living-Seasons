@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/root","display":{"icon":{"id":"minecraft:wheat"},"title":"Strictly No Sudden Moves","description":"Win the trust of a wild dragon","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

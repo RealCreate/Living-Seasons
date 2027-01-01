@@ -287,29 +287,29 @@ public class Drake extends Dragon {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		if (isFree() && species().temper == Species.Temper.PROUD && isGrown() && source.getEntity() instanceof Player) {
-			if (down > STAYS_DOWN - 60) {
-				return false;
-			}
-			if (down <= 0 && getHealth() - amount < getMaxHealth() * 0.25f) {
-				// It knows when it is beaten.
-				down = STAYS_DOWN;
-				setHealth(getMaxHealth() * 0.25f);
-				setTarget(null);
-				navigation.stop();
-				playSound(species().cry, 1.5f, 0.8f);
-				if (source.getEntity() instanceof ServerPlayer player) {
-					player.sendSystemMessage(Component.translatable("livingseasons.dragon.wild.beaten", getDisplayName()).withStyle(ChatFormatting.GOLD), false);
-					Deeds.event(player, "wild_dragon_beaten", species().id, 1);
-				}
-				return true;
-			}
+		if (isFree() && down > STAYS_DOWN - 60 && source.getEntity() instanceof Player) {
+			return false;
 		}
 		if (super.hurtServer(level, source, amount)) {
 			scared = 200;
 			return true;
 		}
 		return false;
+	}
+
+	@Override
+	protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+		super.actuallyHurt(level, source, amount);
+		if (isFree() && species().temper == Species.Temper.PROUD && isGrown() && down <= 0 && getHealth() < getMaxHealth() * 0.25f && source.getEntity() instanceof ServerPlayer player) {
+			// It knows when it is beaten.
+			down = STAYS_DOWN;
+			setHealth(getMaxHealth() * 0.25f);
+			setTarget(null);
+			navigation.stop();
+			playSound(species().cry, 1.5f, 0.8f);
+			player.sendSystemMessage(Component.translatable("livingseasons.dragon.wild.beaten", getDisplayName()).withStyle(ChatFormatting.GOLD), false);
+			Deeds.event(player, "wild_dragon_beaten", species().id, 1);
+		}
 	}
 
 	@Override

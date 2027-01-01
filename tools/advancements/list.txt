@@ -382,6 +382,36 @@ crocodile | beaver | lily_pad | goal | That Log Has Eyes | Watch a crocodile thr
 crocodile_miss | crocodile | bone | challenge | Later, Alligator | Get away from the jaws of a crocodile that bites at you | wild/croc_miss | golden_apple x 3
 rivers_all | crocodile | fishing_rod | challenge | Messing About on the River | Watch all seven animals of rivers and swamps through a spyglass | spot/crocodile, spot/otter, spot/beaver, spot/duck, spot/swan, spot/heron, spot/kingfisher | diamond x 8 + golden_apple x 3
 looks_nearly | looks_most | spyglass | challenge | They Needed a Second Album | Watch 50 different coats of wild animals through a spyglass | kinds/look x 50 | diamond x 24 + netherite_scrap x 4
+humpback_whale | dolphin | heart_of_the_sea | goal | Thirty Tons of Opera | Watch a humpback whale through a spyglass | spot/humpback_whale | cod x 24
+whale_song | humpback_whale | note_block | goal | The Long, Slow Song | Hear a humpback whale sing | wild/whale_song | note_block x 4
+whale_breach | humpback_whale | slime_block | challenge | It Just Felt Like It | See a humpback whale leap out of the sea | wild/breach | diamond x 4
+whale_blow | humpback_whale | water_bucket | goal | Thar She Blows | See a whale come up to breathe | wild/blow | lantern x 8
+whale_fluke | whale_blow | phantom_membrane | goal | Bye, Tail | See a whale lift its tail and dive | wild/fluke | prismarine_crystals x 12
+blue_whale | humpback_whale | blue_dye | challenge | Nothing Was Ever Bigger | Watch a blue whale through a spyglass | spot/blue_whale | diamond x 4
+sperm_whale | blue_whale | ink_sac | challenge | Call Me Ishmael | Watch a sperm whale through a spyglass | spot/sperm_whale | diamond x 4
+orca | dolphin | black_dye | goal | Black and White and Smart All Over | Watch an orca through a spyglass | spot/orca | cooked_salmon x 16
+orca_leap | orca | rabbit_foot | goal | The Whole Family Jumps | See an orca leap | wild/orca_leap | cooked_salmon x 24
+orca_spy | orca | spyglass | challenge | No, You Look at Me | See an orca look around with its head out of the water | wild/spy_hop | diamond x 3
+reef_shark | dolphin | tube_coral | task | Small Shark, Big Reef | Watch a reef shark through a spyglass | spot/reef_shark | cod x 12
+great_white | reef_shark | iron_sword | goal | You're Gonna Need a Bigger Spyglass | Watch a great white shark through a spyglass | spot/great_white_shark | cooked_cod x 24
+hammerhead | reef_shark | mace | goal | Every Problem Looks Like a Nail | Watch a hammerhead shark through a spyglass | spot/hammerhead_shark | iron_ingot x 12
+whale_shark | reef_shark | glowstone_dust | goal | The Gentlest Mouth in the Sea | Watch a whale shark through a spyglass | spot/whale_shark | glowstone_dust x 24
+shark_bite | great_white | bone | challenge | Just a Nibble | Be bitten by a shark and live | wild/shark_bite | golden_apple x 3
+manta_ray | dolphin | black_carpet | goal | The Flying Carpet | Watch a manta ray through a spyglass | spot/manta_ray | prismarine_shard x 16
+manta_loop | manta_ray | wind_charge | goal | Loop the Loop | See a manta ray turn a somersault | wild/manta_loop | prismarine_shard x 24
+eagle_ray | manta_ray | white_dye | task | Stars on Its Back | Watch an eagle ray through a spyglass | spot/eagle_ray | prismarine_shard x 12
+stingray | manta_ray | sand | task | The Sand Has Eyes | Watch a stingray through a spyglass | spot/stingray | sand x 32
+moon_jellyfish | dolphin | light_blue_stained_glass | task | No Brain, No Worries | Watch a moon jellyfish through a spyglass | spot/moon_jellyfish | slime_ball x 8
+stung | moon_jellyfish | poisonous_potato | goal | Look, Don't Touch | Be stung by a jellyfish or a stingray | wild/stung | milk_bucket
+lions_mane | moon_jellyfish | orange_dye | goal | A Very Bad Hair Day | Watch a lion's mane jellyfish through a spyglass | spot/lions_mane_jellyfish | slime_ball x 16
+night_light | moon_jellyfish | glow_ink_sac | goal | Deep Sea Disco | Watch a night-light jellyfish through a spyglass | spot/night_light_jellyfish | glow_ink_sac x 12
+seahorse | moon_jellyfish | saddle | task | Too Small to Ride | Watch a seahorse through a spyglass | spot/seahorse | seagrass x 24
+seahorse_dance | seahorse | jukebox | goal | Shall We? | See two seahorses dance with each other | wild/seahorse_dance | sea_pickle x 16
+seahorses_all | seahorse | brain_coral | challenge | The Smallest Stable in the World | Watch a yellow, an orange, a purple, a pink and a green seahorse through a spyglass | look/seahorse_yellow, look/seahorse_orange, look/seahorse_purple, look/seahorse_pink, look/seahorse_green | diamond x 6 + sea_pickle x 32
+sharks_all | great_white | prismarine | challenge | Fin | Watch all four sharks through a spyglass | spot/great_white_shark, spot/hammerhead_shark, spot/reef_shark, spot/whale_shark | diamond x 6
+whales_all | sperm_whale | nautilus_shell | challenge | All the Giants | Watch a humpback, a blue, a sperm whale and an orca through a spyglass | spot/humpback_whale, spot/blue_whale, spot/sperm_whale, spot/orca | heart_of_the_sea + diamond x 6
+sea_all | whales_all | conduit | challenge | Friends in Deep Places | Watch all fifteen animals of the sea through a spyglass | spot/humpback_whale, spot/blue_whale, spot/sperm_whale, spot/orca, spot/great_white_shark, spot/hammerhead_shark, spot/reef_shark, spot/whale_shark, spot/manta_ray, spot/eagle_ray, spot/stingray, spot/moon_jellyfish, spot/lions_mane_jellyfish, spot/night_light_jellyfish, spot/seahorse | diamond x 12 + golden_apple x 4
+looks_every | looks_nearly | filled_map | challenge | The Shelf Is Full | Watch 75 different coats of wild animals through a spyglass | kinds/look x 75 | netherite_ingot + diamond x 16
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6
@@ -690,6 +720,22 @@ saddle_full | saddle_own | chest | goal | Packed for the Far Lands | Fill every 
 saddle_friend | saddle_own | bow | goal | Eyes in the Back | Have a companion ride on the second seat | dragon_companion | arrow x 64
 saddle_all | saddle_dyed | livingseasons:voidforged_dragon_saddle | challenge | A Saddle for Every Mood | Put all four dragon saddles on a dragon | kinds/dragon_saddle x 4 | diamond x 8
 wings_done | seven_flown | dragon_egg | challenge | The Dragons Know Your Name | Finish every other page of this chapter | chapter | netherite_block x 2
+
+@ drakes | Born Wild | Nobody hatched these. Ask nicely. | saddle | mossy_cobblestone
+met | - | wheat | goal | Strictly No Sudden Moves | Win the trust of a wild dragon | wild_dragon | cooked_beef x 16
+gale | met | feather | goal | Someone Else's Kite | Win the trust of a galewing | wild_dragon/galewing | salmon x 16
+rime | met | snowball | goal | It Blinked First | Win the trust of a rimefeather | wild_dragon/rimefeather | rabbit x 16
+dune | met | melon_slice | goal | Will Race for Melon | Win the trust of a dunestrider | wild_dragon/dunestrider | melon_slice x 32
+moss | met | moss_block | goal | The Hill Has Opinions | Win the trust of a mossback | wild_dragon/mossback | glow_berries x 32
+beaten | met | iron_sword | goal | It Started the Argument | Beat an ashmane in its own land | wild_dragon_beaten/ashmane | golden_apple x 2
+ash | beaten | magma_cream | challenge | No Hard Feelings | Win the trust of an ashmane | wild_dragon/ashmane | diamond x 6
+five | ash | golden_carrot | challenge | Five for the Saddle | Win the trust of five kinds of wild dragon | kinds/wild_dragon x 5 | netherite_ingot x 2
+rare | met | amethyst_shard | challenge | One in Twenty | Win the trust of a wild dragon in its rarest colors | wild_dragon_rare | diamond_block x 2
+ride_gale | gale | wind_charge | goal | Ahead of the Weather | Ride 5,000 blocks on a galewing | wild_dragon_ride/galewing x 5000 | firework_rocket x 32
+ride_dune | dune | sand | goal | Look, No Wings | Ride 5,000 blocks on a dunestrider | wild_dragon_ride/dunestrider x 5000 | golden_carrot x 16
+garden | moss | shears | goal | Please Hold Still, Garden | Cut the garden on the back of a mossback | mossback_garden | bone_meal x 32
+garden_year | garden | flowering_azalea | challenge | The Gardener's Year | Cut the garden of a mossback in every season | mossback_garden/spring, mossback_garden/summer, mossback_garden/fall, mossback_garden/winter | diamond x 8
+drakes_done | five | dragon_head | challenge | One of the Wild Ones | Finish every other page of this chapter | chapter | netherite_ingot x 4
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
 disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox

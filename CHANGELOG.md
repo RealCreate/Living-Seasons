@@ -3,6 +3,39 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.96.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Five dragons live in the wild**, each in its own land, with its own movements, voice, attack and use:
+  - **Galewing**: the fastest flyer, faster still in a storm. Its breath throws enemies back.
+  - **Rimefeather**: flies without a sound, hides its rider from monsters and keeps you warm.
+  - **Ashmane**: the strongest fighter. Beat it first, then no fire harms its riders.
+  - **Dunestrider**: has no wings. The fastest runner, leaps over canyons, and blinds with sand.
+  - **Mossback**: carries a garden that changes with the seasons. Cut it with shears. Crops grow faster around it.
+- **Win them over with their favorite food.** Some are shy, so sneak and hold it out. Then they follow you, take dragon saddles and protect you, like a dragon from an egg.
+- They come in 15 looks, and one in twenty wears a rare one. Now and then you meet a young one.
+- They are rare, never more than one is near you, and they count for none of the game's spawn limits. `wildDragons` switches them off.
+- 14 new advancements in a chapter of their own, and a new part of the dragon guide.
+- The dragons from the End are as they were.
+
+## 1.95.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The sea is alive.** Fifteen new animals live in the oceans, in 33 looks:
+  - Humpback whales, blue whales and sperm whales. They come up to breathe and blow, lift their tails and dive. Humpbacks sing, leap out of the water, and come to warm seas with their calves in winter.
+  - Orcas in families. They leap together and look around with their heads out of the water.
+  - Great white sharks and hammerheads. They bite only swimmers who have lost more than half of their health, or who hit them first, and circle before they come. Reef sharks and whale sharks are harmless.
+  - Manta rays that turn somersaults, eagle rays, and stingrays that hide in the sand.
+  - Moon, lion's mane and night-light jellyfish. The last two sting, and the night-light ones glow in the dark.
+  - Seahorses in six colors that hold on to the grass and dance in pairs.
+- Whales sing, blow and click with recorded voices. The songs of the humpback and the blue whale were recorded under water.
+- Whales stay away from boats and ships when they come up.
+- The sea has a spawn limit of its own, so farms, fish and the other wild animals stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 30 new advancements, and new pages in the guide.
+
 ## 1.94.1
 
 For Minecraft 26.4.1. Works in worlds you already have.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the real recordings into the sounds of the game. game_sounds.py <folder with recordings, named by Freesound id>
 Writes the .ogg files and their part of sounds.json. Who recorded what is in sounds/wild/CREDITS.txt, which this writes too."""
+import functools
 import json
 import subprocess
 import sys
@@ -21,7 +22,8 @@ CREDITS = {104655: ("dobroide", "CC BY 4.0"), 269223: ("dobroide", "CC BY 4.0"),
     499564: ("felix.blume", "CC0"), 176281: ("AnemoneBlondie", "CC0"), 176282: ("AnemoneBlondie", "CC0"), 479588: ("craigsmith", "CC0"),
     437933: ("craigsmith", "CC0"), 511430: ("iwanPlays", "CC0"), 23142: ("stackpool", "CC0"), 196123: ("Yuval", "CC0"), 579416: ("noetzli", "CC0"), 407489: ("mike_stranks", "CC0"),
     572954: ("DrinkingWindGames", "CC BY 4.0"), 223697: ("PerMagnusLindborg", "CC0"), 574430: ("TRP", "CC0"), 539299: ("Garuda1982", "CC BY 4.0"), 271367: ("klankbeeld", "CC BY 4.0"),
-    65264: ("dobroide", "CC BY 4.0"), 15025: ("reinsamba", "CC BY 4.0"), 61510: ("visionari1", "CC0")}
+    65264: ("dobroide", "CC BY 4.0"), 15025: ("reinsamba", "CC BY 4.0"), 61510: ("visionari1", "CC0"),
+    399609: ("alanmcki", "CC BY 4.0"), 343682: ("MBARI_MARS", "CC BY 4.0"), 437947: ("craigsmith", "CC0"), 482850: ("craigsmith", "CC0"), 161691: ("felix.blume", "CC0"), 198937: ("mikewest", "CC0")}
 # name: (loudness, how far it carries in blocks, low cut, high cut, speed, [(recording, from, to)])
 SOUNDS = {
     "deer.roar": (.9, 80, 90, 5000, 1, [(104655, .35, 2.9), (104655, 6.7, 8.7), (104655, 18.5, 21.1)]),
@@ -70,8 +72,38 @@ SOUNDS = {
     "swan.wings": (.4, 32, 250, 5000, 1, [(271367, 7.1, 9.0), (271367, 9.0, 10.9)]),
     "heron.croak": (.65, 56, 300, 8000, 1, [(65264, 1.05, 2.0), (65264, 2.86, 3.7), (65264, 3.9, 4.35), (65264, 4.7, 5.2), (15025, .02, .5)]),
     "kingfisher.call": (.45, 40, 500, 11000, 1.7, [(61510, 3.0, 5.6), (61510, 7.6, 9.4), (61510, 10.2, 12.4)]),  # a kookaburra, the largest kingfisher, faster
+    "humpback.song": (.8, 96, 120, 4000, .9, [(399609, .9, 3.7), (399609, 10.5, 13.6), (399609, 37.6, 40.4), (399609, 65.1, 70.6), (399609, 75.9, 79.0), (399609, 21.3, 24.6), (399609, 27.4, 31.0)]),
+    "blue_whale.song": (.9, 112, 45, 2500, .8, [(343682, 3.3, 8.0), (343682, 13.8, 18.5), (343682, 24.3, 29.1)]),
+    "sperm_whale.click": (.7, 64, 90, 7000, .55, [(437947, 6.4, 8.3), (437947, 8.85, 10.0), (437947, 9.95, 11.9)]),  # the clicks of a dolphin, slowed down
+    "orca.call": (.55, 72, 350, 9000, .62, [(161691, 12.2, 13.5), (161691, 8.85, 9.85), (161691, 11.15, 12.3)]),  # the calls of dolphins, slowed down
+    "orca.blow": (.6, 40, 60, 9000, .9, [(198937, 15.0, 16.7), (198937, 64.4, 65.85), (198937, 108.85, 110.3)]),
+    "whale.blow": (.9, 72, 40, 7000, .55, [(198937, 15.0, 16.7), (198937, 64.4, 65.85), (198937, 108.85, 110.3)]),  # the breath of an orca, slowed down for the great whales
+    "whale.splash": (.9, 72, 50, 9000, .8, [(482850, 4.9, 7.1), (482850, 9.3, 12.2)]),
     "leaves": (.3, 12, 1500, 11000, 1, [(570301, 3.9, 4.6), (570301, 1.2, 2.0)]),
 }
+
+
+NOISY = {399609}
+
+
+@functools.cache
+def quiet(i):
+    """A noisy recording, cleaned as a whole."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(RAW / str(i)), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return clean(np.frombuffer(raw, np.float32).astype(float)).astype(np.float32).tobytes()
+
+
+def clean(x, strong=1.7, n=2048):
+    """Takes away the steady noise of ships and the sea: only what stands out from the rest of the recording stays."""
+    h, w, p = n // 4, np.hanning(n + 1)[:n], np.pad(x, (n, n))
+    s = np.array([np.fft.rfft(p[k:k + n] * w) for k in range(0, len(p) - n, h)])
+    a = np.apply_along_axis(lambda v: np.convolve(v, np.ones(9) / 9, "same"), 0, np.abs(s))
+    g = np.clip((a / (np.percentile(a, 40, axis=0) * strong + 1e-9)) ** 2 - .25, 0, 1)
+    s *= np.apply_along_axis(lambda v: np.convolve(v, np.ones(3) / 3, "same"), 1, g)
+    o = np.zeros(len(p))
+    for i, v in enumerate(s):
+        o[i * h:i * h + n] += np.fft.irfft(v) * w
+    return o[n:n + len(x)] / 1.5
 
 
 def cut(i, a, b, low, high, speed):
@@ -80,7 +112,7 @@ def cut(i, a, b, low, high, speed):
         f += f",asetrate={int(RATE * speed)},aresample={RATE}"
     # A little before it goes along, so that the filters know the background.
     lead = min(a, .5)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a - lead), "-to", str(b), "-i", str(RAW / str(i)), "-ac", "1", "-af", f, "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a - lead), "-to", str(b), *(["-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-"] if i in NOISY else ["-i", str(RAW / str(i))]), "-ac", "1", "-af", f, "-f", "f32le", "-"], input=quiet(i) if i in NOISY else None, capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32).copy()[int(lead / speed * RATE):]
     x /= max(1e-6, np.percentile(np.abs(x), 99.95))
     n, m = min(int(.03 * RATE), len(x) // 5), min(int(.2 * RATE), len(x) // 3)

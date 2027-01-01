@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/moon_jellyfish","display":{"icon":{"id":"minecraft:orange_dye"},"title":"A Very Bad Hair Day","description":"Watch a lion's mane jellyfish through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/moon_jellyfish","display":{"icon":{"id":"minecraft:glow_ink_sac"},"title":"Deep Sea Disco","description":"Watch a night-light jellyfish through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}
