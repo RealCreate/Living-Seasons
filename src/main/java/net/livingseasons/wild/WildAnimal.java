@@ -120,6 +120,16 @@ public abstract class WildAnimal extends Animal {
 		return land.is(BiomeTags.IS_TAIGA) || land.is(ConventionalBiomeTags.IS_COLD_OVERWORLD);
 	}
 
+	/** How big it grew, as a part of the usual size. Everyone sees the same, and it stays so for life. */
+	public float size() {
+		return 0.93f + 0.14f * grown();
+	}
+
+	/** The same from 0 to 1. */
+	public float grown() {
+		return Math.floorMod(getUUID().hashCode() * 0x9E3779B1 >>> 8, 1000) / 1000f;
+	}
+
 	/** Counts its look for a player who watches it through a spyglass. */
 	public void watched(ServerPlayer player) {
 		String look = BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath() + "_" + coatName();

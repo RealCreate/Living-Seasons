@@ -2,7 +2,7 @@
 
 # Wild animals
 
-Thirty-six kinds of animals and birds live by the seasons on land and in the sea, and birds sing in the woods. Each has several looks, and a few are very rare.
+Forty-four kinds of animals and birds live by the seasons on land and in the sea, and birds sing in the woods. Each has several looks, and a few are very rare.
 
 <table>
 <tr>
@@ -20,6 +20,10 @@ Thirty-six kinds of animals and birds live by the seasons on land and in the sea
 <tr>
 <td><img src="../pictures/animals-crocodile.jpg" alt="A crocodile with open jaws and a young one"></td>
 <td><img src="../pictures/animals-ducks.jpg" alt="A mallard pair with four ducklings on a pond"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-elephants.jpg" alt="Two elephants with a calf on the savanna"></td>
+<td><img src="../pictures/animals-peacock.jpg" alt="A peacock with his wheel open in front of a peahen"></td>
 </tr>
 <tr>
 <td><img src="../pictures/animals-sea-breach.jpg" alt="A humpback whale leaps out of the sea"></td>
@@ -58,6 +62,14 @@ Thirty-six kinds of animals and birds live by the seasons on land and in the sea
 | [Swans](#swans) | Rivers, lakes and swamps | All year, young in spring and summer | Seeds, bread, seagrass |
 | [Heron](#herons) | The edge of rivers, lakes and swamps | All year | Cod, salmon |
 | [Kingfisher](#kingfishers) | Rivers, lakes and swamps | By day | None |
+| [Elephant](#elephants) | Savannas | All year, no small calves in winter | Melon slice, sugar cane |
+| [Giraffe](#giraffes) | Savannas | All year, calves in spring and summer | Leaves, apple |
+| [Zebra](#zebras) | Savannas | All year, foals in spring and summer | Wheat, carrot |
+| [Lion](#lions) | Savannas | All year | Raw beef, raw mutton |
+| [Rhino](#rhinos) | Savannas | All year | Wheat, hay bale |
+| [Flamingo](#flamingos) | Shallow water in and by savannas, jungles, deserts, badlands and mangroves | All year | Seagrass, kelp |
+| [Toucan](#toucans) | Jungles | By day | Melon slice, sweet berries, glow berries |
+| [Peacock](#peacocks) | Jungles and cherry groves | All year | Seeds |
 | [Humpback whale](#whales) | Deep water: warm seas in winter and spring, cold ones in summer and fall | All year, calves in winter and spring | None |
 | [Blue whale](#whales) | Deep oceans | All year | None |
 | [Sperm whale](#whales) | The deepest oceans | All year | None |
@@ -96,6 +108,14 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 <td><img src="../pictures/animals-coats-crocodile.jpg" alt="Four crocodiles: white, sandy, dark and green"></td>
 <td><img src="../pictures/animals-coats-duck.jpg" alt="Teals, mandarin ducks and mallards, each a hen and a drake"></td>
 </tr>
+<tr>
+<td><img src="../pictures/animals-coats-elephant.jpg" alt="Four elephants: gray, dusty, dark and white"></td>
+<td><img src="../pictures/animals-coats-giraffe.jpg" alt="Four giraffes: patched, dark, golden and white"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-coats-zebra.jpg" alt="Four zebras: striped, brown, golden and dotted"></td>
+<td><img src="../pictures/animals-coats-lion.jpg" alt="Three lions and a pale lioness"></td>
+</tr>
 </table>
 
 | Animal | Looks | Very rare |
@@ -119,6 +139,14 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 | Swan | Mute, black, black-necked | |
 | Heron | Gray, white egret, purple | |
 | Kingfisher | Blue, belted, ruddy | |
+| Elephant | Gray, dusty, dark | White |
+| Giraffe | Patched, dark, golden | White |
+| Zebra | Striped, brown | Golden, dotted |
+| Lion | Tawny, dark, pale | White |
+| Rhino | Gray, dark, muddy | White |
+| Flamingo | Pink, pale, scarlet, young gray ones | |
+| Toucan | Toco, keel-billed, chestnut, red-billed | |
+| Peacock | Blue, green, dark | White |
 | Humpback whale | Black | White |
 | Sperm whale | Gray | White |
 | Orca | Black, old gray ones | White |
@@ -305,6 +333,82 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 
 - They sit above the water, **dive straight in** and beat the fish on the branch before they eat it.
 
+## Elephants
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-elephants.jpg" alt="Two elephants with a calf on the savanna"></td>
+<td width="50%"><img src="../pictures/animals-elephant-shower.jpg" alt="An elephant showers itself with its trunk"></td>
+</tr>
+</table>
+
+- They live in herds of a few cows and their calves. Bulls often go alone.
+- They pull up grass with the trunk and bring it to the mouth.
+- **At the water they shower themselves.** Stand next to one, and it puts out your flames too.
+- **Do not go near a calf.** The others spread their ears and trumpet first. After that they come, and they are strong.
+
+## Giraffes
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-giraffes.jpg" alt="Two giraffes with a calf"></td>
+<td width="50%"><img src="../pictures/animals-giraffe-drink.jpg" alt="A giraffe spreads its front legs to drink"></td>
+</tr>
+</table>
+
+- They eat leaves from the trees, higher up than anyone else. The trees stay as they are.
+- **To drink they have to spread their front legs wide.**
+- Two bulls stand side by side and swing their necks at each other to see who is stronger.
+- They run from trouble, and may kick before they do.
+
+## Zebras
+
+![Four zebras, one with brown stripes and one a foal](../pictures/animals-zebras.jpg)
+
+- **When one barks and runs, the whole herd runs.**
+- Hit one from behind, and it kicks with both hooves.
+- Golden ones and dotted ones are rare.
+
+## Lions
+
+![A lion roars beside a lioness and a cub](../pictures/animals-lions.jpg)
+
+- They lie in the grass for most of the day, and sleep on their side in between.
+- **At night the males roar**, and you hear it over the whole savanna.
+- **The lionesses hunt.** They creep up to a zebra, run and leap. Two times in three it gets away. They only hunt wild zebras. Those that you fed or named are safe, and so are all other animals.
+- Come close, and a lion growls. Walk away then. Bring raw beef or mutton, and it stays calm.
+
+## Rhinos
+
+![A rhino and its calf](../pictures/animals-rhino.jpg)
+
+- **They see badly, and run at whoever walks up to them.** They scrape the ground first, so there is time to leave.
+- **Sneak, and they do not notice you** until you are very close.
+- After one blow they have forgotten what it was about.
+
+## Flamingos
+
+![Flamingos feed, sleep and dance in a pond](../pictures/animals-flamingos.jpg)
+
+- They hold their beaks upside down in the water to eat, and sleep on one leg.
+- **Sometimes a whole flock dances:** heads up, all march one way, turn and march back, and at the end they show their wings.
+- Scare one, and all fly up.
+
+## Toucans
+
+![Four toucans on a log: toco, keel-billed, chestnut and red-billed](../pictures/animals-toucans.jpg)
+
+- They hop and glide from tree to tree, and croak at each other.
+- **They throw every berry into the air and catch it.** With such a beak there is no other way.
+
+## Peacocks
+
+![A peacock with his wheel open in front of a peahen](../pictures/animals-peacock.jpg)
+
+- **He opens his wheel for her**, most of all in spring, and lets every feather tremble. He turns to you if nobody else is there.
+- At night wild ones sleep up in the trees.
+- **Keep one as a guard.** It screams when it sees a monster within 16 blocks. Feed it seeds, and it stays.
+
 ## Whales
 
 <table>
@@ -393,7 +497,7 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 - At night owls call.
 - It follows the Ambient slider.
 
-All voices are recordings of real animals. Where there was no free recording, a close relative stands in: orcas and sperm whales have the voices of dolphins, slowed down.
+All voices are recordings of real animals. Where there was no free recording, a close relative stands in: orcas and sperm whales have the voices of dolphins, slowed down, giraffes snort like horses, and zebras are donkeys, a bit faster.
 
 ## Settings
 

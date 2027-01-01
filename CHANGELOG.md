@@ -3,6 +3,25 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.96.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The warm lands are alive.** Eight new animals live on savannas, in jungles and in between, each in four looks:
+  - Elephants in herds with their calves. They pull up grass with the trunk, shower themselves at the water, and put out fires with it. Stay away from the calves.
+  - Giraffes eat from the trees and spread their legs wide to drink. Bulls fight neck against neck.
+  - Zebras in herds. When one runs, all run, and whoever comes from behind gets a kick.
+  - Lions sleep through the day and roar at night. The lionesses creep up to wild zebras and hunt them, never yours.
+  - Rhinos see badly and run at anyone who walks up to them. They scrape the ground first. Sneak, and they do not notice you.
+  - Flamingos sieve the shallow water, sleep on one leg, dance together and fly up as one.
+  - Toucans throw every berry into the air before they eat it.
+  - Peacocks open their wheel, most of all in spring. One that you keep screams when a monster comes near.
+- The big ones have young ones with a shape of their own.
+- Recorded voices: trumpets, roars, honks and screams.
+- Farms, other animals and the spawn limits of Minecraft stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 26 new advancements, and new pages in the guide.
+
 ## 1.95.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

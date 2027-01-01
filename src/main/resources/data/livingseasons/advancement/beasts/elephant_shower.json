@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/elephant","display":{"icon":{"id":"minecraft:wet_sponge"},"title":"Bring Your Own Shower","description":"See an elephant shower itself","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

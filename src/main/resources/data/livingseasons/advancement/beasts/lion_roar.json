@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/lion","display":{"icon":{"id":"minecraft:bell"},"title":"Heard You the First Time","description":"Hear a lion roar","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

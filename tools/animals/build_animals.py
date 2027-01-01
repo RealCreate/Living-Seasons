@@ -1971,5 +1971,6 @@ if __name__ == "__main__":
     for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow, moose, penguins, seal, puffin, hare, snowy_owl, crocodile, otter, beaver, ducks, swan, heron, kingfisher):
         f(out)
     import sea
-    for f in sea.ALL:
+    import warm
+    for f in sea.ALL + warm.ALL:
         f(out)

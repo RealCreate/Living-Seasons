@@ -9,6 +9,7 @@ from PIL import Image
 
 import build_animals as b
 import sea
+import warm
 
 ASSETS = Path(__file__).parents[2] / "src/main/resources/assets/livingseasons"
 EGG = [(6, 9), (5, 10), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (2, 13), (3, 12), (3, 12), (4, 11), (6, 9)]
@@ -86,6 +87,22 @@ EGGS = {
         ["....wwww....", "..ww....ww..", "..w......w..", ".....yy.....", "....yyyy....", ".....yy.....", "llllllllllll", ".d..d..d..d.", ".l..l..l..l.", ".d..d..d..d.", "..l..ll..l..", "..d..dd..d..", "..l..ll..l.."]),
     "seahorse": ("f6c445 dd9c2b a86d17", dict(k="17110a", l="ffe38f", d="99600f", o="e07f22"),
         [".d..d.......", ".dd.dd......", "............", "............", "..kk........", "..kk...ddddd", ".......ddddd", "............", "ooooooo.....", ".....o.o....", "ooooooo.oo..", ".....o.o....", "ooooooo....."]),
+    "elephant": ("a39a92 857c75 655d57", dict(k="17120f", w="f5eedd", p="c99c8c", d="5b534e", l="b5aca4"),
+        ["............", "dd........dd", "dpd......dpd", "dppd....dppd", "dppdk..kdppd", "dpd......dpd", ".d..llll..d.", "....dddd....", "..w.llll.w..", "..w.dddd.w..", "..w.llll.w..", "....dddd....", "....llll...."]),
+    "giraffe": ("efd9a0 dcc07f b3955a", dict(b="9a5a26", d="7c4419", k="17100a", n="5f4636", w="f8ecca"),
+        ["...k....k...", "...b....b...", "............", ".bb......bb.", ".bb.b..b.bb.", "..k......k..", "..k......k..", "....wwww....", "...wwwwww...", "...wnwwnw...", "...wwwwww...", "b...wwww...b", "bb...bb...bb"]),
+    "zebra": ("fbfaf5 e9e7e0 cfccc4", dict(k="1b1918", n="3a3432", g="6b635e"),
+        [".....kk.....", "..k..kk..k..", "..kk.kk.kk..", "............", ".kkk.kk.kkk.", "..k..kk..k..", "..k......k..", ".kkk....kkk.", "............", "..kkggggkk..", "....gggg....", "...gnggng...", "....gggg...."]),
+    "lion": ("8a5427 6f4020 4d2b15", dict(g="dca75c", l="ecc07c", k="17100a", n="5b2f22", w="f6e6c8", e="c98f4b"),
+        ["............", ".ee......ee.", "..egggggge..", "...gggggg...", "..gkggggkg..", "..gkggggkg..", "..ggglllgg..", "...gwnnwg...", "...wwnnww...", "...wwwwww...", "....wwww....", "............", "............"]),
+    "rhino": ("a8a29b 8b857f 6a645f", dict(k="16130f", h="e9e0cc", d="c5b89c", s="5c5651", l="b9b3ac"),
+        ["..s......s..", "..ss....ss..", "............", ".....hh.....", ".....hh.....", "..k.hhhh.k..", "..k.hddh.k..", "............", "....hhhh....", "....hhdh....", "...hhhddh...", "...llllll...", "...lsllsl..."]),
+    "flamingo": ("ffb3bf f58c9f d5647c", dict(k="15110f", w="fff1ee", y="f9e6a8", d="e0425f"),
+        ["............", "............", "............", "..yy....yy..", "..yk....ky..", "....wwww....", "....wwww....", "....wwww....", "....kkkk....", ".....kk.....", ".....kk.....", "dd........dd", "ddd......ddd"]),
+    "toucan": ("26262b 1a1a1e 101013", dict(w="fbf8ee", b="3f7fd8", k="050506", o="f59a24", y="f9c440", r="d8531c"),
+        ["............", "............", "..bb....bb..", ".bkkb..bkkb.", ".bkkb..bkkb.", "..bb.oo.bb..", "....oyyo....", "...woyyow...", "..wwoyyoww..", "..wwoooo.w..", "..wwoookww..", "...wwkkww...", "....wkkw...."]),
+    "peacock": ("2f6fd0 1f55b0 173c80", dict(g="3fae6a", d="23804a", k="0d0f14", w="f4f4ef", y="e3b54a", t="37c7c9", n="6b5a44"),
+        ["..t..tt..t..", "...t.tt.t...", "....t..t....", "............", "..ww....ww..", "..wk....kw..", "..ww.nn.ww..", ".....nn.....", "............", ".gdg.gg.gdg.", "gdydgddgdydg", "gdtdgyygdtdg", ".gdg.tt.gdg."]),
 }
 
 
@@ -111,7 +128,7 @@ def egg(name, fur, colours, face):
 
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)
-    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher, *sea.ALL):
+    for f in (b.deer, b.bear, b.squirrel, b.hedgehog, b.songbirds, b.goose, b.owl, b.stork, b.nest, b.moose, b.penguins, b.seal, b.puffin, b.hare, b.snowy_owl, b.crocodile, b.otter, b.beaver, b.ducks, b.swan, b.heron, b.kingfisher, *sea.ALL, *warm.ALL):
         f(t)
     skins = ASSETS / "textures/entity/wild"
     skins.mkdir(parents=True, exist_ok=True)
