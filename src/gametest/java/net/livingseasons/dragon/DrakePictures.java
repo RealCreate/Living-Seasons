@@ -79,7 +79,7 @@ final class DrakePictures {
 			context.waitTicks(200);
 			double bad = on(p -> flattest(p.level(), at));
 			System.out.println("[DrakeTest] " + species.id + " at " + at + ", uneven " + bad);
-			if (bad < 160) {
+			if (bad < 500) {
 				break;
 			}
 		}
@@ -169,6 +169,9 @@ final class DrakePictures {
 		for (int n = 0; n < 600; n++) {
 			double x = at.getX() + level.getRandom().nextInt(90) - 45, z = at.getZ() + level.getRandom().nextInt(90) - 45, a = level.getRandom().nextDouble() * Math.PI * 2;
 			double bad = 0, last = ground(level, x, z);
+			if (net.livingseasons.villagers.Towns.at(level, BlockPos.containing(x, last, z)) != null || !level.noCollision(net.minecraft.world.phys.AABB.ofSize(new Vec3(x, last + 3.6, z), 6, 5, 6))) {
+				continue;
+			}
 			for (int i = -8; i < 34; i++) {
 				for (int side = -12; side <= 12; side += 6) {
 					double px = x + Math.cos(a) * i - Math.sin(a) * side, pz = z + Math.sin(a) * i + Math.cos(a) * side, y = ground(level, px, pz);
