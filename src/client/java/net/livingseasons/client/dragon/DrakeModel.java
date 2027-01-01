@@ -31,7 +31,7 @@ public class DrakeModel extends DragonModel {
 	}
 
 	private DrakeModel(ModelPart root, Species species, int[] size) {
-		super(root, species.flies() ? skins(species.id, size[0], size[1], "") : new Membrane[0], species.build(), Rest.read(species.id));
+		super(root, species.flies() ? skins(species.id, size[0], size[1], "") : new Membrane[0], sculpture(species.id, root, size), species.build(), Rest.read(species.id));
 		find(species, root);
 		garden = body.hasChild("garden") ? body.getChild("garden") : null;
 	}

@@ -62,6 +62,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	/** None for one without wings. The legs: hind left and right, and front left and right if it walks on four. */
 	private final Wing[] wings;
 	private final Leg[] legs;
+	private final Sculpture sculpture;
 	protected final Build build;
 	protected final Rest rest;
 	private final Map<String, ModelPart> finery = new HashMap<>();
@@ -130,11 +131,18 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 
 	/** The skins of the wings are not part of any bone, because each of them hangs on several. */
 	protected DragonModel(ModelPart root, Membrane[] skins) {
-		this(root, skins, Build.HATCHED, Rest.HATCHED);
+		this(root, skins, null, Build.HATCHED, Rest.HATCHED);
 	}
 
-	protected DragonModel(ModelPart root, Membrane[] skins, Build build, Rest rest) {
-		super(new ModelPart(List.of(skins), Map.of("body", root.getChild("body"))));
+	/** sculpture: its round skin, or null for one that is made of boxes. */
+	protected DragonModel(ModelPart root, Membrane[] skins, Sculpture sculpture, Build build, Rest rest) {
+		super(new ModelPart(cubes(skins, sculpture), Map.of("body", root.getChild("body"))));
+		this.sculpture = sculpture;
+		if (sculpture != null && sculpture.ribs) {
+			for (Membrane skin : skins) {
+				skin.ribs = true;
+			}
+		}
 		this.build = build;
 		this.rest = rest;
 		body = root.getChild("body");
@@ -162,6 +170,14 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 				finery.put(name, tail[tail.length - 1].getChild(name));
 			}
 		}
+	}
+
+	private static List<ModelPart.Cube> cubes(Membrane[] skins, Sculpture sculpture) {
+		List<ModelPart.Cube> cubes = new ArrayList<>(List.of(skins));
+		if (sculpture != null) {
+			cubes.add(sculpture);
+		}
+		return cubes;
 	}
 
 	/** Bones that hang one on the other: neck1, neck2 and so on. */
@@ -238,6 +254,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		return shape.isJsonArray() ? shape.getAsJsonArray() : shape.getAsJsonObject().getAsJsonArray("bones");
 	}
 
+	/** The round skin that belongs to a shape. */
+	protected static Sculpture sculpture(String file, ModelPart root, int[] size) {
+		return new Sculpture(shape(file + "_skin").getAsJsonObject(), read(file), root, size[0], size[1]);
+	}
+
 	/** The size of the texture of a species. */
 	static int[] size(String species) {
 		float[] size = floats(shape(species).getAsJsonObject().getAsJsonArray("size"));
@@ -300,6 +321,9 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		super.setupAnim(s);
 		pose(s);
 		skins(s);
+		if (sculpture != null) {
+			sculpture.follow();
+		}
 	}
 
 	private static final float[] NOT_DUCKED = new float[5];

@@ -17,10 +17,12 @@ import numpy as np
 from PIL import Image
 
 import build_dragon as bd
+import sculpt
 import species_paint as sp
 from species_shapes import SPECIES
 
 FINE = 2
+BOXY = "--boxy" in sys.argv
 SADDLED = "--saddled" in sys.argv
 GARDEN = ("moss", "leaf", "vine", "cap", "stem", "plant0", "plant1", "plant2")
 # Folded wings: how deep the three sails still are.
@@ -45,6 +47,11 @@ def texels(c):
         yield face, place, flip, p, i, j, nu / FINE, nv / FINE
 
 
+def boxes(b):
+    """The boxes that a bone was made of, before they became round."""
+    return b.get("solid", b["cubes"])
+
+
 def make(name):
     bd.BONES.clear()
     bd.SHARED = SHARED
@@ -52,7 +59,11 @@ def make(name):
     lids(spec)
     bd.SIZE, spec["scale"] = spec["size"]
     bd.HEIGHT = 512
+    form = None if BOXY else sculpt.sculpt(name, spec)
     spots = bd.layout()
+    if form:
+        form.places()
+    spec["form"] = form
     high = max(c["uv"][1] + bd.used(c)[1] + bd.used(c)[3] for b in bd.BONES for c in b["cubes"])
     bd.HEIGHT = math.ceil(high / 16) * 16
     sp.HEAD[:] = bd.flat("head")
@@ -74,6 +85,10 @@ def textures(name, spec, spots, coat, season="summer", garden=None):
     plain, glow = (np.zeros((high, wide, 4), dtype=np.uint8) for _ in range(2))
     for group in spots:
         b, _, c = group[0]
+        if "quads" in c:
+            for _, _, one in group:
+                spec["form"].paint(one, coat, season, plain, glow, garden)
+            continue
         if garden is not None and (c["skin"] in GARDEN) != garden:
             continue
         at = bd.flat(b["name"])
@@ -123,7 +138,7 @@ def standing(spec):
 
 def ankle(foot):
     """The height of the ankle over the sole."""
-    c = foot["cubes"][0]
+    c = boxes(foot)[0]
     return c["at"][1] + c["size"][1]
 
 
@@ -143,7 +158,7 @@ def built(name, spec):
         # The knees are bent a little when it stands, so that there is something left for a step and for a slope.
         crouch = max(crouch, hang - math.sqrt((0.9 * long) ** 2 - away ** 2))
         stride, sole, aside = long / 24, ankle(f), u["pivot"][0]
-    low = max(c["at"][1] + c["size"][1] for c in body["cubes"])
+    low = max(c["at"][1] + c["size"][1] for c in boxes(body))
 
     def row(n):
         found = []
@@ -152,7 +167,7 @@ def built(name, spec):
         return found
     neck, tail = row("neck"), row("tail")
     jaw = by["jaw"]
-    nose = min(c["at"][2] for c in jaw["cubes"]) + jaw["pivot"][2]
+    nose = min(c["at"][2] for c in boxes(jaw)) + jaw["pivot"][2]
     mouth = (0, jaw["pivot"][1] - 1, nose)
 
     def seen(pose):
@@ -161,14 +176,14 @@ def built(name, spec):
     at, fly = seen(standing(spec)), seen({k: {"rot": v} for k, v in spec.get("fly", spec["stand"]).items()})
     seat = by["saddle"]["pivot"] if "saddle" in by else (0, -6, 0)
     last = tail[-1] if tail else None
-    ends = [(f["cubes"], by[f["name"]]["pivot"]) for f in bd.BONES if last and f["parent"] == last["name"]] + ([(last["cubes"], (0, 0, 0))] if last else [])
+    ends = [(boxes(f), by[f["name"]]["pivot"]) for f in bd.BONES if last and f["parent"] == last["name"]] + ([(boxes(last), (0, 0, 0))] if last else [])
     build = dict(scale=spec["scale"], middle=(24 - high) / 16, legs=2 * len(legs), front=-spec["hip"][0] or 6, hind=spec["hip"][1] or 6, aside=aside, ankle=sole, belly=24 - high - low - crouch, crouch=crouch, stride=stride,
                  stance=-lean, neck_from=-neck[0]["pivot"][2], neck_length=sum(-b["pivot"][2] for b in neck[1:] + [by["head"]]), tail_from=tail[0]["pivot"][2] if tail else 0, tail_bones=len(tail),
-                 tail_bone=sum(c["size"][2] - 2 for b in tail for c in b["cubes"][:1]) / max(1, len(tail)), mouth_ahead=-at[2] / 16, mouth_up=(24 - at[1] - crouch) / 16, mouth_far=-fly[2] / 16,
-                 seat_up=0.4 + (-seat[1] - 7) / 16, seat_back=0.05 + (-seat[2] - 1) / 16, wide=body["cubes"][0]["size"][0] / 15)
-    c = jaw["cubes"][0]
+                 tail_bone=sum(c["size"][2] - 2 for b in tail for c in boxes(b)[:1]) / max(1, len(tail)), mouth_ahead=-at[2] / 16, mouth_up=(24 - at[1] - crouch) / 16, mouth_far=-fly[2] / 16,
+                 seat_up=0.4 + (-seat[1] - 7) / 16, seat_back=0.05 + (-seat[2] - 1) / 16, wide=boxes(body)[0]["size"][0] / 15)
+    c = boxes(jaw)[0]
     x, y, z, back = c["at"][0], c["at"][1] + c["size"][1], c["at"][2], c["at"][2] + c["size"][2]
-    thick = lambda b: b["cubes"][0]["size"][1] / 2
+    thick = lambda b: boxes(b)[0]["size"][1] / 2
     turns = lambda pose, n: [spec.get(pose, spec["stand"]).get(b["name"], (0, 0, 0))[0] for b in n]
     rest = dict(neck=turns("stand", neck), neck_fly=turns("fly", neck) if "fly" in spec else [0] * len(neck), head=spec["stand"].get("head", (0, 0, 0))[0], tail=turns("stand", tail),
                 mouth=mouth, chin=[[x, y, z], [-x, y, z], [x, y, back], [-x, y, back]], neck_thick=[thick(neck[0]), thick(neck[-1])], tail_thick=[thick(tail[0]), thick(tail[-1])] if tail else [1, 1],
@@ -188,6 +203,8 @@ def write(name, spec):
             entry["turn"] = [tidy(v) for v in b["rot"]]
         entry["boxes"] = []
         for c in b["cubes"]:
+            if "quads" in c:
+                continue
             cube = {"at": [tidy(v) for v in c["at"]], "size": c["size"], "uv": c["uv"]}
             if c["faces"]:
                 cube["face"] = c["faces"][0]
@@ -198,69 +215,119 @@ def write(name, spec):
     build, rest = built(name, spec)
     path = bd.RES / f"dragon/{name}.json"
     path.write_text('{\n"size": [%d, %d],\n"build": %s,\n"rest": %s,\n"bones": [\n%s\n]\n}\n' % (bd.SIZE, bd.HEIGHT, json.dumps(build), json.dumps(rest), ",\n".join(bones)))
+    names, corners, quads = spec["form"].mesh()
+    row = lambda v: json.dumps([tidy(x) for x in v], separators=(",", ":"))
+    ribs = any(c["skin"] == "sail1" for b in bd.BONES for c in b["cubes"])
+    (bd.RES / f"dragon/{name}_skin.json").write_text('{"ribs":%s,"bones":%s,\n"corners":[\n%s\n],\n"quads":[\n%s\n]}\n' % (json.dumps(ribs), json.dumps(names), ",\n".join(map(row, corners)), ",\n".join(map(row, quads))))
+    print(name, len(corners), "corners", len(quads), "quads")
 
 
 # --- A look at it, without the game ---
 
-def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 182, 224), middle=None):
+LIGHTS = [np.array(v) / np.linalg.norm(v) for v in ((0.2, -1, -0.7), (-0.2, -1, 0.7))]
+
+
+def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 182, 224), middle=None, form=None, facets=False):
+    """Draws it as the game would, roughly."""
     a = glow[..., 3:] / 255
-    seen = plain[..., :3] * 0.92 * (1 - a) + glow[..., :3] * a
+    seen = np.concatenate([plain[..., :3] * (1 - a), glow[..., :3] * a], -1)
     solid = plain[..., 3] > 0
-    frames = bd.chain(pose)
-    points, dyes = [], []
+    frames = {k: (np.array(m), np.array(o)) for k, (m, o) in bd.chain(pose).items()}
+    sheets = []      # corners, pictures of them, normals
     for b in bd.BONES:
         m, o = frames[b["name"]]
         if b["name"] == "saddle" and not SADDLED or b["name"].startswith("lid"):
             continue
         for c in b["cubes"]:
-            for face, place, flip, p, *_ in texels(c):
-                keep = solid[place][flip]
-                q = np.stack([v[keep] for v in p], -1) @ np.array(m).T + np.array(o)
-                points.append(q)
-                dyes.append(np.maximum(seen[place][flip][keep] * {"top": 1, "belly": 0.6, "north": 0.88, "south": 0.8}.get(face, 0.78), (seen * a)[place][flip][keep]))
-    p, col = np.concatenate(points), np.concatenate(dyes)
-    if middle is None:
-        middle = (p.min(0) + p.max(0)) / 2
-    p = p - np.array(middle)
+            if "quads" in c:
+                continue
+            for name, p, q, r, ua, va, ub, vb in bd.face_quads(c):
+                p, q, r = (np.array(v, float) for v in (p, q, r))
+                at = np.array([q, p, p + r - q, r]) @ m.T + o
+                n = np.cross(p - q, r - q) @ m.T
+                sheets.append((at, np.array([(ua, va), (ub, va), (ub, vb), (ua, vb)], float), np.repeat([n / np.linalg.norm(n)], 4, 0), c["faces"] is not None))
+    if form:
+        names, corners, quads = form.mesh()
+        C = np.array([c[:6] for c in corners])
+        on = np.array([c[6:8] for c in corners])
+        w = np.array([c[8] for c in corners])[:, None]
+        rest = bd.chain({})
+        P, N = np.zeros((len(C), 3)), np.zeros((len(C), 3))
+        for k, n in enumerate(names):
+            m0, o0 = np.array(rest[n][0]), np.array(rest[n][1])
+            m, o = frames[n]
+            p, d = (C[:, :3] - o0) @ m0 @ m.T + o, C[:, 3:] @ m0 @ m.T
+            for side, share in ((0, w), (1, 1 - w)):
+                mask = (on[:, side] == k)[:, None]
+                P += mask * share * p
+                N += mask * share * d
+        N /= np.maximum(1e-9, np.linalg.norm(N, axis=1))[:, None]
+        hidden = {k for k, n in enumerate(names) if n.startswith("lid") or n == "saddle" and not SADDLED}
+        for q in quads:
+            i = [int(v) for v in q[:4]]
+            if on[i[0], 0] in hidden:
+                continue
+            n = N[i]
+            if facets:
+                f = np.cross(P[i[2]] - P[i[0]], P[i[3]] - P[i[1]])
+                n = np.repeat([f / max(1e-9, np.linalg.norm(f))], 4, 0)
+            sheets.append((P[i], np.array(q[4:]).reshape(4, 2), n, False))
     a, e = math.radians(turn), math.radians(tilt)
     right = np.array([math.cos(a), 0, math.sin(a)])
     to = np.array([math.sin(a) * math.cos(e), -math.sin(e), -math.cos(a) * math.cos(e)])
     up = np.cross(to, right)
     if up[1] > 0:
         up = -up
-    x, y, depth = p @ right, -(p @ up), p @ to
+    every = np.concatenate([s[0] for s in sheets])
+    if middle is None:
+        middle = (every.min(0) + every.max(0)) / 2
+    every = every - middle
+    x, y = every @ right, -(every @ up)
+    shift = np.zeros(2)
     if zoom is None:
         zoom = 0.92 * min(size[0] / (np.ptp(x) + 1), size[1] / (np.ptp(y) + 1))
-        x, y = x - (x.min() + x.max()) / 2, y - (y.min() + y.max()) / 2
-    order = np.argsort(depth)
-    X, Y = np.round(x[order] * zoom + size[0] / 2).astype(int), np.round(y[order] * zoom + size[1] / 2).astype(int)
-    col = np.clip(col[order], 0, 255).astype(np.uint8)
+        shift = np.array([(x.min() + x.max()) / 2, (y.min() + y.max()) / 2])
+    X, Y, D, K = [], [], [], []
+    for at, uv, n, thin in sheets:
+        p = at - middle
+        sx, sy = (p @ right - shift[0]) * zoom + size[0] / 2, (-(p @ up) - shift[1]) * zoom + size[1] / 2
+        if sx.max() < 0 or sy.max() < 0 or sx.min() > size[0] or sy.min() > size[1]:
+            continue
+        ns = int(max(np.hypot(sx[1] - sx[0], sy[1] - sy[0]), np.hypot(sx[2] - sx[3], sy[2] - sy[3])) * 1.5) + 2
+        nt = int(max(np.hypot(sx[3] - sx[0], sy[3] - sy[0]), np.hypot(sx[2] - sx[1], sy[2] - sy[1])) * 1.5) + 2
+        s, t = np.meshgrid((np.arange(ns) + 0.5) / ns, (np.arange(nt) + 0.5) / nt)
+        w = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t], -1).reshape(-1, 4)
+        u, v = np.clip((w @ uv[:, 0] * FINE).astype(int), 0, solid.shape[1] - 1), np.clip((w @ uv[:, 1] * FINE).astype(int), 0, solid.shape[0] - 1)
+        keep = solid[v, u]
+        nn = w @ n
+        if thin:
+            nn = nn * np.sign(-nn[:, 1:2] + 1e-9)
+        light = np.minimum(1, 0.4 + 0.6 * sum(np.maximum(0, nn @ l) for l in LIGHTS))
+        c = seen[v, u]
+        X.append((w @ sx).astype(int)[keep]), Y.append((w @ sy).astype(int)[keep]), D.append((w @ (p @ to))[keep])
+        K.append((c[:, :3] * light[:, None] + c[:, 3:])[keep])
+    X, Y, D, K = (np.concatenate(v) for v in (X, Y, D, K))
+    ok = (X >= 0) & (X < size[0]) & (Y >= 0) & (Y < size[1])
+    X, Y, D, K = X[ok], Y[ok], D[ok], K[ok]
+    order = np.argsort(D, kind="stable")
     picture = np.full((size[1], size[0], 3), back, dtype=np.uint8)
-    flat = np.full(size[0] * size[1], -1, dtype=np.int64)
-    r = int(math.ceil(zoom / FINE / 2 + 0.2))
-    n = np.arange(len(X))
-    for dx in range(-r, r + 1):
-        for dy in range(-r, r + 1):
-            xx, yy = X + dx, Y + dy
-            ok = (xx >= 0) & (xx < size[0]) & (yy >= 0) & (yy < size[1])
-            np.maximum.at(flat, (yy * size[0] + xx)[ok], n[ok])
-    hit = flat >= 0
-    picture.reshape(-1, 3)[hit] = col[flat[hit]]
+    picture[Y[order], X[order]] = np.clip(K[order], 0, 255).astype(np.uint8)
     return Image.fromarray(picture)
 
 
 def look(name, spec, spots, folder):
+    form = spec["form"]
     stand = standing(spec)
     fly = {k: {"rot": v} for k, v in spec.get("fly", spec["stand"]).items()}
     plain, glow = textures(name, spec, spots, sp.COATS[name][0])
     sheet = Image.new("RGB", (1800, 1280))
-    sheet.paste(view(plain, glow, stand, 62, 14), (0, 0))
-    sheet.paste(view(plain, glow, fly, 30, 28), (900, 0))
+    sheet.paste(view(plain, glow, stand, 62, 14, form=form), (0, 0))
+    sheet.paste(view(plain, glow, fly, 30, 28, form=form), (900, 0))
     at = bd.chain(stand)["head"][1]
-    sheet.paste(view(plain, glow, stand, 50, 8, zoom=13 if spec["eye"][2] < 2 else 15, middle=(at[0], at[1], at[2] - 5)), (0, 640))
+    sheet.paste(view(plain, glow, stand, 50, 8, zoom=13 if spec["eye"][2] < 2 else 15, middle=(at[0], at[1], at[2] - 5), form=form), (0, 640))
     for n, coat in enumerate(sp.COATS[name][1:]):
         p, g = textures(name, spec, spots, coat, "fall" if n else "spring")
-        sheet.paste(view(p, g, stand, 62, 14, (450, 640)), (900 + 450 * n, 640))
+        sheet.paste(view(p, g, stand, 62, 14, (450, 640), form=form), (900 + 450 * n, 640))
     sheet.save(Path(folder) / f"{name}.png")
 
 
