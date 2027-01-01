@@ -3,6 +3,23 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.97.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The mountains and the woods are alive.** Six new animals, each in four looks:
+  - Eagles circle high over the mountains, pull fish out of the water and carry them home.
+  - Woodpeckers hang on the trunks of trees, hop up them and drum.
+  - Badgers sleep by day and dig at night. Now and then they turn something up.
+  - Raccoons wash their dinner at the water. Throw one a snack.
+  - Lynx creep up to wild hares and leap. They never touch yours.
+  - Wild boars plough the ground, roll in the mud and lead a row of striped young ones. Keep away from those.
+- Every one has a spawn egg and recorded voices.
+- Farms, other animals and the spawn limits of Minecraft stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- Squirrels now bury nuts in grass too, not only in bare earth.
+- 18 new advancements, and new pages in the guide.
+
 ## 1.96.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

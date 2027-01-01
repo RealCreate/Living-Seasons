@@ -10904,6 +10904,506 @@
     ]
    },
    {
+    "id": "raccoon",
+    "parent": "squirrel",
+    "icon": "minecraft:sweet_berries",
+    "frame": "task",
+    "title": "Masked, Not Guilty",
+    "description": "Watch a raccoon through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/raccoon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "raccoon_wash",
+    "parent": "raccoon",
+    "icon": "minecraft:water_bucket",
+    "frame": "goal",
+    "title": "Wash Your Hands First",
+    "description": "See a raccoon wash its dinner",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/raccoon_wash"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "raccoon_snack",
+    "parent": "raccoon",
+    "icon": "minecraft:bread",
+    "frame": "goal",
+    "title": "That Was Mine",
+    "description": "Throw food on the ground and let a raccoon take it",
+    "reward": [
+     {
+      "item": "minecraft:cookie",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/raccoon_snack"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "badger",
+    "parent": "raccoon",
+    "icon": "minecraft:coarse_dirt",
+    "frame": "task",
+    "title": "The Night Shift",
+    "description": "Watch a badger through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:sweet_berries",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/badger"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "badger_find",
+    "parent": "badger",
+    "icon": "minecraft:bone",
+    "frame": "challenge",
+    "title": "Finders, Diggers",
+    "description": "See a badger dig something up",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/badger_find"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boar",
+    "parent": "badger",
+    "icon": "minecraft:brown_mushroom",
+    "frame": "task",
+    "title": "A Snout for Trouble",
+    "description": "Watch a wild boar through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:potato",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/boar"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boar_find",
+    "parent": "boar",
+    "icon": "minecraft:red_mushroom",
+    "frame": "goal",
+    "title": "Free Mushroom Delivery",
+    "description": "See a wild boar turn up a mushroom",
+    "reward": [
+     {
+      "item": "minecraft:mushroom_stew",
+      "amount": 1
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/boar_find"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boar_wallow",
+    "parent": "boar",
+    "icon": "minecraft:mud",
+    "frame": "goal",
+    "title": "A Good Mud Bath",
+    "description": "See a wild boar roll in the mud",
+    "reward": [
+     {
+      "item": "minecraft:packed_mud",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/boar_wallow"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "boar_charge",
+    "parent": "boar",
+    "icon": "minecraft:shield",
+    "frame": "challenge",
+    "title": "She Did Warn You",
+    "description": "Stay too close to a wild boar",
+    "reward": [
+     {
+      "item": "minecraft:cooked_porkchop",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/boar_charge"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woodpecker",
+    "parent": "raccoon",
+    "icon": "minecraft:oak_log",
+    "frame": "task",
+    "title": "Knock Knock",
+    "description": "Watch a woodpecker through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/woodpecker"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woodpecker_drum",
+    "parent": "woodpecker",
+    "icon": "minecraft:note_block",
+    "frame": "goal",
+    "title": "No Headache Yet",
+    "description": "Be close by when a woodpecker drums",
+    "reward": [
+     {
+      "item": "minecraft:note_block",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/woodpecker_drum"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woodpeckers_all",
+    "parent": "woodpecker",
+    "icon": "minecraft:red_dye",
+    "frame": "challenge",
+    "title": "Four Heads Are Harder Than One",
+    "description": "Watch all four kinds of woodpeckers through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/woodpecker_spotted"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/woodpecker_green"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/woodpecker_pileated"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "look/woodpecker_redhead"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "eagle",
+    "parent": "woodpecker",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "The View from Up There",
+    "description": "Watch an eagle through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/eagle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "eagle_call",
+    "parent": "eagle",
+    "icon": "minecraft:phantom_membrane",
+    "frame": "goal",
+    "title": "Round and Round and Round",
+    "description": "Stand below an eagle that circles and calls",
+    "reward": [
+     {
+      "item": "minecraft:feather",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/eagle_call"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "eagle_fish",
+    "parent": "eagle",
+    "icon": "minecraft:salmon",
+    "frame": "challenge",
+    "title": "Takeaway",
+    "description": "See an eagle pull a fish out of the water",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/eagle_fish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lynx",
+    "parent": "eagle",
+    "icon": "minecraft:rabbit_foot",
+    "frame": "goal",
+    "title": "Ears with Tips",
+    "description": "Watch a lynx through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cooked_rabbit",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/lynx"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "lynx_hunt",
+    "parent": "lynx",
+    "icon": "minecraft:rabbit_hide",
+    "frame": "challenge",
+    "title": "Look Before It Leaps",
+    "description": "See a lynx leap at a hare or a rabbit",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/lynx_hunt"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "woods_all",
+    "parent": "lynx",
+    "icon": "minecraft:filled_map",
+    "frame": "challenge",
+    "title": "Out of the Woods",
+    "description": "Watch all six animals of the mountains and the deep woods through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/eagle"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/woodpecker"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/badger"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/raccoon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "spot/lynx"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "spot/boar"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     }
+    ]
+   },
+   {
     "id": "looks_hundred",
     "parent": "looks_every",
     "icon": "minecraft:writable_book",

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/boar","display":{"icon":{"id":"minecraft:mud"},"title":"A Good Mud Bath","description":"See a wild boar roll in the mud","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

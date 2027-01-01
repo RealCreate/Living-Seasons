@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/raccoon","display":{"icon":{"id":"minecraft:oak_log"},"title":"Knock Knock","description":"Watch a woodpecker through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

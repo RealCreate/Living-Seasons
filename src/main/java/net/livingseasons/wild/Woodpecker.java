@@ -175,6 +175,14 @@ public class Woodpecker extends WildBird {
 		}
 	}
 
+	/** Puts it on a trunk right away. */
+	void hold(Direction trunk) {
+		bark = trunk;
+		cling(true);
+		setYRot(trunk.toYRot());
+		yBodyRot = yHeadRot = getYRot();
+	}
+
 	private void hang(ServerLevel level) {
 		if (bark == null || !isBark(level, blockPosition(), bark)) {
 			lost(level);

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/squirrel","display":{"icon":{"id":"minecraft:sweet_berries"},"title":"Masked, Not Guilty","description":"Watch a raccoon through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
