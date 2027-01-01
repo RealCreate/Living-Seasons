@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/boar","display":{"icon":{"id":"minecraft:red_mushroom"},"title":"Free Mushroom Delivery","description":"See a wild boar turn up a mushroom","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

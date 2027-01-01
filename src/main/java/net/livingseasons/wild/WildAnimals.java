@@ -50,6 +50,12 @@ public final class WildAnimals {
 	public static final EntityType<Flamingo> FLAMINGO = register("flamingo", EntityType.Builder.<Flamingo>of(Flamingo::new, MobCategory.MISC).sized(0.5f, 1.5f).clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<Toucan> TOUCAN = register("toucan", EntityType.Builder.<Toucan>of(Toucan::new, MobCategory.MISC).sized(0.35f, 0.5f).clientTrackingRange(8).updateInterval(2));
 	public static final EntityType<Peafowl> PEACOCK = register("peacock", EntityType.Builder.<Peafowl>of(Peafowl::new, MobCategory.MISC).sized(0.6f, 1.1f).clientTrackingRange(10).updateInterval(2));
+	public static final EntityType<Eagle> EAGLE = register("eagle", EntityType.Builder.<Eagle>of(Eagle::new, MobCategory.MISC).sized(0.7f, 1.05f).clientTrackingRange(12).updateInterval(2));
+	public static final EntityType<Woodpecker> WOODPECKER = register("woodpecker", EntityType.Builder.<Woodpecker>of(Woodpecker::new, MobCategory.MISC).sized(0.3f, 0.45f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Badger> BADGER = register("badger", EntityType.Builder.<Badger>of(Badger::new, MobCategory.MISC).sized(0.75f, 0.6f).eyeHeight(0.45f).clientTrackingRange(8));
+	public static final EntityType<Raccoon> RACCOON = register("raccoon", EntityType.Builder.<Raccoon>of(Raccoon::new, MobCategory.MISC).sized(0.6f, 0.6f).eyeHeight(0.5f).clientTrackingRange(8));
+	public static final EntityType<Lynx> LYNX = register("lynx", EntityType.Builder.<Lynx>of(Lynx::new, MobCategory.MISC).sized(0.75f, 0.95f).eyeHeight(0.85f).clientTrackingRange(10));
+	public static final EntityType<Boar> BOAR = register("boar", EntityType.Builder.<Boar>of(Boar::new, MobCategory.MISC).sized(1.05f, 1.1f).eyeHeight(0.8f).clientTrackingRange(10));
 	public static final EntityType<Whale> HUMPBACK_WHALE = register("humpback_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.0f, 2.4f).eyeHeight(1.44f).clientTrackingRange(14).updateInterval(2).noLootTable());
 	public static final EntityType<Whale> BLUE_WHALE = register("blue_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.4f, 2.6f).eyeHeight(1.56f).clientTrackingRange(16).updateInterval(2).noLootTable());
 	public static final EntityType<Whale> SPERM_WHALE = register("sperm_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.0f, 2.8f).eyeHeight(1.68f).clientTrackingRange(14).updateInterval(2).noLootTable());
@@ -109,6 +115,12 @@ public final class WildAnimals {
 		animal(FLAMINGO, Flamingo.attributes());
 		animal(TOUCAN, Toucan.attributes());
 		animal(PEACOCK, Peafowl.attributes());
+		animal(EAGLE, Eagle.attributes());
+		animal(WOODPECKER, Woodpecker.attributes());
+		animal(BADGER, Badger.attributes());
+		animal(RACCOON, Raccoon.attributes());
+		animal(LYNX, Lynx.attributes());
+		animal(BOAR, Boar.attributes());
 		animal(HUMPBACK_WHALE, Whale.attributes(80));
 		animal(BLUE_WHALE, Whale.attributes(120));
 		animal(SPERM_WHALE, Whale.attributes(100));
@@ -137,7 +149,8 @@ public final class WildAnimals {
 	/** Those of the land, the air and the rivers, and those of the sea. */
 	static final List<EntityType<? extends WildAnimal>> LAND = List.of(DEER, BEAR, SQUIRREL, HEDGEHOG, SONGBIRD, WILD_GOOSE, BARN_OWL, STORK, MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL,
 		CROCODILE, OTTER, BEAVER, DUCK, SWAN, HERON, KINGFISHER,
-		ELEPHANT, GIRAFFE, ZEBRA, LION, RHINO, FLAMINGO, TOUCAN, PEACOCK), SEA = List.of(HUMPBACK_WHALE, BLUE_WHALE, SPERM_WHALE, ORCA, GREAT_WHITE_SHARK, HAMMERHEAD_SHARK, REEF_SHARK, WHALE_SHARK,
+		ELEPHANT, GIRAFFE, ZEBRA, LION, RHINO, FLAMINGO, TOUCAN, PEACOCK,
+		EAGLE, WOODPECKER, BADGER, RACCOON, LYNX, BOAR), SEA = List.of(HUMPBACK_WHALE, BLUE_WHALE, SPERM_WHALE, ORCA, GREAT_WHITE_SHARK, HAMMERHEAD_SHARK, REEF_SHARK, WHALE_SHARK,
 		MANTA_RAY, EAGLE_RAY, STINGRAY, MOON_JELLYFISH, LIONS_MANE_JELLYFISH, NIGHT_LIGHT_JELLYFISH, SEAHORSE);
 
 	public static List<EntityType<? extends WildAnimal>> all() {

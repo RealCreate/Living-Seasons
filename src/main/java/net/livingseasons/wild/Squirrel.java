@@ -215,7 +215,7 @@ public class Squirrel extends WildAnimal {
 		if (random.nextInt(120) == 0) {
 			act(EAT, 80 + random.nextInt(80));
 			calm = 60;
-		} else if (SeasonClock.isActive() && SeasonClock.season() == Season.FALL && random.nextInt(260) == 0 && level.getBlockState(blockPosition().below()).is(BlockTags.DIRT)) {
+		} else if (SeasonClock.isActive() && SeasonClock.season() == Season.FALL && random.nextInt(260) == 0 && level.getBlockState(blockPosition().below()).is(BlockTags.SUBSTRATE_OVERWORLD)) {
 			act(DIG, 60);
 			calm = 300;
 		} else if (random.nextInt(260) == 0) {

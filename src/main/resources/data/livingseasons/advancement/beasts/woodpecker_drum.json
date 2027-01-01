@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/woodpecker","display":{"icon":{"id":"minecraft:note_block"},"title":"No Headache Yet","description":"Be close by when a woodpecker drums","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

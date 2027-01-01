@@ -374,6 +374,20 @@ public abstract class WildAnimal extends Animal {
 		setCoat(input.getIntOr("coat", 0));
 	}
 
+	/** A hare or a rabbit out in the open that belongs to nobody and lives in no pen. */
+	protected static boolean isFairGame(ServerLevel level, Animal a) {
+		if (!(a instanceof ArcticHare h && h.isWild() || a instanceof net.minecraft.world.entity.animal.rabbit.Rabbit && !a.isPersistenceRequired()) || a.hasCustomName() || a.isLeashed() || a.isBaby() || !level.canSeeSky(a.blockPosition())) {
+			return false;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(a.blockPosition().offset(-5, -1, -5), a.blockPosition().offset(5, 1, 5))) {
+			var state = level.getBlockState(p);
+			if (state.is(net.minecraft.tags.BlockTags.FENCES) || state.is(net.minecraft.tags.BlockTags.WALLS) || state.is(net.minecraft.tags.BlockTags.FENCE_GATES)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Whether the land there is ready. Unlike hasChunkAt it never waits for land that is still being made. */
 	static boolean isThere(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
 		return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;

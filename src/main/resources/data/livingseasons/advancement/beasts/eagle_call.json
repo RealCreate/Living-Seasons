@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/eagle","display":{"icon":{"id":"minecraft:phantom_membrane"},"title":"Round and Round and Round","description":"Stand below an eagle that circles and calls","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

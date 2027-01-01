@@ -2104,6 +2104,366 @@
     ],
     "subtitle": "subtitles.livingseasons.wild.peacock.rattle"
   },
+  "wild.eagle.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/eagle_call1",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/eagle_call2",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/eagle_call3",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/eagle_call4",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/eagle_call5",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/eagle_call6",
+        "volume": 0.6,
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.eagle.call"
+  },
+  "wild.woodpecker.drum": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/woodpecker_drum1",
+        "volume": 0.75,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_drum2",
+        "volume": 0.75,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_drum3",
+        "volume": 0.75,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_drum4",
+        "volume": 0.75,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_drum5",
+        "volume": 0.75,
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.woodpecker.drum"
+  },
+  "wild.woodpecker.tap": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/woodpecker_tap1",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_tap2",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.woodpecker.tap"
+  },
+  "wild.woodpecker.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/woodpecker_call1",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_call2",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_call3",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_call4",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_call5",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/woodpecker_call6",
+        "volume": 0.45,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.woodpecker.call"
+  },
+  "wild.badger.growl": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/badger_growl1",
+        "volume": 0.5,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/badger_growl2",
+        "volume": 0.5,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/badger_growl3",
+        "volume": 0.5,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.badger.growl"
+  },
+  "wild.badger.snuffle": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/badger_snuffle1",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "livingseasons:wild/badger_snuffle2",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "livingseasons:wild/badger_snuffle3",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.badger.snuffle"
+  },
+  "wild.badger.eat": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/badger_eat1",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "livingseasons:wild/badger_eat2",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "livingseasons:wild/badger_eat3",
+        "volume": 0.35,
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.badger.eat"
+  },
+  "wild.raccoon.chitter": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/raccoon_chitter1",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/raccoon_chitter2",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/raccoon_chitter3",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/raccoon_chitter4",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/raccoon_chitter5",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/raccoon_chitter6",
+        "volume": 0.45,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.raccoon.chitter"
+  },
+  "wild.raccoon.hiss": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/raccoon_hiss1",
+        "volume": 0.5,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/raccoon_hiss2",
+        "volume": 0.5,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.raccoon.hiss"
+  },
+  "wild.lynx.growl": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/lynx_growl1",
+        "volume": 0.65,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/lynx_growl2",
+        "volume": 0.65,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/lynx_growl3",
+        "volume": 0.65,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild/lynx_growl4",
+        "volume": 0.65,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.lynx.growl"
+  },
+  "wild.lynx.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/lynx_call1",
+        "volume": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/lynx_call2",
+        "volume": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/lynx_call3",
+        "volume": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/lynx_call4",
+        "volume": 0.5,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.lynx.call"
+  },
+  "wild.boar.grunt": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/boar_grunt1",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt2",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt3",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt4",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt5",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt6",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "livingseasons:wild/boar_grunt7",
+        "volume": 0.6,
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.boar.grunt"
+  },
+  "wild.boar.squeal": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/boar_squeal1",
+        "volume": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/boar_squeal2",
+        "volume": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "livingseasons:wild/boar_squeal3",
+        "volume": 0.7,
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.boar.squeal"
+  },
+  "wild.boarlet.squeak": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/boarlet_squeak1",
+        "volume": 0.4,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/boarlet_squeak2",
+        "volume": 0.4,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/boarlet_squeak3",
+        "volume": 0.4,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "livingseasons:wild/boarlet_squeak4",
+        "volume": 0.4,
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.boarlet.squeak"
+  },
   "wild.leaves": {
     "sounds": [
       {

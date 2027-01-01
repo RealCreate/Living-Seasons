@@ -54,6 +54,7 @@ final class Look {
 		cold();
 		river();
 		warm();
+		high();
 		sea();
 		scene("deer", "spring 5", 2200, 5, 7.5, 1.5, () -> {
 			add(WildAnimals.DEER, 0.8, 0, 70, a -> a.setKind(Deer.STAG));
@@ -379,6 +380,152 @@ final class Look {
 			}
 			return 0;
 		});
+	}
+
+	/** The mountains and the woods. */
+	private void high() {
+		if (java.util.stream.Stream.of("eagles", "eagle_fly", "woodpeckers", "badgers", "badger_sleep", "raccoons", "raccoon_wash", "lynx", "lynx_family", "boars", "boar_threat", "coats_eagle", "coats_badger", "coats_raccoon", "coats_lynx", "coats_boar", "coats_boarlet").noneMatch(n -> n.matches(WildTest.SCENES))) {
+			return;
+		}
+		BlockPos home = wood;
+		clearing = true;
+		land(net.minecraft.world.level.biome.Biomes.FOREST);
+		scene("woodpeckers", "summer 4", 2200, 3, 2.9, 1.5, () -> {
+			bushes();
+			Direction along = Direction.getApproximateNearest(left);
+			left = Vec3.atLowerCornerOf(along.getUnitVec3i());
+			Direction to = front.dot(Vec3.atLowerCornerOf(along.getClockWise().getUnitVec3i())) > 0 ? along.getClockWise() : along.getCounterClockWise();
+			front = Vec3.atLowerCornerOf(to.getUnitVec3i());
+			for (int i = 0; i < 4; i++) {
+				int n = i;
+				BlockPos trunk = spot.relative(along, i < 2 ? 1 : -1);
+				Direction side = i % 2 == 0 ? to : i < 2 ? along.getOpposite() : along;
+				WildTest.on(server, s -> {
+					for (int y = -1; y < 6; y++) {
+						s.level().setBlockAndUpdate(trunk.above(y), net.minecraft.world.level.block.Blocks.SPRUCE_LOG.defaultBlockState());
+					}
+					return 0;
+				});
+				coat(WildAnimals.WOODPECKER, 0, 0, 0, i, 0);
+				WildTest.on(server, s -> {
+					Woodpecker w = (Woodpecker) cast.get(n);
+					w.setPos(Vec3.atBottomCenterOf(trunk).add(side.getStepX() * 0.7, n % 2 == 0 ? 0.75 : 1.5, side.getStepZ() * 0.7));
+					w.hold(side.getOpposite());
+					return 0;
+				});
+			}
+		});
+		scene("badgers", "summer 4", 12300, 3, 4, 1, () -> {
+			add(WildAnimals.BADGER, 0.7, -0.2, 50, a -> { });
+			add(WildAnimals.BADGER, -1, -0.6, -60, a -> {
+				a.setCoat(1);
+				a.act(Badger.DIG, 0);
+			});
+			add(WildAnimals.BADGER, -0.4, 0.8, 70, a -> a.setAge(-20000));
+		});
+		scene("badger_sleep", "fall 4", 2200, 2, 2.8, 0.8, () -> add(WildAnimals.BADGER, 0, 0, -50, a -> a.act(Badger.SLEEP, 0)));
+		scene("raccoons", "fall 4", 2200, 3, 3.6, 0.9, () -> {
+			add(WildAnimals.RACCOON, 0.8, 0, 35, a -> a.act(Raccoon.EAT, 0));
+			add(WildAnimals.RACCOON, -0.5, -0.4, -20, a -> {
+				a.setCoat(2);
+				a.act(Raccoon.UP, 0);
+			});
+			add(WildAnimals.RACCOON, -1.3, 0.6, -60, a -> a.setAge(-20000));
+		});
+		scene("boars", "fall 4", 2200, 5, 7, 1.6, () -> {
+			add(WildAnimals.BOAR, 1.9, -1.2, 50, a -> a.act(Boar.ROOT, 0));
+			add(WildAnimals.BOAR, -1.3, -0.5, 60, a -> {
+				a.setKind(Boar.SOW);
+				a.setCoat(2);
+			});
+			for (int i = 0; i < 4; i++) {
+				add(WildAnimals.BOAR, -2.2 + i * 0.95, 1.1 + 0.4 * (i % 2), 65, a -> a.setAge(-20000));
+			}
+		});
+		scene("boar_threat", "summer 4", 2200, 3, 4.5, 1.1, () -> add(WildAnimals.BOAR, 0, 0, 30, a -> a.act(Boar.THREAT, 0)));
+		scene("coats_badger", "summer 4", 2200, 5, 4.4, 1, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.BADGER, -2.1 + i * 1.5, -0.3 * (i % 2), 38, i, 0);
+			}
+		});
+		scene("coats_raccoon", "summer 4", 2200, 5, 4.2, 1, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.RACCOON, -1.72 + i * 1.15, -0.3 * (i % 2), 38, i, 0);
+			}
+		});
+		scene("coats_boar", "summer 4", 2200, 5, 7, 1.5, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.BOAR, -3.3 + i * 2.3, -0.3 * (i % 2), 38, i, 0);
+			}
+		});
+		scene("coats_boarlet", "summer 4", 2200, 5, 4, 0.9, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.BOAR, -1.42 + i * 0.95, -0.3 * (i % 2), 38, i, 0).setAge(-20000);
+			}
+		});
+		scene("raccoon_wash", "summer 4", 2200, 6, 3.6, 1, () -> {
+			bushes();
+			pond(1);
+			WildTest.on(server, p -> { // it stands on the bank
+				for (BlockPos q : BlockPos.betweenClosed(spot.offset(-12, -1, -12), spot.offset(12, -1, 12))) {
+					if (Vec3.atBottomCenterOf(q).subtract(Vec3.atBottomCenterOf(spot)).dot(left) < 0.1 && !p.level().getFluidState(q).isEmpty()) {
+						p.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+					}
+				}
+				return 0;
+			});
+			add(WildAnimals.RACCOON, 0.25, 0, -75, a -> a.act(Raccoon.WASH, 0));
+		});
+		land(net.minecraft.world.level.biome.Biomes.TAIGA);
+		scene("coats_lynx", "summer 4", 2200, 5, 5, 1.2, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.LYNX, -2.10 + i * 1.4, -0.3 * (i % 2), 38, i, 0);
+			}
+		});
+		scene("coats_eagle", "summer 4", 2200, 5, 4.2, 1.1, () -> {
+			for (int i = 0; i < 4; i++) {
+				coat(WildAnimals.EAGLE, -1.80 + i * 1.2, -0.3 * (i % 2), 38, i, 0);
+			}
+		});
+		scene("lynx", "winter 5", 2200, 4, 4.6, 1.1, () -> {
+			add(WildAnimals.LYNX, 0.5, 0, 35, a -> a.act(Lynx.SIT, 0));
+			add(WildAnimals.LYNX, -1.5, -1, -55, a -> {
+				a.setCoat(1);
+				a.act(Lynx.STALK, 0);
+			});
+		});
+		scene("lynx_family", "summer 4", 2200, 3, 3.8, 1, () -> {
+			add(WildAnimals.LYNX, 0.7, -0.3, 40, a -> a.act(Lynx.WASH, 0));
+			add(WildAnimals.LYNX, -0.5, 0.2, -50, a -> a.setAge(-20000));
+			add(WildAnimals.LYNX, -1.1, -0.5, 30, a -> {
+				a.setAge(-20000);
+				a.act(Lynx.SIT, 0);
+			});
+		});
+		land(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS);
+		scene("eagles", "summer 4", 2200, 2, 3.4, 1, () -> {
+			add(WildAnimals.EAGLE, 0.6, -0.2, 35, a -> a.setCoat(1));
+			add(WildAnimals.EAGLE, -0.8, 0, -40, a -> {
+				a.setKind(Eagle.FISH);
+				a.act(Eagle.EAT, 0);
+			});
+		});
+		scene("eagle_fly", "summer 4", 2200, 2, 6, 3, () -> {
+			add(WildAnimals.EAGLE, 0.9, 1, 60, a -> {
+				((Eagle) a).setFlying(true);
+				a.setPos(a.position().add(0, 2.1, 0));
+			});
+			add(WildAnimals.EAGLE, -2, -1, 70, a -> {
+				a.setCoat(1);
+				a.setKind(Eagle.FISH);
+				((Eagle) a).setFlying(true);
+				a.setPos(a.position().add(0, 2.8, 0));
+			});
+		});
+		clearing = false;
+		wood = home;
+		go(wood, 20);
+		context.waitTicks(100);
 	}
 
 	/** The warm lands: the savanna, a pond in it, and the jungle. */

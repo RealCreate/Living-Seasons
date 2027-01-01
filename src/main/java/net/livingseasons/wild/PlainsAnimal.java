@@ -35,6 +35,8 @@ public abstract class PlainsAnimal extends WildAnimal {
 	/** What it runs from, and for how long still. */
 	private @Nullable Vec3 danger;
 	private int afraid, angry;
+	/** Ticks until there may be something in the ground again. */
+	private int nothing = 600;
 	/** What it turns to while it does something. */
 	protected @Nullable Vec3 face;
 	/** Does not wait long before it goes somewhere. Tests set this. */
@@ -123,8 +125,27 @@ public abstract class PlainsAnimal extends WildAnimal {
 		calm = ticks;
 	}
 
+	/** Turns up something from the ground, one time in so many, and then nothing more for ten minutes. */
+	protected void finds(ServerLevel level, int seldom, net.minecraft.world.item.Item what, String deed) {
+		if (nothing <= 0 && random.nextInt(seldom) == 0 && level.getNearestPlayer(this, 24) != null) {
+			nothing = 12000;
+			Vec3 at = before(0.6, 0.2);
+			net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, new net.minecraft.world.item.ItemStack(what));
+			item.setDefaultPickUpDelay();
+			level.addFreshEntity(item);
+			net.livingseasons.deeds.Deeds.near(level, blockPosition(), 24, deed);
+		}
+	}
+
+	void luck() {
+		nothing = 0;
+	}
+
 	@Override
 	protected void live(ServerLevel level) {
+		if (nothing > 0) {
+			nothing--;
+		}
 		if (afraid > 0) {
 			afraid--;
 		}

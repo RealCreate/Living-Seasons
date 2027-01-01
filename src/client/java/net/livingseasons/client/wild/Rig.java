@@ -251,11 +251,11 @@ final class Rig extends EntityModel<WildState> {
 		foot(legs[leg], legs[leg].x, legs[leg].y - up, legs[leg].z + back, pitch);
 	}
 
-	/** All feet on the ground, each moved by x, up and z, in the order of {@link #LEGS}. */
+	/** All feet on the ground, each moved by x, up and z and maybe tipped, in the order of {@link #LEGS}. */
 	void plant(double[]... by) {
 		for (int i = 0; i < 4; i++) {
 			double[] d = i < by.length && by[i] != null ? by[i] : NONE;
-			foot(legs[i], legs[i].x + d[0], legs[i].y - d[1], legs[i].z + d[2], 0);
+			foot(legs[i], legs[i].x + d[0], legs[i].y - d[1], legs[i].z + d[2], d.length > 3 ? d[3] : 0);
 		}
 	}
 

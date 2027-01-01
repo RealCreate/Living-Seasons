@@ -2,7 +2,7 @@
 
 # Wild animals
 
-Forty-four kinds of animals and birds live by the seasons on land and in the sea, and birds sing in the woods. Each has several looks, and a few are very rare.
+Fifty kinds of animals and birds live by the seasons on land and in the sea, and birds sing in the woods. Each has several looks, and a few are very rare.
 
 <table>
 <tr>
@@ -24,6 +24,10 @@ Forty-four kinds of animals and birds live by the seasons on land and in the sea
 <tr>
 <td><img src="../pictures/animals-elephants.jpg" alt="Two elephants with a calf on the savanna"></td>
 <td><img src="../pictures/animals-peacock.jpg" alt="A peacock with his wheel open in front of a peahen"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-boars.jpg" alt="A wild boar, a red sow and four striped young ones in fall"></td>
+<td><img src="../pictures/animals-lynx.jpg" alt="A golden lynx sits in the snow and a gray one creeps by"></td>
 </tr>
 <tr>
 <td><img src="../pictures/animals-sea-breach.jpg" alt="A humpback whale leaps out of the sea"></td>
@@ -70,6 +74,12 @@ Forty-four kinds of animals and birds live by the seasons on land and in the sea
 | [Flamingo](#flamingos) | Shallow water in and by savannas, jungles, deserts, badlands and mangroves | All year | Seagrass, kelp |
 | [Toucan](#toucans) | Jungles | By day | Melon slice, sweet berries, glow berries |
 | [Peacock](#peacocks) | Jungles and cherry groves | All year | Seeds |
+| [Eagle](#eagles) | Mountains and hills, cold coasts, now and then taigas and rivers | By day | Cod, salmon, raw rabbit |
+| [Woodpecker](#woodpeckers) | Forests and taigas | By day | Sweet berries, pumpkin seeds |
+| [Badger](#badgers) | Forests, meadows and savannas | Awake at night, cubs in spring and summer | Sweet berries, beetroot, honeycomb |
+| [Raccoon](#raccoons) | Forests, swamps and rivers | All year, young ones in spring and summer | Sweet berries, apple, cod, egg |
+| [Lynx](#lynx) | Forests and mountains, seldom | All year, kittens in spring and summer | Raw rabbit, raw chicken, salmon |
+| [Wild boar](#wild-boars) | Forests | All year, young ones in spring and summer | Potato, beetroot, apple, brown mushroom |
 | [Humpback whale](#whales) | Deep water: warm seas in winter and spring, cold ones in summer and fall | All year, calves in winter and spring | None |
 | [Blue whale](#whales) | Deep oceans | All year | None |
 | [Sperm whale](#whales) | The deepest oceans | All year | None |
@@ -116,6 +126,14 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 <td><img src="../pictures/animals-coats-zebra.jpg" alt="Four zebras: striped, brown, golden and dotted"></td>
 <td><img src="../pictures/animals-coats-lion.jpg" alt="Three lions and a pale lioness"></td>
 </tr>
+<tr>
+<td><img src="../pictures/animals-coats-eagle.jpg" alt="Four eagles: white, sea, bald and golden"></td>
+<td><img src="../pictures/animals-coats-lynx.jpg" alt="Four lynx: white, bobcat, gray and golden"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-coats-badger.jpg" alt="Four badgers: white, honey badger, brown and gray"></td>
+<td><img src="../pictures/animals-coats-boar.jpg" alt="Four wild boars: spotted, red, dark and brown"></td>
+</tr>
 </table>
 
 | Animal | Looks | Very rare |
@@ -147,6 +165,12 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 | Flamingo | Pink, pale, scarlet, young gray ones | |
 | Toucan | Toco, keel-billed, chestnut, red-billed | |
 | Peacock | Blue, green, dark | White |
+| Eagle | Golden, bald, sea eagle | White |
+| Woodpecker | Spotted, green, pileated, red-headed | |
+| Badger | Gray, brown, honey badger | White |
+| Raccoon | Gray, dark, red | White |
+| Lynx | Golden, gray, bobcat | White |
+| Wild boar | Brown, dark, red | Spotted |
 | Humpback whale | Black | White |
 | Sperm whale | Gray | White |
 | Orca | Black, old gray ones | White |
@@ -408,6 +432,73 @@ Two that you feed have young ones. Those of rivers and lakes stay away from froz
 - **He opens his wheel for her**, most of all in spring, and lets every feather tremble. He turns to you if nobody else is there.
 - At night wild ones sleep up in the trees.
 - **Keep one as a guard.** It screams when it sees a monster within 16 blocks. Feed it seeds, and it stays.
+
+## Eagles
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-eagles.jpg" alt="A bald eagle and a golden eagle that eats a fish"></td>
+<td width="50%"><img src="../pictures/animals-eagle-fly.jpg" alt="A golden eagle and a bald eagle with a fish fly over a mountain wood"></td>
+</tr>
+</table>
+
+- **They circle high over the land** without a beat of their wings, and call. They rest on the highest place around.
+- **They pull fish out of the water** with their feet, carry them to a high place and eat them there. Now and then they try for a hare.
+- Sneak up to one, and it spreads its wings to warn you. One step closer, and it is gone.
+
+## Woodpeckers
+
+![Four woodpeckers on two trunks: spotted, green, pileated and red-headed](../pictures/animals-woodpeckers.jpg)
+
+- **They hang on the trunks of trees**, hop up them and hammer until the bark flies. You hear them from far away.
+- Cut the tree down, and they look for another one.
+
+## Badgers
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-badgers.jpg" alt="Two badgers and a cub in the evening, one digs"></td>
+<td width="50%"><img src="../pictures/animals-badger-sleep.jpg" alt="A badger sleeps curled up by day"></td>
+</tr>
+</table>
+
+- They sleep curled up by day and dig at night.
+- **Stay near while one digs.** Now and then it turns up something: a bone, flint, clay, seeds, rarely a gold nugget.
+- It growls when you come too close. Stay there, and it bites once.
+
+## Raccoons
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-raccoons.jpg" alt="A gray raccoon eats, a red one stands up and a young one walks by"></td>
+<td width="50%"><img src="../pictures/animals-raccoon-wash.jpg" alt="A raccoon washes a berry at the edge of a pond"></td>
+</tr>
+</table>
+
+- **They wash their dinner at the water** before they eat it.
+- They stand up to see who is coming, and run from anyone loud.
+- **Throw some food on the ground**, and one comes to take it. They only take what a player threw, so farms and dropped things are safe.
+
+## Lynx
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-lynx.jpg" alt="A golden lynx sits in the snow and a gray one creeps by"></td>
+<td width="50%"><img src="../pictures/animals-lynx-family.jpg" alt="A lynx washes beside her two kittens"></td>
+</tr>
+</table>
+
+- They live alone and are hard to find. Sneak, or you only see one run.
+- **They creep up to wild hares and rabbits and leap at them from far.** They leave yours alone: those with a name, on a lead or behind a fence.
+- They sit, yawn and wash like a cat.
+
+## Wild boars
+
+![A wild boar, a red sow and four striped young ones in fall](../pictures/animals-boars.jpg)
+
+- **They plough up the ground with their snouts.** That breaks no blocks, and now and then a mushroom turns up.
+- They roll in the mud at the water.
+- **Keep away from the young ones.** A boar that scrapes the ground and chews is about to run at you. One blow, and it has enough.
 
 ## Whales
 

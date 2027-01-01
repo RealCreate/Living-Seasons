@@ -91,7 +91,7 @@ public final class WildSpawns {
 		RandomSource random = level.getRandom();
 		boolean night = level.isDarkOutside();
 		Season season = season();
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < 8; i++) {
 			EntityType<? extends WildAnimal> type = WildAnimals.LAND.get(random.nextInt(WildAnimals.LAND.size()));
 			long same = here.stream().filter(a -> a.getType() == type).count();
 			if (type == WildAnimals.DEER && same < 3 && random.nextInt(3) == 0) {
@@ -162,6 +162,66 @@ public final class WildSpawns {
 				}
 			} else if (type == WildAnimals.PEACOCK && same < 2) {
 				peafowl(level, player, random);
+			} else if (type == WildAnimals.EAGLE && same < 1 && !night && random.nextInt(2) == 0) {
+				eagles(level, player, random);
+			} else if (type == WildAnimals.WOODPECKER && same < 2 && !night) {
+				BlockPos at = spot(level, player, random, 18, 38, WildSpawns::isWood);
+				put(level, WildAnimals.WOODPECKER, tree(level, at), a -> { });
+			} else if (type == WildAnimals.BADGER && same < 1 && (night || random.nextInt(4) == 0)) {
+				family(level, type, spot(level, player, random, 20, 42, b -> isWood(b) || isMeadow(b) || b.is(BiomeTags.IS_SAVANNA)), random, 1 + random.nextInt(2), isYoungTime(season) ? random.nextInt(3) : 0);
+			} else if (type == WildAnimals.RACCOON && same < 2) {
+				family(level, type, spot(level, player, random, 20, 42, b -> isWood(b) || b.is(ConventionalBiomeTags.IS_SWAMP) || b.is(BiomeTags.IS_RIVER)), random, 1 + random.nextInt(3), isYoungTime(season) ? random.nextInt(3) : 0);
+			} else if (type == WildAnimals.LYNX && same < 1 && random.nextInt(3) == 0) {
+				family(level, type, spot(level, player, random, 28, 52, b -> isWood(b) || isHigh(b)), random, 1, isYoungTime(season) && random.nextInt(2) == 0 ? 1 + random.nextInt(2) : 0);
+			} else if (type == WildAnimals.BOAR && same < 1 && random.nextInt(2) == 0) {
+				BlockPos at = spot(level, player, random, 28, 52, WildSpawns::isWood);
+				boolean alone = random.nextInt(3) == 0;
+				family(level, type, at, random, alone ? 1 : 2 + random.nextInt(2), !alone && isYoungTime(season) ? 2 + random.nextInt(4) : 0);
+			}
+		}
+	}
+
+	// --- Mountains and woods ---
+
+	private static boolean isHigh(Holder<Biome> b) {
+		return b.is(ConventionalBiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL) || b.is(ConventionalBiomeTags.IS_WINDSWEPT);
+	}
+
+	/** One, or a pair, on the heights and along cold coasts and rivers. */
+	private static void eagles(ServerLevel level, ServerPlayer player, RandomSource random) {
+		for (int i = 0; i < 8; i++) {
+			BlockPos at = column(level, player, random, 26, 56);
+			if (at == null || !level.getFluidState(at.below()).isEmpty() || Towns.at(level, at) != null) {
+				continue;
+			}
+			Holder<Biome> b = level.getBiome(at);
+			if (isHigh(b) || isColdCoast(b) || random.nextInt(3) == 0 && (b.is(BiomeTags.IS_TAIGA) || b.is(BiomeTags.IS_RIVER))) {
+				int many = 1 + random.nextInt(2), coat = coat(level, WildAnimals.EAGLE, at);
+				for (int k = 0; k < many; k++) {
+					put(level, WildAnimals.EAGLE, tree(level, at.offset(k * 3, 0, k * 2)), a -> a.setCoat(coat));
+				}
+				return;
+			}
+		}
+	}
+
+	/** Some old ones and their young. Where there are young ones, the old are females. */
+	private static void family(ServerLevel level, EntityType<? extends WildAnimal> type, @Nullable BlockPos at, RandomSource random, int old, int young) {
+		if (at == null || Towns.at(level, at) != null) {
+			return;
+		}
+		for (int i = 0; i < old + young; i++) {
+			int n = i;
+			for (int q = 0; q < 3; q++) {
+				if (put(level, type, i == 0 ? at : beside(level, at, random, 4), a -> {
+					a.setKind(old > 1 || young > 0 ? 1 : 0);
+					if (n >= old) {
+						a.setKind(random.nextInt(2));
+						a.setAge(-48000);
+					}
+				})) {
+					break;
+				}
 			}
 		}
 	}
