@@ -108,7 +108,10 @@ def emberlash():
 def cragback():
     """A wall on four legs. Bands of stone over its back let it roll up, and its claws open any rock. No wings."""
     b = bone("body", None, (0, 3, 0))
-    box(b, (-10, -8, -16), (20, 16, 32), "hide")
+    box(b, (-10, -8, -12), (20, 16, 24), "hide")
+    # Both ends go away when it rolls up.
+    e = bone("ends", "body", (0, 0, 0))
+    box(e, (-9, -7, -16), (18, 14, 32), "hide")
     for q, (z, w, hh) in enumerate(((-20, 24, 15), (-13, 28, 18), (-6, 30, 20), (1, 30, 20), (8, 28, 18), (15, 23, 14))):
         p = bone(f"band{q}", "body", (0, -4, z), (0.1, 0, 0))
         box(p, (-w / 2, -hh * 0.5, 0), (w, round(hh * 0.85), 8), "stone")

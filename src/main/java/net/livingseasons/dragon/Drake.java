@@ -54,7 +54,7 @@ public class Drake extends Dragon {
 	/** Who it begins to trust, and how many meals they gave it. */
 	private @Nullable UUID friend;
 	private int trust;
-	private int chews;
+	int chews;
 	/** For how long it is still beaten. */
 	private int down;
 	/** Someone scared it a moment ago. */

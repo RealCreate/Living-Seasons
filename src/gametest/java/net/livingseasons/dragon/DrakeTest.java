@@ -48,6 +48,9 @@ public class DrakeTest implements FabricClientGameTest {
 		if ("life".matches(PART)) {
 			new DrakeLife(context).run();
 		}
+		if ("five".matches(PART)) {
+			new FiveWays(context).run();
+		}
 		System.out.println("[DrakeTest] all passed");
 	}
 
@@ -69,6 +72,14 @@ public class DrakeTest implements FabricClientGameTest {
 					d.breathe();
 				}
 			});
+			if (s == Species.CRAGBACK || s == Species.EMBERLASH) {
+				// Rolled up, and the tail on its way round.
+				film(context, server, s, "strike", s == Species.CRAGBACK ? 9 : 0, 70, 14, 10, 3, d -> { }, (d, t) -> {
+					if (t == 22) {
+						d.breathe();
+					}
+				});
+			}
 			film(context, server, s, "young", 1, 60, 8, 2, 8, d -> d.setGrowth(0.3f), (d, t) -> { });
 			for (String coat : s.coats) {
 				film(context, server, s, "coat_" + coat, 0, 50, 10, 1, 6, d -> d.setCoat(coat), (d, t) -> { });

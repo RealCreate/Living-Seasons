@@ -20,6 +20,7 @@ class CragbackModel extends DrakeModel {
 		}
 		soft.add(neck[0]);
 		soft.add(tail[0]);
+		soft.add(body.getChild("ends"));
 		for (String leg : new String[]{"arm", "thigh"}) {
 			soft.add(body.getChild(leg + "_left"));
 			soft.add(body.getChild(leg + "_right"));
