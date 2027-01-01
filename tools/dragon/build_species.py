@@ -79,6 +79,29 @@ def lids(spec):
     bd.pair("lid_*", "head", (side, y - big - 0.3, z), (0, 0, 0), [((-0.75, 0, -half), (1, math.ceil(2 * big), 2 * half), "lid")])
 
 
+def painter(name, spec, coat, season):
+    blind = dict(spec, eye=(999, 999, 0.1))
+
+    def paint(skin, face, x, y, z, i, j, w, h, bone):
+        if skin == "eyeball":
+            s = sp.Skin(np.zeros((*x.shape, 3)) + sp.rgb(coat["hide"])[0] * 0.5)
+            sp.eye(s, coat, "east", y, z, (spec["eye"][0], spec["eye"][1], spec["eye"][2] * 1.05), name)
+            return s
+        return sp.paint(name, coat, season, skin, face, x, y, z, i, j, w, h, bone, blind)
+    return paint
+
+
+def putter(plain, glow):
+    """Writes what was painted into the two pictures."""
+    def put(place, s, where, shade, _):
+        for picture, dye, alpha in ((plain, s.color * shade, s.keep * 1.0), (glow, s.glow, s.shine)):
+            spot = where & (alpha > 0.08)
+            part = picture[place]
+            part[where & ~spot] = 0
+            part[spot] = np.concatenate([np.clip(dye, 0, 255), np.round(255 * alpha)[..., None]], -1).astype(np.uint8)[spot]
+    return put
+
+
 def textures(name, spec, spots, coat, season="summer", garden=None):
     """garden: only the garden (True), only the rest (False), or all of it."""
     high, wide = bd.HEIGHT * FINE, bd.SIZE * FINE
@@ -87,7 +110,7 @@ def textures(name, spec, spots, coat, season="summer", garden=None):
         b, _, c = group[0]
         if "quads" in c:
             for _, _, one in group:
-                spec["form"].paint(one, coat, season, plain, glow, garden)
+                spec["form"].paint(one, painter(name, spec, coat, season), putter(plain, glow), garden)
             continue
         if garden is not None and (c["skin"] in GARDEN) != garden:
             continue
@@ -215,11 +238,7 @@ def write(name, spec):
     build, rest = built(name, spec)
     path = bd.RES / f"dragon/{name}.json"
     path.write_text('{\n"size": [%d, %d],\n"build": %s,\n"rest": %s,\n"bones": [\n%s\n]\n}\n' % (bd.SIZE, bd.HEIGHT, json.dumps(build), json.dumps(rest), ",\n".join(bones)))
-    names, corners, quads = spec["form"].mesh()
-    row = lambda v: json.dumps([tidy(x) for x in v], separators=(",", ":"))
-    ribs = any(c["skin"] == "sail1" for b in bd.BONES for c in b["cubes"])
-    (bd.RES / f"dragon/{name}_skin.json").write_text('{"ribs":%s,"bones":%s,\n"corners":[\n%s\n],\n"quads":[\n%s\n]}\n' % (json.dumps(ribs), json.dumps(names), ",\n".join(map(row, corners)), ",\n".join(map(row, quads))))
-    print(name, len(corners), "corners", len(quads), "quads")
+    spec["form"].write(name, [bd.SIZE, bd.HEIGHT])
 
 
 # --- A look at it, without the game ---
@@ -227,16 +246,20 @@ def write(name, spec):
 LIGHTS = [np.array(v) / np.linalg.norm(v) for v in ((0.2, -1, -0.7), (-0.2, -1, 0.7))]
 
 
-def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 182, 224), middle=None, form=None, facets=False):
+def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 182, 224), middle=None, form=None, facets=False, without=()):
     """Draws it as the game would, roughly."""
     a = glow[..., 3:] / 255
     seen = np.concatenate([plain[..., :3] * (1 - a), glow[..., :3] * a], -1)
     solid = plain[..., 3] > 0
+    gone = {"saddle"} if not SADDLED else set()
+    for b in bd.BONES:
+        if b["parent"] in gone or b["name"].startswith(("lid", *without)):
+            gone.add(b["name"])
     frames = {k: (np.array(m), np.array(o)) for k, (m, o) in bd.chain(pose).items()}
     sheets = []      # corners, pictures of them, normals
     for b in bd.BONES:
         m, o = frames[b["name"]]
-        if b["name"] == "saddle" and not SADDLED or b["name"].startswith("lid"):
+        if b["name"] in gone:
             continue
         for c in b["cubes"]:
             if "quads" in c:
@@ -262,7 +285,7 @@ def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 1
                 P += mask * share * p
                 N += mask * share * d
         N /= np.maximum(1e-9, np.linalg.norm(N, axis=1))[:, None]
-        hidden = {k for k, n in enumerate(names) if n.startswith("lid") or n == "saddle" and not SADDLED}
+        hidden = {k for k, n in enumerate(names) if n in gone}
         for q in quads:
             i = [int(v) for v in q[:4]]
             if on[i[0], 0] in hidden:

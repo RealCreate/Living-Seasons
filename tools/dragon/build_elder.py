@@ -21,11 +21,12 @@ import numpy as np
 from PIL import Image
 
 import build_dragon as bd
+import sculpt
 from build_dragon import BONES, bone, box, pair
 
-FINE = 3
+FINE = sculpt.FINE = 3
 bd.SIZE = 320
-bd.HEIGHT = 224
+bd.HEIGHT = 512
 bd.SHARED |= {"ember", "gold", "gem", "wisp", "hair", "steel", "wood", "mane", "finger"} | {f"kind{i}" for i in range(7)}
 
 HIDE = ("040408", "08080e", "0d0e17", "141621", "1d202e", "2a2e40", "3c4157")
@@ -630,31 +631,40 @@ def shimmer(s, x, y, z):
     return [np.where(strength > 0.08, a, 0) for a in reversed(out)]
 
 
-def textures(spots):
+def textures(spots, form):
     high, wide = bd.HEIGHT * FINE, bd.SIZE * FINE
     made = [np.zeros((high, wide, 4), dtype=np.uint8) for _ in range(5)]
+
+    def put(place, s, where, shade, p):
+        white = np.full((*s.keep.shape, 3), 255)
+        for picture, color, alpha in ((made[0], s.color * shade, s.keep * 1), (made[1], s.glow, s.shine), *((m, white, a) for m, a in zip(made[2:], shimmer(s, *p)))):
+            pixels = np.concatenate([np.clip(color, 0, 255), np.round(255 * alpha)[..., None]], -1).astype(np.uint8)
+            # Nothing at all where nothing is, which also keeps the files small.
+            picture[place][where] = (pixels * (alpha > 0)[..., None])[where]
     for group in spots:
         b, _, c = group[0]
+        if "quads" in c:
+            for _, _, one in group:
+                form.paint(one, paint, put)
+            continue
         at = bd.flat(b["name"])
         for face, place, flip, p, i, j, w, h in texels(c):
             p = [q + o for q, o in zip(p, at)]
             s = paint(c["skin"], face, *p, i, j, w, h, b["name"])
-            white = np.full((*s.keep.shape, 3), 255)
-            for picture, color, alpha in ((made[0], s.color, s.keep * 1), (made[1], s.glow, s.shine), *((m, white, a) for m, a in zip(made[2:], shimmer(s, *p)))):
-                pixels = np.concatenate([np.clip(color, 0, 255), np.round(255 * alpha)[..., None]], -1).astype(np.uint8)
-                # Nothing at all where nothing is, which also keeps the files small.
-                picture[place] = (pixels * (s.keep & (alpha > 0))[..., None])[flip]
+            for k in ("color", "glow", "shine", "one", "two", "keep"):
+                setattr(s, k, getattr(s, k)[flip])
+            put(place, s, s.keep, 1, [q[flip] for q in p])
     return dict(zip(("", "_glow", "_shimmer0", "_shimmer1", "_shimmer2"), made))
 
 
 # --- A look at it, without the game ---
 
-def look(folder, pictures, colors=("ff5a1e", "7a34ff", "18b8d8"), size=(1500, 1000)):
-    seen = pictures[""][..., :3].astype(float) * 0.9
+def look(folder, pictures, form, colors=("ff5a1e", "7a34ff", "18b8d8"), size=(1500, 1000)):
+    import build_species as bs
+    seen = pictures[""][..., :3].astype(float)
     for name, color in (("_glow", pictures["_glow"][..., :3]), *((f"_shimmer{k}", rgb([c])[0]) for k, c in enumerate(colors))):
         a = pictures[name][..., 3:] / 255
         seen = seen * (1 - a) + color * a
-    solid = pictures[""][..., 3] > 0
     stand = {f"neck{i + 1}": {"rot": (r, 0, 0)} for i, r in enumerate(np.interp(np.linspace(0, 4, NECK), range(5), (-0.55, -0.45, -0.05, 0.35, 0.45)) * 5 / NECK)}
     stand["head"] = {"rot": (0.28, 0, 0)}
     open_wings, fold = {}, {}
@@ -664,55 +674,25 @@ def look(folder, pictures, colors=("ff5a1e", "7a34ff", "18b8d8"), size=(1500, 10
     views = {"side": (stand | open_wings, 78, 8, (0, -8, -5), 5.2), "front": (stand | open_wings, 22, 6, (0, -14, -40), 5.6),
              "head": (stand, 50, 5, (0, -46, -68), 17), "above": (open_wings, 150, 48, (0, 0, 5), 4.6)}
     for name, (pose, turn, tilt, middle, zoom) in views.items():
-        frames = bd.chain(pose)
-        points, dyes = [], []
-        for b in BONES:
-            m, o = frames[b["name"]]
-            for c in b["cubes"]:
-                for face, place, flip, p, *_ in texels(c):
-                    keep = solid[place][flip]
-                    q = np.stack([v[keep] for v in p], -1) @ np.array(m).T + np.array(o)
-                    points.append(q)
-                    dyes.append(seen[place][flip][keep] * {"top": 1, "belly": 0.6, "north": 0.85, "south": 0.8}.get(face, 0.75))
-        p, col = np.concatenate(points) - np.array(middle), np.concatenate(dyes)
-        a, e = math.radians(turn), math.radians(tilt)
-        # The camera stands ahead of it and to the side, and looks at its middle.
-        right = np.array([math.cos(a), 0, math.sin(a)])
-        to = np.array([math.sin(a) * math.cos(e), -math.sin(e), -math.cos(a) * math.cos(e)])
-        up = np.cross(to, right)
-        sx, sy, depth = p @ right * zoom + size[0] / 2, size[1] / 2 - p @ up * zoom, p @ to
-        if up[1] > 0:
-            sy = size[1] - sy
-        picture = np.full((size[1], size[0], 3), (150, 180, 225), dtype=np.uint8)
-        near = np.full((size[1], size[0]), -1e9)
-        r = int(math.ceil(zoom / FINE / 2 + 0.3))
-        order = np.argsort(depth)
-        X, Y = np.round(sx[order]).astype(int), np.round(sy[order]).astype(int)
-        col = col[order].astype(np.uint8)
-        # Far to near, so the nearest stays. Every point is a small square.
-        flat = np.zeros((size[1] * size[0]), dtype=np.int64) - 1
-        for dx in range(-r, r + 1):
-            for dy in range(-r, r + 1):
-                x, y = X + dx, Y + dy
-                ok = (x >= 0) & (x < size[0]) & (y >= 0) & (y < size[1])
-                np.maximum.at(flat, (y * size[0] + x)[ok], np.nonzero(ok)[0])
-        hit = flat >= 0
-        picture.reshape(-1, 3)[hit] = col[flat[hit]]
-        Image.fromarray(picture).save(Path(folder) / f"elder_{name}.png")
+        plain = np.concatenate([seen, pictures[""][..., 3:]], -1)
+        bs.FINE, bs.SADDLED = FINE, False
+        bs.view(plain, np.zeros_like(plain), pose, turn, tilt, size, zoom, middle=middle, form=form).save(Path(folder) / f"elder_{name}.png")
 
 
 def build():
     shape()
+    form = sculpt.sculpt("elder", dict(eye=(-5.4, -1.5, 1.6), painted=(2.6, 4.6)))
     spots = bd.layout()
-    bd.write_shape("dragon/elder.json")
-    folder = bd.RES / "textures/entity/dragon"
-    pictures = textures(spots)
+    form.places()
+    bd.HEIGHT = math.ceil(max(c["uv"][1] + bd.used(c)[1] + bd.used(c)[3] for b in BONES for c in b["cubes"]) / 16) * 16
+    pictures = textures(spots, form)
+    if "--look" in sys.argv:
+        return look(sys.argv[sys.argv.index("--look") + 1], pictures, form)
+    build_hatched.write_shape(form, "elder")
     for suffix, picture in pictures.items():
-        Image.fromarray(picture).save(folder / f"elder{suffix}.png", optimize=True)
-    return pictures
+        Image.fromarray(picture).save(bd.RES / f"textures/entity/dragon/elder{suffix}.png", optimize=True)
 
 
 if __name__ == "__main__":
-    made = build()
-    if "--look" in sys.argv:
-        look(sys.argv[sys.argv.index("--look") + 1], made)
+    import build_hatched
+    build()

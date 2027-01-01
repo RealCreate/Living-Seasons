@@ -1,4 +1,4 @@
-{"ribs":false,"bones":["head", "neck4", "neck3", "neck2", "neck1", "body", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "jaw", "thigh_left", "shin_left", "foot_left", "arm_left", "forearm_left", "hand_left", "horn0_left", "horn1_left", "horn2_left", "cheek_left", "saddle", "lid_left", "thigh_right", "shin_right", "foot_right", "arm_right", "forearm_right", "hand_right", "horn0_right", "horn1_right", "horn2_right", "cheek_right", "lid_right"],
+{"size":[256, 112],"ribs":false,"bones":["head", "neck4", "neck3", "neck2", "neck1", "body", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "jaw", "thigh_left", "shin_left", "foot_left", "arm_left", "forearm_left", "hand_left", "horn0_left", "horn1_left", "horn2_left", "cheek_left", "saddle", "lid_left", "thigh_right", "shin_right", "foot_right", "arm_right", "forearm_right", "hand_right", "horn0_right", "horn1_right", "horn2_right", "cheek_right", "lid_right"],
 "corners":[
 [0,-11.978,-56.65,0.022,-0.813,-0.581,0,0,1],
 [0.995,-12.448,-56.65,-0.041,-0.781,-0.623,0,0,1],

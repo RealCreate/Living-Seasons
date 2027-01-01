@@ -37,8 +37,6 @@ import java.util.Set;
 /** The shape of a dragon and how it moves. The shape comes from tools/dragon/build_dragon.py, which paints the textures too. */
 public class DragonModel extends EntityModel<DragonRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(LivingSeasons.id("dragon"), "main");
-	private static final int TEXTURE_WIDTH = 256;
-	private static final int TEXTURE_HEIGHT = 144;
 	/** The horns and the tail end of every kind. The names are the beginnings of bones. */
 	private static final Map<DragonKind, String[]> FINERY = Map.of(
 		DragonKind.VOID, new String[]{"swept", "tail_spade"},
@@ -63,6 +61,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	private final Wing[] wings;
 	private final Leg[] legs;
 	private final Sculpture sculpture;
+	protected final Membrane[] skins;
 	protected final Build build;
 	protected final Rest rest;
 	private final Map<String, ModelPart> finery = new HashMap<>();
@@ -126,19 +125,20 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	public DragonModel(ModelPart root) {
-		this(root, skins("model", TEXTURE_WIDTH, TEXTURE_HEIGHT, ""));
+		this(root, "model", "");
 	}
 
-	/** The skins of the wings are not part of any bone, because each of them hangs on several. */
-	protected DragonModel(ModelPart root, Membrane[] skins) {
-		this(root, skins, null, Build.HATCHED, Rest.HATCHED);
+	/** tags: one for each pair of wings. */
+	protected DragonModel(ModelPart root, String file, String... tags) {
+		this(root, skins(file, size(file)[0], size(file)[1], tags), sculpture(file, root), Build.HATCHED, Rest.HATCHED);
 	}
 
-	/** sculpture: its round skin, or null for one that is made of boxes. */
+	/** The skins of the wings are not part of any bone, because each of them hangs on several. So is the round skin of the rest. */
 	protected DragonModel(ModelPart root, Membrane[] skins, Sculpture sculpture, Build build, Rest rest) {
 		super(new ModelPart(cubes(skins, sculpture), Map.of("body", root.getChild("body"))));
 		this.sculpture = sculpture;
-		if (sculpture != null && sculpture.ribs) {
+		this.skins = skins;
+		if (sculpture.ribs) {
 			for (Membrane skin : skins) {
 				skin.ribs = true;
 			}
@@ -174,9 +174,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 
 	private static List<ModelPart.Cube> cubes(Membrane[] skins, Sculpture sculpture) {
 		List<ModelPart.Cube> cubes = new ArrayList<>(List.of(skins));
-		if (sculpture != null) {
-			cubes.add(sculpture);
-		}
+		cubes.add(sculpture);
 		return cubes;
 	}
 
@@ -191,7 +189,12 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	public static LayerDefinition create() {
-		return create("model", TEXTURE_WIDTH, TEXTURE_HEIGHT);
+		return create("model");
+	}
+
+	/** The bones of a dragon, for a texture of the size that its skin needs. */
+	protected static LayerDefinition create(String file) {
+		return create(file, size(file)[0], size(file)[1]);
 	}
 
 	/** Reads a shape that one of the tools in tools/dragon has written, whatever it belongs to. */
@@ -255,13 +258,14 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	/** The round skin that belongs to a shape. */
-	protected static Sculpture sculpture(String file, ModelPart root, int[] size) {
+	protected static Sculpture sculpture(String file, ModelPart root) {
+		int[] size = size(file);
 		return new Sculpture(shape(file + "_skin").getAsJsonObject(), read(file), root, size[0], size[1]);
 	}
 
-	/** The size of the texture of a species. */
-	static int[] size(String species) {
-		float[] size = floats(shape(species).getAsJsonObject().getAsJsonArray("size"));
+	/** The size of the texture of a dragon. */
+	static int[] size(String file) {
+		float[] size = floats(shape(file + "_skin").getAsJsonObject().getAsJsonArray("size"));
 		return new int[]{(int) size[0], (int) size[1]};
 	}
 
@@ -321,9 +325,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		super.setupAnim(s);
 		pose(s);
 		skins(s);
-		if (sculpture != null) {
-			sculpture.follow();
-		}
+		sculpture.follow();
 	}
 
 	private static final float[] NOT_DUCKED = new float[5];

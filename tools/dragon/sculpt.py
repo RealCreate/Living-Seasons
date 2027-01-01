@@ -7,6 +7,7 @@ neck bends like a neck. Sheets (fins, feathers, sails) stay what they are.
 
 All places are in the space of the whole model at rest, in its units.
 """
+import json
 import math
 
 import numpy as np
@@ -14,8 +15,8 @@ import numpy as np
 import build_dragon as bd
 import species_paint as sp
 
-FLESH = ("hide", "snout", "plate", "down", "ruff", "fuzz", "jaw", "moss")
-HORN = ("beak", "horn", "horntip", "claw", "tooth", "bone")
+FLESH = ("hide", "snout", "plate", "down", "ruff", "fuzz", "jaw", "moss", "skull", "armor")
+HORN = ("beak", "horn", "horntip", "claw", "tooth", "bone", "gold")
 FINE = 2
 # Lumps that no box gives: muscles, brows, cheeks. (bone, middle, half sizes, skin); what is not in the middle is also made on the right.
 CLAY = {
@@ -49,11 +50,32 @@ CLAY = {
         ("body", (10, 2, -11), (5.5, 8, 7), "hide"),
         ("body", (9.5, 2, 11), (5.5, 8, 7.5), "hide"),
     ],
+    "elder": [
+        ("head", (3.6, 1.2, -3.0), (2.3, 2.9, 4.0), "skull"),
+        ("head", (2.0, -2.4, -19.0), (1.4, 1.2, 1.9), "snout"),
+        ("body", (4.8, 0, -14), (5.6, 8.6, 7), "hide"),
+        ("body", (5.6, -5.5, -11), (4.8, 5, 8), "hide"),
+        ("body", (4.5, -4, 4), (4.5, 4.5, 6), "hide"),
+    ],
+    "hatched": [
+        ("head", (3.0, -3.3, -5.6), (1.7, 1.2, 3.8), "hide"),
+        ("head", (3.5, 0.8, -2.4), (2.1, 2.7, 3.4), "hide"),
+        ("head", (1.9, -1.9, -16.0), (1.3, 1.1, 1.6), "snout"),
+        ("body", (4.2, 0, -13), (5.0, 8.0, 6.5), "hide"),
+        ("body", (5.0, -5, -10), (4.5, 4.5, 7), "hide"),
+    ],
 }
+# Bones that have to sit deeper, because the round head is narrower than its boxes.
+MOVED = {"hatched": {"brow": (-1.1, 0.9, 0)}, "elder": {"brow": (-0.9, 0.9, 0)}}
+# Crystals and the like: bones whose boxes stand on each other and become one point.
+STACKS = {"elder": ("blade", "nose", "crystal")}
+# What looks right as it is.
+SQUARE = {"elder": ("heart", "arc", "relic", "saddle", "beard", "whisker")}
 # Sheets that the round shape does without.
 GONE = {"rimefeather": ("mask",)}
+SHARDS = ("mane",) + tuple(f"kind{i}" for i in range(7))
 GARDEN = ("moss", "leaf", "vine", "cap", "stem")
-ROUND = ("stone", "leaf", "cap", "stem", "bark", "lantern")
+ROUND = ("bud", "stone", "leaf", "cap", "stem", "bark", "lantern")
 SIDES = 14
 
 
@@ -62,6 +84,10 @@ class Shape:
         self.name, self.spec = name, spec
         self.twin = False      # whether what is made now also comes on the right
         self.by = {b["name"]: b for b in bd.BONES}
+        for n, (x, y, z) in MOVED.get(name, {}).items():
+            for side, k in (("left", 1), ("right", -1)):
+                p = self.by[f"{n}_{side}"]["pivot"]
+                p[0], p[1], p[2] = p[0] + k * x, p[1] + y, p[2] + z
         self.bind = {k: (np.array(m, float), np.array(o, float)) for k, (m, o) in bd.chain({}).items()}
         self.verts, self.quads, self.charts, self.lumps = [], [], {}, []
 
@@ -119,7 +145,7 @@ class Shape:
                 chain.append(n)
         for n in chain:
             for c in self.by[n]["cubes"]:
-                if (c["skin"] in FLESH or c["skin"] in HORN and c["skin"] != "beak" and n in ("head", "body")) and not c["faces"]:
+                if (c["skin"] in FLESH or c["skin"] in HORN and c["skin"] not in ("beak", "gold") and n in ("head", "body")) and not c["faces"]:
                     half = np.array(c["size"]) / 2
                     self.lump(n, np.array(c["at"]) + half, half * (1.03, 1.03, 1), c["skin"])
         for n, at, half, skin in CLAY.get(self.name, []):
@@ -301,11 +327,44 @@ class Shape:
                    (M, (mid * 0.92, 0, 0), (t * 0.5, t * 0.54), on(M)), (M, (mid + 0.5, 0, 0), (t * 0.5, t * 0.5), on(M))], 8, skin, 0)
         self.tube([(T, (-0.4, 0, 0), (t * 0.42, t * 0.42), on(T)), (T, (reach * 0.3, 0, 0), (t * 0.3, t * 0.3), on(T)), (T, (reach * 0.7, 0, 0), (t * 0.2, t * 0.2), on(T)), (T, (reach, 0, 0), (0.1, 0.1), on(T))], 6, last["skin"], 0, False)
 
+    def long(self, c):
+        """Whether a box is a point and not a ring or a knob."""
+        size = sorted(c["size"])
+        return c["skin"] in HORN and (c["skin"] != "gold" or size[2] >= 2.2 * size[1])
+
+    def stacks(self, done):
+        for b in bd.BONES:
+            n = b["name"]
+            if not n.startswith(STACKS.get(self.name, ("-",))):
+                continue
+            done.add(n)
+            self.twin = False
+            rows = []
+            for c in sorted(b["cubes"], key=lambda c: -c["at"][1] - c["size"][1]):
+                foot = c["at"][1] + c["size"][1]
+                if rows and rows[-1][-1]["at"][1] >= foot - 2.1 and rows[-1][-1]["at"][1] <= foot + 2.1:
+                    rows[-1].append(c)
+                else:
+                    rows.append([c])
+            for row in rows:
+                stops = []
+                for c in row:
+                    half = np.array(c["size"]) / 2
+                    mid = np.array(c["at"]) + half
+                    stops.append((n, (mid[0], c["at"][1] + c["size"][1] - 0.3, mid[2]), (max(half[2], 0.6) * 1.1, max(half[0], 0.6) * 1.15), [(n, 1)], c["skin"]))
+                c = row[-1]
+                last = stops[-1]
+                if c["size"][1] > 3:
+                    stops.append((n, (last[1][0], c["at"][1] + c["size"][1] * 0.45, last[1][2] + 0.3), tuple(0.75 * v for v in last[2]), last[3], c["skin"]))
+                broken = len(row) == 2 and {"horn", "mane"} == {x["skin"] for x in row}
+                stops.append((n, (last[1][0], c["at"][1] - 0.4, last[1][2] + (0.5 if not broken else 0)), (0.1, 0.1) if not broken else tuple(0.6 * v for v in last[2]), last[3], c["skin"]))
+                self.tube(stops, 6, None, 1, False)
+
     def spikes(self, done):
         """Horns, teeth and claws. A row of bones becomes one horn."""
         for b in bd.BONES:
             n = b["name"]
-            if n in done or n.endswith("_right") or not any(c["skin"] in HORN and not c["faces"] for c in b["cubes"]):
+            if n in done or n.endswith("_right") or n.startswith(SQUARE.get(self.name, ("-",))) or not any(self.long(c) and not c["faces"] for c in b["cubes"]):
                 continue
             row = [b]
             while True:
@@ -314,8 +373,19 @@ class Shape:
                     break
                 row.append(on[0])
             done.update(x["name"] for x in row)
+            line = [c for c in b["cubes"] if c["skin"] in HORN]
+            if len(row) == 1 and len(line) > 1 and all(int(np.argmax(c["size"])) == 2 and abs(c["at"][0] + c["size"][0] / 2) + abs(c["at"][1] + c["size"][1] / 2) < 0.1 for c in line):
+                self.twin = n.endswith("_left")
+                stops = []
+                for k, c in enumerate(line):
+                    r, after = c["size"][0] * 0.56, line[k + 1]["size"][0] * 0.56 if k + 1 < len(line) else 0.1
+                    for t in (0, 0.5) + ((1,) if k + 1 == len(line) else ()):
+                        q = r + (after - r) * t
+                        stops.append((n, (0, 0, c["at"][2] + c["size"][2] * t), (q, q), [(n, 1)], c["skin"]))
+                self.tube(stops, 6, None, 2, False)
+                continue
             self.twin = n.endswith("_left")
-            for cube in [c for c in b["cubes"] if c["skin"] in HORN] if len(row) == 1 else [None]:
+            for cube in [c for c in b["cubes"] if self.long(c)] if len(row) == 1 else [None]:
                 stops = []
                 for i, x in enumerate(row):
                     c = cube or x["cubes"][0]
@@ -354,7 +424,7 @@ class Shape:
 
     def things(self, done):
         """Stones, leaves, mushrooms, ears: each box becomes a round thing of its own."""
-        forms = {"stone": ((0.03, 0.62), (0.22, 0.98), (0.62, 1.04), (0.9, 0.72)), "leaf": ((0.03, 0.55), (0.25, 1.0), (0.6, 1.08), (0.88, 0.7)), "cap": ((0.0, 0.5), (0.05, 0.62), (0.16, 1.12), (0.5, 1.02), (0.8, 0.66), (0.97, 0.3)),
+        forms = {"bud": ((0.04, 0.5), (0.3, 1.05), (0.7, 1.05), (0.96, 0.5)), "stone": ((0.03, 0.62), (0.22, 0.98), (0.62, 1.04), (0.9, 0.72)), "leaf": ((0.03, 0.55), (0.25, 1.0), (0.6, 1.08), (0.88, 0.7)), "cap": ((0.0, 0.5), (0.05, 0.62), (0.16, 1.12), (0.5, 1.02), (0.8, 0.66), (0.97, 0.3)),
                  "stem": ((0, 1.1), (0.5, 0.75), (1, 0.8)), "bark": ((0, 1.5), (0.2, 1.0), (0.6, 0.75), (1, 0.85)), "lantern": ((0.04, 0.45), (0.25, 0.92), (0.5, 1.05), (0.75, 0.92), (0.96, 0.45)),
                  "ear": ((0, 0.9), (0.3, 1.25), (0.65, 0.95), (1, 0.15))}
         for b in bd.BONES:
@@ -363,14 +433,17 @@ class Shape:
             if b["name"] == "saddle":
                 self.straps(b)
                 continue
+            if b["name"].startswith(SQUARE.get(self.name, ("-",)) + STACKS.get(self.name, ("-",))):
+                continue
             loose = b["name"] not in done
             for c in b["cubes"]:
                 skin = c["skin"]
-                if c["faces"] or not (skin in ROUND or loose and skin in FLESH):
+                plate = skin in ("armor", "gold") and not self.long(c) and b["name"] not in ("head", "body")
+                if c["faces"] or not (skin in ROUND or plate or loose and skin in FLESH):
                     continue
                 self.twin = b["name"].endswith("_left")
-                form = forms.get(skin, forms["ear"])
-                axis = 1 if skin in ("leaf", "cap", "stem", "bark", "stone") else int(np.argmax(c["size"]))
+                form = ((0.03, 0.75), (0.25, 1.0), (0.75, 1.0), (0.97, 0.75)) if plate else forms.get(skin, forms["ear"])
+                axis = 1 if skin in ("leaf", "cap", "stem", "bark", "stone") else int(np.argmin(c["size"]) if skin == "gold" else np.argmax(c["size"]))
                 u, v = [k for k in range(3) if k != axis]
                 half = np.array(c["size"]) / 2
                 up = axis == 1       # y points down, so that what stands begins at its foot
@@ -379,7 +452,7 @@ class Shape:
                     q = np.array(c["at"]) + half
                     q[axis] = c["at"][axis] + c["size"][axis] * (1 - t if up else t)
                     stops.append((b["name"], q, (half[u] * wide * 1.06, half[v] * wide * 1.06), [(b["name"], 1)]))
-                self.tube(stops, {"stone": 7, "leaf": 9, "cap": 10}.get(skin, 6), skin, axis, skin != "cap", {"stone": 0.13, "leaf": 0.1}.get(skin, 0))
+                self.tube(stops, {"stone": 7, "leaf": 9, "cap": 10}.get(skin, 6), skin, axis, skin != "cap" and not plate, {"stone": 0.13, "leaf": 0.1}.get(skin, 0))
 
     def beak(self):
         """The beak of a bird of prey, bent down at its end."""
@@ -391,6 +464,26 @@ class Shape:
                 self.twin = False
                 self.tube([("head", (0, y - 0.5 * h, z + 2), (w * 1.05, h * 1.25), on), ("head", (0, y - 0.3 * h, z - d * 0.4), (w * 0.95, h * 1.15), on), ("head", (0, y + 0.15 * h, z - d * 1.3), (w * 0.72, h * 0.9), on),
                            ("head", (0, y + 0.9 * h, z - d * 2.0), (w * 0.4, h * 0.6), on), ("head", (0, y + 2.0 * h, z - d * 2.1), (0.12, 0.15), on)], 8, "beak", 2, False)
+
+    def thorns(self):
+        """Spines on the back: the pieces of each one become a curved thorn."""
+        for b in bd.BONES:
+            row = []
+            for c in b["cubes"]:
+                if c["skin"] == "spike":
+                    row.append([c])
+                elif c["skin"] == "spiketip" and row:
+                    row[-1].append(c)
+            for parts in row:
+                self.twin = False
+                on, n = [(b["name"], 1)], b["name"]
+                low = parts[0]
+                foot, z = low["at"][1] + low["size"][1], low["at"][2]
+                w, top = low["size"][0] / 2, min(c["at"][1] for c in parts)
+                end = parts[-1]["at"][2] + parts[-1]["size"][2] + 0.8
+                h = foot - top
+                self.tube([(n, (0, foot + 0.3, z + 2.2), (3.6, w * 1.15), on, "spike"), (n, (0, foot - h * 0.35, z + 2.9), (2.5, w * 0.95), on, "spike"),
+                           (n, (0, foot - h * 0.68, z + 4.0), (1.5, w * 0.6), on, "spiketip"), (n, (0, top - 0.5, end), (0.12, 0.1), on, "spiketip")], 6, None, 1, False)
 
     def straps(self, b):
         """The girth of a saddle lies on the round belly."""
@@ -447,6 +540,20 @@ class Shape:
         lid["pivot"] = [x, ey - big - 0.3, ez]
         self.by["lid_right"]["pivot"] = [-x, ey - big - 0.3, ez]
         self.bind["lid_left"] = m, o + lid["pivot"]
+        if self.spec.get("painted"):
+            # The eye is a picture on the skin, so the lid is a piece of skin over it.
+            there = lambda y, z: far[(self.field(np.stack([far, 0 * far + y, 0 * far + z], -1) + o, lumps, 1.5) < 0).argmax()]
+            high, long = self.spec["painted"]
+            rings = []
+            for wide, out in ((1.0, 0.1), (0.8, 0.42), (0.4, 0.55), (0.02, 0.58)):
+                ring = []
+                for j in range(12):
+                    a = 2 * np.pi * j / 12
+                    y, z = ey + math.sin(a) * high * wide, ez + math.cos(a) * long * wide
+                    ring.append(self.vertex(np.array((there(y, z) + out, y, z)) + o, [("lid_left", 1)]))
+                rings.append(ring)
+            self.rings(rings, ["lid_left"] * 4, ["lid"] * 4)
+            return
         for bone, skin, at, grow in (("head", "eyeball", (x, ey, ez), 1.0), ("lid_left", "lid", (0, big + 0.3, 0), 1.16)):
             rings = []
             for out, wide in ((-0.25, 1.0), (0.28, 0.93), (0.62, 0.62)):
@@ -489,7 +596,7 @@ class Shape:
             self.charts.setdefault((q["bone"], q["skin"]), []).append(q)
         for b in bd.BONES:
             b["solid"] = b["cubes"]
-            b["cubes"] = [c for c in b["cubes"] if c["faces"] or b["name"] == "saddle" or c["skin"] not in FLESH + HORN + ROUND + ("lid",)]
+            b["cubes"] = [c for c in b["cubes"] if c["faces"] or b["name"].startswith(("saddle",) + SQUARE.get(self.name, ())) or c["skin"] not in SHARDS + FLESH + HORN + ROUND + ("lid", "spike", "spiketip")]
             b["cubes"] = [c for c in b["cubes"] if c["skin"] not in GONE.get(self.name, ())]
         for (bone, skin), quads in self.charts.items():
             p = np.concatenate([q["local"] for q in quads])
@@ -564,12 +671,12 @@ class Shape:
                 known |= there
         return at, look, known
 
-    def paint(self, c, coat, season, plain, glow, garden=None):
-        """garden: only what grows on it (True), only the rest (False), or all of it."""
+    def paint(self, c, painter, put, garden=None):
+        """Colors one piece. painter: gives the Skin for a kind of skin at all pixels of a face. put: writes it at a place, where it is asked to, with a shade.
+        garden: only what grows on it (True), only the rest (False), or all of it."""
         bone = c["bone"]
         flat = np.array(bd.flat(bone), float)
         m, o = self.bind[bone]
-        spec = dict(self.spec, eye=(999, 999, 0.1))
         own = [l for l in self.lumps if l["bone"] == bone]
         for name, a, b, cc, ua, va, ub, vb in bd.face_quads(c):
             face = bd.SEEN.get(name, name)
@@ -599,21 +706,8 @@ class Shape:
                 if garden is not None and (s in GARDEN) != garden:
                     continue
                 mask = (which == s) & known
-                if s == "eyeball":
-                    r = sp.Skin(np.zeros((high, wide, 3)) + sp.rgb(coat["hide"])[0] * 0.5)
-                    sp.eye(r, coat, "east", y, z, (self.spec["eye"][0], self.spec["eye"][1], self.spec["eye"][2] * 1.05), self.name)
-                else:
-                    r = sp.paint(self.name, coat, season, str(s), face, x, y, z, i, j, w, h, bone, spec)
-                color = np.array(r.color, float)
-                if s not in ("eyeball",):
-                    color = color * self.shade(at @ m.T + o, look, bone)[..., None]
-                keep = r.keep & mask
-                for picture, dye, alpha in ((plain, color, r.keep * 1.0), (glow, r.glow, r.shine)):
-                    spot = keep & (alpha > 0.08)
-                    part = picture[place]
-                    part[spot] = np.concatenate([np.clip(dye, 0, 255), np.round(255 * alpha)[..., None]], -1).astype(np.uint8)[spot]
-                    if picture is glow:
-                        part[keep & ~spot] = 0
+                r = painter(str(s), face, x, y, z, i, j, w, h, bone)
+                put(place, r, r.keep & mask, 1 if s == "eyeball" else self.shade(at @ m.T + o, look, bone)[..., None], (x, y, z))
 
     def shade(self, p, n, bone):
         """Darker in the folds: where something else is close above the skin."""
@@ -634,18 +728,44 @@ class Shape:
             on = (v[1] * 2)[:2]
             first = on[0][1] / (on[0][1] + on[1][1]) if len(v[1]) > 1 else 1
             corners.append([*np.round(v[0], 3).tolist(), *np.round(n, 3).tolist(), index(on[0][0]), index(on[1][0]), round(first, 3)])
-        twin = {}
+        twin, lost = {}, set()
         for i, (v, n) in enumerate(zip(self.verts, self.normals)):
             if v[2]:
                 c = corners[i]
+                on = [b for b in (other(names[c[6]]), other(names[c[7]])) if b in self.by]
+                if not on:
+                    lost.add(i)
+                    continue
                 twin[i] = len(corners)
-                corners.append([-c[0], c[1], c[2], -c[3], c[4], c[5], index(other(names[c[6]])), index(other(names[c[7]])), c[8]])
+                corners.append([-c[0], c[1], c[2], -c[3], c[4], c[5], index(on[0]), index(on[-1]), c[8]])
+        stumps = {}
         for q in self.quads:
             uv = np.round(q["uv"], 3).tolist()
             quads.append([*q["at"], *sum(uv, [])])
-            if q["at"][0] in twin:
+            if not self.verts[q["at"][0]][2]:
+                continue
+            if not lost.intersection(q["at"]):
                 quads.append([*(twin[i] for i in reversed(q["at"])), *sum(reversed(uv), [])])
+            elif len(lost.intersection(q["at"])) == 2:
+                # Where a horn broke off. It is closed with a flat end.
+                edge = [(twin[i], p) for i, p in zip(q["at"], uv) if i in twin]
+                stumps.setdefault(q["bone"], []).append(edge)
+        for edges in stumps.values():
+            around = [corners[i] for e in edges for i, _ in e]
+            middle = [sum(c[k] for c in around) / len(around) for k in range(6)]
+            corners.append([*(round(v, 3) for v in middle), *around[0][6:]])
+            for (a, p), (b, r) in edges:
+                quads.append([b, a, len(corners) - 1, len(corners) - 1, *r, *p, *p, *p])
         return names, corners, quads
+
+    def write(self, name, size):
+        """The file that the game reads."""
+        names, corners, quads = self.mesh()
+        tidy = lambda v: int(v) if float(v).is_integer() else round(float(v), 4)
+        row = lambda v: json.dumps([tidy(x) for x in v], separators=(",", ":"))
+        ribs = any(c["skin"] == "sail1" for b in bd.BONES for c in b["cubes"])
+        (bd.RES / f"dragon/{name}_skin.json").write_text('{"size":%s,"ribs":%s,"bones":%s,\n"corners":[\n%s\n],\n"quads":[\n%s\n]}\n' % (json.dumps(size), json.dumps(ribs), json.dumps(names), ",\n".join(map(row, corners)), ",\n".join(map(row, quads))))
+        print(name, len(corners), "corners", len(quads), "quads")
 
 
 def sculpt(name, spec):
@@ -657,12 +777,14 @@ def sculpt(name, spec):
     s.legs(True)
     s.legs(False)
     s.arms()
-    done = {"head", "body", "jaw", "saddle"} | {b["name"] for b in bd.BONES if b["name"].startswith(("neck", "foot", "hand", "tip", "lid"))}
+    done = {"head", "body", "jaw", "saddle", "ridge"} | {b["name"] for b in bd.BONES if b["name"].startswith(("neck", "foot", "hand", "tip", "lid"))}
+    s.stacks(done)
     s.spikes(done)
     for n in ("thigh", "shin", "foot", "arm", "forearm", "hand", "wing", "mid", "tip"):
         done.update((n + "_left", n + "_right"))
     done.update(b["name"] for b in bd.BONES if b["name"].startswith("tail"))
     s.things(done)
+    s.thorns()
     s.twin = True
     s.eyes()
     s.finish()

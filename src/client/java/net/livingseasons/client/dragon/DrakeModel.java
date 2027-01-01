@@ -31,7 +31,7 @@ public class DrakeModel extends DragonModel {
 	}
 
 	private DrakeModel(ModelPart root, Species species, int[] size) {
-		super(root, species.flies() ? skins(species.id, size[0], size[1], "") : new Membrane[0], sculpture(species.id, root, size), species.build(), Rest.read(species.id));
+		super(root, species.flies() ? skins(species.id, size[0], size[1], "") : new Membrane[0], sculpture(species.id, root), species.build(), Rest.read(species.id));
 		find(species, root);
 		garden = body.hasChild("garden") ? body.getChild("garden") : null;
 	}
@@ -41,8 +41,7 @@ public class DrakeModel extends DragonModel {
 	}
 
 	static LayerDefinition create(Species species) {
-		int[] size = DragonModel.size(species.id);
-		return create(species.id, size[0], size[1]);
+		return create(species.id);
 	}
 
 	private void find(Species species, ModelPart root) {

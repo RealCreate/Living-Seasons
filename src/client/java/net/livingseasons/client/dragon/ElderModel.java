@@ -28,11 +28,7 @@ public class ElderModel extends DragonModel {
 	private final ModelPart[][] whiskers = new ModelPart[2][3];
 
 	public ElderModel(ModelPart root) {
-		this(root, skins("elder", 320, 224, "", "b"));
-	}
-
-	private ElderModel(ModelPart root, Membrane[] skins) {
-		super(root, skins);
+		super(root, "elder", "", "b");
 		lower = new Wing[]{new Wing(body, "b", "left", 1, skins[2]), new Wing(body, "b", "right", -1, skins[3])};
 		blocking.add(saddle);
 		for (int i = 0; i < 5; i++) {
@@ -70,7 +66,7 @@ public class ElderModel extends DragonModel {
 	}
 
 	public static LayerDefinition create() {
-		return create("elder", 320, 224);
+		return create("elder");
 	}
 
 	@Override
