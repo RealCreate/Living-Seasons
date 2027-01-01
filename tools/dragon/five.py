@@ -7,6 +7,8 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+
 import build_dragon as bd
 import directions as d
 import species_paint as sp
@@ -35,7 +37,7 @@ def duskveil():
         pair(f"veil{q}_*", f"tail{5 - q}", (1, 0, 4), (-0.05 * q, 0.1 + q * 0.16, 0.25), [((-3, 0, 0), (7, 0, 44 - q * 7), "quill", ["up"])])
     leg(False, (5, 4, -9), (6, 7), 12, 11, (6, 3, 8), 3, skin="down", low=(3, 4))
     leg(True, (5, 2, 8), (7, 10), 13, 12, (6, 3, 9), 3, skin="down", low=(3, 5))
-    wing((6, -5, -9), 26, 34, 42, 4, (36, 44, 46), skin="feather", bony="down", claw=False)
+    wing((6, -5, -9), 26, 34, 42, 4, (44, 44, 46), skin="feather", bony="down", claw=False)
     return dict(size=(320, 1.2), hip=(-10, 9), eye=(-5, -1, 2.4),
                 stand=curve("neck", (-0.5, -0.2, 0.25)) | {"head": (0.4, 0, 0)} | curve("tail", (-0.25, -0.05, 0.1, 0.1, 0.05)) | both(fold, 0, -1.0, 2.3, -2.42, -0.6),
                 fly=curve("neck", (-0.05, 0, 0.05)) | both(spread) | tucked())
@@ -72,7 +74,7 @@ def quillcrest():
         box(s, (-0.5, -0.5, 10), (1, 1, 8), "horntip")
     leg(False, (8, 4, -11), (8, 9), 9, 7, (9, 4, 11), 4, low=(6, 6))
     leg(True, (8, 4, 9), (9, 12), 9, 7, (9, 4, 12), 4, low=(6, 7))
-    wing((9, -6, -12), 20, 24, 28, 5, (22, 26, 26))
+    wing((9, -6, -12), 20, 24, 28, 5, (26, 26, 26))
     return dict(size=(320, 1.35), hip=(-12, 10), eye=(-5, -1, 1.7),
                 stand=curve("neck", (-0.3, 0.05)) | {"head": (0.25, 0, 0)} | curve("tail", (-0.1, 0.05, 0.1, 0.1)) | both(fold, 0.35, -0.8, 2.3, -2.4, -0.1),
                 fly=curve("neck", (-0.1, 0)) | both(spread) | tucked())
@@ -101,7 +103,7 @@ def emberlash():
         box(t, (0, -8, -6), (1, 16, 26), "mane2", ["east"])
     leg(False, (9, 1, -11), (6, 7), 9, 8, (9, 3, 9), 4, low=(5, 5))
     leg(True, (9, 1, 12), (7, 9), 9, 8, (9, 3, 10), 4, low=(5, 5))
-    wing((7, -5, -9), 18, 26, 30, 4, (20, 24, 26))
+    wing((7, -5, -9), 18, 26, 30, 4, (25, 25, 26))
     whip = {f"tail{i}": (t, y, 0) for i, (t, y) in enumerate(((0.1, 0.1), (0.1, 0.18), (0.14, 0.22), (0.2, 0.2), (0.24, 0.1), (0.26, -0.05), (0.2, -0.2), (0.05, -0.3), (-0.2, -0.3), (-0.35, -0.2)), 1)}
     return dict(size=(320, 1.35), hip=(-13, 13), eye=(-6, -1.5, 1.7),
                 stand=curve("neck", (-0.35, 0.1)) | {"head": (0.2, 0, 0)} | whip | both(fold, 0.1, -1.0, 2.35, -2.45, -0.35),
@@ -163,7 +165,7 @@ def twinreed():
         pair(f"train{q}_*", "tail3", (0.5, 0, 0), (0, 0.1 + q * 0.3, 0.1), [((-4, 0, 0), (8, 0, 28 - q * 4), "quill", ["up"])])
     leg(False, (6, 4, -7), (5, 6), 20, 20, (7, 2, 10), 3, skin="down", low=(2, 3))
     leg(True, (6, 3, 7), (6, 8), 21, 21, (7, 2, 10), 3, skin="down", low=(2, 3))
-    wing((8, -4, -9), 24, 30, 36, 4, (26, 32, 34), skin="feather", bony="down", claw=False)
+    wing((8, -4, -9), 24, 30, 36, 4, (33, 33, 34), skin="feather", bony="down", claw=False)
     necks = {f"neck{i}": (t, -0.1, 0) for i, t in enumerate((-0.9, -0.45, 0.2, 0.55, 0.4), 1)} | {f"neckb{i}": (t, y, 0) for i, (t, y) in enumerate(((-0.35, 0.3), (-0.3, 0.1), (0.05, -0.1), (0.3, -0.15), (0.3, -0.1)), 1)}
     return dict(size=(320, 1.2), hip=(-7, 8), eye=(-3.5, -0.8, 1.4),
                 stand=necks | {"head": (0.25, -0.2, 0), "headb": (0.1, 0.0, 0)} | curve("tail", (-0.15, 0, 0.05)) | both(fold, 0, -1.0, 2.3, -2.42, -0.6),
@@ -187,6 +189,75 @@ FIVE = {
                  sail=r("8a4434 b0604a d08c70 f0bca0"), mark=r("2a4a66 3c6688 5c8cb0"), glow=r("6cc8ff b0e8ff f4fdff"), eye="48b8e0"), "water", d.COLD,
                  "Twinreed", "One head breathes frost, one steam. Carries two riders, wades deep."),
 }
+
+# --- The skin of the wings ---
+
+# As Membrane.java does it in the game: one sheet hangs on ribs, and the panels beside a rib share it, so that nothing
+# can gape. A folded rib lies along the body: x away from it, y down, z back, and how much of its length is left.
+FOLDED = ((0, 0.2, 1), 0.6), ((0.05, 0.35, 0.94), 0.36), ((0.05, 0.6, 0.8), 0.6)
+
+
+def unit(v):
+    return v / np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def stitched(b, c, q, frames, folded):
+    """Where the points of a sail are, and the way that the skin faces there. None for all that is no sail."""
+    if not c["skin"].startswith(("sail", "feather")) or not len(q[0]):
+        return None
+    part, side = int(c["skin"][-1]), b["name"].split("_")[1]
+    sign = 1 if side == "left" else -1
+    (body, _), *bones = [tuple(np.array(v) for v in frames[n]) for n in ("body", f"wing_{side}", f"mid_{side}", f"tip_{side}")]
+    (wm, shoulder), (mm, elbow), (tm, wrist) = bones
+    if folded:
+        ribs = [unit(body @ np.array((v[0] * sign, v[1], v[2]))) * k for v, k in FOLDED]
+    else:
+        ribs = [body[:, 2] * 0.85, unit(wm[:, 2] + mm[:, 2]), unit(mm[:, 2] + tm[:, 2])]
+    x, z = np.abs(q[0]), np.maximum(q[2], 0)
+    wide, deep = c["size"][0], c["size"][2]
+
+    def at(x, z):
+        if part < 3:
+            t = np.clip(x / wide, 0, 1)[:, None]
+            here, there, r0, r1 = (shoulder, elbow, ribs[0], ribs[1]) if part == 1 else (elbow, wrist, ribs[1], ribs[2])
+            long = np.linalg.norm(r0) * (1 - t) + np.linalg.norm(r1) * t
+            down = z[:, None] / deep
+            place = here * (1 - t) + there * t + unit(r0 * (1 - t) + r1 * t) * long * z[:, None]
+            loose = np.sin(np.pi * t) * down * (1 - 0.35 * down)
+        else:
+            # A fan from the last bone to the rib of the second joint.
+            bone0, rib = unit(tm[:, 0] * sign), unit(ribs[2])
+            most = np.arccos(np.clip(bone0 @ rib, -0.999, 0.999))
+            t = (np.arctan2(z, x) / (np.pi / 2))[:, None]
+            away = np.hypot(x, z)[:, None]
+            way = (bone0 * np.sin((1 - t) * most) + rib * np.sin(t * most)) / np.sin(most)
+            place = wrist + way * away * (1 - t + np.linalg.norm(ribs[2]) * t)
+            loose = np.sin(np.pi * ((t * 3) % 1)) * away / deep * 0.6
+        bulge = body[:, 0] * sign * 1.1 if folded else -body[:, 1] * 2.5
+        return place + loose * bulge
+
+    here = at(x, z)
+    faces = np.cross(at(x + 0.1, z) - here, at(x, z + 0.1) - here)
+    return here, faces / np.maximum(np.linalg.norm(faces, axis=1, keepdims=True), 1e-9)
+
+
+def beat(t):
+    """One beat of the wings, t from 0 to 1. The arm leads, the middle and the tip follow, and the body rides on it."""
+    a = 2 * math.pi * t
+
+    def move(p):
+        for side, k in (("left", 1), ("right", -1)):
+            up = max(0.0, -math.cos(a))
+            for n, yaw, roll in (("wing", 0, 0.62 * math.sin(a)), ("mid", -0.3 * up, 0.34 * math.sin(a - 0.9)), ("tip", -0.3 * up, 0.4 * math.sin(a - 1.5))):
+                x, y, z = p[f"{n}_{side}"]["rot"]
+                p[f"{n}_{side}"] = {"rot": (x, y + k * yaw, z + k * roll)}
+        p["body"] = {"rot": (0.05 * math.sin(a + 0.6), 0, 0), "move": (0, 3.0 * math.cos(a), 0)}
+        for name, n, much in (("neck", 6, 0.05), ("neckb", 6, 0.05), ("tail", 11, 0.07)):
+            for i in range(1, n):
+                x, y, z = p.get(f"{name}{i}", {"rot": (0, 0, 0)})["rot"]
+                p[f"{name}{i}"] = {"rot": (x + much * math.sin(a - i * 0.7), y, z)}
+    return move
+
 
 paint0 = sp.paint
 
@@ -216,11 +287,20 @@ def main(folder, names):
                 panels += [(Image.open(folder / f"{n}-fly.png"), title, "In the air.")]
         d.board("Five more dragons of our own", "Each with its own body, way of moving and use.", panels, 3, (800, 500), folder / "five-more-dragons.jpg")
         return
+    if names[0] == "beat":
+        # python3 five.py <folder> beat <name> <pictures in one beat>
+        n, count = names[1], int(names[2])
+        like, make, coat, ground, sky, title, line = FIVE[n]
+        clouds = [d.cloud_of(like, make, coat, "summer", "fly", skin=stitched, move=beat(t / count)) for t in range(count)]
+        fit = np.concatenate([p[::40] for p, _ in clouds])
+        for t, cloud in enumerate(clouds):
+            d.scene(cloud, ground, sky, (800, 500), lift=30, turn=40, tilt=24, fit=fit).save(folder / f"{n}-beat-{t:02}.png")
+        return
     for n in names:
         like, make, coat, ground, sky, title, line = FIVE[n]
         for pose in ("stand", "fly") if n != "cragback" else ("stand",):
             fly = pose == "fly"
-            picture = d.scene(d.cloud_of(like, make, coat, "summer", pose), ground, sky, (800, 500), lift=45 * fly, turn=40 if fly else 58, tilt=20 if fly else 11)
+            picture = d.scene(d.cloud_of(like, make, coat, "summer", pose, skin=stitched), ground, sky, (800, 500), lift=45 * fly, turn=40 if fly else 58, tilt=20 if fly else 11)
             picture.save(folder / f"{n}-{pose}.png")
 
 

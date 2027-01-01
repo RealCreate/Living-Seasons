@@ -250,7 +250,8 @@ GROUND = {"grass": r("4e7a34 5a8a3c 669844 74a64e"), "rock": r("5c6068 686c74 76
           "ash": r("28242a 332e33 403a3e 4e474a"), "moss": r("34502c 3e5e34 4a6c3c 5a7c48"), "water": r("1c4e80 245c90 2e6ca2 3c80b6"), "leaves": r("7a4a20 945c24 ae702c c88a38"), "pink": r("6a9a4a 78a854 e09ab8 f4bcd0"), "cloud": None}
 
 
-def cloud_of(name, make, coat, season, pose, scaleby=1.0):
+def cloud_of(name, make, coat, season, pose, scaleby=1.0, skin=None, move=None):
+    """skin: hangs the sails on several bones at once. move: changes the pose, for a moving picture."""
     bd.BONES.clear()
     bd.SHARED = bs.SHARED
     spec = make()
@@ -262,6 +263,8 @@ def cloud_of(name, make, coat, season, pose, scaleby=1.0):
     sp.HEAD[:] = bd.flat("head")
     plain, glow = bs.textures(name, spec, spots, coat, season)
     p = bs.standing(spec) if pose == "stand" else {k: {"rot": v} for k, v in spec.get("fly", spec["stand"]).items()}
+    if move:
+        move(p)
     a = glow[..., 3:] / 255
     seen = plain[..., :3] * (1 - a) + glow[..., :3] * a
     solid = plain[..., 3] > 0
@@ -278,7 +281,10 @@ def cloud_of(name, make, coat, season, pose, scaleby=1.0):
                     normal = -normal
                 d = float(normal @ sun)
                 shade = 0.72 + 0.34 * (abs(d) if c["faces"] else max(d, 0)) - 0.12 * max(normal[1], 0)
-                pts.append(np.stack([v[keep] for v in q], -1) @ m.T + o)
+                hung = skin(b, c, [v[keep] for v in q], frames, pose == "stand") if skin else None
+                pts.append(np.stack([v[keep] for v in q], -1) @ m.T + o if hung is None else hung[0])
+                if hung is not None:
+                    shade = (0.72 + 0.34 * np.abs(hung[1] @ sun))[:, None]
                 g = a[place][flip][keep]
                 dyes.append(seen[place][flip][keep] * (shade * (1 - g) + g))
     p = np.concatenate(pts)
@@ -303,11 +309,13 @@ def scene(dragon, ground, sky, size, **k):
     return big.resize(size, Image.BOX)
 
 
-def draw(dragon, ground, sky, size, turn=58, tilt=11, lift=0, man=True, zoom=1.0):
+def draw(dragon, ground, sky, size, turn=58, tilt=11, lift=0, man=True, zoom=1.0, fit=None):
+    """fit: the places that must be in the picture, so that the camera stays still while the dragon moves."""
     p, col = dragon
+    fit = p if fit is None else fit
     if lift:
-        p = p - (0, p[:, 1].max() + lift, 0)
-    low, high = p.min(0), p.max(0)
+        p, fit = p - (0, fit[:, 1].max() + lift, 0), fit - (0, fit[:, 1].max() + lift, 0)
+    low, high = fit.min(0), fit.max(0)
     points, dyes, flags = [p], [col], []
     span = max(high[0] - low[0], high[2] - low[2])
     a, e = math.radians(turn), math.radians(tilt)
@@ -326,9 +334,9 @@ def draw(dragon, ground, sky, size, turn=58, tilt=11, lift=0, man=True, zoom=1.0
         t = math.radians(-turn) * 0.7
         q = q @ np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]]).T
         body = p[:, 1] > -8 if not lift else slice(None)
-        side = (p @ right)
+        side = (fit @ right)
         where = right * (side.max() + 16) if man == "right" else right * (side.min() - 16)
-        ahead = float(np.median(p @ fwd))
+        ahead = float(np.median(fit @ fwd))
         flat = np.array([where[0], 0, where[2]]) + np.array([fwd[0], 0, fwd[2]]) * (0 if lift else 0)
         points.append(q + flat)
         dyes.append(c)
@@ -366,7 +374,7 @@ def draw(dragon, ground, sky, size, turn=58, tilt=11, lift=0, man=True, zoom=1.0
     depth = v @ fwd
     sx, sy = v @ right, v @ down
     f0 = 1.0
-    d = p - eye
+    d = fit - eye
     dx, dy = (d @ right) / (d @ fwd), (d @ down) / (d @ fwd)
     focal = zoom * 0.86 * min(size[0] / (np.ptp(dx) + (0.2 if man else 0)), size[1] * 0.78 / np.ptp(dy))
     ox, oy = (dx.min() + dx.max()) / 2, (dy.min() + dy.max()) / 2
