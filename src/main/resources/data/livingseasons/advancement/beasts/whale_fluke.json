@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/whale_blow","display":{"icon":{"id":"minecraft:phantom_membrane"},"title":"Bye, Tail","description":"See a whale lift its tail and dive","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

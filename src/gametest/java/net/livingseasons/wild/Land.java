@@ -31,6 +31,9 @@ final class Land {
 		if ("river".matches(WildTest.SCENES)) {
 			river();
 		}
+		if ("sea".matches(WildTest.SCENES)) {
+			sea();
+		}
 		if ("woods".matches(WildTest.SCENES)) {
 			woods();
 		}
@@ -146,6 +149,66 @@ final class Land {
 		}
 		WildTest.log("met " + met);
 		for (String n : new String[]{"crocodile", "otter", "beaver", "duck", "swan", "heron", "kingfisher"}) {
+			WildTest.check(met.contains(n), "never met: " + n);
+		}
+	}
+
+	/** Who lives in which sea. */
+	private void sea() {
+		java.util.Set<String> met = new java.util.TreeSet<>();
+		for (var biome : java.util.List.of(net.minecraft.world.level.biome.Biomes.WARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN, net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN)) {
+			String name = biome.identifier().getPath();
+			var found = WildTest.on(server, p -> p.level().findClosestBiome3d(b -> b.is(biome), p.blockPosition(), 6000, 32, 64));
+			if (found == null) {
+				WildTest.log("no " + name);
+				continue;
+			}
+			server.runCommand("gamemode creative @a");
+			go(found.getFirst());
+			context.waitTicks(100);
+			for (String season : new String[]{"summer", "winter"}) {
+				server.runCommand("kill @e[type=!player]");
+				context.waitTicks(40);
+				server.runCommand("season set " + season + " 3");
+				server.runCommand("time set 1500");
+				WildTest.on(server, p -> {
+					p.getAbilities().flying = true;
+					p.onUpdateAbilities();
+					long start = System.nanoTime();
+					for (int i = 0; i < 60; i++) {
+						WildSpawns.sea(p.level(), p);
+					}
+					Map<String, Integer> who = count(p.level());
+					int all = who.values().stream().mapToInt(i -> i).sum();
+					WildTest.log("%s, %s: after three minutes %s, %.2f ms a try".formatted(name, season, who, (System.nanoTime() - start) / 6e7));
+					WildTest.check(all <= 20, "too many: " + all);
+					who.keySet().forEach(n -> met.add(n.split(" ")[0]));
+					p.level().getEntitiesOfClass(SeaAnimal.class, p.getBoundingBox().inflate(150)).forEach(a -> WildTest.check(SeaAnimal.water(p.level(), a.getBlockX(), a.getBlockZ()) != null, "not in the water: " + a));
+					return 0;
+				});
+				int before = WildTest.on(server, p -> count(p.level()).values().stream().mapToInt(i -> i).sum());
+				context.waitTicks(400);
+				WildTest.on(server, p -> {
+					int hurt = 0, all = 0;
+					for (var e : p.level().getAllEntities()) {
+						if (e instanceof WildAnimal a) {
+							all++;
+							if (a instanceof SeaAnimal && !a.isInWater() && !(a instanceof Whale w && w.stage() == Whale.Stage.AIR)) {
+								WildTest.log("  on land: " + a);
+								hurt++;
+							}
+							hurt += a.getHealth() < a.getMaxHealth() ? 1 : 0;
+						}
+					}
+					WildTest.log("  twenty seconds later " + all + " of " + before + ", hurt " + hurt);
+					WildTest.check(all >= before - 3 && hurt <= 2, "they do not do well");
+					return 0;
+				});
+			}
+			context.takeScreenshot("wild_sea_" + name);
+		}
+		WildTest.log("met " + met);
+		for (String n : WildAnimals.SEA.stream().map(net.minecraft.world.entity.EntityType::toShortString).toList()) {
 			WildTest.check(met.contains(n), "never met: " + n);
 		}
 	}

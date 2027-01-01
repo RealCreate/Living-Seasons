@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/humpback_whale","display":{"icon":{"id":"minecraft:water_bucket"},"title":"Thar She Blows","description":"See a whale come up to breathe","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/reef_shark","display":{"icon":{"id":"minecraft:mace"},"title":"Every Problem Looks Like a Nail","description":"Watch a hammerhead shark through a spyglass","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

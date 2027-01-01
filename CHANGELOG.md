@@ -3,6 +3,23 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.95.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **The sea is alive.** Fifteen new animals live in the oceans, in 33 looks:
+  - Humpback whales, blue whales and sperm whales. They come up to breathe and blow, lift their tails and dive. Humpbacks sing, leap out of the water, and come to warm seas with their calves in winter.
+  - Orcas in families. They leap together and look around with their heads out of the water.
+  - Great white sharks and hammerheads. They bite only swimmers who have lost more than half of their health, or who hit them first, and circle before they come. Reef sharks and whale sharks are harmless.
+  - Manta rays that turn somersaults, eagle rays, and stingrays that hide in the sand.
+  - Moon, lion's mane and night-light jellyfish. The last two sting, and the night-light ones glow in the dark.
+  - Seahorses in six colors that hold on to the grass and dance in pairs.
+- Whales sing, blow and click with recorded voices. The songs of the humpback and the blue whale were recorded under water.
+- Whales stay away from boats and ships when they come up.
+- The sea has a spawn limit of its own, so farms, fish and the other wild animals stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 30 new advancements, and new pages in the guide.
+
 ## 1.94.1
 
 For Minecraft 26.4.1. Works in worlds you already have.

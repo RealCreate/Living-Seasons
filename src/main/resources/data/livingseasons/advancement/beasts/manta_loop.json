@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/manta_ray","display":{"icon":{"id":"minecraft:wind_charge"},"title":"Loop the Loop","description":"See a manta ray turn a somersault","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

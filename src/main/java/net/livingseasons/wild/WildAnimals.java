@@ -42,6 +42,21 @@ public final class WildAnimals {
 	public static final EntityType<Swan> SWAN = register("swan", EntityType.Builder.<Swan>of(Swan::new, MobCategory.MISC).sized(0.8f, 1.3f).clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<Heron> HERON = register("heron", EntityType.Builder.<Heron>of(Heron::new, MobCategory.MISC).sized(0.6f, 1.6f).clientTrackingRange(10).updateInterval(2));
 	public static final EntityType<Kingfisher> KINGFISHER = register("kingfisher", EntityType.Builder.<Kingfisher>of(Kingfisher::new, MobCategory.MISC).sized(0.3f, 0.4f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Whale> HUMPBACK_WHALE = register("humpback_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.0f, 2.4f).eyeHeight(1.44f).clientTrackingRange(14).updateInterval(2).noLootTable());
+	public static final EntityType<Whale> BLUE_WHALE = register("blue_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.4f, 2.6f).eyeHeight(1.56f).clientTrackingRange(16).updateInterval(2).noLootTable());
+	public static final EntityType<Whale> SPERM_WHALE = register("sperm_whale", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(3.0f, 2.8f).eyeHeight(1.68f).clientTrackingRange(14).updateInterval(2).noLootTable());
+	public static final EntityType<Whale> ORCA = register("orca", EntityType.Builder.<Whale>of(Whale::new, MobCategory.MISC).sized(1.7f, 1.6f).eyeHeight(0.96f).clientTrackingRange(12).updateInterval(2).noLootTable());
+	public static final EntityType<Shark> GREAT_WHITE_SHARK = register("great_white_shark", EntityType.Builder.<Shark>of(Shark::new, MobCategory.MISC).sized(1.6f, 1.5f).eyeHeight(0.90f).clientTrackingRange(10).updateInterval(2));
+	public static final EntityType<Shark> HAMMERHEAD_SHARK = register("hammerhead_shark", EntityType.Builder.<Shark>of(Shark::new, MobCategory.MISC).sized(1.2f, 1.1f).eyeHeight(0.66f).clientTrackingRange(10).updateInterval(2));
+	public static final EntityType<Shark> REEF_SHARK = register("reef_shark", EntityType.Builder.<Shark>of(Shark::new, MobCategory.MISC).sized(0.7f, 0.6f).eyeHeight(0.36f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Shark> WHALE_SHARK = register("whale_shark", EntityType.Builder.<Shark>of(Shark::new, MobCategory.MISC).sized(2.8f, 2.6f).eyeHeight(1.56f).clientTrackingRange(12).updateInterval(2));
+	public static final EntityType<Ray> MANTA_RAY = register("manta_ray", EntityType.Builder.<Ray>of(Ray::new, MobCategory.MISC).sized(2.4f, 0.8f).eyeHeight(0.48f).clientTrackingRange(10).updateInterval(2));
+	public static final EntityType<Ray> EAGLE_RAY = register("eagle_ray", EntityType.Builder.<Ray>of(Ray::new, MobCategory.MISC).sized(1.4f, 0.5f).eyeHeight(0.30f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Ray> STINGRAY = register("stingray", EntityType.Builder.<Ray>of(Ray::new, MobCategory.MISC).sized(1.0f, 0.35f).eyeHeight(0.21f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Jellyfish> MOON_JELLYFISH = register("moon_jellyfish", EntityType.Builder.<Jellyfish>of(Jellyfish::new, MobCategory.MISC).sized(0.5f, 0.6f).eyeHeight(0.36f).clientTrackingRange(6).updateInterval(2));
+	public static final EntityType<Jellyfish> LIONS_MANE_JELLYFISH = register("lions_mane_jellyfish", EntityType.Builder.<Jellyfish>of(Jellyfish::new, MobCategory.MISC).sized(1.2f, 1.6f).eyeHeight(0.96f).clientTrackingRange(8).updateInterval(2));
+	public static final EntityType<Jellyfish> NIGHT_LIGHT_JELLYFISH = register("night_light_jellyfish", EntityType.Builder.<Jellyfish>of(Jellyfish::new, MobCategory.MISC).sized(0.4f, 0.5f).eyeHeight(0.30f).clientTrackingRange(6).updateInterval(2));
+	public static final EntityType<Seahorse> SEAHORSE = register("seahorse", EntityType.Builder.<Seahorse>of(Seahorse::new, MobCategory.MISC).sized(0.4f, 0.8f).eyeHeight(0.48f).clientTrackingRange(6).updateInterval(2).noLootTable());
 	public static final EntityType<StorkNest> STORK_NEST = register("stork_nest", EntityType.Builder.<StorkNest>of(StorkNest::new, MobCategory.MISC).sized(1.5f, (float) StorkNest.HIGH).clientTrackingRange(10).updateInterval(40));
 
 	static final java.util.Set<EntityType<?>> COLD = java.util.Set.of(MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL);
@@ -78,6 +93,21 @@ public final class WildAnimals {
 		animal(SWAN, Swan.attributes());
 		animal(HERON, Heron.attributes());
 		animal(KINGFISHER, Kingfisher.attributes());
+		animal(HUMPBACK_WHALE, Whale.attributes(80));
+		animal(BLUE_WHALE, Whale.attributes(120));
+		animal(SPERM_WHALE, Whale.attributes(100));
+		animal(ORCA, Whale.attributes(50));
+		animal(GREAT_WHITE_SHARK, Shark.attributes(40, 6));
+		animal(HAMMERHEAD_SHARK, Shark.attributes(30, 4));
+		animal(REEF_SHARK, Shark.attributes(14, 2));
+		animal(WHALE_SHARK, Shark.attributes(80, 1));
+		animal(MANTA_RAY, Ray.attributes(24));
+		animal(EAGLE_RAY, Ray.attributes(12));
+		animal(STINGRAY, Ray.attributes(10));
+		animal(MOON_JELLYFISH, Jellyfish.attributes(4));
+		animal(LIONS_MANE_JELLYFISH, Jellyfish.attributes(10));
+		animal(NIGHT_LIGHT_JELLYFISH, Jellyfish.attributes(4));
+		animal(SEAHORSE, Seahorse.attributes());
 		ServerTickEvents.END_LEVEL_TICK.register(WildSpawns::tick);
 	}
 
@@ -88,9 +118,13 @@ public final class WildAnimals {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(egg));
 	}
 
+	/** Those of the land, the air and the rivers, and those of the sea. */
+	static final List<EntityType<? extends WildAnimal>> LAND = List.of(DEER, BEAR, SQUIRREL, HEDGEHOG, SONGBIRD, WILD_GOOSE, BARN_OWL, STORK, MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL,
+		CROCODILE, OTTER, BEAVER, DUCK, SWAN, HERON, KINGFISHER), SEA = List.of(HUMPBACK_WHALE, BLUE_WHALE, SPERM_WHALE, ORCA, GREAT_WHITE_SHARK, HAMMERHEAD_SHARK, REEF_SHARK, WHALE_SHARK,
+		MANTA_RAY, EAGLE_RAY, STINGRAY, MOON_JELLYFISH, LIONS_MANE_JELLYFISH, NIGHT_LIGHT_JELLYFISH, SEAHORSE);
+
 	public static List<EntityType<? extends WildAnimal>> all() {
-		return List.of(DEER, BEAR, SQUIRREL, HEDGEHOG, SONGBIRD, WILD_GOOSE, BARN_OWL, STORK, MOOSE, PENGUIN, SEAL, PUFFIN, ARCTIC_HARE, SNOWY_OWL,
-			CROCODILE, OTTER, BEAVER, DUCK, SWAN, HERON, KINGFISHER);
+		return java.util.stream.Stream.concat(LAND.stream(), SEA.stream()).toList();
 	}
 
 	/** Runs, or rides something that does. */

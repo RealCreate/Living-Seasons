@@ -1619,6 +1619,161 @@
     ],
     "subtitle": "subtitles.livingseasons.wild.kingfisher.call"
   },
+  "wild.humpback.song": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/humpback_song1",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song2",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song3",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song4",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song5",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song6",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "livingseasons:wild/humpback_song7",
+        "volume": 0.8,
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.humpback.song"
+  },
+  "wild.blue_whale.song": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/blue_whale_song1",
+        "volume": 0.9,
+        "attenuation_distance": 112
+      },
+      {
+        "name": "livingseasons:wild/blue_whale_song2",
+        "volume": 0.9,
+        "attenuation_distance": 112
+      },
+      {
+        "name": "livingseasons:wild/blue_whale_song3",
+        "volume": 0.9,
+        "attenuation_distance": 112
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.blue_whale.song"
+  },
+  "wild.sperm_whale.click": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/sperm_whale_click1",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild/sperm_whale_click2",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild/sperm_whale_click3",
+        "volume": 0.7,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.sperm_whale.click"
+  },
+  "wild.orca.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/orca_call1",
+        "volume": 0.55,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "livingseasons:wild/orca_call2",
+        "volume": 0.55,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "livingseasons:wild/orca_call3",
+        "volume": 0.55,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.orca.call"
+  },
+  "wild.orca.blow": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/orca_blow1",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "livingseasons:wild/orca_blow2",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "livingseasons:wild/orca_blow3",
+        "volume": 0.6,
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.orca.blow"
+  },
+  "wild.whale.blow": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/whale_blow1",
+        "volume": 0.9,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "livingseasons:wild/whale_blow2",
+        "volume": 0.9,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "livingseasons:wild/whale_blow3",
+        "volume": 0.9,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.whale.blow"
+  },
+  "wild.whale.splash": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild/whale_splash1",
+        "volume": 0.9,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "livingseasons:wild/whale_splash2",
+        "volume": 0.9,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild.whale.splash"
+  },
   "wild.leaves": {
     "sounds": [
       {

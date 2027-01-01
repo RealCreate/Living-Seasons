@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/moon_jellyfish","display":{"icon":{"id":"minecraft:saddle"},"title":"Too Small to Ride","description":"Watch a seahorse through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
