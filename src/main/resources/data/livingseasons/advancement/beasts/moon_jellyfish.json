@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/dolphin","display":{"icon":{"id":"minecraft:light_blue_stained_glass"},"title":"No Brain, No Worries","description":"Watch a moon jellyfish through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

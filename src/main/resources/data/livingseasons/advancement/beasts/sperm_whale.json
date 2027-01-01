@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/blue_whale","display":{"icon":{"id":"minecraft:ink_sac"},"title":"Call Me Ishmael","description":"Watch a sperm whale through a spyglass","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

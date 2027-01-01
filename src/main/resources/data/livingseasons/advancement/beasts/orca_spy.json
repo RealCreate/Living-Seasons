@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/orca","display":{"icon":{"id":"minecraft:spyglass"},"title":"No, You Look at Me","description":"See an orca look around with its head out of the water","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

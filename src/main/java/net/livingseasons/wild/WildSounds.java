@@ -23,6 +23,8 @@ public final class WildSounds {
 	public static final SoundEvent DUCK_QUACK = sound("duck.quack", 36), DUCK_WHISTLE = sound("duck.whistle", 32), DUCKLING_PEEP = sound("duckling.peep", 16);
 	public static final SoundEvent SWAN_TRUMPET = sound("swan.trumpet", 72), SWAN_HISS = sound("swan.hiss", 20), SWAN_WINGS = sound("swan.wings", 32);
 	public static final SoundEvent HERON_CROAK = sound("heron.croak", 56), KINGFISHER_CALL = sound("kingfisher.call", 40);
+	public static final SoundEvent HUMPBACK_SONG = sound("humpback.song", 96), BLUE_WHALE_SONG = sound("blue_whale.song", 112), SPERM_WHALE_CLICK = sound("sperm_whale.click", 64);
+	public static final SoundEvent ORCA_CALL = sound("orca.call", 72), ORCA_BLOW = sound("orca.blow", 40), WHALE_BLOW = sound("whale.blow", 72), WHALE_SPLASH = sound("whale.splash", 72);
 	public static final SoundEvent LEAVES = sound("leaves", 12);
 
 	private WildSounds() {

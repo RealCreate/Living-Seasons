@@ -258,7 +258,7 @@ final class DrakeLife {
 			Mossback moss = (Mossback) drake;
 			moss.won(p);
 			moss.setOrderedToSit(true);
-			for (String season : List.of("spring", "summer", "autumn", "winter")) {
+			for (String season : List.of("spring", "summer", "fall", "winter")) {
 				var loot = p.level().getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.livingseasons.LivingSeasons.id("gameplay/mossback_garden/" + season)));
 				check(loot != net.minecraft.world.level.storage.loot.LootTable.EMPTY, "nothing grows in " + season);
 			}

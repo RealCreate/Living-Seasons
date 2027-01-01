@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/met","display":{"icon":{"id":"minecraft:moss_block"},"title":"The Hill Has Opinions","description":"Win the trust of a mossback","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

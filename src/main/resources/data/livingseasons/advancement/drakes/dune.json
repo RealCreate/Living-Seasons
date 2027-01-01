@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/met","display":{"icon":{"id":"minecraft:melon_slice"},"title":"Will Race for Melon","description":"Win the trust of a dunestrider","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/dolphin","display":{"icon":{"id":"minecraft:tube_coral"},"title":"Small Shark, Big Reef","description":"Watch a reef shark through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}
