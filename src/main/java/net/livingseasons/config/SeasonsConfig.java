@@ -63,6 +63,8 @@ public final class SeasonsConfig {
 	public boolean seasonalAnimals = true;
 	/** Deer, bears, squirrels, hedgehogs, songbirds, geese, owls and storks. They have a limit of their own, so that farms stay as they are. */
 	public boolean wildAnimals = true;
+	/** Dragons that live in the wild, each in its own land. Seldom more than one near you, and they have a limit of their own. */
+	public boolean wildDragons = true;
 	/** Desert bloom, savanna water holes, jungle monsoon mud, mushrooms, badlands snow. */
 	public boolean biomeEvents = true;
 	/** Seasonal mobs: winter wolf packs and undead, fall spiders and slimes, summer dolphins, turtles and salmon. */

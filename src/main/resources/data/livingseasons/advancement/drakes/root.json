@@ -1,0 +1,17 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:saddle"
+		},
+		"title": "Born Wild",
+		"description": "Nobody hatched these. Ask nicely.",
+		"background": "minecraft:block/mossy_cobblestone",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"open": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

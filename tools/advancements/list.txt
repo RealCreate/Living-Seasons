@@ -765,6 +765,22 @@ saddle_friend | saddle_own | bow | goal | Eyes in the Back | Have a companion ri
 saddle_all | saddle_dyed | livingseasons:voidforged_dragon_saddle | challenge | A Saddle for Every Mood | Put all four dragon saddles on a dragon | kinds/dragon_saddle x 4 | diamond x 8
 wings_done | seven_flown | dragon_egg | challenge | The Dragons Know Your Name | Finish every other page of this chapter | chapter | netherite_block x 2
 
+@ drakes | Born Wild | Nobody hatched these. Ask nicely. | saddle | mossy_cobblestone
+met | - | wheat | goal | Strictly No Sudden Moves | Win the trust of a wild dragon | wild_dragon | cooked_beef x 16
+gale | met | feather | goal | Someone Else's Kite | Win the trust of a galewing | wild_dragon/galewing | salmon x 16
+rime | met | snowball | goal | It Blinked First | Win the trust of a rimefeather | wild_dragon/rimefeather | rabbit x 16
+dune | met | melon_slice | goal | Will Race for Melon | Win the trust of a dunestrider | wild_dragon/dunestrider | melon_slice x 32
+moss | met | moss_block | goal | The Hill Has Opinions | Win the trust of a mossback | wild_dragon/mossback | glow_berries x 32
+beaten | met | iron_sword | goal | It Started the Argument | Beat an ashmane in its own land | wild_dragon_beaten/ashmane | golden_apple x 2
+ash | beaten | magma_cream | challenge | No Hard Feelings | Win the trust of an ashmane | wild_dragon/ashmane | diamond x 6
+five | ash | golden_carrot | challenge | Five for the Saddle | Win the trust of five kinds of wild dragon | kinds/wild_dragon x 5 | netherite_ingot x 2
+rare | met | amethyst_shard | challenge | One in Twenty | Win the trust of a wild dragon in its rarest colors | wild_dragon_rare | diamond_block x 2
+ride_gale | gale | wind_charge | goal | Ahead of the Weather | Ride 5,000 blocks on a galewing | wild_dragon_ride/galewing x 5000 | firework_rocket x 32
+ride_dune | dune | sand | goal | Look, No Wings | Ride 5,000 blocks on a dunestrider | wild_dragon_ride/dunestrider x 5000 | golden_carrot x 16
+garden | moss | shears | goal | Please Hold Still, Garden | Cut the garden on the back of a mossback | mossback_garden | bone_meal x 32
+garden_year | garden | flowering_azalea | challenge | The Gardener's Year | Cut the garden of a mossback in every season | mossback_garden/spring, mossback_garden/summer, mossback_garden/fall, mossback_garden/winter | diamond x 8
+drakes_done | five | dragon_head | challenge | One of the Wild Ones | Finish every other page of this chapter | chapter | netherite_ingot x 4
+
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
 disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox
 disc_five | disc | music_disc_blocks | goal | Tavern Repertoire | Find 5 different music discs | kinds/disc x 5 | note_block x 8 + emerald x 8

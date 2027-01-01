@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Build;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.DragonKind;
 import net.livingseasons.dragon.Gesture;
@@ -36,8 +37,6 @@ import java.util.Set;
 /** The shape of a dragon and how it moves. The shape comes from tools/dragon/build_dragon.py, which paints the textures too. */
 public class DragonModel extends EntityModel<DragonRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(LivingSeasons.id("dragon"), "main");
-	private static final int TEXTURE_WIDTH = 256;
-	private static final int TEXTURE_HEIGHT = 144;
 	/** The horns and the tail end of every kind. The names are the beginnings of bones. */
 	private static final Map<DragonKind, String[]> FINERY = Map.of(
 		DragonKind.VOID, new String[]{"swept", "tail_spade"},
@@ -58,7 +57,13 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	/** As many as the shape has: the elder dragon's are longer. */
 	protected final ModelPart[] neck;
 	protected final ModelPart[] tail;
-	private final Side[] sides = new Side[2];
+	/** None for one without wings. The legs: hind left and right, and front left and right if it walks on four. */
+	private final Wing[] wings;
+	private final Leg[] legs;
+	private final Sculpture sculpture;
+	protected final Membrane[] skins;
+	protected final Build build;
+	protected final Rest rest;
 	private final Map<String, ModelPart> finery = new HashMap<>();
 
 	/** A wing, and how it is held. */
@@ -87,32 +92,59 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		}
 	}
 
-	private static final class Side extends Wing {
-		final ModelPart arm;
-		final ModelPart forearm;
-		final ModelPart hand;
-		final ModelPart thigh;
-		final ModelPart shin;
-		final ModelPart foot;
+	/** A leg: shoulder or hip, elbow or knee, and the foot. */
+	private record Leg(ModelPart upper, ModelPart lower, ModelPart foot, float sign) {
+		static Leg of(ModelPart body, String upper, String lower, String foot, int side) {
+			String end = side == 0 ? "_left" : "_right";
+			ModelPart a = body.getChild(upper + end), b = a.getChild(lower + end);
+			return new Leg(a, b, b.getChild(foot + end), side == 0 ? 1 : -1);
+		}
+	}
 
-		Side(ModelPart body, String side, float sign, Membrane skin) {
-			super(body, "", side, sign, skin);
-			arm = body.getChild("arm_" + side);
-			forearm = arm.getChild("forearm_" + side);
-			hand = forearm.getChild("hand_" + side);
-			thigh = body.getChild("thigh_" + side);
-			shin = thigh.getChild("shin_" + side);
-			foot = shin.getChild("foot_" + side);
+	/** How it holds itself when it does nothing: turns of the neck on the ground, low at a walk, and in the air, of the head, and of the tail. And the sizes that are needed to keep it out of the ground. */
+	protected record Rest(float[] neck, float[] stalk, float[] neckFly, float head, float headStalk, float[] tail, Vector3f mouth, float[][] chin, float[] neckThick, float[] tailThick, float tailTip, float tailEnd) {
+		static final Rest HATCHED = new Rest(new float[]{-0.55f, -0.45f, -0.05f, 0.35f, 0.45f}, new float[]{-0.06f, -0.24f, -0.12f, 0.14f, 0.2f}, new float[]{-0.12f, -0.1f, 0.02f, 0.08f, 0.1f}, 0.28f, 0.12f,
+			new float[]{-0.24f, -0.12f, 0.04f, 0.1f, 0.12f, 0.06f, 0.03f, 0.01f}, new Vector3f(0, 2, -17), new float[][]{{-3, 2, -15}, {3, 2, -15}, {-4, 3, -5}, {4, 3, -5}, {-4, 3, 1}, {4, 3, 1}},
+			new float[]{6.5f, 5}, new float[]{6.5f, 2.5f}, 18, 2);
+
+		/** Reads what tools/dragon/build_species.py has written. */
+		static Rest read(String file) {
+			JsonObject r = shape(file).getAsJsonObject().getAsJsonObject("rest");
+			float[] neck = floats(r.getAsJsonArray("neck")), stalk = neck.clone(), mouth = floats(r.getAsJsonArray("mouth"));
+			for (int i = 0; i < stalk.length; i++) {
+				stalk[i] *= 0.5f;
+			}
+			float[][] chin = new float[r.getAsJsonArray("chin").size()][];
+			for (int i = 0; i < chin.length; i++) {
+				chin[i] = floats(r.getAsJsonArray("chin").get(i).getAsJsonArray());
+			}
+			float head = r.get("head").getAsFloat();
+			return new Rest(neck, stalk, floats(r.getAsJsonArray("neck_fly")), head, head * 0.5f, floats(r.getAsJsonArray("tail")), new Vector3f(mouth[0], mouth[1], mouth[2]), chin,
+				floats(r.getAsJsonArray("neck_thick")), floats(r.getAsJsonArray("tail_thick")), r.get("tail_tip").getAsFloat(), r.get("tail_end").getAsFloat());
 		}
 	}
 
 	public DragonModel(ModelPart root) {
-		this(root, skins("model", TEXTURE_WIDTH, TEXTURE_HEIGHT, ""));
+		this(root, "model", "");
 	}
 
-	/** The skins of the wings are not part of any bone, because each of them hangs on several. */
-	protected DragonModel(ModelPart root, Membrane[] skins) {
-		super(new ModelPart(List.of(skins), Map.of("body", root.getChild("body"))));
+	/** tags: one for each pair of wings. */
+	protected DragonModel(ModelPart root, String file, String... tags) {
+		this(root, skins(file, size(file)[0], size(file)[1], tags), sculpture(file, root), Build.HATCHED, Rest.HATCHED);
+	}
+
+	/** The skins of the wings are not part of any bone, because each of them hangs on several. So is the round skin of the rest. */
+	protected DragonModel(ModelPart root, Membrane[] skins, Sculpture sculpture, Build build, Rest rest) {
+		super(new ModelPart(cubes(skins, sculpture), Map.of("body", root.getChild("body"))));
+		this.sculpture = sculpture;
+		this.skins = skins;
+		if (sculpture.ribs) {
+			for (Membrane skin : skins) {
+				skin.ribs = true;
+			}
+		}
+		this.build = build;
+		this.rest = rest;
 		body = root.getChild("body");
 		saddle = body.getChild("saddle");
 		ridge = body.hasChild("ridge") ? body.getChild("ridge") : null;
@@ -122,8 +154,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		jaw = head.getChild("jaw");
 		lids[0] = head.getChild("lid_left");
 		lids[1] = head.getChild("lid_right");
-		sides[0] = new Side(body, "left", 1, skins[0]);
-		sides[1] = new Side(body, "right", -1, skins[1]);
+		wings = skins.length == 0 ? new Wing[0] : new Wing[]{new Wing(body, "", "left", 1, skins[0]), new Wing(body, "", "right", -1, skins[1])};
+		legs = new Leg[build.legs()];
+		for (int i = 0; i < legs.length; i++) {
+			legs[i] = i < 2 ? Leg.of(body, "thigh", "shin", "foot", i) : Leg.of(body, "arm", "forearm", "hand", i - 2);
+		}
 		for (String name : new String[]{"swept_left", "swept_right", "crown_left", "crown_right", "crown_side_left", "crown_side_right", "crown_top_left", "crown_top_right",
 			"antler_left", "antler_right", "ram_left", "ram_right", "fin_left", "fin_right", "fin_top"}) {
 			if (head.hasChild(name)) {
@@ -137,6 +172,12 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		}
 	}
 
+	private static List<ModelPart.Cube> cubes(Membrane[] skins, Sculpture sculpture) {
+		List<ModelPart.Cube> cubes = new ArrayList<>(List.of(skins));
+		cubes.add(sculpture);
+		return cubes;
+	}
+
 	/** Bones that hang one on the other: neck1, neck2 and so on. */
 	protected static ModelPart[] chain(ModelPart from, String name) {
 		List<ModelPart> found = new ArrayList<>();
@@ -148,10 +189,14 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	public static LayerDefinition create() {
-		return create("model", TEXTURE_WIDTH, TEXTURE_HEIGHT);
+		return create("model");
 	}
 
-	/** Reads a shape. It is not part of the resource packs, because the bones have to be the ones that this class moves. */
+	/** The bones of a dragon, for a texture of the size that its skin needs. */
+	protected static LayerDefinition create(String file) {
+		return create(file, size(file)[0], size(file)[1]);
+	}
+
 	/** Reads a shape that one of the tools in tools/dragon has written, whatever it belongs to. */
 	public static LayerDefinition create(String file, int width, int height) {
 		MeshDefinition mesh = new MeshDefinition();
@@ -206,9 +251,27 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		return skins.toArray(Membrane[]::new);
 	}
 
-	private static JsonArray read(String file) {
+	/** The bones of a shape. It is not part of the resource packs, because they have to be the ones that this class moves. */
+	static JsonArray read(String file) {
+		JsonElement shape = shape(file);
+		return shape.isJsonArray() ? shape.getAsJsonArray() : shape.getAsJsonObject().getAsJsonArray("bones");
+	}
+
+	/** The round skin that belongs to a shape. */
+	protected static Sculpture sculpture(String file, ModelPart root) {
+		int[] size = size(file);
+		return new Sculpture(shape(file + "_skin").getAsJsonObject(), read(file), root, size[0], size[1]);
+	}
+
+	/** The size of the texture of a dragon. */
+	static int[] size(String file) {
+		float[] size = floats(shape(file + "_skin").getAsJsonObject().getAsJsonArray("size"));
+		return new int[]{(int) size[0], (int) size[1]};
+	}
+
+	private static JsonElement shape(String file) {
 		try (InputStream in = DragonModel.class.getResourceAsStream("/assets/livingseasons/dragon/" + file + ".json")) {
-			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonArray();
+			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 		} catch (IOException e) {
 			throw new IllegalStateException("The shape of the dragon is missing from the mod's file", e);
 		}
@@ -262,6 +325,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		super.setupAnim(s);
 		pose(s);
 		skins(s);
+		sculpture.follow();
 	}
 
 	private static final float[] NOT_DUCKED = new float[5];
@@ -273,7 +337,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 
 	/** The skins of the wings, once the bones are in their places. */
 	protected void skins(DragonRenderState s) {
-		for (Side side : sides) {
+		for (Wing side : wings) {
 			stretch(side, Mth.smoothstep(s.air), Dragon.swing(s.wing), s.beat, 0.8f, 1);
 		}
 	}
@@ -291,7 +355,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			part.translateAndRotate(stack);
 		}
 		head.translateAndRotate(stack);
-		Vector3f at = stack.last().pose().transformPosition(0, 2 / 16f, -17 / 16f, new Vector3f());
+		Vector3f at = stack.last().pose().transformPosition(rest.mouth.x / 16, rest.mouth.y / 16, rest.mouth.z / 16, new Vector3f());
 		stack.popPose();
 		return at;
 	}
@@ -322,7 +386,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float prowl = Math.max(gait, low) * (1 - s.jaw * (1 - low)) * (1 - 0.6f * s.childish);
 
 		// The body rises against the beat of the wings, and lies down when it sits. Walking it sinks onto each front foot and leans over to the side that carries it.
-		body.y += air * Dragon.dip(beat) * power + sit * 12 - ground * breath * 0.25f + ground * Dragon.CROUCH + gait * (0.6f + (0.9f + haste) * Mth.cos(2 * turn - 4.1f));
+		body.y += air * Dragon.dip(beat) * power + sit * build.lies() - ground * breath * 0.25f + ground * build.crouch() + gait * (0.6f + (0.9f + haste) * Mth.cos(2 * turn - 4.1f));
 		body.x += gait * 1.4f * Mth.cos(turn - 2.9f);
 		body.xRot += gait * (0.03f + 0.05f * haste * Mth.sin(2 * turn));
 		body.yRot += gait * 0.07f * Mth.cos(turn - 1.57f);
@@ -330,57 +394,65 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 
 		// On its haunches it sits up like a dog. And on a slope the body lies along the ground.
 		float slope = s.slope * ground;
-		body.y += haunch * 8 + s.sink * ground;
-		body.xRot -= haunch * 0.55f + slope;
+		body.y += haunch * build.sits() + s.sink * ground;
+		body.xRot -= haunch * 0.55f + slope + build.stance() * (1 - haunch) * (1 - sit) * ground;
 		body.zRot -= s.lean * ground;
+		body.xRot -= s.rear * 0.3f;
+		body.y -= s.rear * 2;
 
 		// Neck: an S on the ground, low and reaching ahead at a walk, stretched out in the air.
-		float[] stand = {-0.55f, -0.45f, -0.05f, 0.35f, 0.45f};
-		float[] stalk = {-0.06f, -0.24f, -0.12f, 0.14f, 0.2f};
-		float[] fly = {-0.12f, -0.1f, 0.02f, 0.08f, 0.1f};
 		float yaw = s.yRot * Mth.DEG_TO_RAD * mix(air, 1, 0.6f) * (1 - doze);
 		float nod = s.xRot * Mth.DEG_TO_RAD * mix(air, 1, 0.3f) * (1 - doze);
 		// Asleep the neck lies on the ground, with the head at its side.
-		float[] rest = {0.27f, 0.1f, -0.04f, -0.16f, -0.17f};
+		float[] asleep = {0.27f, 0.1f, -0.04f, -0.16f, -0.17f};
 		// The neck makes up for most of the turns of the body, so that the head at its end swings only a little.
 		float held = body.yRot * 0.6f;
 		float swayed = body.yRot - held;
 		float bowed = 0;
+		int first = Math.clamp(neck.length * 2 / 5, 1, 2);
 		for (int i = 0; i < neck.length; i++) {
 			float wave = Mth.sin(time * 0.05f - i * 0.6f) * 0.025f + air * Mth.sin(beat - i * 0.5f) * 0.05f * power;
 			float weave = gait * 0.2f / neck.length * Mth.sin(turn - 1.2f - i * 0.75f);
 			float bow = gait * 0.04f * Mth.cos(2 * turn - 4.6f - i * 0.5f);
 			swayed += weave;
 			bowed += bow;
-			float up = Mth.lerp(prowl, share(stand, i, neck.length), share(stalk, i, neck.length));
+			float up = Mth.lerp(prowl, share(rest.neck, i, neck.length), share(rest.stalk, i, neck.length));
 			// While it sits or stands uphill the neck makes up for the turn of the body.
-			up += sit * (i < 2 ? 0.28f : -0.08f) + (i < 2 ? haunch * 0.27f : 0) + slope * 0.7f / neck.length;
-			up = Mth.lerp(doze, up, share(rest, i, neck.length));
+			up += sit * (i < first ? 0.28f : -0.08f) + (i < first ? haunch * 0.27f : 0) + slope * 0.7f / neck.length;
+			up = Mth.lerp(doze, up, share(asleep, i, neck.length));
 			// Before the eyes of its rider it holds its head lower, or they would see nothing else.
 			float duck = share(ducked(s), i, neck.length);
-			add(neck[i], duck + mix(air, up, share(fly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave - (i == 0 ? held : 0) + doze * 1.6f / neck.length, 0);
+			add(neck[i], duck + mix(air, up, share(rest.neckFly, i, neck.length)) + (wave + bow) * (1 - doze) + nod * 0.08f, yaw * 0.65f / neck.length + weave - (i == 0 ? held : 0) + doze * 1.6f / neck.length, 0);
 		}
 		level(neck, body.xRot);
 		// The head keeps its eyes on the way while the neck moves under it.
-		add(head, mix(air, Mth.lerp(doze, Mth.lerp(prowl, 0.28f, 0.12f) - sit * 0.25f, 0), 0.02f) + nod * 0.6f - s.jaw * 0.18f - bowed * 0.8f, yaw * 0.35f - swayed * 0.8f, -body.zRot * 0.8f * (1 - doze));
+		add(head, mix(air, Mth.lerp(doze, Mth.lerp(prowl, rest.head, rest.headStalk) - sit * 0.25f, 0), 0.02f) + nod * 0.6f - s.jaw * 0.18f - bowed * 0.8f, yaw * 0.35f - swayed * 0.8f, -body.zRot * 0.8f * (1 - doze));
 		jaw.xRot += (0.06f + breath * 0.02f) * (1 - doze) + s.jaw * 0.6f;
 
 		// Tail: a wave runs down it when it walks, it trails when it flies, and curls round when it sits.
-		float[] hang = {-0.24f, -0.12f, 0.04f, 0.1f, 0.12f, 0.06f, 0.03f, 0.01f};
 		float[] lie = {0.35f, 0.1f, -0.15f, -0.3f, 0, 0, 0, 0};
 		for (int i = 0; i < tail.length; i++) {
 			float sway = Mth.sin(time * 0.045f - i * 0.45f) * (0.05f + 0.012f * i) * (1 - 0.7f * gait) + Mth.sin(turn - 2 - i * 0.6f) * (0.1f + 0.012f * i) * gait;
 			float whip = Mth.sin(beat - 0.9f - i * 0.55f) * 0.055f * power * air;
-			add(tail[i], mix(air, share(hang, i, tail.length) * (1 - sit) * (1 - haunch) * (1 - 0.6f * haste * gait) - sit * share(lie, i, tail.length), 0) + whip + (i == 1 ? haunch * 0.5f : 0) + (i == 0 ? slope * 0.35f : 0), sway * (1 - 0.8f * doze) + sit * 0.3f * (1 + 0.35f * doze) + haunch * 0.24f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, i == 0 ? -body.zRot * 0.7f : 0);
+			add(tail[i], mix(air, share(rest.tail, i, tail.length) * (1 - sit) * (1 - haunch) * (1 - 0.6f * haste * gait) - sit * share(lie, i, tail.length), 0) + whip + (i == 1 ? haunch * 0.5f : 0) + (i == 0 ? slope * 0.35f : 0), sway * (1 - 0.8f * doze) + sit * 0.3f * (1 + 0.35f * doze) + haunch * 0.24f - air * s.roll * Mth.DEG_TO_RAD * 0.12f, i == 0 ? -body.zRot * 0.7f : 0);
 		}
 		level(tail, body.xRot);
 
-		for (Side side : sides) {
-			front(side, s, air, sit, haunch, gait, beat, power);
-			hind(side, s, air, sit, haunch, gait, beat, power);
-			wings(side, FOLDED, air, beat, power, time, breath);
+		for (int i = 0; i < legs.length; i++) {
+			if (i < 2) {
+				hind(legs[i], i, s, air, sit, haunch, gait, beat, power);
+			} else {
+				front(legs[i], i, s, air, sit, haunch, gait, beat, power);
+			}
+		}
+		for (int i = 0; i < wings.length; i++) {
+			Wing side = wings[i];
+			wings(side, folded(), air, beat, power, time, breath);
 			// The folded wings ride on the shoulders.
-			side.wing.y += (side.arm.y - side.arm.getInitialPose().y()) * 0.6f;
+			if (legs.length == 4) {
+				ModelPart arm = legs[2 + i].upper;
+				side.wing.y += (arm.y - arm.getInitialPose().y()) * 0.6f;
+			}
 			side.wing.zRot += side.sign * gait * 0.07f * Mth.sin(turn - (side.sign > 0 ? 0 : Mth.PI));
 		}
 		childish(s.childish);
@@ -388,8 +460,8 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		if (s.gesture == Gesture.SHUFFLE || s.gesture == Gesture.STRETCH) {
 			// The folded wings are lifted. When it stretches they open halfway.
 			float on = Mth.sin(Mth.PI * s.gestureAt) * ground;
-			for (int i = 0; i < 2; i++) {
-				lift(sides[i], s.gesture == Gesture.STRETCH ? on * 0.55f : on * 0.16f * (0.7f + 0.3f * Mth.sin(s.gestureAt * 25)));
+			for (int i = 0; i < wings.length; i++) {
+				lift(wings[i], s.gesture == Gesture.STRETCH ? on * 0.55f : on * 0.16f * (0.7f + 0.3f * Mth.sin(s.gestureAt * 25)));
 			}
 		}
 		rise(s, ground);
@@ -400,15 +472,13 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	/** The lowest corners of the jaw, in its own place. */
-	private static final float[][] CHIN = {{-3, 2, -15}, {3, 2, -15}, {-4, 3, -5}, {4, 3, -5}, {-4, 3, 1}, {4, 3, 1}};
-
 	protected float[][] chin() {
-		return CHIN;
+		return rest.chin;
 	}
 
 	/** How long the last bone of the tail is, with what it ends in. */
 	protected float tailTip() {
-		return 18;
+		return rest.tailTip;
 	}
 
 	/** How far the end of the tail reaches down. */
@@ -476,7 +546,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			float turn = 0, deep = 0, far = 0;
 			for (int i = 1; i <= bones; i++) {
 				far += across(at[i - 1], at[i]);
-				float thick = Mth.lerp(i / (float) bones, 6.5f, 5);
+				float thick = Mth.lerp(i / (float) bones, rest.neckThick[0], rest.neckThick[1]);
 				float in = at[i].y + thick - floor(s.before, far);
 				float reach = reach(at, i);
 				if (in > 0.05f && in / reach > turn) {
@@ -530,7 +600,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 			float turn = 0, far = 0;
 			for (int i = 1; i <= tail.length; i++) {
 				far += across(at[i - 1], at[i]);
-				float thick = i == tail.length ? tailEnd(s) : Mth.lerp(i / (float) tail.length, 6.5f, 2.5f);
+				float thick = i == tail.length ? tailEnd(s) : Mth.lerp(i / (float) tail.length, rest.tailThick[0], rest.tailThick[1]);
 				float in = at[i].y + thick - floor(s.behind, far);
 				float reach = reach(at, i);
 				if (in > 0.05f && in / reach > turn) {
@@ -659,10 +729,10 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	private record Foot(float back, float up, float toes) {
 	}
 
-	private static Foot step(DragonRenderState s, int leg, float gait) {
+	private Foot step(DragonRenderState s, int leg, float gait) {
 		float on = Mth.positiveModulo(s.stride + Dragon.legPhase(leg, s.haste), 1);
 		float footing = Dragon.footing(s.haste);
-		float reach = Dragon.strideLength(s.haste) * footing / 2 * s.ahead * gait;
+		float reach = Dragon.strideLength(s.haste) * build.stride() * footing / 2 * s.ahead * gait;
 		if (on < footing) {
 			// It stands still on the ground, and the body goes over it. In the end the heel comes up.
 			float t = on / footing;
@@ -671,36 +741,35 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		// Quickly up, ahead in a bow, and heavily down.
 		float t = (on - footing) / (1 - footing);
 		float toes = t < 0.3f ? Mth.lerp(t / 0.3f, 0.5f, 0.95f) : t < 0.85f ? Mth.lerp(Mth.smoothstep((t - 0.3f) / 0.55f), 0.95f, -0.25f) : Mth.lerp((t - 0.85f) / 0.15f, -0.25f, 0);
-		return new Foot(Mth.lerp(Mth.smoothstep(t), reach, -reach), gait * (6.5f + 2 * s.haste) * Mth.sin(Mth.PI * (float) Math.pow(t, 0.85)), gait * toes);
+		return new Foot(Mth.lerp(Mth.smoothstep(t), reach, -reach), gait * build.stride() * (6.5f + 2 * s.haste) * Mth.sin(Mth.PI * (float) Math.pow(t, 0.85)), gait * toes);
 	}
 
 	/** The height of the ground, and of the ankle above it, in the model. */
 	private static final float GROUND = 24;
-	private static final float ANKLE = 2;
 
 	/** The upper wing on the left (0) or on the right (1). */
 	protected Wing upper(int side) {
-		return sides[side];
+		return wings[side];
 	}
 
-	private void front(Side side, DragonRenderState s, float air, float sit, float haunch, float gait, float beat, float power) {
-		Foot foot = step(s, side.sign > 0 ? 2 : 3, gait);
+	private void front(Leg side, int leg, DragonRenderState s, float air, float sit, float haunch, float gait, float beat, float power) {
+		Foot step = step(s, leg, gait), foot = s.rear <= 0 ? step : new Foot(step.back, step.up + 11 * s.rear, step.toes + 0.5f * s.rear);
 		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power;
 		float stretch = s.gesture == Gesture.STRETCH ? Mth.smoothstep(Math.clamp(s.gestureAt * 4, 0, 1)) * Mth.smoothstep(Math.clamp((1 - s.gestureAt) * 4, 0, 1)) * (1 - air) : 0;
 		// The shoulder blade goes ahead with the foot, and is pushed up when the leg carries the weight.
-		float reach = Math.max(1, Dragon.strideLength(s.haste) * Dragon.footing(s.haste) / 2);
-		side.arm.z += foot.back / reach * 2;
-		side.arm.y += foot.up * 0.18f - gait * 1.1f * (1 - Math.min(1, Math.abs(foot.back) / reach));
-		bend(side.arm, side.forearm, side.hand, side.sign, s.stand[side.sign > 0 ? 2 : 3], -14.5f - sit * 7 + haunch * 2 + stretch * -7 + foot.back, foot, 1, air,
+		float reach = Math.max(1, Dragon.strideLength(s.haste) * build.stride() * Dragon.footing(s.haste) / 2);
+		side.upper.z += foot.back / reach * 2;
+		side.upper.y += foot.up * 0.18f - gait * 1.1f * (1 - Math.min(1, Math.abs(foot.back) / reach));
+		bend(side.upper, side.lower, side.foot, side.sign, s.stand[leg], -build.front() + (-sit * 7 + haunch * 2 + stretch * -7) * build.stride() + foot.back, foot, 1, air,
 			1.3f + dangle, -1.45f, 1.15f);
 	}
 
-	private void hind(Side side, DragonRenderState s, float air, float sit, float haunch, float gait, float beat, float power) {
-		Foot foot = step(s, side.sign > 0 ? 0 : 1, gait);
+	private void hind(Leg side, int leg, DragonRenderState s, float air, float sit, float haunch, float gait, float beat, float power) {
+		Foot foot = step(s, leg, gait);
 		float dangle = Mth.sin(beat - 0.8f) * 0.08f * power;
-		side.thigh.zRot -= side.sign * (sit * 0.25f + haunch * 0.3f) * (1 - air);
-		side.shin.zRot += side.sign * haunch * 0.3f * (1 - air);
-		bend(side.thigh, side.shin, side.foot, side.sign, s.stand[side.sign > 0 ? 0 : 1], 9 - sit * 5 - haunch * 7 + foot.back, foot, -1, air,
+		side.upper.zRot -= side.sign * (sit * 0.25f + haunch * 0.3f) * (1 - air);
+		side.lower.zRot += side.sign * haunch * 0.3f * (1 - air);
+		bend(side.upper, side.lower, side.foot, side.sign, s.stand[leg], build.hind() - (sit * 5 + haunch * 7) * build.stride() + foot.back, foot, -1, air,
 			0.9f + dangle, 0.7f, 0.45f);
 	}
 
@@ -711,7 +780,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float hipY = body.y + upper.y * cos - upper.z * sin + upper.x * Mth.sin(body.zRot);
 		float hipZ = upper.y * sin + upper.z * cos - upper.x * Mth.sin(body.yRot);
 		// With the toes down the ankle is lifted over them.
-		float toY = GROUND - ANKLE - high * (1 - air) - step.up - 9 * Math.max(0, Mth.sin(step.toes)) - hipY;
+		float toY = GROUND - build.ankle() - high * (1 - air) - step.up - 9 * Math.max(0, Mth.sin(step.toes)) - hipY;
 		float toZ = z - 6 * (1 - Mth.cos(step.toes)) - hipZ;
 		float a = Mth.sqrt(lower.y * lower.y + lower.z * lower.z);
 		float b = Mth.sqrt(foot.y * foot.y + foot.z * foot.z);
@@ -720,7 +789,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		float first = line + knee * (float) Math.acos(Math.clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1));
 		float second = line - knee * (float) Math.acos(Math.clamp((b * b + far * far - a * a) / (2 * b * far), -1, 1));
 		// Lying down, an elbow or a knee would go into the ground. It is put on the ground instead, and the foot in front of it.
-		float room = toY + ANKLE - 3.5f;
+		float room = toY + build.ankle() - 3.5f;
 		if (a * Mth.cos(first) > room) {
 			first = knee * (float) Math.acos(Math.clamp(room / a, -1, 1));
 			second = -knee * (float) Math.acos(Math.clamp((toY - a * Mth.cos(first)) / b, -1, 1));
@@ -734,7 +803,7 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	/** Three turns, for the arm, the middle and the tip of a wing. */
-	private static final class Folded {
+	protected static final class Folded {
 		final Vector3f wing, mid, tip;
 		final Membrane.Fold skin;
 
@@ -768,6 +837,11 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 	/** The lower pair of the elder dragon is folded under the upper one. */
 	private static final Folded FOLDED_LOWER = new Folded(new Vector3f(0.2f, 0.05f, 0.97f), new Vector3f(0.06f, -0.12f, -0.99f), new Vector3f(0.0f, 0.1f, 0.99f),
 		new Membrane.Fold(new Vector3f(0, 0.15f, 1), new Vector3f(0.02f, 0.25f, 0.96f), new Vector3f(0, 0.4f, 0.9f), 0.5f, 0.35f, 0.5f, 0.55f));
+
+	/** How its wings lie when they are folded. */
+	protected Folded folded() {
+		return FOLDED;
+	}
 
 	/** The lower pair of wings. */
 	protected static void lowerWings(Wing side, float air, float beat, float power, float time, float breath) {
@@ -838,11 +912,15 @@ public class DragonModel extends EntityModel<DragonRenderState> {
 		for (ModelPart part : tail) {
 			part.z *= 1 - 0.25f * t;
 		}
-		tail[0].z = 13;
-		neck[0].z = -18;
-		for (Side side : sides) {
+		if (tail.length > 0) {
+			tail[0].z = tail[0].getInitialPose().z();
+		}
+		neck[0].z = neck[0].getInitialPose().z();
+		for (Wing side : wings) {
 			side.wing.xScale = side.wing.zScale = 1 - 0.38f * t;
-			side.arm.xScale = side.arm.zScale = side.thigh.xScale = side.thigh.zScale = 1 + 0.15f * t;
+		}
+		for (Leg leg : legs) {
+			leg.upper.xScale = leg.upper.zScale = 1 + 0.15f * t;
 		}
 		for (Map.Entry<String, ModelPart> e : finery.entrySet()) {
 			if (!e.getKey().startsWith("tail")) {

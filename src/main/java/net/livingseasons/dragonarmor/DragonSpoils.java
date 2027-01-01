@@ -74,7 +74,7 @@ public final class DragonSpoils {
 	private static void rewardFighters() {
 		// Wild dragons of the seven kinds leave some of their own.
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Dragon dragon && !(dragon instanceof ElderDragon) && dragon.isWild() && dragon.level() instanceof ServerLevel level && source.getEntity() instanceof ServerPlayer) {
+			if (entity instanceof Dragon dragon && !(dragon instanceof ElderDragon) && (dragon.isWild() || dragon instanceof net.livingseasons.dragon.Drake drake && drake.isFree()) && dragon.level() instanceof ServerLevel level && source.getEntity() instanceof ServerPlayer) {
 				dragon.spawnAtLocation(level, new ItemStack(DragonArmor.SCALES.get(dragon.kind()), 2 + level.getRandom().nextInt(3)));
 			}
 		});
@@ -163,7 +163,7 @@ public final class DragonSpoils {
 		ServerLevel level = player.level();
 		player.getInventory().placeItemBackInInventory(loose(dragon), Prediction.SERVER_ONLY);
 		Dragoncraft.xp(player, dragon instanceof ElderDragon ? 200 : 40, true);
-		Deeds.event(player, "dragon_brush", dragon instanceof ElderDragon ? "elder" : dragon.kind().getSerializedName(), 1);
+		Deeds.event(player, "dragon_brush", dragon instanceof ElderDragon ? "elder" : dragon instanceof net.livingseasons.dragon.Drake drake ? drake.species().id : dragon.kind().getSerializedName(), 1);
 		level.playSound(null, dragon.blockPosition(), SoundEvents.ARMADILLO_BRUSH, SoundSource.NEUTRAL, 1f, 0.7f);
 		level.playSound(null, dragon.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.2f, 0.7f);
 	}

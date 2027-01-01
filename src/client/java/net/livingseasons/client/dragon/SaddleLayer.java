@@ -2,6 +2,7 @@ package net.livingseasons.client.dragon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Build;
 import net.livingseasons.dragon.DragonSaddle;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -52,6 +53,11 @@ final class SaddleLayer extends RenderLayer<DragonRenderState, DragonModel> {
 		}
 		stack.pushPose();
 		getParentModel().toBody(stack);
+		if (state.build != Build.HATCHED) {
+			// It is made for the hatched ones, so it has to be fitted to others.
+			stack.translate(0, Build.HATCHED.seatUp() - state.build.seatUp(), Build.HATCHED.seatBack() - state.build.seatBack());
+			stack.scale(state.build.wide(), 1, 1);
+		}
 		int overlay = OverlayTexture.NO_OVERLAY;
 		out.order(1).submitModel(model, state, stack, RenderTypes.entityCutout(PLAIN.get(look)), light, overlay, -1, null, state.outlineColor);
 		out.order(1).submitModel(model, state, stack, RenderTypes.entityCutout(CLOTH.get(look)), light, overlay, 0xff000000 | state.cloth, null, state.outlineColor);

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -139,6 +140,10 @@ public final class Dragons {
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(DRAGON, Dragon.createAttributes());
+		for (Species species : Species.values()) {
+			FabricDefaultAttributeRegistry.register(species.type(), Dragon.createAttributes());
+		}
+		ServerTickEvents.END_LEVEL_TICK.register(DrakeSpawns::tick);
 		Elder.init();
 		DragonSpawnEggItem.init();
 		DragonSaddle.init();
@@ -247,7 +252,7 @@ public final class Dragons {
 	 * or hurt it. Growth 1 is a grown one, 3 the largest. Give it loot with {@link Dragon#setLootTable}.
 	 */
 	public static @Nullable Dragon spawnWild(ServerLevel level, Vec3 pos, DragonKind kind, float growth, BlockPos home, int radius) {
-		Dragon dragon = Dragon.make(level, pos, level.getRandom().nextFloat() * 360);
+		Dragon dragon = Dragon.make(DRAGON, level, pos, level.getRandom().nextFloat() * 360);
 		if (dragon == null) {
 			return null;
 		}

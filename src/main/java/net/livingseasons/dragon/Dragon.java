@@ -133,14 +133,14 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	private boolean ownerNear;
 
 	/** Where a goal wants it to fly this tick. */
-	private @Nullable Vec3 course;
-	private double pace;
+	@Nullable Vec3 course;
+	double pace;
 	private int courseAge;
 
 	// The rider's own game: whether it is in the air, and the speed won by diving.
-	private boolean aloft;
+	boolean aloft;
 	private double rush;
-	private int offGround;
+	int offGround;
 	private int hint;
 
 	// What the eye sees. Client only.
@@ -219,6 +219,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		targetSelector.addGoal(4, new DragonGoals.GuardHome(this));
 	}
 
+	/** How it is built, for everything that moves. */
+	public Build build() {
+		return Build.HATCHED;
+	}
+
 	// --- Data ---
 
 	@Override
@@ -291,10 +296,20 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	public void setGrowth(float to) {
-		growth = Math.clamp(to, 0, ANCIENT);
-		if (Math.abs(growth - entityData.get(GROWTH)) >= 0.004f || growth == ANCIENT || growth == 0) {
+		growth = Math.clamp(to, 0, most());
+		if (Math.abs(growth - entityData.get(GROWTH)) >= 0.004f || growth == most() || growth == 0) {
 			entityData.set(GROWTH, growth);
 		}
+		strengthen();
+	}
+
+	/** The growth at which it is as large as it gets. */
+	public float most() {
+		return ANCIENT;
+	}
+
+	/** Gives it the health and the bite for its size. */
+	protected void strengthen() {
 		double health = 20 + 100 * Math.min(growth, 1) + 40 * Math.max(0, growth - 1);
 		var most = getAttribute(Attributes.MAX_HEALTH);
 		if (Math.abs(most.getBaseValue() - health) >= 0.5) {
@@ -380,10 +395,10 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		// Not isSaddled(), which says no for one that has just died.
 		ItemStack saddle = getItemBySlot(EquipmentSlot.SADDLE);
 		return new DragonSoul(kind(), growth, Arrays.stream(tastes).boxed().toList(), Optional.ofNullable(getCustomName()), owner.getUUID(), name, !saddle.isEmpty(),
-			saddle.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(saddle)));
+			saddle.isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.fromNonEmptyStack(saddle)), Optional.empty());
 	}
 
-	void take(DragonSoul soul) {
+	protected void take(DragonSoul soul) {
 		setKind(soul.kind());
 		setGrowth(soul.growth());
 		readTastes(soul.tastes());
@@ -407,7 +422,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 			catchRider(rider);
 		}
 		ejectPassengers();
-		level.sendParticles(new DustParticleOptions(kind().color, 2.5f), getX(), getY(0.5), getZ(), 90, getBbWidth() * 0.7, getBbHeight() * 0.5, getBbWidth() * 0.7, 0);
+		level.sendParticles(new DustParticleOptions(glow(), 2.5f), getX(), getY(0.5), getZ(), 90, getBbWidth() * 0.7, getBbHeight() * 0.5, getBbWidth() * 0.7, 0);
 		level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 40, 0.4, 0.4, 0.4, 0.12);
 		playSound(SoundEvents.ENDER_DRAGON_DEATH, 0.5f, 1.8f);
 		Dragons.giveBack(level.getServer(), soul, getCombatTracker().getDeathMessage());
@@ -425,6 +440,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	@Override
 	public boolean isFood(ItemStack stack) {
 		return stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES) || taste(stack) != null;
+	}
+
+	/** The kind that this food would turn it into. Null for one that stays what it is. */
+	protected @Nullable DragonKind likes(ItemStack stack) {
+		return taste(stack);
 	}
 
 	/** The kind that this food leads to, or null. */
@@ -593,7 +613,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		if (molt > 0) {
 			molt--;
 		} else if (tickCount % 15 == 0) {
-			level.sendParticles(new DustParticleOptions(kind().color, 1.4f), getX(), getY(0.6), getZ(), 3, getBbWidth() * 0.4, getBbHeight() * 0.25, getBbWidth() * 0.4, 0);
+			level.sendParticles(new DustParticleOptions(glow(), 1.4f), getX(), getY(0.6), getZ(), 3, getBbWidth() * 0.4, getBbHeight() * 0.25, getBbWidth() * 0.4, 0);
 			level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.7), getZ(), 1, getBbWidth() * 0.4, getBbHeight() * 0.2, getBbWidth() * 0.4, 0.01);
 		}
 	}
@@ -603,21 +623,21 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		molt = ticks;
 	}
 
-	private InteractionResult say(Player player, String key) {
+	protected InteractionResult say(Player player, String key) {
 		if (player instanceof ServerPlayer server) {
 			server.sendSystemMessage(Component.translatable("livingseasons.dragon." + key, getDisplayName()), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
 
-	private InteractionResult eat(ServerPlayer player, InteractionHand hand, ItemStack stack) {
-		DragonKind taste = taste(stack);
+	protected InteractionResult eat(ServerPlayer player, InteractionHand hand, ItemStack stack) {
+		DragonKind taste = likes(stack);
 		boolean morsel = stack.getItem() instanceof MorselItem;
 		boolean hurt = getHealth() < getMaxHealth();
-		boolean hungry = full <= 0 && growth < ANCIENT;
+		boolean hungry = full <= 0 && growth < most();
 		// A morsel is a treat, there is always room for it.
 		if (!hurt && !hungry && !(morsel && (growth < GROWN || taste != kind()))) {
-			return say(player, growth < ANCIENT ? "full" : "content");
+			return say(player, growth < most() ? "full" : "content");
 		}
 		usePlayerItem(player, hand, stack);
 		float before = getHealth();
@@ -643,11 +663,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	/** Someone who looks after it gives it something. It fills it, heals it and lets it grow like a meal from its owner. */
 	public void tended(ItemStack food) {
 		heal(6 + getMaxHealth() * 0.05f);
-		if (growth < ANCIENT) {
+		if (growth < most()) {
 			full = FULL_TICKS;
 			growBy(0.03f);
 		}
-		DragonKind taste = taste(food);
+		DragonKind taste = likes(food);
 		if (taste != null) {
 			savor(getOwner() instanceof ServerPlayer owner ? owner : null, taste, false);
 		}
@@ -670,7 +690,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		return molt;
 	}
 
-	void jawSnap() {
+	protected void jawSnap() {
 		level().broadcastEntityEvent(this, SNAP);
 	}
 
@@ -731,7 +751,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	private void growBy(float by) {
 		float before = growth;
 		setGrowth(growth + by);
-		String news = before < YOUNG && growth >= YOUNG ? "young" : before < GROWN && growth >= GROWN ? "grown" : before < ANCIENT && growth >= ANCIENT ? "ancient" : null;
+		String news = before < YOUNG && growth >= YOUNG ? "young" : before < GROWN && growth >= GROWN ? "grown" : most() >= ANCIENT && before < ANCIENT && growth >= ANCIENT ? "ancient" : null;
 		if (news != null) {
 			if (growth >= GROWN && before < GROWN) {
 				Arrays.fill(tastes, 0);
@@ -783,7 +803,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		if (full > 0) {
 			full--;
 		}
-		if (!isWild() && growth < ANCIENT && !VillageDragons.isBonded(this)) {
+		if (!isWild() && growth < most() && !VillageDragons.isBonded(this)) {
 			growBy(1f / (Math.max(1, SeasonsConfig.INSTANCE.dragonGrowMinutes) * 1200f));
 		}
 		molt(level);
@@ -855,7 +875,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		return false;
 	}
 
-	boolean isCalm() {
+	protected boolean isCalm() {
 		return calm > CALM && !isOrderedToSit();
 	}
 
@@ -892,8 +912,13 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		breathRest = BREATH_REST + breath;
 		entityData.set(AIM, aim().toVector3f());
 		entityData.set(BREATHING, true);
-		playSound(SoundEvents.ENDER_DRAGON_SHOOT, 1.5f, 1.4f - 0.4f * Math.min(size(), 1));
+		playSound(shout(), 1.5f, 1.4f - 0.4f * Math.min(size(), 1));
 		return true;
+	}
+
+	/** What one hears when it takes a breath. */
+	protected SoundEvent shout() {
+		return SoundEvents.ENDER_DRAGON_SHOOT;
 	}
 
 	/** Breathes for a player who sits on it: for the one in front, and on a dragon saddle for the one behind too, as long as the owner is there. */
@@ -946,10 +971,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		float s = size();
 		if (!isFlying()) {
 			boolean low = isVehicle();
-			return position().add(ahead.scale((low ? 3.5 : 3.2) * s)).add(0, (low ? 2 : 2.65) * s, 0);
+			return position().add(ahead.scale((low ? 1.1 : 1) * build().mouthAhead() * s)).add(0, (low ? 0.755 : 1) * build().mouthUp() * s, 0);
 		}
 		double tilt = pitch * Mth.DEG_TO_RAD;
-		return position().add(ahead.scale(3.7 * s * Math.cos(tilt))).add(0, (1.75 + 3.7 * Math.sin(tilt)) * s - bob(), 0);
+		double far = build().mouthFar();
+		return position().add(ahead.scale(far * s * Math.cos(tilt))).add(0, (build().middle() + 0.05 + far * Math.sin(tilt)) * s - bob(), 0);
 	}
 
 	/** Its neck turns to where its head looks, so the mouth is a little to the side then. */
@@ -980,7 +1006,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		return 6 + 9 * size();
 	}
 
-	private void breatheOn(ServerLevel level) {
+	protected void breatheOn(ServerLevel level) {
 		Vec3 mouth = mouth();
 		Vec3 aim = aim();
 		entityData.set(AIM, aim.toVector3f());
@@ -1079,7 +1105,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	/** The one way it moves through the air: it turns towards the speed that is wanted, a little every tick. */
-	private void fly(Vec3 wanted, double grip) {
+	protected void fly(Vec3 wanted, double grip) {
 		Vec3 now = getDeltaMovement();
 		setDeltaMovement(now.add(wanted.subtract(now).scale(grip)));
 		move(MoverType.SELF, getDeltaMovement());
@@ -1128,7 +1154,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		setYRot(getYRot() + (Math.abs(left) < 0.4f ? left : spin));
 	}
 
-	private void driftOrSteer() {
+	protected void driftOrSteer() {
 		if (course == null || courseAge++ > 3) {
 			course = null;
 			// Nobody steers: down to the ground.
@@ -1169,7 +1195,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	/** Moves it for a rider in the air. False when it walks. */
-	private boolean ridden(Player rider) {
+	protected boolean ridden(Player rider) {
 		if (!aloft) {
 			offGround = onGround() || isInWater() ? 0 : offGround + 1;
 			boolean leap = rider.isJumping() && (onGround() || isInWater() || offGround > 2);
@@ -1274,7 +1300,8 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		Vec3 side = new Vec3(nose.z, 0, -nose.x);
 		float s = size() * getScale();
 		int rests = resting();
-		double high = isFlying() ? 1.75 * s : (rests >= LYING ? 0.9 : 1.5) * s;
+		double tall = build().middle() / 1.7, wide = build().wide();
+		double high = tall * (isFlying() ? 1.75 * s : (rests >= LYING ? 0.9 : 1.5) * s);
 		Vec3 middle = position().add(0, high, 0), head = mouth();
 		if (rests >= LYING || isInSittingPose()) {
 			head = head.subtract(0, 0.7 * s, 0);
@@ -1284,11 +1311,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		Vec3 tail = rump.subtract(nose.scale(tailLength() * s)).subtract(0, isFlying() ? 0 : 0.8 * high, 0);
 		for (double far = 0; far <= reach; far += 0.1) {
 			Vec3 at = from.add(way.scale(far));
-			if (near(at, shoulders, rump, 0.85 * s) || near(at, shoulders, head, 0.45 * s) || near(at, head, head.subtract(nose.scale(0.7 * s)), 0.55 * s) || near(at, rump, tail, 0.35 * s)) {
+			if (near(at, shoulders, rump, 0.85 * s * wide) || near(at, shoulders, head, 0.45 * s) || near(at, head, head.subtract(nose.scale(0.7 * s)), 0.55 * s) || near(at, rump, tail, 0.35 * s)) {
 				return at;
 			}
-			for (int leg = 0; leg < 4 && !isFlying(); leg++) {
-				Vec3 hip = middle.add(nose.scale(FOOT_AHEAD[leg] * s / 16)).add(side.scale((leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * s / 16));
+			for (int leg = 0; leg < build().legs() && !isFlying(); leg++) {
+				Vec3 hip = middle.add(nose.scale(build().ahead(leg) * s / 16)).add(side.scale((leg % 2 == 0 ? build().aside() : -build().aside()) * s / 16));
 				if (near(at, hip, new Vec3(hip.x, getY(), hip.z), 0.3 * s)) {
 					return at;
 				}
@@ -1298,7 +1325,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	protected double tailLength() {
-		return 3.6;
+		return build().tailBones() * build().tailBone() / 20;
 	}
 
 	/** How far away you can be to touch it. Up to a large one you hardly get closer. */
@@ -1317,7 +1344,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		float s = size() * getScale();
 		double up = 0.85 * s, back = -0.6 * s;
 		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * (slope + haunch * 0.55);
-		Vec3 bags = position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - (1 - air) * (CROUCH + sink + haunch * 8 + lie * 12) * s / 16, 0)
+		Vec3 bags = position().add(0, build().middle() * s + up * Math.cos(tilt) + back * Math.sin(tilt) - (1 - air) * (build().crouch() + sink + haunch * build().sits() + lie * build().lies()) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
 		Vec3 at = from.add(way.scale(Math.clamp(bags.subtract(from).dot(way), 0, reach)));
 		return at.distanceTo(bags) < 0.62 * s ? at : null;
@@ -1354,7 +1381,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 
 	/** How high over the middle of its body riders sit, for a size of 1. */
 	protected double seat() {
-		return hasDragonSaddle() ? DragonSaddle.SEAT : 0.4;
+		return hasDragonSaddle() ? DragonSaddle.SEAT - Build.HATCHED.seatUp() + build().seatUp() : build().seatUp();
 	}
 
 	@Override
@@ -1364,9 +1391,9 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		boolean second = pilot == null ? getPassengers().indexOf(passenger) > 0 : passenger != pilot;
 		boolean high = second && hasDragonSaddle();
 		double up = (seat() + (high ? DragonSaddle.SECOND_UP : 0)) * s;
-		double back = (hasDragonSaddle() ? second ? DragonSaddle.SECOND : DragonSaddle.FRONT : second ? -0.95 : 0.05) * s;
-		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * slope;
-		return position().add(0, 1.7 * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * (CROUCH + sink) * s / 16, 0)
+		double back = (build().seatBack() - Build.HATCHED.seatBack() + (hasDragonSaddle() ? second ? DragonSaddle.SECOND : DragonSaddle.FRONT : second ? -0.95 : 0.05)) * s;
+		double tilt = pitch * Mth.DEG_TO_RAD + (1 - air) * (slope + build().stance());
+		return position().add(0, build().middle() * s + up * Math.cos(tilt) + back * Math.sin(tilt) - bob() - (1 - air) * (build().crouch() + sink) * s / 16, 0)
 			.add(Vec3.directionFromRotation(0, yBodyRot).scale(back * Math.cos(tilt) - up * Math.sin(tilt)));
 	}
 
@@ -1425,7 +1452,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		float turns = Mth.lerp(air, 0, (0.034f + 0.011f * beat) / Mth.sqrt(Math.max(0.2f, size())));
 		wing += turns;
 		if (flying && Mth.floor(wing - 0.36f) != Mth.floor(wingO - 0.36f) && beat > 0.2f && !isSilent()) {
-			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), 0.4f + 1.6f * beat * size(), 1.5f - 0.6f * Math.min(size(), 1), false);
+			level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), flapLoudness() * (0.4f + 1.6f * beat * size()), 1.5f - 0.6f * Math.min(size(), 1), false);
 		}
 		// At low speed it sinks and rises with its body level, and does not stand on its head.
 		float lean = flying && along + Math.abs(dy) > 0.05 ? (float) (Mth.atan2(dy, Math.max(along, 0.5)) * Mth.RAD_TO_DEG) : 0;
@@ -1458,6 +1485,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	private float lastYaw;
+
+	/** How loud its wings are: 0 for one that nobody hears. */
+	protected float flapLoudness() {
+		return 1;
+	}
 
 	// Small things that it does for no reason. Every game thinks of its own.
 	/** What it does right now, see {@link Gesture}, and how far it is with it: 0 to 1. */
@@ -1502,10 +1534,6 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		}
 	}
 
-	/** Where each foot is when it stands: ahead of and to the left of its middle, in pixels of the model. */
-	private static final float[] FOOT_AHEAD = {-9, -9, 14.5f, 14.5f};
-	private static final float FOOT_ASIDE = 7.75f;
-
 	/** Feels for the ground under every foot, and lays the body along it. */
 	private void stand(boolean flying) {
 		slopeO = slope;
@@ -1514,12 +1542,13 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		System.arraycopy(stand, 0, standO, 0, 4);
 		float wantSlope = 0, wantLean = 0, wantSink = 0;
 		float[] high = new float[4], foot = new float[4];
-		if (!flying && !isPassenger() && !isInWater()) {
+		Build b = build();
+		if (!flying && !isPassenger() && !isInWater() && b.legs() > 0) {
 			float s = Math.max(0.1f, size() * getScale());
 			Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
 			for (int leg = 0; leg < 4; leg++) {
-				double ahead = (FOOT_AHEAD[leg] + haunch * (leg < 2 ? 7 : -2) + lie * (leg < 2 ? 5 : 7) - footBack(leg)) * s / 16;
-				double aside = (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * s / 16;
+				double ahead = (b.ahead(leg) + haunch * (leg < 2 ? 7 : -2) + lie * (leg < 2 ? 5 : 7) - footBack(leg)) * s / 16;
+				double aside = (leg % 2 == 0 ? b.aside() : -b.aside()) * s / 16;
 				double x = getX() + nose.x * ahead + nose.z * aside, z = getZ() + nose.z * ahead - nose.x * aside;
 				high[leg] = Math.clamp((float) under(x, z, s) * 16 / s, -20, 14);
 				foot[leg] = high[leg];
@@ -1532,14 +1561,20 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 					}
 				}
 			}
-			float front = (high[2] + high[3]) / 2, hind = (high[0] + high[1]) / 2;
+			float hind = (high[0] + high[1]) / 2, front = (high[2] + high[3]) / 2;
+			if (b.legs() == 2) {
+				// It balances on two feet, its body as level as ever.
+				front = hind;
+				high[2] = high[0];
+				high[3] = high[1];
+			}
 			float left = (high[0] + high[2]) / 2, right = (high[1] + high[3]) / 2;
-			wantSlope = Math.clamp((float) Mth.atan2(front - hind, 23.5), -0.55f, 0.55f);
-			wantLean = Math.clamp((float) Mth.atan2(left - right, 2 * FOOT_ASIDE) * 0.6f, -0.25f, 0.25f);
+			wantSlope = Math.clamp((float) Mth.atan2(front - hind, b.front() + b.hind()), -0.55f, 0.55f);
+			wantLean = Math.clamp((float) Mth.atan2(left - right, 2 * b.aside()) * 0.6f, -0.25f, 0.25f);
 			// The height of the body, and then lower still until the foot that stands deepest reaches the ground.
-			float middle = hind + (front - hind) * 9 / 23.5f, deepest = 0;
+			float middle = hind + (front - hind) * b.hind() / (b.front() + b.hind()), deepest = 0;
 			for (int leg = 0; leg < 4; leg++) {
-				deepest = Math.min(deepest, high[leg] - middle - FOOT_AHEAD[leg] * Mth.sin(wantSlope) - (leg % 2 == 0 ? FOOT_ASIDE : -FOOT_ASIDE) * Mth.sin(wantLean));
+				deepest = Math.min(deepest, high[leg] - middle - b.ahead(leg) * Mth.sin(wantSlope) - (leg % 2 == 0 ? b.aside() : -b.aside()) * Mth.sin(wantLean));
 			}
 			wantSink = -middle + Math.max(0, -deepest - 2.5f);
 			// Its belly stays above what is between its feet, even if a foot hangs in the air for it.
@@ -1549,7 +1584,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 				float bump = column(getX() + nose.x * along + nose.z * aside, getZ() + nose.z * along - nose.x * aside, s);
 				if (bump < (i < 8 ? 20 : 16)) {
 					// The last two are under the neck, which is higher.
-					wantSink = Math.min(wantSink, BELLY + (i < 8 ? 0 : 9) - 12 * lie - 8 * haunch - bump + ahead * Mth.sin(wantSlope));
+					wantSink = Math.min(wantSink, b.belly() + (i < 8 ? 0 : 9) - b.lies() * lie - b.sits() * haunch - bump + ahead * Mth.sin(wantSlope));
 				}
 			}
 		}
@@ -1563,19 +1598,16 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		}
 	}
 
-	/** How high the lowest part of its trunk is when it stands, in pixels of the model. */
-	private static final float BELLY = 11.5f;
-
-	/** From the middle of its body to the first place where it feels for the ground under its neck, or its tail, and from there to the next. */
-	public static final float FEEL_NECK = 18, FEEL_TAIL = 14, FEEL_STEP = 10;
+	/** From one place where it feels for the ground under its neck or its tail to the next. */
+	public static final float FEEL_STEP = 10;
 
 	/** How long its neck is, and how many bones its tail has. See tools/dragon. */
 	protected float neckLength() {
-		return 36;
+		return build().neckLength();
 	}
 
 	protected int tailBones() {
-		return 8;
+		return build().tailBones();
 	}
 
 	/** Its head follows its eyes, and the larger it is the calmer. */
@@ -1605,8 +1637,8 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		float s = Math.max(0.1f, size() * getScale());
 		boolean stands = !flying && !isPassenger();
 		float sit = Mth.smoothstep(lie), sleep = Mth.smoothstep(doze), up = Mth.smoothstep(haunch);
-		feel(before, stands, s, yBodyRot, FEEL_NECK, neckLength(), gazeYaw * 0.65f * (1 - sleep) + sleep * 1.6f * Mth.RAD_TO_DEG);
-		feel(behind, stands, s, yBodyRot + 180, FEEL_TAIL, tailBones() * 9, tailBones() * (sit * 0.3f * (1 + 0.35f * sleep) + up * 0.24f) * Mth.RAD_TO_DEG);
+		feel(before, stands, s, yBodyRot, build().neckFrom(), neckLength(), gazeYaw * 0.65f * (1 - sleep) + sleep * 1.6f * Mth.RAD_TO_DEG);
+		feel(behind, stands, s, yBodyRot + 180, build().tailFrom(), tailBones() * build().tailBone(), tailBones() * (sit * 0.3f * (1 + 0.35f * sleep) + up * 0.24f) * Mth.RAD_TO_DEG);
 	}
 
 	/** Goes along a neck or a tail that bends by so many degrees on its whole length. */
@@ -1664,12 +1696,10 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	/** How far behind the middle of its step a foot is, in pixels of the model. */
 	private float footBack(int leg) {
 		float on = Mth.positiveModulo(stride + legPhase(leg, haste), 1), footing = footing(haste);
-		float reach = strideLength(haste) * footing / 2 * ahead * gait * (1 - lie) * (1 - haunch);
+		float reach = strideLength(haste) * build().stride() * footing / 2 * ahead * gait * (1 - lie) * (1 - haunch);
 		return on < footing ? Mth.lerp(on / footing, -reach, reach) : Mth.lerp(Mth.smoothstep((on - footing) / (1 - footing)), reach, -reach);
 	}
 
-	/** How far the body of a dragon on its feet hangs below its place in the air, in pixels of the model. */
-	public static final float CROUCH = 4;
 	/** Steps so far: a whole number each time all four feet have been set down once. */
 	public float stride, strideO;
 	/** 0 when it stands, 1 when it walks. */
@@ -1699,11 +1729,11 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 			ahead += (on / way - ahead) * 0.3f;
 		}
 		// Standing still it only finishes the step.
-		stride += moves ? way * 16 / strideLength(haste) : gait > 0.05f ? 0.02f : 0;
+		stride += moves ? way * 16 / (strideLength(haste) * build().stride()) : gait > 0.05f ? 0.02f : 0;
 		if (gait < 0.3f || flying) {
 			return;
 		}
-		for (int leg = 0; leg < 4; leg++) {
+		for (int leg = 0; leg < build().legs(); leg++) {
 			if (Mth.floor(stride + legPhase(leg, haste)) != Mth.floor(strideO + legPhase(leg, hasteO)) && onGround()) {
 				setDown(leg, s);
 			}
@@ -1728,7 +1758,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	/** A foot comes down: a thud, and some dust from under a large one. */
 	private void setDown(int leg, float s) {
 		Vec3 nose = Vec3.directionFromRotation(0, yBodyRot);
-		Vec3 at = position().add(nose.scale((leg < 2 ? -0.35 : 1.2) * s)).add(new Vec3(nose.z, 0, -nose.x).scale((leg % 2 == 0 ? 0.5 : -0.5) * s));
+		Vec3 at = position().add(nose.scale((build().ahead(leg) + 4) / 16 * s)).add(new Vec3(nose.z, 0, -nose.x).scale((leg % 2 == 0 ? 1 : -1) * build().aside() / 16 * s));
 		BlockState ground = level().getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
 		if (ground.isAir()) {
 			return;
@@ -1788,7 +1818,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 		if (++blowing < 5) {
 			return;
 		}
-		DragonKind kind = kind();
+		Fire kind = fire();
 		RandomSource random = this.random;
 		Vec3 aim = shownAim();
 		Vec3 mouth = shownMouth();
@@ -1813,7 +1843,7 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 			double far = reach() * (0.5 + 0.55 * random.nextDouble());
 			Vec3 at = mouth.add(aim.scale(far)).add(random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07, random.nextGaussian() * far * 0.07);
 			level().addParticle(smoke, at.x, at.y, at.z, aim.x * 0.08 + along.x * 0.5, 0.05, aim.z * 0.08 + along.z * 0.5);
-			level().addParticle(kind.breath, at.x, at.y, at.z, aim.x * 0.15 + along.x * 0.5, 0.02, aim.z * 0.15 + along.z * 0.5);
+			level().addParticle(kind.dust, at.x, at.y, at.z, aim.x * 0.15 + along.x * 0.5, 0.02, aim.z * 0.15 + along.z * 0.5);
 		}
 		if (blowing % 5 == 0 && !isSilent()) {
 			level().playLocalSound(getX(), getY(), getZ(), kind.roar, getSoundSource(), 0.7f + s, 0.55f + 0.15f * random.nextFloat() + 0.3f / (1 + s), false);
@@ -1832,10 +1862,24 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 
 	int blowing;
 
+	/** How its breath looks and sounds: the colors from the middle to the edge, its smoke, and what flies along in it. */
+	public record Fire(int hot, int color, int deep, int smoke, net.minecraft.core.particles.ParticleOptions dust, SoundEvent roar) {
+	}
+
+	protected Fire fire() {
+		DragonKind kind = kind();
+		return new Fire(kind.hot, kind.color, kind.deep, kind.smoke, kind.breath(), kind.roar);
+	}
+
+	/** The color of its glow. */
+	public int glow() {
+		return kind().color;
+	}
+
 	/** Sparks in the color of its glow: a few when it rests, and a trail from the wing tips at speed. */
 	protected void sparkle(boolean fast) {
 		float s = size();
-		DustParticleOptions dust = new DustParticleOptions(kind().color, fast ? 1.1f : 0.7f);
+		DustParticleOptions dust = new DustParticleOptions(glow(), fast ? 1.1f : 0.7f);
 		if (!fast) {
 			level().addParticle(dust, getRandomX(1.1), getRandomY(), getRandomZ(1.1), 0, 0.02, 0);
 			return;
@@ -1882,8 +1926,8 @@ public class Dragon extends TamableAnimal implements HasCustomInventoryScreen {
 	}
 
 	/** A new dragon at this place, not yet in the world. */
-	static @Nullable Dragon make(ServerLevel level, Vec3 pos, float yaw) {
-		Dragon dragon = Dragons.DRAGON.create(level, EntitySpawnReason.EVENT);
+	static @Nullable Dragon make(EntityType<? extends Dragon> type, ServerLevel level, Vec3 pos, float yaw) {
+		Dragon dragon = type.create(level, EntitySpawnReason.EVENT);
 		if (dragon != null) {
 			dragon.snapTo(pos.x, pos.y, pos.z, yaw, 0);
 			dragon.setYHeadRot(yaw);

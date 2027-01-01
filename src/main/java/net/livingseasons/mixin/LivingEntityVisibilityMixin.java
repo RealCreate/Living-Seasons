@@ -14,6 +14,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class LivingEntityVisibilityMixin {
 	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
 	private double livingseasons$quiet(double visibility) {
+		if (((LivingEntity) (Object) this).getVehicle() instanceof net.livingseasons.dragon.Drake drake) {
+			visibility *= drake.hides();
+		}
 		if ((Object) this instanceof ServerPlayer player && SkillsConfig.INSTANCE.skills) {
 			return visibility * (1 - Skills.data(player).value(Upgrade.QUIET_TRAVELER));
 		}

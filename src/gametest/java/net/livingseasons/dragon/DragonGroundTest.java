@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.livingseasons.client.dragon.DragonRenderState;
+import net.livingseasons.client.dragon.Sculpture;
 import net.livingseasons.skills.Leveling;
 import net.livingseasons.skills.Skill;
 import net.livingseasons.skills.SkillData;
@@ -369,30 +370,40 @@ public class DragonGroundTest implements FabricClientGameTest {
 		stack.scale(-1, -1, 1);
 		stack.translate(0, -1.501f, 0);
 		renderer.getModel().root().visit(stack, (pose, path, index, cube) -> {
-			if (path.contains("lid") || path.contains("saddle") || path.contains("sail")) {
+			if (cube instanceof Sculpture skin) {
+				Vector3f[] head = skin.bone(pose, "head");
+				look(mc, d, state, head[0], head[1]);
+				skin.corners(pose, (bone, at) -> deepen(mc, d, bone, at));
 				return;
 			}
-			String part = part(path);
 			if (path.endsWith("/head") && index == 0) {
-				Vector3f way = pose.transformNormal(0, 0, -1, new Vector3f());
-				float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG);
-				Vector3f head = pose.pose().getTranslation(new Vector3f());
-				float turn = state.bodyRot * Mth.DEG_TO_RAD;
-				skull = d.position().add(head.x, head.y, head.z);
-				if (d.isVehicle() && mc.options.getCameraType().isFirstPerson()) {
-					// In the eyes of its rider it holds its neck in another way.
-					return;
-				}
-				aside.add(head.x * Mth.cos(turn) + head.z * Mth.sin(turn));
-				nose.add(nose.isEmpty() ? yaw : nose.getLast() + Mth.wrapDegrees(yaw - nose.getLast()));
+				look(mc, d, state, pose.pose().getTranslation(new Vector3f()), pose.transformNormal(0, 0, -1, new Vector3f()));
 			}
 			for (var polygon : cube.polygons) {
 				for (var corner : polygon.vertices()) {
-					Vector3f at = pose.pose().transformPosition(corner.x() / 16, corner.y() / 16, corner.z() / 16, new Vector3f());
-					deepest.merge(part, depth(mc, d.getX() + at.x, d.getY() + at.y, d.getZ() + at.z), Math::max);
+					deepen(mc, d, path, pose.pose().transformPosition(corner.x() / 16, corner.y() / 16, corner.z() / 16, new Vector3f()));
 				}
 			}
 		});
+	}
+
+	private static void deepen(Minecraft mc, Dragon d, String path, Vector3f at) {
+		if (!path.contains("lid") && !path.contains("saddle") && !path.contains("sail")) {
+			deepest.merge(part(path), depth(mc, d.getX() + at.x, d.getY() + at.y, d.getZ() + at.z), Math::max);
+		}
+	}
+
+	/** Where the head is, and where it looks. */
+	private static void look(Minecraft mc, Dragon d, DragonRenderState state, Vector3f head, Vector3f way) {
+		float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG);
+		float turn = state.bodyRot * Mth.DEG_TO_RAD;
+		skull = d.position().add(head.x, head.y, head.z);
+		if (d.isVehicle() && mc.options.getCameraType().isFirstPerson()) {
+			// In the eyes of its rider it holds its neck in another way.
+			return;
+		}
+		aside.add(head.x * Mth.cos(turn) + head.z * Mth.sin(turn));
+		nose.add(nose.isEmpty() ? yaw : nose.getLast() + Mth.wrapDegrees(yaw - nose.getLast()));
 	}
 
 	/** How far a place is below the top of the blocks that it is in. */

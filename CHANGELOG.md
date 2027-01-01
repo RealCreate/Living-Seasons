@@ -3,6 +3,22 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.98.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Five dragons live in the wild**, each in its own land, with its own movements, voice, attack and use:
+  - **Galewing**: the fastest flyer, faster still in a storm. Its breath throws enemies back.
+  - **Rimefeather**: flies without a sound, hides its rider from monsters and keeps you warm.
+  - **Ashmane**: the strongest fighter. Beat it first, then no fire harms its riders.
+  - **Dunestrider**: has no wings. The fastest runner, leaps over canyons, and blinds with sand.
+  - **Mossback**: carries a garden that changes with the seasons. Cut it with shears. Crops grow faster around it.
+- **Win them over with their favorite food.** Some are shy, so sneak and hold it out. Then they follow you, take dragon saddles and protect you, like a dragon from an egg.
+- They come in 15 looks, and one in twenty wears a rare one. Now and then you meet a young one.
+- They are rare, never more than one is near you, and they count for none of the game's spawn limits. `wildDragons` switches them off.
+- 14 new advancements in a chapter of their own, and a new part of the dragon guide.
+- The dragons from the End are as they were.
+
 ## 1.97.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

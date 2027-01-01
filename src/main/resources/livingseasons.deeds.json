@@ -18847,6 +18847,364 @@
   ]
  },
  {
+  "id": "drakes",
+  "title": "Born Wild",
+  "description": "Nobody hatched these. Ask nicely.",
+  "icon": "minecraft:saddle",
+  "deeds": [
+   {
+    "id": "met",
+    "parent": null,
+    "icon": "minecraft:wheat",
+    "frame": "goal",
+    "title": "Strictly No Sudden Moves",
+    "description": "Win the trust of a wild dragon",
+    "reward": [
+     {
+      "item": "minecraft:cooked_beef",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "gale",
+    "parent": "met",
+    "icon": "minecraft:feather",
+    "frame": "goal",
+    "title": "Someone Else's Kite",
+    "description": "Win the trust of a galewing",
+    "reward": [
+     {
+      "item": "minecraft:salmon",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/galewing"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rime",
+    "parent": "met",
+    "icon": "minecraft:snowball",
+    "frame": "goal",
+    "title": "It Blinked First",
+    "description": "Win the trust of a rimefeather",
+    "reward": [
+     {
+      "item": "minecraft:rabbit",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/rimefeather"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "dune",
+    "parent": "met",
+    "icon": "minecraft:melon_slice",
+    "frame": "goal",
+    "title": "Will Race for Melon",
+    "description": "Win the trust of a dunestrider",
+    "reward": [
+     {
+      "item": "minecraft:melon_slice",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/dunestrider"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "moss",
+    "parent": "met",
+    "icon": "minecraft:moss_block",
+    "frame": "goal",
+    "title": "The Hill Has Opinions",
+    "description": "Win the trust of a mossback",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/mossback"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beaten",
+    "parent": "met",
+    "icon": "minecraft:iron_sword",
+    "frame": "goal",
+    "title": "It Started the Argument",
+    "description": "Beat an ashmane in its own land",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_beaten/ashmane"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ash",
+    "parent": "beaten",
+    "icon": "minecraft:magma_cream",
+    "frame": "challenge",
+    "title": "No Hard Feelings",
+    "description": "Win the trust of an ashmane",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/ashmane"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "five",
+    "parent": "ash",
+    "icon": "minecraft:golden_carrot",
+    "frame": "challenge",
+    "title": "Five for the Saddle",
+    "description": "Win the trust of five kinds of wild dragon",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/wild_dragon"
+      ],
+      "need": 5,
+      "steps": 5,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rare",
+    "parent": "met",
+    "icon": "minecraft:amethyst_shard",
+    "frame": "challenge",
+    "title": "One in Twenty",
+    "description": "Win the trust of a wild dragon in its rarest colors",
+    "reward": [
+     {
+      "item": "minecraft:diamond_block",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_rare"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_gale",
+    "parent": "gale",
+    "icon": "minecraft:wind_charge",
+    "frame": "goal",
+    "title": "Ahead of the Weather",
+    "description": "Ride 5,000 blocks on a galewing",
+    "reward": [
+     {
+      "item": "minecraft:firework_rocket",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_ride/galewing"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_dune",
+    "parent": "dune",
+    "icon": "minecraft:sand",
+    "frame": "goal",
+    "title": "Look, No Wings",
+    "description": "Ride 5,000 blocks on a dunestrider",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_ride/dunestrider"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "garden",
+    "parent": "moss",
+    "icon": "minecraft:shears",
+    "frame": "goal",
+    "title": "Please Hold Still, Garden",
+    "description": "Cut the garden on the back of a mossback",
+    "reward": [
+     {
+      "item": "minecraft:bone_meal",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mossback_garden"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "garden_year",
+    "parent": "garden",
+    "icon": "minecraft:flowering_azalea",
+    "frame": "challenge",
+    "title": "The Gardener's Year",
+    "description": "Cut the garden of a mossback in every season",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "mossback_garden/spring"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "mossback_garden/summer"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "mossback_garden/fall"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "mossback_garden/winter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     }
+    ]
+   },
+   {
+    "id": "drakes_done",
+    "parent": "five",
+    "icon": "minecraft:dragon_head",
+    "frame": "challenge",
+    "title": "One of the Wild Ones",
+    "description": "Finish every other page of this chapter",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "hoard",
   "title": "The Treasury",
   "description": "One more shelf should do it.",
