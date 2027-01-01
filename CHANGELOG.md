@@ -3,6 +3,24 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.94.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Seven new animals live at rivers, lakes and in swamps**, with their own movements and recorded voices:
+  - Crocodiles that lie in the sun with open jaws and wait in the water with only their eyes showing. They bite, but hiss first on land. Ones you fed leave you alone.
+  - Otters that catch fish and eat them floating on their backs.
+  - Beavers that gnaw at trees, carry sticks and slap the water with their tails. The trees stay.
+  - Ducks: mallards, mandarin ducks and teals, with ducklings that follow their mother.
+  - Swans: mute, black and black-necked. They raise their wings when you come too close.
+  - Herons that stand still in shallow water until they strike.
+  - Kingfishers that dive for fish from a branch.
+- They come in 22 looks, and a white crocodile is very rare.
+- They share the spawn limit of the other wild animals, so farms and normal spawning stay the same.
+- Works on servers. `wildAnimals` switches them off.
+- 18 new advancements, and new pages in the guide.
+- **Fixed:** wild animals could make the server wait for land that was still being made.
+
 ## 1.93.0
 
 For Minecraft 26.4.1. Works in worlds you already have.

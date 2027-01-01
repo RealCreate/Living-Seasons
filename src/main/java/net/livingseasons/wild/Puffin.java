@@ -230,7 +230,7 @@ public class Puffin extends WildBird {
 		for (int i = 0; i < 30; i++) {
 			double a = random.nextDouble() * Mth.TWO_PI, r = 8 + random.nextInt(30);
 			int x = Mth.floor(getX() + Math.cos(a) * r), z = Mth.floor(getZ() + Math.sin(a) * r);
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);

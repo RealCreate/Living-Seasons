@@ -8760,6 +8760,530 @@
     ]
    },
    {
+    "id": "otter",
+    "parent": "spot",
+    "icon": "minecraft:cod",
+    "frame": "task",
+    "title": "Holding Hands Not Included",
+    "description": "Watch an otter through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/otter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "otter_float",
+    "parent": "otter",
+    "icon": "minecraft:salmon",
+    "frame": "goal",
+    "title": "Dinner on the Belly",
+    "description": "See an otter float on its back with a fish",
+    "reward": [
+     {
+      "item": "minecraft:cooked_salmon",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/otter_float"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beaver",
+    "parent": "otter",
+    "icon": "minecraft:birch_log",
+    "frame": "task",
+    "title": "The Busy One",
+    "description": "Watch a beaver through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:birch_log",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/beaver"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beaver_gnaw",
+    "parent": "beaver",
+    "icon": "minecraft:stick",
+    "frame": "goal",
+    "title": "Better Than a Stone Axe",
+    "description": "See a beaver gnaw at a tree",
+    "reward": [
+     {
+      "item": "minecraft:oak_log",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/beaver_gnaw"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "beaver_slap",
+    "parent": "beaver",
+    "icon": "minecraft:slime_ball",
+    "frame": "goal",
+    "title": "Slap! Everybody Down!",
+    "description": "Scare a beaver until it slaps the water with its tail",
+    "reward": [
+     {
+      "item": "minecraft:apple",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/beaver_slap"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "duck",
+    "parent": "otter",
+    "icon": "minecraft:wheat_seeds",
+    "frame": "task",
+    "title": "Like Water off Its Back",
+    "description": "Watch a duck through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/duck"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ducks_all",
+    "parent": "duck",
+    "icon": "minecraft:bread",
+    "frame": "goal",
+    "title": "All My Ducks in a Row",
+    "description": "Watch a mallard, a mandarin duck and a teal through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:emerald",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/duck_mallard"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/duck_mandarin"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/duck_teal"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     }
+    ]
+   },
+   {
+    "id": "swan",
+    "parent": "duck",
+    "icon": "minecraft:white_dye",
+    "frame": "task",
+    "title": "Not Ugly at All",
+    "description": "Watch a swan through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:bread",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/swan"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "swan_hiss",
+    "parent": "swan",
+    "icon": "minecraft:white_banner",
+    "frame": "goal",
+    "title": "It Can Break Your Arm, You Know",
+    "description": "Come too close to a swan",
+    "reward": [
+     {
+      "item": "minecraft:golden_carrot",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/swan_hiss"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "swans_all",
+    "parent": "swan",
+    "icon": "minecraft:black_dye",
+    "frame": "challenge",
+    "title": "The Whole Lake Dances",
+    "description": "Watch a mute, a black and a black-necked swan through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 4
+     },
+     {
+      "item": "minecraft:bread",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "look/swan_mute"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "look/swan_black"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "look/swan_necked"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     }
+    ]
+   },
+   {
+    "id": "heron",
+    "parent": "duck",
+    "icon": "minecraft:sugar_cane",
+    "frame": "task",
+    "title": "The Patient One",
+    "description": "Watch a heron through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 12
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/heron"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "heron_fish",
+    "parent": "heron",
+    "icon": "minecraft:tropical_fish",
+    "frame": "goal",
+    "title": "Still, Still, Still, Now",
+    "description": "See a heron catch a fish",
+    "reward": [
+     {
+      "item": "minecraft:cooked_cod",
+      "amount": 24
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/heron_fish"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kingfisher",
+    "parent": "heron",
+    "icon": "minecraft:blue_dye",
+    "frame": "task",
+    "title": "A Flash of Blue",
+    "description": "Watch a kingfisher through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:lapis_lazuli",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/kingfisher"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "kingfisher_dive",
+    "parent": "kingfisher",
+    "icon": "minecraft:prismarine_shard",
+    "frame": "goal",
+    "title": "No Splash, Full Marks",
+    "description": "See a kingfisher dive",
+    "reward": [
+     {
+      "item": "minecraft:prismarine_shard",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/kingfisher_dive"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crocodile",
+    "parent": "beaver",
+    "icon": "minecraft:lily_pad",
+    "frame": "goal",
+    "title": "That Log Has Eyes",
+    "description": "Watch a crocodile through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:chicken",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/crocodile"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crocodile_miss",
+    "parent": "crocodile",
+    "icon": "minecraft:bone",
+    "frame": "challenge",
+    "title": "Later, Alligator",
+    "description": "Get away from the jaws of a crocodile that bites at you",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild/croc_miss"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "rivers_all",
+    "parent": "crocodile",
+    "icon": "minecraft:fishing_rod",
+    "frame": "challenge",
+    "title": "Messing About on the River",
+    "description": "Watch all seven animals of rivers and swamps through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     },
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 3
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "spot/crocodile"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     },
+     {
+      "stats": [
+       "spot/otter"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "1_"
+     },
+     {
+      "stats": [
+       "spot/beaver"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "2_"
+     },
+     {
+      "stats": [
+       "spot/duck"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "3_"
+     },
+     {
+      "stats": [
+       "spot/swan"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "4_"
+     },
+     {
+      "stats": [
+       "spot/heron"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "5_"
+     },
+     {
+      "stats": [
+       "spot/kingfisher"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "6_"
+     }
+    ]
+   },
+   {
+    "id": "looks_nearly",
+    "parent": "looks_most",
+    "icon": "minecraft:spyglass",
+    "frame": "challenge",
+    "title": "They Needed a Second Album",
+    "description": "Watch 50 different coats of wild animals through a spyglass",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 24
+     },
+     {
+      "item": "minecraft:netherite_scrap",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/look"
+      ],
+      "need": 50,
+      "steps": 50,
+      "name": "0_"
+     }
+    ]
+   },
+   {
     "id": "ride_pig",
     "parent": null,
     "icon": "minecraft:carrot_on_a_stick",

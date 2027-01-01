@@ -363,4 +363,9 @@ public abstract class WildAnimal extends Animal {
 		setKind(input.getIntOr("kind", 0));
 		setCoat(input.getIntOr("coat", 0));
 	}
+
+	/** Whether the land there is ready. Unlike hasChunkAt it never waits for land that is still being made. */
+	static boolean isThere(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+		return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+	}
 }

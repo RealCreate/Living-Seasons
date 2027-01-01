@@ -265,7 +265,7 @@ public abstract class WildSwimmer extends WildAnimal {
 			for (int i = 0; i < 8 && aim == null; i++) {
 				double a = (getYRot() + 90 + random.nextInt(151) - 75 + (i > 3 ? 180 : 0)) * Mth.DEG_TO_RAD, far = 4 + random.nextInt(7);
 				int x = Mth.floor(getX() + Math.cos(a) * far), z = Mth.floor(getZ() + Math.sin(a) * far);
-				if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+				if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 					continue;
 				}
 				int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), high = top(level, x, z);
@@ -288,7 +288,7 @@ public abstract class WildSwimmer extends WildAnimal {
 		Vec3 best = null;
 		for (int i = 0; i < 60; i++) {
 			int x = getBlockX() + random.nextInt(41) - 20, z = getBlockZ() + random.nextInt(41) - 20;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);
@@ -322,7 +322,7 @@ public abstract class WildSwimmer extends WildAnimal {
 		Vec3 best = null;
 		for (int i = 0; i < 40; i++) {
 			int x = getBlockX() + random.nextInt(37) - 18, z = getBlockZ() + random.nextInt(37) - 18;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

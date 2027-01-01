@@ -264,7 +264,7 @@ public class Squirrel extends WildAnimal {
 	private boolean findTree(ServerLevel level) {
 		for (BlockPos near : BlockPos.withinBoxByManhattanDistance(blockPosition(), 10, 1, 10)) {
 			BlockPos p = near.immutable();
-			if (!level.hasChunkAt(p) || !level.getBlockState(p).is(BlockTags.LOGS)) {
+			if (!WildAnimal.isThere(level, p) || !level.getBlockState(p).is(BlockTags.LOGS)) {
 				continue;
 			}
 			while (level.getBlockState(p.below()).is(BlockTags.LOGS)) {
@@ -380,7 +380,7 @@ public class Squirrel extends WildAnimal {
 	private void leap(ServerLevel level) {
 		for (int i = 0; i < 16; i++) {
 			int dx = random.nextInt(11) - 5, dz = random.nextInt(11) - 5, x = getBlockX() + dx, z = getBlockZ() + dz;
-			if (Math.abs(dx) + Math.abs(dz) < 2 || !level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (Math.abs(dx) + Math.abs(dz) < 2 || !WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);

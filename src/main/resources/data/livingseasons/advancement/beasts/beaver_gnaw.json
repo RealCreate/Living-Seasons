@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/beaver","display":{"icon":{"id":"minecraft:stick"},"title":"Better Than a Stone Axe","description":"See a beaver gnaw at a tree","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

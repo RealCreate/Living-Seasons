@@ -188,7 +188,7 @@ public class Heron extends WildBird {
 	private @Nullable Vec3 shallow(ServerLevel level, int far) {
 		for (int i = 0; i < 40; i++) {
 			int x = getBlockX() + random.nextInt(far * 2 + 1) - far, z = getBlockZ() + random.nextInt(far * 2 + 1) - far;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			BlockPos p = new BlockPos(x, top(level, x, z) - 1, z);

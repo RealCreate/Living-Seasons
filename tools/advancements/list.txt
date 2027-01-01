@@ -364,6 +364,24 @@ arctic_hare | moose | rabbit_foot | task | Now You See It | Watch an arctic hare
 snowy_owl | arctic_hare | snow_block | goal | Eyes in the Snow | Watch a snowy owl through a spyglass | spot/snowy_owl | rabbit x 8
 cold_all | snowy_owl | powder_snow_bucket | challenge | Warm Hearts, Cold Feet | Watch all six animals of the cold lands through a spyglass | spot/moose, spot/penguin, spot/seal, spot/puffin, spot/arctic_hare, spot/snowy_owl | diamond x 8 + golden_apple x 3
 looks_most | looks_all | glow_item_frame | challenge | The Whole Album | Watch 35 different coats of wild animals through a spyglass | kinds/look x 35 | diamond x 16 + netherite_scrap x 2
+otter | spot | cod | task | Holding Hands Not Included | Watch an otter through a spyglass | spot/otter | cod x 16
+otter_float | otter | salmon | goal | Dinner on the Belly | See an otter float on its back with a fish | wild/otter_float | cooked_salmon x 12
+beaver | otter | birch_log | task | The Busy One | Watch a beaver through a spyglass | spot/beaver | birch_log x 16
+beaver_gnaw | beaver | stick | goal | Better Than a Stone Axe | See a beaver gnaw at a tree | wild/beaver_gnaw | oak_log x 32
+beaver_slap | beaver | slime_ball | goal | Slap! Everybody Down! | Scare a beaver until it slaps the water with its tail | wild/beaver_slap | apple x 16
+duck | otter | wheat_seeds | task | Like Water off Its Back | Watch a duck through a spyglass | spot/duck | bread x 8
+ducks_all | duck | bread | goal | All My Ducks in a Row | Watch a mallard, a mandarin duck and a teal through a spyglass | look/duck_mallard, look/duck_mandarin, look/duck_teal | emerald x 8
+swan | duck | white_dye | task | Not Ugly at All | Watch a swan through a spyglass | spot/swan | bread x 12
+swan_hiss | swan | white_banner | goal | It Can Break Your Arm, You Know | Come too close to a swan | wild/swan_hiss | golden_carrot x 8
+swans_all | swan | black_dye | challenge | The Whole Lake Dances | Watch a mute, a black and a black-necked swan through a spyglass | look/swan_mute, look/swan_black, look/swan_necked | diamond x 4 + bread x 32
+heron | duck | sugar_cane | task | The Patient One | Watch a heron through a spyglass | spot/heron | cod x 12
+heron_fish | heron | tropical_fish | goal | Still, Still, Still, Now | See a heron catch a fish | wild/heron_fish | cooked_cod x 24
+kingfisher | heron | blue_dye | task | A Flash of Blue | Watch a kingfisher through a spyglass | spot/kingfisher | lapis_lazuli x 16
+kingfisher_dive | kingfisher | prismarine_shard | goal | No Splash, Full Marks | See a kingfisher dive | wild/kingfisher_dive | prismarine_shard x 16
+crocodile | beaver | lily_pad | goal | That Log Has Eyes | Watch a crocodile through a spyglass | spot/crocodile | chicken x 16
+crocodile_miss | crocodile | bone | challenge | Later, Alligator | Get away from the jaws of a crocodile that bites at you | wild/croc_miss | golden_apple x 3
+rivers_all | crocodile | fishing_rod | challenge | Messing About on the River | Watch all seven animals of rivers and swamps through a spyglass | spot/crocodile, spot/otter, spot/beaver, spot/duck, spot/swan, spot/heron, spot/kingfisher | diamond x 8 + golden_apple x 3
+looks_nearly | looks_most | spyglass | challenge | They Needed a Second Album | Watch 50 different coats of wild animals through a spyglass | kinds/look x 50 | diamond x 24 + netherite_scrap x 4
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6

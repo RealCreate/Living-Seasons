@@ -182,7 +182,7 @@ public final class WildSpawns {
 		for (int i = 0; i < 8; i++) {
 			double a = i * Mth.TWO_PI / 8;
 			BlockPos p = at.offset((int) (Math.cos(a) * 24), 0, (int) (Math.sin(a) * 24));
-			if (level.hasChunkAt(p) && land.test(level.getBiome(p))) {
+			if (WildAnimal.isThere(level, p) && land.test(level.getBiome(p))) {
 				return true;
 			}
 		}
@@ -319,7 +319,7 @@ public final class WildSpawns {
 			}
 			for (int k = 0; k < 16; k++) {
 				BlockPos q = p.offset(random.nextInt(25) - 12, 0, random.nextInt(25) - 12);
-				if (level.hasChunkAt(q)) {
+				if (WildAnimal.isThere(level, q)) {
 					int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()) - 1;
 					q = new BlockPos(q.getX(), y, q.getZ());
 					if (p.getY() - y < 12 && (level.getFluidState(q).is(FluidTags.WATER) || level.getBlockState(q).is(BlockTags.ICE))) {
@@ -442,7 +442,7 @@ public final class WildSpawns {
 		int ground = level.getSeaLevel();
 		for (int i = 0; i <= 8; i++) {
 			BlockPos p = BlockPos.containing(first.add(heading.scale(i * far / 8.0)));
-			if (level.hasChunkAt(p)) {
+			if (WildAnimal.isThere(level, p)) {
 				ground = Math.max(ground, WildAnimal.top(level, p.getX(), p.getZ()));
 			}
 		}
@@ -551,7 +551,7 @@ public final class WildSpawns {
 	private static @Nullable BlockPos column(ServerLevel level, ServerPlayer player, RandomSource random, int near, int far) {
 		double a = random.nextDouble() * Mth.TWO_PI, r = near + random.nextDouble() * (far - near);
 		int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
-		if (!level.hasChunkAt(new BlockPos(x, 0, z)) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
+		if (!WildAnimal.isThere(level, new BlockPos(x, 0, z)) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {
 			return null;
 		}
 		BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
@@ -578,7 +578,7 @@ public final class WildSpawns {
 	private static @Nullable BlockPos beside(ServerLevel level, BlockPos at, RandomSource random, int far) {
 		for (int i = 0; i < 6; i++) {
 			int x = at.getX() + random.nextInt(far * 2 + 1) - far, z = at.getZ() + random.nextInt(far * 2 + 1) - far;
-			if (level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 				if (Math.abs(p.getY() - at.getY()) < 4 && isGround(level, p)) {
 					return p;

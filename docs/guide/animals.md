@@ -2,7 +2,7 @@
 
 # Wild animals
 
-Fourteen kinds of animals and birds live by the seasons, and birds sing in the woods. Each has several looks, and a few are very rare.
+Twenty-one kinds of animals and birds live by the seasons, and birds sing in the woods. Each has several looks, and a few are very rare.
 
 <table>
 <tr>
@@ -16,6 +16,10 @@ Fourteen kinds of animals and birds live by the seasons, and birds sing in the w
 <tr>
 <td><img src="../pictures/animals-moose.jpg" alt="A bull moose in a taiga"></td>
 <td><img src="../pictures/animals-penguins.jpg" alt="A rockhopper, an Adélie, a king and an emperor penguin on ice"></td>
+</tr>
+<tr>
+<td><img src="../pictures/animals-crocodile.jpg" alt="A crocodile with open jaws and a young one"></td>
+<td><img src="../pictures/animals-ducks.jpg" alt="A mallard pair with four ducklings on a pond"></td>
 </tr>
 </table>
 
@@ -43,8 +47,15 @@ Fourteen kinds of animals and birds live by the seasons, and birds sing in the w
 | [Puffin](#puffins) | Frozen seas, cold and stony shores | By day | Cod, salmon |
 | [Arctic hare](#arctic-hare) | Wherever it is snowy | All year | Carrot, sweet berries |
 | [Snowy owl](#snowy-owl) | Open snowy land | Awake by day | None |
+| [Crocodile](#crocodiles) | Swamps, and rivers in warm lands | All year, not where the water freezes | Raw chicken, cod, salmon |
+| [Otter](#otters) | Rivers, lakes and swamps | All year | Cod, salmon |
+| [Beaver](#beavers) | Rivers, lakes and swamps with trees | All year | Saplings, apple, carrot |
+| [Ducks](#ducks) | Rivers, lakes and swamps | All year, ducklings in spring and summer | Seeds, bread, seagrass |
+| [Swans](#swans) | Rivers, lakes and swamps | All year, young in spring and summer | Seeds, bread, seagrass |
+| [Heron](#herons) | The edge of rivers, lakes and swamps | All year | Cod, salmon |
+| [Kingfisher](#kingfishers) | Rivers, lakes and swamps | By day | None |
 
-Two that you feed have young ones.
+Two that you feed have young ones. Those of rivers and lakes stay away from frozen water.
 
 ## Every one looks different
 
@@ -65,6 +76,10 @@ Two that you feed have young ones.
 <td><img src="../pictures/animals-coats-moose.jpg" alt="Four moose: brown, dark, tawny and white"></td>
 <td><img src="../pictures/animals-snowy-owls.jpg" alt="Three snowy owls: white, speckled and dark"></td>
 </tr>
+<tr>
+<td><img src="../pictures/animals-coats-crocodile.jpg" alt="Four crocodiles: white, sandy, dark and green"></td>
+<td><img src="../pictures/animals-coats-duck.jpg" alt="Teals, mandarin ducks and mallards, each a hen and a drake"></td>
+</tr>
 </table>
 
 | Animal | Looks | Very rare |
@@ -81,6 +96,13 @@ Two that you feed have young ones.
 | Seal | Gray, dark, sandy, silver | |
 | Arctic hare | Brown, blue-gray, both white in winter | |
 | Snowy owl | White, speckled, dark | |
+| Crocodile | Green, dark, sandy | White |
+| Otter | Brown, dark, silver | |
+| Beaver | Brown, dark, golden | |
+| Duck | Mallard, mandarin duck, teal | |
+| Swan | Mute, black, black-necked | |
+| Heron | Gray, white egret, purple | |
+| Kingfisher | Blue, belted, ruddy | |
 
 - **The land decides.** Dark deer, brown and cinnamon bears, red squirrels and snow geese are more common where it is cold. Black bears and gray squirrels like it warmer.
 - **Young ones take the coat of a parent.** So one white deer that you feed can become a white herd.
@@ -202,6 +224,58 @@ Two that you feed have young ones.
 
 - It sits on the open snow, turns its head almost all the way around and glides low over the land.
 - It hunts rabbits, and by day, unlike the barn owl.
+
+## Crocodiles
+
+![A crocodile lies in wait in the water](../pictures/animals-crocodile-water.jpg)
+
+- On land they lie in the sun with their jaws wide open, and in the water only the eyes and the back show.
+- **They bite.** Come close on land, and one hisses first. In the water it swims up without a sound and snaps. Jump away in time and it misses.
+- One that you fed leaves you alone. On peaceful they bite no one.
+
+## Otters
+
+<table>
+<tr>
+<td width="50%"><img src="../pictures/animals-otters.jpg" alt="Three otters: silver, dark and brown"></td>
+<td width="50%"><img src="../pictures/animals-otter-float.jpg" alt="An otter floats on its back and eats a fish"></td>
+</tr>
+</table>
+
+- They run with an arched back, stand up to look around and dive like an arrow.
+- **They catch fish, roll onto their backs and eat them off their bellies.**
+
+## Beavers
+
+![One beaver gnaws at a birch and another carries a stick](../pictures/animals-beaver.jpg)
+
+- **They gnaw at trees** and carry the stick into the water. The tree stays as it is.
+- Scare one in the water, and it slaps the surface with its flat tail and dives.
+
+## Ducks
+
+- Three kinds, and the drakes look nothing like the hens.
+- They dabble with their tails in the air, preen, and fly up when you come too close. Ducklings swim behind their mother.
+- Mandarin ducks and teals fly to warmer places in winter.
+
+## Swans
+
+![A black-necked, a black and a mute swan with two young ones](../pictures/animals-swans.jpg)
+
+- They glide over the water and dip their long necks to eat.
+- **Come too close, and a swan raises its wings and hisses.** That is all it does.
+
+## Herons
+
+![A purple heron, an egret and a gray heron in shallow water](../pictures/animals-herons.jpg)
+
+- They stand in shallow water, often on one leg, and do not move for a long time. **Then they strike, and come up with a fish.**
+
+## Kingfishers
+
+![Three kingfishers on a log: blue, belted and ruddy](../pictures/animals-kingfishers.jpg)
+
+- They sit above the water, **dive straight in** and beat the fish on the branch before they eat it.
 
 ## Birdsong
 

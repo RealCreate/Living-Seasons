@@ -68,7 +68,7 @@ public abstract class WildBird extends WildAnimal {
 		int steps = (int) Math.min(12, far / 4);
 		for (int i = 1; i < steps; i++) {
 			int x = Mth.floor(getX() + dx * i / steps), z = Mth.floor(getZ() + dz * i / steps);
-			if (level().hasChunkAt(new BlockPos(x, 0, z))) {
+			if (WildAnimal.isThere(level(), new BlockPos(x, 0, z))) {
 				high = Math.max(high, top(level(), x, z) + 1.5);
 			}
 		}
@@ -223,7 +223,7 @@ public abstract class WildBird extends WildAnimal {
 			double a = random.nextDouble() * Mth.TWO_PI, r = near + random.nextDouble() * (far - near);
 			int x = Mth.floor(getX() + Math.cos(a) * r), z = Mth.floor(getZ() + Math.sin(a) * r);
 			BlockPos p = new BlockPos(x, top(level(), x, z), z);
-			if (!level().hasChunkAt(p) || !level().getFluidState(p.below()).isEmpty() || Math.abs(p.getY() - getY()) > 30) {
+			if (!WildAnimal.isThere(level(), p) || !level().getFluidState(p.below()).isEmpty() || Math.abs(p.getY() - getY()) > 30) {
 				continue;
 			}
 			BlockState on = level().getBlockState(p.below());

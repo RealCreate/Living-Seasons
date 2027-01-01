@@ -134,7 +134,7 @@ public class Kingfisher extends WildBird {
 	private @Nullable Vec3 water(ServerLevel level) {
 		for (int i = 0; i < 40; i++) {
 			int x = getBlockX() + random.nextInt(17) - 8, z = getBlockZ() + random.nextInt(17) - 8;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);
@@ -241,7 +241,7 @@ public class Kingfisher extends WildBird {
 		for (int k = 0; k < 8; k++) {
 			double a = k * Mth.TWO_PI / 8;
 			int x = Mth.floor(to.x + Math.cos(a) * 5), z = Mth.floor(to.z + Math.sin(a) * 5);
-			if (level.hasChunkAt(new BlockPos(x, 0, z)) && level.getFluidState(new BlockPos(x, top(level, x, z) - 1, z)).is(FluidTags.WATER)) {
+			if (WildAnimal.isThere(level, new BlockPos(x, 0, z)) && level.getFluidState(new BlockPos(x, top(level, x, z) - 1, z)).is(FluidTags.WATER)) {
 				return true;
 			}
 		}

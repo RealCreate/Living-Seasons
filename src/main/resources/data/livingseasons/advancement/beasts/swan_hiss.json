@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/swan","display":{"icon":{"id":"minecraft:white_banner"},"title":"It Can Break Your Arm, You Know","description":"Come too close to a swan","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

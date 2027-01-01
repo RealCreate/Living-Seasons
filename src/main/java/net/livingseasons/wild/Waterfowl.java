@@ -180,7 +180,7 @@ abstract class Waterfowl extends WildBird {
 		Vec3 best = null;
 		for (int i = 0; i < 24; i++) {
 			int x = Mth.floor(near.x) + random.nextInt(21) - 10, z = Mth.floor(near.z) + random.nextInt(21) - 10;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);

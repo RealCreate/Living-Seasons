@@ -212,7 +212,7 @@ public class WildGoose extends WildBird {
 			for (int i = 0; i <= 5; i++) {
 				Vec3 p = first.add(heading.scale(i * 8));
 				BlockPos b = BlockPos.containing(p);
-				if (level.hasChunkAt(b)) {
+				if (WildAnimal.isThere(level, b)) {
 					need = Math.max(need, top(level, b.getX(), b.getZ()) + 14);
 				}
 			}
@@ -254,7 +254,7 @@ public class WildGoose extends WildBird {
 		Vec3 best = null;
 		for (int i = 0; i < 14; i++) {
 			int x = Mth.floor(near.x) + random.nextInt(17) - 8, z = Mth.floor(near.z) + random.nextInt(17) - 8;
-			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+			if (!WildAnimal.isThere(level, new BlockPos(x, 0, z))) {
 				continue;
 			}
 			int y = top(level, x, z);
