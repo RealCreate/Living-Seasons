@@ -3,6 +3,19 @@
 Each `## <version>` section becomes the description of that version's GitHub release.
 To release: bump `version` in `gradle.properties`, add a section here with the same version, and push to `main`.
 
+## 1.97.0
+
+For Minecraft 26.4.1. Works in worlds you already have.
+
+- **Five more dragons live in the wild**, in 15 looks:
+  - **Duskveil**: a silent hunter of the night. You see in the dark on its back, and at night it shows you the way to treasure chests nearby.
+  - **Quillcrest**: the best guard. Tell it to stay, and it throws quills at every monster that comes near. It sheds arrows for you.
+  - **Emberlash**: walks on lava, melts your ore, and hits everyone around it with its burning tail. Beat it first.
+  - **Cragback**: has no wings. Rolls into a ball and digs through rock with you on its back. Sparks show you the nearest ore.
+  - **Twinreed**: two heads, one with frost and one with steam. The second one watches your back, and neither cold nor heat reaches you.
+- You win them over like the others, with their favorite food. They count for none of the game's spawn limits, and `wildDragons` switches them off.
+- 12 new advancements, and the dragon guide now tells of all ten.
+
 ## 1.96.0
 
 For Minecraft 26.4.1. Works in worlds you already have.
