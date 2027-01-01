@@ -133,7 +133,7 @@ public class Boar extends PlainsAnimal {
 				playSound(SoundEvents.HONEY_BLOCK_SLIDE, 0.3f, 1.2f);
 			}
 		}
-		if (isFree() && random.nextInt(90) == 0 && level.getBlockState(blockPosition().below()).is(BlockTags.DIRT)) {
+		if (isFree() && random.nextInt(90) == 0 && level.getBlockState(blockPosition().below()).is(BlockTags.SUBSTRATE_OVERWORLD)) {
 			root();
 		}
 	}

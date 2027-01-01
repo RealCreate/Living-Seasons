@@ -110,10 +110,7 @@ public class Badger extends PlainsAnimal {
 		if (act() == DIG) {
 			BlockState soil = level.getBlockState(blockPosition().below());
 			if (actLeft() % 3 == 0) {
-				Vec3 at = before(0.55, 0.1), back = Vec3.directionFromRotation(0, yBodyRot).scale(-0.22);
-				for (int i = 0; i < 3; i++) {
-					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, soil), at.x, at.y, at.z, 0, back.x + (random.nextFloat() - 0.5) * 0.1, 0.24, back.z + (random.nextFloat() - 0.5) * 0.1, 1);
-				}
+				scatter(level);
 			}
 			if (actLeft() % 9 == 0) {
 				soil.getSounds(level).hitSound().ifPresent(sound -> playSound(sound.value(), 0.35f, 1.3f));
@@ -135,8 +132,18 @@ public class Badger extends PlainsAnimal {
 		}
 	}
 
+	/** The earth stays low and in front, by its paws. Any farther back or higher, and it looks like something else. */
+	void scatter(ServerLevel level) {
+		BlockParticleOption earth = new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(blockPosition().below()));
+		Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+		for (int side = -1; side < 2; side += 2) {
+			Vec3 at = before(0.72, 0.02).add(ahead.z * side * 0.2, 0, -ahead.x * side * 0.2);
+			level.sendParticles(earth, at.x, at.y, at.z, 0, ahead.z * side * 0.3, -0.1, -ahead.x * side * 0.3, 1);
+		}
+	}
+
 	boolean dig(ServerLevel level) {
-		if (!level.getBlockState(blockPosition().below()).is(BlockTags.DIRT)) {
+		if (!level.getBlockState(blockPosition().below()).is(BlockTags.SUBSTRATE_OVERWORLD)) {
 			return false;
 		}
 		act(DIG, 70 + random.nextInt(60));

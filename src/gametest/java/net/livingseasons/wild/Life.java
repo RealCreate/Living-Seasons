@@ -78,6 +78,12 @@ final class Life {
 		scene("flamingos", this::flamingos);
 		scene("toucan", this::toucan);
 		scene("peacock", this::peacock);
+		scene("eagle", this::eagle);
+		scene("woodpecker", this::woodpecker);
+		scene("badger", this::badger);
+		scene("raccoon", this::raccoon);
+		scene("lynx", this::lynx);
+		scene("boar", this::boar);
 		WildTest.check(failed.isEmpty(), "failed: " + failed);
 	}
 
@@ -88,6 +94,8 @@ final class Life {
 		cmd("kill @e[type=!player]", "fill -15 -60 -15 16 -45 16 air", "fill -15 -61 -15 16 -61 16 grass_block", "gamerule spawn_mobs false", "season set summer 3", "time set 5000", "weather clear");
 		server.runOnServer(s -> away());
 		context.waitTicks(5);
+		cmd("kill @e[type=item]"); // what the last ones left behind
+		context.waitTicks(25);
 		try {
 			test.run();
 			WildTest.log(name + " ok");
@@ -1191,5 +1199,278 @@ final class Life {
 		});
 		until("is shy", 100, () -> where(hen), hen::isFlying);
 		server.runOnServer(s -> away());
+	}
+
+	private void eagle() {
+		lake();
+		tree(10, 0, "spruce");
+		Eagle e = spawn(WildAnimals.EAGLE, 10.5, -51.9, 0.5);
+		server.runOnServer(s -> e.soar(level));
+		double[] high = {-99};
+		until("circles high up", 600, () -> where(e), () -> {
+			high[0] = Math.max(high[0], e.getY());
+			return high[0] > -43;
+		});
+		until("comes to rest", 3000, () -> where(e), () -> !e.isFlying() && e.onGround());
+		boolean[] wet = {false};
+		for (int i = 0; i < 20 && !wet[0]; i++) {
+			server.runOnServer(s -> {
+				e.setKind(0); // it may have caught one already
+				e.setPos(10.5, -40, 0.5);
+				e.setFlying(true);
+				wet[0] = e.hunt(level);
+			});
+			context.waitTicks(1);
+		}
+		WildTest.check(wet[0], "sees no fish");
+		until("dives", 60, () -> where(e), () -> e.act() == Eagle.DIVE && e.getDeltaMovement().y < -0.15);
+		until("has a fish", 200, () -> where(e), e::hasFish);
+		server.runOnServer(s -> WildTest.check(!e.isUnderWater(), "under water"));
+		until("eats it on a perch", 1500, () -> where(e), () -> e.act() == Eagle.EAT && !e.isFlying() && e.onGround());
+		until("has eaten", 300, () -> where(e), () -> !e.hasFish());
+		server.runOnServer(s -> WildTest.check(e.getHealth() == e.getMaxHealth(), "hurt"));
+		land();
+		server.runOnServer(s -> {
+			e.discard();
+			hunted();
+		});
+		Eagle b = spawn(WildAnimals.EAGLE, 0.5, Y, 0.5);
+		server.runOnServer(s -> {
+			bot.player().setShiftKeyDown(true);
+			beside(b, 4);
+		});
+		until("warns someone on tiptoe", 400, () -> where(b), () -> {
+			if (!b.isFlying()) {
+				beside(b, 4);
+			}
+			return b.act() == Eagle.SPREAD;
+		});
+		server.runOnServer(s -> {
+			bot.player().setShiftKeyDown(false);
+			beside(b, 3);
+		});
+		until("flies away", 60, () -> where(b), b::isFlying);
+		server.runOnServer(s -> away());
+	}
+
+	private void woodpecker() {
+		tree(-5, 0, "oak");
+		tree(5, 3, "spruce");
+		Woodpecker w = spawn(WildAnimals.WOODPECKER, 0.5, Y, 0.5);
+		until("holds on to a trunk", 3000, () -> where(w), () -> home(w) && w.isClimbing());
+		server.runOnServer(s -> WildTest.log("  " + where(w)));
+		until("hops up or hammers", 1000, () -> where(w), () -> w.act() == Woodpecker.HOP || w.act() == Woodpecker.DRUM);
+		until("drums", 9000, () -> where(w), () -> {
+			if (w.isClimbing() && w.act() == 0) {
+				w.drum(level);
+			}
+			return w.act() == Woodpecker.DRUM;
+		});
+		double[] y = {server.computeOnServer(s -> w.getY())};
+		for (int i = 0; i < 10; i++) {
+			context.waitTicks(10);
+			server.runOnServer(s -> WildTest.check(!w.isClimbing() || w.getY() > y[0] - 0.05, "slides down"));
+		}
+		until("is on a trunk again", 3000, () -> where(w), () -> home(w) && w.isClimbing());
+		cmd("fill -15 -60 -15 16 -45 16 air");
+		until("leaves when the tree is gone", 20, () -> where(w), () -> !w.isClimbing());
+		until("sits on the ground", 1500, () -> where(w), () -> home(w) && !w.isFlying() && w.onGround());
+		tree(-5, 0, "oak");
+		tree(5, 3, "spruce");
+		until("finds the new one", 4000, () -> where(w), () -> home(w) && w.isClimbing());
+		server.runOnServer(s -> {
+			hunted();
+			beside(w, 2);
+		});
+		until("is shy", 60, () -> where(w), w::isFlying);
+		server.runOnServer(s -> {
+			WildTest.check(w.getHealth() == w.getMaxHealth(), "hurt");
+			away();
+		});
+	}
+
+	/** Brings back a bird that went too far away from the trees. */
+	private static boolean home(WildBird b) {
+		if (!b.isFlying() && !b.isClimbing() && (Math.abs(b.getX()) > 12 || Math.abs(b.getZ()) > 12)) {
+			b.setPos(0.5, Y, 0.5);
+			b.lost((ServerLevel) b.level());
+		}
+		return true;
+	}
+
+	private int lying(net.minecraft.world.item.Item... what) {
+		return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(-20, Y - 2, -20, 20, Y + 8, 20), i -> what.length == 0 || i.getItem().is(what[0])).size();
+	}
+
+	private void badger() {
+		Badger b = spawn(WildAnimals.BADGER, 0.5, Y, 0.5);
+		until("sleeps by day", 1500, () -> where(b), () -> b.act() == Badger.SLEEP);
+		cmd("time set 14000");
+		until("wakes up at night", 1000, () -> where(b), () -> b.act() != Badger.SLEEP);
+		cmd("kill @e[type=item]");
+		server.runOnServer(s -> put(new Vec3(0, Y, 18)));
+		until("finds something", 9000, () -> where(b), () -> {
+			b.luck();
+			stay(b, 13);
+			return lying() > 0;
+		});
+		cmd("kill @e[type=item]");
+		server.runOnServer(s -> {
+			hunted();
+			beside(b, 2);
+		});
+		until("growls first", 300, () -> where(b), () -> {
+			beside(b, 2);
+			return b.act() == Badger.GROWL;
+		});
+		server.runOnServer(s -> WildTest.check(bot.player().getHealth() == 20, "no warning"));
+		until("and then bites", 300, () -> where(b), () -> bot.player().getHealth() < 20);
+		until("once", 40, () -> where(b), () -> b.getTarget() == null);
+		server.runOnServer(s -> away());
+	}
+
+	private void raccoon() {
+		lake();
+		Raccoon r = spawn(WildAnimals.RACCOON, 4.5, Y, 0.5);
+		until("washes its dinner", 4000, () -> where(r), () -> {
+			stay(r, 13);
+			return r.act() == Raccoon.WASH;
+		});
+		server.runOnServer(s -> WildTest.log("  " + where(r)));
+		until("and eats it", 200, () -> where(r), () -> r.act() == Raccoon.EAT);
+		until("is done", 300, () -> where(r), () -> r.act() == 0);
+		server.runOnServer(s -> {
+			r.setPos(8.5, Y, 0.5);
+			var left = new net.minecraft.world.entity.item.ItemEntity(level, 10.5, Y, 2.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+			level.addFreshEntity(left); // nobody threw this
+		});
+		for (int i = 0; i < 20; i++) {
+			context.waitTicks(20);
+			server.runOnServer(s -> {
+				if (r.distanceToSqr(10.5, Y, 2.5) > 64) {
+					r.setPos(8.5, Y, 0.5);
+				}
+				WildTest.check(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(-20, Y - 2, -20, 20, Y + 8, 20)).stream().mapToInt(x -> x.getItem().getCount()).sum() == 3, "takes what nobody threw");
+			});
+		}
+		server.runOnServer(s -> level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(-20, Y - 2, -20, 20, Y + 8, 20)).forEach(i -> i.setThrower(bot.player())));
+		until("takes a snack", 2000, () -> where(r), () -> {
+			if (r.distanceToSqr(10.5, Y, 2.5) > 64) {
+				r.setPos(8.5, Y, 0.5);
+			}
+			return r.act() == Raccoon.EAT && level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(-20, Y - 2, -20, 20, Y + 8, 20)).stream().mapToInt(x -> x.getItem().getCount()).sum() == 2;
+		});
+		cmd("kill @e[type=item]");
+		until("is done", 300, () -> where(r), () -> r.act() == 0);
+		server.runOnServer(s -> {
+			hunted();
+			beside(r, 2);
+		});
+		double[] x = {server.computeOnServer(s -> r.getX())};
+		until("runs away", 200, () -> where(r), () -> r.distanceToSqr(bot.player()) > 49);
+		server.runOnServer(s -> away());
+		land();
+	}
+
+	private void lynx() {
+		Lynx l = spawn(WildAnimals.LYNX, 0.5, Y, 0.5);
+		until("sits", 3000, () -> where(l), () -> l.act() == Lynx.SIT);
+		until("washes or yawns", 6000, () -> where(l), () -> {
+			stay(l, 13);
+			return l.act() == Lynx.WASH || l.act() == Lynx.YAWN;
+		});
+		server.runOnServer(s -> {
+			hunted();
+			beside(l, 5);
+		});
+		until("runs from a player", 200, () -> where(l), () -> l.distanceToSqr(bot.player()) > 10 * 10);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() == 20, "bites");
+			away();
+		});
+		int[] got = {0, 0};
+		double[] high = {0};
+		for (int i = 0; i < 6; i++) {
+			cmd("kill @e[type=!player]");
+			context.waitTicks(3);
+			Lynx h = spawn(WildAnimals.LYNX, -9.5, Y, 0.5);
+			ArcticHare z = spawn(WildAnimals.ARCTIC_HARE, 6.5, Y, 0.5);
+			server.runOnServer(s -> h.hungry());
+			if (i == 0) {
+				until("creeps up", 400, () -> where(h), () -> h.act() == Lynx.STALK && h.getX() > -8);
+			}
+			int[] end = {0};
+			for (int t = 0; t < 1000 && end[0] == 0; t += 2) {
+				context.waitTicks(2);
+				server.runOnServer(s -> {
+					if (h.act() == Lynx.POUNCE) {
+						end[0] = 1;
+					} else if (h.isHungry() && Math.abs(h.getX()) > 40) {
+						end[0] = 2;
+					}
+				});
+			}
+			for (int t = 0; t < 30; t++) {
+				context.waitTicks(1);
+				server.runOnServer(s -> high[0] = Math.max(high[0], h.getY() - Y));
+			}
+			server.runOnServer(s -> {
+				got[0] += end[0] == 1 ? 1 : 0;
+				got[1] += z.isAlive() ? 0 : 1;
+				WildTest.log("  hunt " + (end[0] == 1 ? "leapt" : "went on") + ", hare " + (z.isAlive() ? "lives" : "caught") + String.format(", %.1f apart, ", h.distanceTo(z)) + where(h));
+			});
+		}
+		WildTest.log(String.format("  leapt %.2f high", high[0]));
+		WildTest.check(got[0] > 1 && high[0] > 0.8, "hardly ever leaps");
+		cmd("kill @e[type=!player]");
+		cmd("fill 4 -60 -3 10 -60 3 oak_fence", "fill 5 -60 -2 9 -60 2 air", "summon rabbit 7 -60 0");
+		Lynx t = spawn(WildAnimals.LYNX, 0.5, Y, 0.5);
+		for (int i = 0; i < 15; i++) {
+			context.waitTicks(20);
+			server.runOnServer(s -> {
+				t.hungry();
+				WildTest.check(!t.isHunting(), "hunts a rabbit in a pen");
+			});
+		}
+	}
+
+	private void boar() {
+		lake();
+		Boar b = spawn(WildAnimals.BOAR, 6.5, Y, 0.5);
+		server.runOnServer(s -> {
+			b.setKind(Boar.MALE);
+			b.eager = false; // or it bathes all day
+		});
+		until("roots", 1500, () -> where(b), () -> b.act() == Boar.ROOT);
+		b.eager = true;
+		until("takes a bath", 4000, () -> where(b), () -> {
+			stay(b, 13);
+			return b.act() == Boar.WALLOW;
+		});
+		cmd("kill @e[type=item]");
+		b.eager = false;
+		server.runOnServer(s -> put(new Vec3(0, Y, 18)));
+		until("finds a mushroom", 12000, () -> where(b), () -> {
+			b.luck();
+			stay(b, 13);
+			if (b.isFree()) {
+				b.root();
+			}
+			return lying() > 0;
+		});
+		cmd("kill @e[type=item]");
+		server.runOnServer(s -> {
+			hunted();
+			beside(b, 3);
+		});
+		until("warns", 400, () -> where(b), () -> {
+			beside(b, 3);
+			return b.act() == Boar.THREAT;
+		});
+		server.runOnServer(s -> WildTest.check(bot.player().getHealth() == 20, "no warning"));
+		until("and then charges", 200, () -> where(b), () -> bot.player().getHealth() < 20);
+		until("once", 60, () -> where(b), () -> b.getTarget() == null);
+		server.runOnServer(s -> away());
+		land();
 	}
 }

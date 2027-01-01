@@ -144,6 +144,14 @@ public class Lynx extends PlainsAnimal {
 		full = 0;
 	}
 
+	boolean isHungry() {
+		return full <= 0;
+	}
+
+	boolean isHunting() {
+		return hunting;
+	}
+
 	void pounce(LivingEntity at) {
 		prey = at;
 		act(POUNCE, LEAP);

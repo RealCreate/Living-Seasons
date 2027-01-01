@@ -27,14 +27,14 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Woodpeckers hang on the trunks of trees, hop up them and hammer. Everyone for a hundred steps around hears that. */
@@ -222,17 +222,24 @@ public class Woodpecker extends WildBird {
 
 	/** To a trunk nearby. */
 	boolean climb(ServerLevel level, int far) {
-		for (int i = 0; i < 90; i++) {
-			BlockPos log = blockPosition().offset(random.nextInt(far * 2 + 1) - far, random.nextInt(13) - 6, random.nextInt(far * 2 + 1) - far);
-			if (!WildAnimal.isThere(level, log) || !level.getBlockState(log).is(BlockTags.LOGS) || !level.getBlockState(log.below()).is(BlockTags.LOGS) || !level.getBlockState(log.below(2)).is(BlockTags.LOGS)) {
+		List<BlockPos> trunks = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(blockPosition().offset(-far, 0, -far), blockPosition().offset(far, 0, far))) {
+			if (WildAnimal.isThere(level, p)) {
+				BlockPos top = new BlockPos(p.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) - 1, p.getZ());
+				if (Math.abs(top.getY() - getY()) < 20 && level.getBlockState(top).is(BlockTags.LOGS)) {
+					trunks.add(top);
+				}
+			}
+		}
+		for (int i = 0; i < 40 && !trunks.isEmpty(); i++) {
+			BlockPos log = trunks.get(random.nextInt(trunks.size())).below(random.nextInt(7));
+			if (!level.getBlockState(log).is(BlockTags.LOGS) || !level.getBlockState(log.below()).is(BlockTags.LOGS)) {
 				continue;
 			}
 			for (Direction d : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
-				BlockPos p = log.relative(d);
 				Vec3 at = Vec3.atBottomCenterOf(log).add(d.getStepX() * OUT, 0.2, d.getStepZ() * OUT);
 				// From the front, or the trunk itself would be in the way.
-				if (isBark(level, p, d.getOpposite()) && isBark(level, p.above(), d.getOpposite()) && position().subtract(Vec3.atCenterOf(log)).dot(Vec3.atLowerCornerOf(d.getUnitVec3i())) > 1
-					&& level.clip(new ClipContext(getEyePosition(), at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
+				if (isBark(level, log.relative(d), d.getOpposite()) && position().subtract(Vec3.atCenterOf(log)).dot(Vec3.atLowerCornerOf(d.getUnitVec3i())) > 1 && isOpen(level, at)) {
 					flyStraight(at, 0.32);
 					bark = d.getOpposite();
 					return true;
@@ -240,6 +247,20 @@ public class Woodpecker extends WildBird {
 			}
 		}
 		return false;
+	}
+
+	/** Nothing but leaves in between: those let birds through. */
+	private boolean isOpen(ServerLevel level, Vec3 to) {
+		Vec3 from = position().add(0, 0.3, 0), way = to.add(0, 0.3, 0).subtract(from);
+		int steps = (int) (way.length() * 3);
+		for (int i = 1; i < steps; i++) {
+			BlockPos p = BlockPos.containing(from.add(way.scale((double) i / steps)));
+			BlockState state = level.getBlockState(p);
+			if (!WildAnimal.isThere(level, p) || !state.is(BlockTags.LEAVES) && !state.getCollisionShape(level, p).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override
