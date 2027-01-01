@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/hall","display":{"icon":{"id":"minecraft:note_block"},"title":"Repeat After Me","description":"Touch the stones in the order in which they light up","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

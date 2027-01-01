@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:wooden_pipe",
+		"minecraft:amethyst_shard",
+		"minecraft:paper"
+	],
+	"result": {
+		"id": "livingseasons:amethyst_pipe"
+	}
+}

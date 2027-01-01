@@ -1,6 +1,7 @@
 package net.livingseasons.robbers;
 
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.compat.PersonalChests;
 import net.livingseasons.robbers.Camp.Placed;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -706,7 +707,7 @@ final class CampBuilder {
 			if (level.getBlockEntity(p.pos()) instanceof Container box && !(box instanceof RandomizableContainer r && r.getLootTable() != null) && !box.isEmpty()) {
 				return true;
 			}
-			if (!now.is(p.after().getBlock()) && !now.is(p.before().getBlock()) && !isLoose(now) && !isLand(now)) {
+			if (!isStill(now, p.after()) && !now.is(p.before().getBlock()) && !isLoose(now) && !isLand(now)) {
 				changed++;
 			}
 		}
@@ -733,9 +734,9 @@ final class CampBuilder {
 		}
 	}
 
-	/** Grass and dirt turn into each other by themselves. */
+	/** Grass and dirt turn into each other by themselves, and Lootr turns the chest into its own. */
 	private static boolean isStill(BlockState now, BlockState after) {
-		return now.is(after.getBlock()) || isSoil(now) && isSoil(after);
+		return now.is(after.getBlock()) || PersonalChests.is(now) && after.hasBlockEntity() || isSoil(now) && isSoil(after);
 	}
 
 	private static boolean isSoil(BlockState state) {

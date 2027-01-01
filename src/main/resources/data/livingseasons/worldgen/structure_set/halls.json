@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "livingseasons:hall_thorn",
+      "weight": 1
+    },
+    {
+      "structure": "livingseasons:hall_cinder",
+      "weight": 1
+    },
+    {
+      "structure": "livingseasons:hall_hollow",
+      "weight": 1
+    },
+    {
+      "structure": "livingseasons:hall_frost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 38,
+    "separation": 18,
+    "salt": 730114629,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  }
+}

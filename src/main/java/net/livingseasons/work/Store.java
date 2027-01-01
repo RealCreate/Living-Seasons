@@ -79,23 +79,28 @@ final class Store {
 		return of(level, Works.of(server, town));
 	}
 
-	private static @Nullable RandomizableContainerBlockEntity chest(ServerLevel level, BlockPos pos) {
+	static @Nullable RandomizableContainerBlockEntity chest(ServerLevel level, BlockPos pos) {
 		// A chest that nobody has looked into yet keeps its surprise.
 		return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box
 			&& (box instanceof ChestBlockEntity || box instanceof BarrelBlockEntity || box instanceof ShulkerBoxBlockEntity) && box.getLootTable() == null ? box : null;
 	}
 
+	/** The chests and barrels around a desk, the nearest first. */
+	static List<BlockPos> around(ServerLevel level, BlockPos desk) {
+		List<BlockPos> found = new ArrayList<>();
+		for (BlockPos pos : BlockPos.betweenClosed(desk.offset(-REACH, -DOWN, -REACH), desk.offset(REACH, UP, REACH))) {
+			if (level.getBlockState(pos).hasBlockEntity() && chest(level, pos) != null) {
+				found.add(pos.immutable());
+			}
+		}
+		found.sort(Comparator.comparingInt((BlockPos p) -> Math.abs(p.getX() - desk.getX()) + Math.abs(p.getZ() - desk.getZ())).thenComparing(BlockPos::compareTo));
+		return found;
+	}
+
 	List<BlockPos> places() {
 		if (level.getGameTime() - looked > 100) {
 			looked = level.getGameTime();
-			List<BlockPos> found = new ArrayList<>();
-			for (BlockPos pos : BlockPos.betweenClosed(desk.offset(-REACH, -DOWN, -REACH), desk.offset(REACH, UP, REACH))) {
-				if (level.getBlockState(pos).hasBlockEntity() && chest(level, pos) != null) {
-					found.add(pos.immutable());
-				}
-			}
-			found.sort(Comparator.comparingInt((BlockPos p) -> Math.abs(p.getX() - desk.getX()) + Math.abs(p.getZ() - desk.getZ())).thenComparing(BlockPos::compareTo));
-			chests = found;
+			chests = around(level, desk);
 		}
 		return chests;
 	}

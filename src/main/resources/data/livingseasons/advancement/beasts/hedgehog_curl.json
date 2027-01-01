@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/hedgehog","display":{"icon":{"id":"minecraft:cactus"},"title":"Not Today","description":"Make a hedgehog roll up","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

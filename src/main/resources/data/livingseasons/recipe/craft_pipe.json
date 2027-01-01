@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:rune_pipe",
+		"minecraft:crafting_table",
+		"minecraft:gold_ingot",
+		"livingseasons:rune_dust"
+	],
+	"result": {
+		"id": "livingseasons:craft_pipe"
+	}
+}

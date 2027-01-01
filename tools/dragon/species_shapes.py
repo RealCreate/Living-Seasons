@@ -40,6 +40,8 @@ def leg(hind, at, thick, upper, lower, foot, claws=3, skin="hide", low=None):
 
 
 def wing(at, arm, mid, tip, thick, deep, tag="", skin="sail", bony="hide", parent="body", claw=True):
+    # As deep everywhere: the game stretches one skin over the bones, and its edge must not jump at a joint.
+    deep = (max(deep),) * 3
     pair(f"wing{tag}_*", parent, at, (0, 0, 0), [((-2, -thick / 2, -thick / 2), (arm + 2, thick, thick), bony)])
     pair(f"sail{tag}1_*", f"wing{tag}_*", (0, 0.1, 0), (0, 0, 0), [((-1, 0, 1), (arm + 1, 0, deep[0]), skin + "1", ["up"])])
     extra = [((-1, -1, -thick / 2 - 5), (2, 2, 7), "horntip")] if claw else []

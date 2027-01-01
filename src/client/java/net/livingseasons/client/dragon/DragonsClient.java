@@ -18,6 +18,7 @@ import net.livingseasons.dragon.DragonSoul;
 import net.livingseasons.dragon.Dragons;
 import net.livingseasons.dragon.Elder;
 import net.livingseasons.dragon.ElderDragon;
+import net.livingseasons.dragon.Species;
 import net.livingseasons.dragon.WakingEggBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -52,6 +53,10 @@ public final class DragonsClient {
 		EntityRenderers.register(renderers, Dragons.DRAGON, DragonRenderer::new);
 		EntityRenderers.register(renderers, Elder.DRAGON, ElderRenderer::new);
 		EntityRenderers.register(renderers, Elder.BOLT, NoopRenderer::new);
+		for (Species species : Species.values()) {
+			ModelLayerRegistry.registerModelLayer(DrakeModel.layer(species), () -> DrakeModel.create(species));
+			EntityRenderers.register(renderers, species.type(), context -> new DrakeRenderer(context, species));
+		}
 		KeyMapping breath = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_breath", InputConstants.KEY_R, SkillsClient.CATEGORY));
 		KeyMapping bolts = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.livingseasons.dragon_bolts", InputConstants.KEY_G, SkillsClient.CATEGORY));
 		BreathParticle.init();

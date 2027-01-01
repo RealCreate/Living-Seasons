@@ -163,6 +163,7 @@ public class DragonFightTest implements FabricClientGameTest {
 		context.waitTicks(110);
 		int crystals = server.computeOnServer(s -> dragon(s).getDragonFight().aliveCrystals());
 		check(crystals == 10, crystals + " crystals at the start");
+		marks(context, 10, 10);
 		server.runOnServer(s -> check(DragonFights.state(dragon(s)).rank == 0, "The first dragon must have no rank"));
 		if (STEP != null) { // only this step of the fight
 			server.runOnServer(s -> blow(s, 20, player(s).damageSources().playerAttack(player(s))));
@@ -193,6 +194,8 @@ public class DragonFightTest implements FabricClientGameTest {
 			c.hurtServer(p.level(), p.damageSources().playerAttack(p), 5);
 			check(c.isRemoved(), "The crystal must break at last");
 		});
+		context.waitTicks(20);
+		marks(context, 9, 10);
 		look(context, server);
 		picture(context, server, part + "_warded", 20, false);
 		// The others at once, as if creative.
@@ -449,6 +452,18 @@ public class DragonFightTest implements FabricClientGameTest {
 	}
 
 	// --- Helpers ---
+
+	/** The bar has a mark for each crystal, dark when it is broken. */
+	private static void marks(ClientGameTestContext context, int alive, int total) {
+		context.runOnClient(mc -> {
+			var bars = ((net.livingseasons.client.mixin.BossOverlayAccessor) mc.gui.hud.getBossOverlay()).livingseasons$events().values();
+			check(bars.size() == 1, bars.size() + " bars");
+			var bar = bars.iterator().next();
+			check("ender_dragon".equals(net.livingseasons.client.bars.BossBars.look(bar.getName())), "the bar of the dragon is not ours");
+			var told = net.livingseasons.client.bars.BossBars.helpers(bar.getId());
+			check(told != null && told.groups().contains(new net.livingseasons.bars.BarPayload.Group(net.livingseasons.bars.Helper.CRYSTAL.ordinal(), alive, total)), "marks of the crystals: " + told);
+		});
+	}
 
 	private static net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> lastBlow() {
 		return DragonFights.LAST_BLOW;

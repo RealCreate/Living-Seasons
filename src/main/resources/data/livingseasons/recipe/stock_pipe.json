@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"livingseasons:rune_pipe",
+		"minecraft:item_frame"
+	],
+	"result": {
+		"id": "livingseasons:stock_pipe"
+	}
+}

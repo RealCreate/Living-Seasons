@@ -1,6 +1,7 @@
 package net.livingseasons.client.jade;
 
 import com.mojang.blaze3d.platform.Window;
+import net.livingseasons.client.bars.BossBars;
 import net.livingseasons.LivingSeasons;
 import net.livingseasons.client.dragon.ElderRenderer;
 import net.livingseasons.client.hud.SeasonDial;
@@ -72,7 +73,8 @@ public final class JadePlugin implements IWailaPlugin {
 		Window window = Minecraft.getInstance().getWindow();
 		float middle = window.getGuiScaledWidth() / 2f;
 		boolean under = box.getY() < window.getGuiScaledHeight() / 3f && box.getX() < middle + DIAL && box.getRight() > middle - DIAL;
-		return under ? SeasonDial.height() : 0;
+		// Jade makes room for Minecraft's boss bars by itself, but does not see ours.
+		return under ? SeasonDial.height() + (int) Math.max(0, BossBars.height() - box.getY()) : 0;
 	}
 
 	private static boolean hidden(Accessor<?> accessor) {
@@ -89,7 +91,11 @@ public final class JadePlugin implements IWailaPlugin {
 			if (!(at.getEntity() instanceof Dragon dragon) || dragon instanceof ElderDragon) {
 				return;
 			}
-			tip.add(Component.translatable("livingseasons.dragon.kind." + dragon.kind().getSerializedName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+			if (dragon instanceof net.livingseasons.dragon.Drake drake) {
+				tip.add(Component.translatable("livingseasons.dragon.coat." + drake.coat()).withStyle(drake.isRare() ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+			} else {
+				tip.add(Component.translatable("livingseasons.dragon.kind." + dragon.kind().getSerializedName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
 			float growth = dragon.growth();
 			// It learns to fly long before it is grown, and grows on for long after.
 			tip.add(growth >= 1 ? text(growth >= Dragon.ANCIENT ? "ancient" : "grown") : text("growth", (int) (growth * 100)));

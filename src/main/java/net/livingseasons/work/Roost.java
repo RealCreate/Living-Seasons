@@ -87,13 +87,16 @@ final class Roost {
 
 	/** What may be given to it. Golden apples and morsels stay for the player. */
 	private static Predicate<ItemStack> menu(Dragon dragon) {
+		if (dragon instanceof net.livingseasons.dragon.Drake drake) {
+			return drake::isFood;
+		}
 		DragonKind diet = dragon.getAttached(DIET);
 		return diet == null ? Roost::isPlain : s -> Dragon.taste(s) == diet && !(s.getItem() instanceof MorselItem) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE);
 	}
 
 	/** Raw meat first, because the workers want theirs cooked. */
 	private static ItemStack meal(Hand hand, Dragon dragon) {
-		ItemStack chosen = dragon.hasAttached(DIET) ? hand.fetch(menu(dragon)) : ItemStack.EMPTY;
+		ItemStack chosen = dragon.hasAttached(DIET) || dragon instanceof net.livingseasons.dragon.Drake ? hand.fetch(menu(dragon)) : ItemStack.EMPTY;
 		ItemStack raw = chosen.isEmpty() ? hand.fetch(s -> isPlain(s) && !Goods.MEALS.contains(s.getItem())) : chosen;
 		return raw.isEmpty() ? hand.fetch(Roost::isPlain) : raw;
 	}
@@ -130,7 +133,7 @@ final class Roost {
 
 		@Override
 		boolean ready(Hand hand) {
-			boolean hurt = dragon.getHealth() < dragon.getMaxHealth() - 1, grows = !VillageDragons.isBonded(dragon) && dragon.growth() < Dragon.ANCIENT && !(dragon instanceof ElderDragon);
+			boolean hurt = dragon.getHealth() < dragon.getMaxHealth() - 1, grows = !VillageDragons.isBonded(dragon) && dragon.growth() < dragon.most() && !(dragon instanceof ElderDragon);
 			Store store = hand.store();
 			return super.ready(hand) && (hurt || grows) && hand.level.getGameTime() - dragon.getAttachedOrElse(FED, -100000L) >= (hurt ? SOON : MEALS) && store != null && (store.hasAny(Roost::isPlain) || store.hasAny(menu(dragon)));
 		}

@@ -8,6 +8,7 @@ import net.livingseasons.carving.FireOpal;
 import net.livingseasons.carving.Runes;
 import net.livingseasons.danger.Danger;
 import net.livingseasons.dragon.Dragon;
+import net.livingseasons.dragon.Drake;
 import net.livingseasons.dragon.ElderDragon;
 import net.livingseasons.paths.Path;
 import net.livingseasons.paths.PathData;
@@ -183,11 +184,19 @@ final class Ventures {
 	}
 
 	private static void flight(ServerPlayer player, Dragon dragon, int moved) {
-		if (dragon.getControllingPassenger() != player || !dragon.isFlying() || moved == 0) {
+		if (dragon.getControllingPassenger() != player || moved == 0) {
+			return;
+		}
+		if (dragon instanceof Drake drake) {
+			Deeds.event(player, "wild_dragon_ride", drake.species().id, moved);
+		}
+		if (!dragon.isFlying()) {
 			return;
 		}
 		Deeds.add(player, "dragon_flight", moved);
-		Explorer.once(player, "dragon_flown", dragon.kind().getSerializedName());
+		if (!(dragon instanceof Drake)) {
+			Explorer.once(player, "dragon_flown", dragon.kind().getSerializedName());
+		}
 		if (player.level().dimension() == Level.OVERWORLD) {
 			Deeds.max(player, "max/dragon_high", player.getBlockY());
 		}
@@ -203,7 +212,7 @@ final class Ventures {
 
 	/** What does not change from one second to the next. */
 	private static void now(ServerPlayer player, ServerLevel level) {
-		for (Dragon dragon : level.getEntitiesOfClass(Dragon.class, player.getBoundingBox().inflate(24), d -> !(d instanceof ElderDragon) && d.isTame() && d.isOwnedBy(player) && !d.isWild())) {
+		for (Dragon dragon : level.getEntitiesOfClass(Dragon.class, player.getBoundingBox().inflate(24), d -> !(d instanceof ElderDragon) && !(d instanceof Drake) && d.isTame() && d.isOwnedBy(player) && !d.isWild())) {
 			Deeds.max(player, "max/dragon", (int) (dragon.growth() * 100));
 			String kind = dragon.kind().getSerializedName();
 			if (dragon.isGrown() && Deeds.tally(player).get("dragon_raised/" + kind) == 0) {

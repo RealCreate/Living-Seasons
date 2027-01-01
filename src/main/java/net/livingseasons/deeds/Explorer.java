@@ -209,6 +209,9 @@ final class Explorer {
 		if (best != null) {
 			once(player, "spot", name(best));
 			Challenges.happened(player, "spotted", name(best), 1);
+			if (best instanceof net.livingseasons.wild.WildAnimal wild) {
+				wild.watched(player);
+			}
 		}
 	}
 

@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/otter","display":{"icon":{"id":"minecraft:birch_log"},"title":"The Busy One","description":"Watch a beaver through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

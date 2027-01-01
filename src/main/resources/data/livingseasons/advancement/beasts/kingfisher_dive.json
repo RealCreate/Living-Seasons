@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/kingfisher","display":{"icon":{"id":"minecraft:prismarine_shard"},"title":"No Splash, Full Marks","description":"See a kingfisher dive","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

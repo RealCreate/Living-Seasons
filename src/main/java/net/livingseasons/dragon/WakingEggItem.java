@@ -27,7 +27,7 @@ public class WakingEggItem extends BlockItem {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
 		DragonSoul soul = stack.get(Dragons.SOUL);
 		if (soul != null) {
-			lines.accept(soul.kind().title());
+			lines.accept(soul.breed());
 			lines.accept(Component.translatable("livingseasons.dragon.egg.owner", soul.ownerName()).withStyle(ChatFormatting.GRAY));
 		}
 		lines.accept(Component.translatable("livingseasons.dragon.egg.tip").withStyle(ChatFormatting.GRAY));

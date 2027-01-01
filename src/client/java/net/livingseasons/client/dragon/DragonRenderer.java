@@ -29,8 +29,6 @@ import java.util.Map;
 public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, DragonModel> {
 	private static final Map<DragonKind, Identifier> HIDE = textures("");
 	private static final Map<DragonKind, Identifier> GLOW = textures("_glow");
-	/** The middle of the body above the feet, which it turns around in the air. In blocks, for a size of 1. */
-	private static final float MIDDLE = 1.7f;
 
 	private static Map<DragonKind, Identifier> textures(String suffix) {
 		Map<DragonKind, Identifier> map = new EnumMap<>(DragonKind.class);
@@ -92,6 +90,7 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 		super.extractRenderState(dragon, state, partial);
 		state.kind = dragon.kind();
 		state.size = dragon.size();
+		state.build = dragon.build();
 		state.childish = 1 - Math.clamp((dragon.growth() - 0.02f) / (Dragon.GROWN * 0.8f), 0, 1);
 		state.air = Mth.lerp(partial, dragon.airO, dragon.air);
 		state.wing = Mth.lerp(partial, dragon.wingO, dragon.wing);
@@ -142,7 +141,7 @@ public class DragonRenderer extends MobRenderer<Dragon, DragonRenderState, Drago
 	@Override
 	protected void setupRotations(DragonRenderState state, PoseStack stack, float bodyRot, float scale) {
 		super.setupRotations(state, stack, bodyRot, scale);
-		float middle = MIDDLE * state.size;
+		float middle = state.build.middle() * state.size;
 		stack.translate(0, middle, 0);
 		stack.rotateDegrees(Axis.XP, state.pitch);
 		stack.rotateDegrees(Axis.ZP, state.roll);

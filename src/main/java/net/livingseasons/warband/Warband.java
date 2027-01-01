@@ -1,5 +1,7 @@
 package net.livingseasons.warband;
 
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.livingseasons.band.BandConfig;
 import net.livingseasons.band.BandPayloads.News.Sign;
 import net.livingseasons.band.Bands;
@@ -68,6 +70,8 @@ public final class Warband {
 	/** Everyone who took part, and for how many seconds. */
 	private final Map<UUID, Integer> helpers = new HashMap<>();
 	private final ServerBossEvent bar;
+	/** Everyone of this wave has a mark below the bar. */
+	private final Helpers marks;
 	private Vec3 goal;
 	private int wave = -1;
 	private int count;
@@ -96,9 +100,11 @@ public final class Warband {
 		helpers.put(this.player, 0);
 		plan(player);
 		bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("livingseasons.army.coming", clan.title()), clan.bar, BossEvent.BossBarOverlay.NOTCHED_10);
+		marks = new Helpers(bar);
 		bar.addPlayer(player);
 		Stories.news(player, "livingseasons.army.warning", "livingseasons.army.from." + compass(), Component.translatable("livingseasons.army." + clan.id).getString(), Sign.ARMY);
 		horn(player, 0.7f);
+		net.livingseasons.voice.Voices.moment(player, "army");
 	}
 
 	private void plan(ServerPlayer player) {
@@ -209,9 +215,11 @@ public final class Warband {
 			return;
 		}
 		if (wave < 0 || wait > 0) {
+			marks.tell(false);
 			return;
 		}
 		alive.removeIf(m -> !m.isAlive() || m.isRemoved());
+		mark();
 		seen.keySet().retainAll(alive);
 		stuck.keySet().retainAll(alive);
 		for (Marauder m : alive) {
@@ -231,10 +239,23 @@ public final class Warband {
 				win();
 			} else {
 				wait = BREAK_TICKS;
-				bar.setName(Component.translatable("livingseasons.army.next", clan.title()));
+				call(Component.translatable("livingseasons.army.next", clan.title()));
 				bar.setProgress(1);
 			}
 		}
+	}
+
+	private void mark() {
+		for (Rank leader : List.of(Rank.CAPTAIN, Rank.WARLORD)) {
+			marks.look(Helper.valueOf(leader.name() + "_" + clan.name()), alive.stream().filter(m -> m.rank() == leader).toList());
+		}
+		marks.look(Helper.valueOf("RAIDER_" + clan.name()), alive.stream().filter(m -> !m.rank().leads()).toList());
+		marks.tell(false);
+	}
+
+	/** What the bar says. The game of whoever fights hears from it whether a warlord leads them. */
+	private void call(net.minecraft.network.chat.MutableComponent words) {
+		bar.setName(warlord ? words.append(Component.translatableWithFallback("livingseasons.army.led", "")) : words);
 	}
 
 	/** First to the gate, and then after those who fight. */
@@ -243,7 +264,7 @@ public final class Warband {
 		if (siege.holds()) {
 			goal = siege.before(3.5);
 			if (wave >= 0 && wait == 0) {
-				bar.setName(Component.translatable("livingseasons.army.gate", clan.title(), wave + 1, waves.size(), Math.round(siege.health() * 100)));
+				call(Component.translatable("livingseasons.army.gate", clan.title(), wave + 1, waves.size(), Math.round(siege.health() * 100)));
 			}
 			return;
 		}
@@ -254,7 +275,7 @@ public final class Warband {
 		Vec3 inside = siege.before(-14);
 		goal = fighters().stream().map(ServerPlayer::position).filter(p -> siege.covers(p) && p.distanceTo(inside) < FIELD).min(Comparator.comparingDouble(p -> p.distanceToSqr(inside))).orElse(inside);
 		if (wave >= 0 && wait == 0) {
-			bar.setName(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
+			call(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
 		}
 	}
 
@@ -302,6 +323,7 @@ public final class Warband {
 
 	private void next() {
 		wave++;
+		marks.clear();
 		count = 0;
 		for (Rank rank : waves.get(wave)) {
 			Vec3 at = place(FAR);
@@ -327,8 +349,9 @@ public final class Warband {
 			leave(); // nowhere to stand, such as on the open sea
 			return;
 		}
-		bar.setName(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
+		call(Component.translatable("livingseasons.army.wave", clan.title(), wave + 1, waves.size()));
 		bar.setProgress(1);
+		mark();
 		fighters().forEach(p -> horn(p, wave + 1 == waves.size() ? 0.8f : 1));
 	}
 

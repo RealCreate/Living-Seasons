@@ -1,6 +1,7 @@
 package net.livingseasons.client;
 
 import com.yungnickyoung.minecraft.travelerstitles.TravelersTitlesClient;
+import net.livingseasons.client.bars.BossBars;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -53,13 +54,16 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		ClientCompat.registerLeaderboard();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SeasonDial.reset());
 		ClientCompat.registerSeasonDial();
-		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, SeasonDial::height);
+		TravelersTitlesClient.TITLES.setUp(() -> SeasonsConfig.INSTANCE.placeTitles, () -> SeasonDial.height() + Math.max(0, BossBars.height() - 44));
 		net.livingseasons.client.skills.SkillsClient.init();
 		net.livingseasons.client.runes.RunesClient.init();
+		net.livingseasons.client.storage.StorageClient.init();
 		net.livingseasons.client.maps.MapStones.init();
+		net.livingseasons.client.distant.DistantLand.init();
 		net.livingseasons.client.carving.CarvingClient.init();
 		net.livingseasons.client.carts.CartsClient.init();
 		net.livingseasons.client.festive.FestiveClient.init();
+		net.livingseasons.client.wild.WildClient.init();
 		net.livingseasons.client.ships.ShipsClient.init();
 		net.livingseasons.client.guards.GuardRenderer.init();
 		net.livingseasons.client.dragonarmor.DragonArmorClient.init();
@@ -70,7 +74,12 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		net.livingseasons.client.people.PeopleClient.init();
 		net.livingseasons.client.end.EndClient.init();
 		net.livingseasons.client.bosses.BossRenderer.init();
+		net.livingseasons.client.halls.HallRenderers.init();
 		net.livingseasons.client.band.BandClient.init();
+		net.livingseasons.client.music.Band.init();
+		net.livingseasons.client.voice.Narrator.init();
+		ClientCompat.registerSubtitles();
+		BossBars.init();
 		net.livingseasons.client.chat.NameColorPicker.init();
 	}
 }

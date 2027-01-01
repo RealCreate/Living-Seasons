@@ -1,0 +1,666 @@
+package net.livingseasons.wild;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.livingseasons.test.Bot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+/** Each animal on a flat world with just what it needs. The second player is the one that they fear. */
+final class Life {
+	private static final int Y = -60;
+	private final ClientGameTestContext context;
+	private final TestServerContext server;
+	private ServerLevel level;
+	private Bot bot;
+	private final List<String> failed = new java.util.ArrayList<>();
+
+	Life(ClientGameTestContext context, TestServerContext server) {
+		this.context = context;
+		this.server = server;
+	}
+
+	void run() {
+		server.runCommand("gamerule spawn_mobs false");
+		server.runCommand("tp @a 0 -50 0");
+		server.runOnServer(s -> {
+			level = s.overworld();
+			bot = Bot.join(s, "Walker");
+			away();
+		});
+		context.waitTicks(20);
+		scene("squirrel", this::squirrel);
+		scene("hedgehog", this::hedgehog);
+		scene("bear", this::bear);
+		scene("deer", this::deer);
+		scene("birds", this::birds);
+		scene("owl", this::owl);
+		scene("stork", this::stork);
+		scene("geese", this::geese);
+		scene("coats", this::coats);
+		scene("moose", this::moose);
+		scene("hare", this::hare);
+		scene("snowy", this::snowy);
+		scene("penguins", this::penguins);
+		scene("seals", this::seals);
+		scene("puffins", this::puffins);
+		scene("crocodile", this::crocodile);
+		scene("otter", this::otter);
+		scene("beaver", this::beaver);
+		scene("ducks", this::ducks);
+		scene("swans", this::swans);
+		scene("heron", this::heron);
+		scene("kingfisher", this::kingfisher);
+		WildTest.check(failed.isEmpty(), "failed: " + failed);
+	}
+
+	private void scene(String name, Runnable test) {
+		if (!name.matches(WildTest.SCENES)) {
+			return;
+		}
+		cmd("kill @e[type=!player]", "fill -15 -60 -15 16 -45 16 air", "fill -15 -61 -15 16 -61 16 grass_block", "gamerule spawn_mobs false", "season set summer 3", "time set 5000", "weather clear");
+		server.runOnServer(s -> away());
+		context.waitTicks(5);
+		try {
+			test.run();
+			WildTest.log(name + " ok");
+		} catch (AssertionError e) {
+			WildTest.log(name + " FAILED: " + e.getMessage());
+			failed.add(name);
+		}
+	}
+
+	private void cmd(String... commands) {
+		for (String c : commands) {
+			server.runCommand(c);
+		}
+	}
+
+	private void away() {
+		put(new Vec3(60, Y, 60));
+		bot.player().setGameMode(GameType.CREATIVE);
+	}
+
+	private void put(Vec3 at) {
+		bot.player().teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), 0, 0, true);
+	}
+
+	private void walker(double x, double z) {
+		server.runOnServer(s -> {
+			ServerPlayer p = bot.player();
+			p.setGameMode(GameType.SURVIVAL);
+			put(new Vec3(x, Y, z));
+		});
+	}
+
+	private <T extends WildAnimal> T spawn(EntityType<T> type, double x, double y, double z) {
+		return server.computeOnServer(s -> {
+			T a = type.create(level, EntitySpawnReason.EVENT);
+			a.snapTo(x, y, z, 0, 0);
+			level.addFreshEntity(a);
+			return a;
+		});
+	}
+
+	/** Waits for something to come true, and tells how long it took. */
+	private void until(String what, int ticks, Supplier<String> state, BooleanSupplier done) {
+		for (int t = 0; t < ticks; t += 2) {
+			if (server.computeOnServer(s -> done.getAsBoolean())) {
+				WildTest.log("  " + what + " after " + t);
+				return;
+			}
+			context.waitTicks(2);
+		}
+		throw new AssertionError(what + " did not happen in " + ticks + " ticks: " + server.computeOnServer(s -> state.get()));
+	}
+
+	private static String where(WildAnimal a) {
+		return String.format("at %.1f %.1f %.1f act %d ground %s flies %s%s", a.getX(), a.getY(), a.getZ(), a.act(), a.onGround(), a.isFlying(), a.isRemoved() ? " gone" : "");
+	}
+
+	private void tree(int x, int z, String wood) {
+		cmd("fill %d -57 %d %d -53 %d %s_leaves[persistent=true]".formatted(x - 2, z - 2, x + 2, z + 2, wood), "fill %d -60 %d %d -54 %d %s_log".formatted(x, z, x, z, wood));
+	}
+
+	private void squirrel() {
+		tree(0, 0, "oak");
+		tree(6, 1, "oak");
+		Squirrel q = spawn(WildAnimals.SQUIRREL, 4.5, Y, -4.5);
+		context.waitTicks(10);
+		walker(7.5, -5.5);
+		until("runs to a tree and up", 300, () -> where(q), q::isClimbing);
+		until("is in the top", 200, () -> where(q), () -> q.getY() >= -52.1 && q.onGround());
+		int[] leaps = {0};
+		double[] was = {q.getX()};
+		until("leaps", 900, () -> where(q), () -> {
+			WildTest.check(!q.isRemoved() && q.getHealth() == q.getMaxHealth(), "hurt");
+			boolean far = Math.abs(q.getX() - was[0]) > 2;
+			was[0] = q.getX();
+			return far || !q.onGround() && q.getDeltaMovement().horizontalDistance() > 0.12;
+		});
+		server.runOnServer(s -> away());
+		until("comes down again", 3000, () -> where(q), () -> q.getY() < -59.5 && !q.isClimbing());
+		server.runOnServer(s -> {
+			WildTest.check(!Squirrel.plant(level, new BlockPos(1, Y, 3)), "planted at a tree");
+			WildTest.check(Squirrel.plant(level, new BlockPos(6, Y, -6)), "did not plant");
+			WildTest.check(level.getBlockState(new BlockPos(6, Y, -6)).is(Blocks.OAK_SAPLING), "no oak");
+			WildTest.check(!Squirrel.plant(level, new BlockPos(9, Y, -9)), "planted next to a sapling");
+		});
+	}
+
+	private void hedgehog() {
+		cmd("time set 14000", "fill -4 -61 -4 4 -61 4 farmland[moisture=7]", "fill -4 -60 -4 4 -60 4 wheat", "gamerule random_tick_speed 0");
+		Hedgehog h = spawn(WildAnimals.HEDGEHOG, 0.5, Y, 0.5);
+		until("lets plants grow", 1500, () -> where(h), () -> BlockPos.betweenClosedStream(-4, Y, -4, 4, Y, 4).anyMatch(p -> level.getBlockState(p).getBlock() instanceof CropBlock c && c.getAge(level.getBlockState(p)) > 0));
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(h.position().add(1.5, 0, 0));
+		});
+		until("curls up", 60, () -> where(h), () -> h.act() == Hedgehog.CURL);
+		server.runOnServer(s -> {
+			float health = bot.player().getHealth();
+			h.hurtServer(level, level.damageSources().playerAttack(bot.player()), 2);
+			WildTest.check(bot.player().getHealth() < health, "no spines");
+			WildTest.check(h.getHealth() > h.getMaxHealth() - 1, "the ball did not help");
+			away();
+		});
+		until("opens again", 300, () -> where(h), () -> h.act() == 0);
+		cmd("time set 5000", "gamerule random_tick_speed 3");
+		until("sleeps by day", 500, () -> where(h), () -> h.act() == Hedgehog.SLEEP);
+	}
+
+	private void bear() {
+		cmd("fill 4 -57 -3 12 -57 5 stone", "season set winter 3");
+		Bear b = spawn(WildAnimals.BEAR, 0.5, Y, 0.5);
+		until("sleeps under the roof", 900, () -> where(b), () -> b.isAsleep() && b.getX() > 3.3);
+		context.waitTicks(200);
+		server.runOnServer(s -> WildTest.check(b.isAsleep(), "woke by itself"));
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+			put(b.position().add(2.4, 0, 0));
+		});
+		until("wakes from steps and strikes", 400, () -> where(b), () -> bot.player().getHealth() < 20);
+		server.runOnServer(s -> away());
+		cmd("kill @e[type=livingseasons:bear]", "season set fall 3", "fill -8 -61 -3 -4 -61 3 water", "fill -8 -62 -3 -4 -62 3 dirt");
+		Bear f = spawn(WildAnimals.BEAR, 0.5, Y, 0.5);
+		until("fishes", 1500, () -> where(f), () -> {
+			if (Math.abs(f.getX()) > 9 || Math.abs(f.getZ()) > 9) {
+				f.setPos(0.5, Y, 0.5); // strolled away from its pond
+				f.getNavigation().stop();
+			}
+			return f.act() == Bear.FISH;
+		});
+		cmd("summon salmon -6 -60.5 0", "summon salmon -5 -60.5 1", "summon salmon -6 -60.5 -2");
+		until("eats", 3000, () -> where(f), () -> f.act() == Bear.EAT);
+		cmd("fill -8 -62 -3 -4 -61 3 grass_block");
+	}
+
+	private void deer() {
+		cmd("season set fall 3");
+		Deer stag = spawn(WildAnimals.DEER, 0.5, Y, 0.5), hind = spawn(WildAnimals.DEER, 3.5, Y, 2.5);
+		server.runOnServer(s -> hind.setKind(Deer.HIND));
+		until("grazes", 1500, () -> where(stag), () -> stag.act() == Deer.GRAZE);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(stag.position().add(5, 0, 0));
+		});
+		Vec3 from = server.computeOnServer(s -> bot.player().position());
+		until("both run", 200, () -> where(stag) + ", " + where(hind), () -> stag.distanceToSqr(from) > 144 && hind.distanceToSqr(from) > 100);
+		server.runOnServer(s -> away());
+		until("calms down", 400, () -> where(stag), () -> stag.getNavigation().isDone() && stag.act() == 0);
+		server.runOnServer(s -> {
+			stag.act(Deer.ROAR, 80);
+		});
+		context.waitTicks(40);
+		server.runOnServer(s -> WildTest.check(stag.act() == Deer.ROAR, "roar broken off"));
+	}
+
+	private void birds() {
+		tree(0, 0, "oak");
+		for (Songbird.Kind kind : List.of(Songbird.Kind.ROBIN, Songbird.Kind.BULLFINCH, Songbird.Kind.SWALLOW, Songbird.Kind.SPARROW)) {
+			Songbird b = spawn(WildAnimals.SONGBIRD, 6.5, Y, 6.5);
+			cmd("season set " + (kind == Songbird.Kind.BULLFINCH ? "winter 3" : "summer 3"));
+			server.runOnServer(s -> b.setKind(kind.ordinal()));
+			until(kind.id + " flies", 1500, () -> where(b), b::isFlying);
+			if (kind != Songbird.Kind.SWALLOW) {
+				until(kind.id + " lands", 1200, () -> where(b), () -> !b.isFlying() && b.onGround());
+				server.runOnServer(s -> {
+					bot.player().setGameMode(GameType.SURVIVAL);
+					put(b.position().add(1.5, 0, 0));
+				});
+				until(kind.id + " is shy", 60, () -> where(b), b::isFlying);
+			} else {
+				context.waitTicks(200);
+				server.runOnServer(s -> WildTest.check(b.isFlying() && b.getY() > Y && b.getY() < Y + 60, "swallow " + where(b)));
+			}
+			server.runOnServer(s -> {
+				away();
+				WildTest.check(!b.isRemoved() && !b.isInWall(), where(b));
+				b.discard();
+			});
+		}
+	}
+
+	private void moose() {
+		cmd("season set fall 3", "fill 6 -61 -4 12 -61 4 water", "fill 6 -62 -4 12 -62 4 dirt");
+		Moose m = spawn(WildAnimals.MOOSE, 0.5, Y, 0.5);
+		until("grazes", 1500, () -> where(m), () -> m.act() == Moose.GRAZE);
+		server.runOnServer(s -> {
+			m.setPos(0.5, Y, 0.5);
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+			put(new Vec3(0.5, Y, 4.5));
+		});
+		until("warns", 400, () -> where(m), () -> {
+			put(m.position().add(0, 0, 4));
+			return m.act() == Moose.THREAT;
+		});
+		server.runOnServer(s -> WildTest.check(bot.player().getHealth() == 20, "no warning"));
+		until("and then charges", 400, () -> where(m) + " target " + m.getTarget(), () -> bot.player().getHealth() < 20);
+		server.runOnServer(s -> away());
+		until("lets it be", 400, () -> where(m), () -> m.getTarget() == null);
+		context.waitTicks(10);
+		server.runOnServer(s -> m.act(Moose.CALL, 80));
+		context.waitTicks(30);
+		server.runOnServer(s -> WildTest.check(m.act() == Moose.CALL, "call broken off"));
+		cmd("season set summer 3");
+		until("wades into the pond", 9000, () -> where(m), () -> {
+			if (Math.abs(m.getX()) > 14 || Math.abs(m.getZ()) > 14) {
+				m.setPos(0.5, Y, 0.5);
+				m.getNavigation().stop();
+			}
+			return m.isInWater();
+		});
+		cmd("fill 6 -61 -4 12 -61 4 grass_block");
+	}
+
+	private void hare() {
+		ArcticHare h = spawn(WildAnimals.ARCTIC_HARE, 0.5, Y, 0.5);
+		until("stands up", 2500, () -> where(h), () -> h.act() == ArcticHare.UP);
+		walker(h.getX() + 4, h.getZ());
+		Vec3 from = server.computeOnServer(s -> bot.player().position());
+		int[] ticks = {0};
+		until("runs", 200, () -> where(h), () -> {
+			ticks[0]++;
+			return h.distanceToSqr(from) > 11 * 11;
+		});
+		server.runOnServer(s -> away());
+	}
+
+	private void snowy() {
+		cmd("season set winter 3");
+		SnowyOwl o = spawn(WildAnimals.SNOWY_OWL, 0.5, Y, 0.5);
+		until("flies by day", 1500, () -> where(o), o::isFlying);
+		until("lands", 1200, () -> where(o), () -> !o.isFlying() && o.onGround());
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(o.position().add(3, 0, 0));
+		});
+		until("is shy", 60, () -> where(o), o::isFlying);
+		server.runOnServer(s -> away());
+	}
+
+	/** A sea next to snow and ice. */
+	private void sea() {
+		cmd("season set winter 3", "fill -15 -64 -15 -1 -64 15 stone", "fill -15 -63 -15 -1 -61 15 water", "fill -15 -60 -15 -1 -60 15 air", "fill 0 -61 -15 16 -61 15 snow_block");
+		for (int[] w : new int[][]{{-16, -16, -16, 16}, {-16, -16, 16, -16}, {-16, 16, 16, 16}, {17, -16, 17, 16}}) {
+			cmd("fill %d -63 %d %d -57 %d barrier".formatted(w[0], w[1], w[2], w[3]));
+		}
+	}
+
+	private void land() {
+		cmd("fill -16 -63 -16 17 -57 16 air", "fill -16 -64 -16 17 -64 16 bedrock", "fill -16 -63 -16 17 -62 16 dirt", "fill -16 -61 -16 17 -61 16 grass_block");
+	}
+
+	private void penguins() {
+		sea();
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, source, base, taken, blocked) -> {
+			if (e instanceof WildSwimmer) {
+				WildTest.log("  hurt by " + source.getMsgId() + " " + taken + " at " + e.position() + " in " + e.getInBlockState() + ", eyes in " + level.getBlockState(BlockPos.containing(e.getEyePosition())) + ", " + where((WildAnimal) e));
+			}
+		});
+		Penguin a = spawn(WildAnimals.PENGUIN, 12.5, Y, 0.5), b = spawn(WildAnimals.PENGUIN, 10.5, Y, 2.5);
+		server.runOnServer(s -> {
+			a.setCoat(0);
+			b.setCoat(3);
+			WildTest.check(a.getBbHeight() > b.getBbHeight() * 1.6, "all are the same size");
+			WildTest.check(!a.canMate(b), "kinds mix");
+			a.toSea(0);
+		});
+		boolean[] slid = {false}, went = {false, false};
+		until("goes into the sea, and the other follows", 1500, () -> where(a) + " " + a.trip() + " " + went[0] + ", " + where(b) + " " + b.trip() + " " + went[1], () -> {
+			went[0] |= a.isDiving();
+			went[1] |= b.isDiving();
+			slid[0] |= a.act() == Penguin.SLIDE || b.act() == Penguin.SLIDE;
+			return went[0] && went[1];
+		});
+		WildTest.check(slid[0], "none slid on the way");
+		double[] deep = {0}, way = {0};
+		Vec3[] was = {null};
+		cmd("summon cod -8 -62 0", "summon cod -6 -62 4", "summon cod -9 -62 -5");
+		until("comes home", 3500, () -> where(a) + " " + a.trip() + " deepest " + deep[0], () -> {
+			deep[0] = Math.min(deep[0], a.getY() - Y);
+			if (was[0] != null && a.isInWater()) {
+				way[0] += was[0].distanceTo(a.position());
+			}
+			was[0] = a.position();
+			return !a.isInWater() && a.onGround() && a.getX() > -0.2;
+		});
+		WildTest.log("  swam %.0f blocks, %.1f deep, %d fish left".formatted(way[0], deep[0], server.computeOnServer(s -> level.getEntitiesOfClass(net.minecraft.world.entity.animal.fish.AbstractFish.class, new AABB(BlockPos.ZERO).inflate(100)).size())));
+		WildTest.check(deep[0] < -1.5 && way[0] > 40, "hardly swam");
+		until("so does the other", 3500, () -> where(b), () -> !b.isInWater() && b.onGround());
+		server.runOnServer(s -> WildTest.check(a.getHealth() == a.getMaxHealth() && b.getHealth() == b.getMaxHealth(), "hurt"));
+		land();
+	}
+
+	private void seals() {
+		sea();
+		Seal a = spawn(WildAnimals.SEAL, 6.5, Y, 0.5);
+		until("does something", 1500, () -> where(a), () -> a.act() != 0);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(a.position().add(5, 0, 0));
+		});
+		context.waitTicks(60);
+		server.runOnServer(s -> WildTest.check(!a.isInWater(), "flees from one who stands still"));
+		until("flees into the sea from one who runs", 500, () -> where(a), () -> {
+			bot.player().setSprinting(true);
+			return a.isDiving();
+		});
+		server.runOnServer(s -> {
+			bot.player().setSprinting(false);
+			away();
+		});
+		until("comes back", 3500, () -> where(a), () -> !a.isInWater() && a.onGround());
+		land();
+	}
+
+	private void puffins() {
+		sea();
+		Puffin a = spawn(WildAnimals.PUFFIN, 9.5, Y, 0.5);
+		until("flies out", 2500, () -> where(a), a::isFlying);
+		until("lands on the sea", 900, () -> where(a), () -> a.isInWater() && !a.isFlying());
+		until("dives", 400, () -> where(a), () -> a.isDiving() && a.getY() < -61.8);
+		until("brings fish home", 3000, () -> where(a), () -> a.hasFish() && !a.isInWater() && !a.isFlying() && a.onGround());
+		until("hands it over", 1200, () -> where(a), () -> !a.hasFish());
+		land();
+	}
+
+	/** A lake beside grass, with a shallow edge. */
+	private void lake() {
+		sea();
+		cmd("season set summer 3", "fill 0 -61 -15 16 -61 15 grass_block", "fill -3 -62 -15 -1 -62 15 dirt");
+	}
+
+	private void crocodile() {
+		lake();
+		Crocodile c = spawn(WildAnimals.CROCODILE, 8.5, Y, 0.5);
+		until("basks", 1500, () -> where(c), () -> c.act() == Crocodile.GAPE);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+			put(c.position().add(4.6, 0, 0));
+		});
+		until("hisses", 60, () -> where(c), () -> c.act() == Crocodile.HISS);
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() == 20, "bites from far away");
+			put(c.position().add(2.4, 0, 0));
+		});
+		until("bites", 200, () -> where(c), () -> bot.player().getHealth() < 20);
+		server.runOnServer(s -> {
+			bot.player().setHealth(20);
+			c.setPersistenceRequired();
+			put(c.position().add(2.4, 0, 0));
+		});
+		context.waitTicks(200);
+		server.runOnServer(s -> {
+			WildTest.check(bot.player().getHealth() == 20, "bites the one who fed it");
+			away();
+			c.discard();
+		});
+		Crocodile w = spawn(WildAnimals.CROCODILE, -7.5, -61.5, -8.5);
+		context.waitTicks(60);
+		server.runOnServer(s -> WildTest.check(w.isDiving() && w.getY() > -62.6, "does not float: " + where(w)));
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setHealth(20);
+		});
+		until("stalks and bites a swimmer", 900, () -> where(w), () -> {
+			if (w.distanceToSqr(-8, -61.5, 4) > 1) {
+				put(new Vec3(-8, -61.5, 4));
+			}
+			return bot.player().getHealth() < 20;
+		});
+		server.runOnServer(s -> away());
+		until("comes ashore", 4000, () -> where(w) + " " + w.trip(), () -> !w.isInWater() && w.onGround() && w.getX() > -0.4);
+		land();
+	}
+
+	private void otter() {
+		lake();
+		Otter o = spawn(WildAnimals.OTTER, 6.5, Y, 0.5);
+		until("stands up", 1500, () -> where(o), () -> o.act() == Otter.STAND);
+		server.runOnServer(s -> put(new Vec3(14.5, Y, -14))); // or the fish leave the world
+		cmd("summon cod -8 -62 0", "summon cod -6 -62 4", "summon cod -9 -62 -5");
+		server.runOnServer(s -> o.toSea(0));
+		until("dives", 900, () -> where(o), o::isDiving);
+		until("catches a fish and floats", 2500, () -> where(o) + " fish " + o.hasFish() + " left " + level.getEntitiesOfClass(net.minecraft.world.entity.animal.fish.AbstractFish.class, new AABB(BlockPos.ZERO).inflate(60)).stream().map(Object::toString).toList(), () -> o.hasFish() && o.act() == Otter.FLOAT && o.getY() > -60.7);
+		context.waitTicks(40);
+		server.runOnServer(s -> WildTest.check(o.getY() > -60.7 && o.getY() < -60.2, "floats too low or high: " + where(o)));
+		until("has eaten it", 600, () -> where(o), () -> !o.hasFish());
+		until("comes home", 4000, () -> where(o) + " " + o.trip(), () -> !o.isInWater() && o.onGround());
+		server.runOnServer(s -> WildTest.check(o.getHealth() == o.getMaxHealth(), "hurt"));
+		land();
+	}
+
+	private void beaver() {
+		lake();
+		tree(6, 3, "birch");
+		Beaver b = spawn(WildAnimals.BEAVER, 4.5, Y, 0.5);
+		until("gnaws at the tree", 2500, () -> where(b), () -> b.act() == Beaver.GNAW);
+		until("has a stick", 600, () -> where(b), b::hasStick);
+		until("takes it into the water", 1500, () -> where(b), () -> b.isDiving() && b.hasStick());
+		context.waitTicks(40);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			bot.player().setSprinting(true);
+			WildTest.check(level.getBlockState(new BlockPos(6, Y, 3)).is(Blocks.BIRCH_LOG), "the tree is gone");
+		});
+		until("slaps the water", 400, () -> where(b), () -> {
+			bot.player().setSprinting(true);
+			put(new Vec3(1.5, Y, Math.clamp(b.getZ(), -14, 14)));
+			if (b.getX() < -6) {
+				b.setPos(-4.5, b.getY(), b.getZ());
+			}
+			return b.act() == Beaver.SLAP;
+		});
+		server.runOnServer(s -> {
+			bot.player().setSprinting(false);
+			away();
+		});
+		until("comes home", 4500, () -> where(b) + " " + b.trip(), () -> !b.isInWater() && b.onGround());
+		land();
+	}
+
+	private void ducks() {
+		lake();
+		Duck hen = spawn(WildAnimals.DUCK, -7.5, -60.3, 0.5), small = spawn(WildAnimals.DUCK, -6.5, -60.3, 1.5);
+		server.runOnServer(s -> {
+			hen.setKind(Duck.HEN);
+			small.setAge(-20000);
+		});
+		context.waitTicks(40);
+		server.runOnServer(s -> WildTest.check(hen.getY() > -60.45 && hen.getY() < -60, "does not lie on the water: " + where(hen)));
+		boolean[] did = new boolean[4];
+		double[] way = {0};
+		Vec3[] was = {null};
+		until("swims, tips over and preens", 3000, () -> where(hen) + " " + java.util.Arrays.toString(did) + way[0], () -> {
+			did[hen.act()] = true;
+			way[0] += was[0] == null || hen.isFlying() ? 0 : was[0].distanceTo(hen.position());
+			was[0] = hen.position();
+			return did[1] && did[2] && way[0] > 8;
+		});
+		until("the duckling is with her", 900, () -> where(hen) + ", " + where(small), () -> hen.distanceToSqr(small) < 4 && hen.isInWater() && small.isInWater());
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(hen.position().add(-3, 0, 0));
+		});
+		until("flies up", 60, () -> where(hen), hen::isFlying);
+		server.runOnServer(s -> away());
+		until("lands", 900, () -> where(hen), () -> !hen.isFlying());
+		server.runOnServer(s -> WildTest.check(!small.isFlying() && small.getHealth() == small.getMaxHealth(), "the duckling " + where(small)));
+		land();
+	}
+
+	private void swans() {
+		lake();
+		Swan a = spawn(WildAnimals.SWAN, -7.5, -60.3, 0.5), small = spawn(WildAnimals.SWAN, -6.5, -60.3, 1.5);
+		server.runOnServer(s -> small.setAge(-20000));
+		until("dips its neck", 3000, () -> where(a), () -> a.act() == Swan.DIP);
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(a.position().add(5, 0, 0));
+		});
+		until("raises its wings at who comes close", 200, () -> where(a), () -> a.act() == Swan.PROUD && !a.isFlying());
+		server.runOnServer(s -> away());
+		until("goes ashore or flies", 6000, () -> where(a), () -> a.isFlying());
+		land();
+	}
+
+	private void heron() {
+		lake();
+		Heron h = spawn(WildAnimals.HERON, 9.5, Y, 0.5);
+		until("wades in shallow water", 3500, () -> where(h), () -> h.isInWater() && !h.isFlying() && h.onGround());
+		until("strikes", 4000, () -> where(h), () -> h.act() == Heron.STRIKE);
+		until("has a fish", 4000, () -> where(h), h::hasFish);
+		until("swallows it", 200, () -> where(h), () -> !h.hasFish());
+		server.runOnServer(s -> {
+			bot.player().setGameMode(GameType.SURVIVAL);
+			put(h.position().add(4, 1, 0));
+		});
+		until("flies off", 60, () -> where(h), h::isFlying);
+		server.runOnServer(s -> away());
+		until("lands", 1200, () -> where(h), () -> !h.isFlying());
+		land();
+	}
+
+	private void kingfisher() {
+		lake();
+		tree(2, 0, "oak");
+		Kingfisher k = spawn(WildAnimals.KINGFISHER, 2.5, -51.9, 0.5);
+		until("dives", 3000, () -> where(k), k::isInWater);
+		until("is back on a branch", 400, () -> where(k), () -> !k.isInWater() && !k.isFlying() && k.onGround());
+		until("brings a fish", 6000, () -> where(k), () -> k.hasFish() && !k.isFlying() && k.onGround() && k.act() == Kingfisher.BEAT);
+		until("eats it", 200, () -> where(k), () -> !k.hasFish());
+		server.runOnServer(s -> WildTest.check(k.getHealth() == k.getMaxHealth(), "hurt"));
+		land();
+	}
+
+	private void coats() {
+		Deer a = spawn(WildAnimals.DEER, 0.5, Y, 0.5), b = spawn(WildAnimals.DEER, 3.5, Y, 2.5);
+		server.runOnServer(s -> {
+			for (var type : WildAnimals.all()) {
+				WildAnimal one = type.create(level, EntitySpawnReason.EVENT);
+				one.setPos(0.5, Y, 0.5);
+				var seen = new java.util.HashSet<Integer>();
+				for (int i = 0; i < 2000; i++) {
+					seen.add(one.anyCoat());
+				}
+				WildTest.check(seen.size() == one.coats().size() && seen.stream().allMatch(c -> c < one.coats().size()), type + " wears " + seen);
+				WildTest.check(!one.getName().getString().contains("entity."), one.getName().getString());
+			}
+			a.setCoat(1);
+			b.setCoat(2);
+			var born = new java.util.HashSet<Integer>();
+			for (int i = 0; i < 60; i++) {
+				born.add(((WildAnimal) a.getBreedOffspring(level, b)).coat());
+			}
+			WildTest.check(born.equals(java.util.Set.of(1, 2)), "young wear " + born);
+			a.setCoat(3);
+			var player = bot.player();
+			for (int i = 0; i < 3; i++) {
+				a.watched(player);
+				b.watched(player);
+			}
+			WildTest.check(net.livingseasons.deeds.Deeds.count(player, "kinds/look") == 2 && net.livingseasons.deeds.Deeds.count(player, "rare_look") == 1, "looks counted wrong");
+			WildTest.check(a.getName().getString().equals("White Stag"), a.getName().getString());
+			var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+			a.saveWithoutId(out);
+			Deer again = WildAnimals.DEER.create(level, EntitySpawnReason.LOAD);
+			again.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+			WildTest.check(again.coat() == 3, "coat lost");
+		});
+	}
+
+	private void owl() {
+		cmd("fill -4 -56 -4 4 -56 4 oak_planks", "fill -4 -60 -4 -4 -57 4 oak_planks", "fill 4 -60 -4 4 -57 4 oak_planks", "fill -4 -60 4 4 -57 4 oak_planks", "setblock 0 -60 2 hay_block", "setblock 0 -59 2 hay_block");
+		BarnOwl o = spawn(WildAnimals.BARN_OWL, 0.5, Y, -11.5);
+		until("sleeps on the hay in the barn", 2500, () -> where(o), () -> !o.isFlying() && o.position().distanceTo(new Vec3(0.5, -58, 2.5)) < 1.2);
+		cmd("time set 15000");
+		until("goes hunting", 2500, () -> where(o), () -> o.isFlying() && (o.getZ() < -5 || o.getY() > -55));
+	}
+
+	private void stork() {
+		cmd("fill 0 -60 0 0 -51 0 bricks", "season set spring 3", "gamerule spawn_mobs true");
+		server.runOnServer(s -> {
+			// On in spring to when they breed.
+			WildSpawns.nest(level, new BlockPos(0, -50, 0));
+		});
+		until("two come", 3000, () -> storks().size() + " storks", () -> storks().stream().filter(k -> !k.isBaby()).count() == 2);
+		until("one stands in the nest", 1200, () -> storks().stream().map(Life::where).toList().toString(), () -> storks().stream().anyMatch(Stork::isHome));
+		cmd("season set summer 1");
+		until("young ones", 3000, () -> storks().stream().map(Life::where).toList().toString(), () -> storks().stream().anyMatch(Stork::isBaby));
+		cmd("season set fall 5");
+		until("all leave in fall", 2500, () -> storks().stream().map(Life::where).toList().toString(), () -> storks().stream().allMatch(Stork::isBaby));
+		cmd("setblock 0 -51 0 air", "gamerule spawn_mobs false");
+		until("the nest falls", 60, () -> "", () -> level.getEntitiesOfClass(StorkNest.class, new AABB(BlockPos.ZERO).inflate(200)).isEmpty());
+	}
+
+	private List<Stork> storks() {
+		return level.getEntitiesOfClass(Stork.class, new AABB(BlockPos.ZERO).inflate(250));
+	}
+
+	private void geese() {
+		cmd("season set fall 3");
+		server.runOnServer(s -> put(new Vec3(0.5, Y, 0.5)));
+		context.waitTicks(150);
+		server.runOnServer(s -> WildTest.check(WildSpawns.flock(level, s.getPlayerList().getPlayers().getFirst(), true), "no flock"));
+		int many = server.computeOnServer(s -> sky().size());
+		WildTest.check(many >= 7, "only " + many);
+		context.waitTicks(100);
+		server.runOnServer(s -> {
+			List<WildGoose> all = sky();
+			WildTest.check(all.size() == many, "lost some: " + all.size() + " of " + many);
+			WildGoose first = all.getFirst();
+			WildTest.check(all.stream().allMatch(g -> g.distanceTo(first) < 16), "flock torn apart");
+			WildTest.check(first.getZ() > -60, "too slow " + where(first));
+		});
+		until("they are gone in the south", 900, () -> sky().stream().map(Life::where).toList().toString(), () -> sky().isEmpty());
+		cmd("season set summer 3");
+		WildGoose g = spawn(WildAnimals.WILD_GOOSE, 0.5, Y, 0.5);
+		context.waitTicks(30);
+		walker(3.5, 0.5);
+		until("goose takes off", 60, () -> where(g), g::isFlying);
+		server.runOnServer(s -> away());
+		until("goose lands", 900, () -> where(g), () -> !g.isFlying());
+	}
+
+	private List<WildGoose> sky() {
+		return level.getEntitiesOfClass(WildGoose.class, new AABB(BlockPos.ZERO).inflate(250), WildGoose::isMigrating);
+	}
+}

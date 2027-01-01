@@ -1,0 +1,1 @@
+{"parent":"livingseasons:wrath/boss_fall","display":{"icon":{"id":"livingseasons:feast_corn"},"title":"Thanks for the Meal","description":"Eat a dish of the harvest feast","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

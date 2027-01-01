@@ -1,0 +1,1 @@
+{"parent":"livingseasons:beasts/seal","display":{"icon":{"id":"minecraft:snowball"},"title":"Dressed for Dinner","description":"Watch a penguin through a spyglass","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

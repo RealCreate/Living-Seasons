@@ -1,6 +1,8 @@
 package net.livingseasons.dragonfight;
 
 import com.mojang.serialization.Codec;
+import net.livingseasons.bars.Helper;
+import net.livingseasons.bars.Helpers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -356,6 +358,12 @@ public final class DragonFights {
 			MutableComponent name = name(dragon, state);
 			event.setName(crystals > 0 ? name.append(" · ").append(Component.translatable("livingseasons.dragon.crystals", crystals)) : name);
 		}
+		if (state.helpers == null) {
+			state.helpers = new Helpers(event);
+		}
+		state.helpers.count(Helper.CRYSTAL, crystals, crystals + state.broken.size());
+		state.helpers.look(Helper.PHANTOM, DragonAttacks.brood((ServerLevel) dragon.level()));
+		state.helpers.tell(false);
 	}
 
 	private static MutableComponent name(EnderDragon dragon, DragonState state) {

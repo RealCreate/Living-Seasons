@@ -1,0 +1,1 @@
+{"parent":"livingseasons:halls/keeper","display":{"icon":{"id":"livingseasons:forge_hammer"},"title":"Closing Time at the Forge","description":"Beat the Last Smith","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

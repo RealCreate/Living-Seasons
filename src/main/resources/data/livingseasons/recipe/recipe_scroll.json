@@ -1,0 +1,14 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:paper",
+		"minecraft:paper",
+		"minecraft:paper",
+		"livingseasons:rune_dust"
+	],
+	"result": {
+		"id": "livingseasons:recipe_scroll",
+		"count": 3
+	}
+}

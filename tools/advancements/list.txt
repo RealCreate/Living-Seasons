@@ -134,6 +134,8 @@ river_cave | river | glow_berries | task | Lights Under the Mountain | Take a bo
 river_through | river_cave | dark_oak_boat | goal | In One Side, Out the Other | Sail right through a mountain, from one mouth of the cave to the other | kinds/river_cave_through | lantern x 8 + cooked_salmon x 16
 river_long | river_through | amethyst_cluster | goal | Is That Daylight? | Sail through a river cave at least 300 blocks long | max/river_cave x 300 | amethyst_shard x 24
 river_through_many | river_through | spyglass | challenge | Every Mountain Has a Back Door | Sail through five different river caves | kinds/river_cave_through x 5 | diamond x 6 + golden_carrot x 16
+vista | high | spyglass | task | Blue Hills Beyond | Look out over the land for a minute from y 180 or higher, on a clear day | vista x 60 | cooked_mutton x 8
+vista_year | vista | painting | goal | Same Hill, Four Pictures | Look out from up there for a minute in each season | vista@spring x 60, vista@summer x 60, vista@fall x 60, vista@winter x 60 | spyglass + golden_carrot x 8
 all_lands | highest | spyglass | challenge | Cartographer of the Seasons | Find 20 lands that only exist in Living Seasons | own_biomes x 20 | diamond x 8 + spyglass
 all_biomes | all_lands | recovery_compass | challenge | No Blank Spaces Left | Set foot in 50 kinds of land | kinds/biome x 50 | netherite_scrap x 4
 lands_done | all_biomes | lodestone | challenge | There and Back Again, Twice | Finish every other page of this chapter | chapter | lodestone + ender_pearl x 16
@@ -206,6 +208,10 @@ all_seas | frozen_sea | heart_of_the_sea | challenge | Seven Seas | Find 7 kinds
 lush | - | glow_berries | goal | The Green Underground | Find Lush Caves | biome/lush_caves | glow_berries x 16
 dripstone | lush | pointed_dripstone | task | Mind Your Head | Find Dripstone Caves | biome/dripstone_caves | pointed_dripstone x 16
 deep_dark | dripstone | sculk | goal | Hold Your Breath | Find the Deep Dark | biome/deep_dark | white_wool x 16
+song | - | note_block | task | Did You Hear That? | Hear a song of our own for a kind of land | song_land | amethyst_shard x 4
+songs | song | jukebox | goal | The Land Hums Along | Hear the songs of 8 kinds of land | kinds/song_land x 8 | music_disc_cat
+songs_all | songs | music_disc_otherside | challenge | Know Them All by Heart | Hear the songs of all 15 kinds of land, the caves, the Nether and the End too | kinds/song_land x 15 | jukebox + diamond x 6
+song_village | song | bell | task | Someone Is Playing | Hear the song of a village | song/village | cookie x 16
 world_done | far_most | lodestone | challenge | Nothing Left Unseen | Finish every other page of this chapter | chapter | netherite_ingot + spyglass
 
 @ places | Ruins and Roads | Someone was here before you. | mossy_stone_bricks | mossy_stone_bricks
@@ -271,7 +277,12 @@ quest_most | quest_many | lectern | challenge | Never a Dull Day | Finish 150 qu
 quest_all | quest | book | goal | A Little of Everything, Twice | Finish a quest on each of the five paths | kinds/path_quest x 5 | emerald x 24
 pages | - | feather | task | Torn at the Edges | Find 5 pages of the story | max/pages x 5 | paper x 16
 pages_half | pages | ink_sac | goal | It Starts to Make Sense | Find 14 pages of the story | max/pages x 14 | experience_bottle x 24
-pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 28 pages of the story | max/pages x 28 | netherite_ingot x 2
+pages_all | pages_half | enchanted_book | challenge | The Last Page Turns | Find all 33 pages of the story | max/pages x 33 | netherite_ingot x 2
+voice | - | bell | task | Who Said That? | Hear the voice for the first time | voice | sweet_berries x 8
+voice_seasons | voice | clock | goal | Four Seasons, Four Tales | Hear what the voice says about spring, summer, fall and winter | voice/spring, voice/summer, voice/fall, voice/winter | golden_carrot x 8
+voice_halls | voice | soul_lantern | goal | Voices in the Walls | Hear the voice in all five halls | voice/thorn, voice/cinder, voice/hollow, voice/frost, voice/closed | diamond x 6
+voice_known | voice | echo_shard | goal | It Was You All Along | Learn whose voice it is | voice/lair | echo_shard x 4
+voice_all | voice_known | goat_horn | challenge | All Ears | Hear all 28 moments of the story | kinds/voice x 28 | netherite_ingot x 2
 map | - | map | task | White Spots, Watch Out | Uncover as much of your map as 1,000 by 1,000 blocks | max/map x 977 | map x 4
 map_more | map | filled_map | goal | The Table Is Too Small for It | Uncover as much of your map as 3,000 by 3,000 blocks | max/map x 8789 | spyglass + golden_carrot x 16
 map_most | map_more | globe_banner_pattern | challenge | Ink Down to the Elbows | Uncover as much of your map as 8,000 by 8,000 blocks | max/map x 62500 | diamond_block x 2
@@ -318,6 +329,59 @@ axolotl | glow_squid | axolotl_bucket | goal | The Smile Below | Watch an axolot
 nautilus | glow_squid | nautilus_shell | goal | A Shell with a Mind of Its Own | Watch a nautilus through a spyglass | spot/nautilus | nautilus_shell x 2
 allay | armadillo | amethyst_shard | goal | Blue Wings | Watch an allay through a spyglass | spot/allay | amethyst_shard x 16
 enderman | spot | ender_pearl | goal | Look Without Looking | Watch an enderman through a spyglass | spot/enderman | ender_pearl x 4
+deer | spot | wheat | task | It Heard You First | Watch a red deer through a spyglass | spot/deer | apple x 8
+deer_roar | deer | oak_leaves | goal | The King of the Clearing | Stand close while a stag roars in fall | wild/roar | golden_apple x 2
+bear | deer | sweet_berries | goal | The Biggest Nose in the Woods | Watch a brown bear through a spyglass | spot/bear | cooked_salmon x 8
+bear_fish | bear | salmon | goal | Salmon for One | See a brown bear catch its supper | wild/fishing | cooked_salmon x 16
+bear_den | bear | mossy_cobblestone | challenge | Do Not Disturb Until Spring | Find a bear that sleeps in its den in winter | wild/den | honey_bottle x 8 + golden_carrot x 16
+squirrel | spot | spruce_sapling | task | Nuts to You | Watch a squirrel through a spyglass | spot/squirrel | oak_sapling x 8
+squirrel_nut | squirrel | oak_sapling | goal | It Will Forget Where | See a squirrel bury a nut | wild/nut | bone_meal x 32
+hedgehog | squirrel | dead_bush | task | Rush Hour in the Garden | Watch a hedgehog through a spyglass | spot/hedgehog | beetroot x 16
+hedgehog_curl | hedgehog | cactus | goal | Not Today | Make a hedgehog roll up | wild/curl | sweet_berries x 16
+hedgehog_guard | hedgehog | wheat_seeds | goal | Paid in Slugs | Let a hedgehog look after your field | wild/guarded | bone_meal x 48
+songbird | spot | feather | task | Something in the Leaves | Watch a songbird through a spyglass | spot/songbird | wheat_seeds x 32
+songbirds | songbird | jukebox | goal | A Quintet in the Oak | Watch five different songbirds through a spyglass | kinds/songbird x 5 | cookie x 16
+songbirds_all | songbirds | music_disc_cat | challenge | The Whole Choir | Watch all ten songbirds through a spyglass | kinds/songbird x 10 | music_disc_relic + cookie x 32
+goose | songbird | feather | task | Honk | Watch a wild goose through a spyglass | spot/wild_goose | wheat x 16
+geese | goose | compass | goal | South, and Don't Dawdle | See a flock of geese cross the sky | wild/flock | arrow x 64
+barn_owl | songbird | hay_block | goal | Two Black Eyes in the Barn | Watch a barn owl through a spyglass | spot/barn_owl | hay_block x 8
+stork | songbird | brick | goal | Good Luck on the Roof | Watch a stork through a spyglass | spot/stork | emerald x 8
+wild_all | bear_den | spyglass | challenge | They Know Your Footsteps | Watch all eight animals of the woods and meadows through a spyglass | spot/deer, spot/bear, spot/squirrel, spot/hedgehog, spot/songbird, spot/wild_goose, spot/barn_owl, spot/stork | diamond x 8 + golden_apple x 3
+looks | deer | leather | goal | No Two Alike | Watch ten different coats of wild animals through a spyglass | kinds/look x 10 | emerald x 12
+look_rare | looks | white_wool | challenge | Ghost of the Forest | Watch a white animal or a spirit bear through a spyglass | rare_look | diamond x 4
+looks_all | look_rare | painting | challenge | Someone Should Paint This | Watch 20 different coats of wild animals through a spyglass | kinds/look x 20 | diamond x 12 + golden_apple x 4
+geese_all | goose | egg | goal | Birds of Four Feathers | Watch a greylag, a Canada, a barnacle and a snow goose through a spyglass | look/wild_goose_greylag, look/wild_goose_canada, look/wild_goose_barnacle, look/wild_goose_snow | arrow x 32
+moose | bear | spruce_leaves | goal | Legs for Days | Watch a moose through a spyglass | spot/moose | apple x 12
+moose_call | moose | goat_horn | goal | It Means You Too | Stand close while a moose calls in fall | wild/moose_call | golden_apple x 2
+moose_charge | moose | shield | challenge | It Did Warn You | Stay too long in front of a moose that shakes its head | wild/moose_charge | golden_carrot x 16
+seal | spot | ice | task | Banana on Ice | Watch a seal through a spyglass | spot/seal | cod x 12
+penguin | seal | snowball | task | Dressed for Dinner | Watch a penguin through a spyglass | spot/penguin | cod x 16
+penguin_slide | penguin | packed_ice | goal | Belly First | See a penguin slide over the snow | wild/slide | packed_ice x 32
+penguins_all | penguin | black_wool | challenge | Black Tie Only | Watch an emperor, a king, an Adélie and a rockhopper penguin through a spyglass | look/penguin_emperor, look/penguin_king, look/penguin_adelie, look/penguin_rockhopper | diamond x 6 + cod x 32
+puffin | seal | orange_wool | task | Clown of the Cliffs | Watch a puffin through a spyglass | spot/puffin | cod x 12
+puffin_fish | puffin | cod | goal | Six at Once | See a puffin come home with fish in its beak | wild/puffin_fish | cooked_cod x 24
+arctic_hare | moose | rabbit_foot | task | Now You See It | Watch an arctic hare through a spyglass | spot/arctic_hare | carrot x 16
+snowy_owl | arctic_hare | snow_block | goal | Eyes in the Snow | Watch a snowy owl through a spyglass | spot/snowy_owl | rabbit x 8
+cold_all | snowy_owl | powder_snow_bucket | challenge | Warm Hearts, Cold Feet | Watch all six animals of the cold lands through a spyglass | spot/moose, spot/penguin, spot/seal, spot/puffin, spot/arctic_hare, spot/snowy_owl | diamond x 8 + golden_apple x 3
+looks_most | looks_all | glow_item_frame | challenge | The Whole Album | Watch 35 different coats of wild animals through a spyglass | kinds/look x 35 | diamond x 16 + netherite_scrap x 2
+otter | spot | cod | task | Holding Hands Not Included | Watch an otter through a spyglass | spot/otter | cod x 16
+otter_float | otter | salmon | goal | Dinner on the Belly | See an otter float on its back with a fish | wild/otter_float | cooked_salmon x 12
+beaver | otter | birch_log | task | The Busy One | Watch a beaver through a spyglass | spot/beaver | birch_log x 16
+beaver_gnaw | beaver | stick | goal | Better Than a Stone Axe | See a beaver gnaw at a tree | wild/beaver_gnaw | oak_log x 32
+beaver_slap | beaver | slime_ball | goal | Slap! Everybody Down! | Scare a beaver until it slaps the water with its tail | wild/beaver_slap | apple x 16
+duck | otter | wheat_seeds | task | Like Water off Its Back | Watch a duck through a spyglass | spot/duck | bread x 8
+ducks_all | duck | bread | goal | All My Ducks in a Row | Watch a mallard, a mandarin duck and a teal through a spyglass | look/duck_mallard, look/duck_mandarin, look/duck_teal | emerald x 8
+swan | duck | white_dye | task | Not Ugly at All | Watch a swan through a spyglass | spot/swan | bread x 12
+swan_hiss | swan | white_banner | goal | It Can Break Your Arm, You Know | Come too close to a swan | wild/swan_hiss | golden_carrot x 8
+swans_all | swan | black_dye | challenge | The Whole Lake Dances | Watch a mute, a black and a black-necked swan through a spyglass | look/swan_mute, look/swan_black, look/swan_necked | diamond x 4 + bread x 32
+heron | duck | sugar_cane | task | The Patient One | Watch a heron through a spyglass | spot/heron | cod x 12
+heron_fish | heron | tropical_fish | goal | Still, Still, Still, Now | See a heron catch a fish | wild/heron_fish | cooked_cod x 24
+kingfisher | heron | blue_dye | task | A Flash of Blue | Watch a kingfisher through a spyglass | spot/kingfisher | lapis_lazuli x 16
+kingfisher_dive | kingfisher | prismarine_shard | goal | No Splash, Full Marks | See a kingfisher dive | wild/kingfisher_dive | prismarine_shard x 16
+crocodile | beaver | lily_pad | goal | That Log Has Eyes | Watch a crocodile through a spyglass | spot/crocodile | chicken x 16
+crocodile_miss | crocodile | bone | challenge | Later, Alligator | Get away from the jaws of a crocodile that bites at you | wild/croc_miss | golden_apple x 3
+rivers_all | crocodile | fishing_rod | challenge | Messing About on the River | Watch all seven animals of rivers and swamps through a spyglass | spot/crocodile, spot/otter, spot/beaver, spot/duck, spot/swan, spot/heron, spot/kingfisher | diamond x 8 + golden_apple x 3
+looks_nearly | looks_most | spyglass | challenge | They Needed a Second Album | Watch 50 different coats of wild animals through a spyglass | kinds/look x 50 | diamond x 24 + netherite_scrap x 4
 ride_pig | - | carrot_on_a_stick | task | A Noble Steed | Ride a pig for 500 blocks | mc/custom/pig_one_cm x 50000 | golden_carrot x 4
 ride_ghast | ride_pig | ghast_tear | goal | Cloud Nine, Seat Three | Fly 2,000 blocks on a happy ghast | mc/custom/happy_ghast_one_cm x 200000 | snowball x 16 + firework_rocket x 16
 ride_kinds | ride_ghast | saddle | challenge | If It Has a Back | Ride 6 kinds of animals | kinds/ride x 6 | saddle x 2 + diamond x 6
@@ -457,6 +521,13 @@ ride | run | saddle | goal | The Long Ride | Ride a horse 5,000 blocks | mc/cust
 raid | hunt_summer | crossbow | goal | Not This Village | Defend a village from a raid | mc/custom/raid_win | emerald x 16
 villager | chest | emerald | task | A Fair Price | Trade with villagers 25 times | mc/custom/traded_with_villager x 25 | emerald x 8
 no_sleep | hunt_winter | phantom_membrane | goal | Burning the Candle | Stay awake for five nights | mc/custom/time_since_rest x 120000 | phantom_membrane x 4
+battle_song | - | goat_horn | task | They Brought Their Own Band | Hear the battle song of a boss or an army | song_battle | bread x 16
+battle_songs | battle_song | music_disc_pigstep | goal | Face the Music | Hear 7 different battle songs | kinds/song_battle x 7 | golden_apple x 2
+battle_songs_all | battle_songs | nether_star | challenge | Greatest Hits, Hardest Hits | Hear all 14 battle songs | kinds/song_battle x 14 | netherite_ingot x 2
+theme_song | battle_songs | clock | goal | Breath of the Seasons | Beat the Ender Dragon or the elder dragon and hear the theme of Living Seasons | song/theme | golden_carrot x 16
+helpers_out | battle_song | shield | task | Now It's Just You and Me | See the last helper of a boss, or the last raider of a wave, fall while the boss bar is on your screen | helpers_out | arrow x 32
+helpers_kinds | helpers_out | bone | goal | Nobody Left to Call | Get through 4 kinds of helpers: raiders, hall guards, shardlings, end crystals, phantoms, captains or warlords | kinds/helpers_out x 4 | golden_apple x 3
+helpers_many | helpers_kinds | player_head | challenge | Staff Shortage | Beat the helpers of bosses and armies 30 times | helpers_out x 30 | diamond x 12
 deeds_done | hunt_all | dragon_head | challenge | Sing My Name | Finish every other page of this chapter | chapter | netherite_sword
 
 @ faraway | The Far Dark | The further out, the bigger the teeth. | soul_lantern | deepslate_bricks
@@ -998,12 +1069,16 @@ offering | - | livingseasons:blossom_wreath | goal | Not Quite a Thank You | Lay
 boss | offering | nether_star | challenge | Bigger Than the Weather | Beat a season boss | boss | diamond x 8
 boss_spring | boss | livingseasons:thornheart | challenge | Trim the Hedge | Beat the Thorn Stag | boss/thorn_stag | netherite_scrap x 4
 boss_summer | boss | livingseasons:cinderheart | challenge | Heat Wave, Over | Beat the Cinder Giant | boss/cinder_giant | netherite_scrap x 4
-boss_fall | boss | livingseasons:hollowheart | challenge | You Reap What It Sows | Beat the Hollow Reaper | boss/hollow_reaper | netherite_scrap x 4
+boss_fall | boss | livingseasons:hollowheart | challenge | Talk Turkey | Beat the Harvestwing | boss/hollow_reaper | netherite_scrap x 4
 boss_winter | boss | livingseasons:frostheart | challenge | The Ice Is Broken | Beat the Frost Matriarch | boss/frost_matriarch | netherite_scrap x 4
 boss_year | boss | clock | challenge | A Year to Remember | Beat all four season bosses | boss/thorn_stag, boss/cinder_giant, boss/hollow_reaper, boss/frost_matriarch | netherite_ingot x 4
 trick_spring | boss_spring | mossy_cobblestone | goal | Mind the Pillar | Let the Thorn Stag run into a standing stone | boss_trick/thorn_stag | experience_bottle x 16
 trick_summer | boss_summer | water_bucket | goal | Cooler Heads | Cool the Cinder Giant down until its rock goes dark | boss_trick/cinder_giant | experience_bottle x 16
-trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Hollow Reaper among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+trick_fall | boss_fall | ender_eye | goal | The Real One, Please | Find the Harvestwing among its false copies | boss_trick/hollow_reaper | experience_bottle x 16
+flock | boss_fall | feather | goal | Stuffed | Send off 30 young turkeys of the Harvestwing | flock x 30 | experience_bottle x 16
+feast | boss_fall | livingseasons:feast_corn | task | Thanks for the Meal | Eat a dish of the harvest feast | feast | golden_carrot x 8
+feast_all | feast | livingseasons:feast_pie | goal | Always Room for Pie | Eat all three dishes of the harvest feast | feast/feast_turkey, feast/feast_pie, feast/feast_corn | golden_apple x 4
+feast_shared | feast | livingseasons:feast_turkey | goal | Everyone at the Table | Eat of the harvest feast with another player beside you | feast_shared | cake
 trick_winter | boss_winter | campfire | goal | Snowed In, Warmed Up | Stay warm through a whole blizzard of the Frost Matriarch | boss_trick/frost_matriarch | experience_bottle x 16
 boss_friends | boss | cake | challenge | Safety in Numbers | Beat a season boss together with another player | together/season_boss | diamond x 8
 legend | boss | livingseasons:greater_rune | challenge | One of a Kind | Put a legendary rune on something | rune/bramble|rune/second_spring|rune/eruption|rune/ember_skin|rune/harvest|rune/fading|rune/rime|rune/ice_shell | amethyst_block x 16
@@ -1014,6 +1089,46 @@ boss_rank | boss_year | livingseasons:ember_bowl | challenge | It Came Back Angr
 boss_rank_five | boss_rank | livingseasons:eternal_ice | challenge | It Came Back Furious | Beat a season boss for the fifth time | max/boss_rank x 5 | netherite_block
 boss_many | boss_year | dragon_head | challenge | Weather the Weather | Beat season bosses 20 times | boss x 20 | netherite_block x 2
 wrath_done | boss_many | enchanted_golden_apple | challenge | Thank You, Come Again | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
+
+@ halls | Halls of the Four Houses | They closed the stones. Somebody has to open up again. | livingseasons:thorn_seal | deepslate_tiles
+hall_map | - | livingseasons:hall_chart | task | X Marks the Door | Open a torn map | hall_map | bread x 8
+hall | - | livingseasons:carved_closed_stone | task | Nobody Home? | Go down into a hall of one of the four houses | hall | torch x 32
+hall_thorn | hall | livingseasons:carved_thorn_stone | task | Overgrown | Go into a Thorn Keep | hall/thorn | glow_berries x 12
+hall_cinder | hall | livingseasons:carved_cinder_stone | task | Still Warm | Go into a Cinder Forge | hall/cinder | coal x 24
+hall_hollow | hall | livingseasons:carved_hollow_stone | task | Mind the Coffins | Go into a Hollow Crypt | hall/hollow | soul_lantern x 4
+hall_frost | hall | livingseasons:carved_frost_stone | task | Bring a Coat | Go into a Frost Hall | hall/frost | blue_ice x 4
+hall_four | hall_frost | compass | goal | House to House | Go into the halls of all four houses | hall/thorn, hall/cinder, hall/hollow, hall/frost | diamond x 4
+hall_guard | hall | iron_sword | task | Changing of the Guard | Beat a guard of a hall | kill/hall_guard | emerald x 4
+hall_guards | hall_guard | iron_chestplate | goal | Off Duty | Beat 100 guards of the halls | kill/hall_guard x 100 | diamond x 6
+coffer | hall | livingseasons:hall_coffer | task | House Rules: Open Everything | Open a strongbox in a hall | hall_coffer | gold_ingot x 4
+coffers | coffer | gold_block | goal | Fifty Strong | Open 50 strongboxes in halls | hall_coffer x 50 | gold_block x 4
+dials | hall | livingseasons:rune_dial | task | The Writing on the Wall | Turn the season dials the way the mural shows them | hall_riddle/dials | amethyst_shard x 8
+echo | hall | note_block | task | Repeat After Me | Touch the stones in the order in which they light up | hall_riddle/echo | amethyst_shard x 8
+riddles | echo | redstone_torch | goal | Too Clever for Bars | Solve 20 riddles in the halls | hall_riddle x 20 | experience_bottle x 24
+keeper | hall | livingseasons:thorn_seal | goal | Lost Property | Beat the keeper of a hall | keeper | diamond x 4
+keeper_thorn | keeper | livingseasons:vine_hook | goal | Weed Out | Beat the Bramble Knight | keeper/thorn | livingseasons:living_thorn x 4
+keeper_cinder | keeper | livingseasons:forge_hammer | goal | Closing Time at the Forge | Beat the Last Smith | keeper/cinder | livingseasons:ember_slag x 4
+keeper_hollow | keeper | livingseasons:seeing_lantern | goal | Lights Out | Beat the Lantern Bearer | keeper/hollow | livingseasons:hollow_wood x 4
+keeper_frost | keeper | livingseasons:frost_horn | goal | Out of Breath | Beat the Horn Blower | keeper/frost | livingseasons:eternal_ice x 4
+knack_thorn | keeper_thorn | stripped_dark_oak_log | goal | Hooked on a Pillar | Stand behind a column when the Bramble Knight throws his hook | keeper_trick/thorn | experience_bottle x 12
+knack_cinder | keeper_cinder | anvil | goal | Hammer Time Is Over | Wait until the Last Smith's hammer is stuck in the floor | keeper_trick/cinder | experience_bottle x 12
+knack_hollow | keeper_hollow | soul_torch | goal | Peekaboo | Strike the Lantern Bearer while it is dark | keeper_trick/hollow | experience_bottle x 12
+knack_frost | keeper_frost | goat_horn | goal | Fell on Deaf Ears | Let the Horn Blower's horn catch nobody | keeper_trick/frost | experience_bottle x 12
+keeper_friends | keeper | cake | goal | Keepers, Weepers | Beat a keeper together with another player | together/keeper | diamond x 6
+keeper_home | keeper | clock | challenge | In Season | Beat a keeper in the season of its house | keeper_season | livingseasons:greater_rune_dust x 8
+keeper_deep | keeper | netherite_sword | challenge | Upkeep | Beat a keeper at danger XV or more | max/keeper_danger x 15 | netherite_scrap x 4
+hook_far | keeper_thorn | livingseasons:vine_hook | task | Swinging Both Ways | Let the Vine Hook pull you 100 times | relic/hook x 100 | feather x 16
+hook_mob | keeper_thorn | lead | task | Come Here, You | Pull a creature to you with the Vine Hook | relic/hook_mob | cooked_beef x 8
+lantern_used | keeper_hollow | livingseasons:seeing_lantern | task | I Know You're in There | Look through a wall with the Seeing Lantern | relic/lantern | ender_eye x 2
+horn_many | keeper_frost | livingseasons:frost_horn | goal | Freeze, Everybody | Freeze 6 monsters with one blow of the Frost Horn | max/relic_frozen x 6 | packed_ice x 32
+seals | keeper | livingseasons:fourfold_seal | goal | Seal the Deal | Beat the keepers of all four houses | keeper/thorn, keeper/cinder, keeper/hollow, keeper/frost | netherite_ingot
+closed_map | seals | filled_map | task | The Way They Went | Let the Fourfold Seal show you the way | closed_map | golden_carrot x 8
+unsealed | closed_map | livingseasons:closed_gate | goal | Open After All | Open the place where the stones were closed | hall_unsealed | diamond x 8
+waymaker | unsealed | livingseasons:waymakers_key | challenge | Who Turned the Key | Beat the Waymaker | keeper/closed | netherite_ingot x 4
+door | waymaker | livingseasons:waymakers_key | goal | Mind the Gap Between Worlds | Open a door with the Waymaker's Key | relic/key | ender_pearl x 8
+door_friends | door | cake | goal | After You | Let someone else walk through your door | together/door | cake x 2
+keepers | waymaker | nether_star | challenge | Housekeeping | Beat keepers 25 times | keeper x 25 | netherite_block
+halls_done | keepers | enchanted_golden_apple | challenge | Master of the Houses | Finish every other page of this chapter | chapter | enchanted_golden_apple x 4
 
 @ temper | One Step More | There is no last step. There never was. | livingseasons:battle_scrap | polished_blackstone_bricks
 scrap | - | livingseasons:battle_scrap | task | Won, Not Mined | Get battle scrap out of netherite armor that you won in a fight | battle_scrap | livingseasons:rune_dust x 16
@@ -1029,3 +1144,36 @@ set_one | step | netherite_boots | goal | Head to Toe | Wear four pieces of armo
 set_ten | set_one | livingseasons:frostheart | challenge | Four Beasts, One Coat | Wear four pieces of armor at step +10 | max/armor_steps_set x 10 | enchanted_golden_apple x 2
 set_twenty_five | set_ten | shield | challenge | Half as Bad as It Looks | Wear four pieces of armor at step +25 | max/armor_steps_set x 25 | netherite_block x 4
 temper_done | set_twenty_five | enchanted_golden_apple | challenge | And One More | Finish every other page of this chapter | chapter | enchanted_golden_apple x 8
+
+@ stores | The Endless Pantry | Everything you own, one page away. | livingseasons:ledger | dark_oak_planks
+vault | - | livingseasons:vault | task | Ten Shelves, No Excuses | Build a Vault | storage/vault | iron_ingot x 8
+ledger | vault | livingseasons:ledger | task | Dear Diary: Cobblestone | Set up a Ledger | storage/ledger | paper x 16
+put | ledger | chest | task | And Everything in Its Place | Put 1,000 things in with the Ledger | storage_put x 1000 | bread x 16
+put_many | put | barrel | goal | Just in Case I Need It | Put 25,000 things in with the Ledger | storage_put x 25000 | diamond x 4
+taken | ledger | hopper | goal | I Knew It Was Here Somewhere | Take 10,000 things out with the Ledger | storage_taken x 10000 | ender_chest
+coffers | vault | livingseasons:ironbound_coffer | goal | Not One Shelf Empty | Have ten coffers in one Vault | max/coffers x 10 | iron_block x 4
+elder_coffer | coffers | livingseasons:elder_coffer | goal | Room for a Million | Put an Elder Coffer in a Vault | max/elder_coffers | diamond x 8
+elder_coffers | elder_coffer | livingseasons:elder_scale | challenge | Never Clean Up Again | Have ten Elder Coffers in one Vault | max/elder_coffers x 10 | netherite_ingot x 4
+friend | ledger | livingseasons:pipe_key | task | What's Mine Is Yours | Give a friend the key to your storage | storage/friend | cake
+pipe | - | livingseasons:wooden_pipe | task | Down the Pipe | Build a Wooden Pipe | storage/pipe/wooden | oak_planks x 32
+pull | pipe | livingseasons:copper_pipe | task | Come Out, Come Out | Build a Copper Pipe | storage/pipe/copper | copper_ingot x 16
+sort | pull | livingseasons:amethyst_pipe | task | A Mind for Order | Build an Amethyst Pipe | storage/pipe/amethyst | amethyst_shard x 16
+spout | pipe | livingseasons:spout_pipe | task | Look Out Below the Pipe | Build a Spout Pipe | storage/pipe/spout | arrow x 32
+ember | pipe | livingseasons:ember_pipe | task | No Way Back | Build an Ember Pipe | storage/pipe/ember | charcoal x 32
+dragon_pipe | pull | livingseasons:dragon_pipe | goal | Dragon's Breath, Dragon's Speed | Build a Dragon Pipe | storage/pipe/dragon | gold_block x 2
+plain_pipes | sort | livingseasons:golden_pipe | goal | The Plumber's Guild | Build each of the nine plain pipes | storage/pipe/wooden, storage/pipe/copper, storage/pipe/dragon, storage/pipe/golden, storage/pipe/iron, storage/pipe/amethyst, storage/pipe/lapis, storage/pipe/spout, storage/pipe/ember | diamond x 3
+fluid | pipe | livingseasons:fluid_pipe | task | It Won't Drip. Probably. | Build a Fluid Pipe | storage/pipe/fluid | water_bucket
+fluid_pipes | fluid | livingseasons:cask | goal | Bring Your Own Barrel | Build each of the seven fluid pipes | storage/pipe/fluid, storage/pipe/fluid_pull, storage/pipe/fluid_guide, storage/pipe/fluid_sort, storage/pipe/fluid_fill, storage/pipe/fluid_spout, storage/pipe/fluid_drain | lava_bucket
+rune_pipe | ledger | livingseasons:rune_pipe | task | The Pipes Have Learned to Read | Build a Rune Pipe | storage/pipe/rune | livingseasons:rune_dust x 4
+request | rune_pipe | livingseasons:request_pipe | task | Room Service | Have 64 things sent to a Request Pipe | storage_sent x 64 | cookie x 16
+stock | rune_pipe | livingseasons:stock_pipe | task | Never Run Out of Torches | Build a Stock Pipe | storage/pipe/stock | torch x 64
+rune_pipes | request | livingseasons:match_pipe | goal | Fluent in Pipe | Build each of the seven rune pipes | storage/pipe/rune, storage/pipe/offer, storage/pipe/request, storage/pipe/stock, storage/pipe/match, storage/pipe/storage, storage/pipe/craft | diamond x 4
+scroll | ledger | livingseasons:recipe_scroll | task | Write It Down This Time | Write a Recipe Scroll | storage/scroll | paper x 16
+ordered | scroll | crafting_table | goal | Look, No Hands | Have the pipes make something for you | storage/ordered | golden_carrot x 8
+made | ordered | furnace | goal | The Little Workshop That Could | Have the pipes make 1,000 things | storage_made x 1000 | diamond x 6
+made_many | made | blast_furnace | challenge | Industrial Evolution | Have the pipes make 25,000 things | storage_made x 25000 | netherite_ingot x 2
+gate | rune_pipe | livingseasons:rune_gate | task | Through the Looking Gate | Open the way between two Rune Gates | storage/tied | ender_pearl x 8
+gate_worlds | gate | livingseasons:great_rune_gate | goal | Special Delivery from Below | Open the way to another dimension | storage/tied_worlds | ender_eye x 8
+far | ledger | livingseasons:royal_backpack | goal | The Pantry on Your Back | Open your Ledger from your backpack | storage/far | leather x 16
+unloaded | far | livingseasons:traveler_backpack | goal | Home Before I'm Home | Send 5,000 things home out of your backpack | storage_unloaded x 5000 | golden_apple x 2
+stores_done | elder_coffers | nether_star | challenge | Keeper of All Things | Finish every other page of this chapter | chapter | enchanted_golden_apple x 2

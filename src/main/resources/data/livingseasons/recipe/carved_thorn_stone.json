@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "livingseasons:carved_stone",
+  "key": {
+    "S": "minecraft:mossy_stone_bricks",
+    "M": "livingseasons:living_thorn"
+  },
+  "pattern": [
+    "SSS",
+    "SMS",
+    "SSS"
+  ],
+  "result": {
+    "id": "livingseasons:carved_thorn_stone",
+    "count": 8
+  }
+}

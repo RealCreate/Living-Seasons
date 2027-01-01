@@ -1,0 +1,17 @@
+The voices in this folder are made of recordings of real animals, shared on freesound.org. They were slowed down, mixed and given an echo (tools/dragon/voices.py).
+
+dunestrider: recording 61510 by visionari1, CC0, https://freesound.org/s/61510/
+rimefeather: recording 101344 by raoul_slayer, CC0, https://freesound.org/s/101344/
+ashmane: recording 104655 by dobroide, CC BY 4.0, https://freesound.org/s/104655/
+rimefeather: recording 181357 by chris_dagorne, CC0, https://freesound.org/s/181357/
+dunestrider: recording 203593 by raoul_slayer, CC0, https://freesound.org/s/203593/
+galewing: recording 223697 by PerMagnusLindborg, CC0, https://freesound.org/s/223697/
+ashmane and dunestrider and galewing and mossback: recording 437933 by craigsmith, CC0, https://freesound.org/s/437933/
+rimefeather: recording 479588 by craigsmith, CC0, https://freesound.org/s/479588/
+mossback: recording 486554 by gleith, CC0, https://freesound.org/s/486554/
+ashmane and rimefeather: recording 519599 by Nivatius, CC0, https://freesound.org/s/519599/
+dunestrider and galewing: recording 539299 by Garuda1982, CC BY 4.0, https://freesound.org/s/539299/
+galewing: recording 574430 by TRP, CC0, https://freesound.org/s/574430/
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/

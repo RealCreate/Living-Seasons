@@ -59,6 +59,7 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.carving.Carving.init();
 		net.livingseasons.dragonarmor.DragonArmor.init();
 		net.livingseasons.bosses.Bosses.init();
+		net.livingseasons.halls.Halls.init();
 		net.livingseasons.backpack.Backpacks.init();
 		// Before LivingWorlds, which forgets the picked world settings once a world has started.
 		VillageRoads.init();
@@ -68,6 +69,8 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.people.People.init();
 		net.livingseasons.work.Work.init();
 		net.livingseasons.festive.Festive.init();
+		net.livingseasons.wild.WildAnimals.init();
+		net.livingseasons.storage.Vaults.init();
 		net.livingseasons.dragonfight.DragonFights.init();
 		net.livingseasons.caravans.Caravans.init();
 		net.livingseasons.band.Bands.init();
@@ -78,6 +81,9 @@ public class LivingSeasons implements ModInitializer {
 		net.livingseasons.robbers.RobberCamps.init();
 		net.livingseasons.wishes.VillageDragons.init();
 
+		net.livingseasons.music.Songs.init();
+		net.livingseasons.voice.Voices.init();
+		net.livingseasons.bars.Helpers.init();
 		net.livingseasons.together.Owed.init();
 		net.livingseasons.together.Seats.init();
 		net.livingseasons.together.ServerRules.init();

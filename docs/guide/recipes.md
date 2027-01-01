@@ -4,7 +4,7 @@
 
 Every recipe that Living Seasons adds, and the few other things you make in a special way. The crafting recipes are in the game's recipe book too, and [JEI and REI](start.md#look-up-any-item-rei-and-jei) show all of them.
 
-**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Ship](#ship) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
+**Jump to:** [Rune table and runes](#rune-table-and-runes) · [Rune mill](#rune-mill) · [Cart](#cart) · [Ship](#ship) · [Backpacks](#backpacks) · [Runestones](#runestones) · [War horn](#war-horn) · [Settlers' Banner](#settlers-banner) · [Work in a village](#work-in-a-village) · [Lights and wreaths](#lights-and-wreaths) · [Dragon forge](#dragon-forge) · [Dragon saddles](#dragon-saddles) · [For the End](#for-the-end) · [Season bosses](#season-bosses) · [Halls](#the-halls) · [Elder dragon](#the-elder-dragon) · [Things you can't craft](#things-you-cant-craft) · [Building blocks](#building-blocks)
 
 ## Rune table and runes
 
@@ -194,6 +194,97 @@ The first is a crafting recipe. For the others put the backpack on, press <kbd>N
 **Scales of the seven kinds** go onto a Dragonscale Backpack beside a dragon forge: 2 scales of a kind, 1 Ender Amber, Dragoncraft 40 and 10 experience levels for the first, up to 5 scales, 2 amber, Dragoncraft 70 and 28 levels for the seventh.
 
 Put a backpack and a dye into the crafting grid to color its cloth. Whatever you do with a backpack, what is in it stays there. What they do is in [Getting around](travel.md#backpacks).
+
+## Vault, Ledger and pipes
+
+[How they work](storage.md)
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/vault.png" alt="Vault: 4 × Iron Ingot, Rune Dust, 3 × any planks, Chest" width="226"><br><b>Vault</b><br>4 × Iron Ingot, Rune Dust, 3 × any planks, Chest<br><i>Holds ten coffers. Set a Ledger beside it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ledger.png" alt="Ledger: 2 × Rune Dust, Book and Quill, Lectern" width="226"><br><b>Ledger</b><br>2 × Rune Dust, Book and Quill, Lectern<br><i>Shows everything in the Vaults and chests it is joined to</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/oak_coffer.png" alt="Oak Coffer: 6 × any planks, Iron Ingot, Chest, Rune Dust" width="226"><br><b>Oak Coffer</b><br>6 × any planks, Iron Ingot, Chest, Rune Dust</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/recipe_scroll.png" alt="Recipe Scroll: 3 × Paper, Rune Dust" width="226"><br><b>3 × Recipe Scroll</b><br>3 × Paper, Rune Dust</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/pipe_key.png" alt="Pipe Key: 2 × Copper Ingot, 2 × Iron Ingot" width="226"><br><b>Pipe Key</b><br>2 × Copper Ingot, 2 × Iron Ingot<br><i>Closes a side of a pipe, or turns it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/cask.png" alt="Cask: 4 × Copper Ingot, 4 × Glass Pane, Barrel" width="226"><br><b>Cask</b><br>4 × Copper Ingot, 4 × Glass Pane, Barrel<br><i>Holds 16 buckets, and keeps them when taken down</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_gate.png" alt="Rune Gate: 4 × Obsidian, 4 × Rune Dust, Ender Pearl" width="226"><br><b>2 × Rune Gate</b><br>4 × Obsidian, 4 × Rune Dust, Ender Pearl<br><i>Two of them join two places, however far apart</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/great_rune_gate.png" alt="Great Rune Gate: 4 × Greater Rune Dust, 3 × Gold Ingot, Rune Gate, Eye of Ender" width="226"><br><b>Great Rune Gate</b><br>4 × Greater Rune Dust, 3 × Gold Ingot, Rune Gate, Eye of Ender<br><i>Two of them even join two dimensions</i></td>
+</tr>
+</table>
+
+A bigger coffer is made at a **smithing table**, and keeps everything that is in it:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ironbound_coffer.png" alt="Ironbound Coffer: Block of Iron, Oak Coffer, Rune Dust" width="226"><br><b>Ironbound Coffer</b><br>Block of Iron, Oak Coffer, Rune Dust</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/royal_coffer.png" alt="Royal Coffer: Block of Gold, Ironbound Coffer, Diamond" width="226"><br><b>Royal Coffer</b><br>Block of Gold, Ironbound Coffer, Diamond</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/blackforged_coffer.png" alt="Blackforged Coffer: Blaze Rod, Royal Coffer, Netherite Ingot" width="226"><br><b>Blackforged Coffer</b><br>Blaze Rod, Royal Coffer, Netherite Ingot</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/dragonscale_coffer.png" alt="Dragonscale Coffer: Block of Diamond, Blackforged Coffer, Dragon Scale" width="226"><br><b>Dragonscale Coffer</b><br>Block of Diamond, Blackforged Coffer, Dragon Scale</td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/elder_coffer.png" alt="Elder Coffer: Greater Rune Dust, Dragonscale Coffer, Elder Scale" width="226"><br><b>Elder Coffer</b><br>Greater Rune Dust, Dragonscale Coffer, Elder Scale</td>
+</tr>
+</table>
+
+Pipes for things:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/wooden_pipe.png" alt="Wooden Pipe: 4 × any planks, 2 × Iron Nugget" width="226"><br><b>8 × Wooden Pipe</b><br>4 × any planks, 2 × Iron Nugget<br><i>Carries things along</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/copper_pipe.png" alt="Copper Pipe: Wooden Pipe, Copper Ingot, Redstone" width="226"><br><b>Copper Pipe</b><br>Wooden Pipe, Copper Ingot, Redstone<br><i>Pulls things out of a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/dragon_pipe.png" alt="Dragon Pipe: Copper Pipe, Dragon Scale, Diamond" width="226"><br><b>Dragon Pipe</b><br>Copper Pipe, Dragon Scale, Diamond<br><i>Pulls out whole stacks, very fast</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/golden_pipe.png" alt="Golden Pipe: Wooden Pipe, Gold Ingot, Feather" width="226"><br><b>Golden Pipe</b><br>Wooden Pipe, Gold Ingot, Feather<br><i>Makes things faster</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/iron_pipe.png" alt="Iron Pipe: Wooden Pipe, Iron Ingot, Arrow" width="226"><br><b>Iron Pipe</b><br>Wooden Pipe, Iron Ingot, Arrow<br><i>Sends everything one way</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/amethyst_pipe.png" alt="Amethyst Pipe: Wooden Pipe, Amethyst Shard, Paper" width="226"><br><b>Amethyst Pipe</b><br>Wooden Pipe, Amethyst Shard, Paper<br><i>Sorts things by side</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/lapis_pipe.png" alt="Lapis Pipe: Wooden Pipe, Lapis Lazuli, String" width="226"><br><b>Lapis Pipe</b><br>Wooden Pipe, Lapis Lazuli, String<br><i>Fills the chests it touches first</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/spout_pipe.png" alt="Spout Pipe: Wooden Pipe, Dropper" width="226"><br><b>Spout Pipe</b><br>Wooden Pipe, Dropper<br><i>Drops, shoots or places what comes out</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/ember_pipe.png" alt="Ember Pipe: Wooden Pipe, Magma Block" width="226"><br><b>Ember Pipe</b><br>Wooden Pipe, Magma Block<br><i>Burns everything that comes in</i></td>
+</tr>
+</table>
+
+Rune pipes:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/rune_pipe.png" alt="Rune Pipe: 4 × Wooden Pipe, Rune Dust" width="226"><br><b>4 × Rune Pipe</b><br>4 × Wooden Pipe, Rune Dust<br><i>Things find their own way through it</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/offer_pipe.png" alt="Offering Pipe: Rune Pipe, Hopper" width="226"><br><b>Offering Pipe</b><br>Rune Pipe, Hopper<br><i>Lets the Ledger take things out of a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/storage_pipe.png" alt="Storage Pipe: Rune Pipe, Chest" width="226"><br><b>Storage Pipe</b><br>Rune Pipe, Chest<br><i>Makes a chest a part of your storage</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/match_pipe.png" alt="Matching Pipe: Rune Pipe, Amethyst Shard" width="226"><br><b>Matching Pipe</b><br>Rune Pipe, Amethyst Shard<br><i>Sends more of the same to a chest</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/stock_pipe.png" alt="Stock Pipe: Rune Pipe, Item Frame" width="226"><br><b>Stock Pipe</b><br>Rune Pipe, Item Frame<br><i>Keeps a chest filled with what you say</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/request_pipe.png" alt="Request Pipe: Rune Pipe, Book" width="226"><br><b>Request Pipe</b><br>Rune Pipe, Book<br><i>Brings here what you ask for</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/craft_pipe.png" alt="Crafting Pipe: Rune Pipe, Crafting Table, Gold Ingot, Rune Dust" width="226"><br><b>Crafting Pipe</b><br>Rune Pipe, Crafting Table, Gold Ingot, Rune Dust<br><i>Makes things from scrolls at a crafting table or furnace</i></td>
+</tr>
+</table>
+
+Fluid pipes:
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_pipe.png" alt="Fluid Pipe: 4 × Copper Ingot, 2 × Glass Pane" width="226"><br><b>8 × Fluid Pipe</b><br>4 × Copper Ingot, 2 × Glass Pane<br><i>Carries water, lava and the like</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_pull_pipe.png" alt="Fluid Drawing Pipe: Fluid Pipe, Copper Ingot, Redstone" width="226"><br><b>Fluid Drawing Pipe</b><br>Fluid Pipe, Copper Ingot, Redstone<br><i>Draws fluids out of casks, cauldrons and springs</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_guide_pipe.png" alt="Fluid Guiding Pipe: Fluid Pipe, Iron Ingot, Arrow" width="226"><br><b>Fluid Guiding Pipe</b><br>Fluid Pipe, Iron Ingot, Arrow<br><i>Sends fluids one way</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_sort_pipe.png" alt="Fluid Sorting Pipe: Fluid Pipe, Amethyst Shard, Paper" width="226"><br><b>Fluid Sorting Pipe</b><br>Fluid Pipe, Amethyst Shard, Paper<br><i>Sorts fluids by side</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_fill_pipe.png" alt="Fluid Filling Pipe: Fluid Pipe, Lapis Lazuli, String" width="226"><br><b>Fluid Filling Pipe</b><br>Fluid Pipe, Lapis Lazuli, String<br><i>Fills what it touches first</i></td>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_spout_pipe.png" alt="Fluid Spout Pipe: Fluid Pipe, Dropper" width="226"><br><b>Fluid Spout Pipe</b><br>Fluid Pipe, Dropper<br><i>Pours fluids out</i></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="../pictures/recipes/fluid_drain_pipe.png" alt="Fluid Drain Pipe: Fluid Pipe, Magma Block" width="226"><br><b>Fluid Drain Pipe</b><br>Fluid Pipe, Magma Block<br><i>Drains fluids away</i></td>
+</tr>
+</table>
 
 ## Runestones
 
@@ -462,7 +553,7 @@ The four season weapons are made at a smithing table. Runes stay on:
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe.png" alt="Cinder Axe: Ember Slag, Netherite Axe, Cinderheart"><br><b>Cinder Axe</b><br>Ember Slag, Netherite Axe, Cinderheart</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe.png" alt="Reaper's Scythe: Hollow Wood, Netherite Sword, Hollowheart"><br><b>Reaper's Scythe</b><br>Hollow Wood, Netherite Sword, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe.png" alt="Harvest Scythe: Hollow Wood, Netherite Sword, Hollowheart"><br><b>Harvest Scythe</b><br>Hollow Wood, Netherite Sword, Hollowheart</td>
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk.png" alt="Frost Tusk: Eternal Ice, Mace, Frostheart"><br><b>Frost Tusk</b><br>Eternal Ice, Mace, Frostheart</td>
 </tr>
 </table>
@@ -475,13 +566,54 @@ More hearts of the same boss make a season weapon stronger, one at a time and wi
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_axe_tempering.png" alt="A stronger Cinder Axe: Cinder Axe, Cinderheart"><br><b>A stronger Cinder Axe</b><br>Cinder Axe, Cinderheart</td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe_tempering.png" alt="A stronger Reaper's Scythe: Reaper's Scythe, Hollowheart"><br><b>A stronger Reaper's Scythe</b><br>Reaper's Scythe, Hollowheart</td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/reaper_scythe_tempering.png" alt="A stronger Harvest Scythe: Harvest Scythe, Hollowheart"><br><b>A stronger Harvest Scythe</b><br>Harvest Scythe, Hollowheart</td>
 <td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_tusk_tempering.png" alt="A stronger Frost Tusk: Frost Tusk, Frostheart"><br><b>A stronger Frost Tusk</b><br>Frost Tusk, Frostheart</td>
 </tr>
 </table>
 
 Level II takes 1 heart, level III 2 more, and so on up to X. That is 45 hearts in all, and 1.5 more damage with every level.
 [More about the season bosses](danger.md#the-season-bosses)
+
+## The halls
+
+The four seals become one, which opens the [Hall of the Closed Stones](danger.md#the-fifth-hall):
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/fourfold_seal.png" alt="Fourfold Seal: Seal of Thorn, Seal of Cinder, Seal of Hollow, Seal of Frost"><br><b>Fourfold Seal</b><br>Seal of Thorn, Seal of Cinder, Seal of Hollow, Seal of Frost<br><i>Where they lie in the grid does not matter</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/rune_mural.png" alt="Season Mural: Carved Thorn, Cinder, Hollow and Frost Stone"><br><b>Season Mural</b><br>Carved Thorn, Cinder, Hollow and Frost Stone<br><i>Makes 4. Click a placed one to turn it to the next season</i></td>
+</tr>
+</table>
+
+For building in the style of the old houses. The strongboxes down there hold the stones and the patterns too:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_thorn_stone.png" alt="Carved Thorn Stone: 8 × Mossy Stone Bricks, Living Thorn"><br><b>Carved Thorn Stone</b><br>8 × Mossy Stone Bricks, Living Thorn<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_cinder_stone.png" alt="Carved Cinder Stone: 8 × Polished Blackstone Bricks, Ember Slag"><br><b>Carved Cinder Stone</b><br>8 × Polished Blackstone Bricks, Ember Slag<br><i>Makes 8. Its sign shines in the dark</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_hollow_stone.png" alt="Carved Hollow Stone: 8 × Deepslate Bricks, Hollow Wood"><br><b>Carved Hollow Stone</b><br>8 × Deepslate Bricks, Hollow Wood<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_frost_stone.png" alt="Carved Frost Stone: 8 × Packed Ice, Eternal Ice"><br><b>Carved Frost Stone</b><br>8 × Packed Ice, Eternal Ice<br><i>Makes 8. Its sign shines in the dark</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/carved_closed_stone.png" alt="Carved Closed Stone: 8 × Deepslate Tiles, Echo Shard"><br><b>Carved Closed Stone</b><br>8 × Deepslate Tiles, Echo Shard<br><i>Makes 8. Its sign shines in the dark</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/thorn_banner_pattern.png" alt="Thorn Banner Pattern: Paper, Carved Thorn Stone"><br><b>Thorn Banner Pattern</b><br>Paper, Carved Thorn Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/cinder_banner_pattern.png" alt="Cinder Banner Pattern: Paper, Carved Cinder Stone"><br><b>Cinder Banner Pattern</b><br>Paper, Carved Cinder Stone<br><i>For a loom. It is not used up</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/hollow_banner_pattern.png" alt="Hollow Banner Pattern: Paper, Carved Hollow Stone"><br><b>Hollow Banner Pattern</b><br>Paper, Carved Hollow Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/frost_banner_pattern.png" alt="Frost Banner Pattern: Paper, Carved Frost Stone"><br><b>Frost Banner Pattern</b><br>Paper, Carved Frost Stone<br><i>For a loom. It is not used up</i></td>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/closed_banner_pattern.png" alt="Closed Banner Pattern: Paper, Carved Closed Stone"><br><b>Closed Banner Pattern</b><br>Paper, Carved Closed Stone<br><i>For a loom. It is not used up</i></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="../pictures/recipes/icicle.png" alt="Icicle: Packed Ice"><br><b>Icicle</b><br>Packed Ice<br><i>4 of them, at a stonecutter</i></td>
+</tr>
+</table>
+
+[More about the halls](danger.md#the-halls-of-the-four-houses)
 
 ## The elder dragon
 
@@ -586,11 +718,48 @@ These have no recipe. This is where they come from.
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/hollow_wood.png" alt="Hollow Wood" width="64"><img src="../pictures/items/hollowheart.png" alt="Hollowheart" width="64"></td>
-<td><b>Hollow Wood</b> and <b>Hollowheart</b><br>The Hollow Reaper leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+<td><b>Hollow Wood</b> and <b>Hollowheart</b><br>The Harvestwing leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
 </tr>
 <tr>
 <td align="center"><img src="../pictures/items/eternal_ice.png" alt="Eternal Ice" width="64"><img src="../pictures/items/frostheart.png" alt="Frostheart" width="64"></td>
 <td><b>Eternal Ice</b> and <b>Frostheart</b><br>The Frost Matriarch leaves 6 of the first and one heart. With every win it leaves 2 more, and another heart with every second win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/feast_turkey.png" alt="Golden Harvest Turkey" width="64"><img src="../pictures/items/feast_pie.png" alt="Harvest Pie" width="64"><img src="../pictures/items/feast_corn.png" alt="Buttered Corn" width="64"></td>
+<td><b>Golden Harvest Turkey</b>, <b>Harvest Pie</b> and <b>Buttered Corn</b><br>The Harvestwing leaves 1, 2 and 4 of them, and more with later wins. The turkey heals you for 10 seconds and guards you with golden hearts, the pie makes you dig faster and the corn makes you run faster, each for 3 minutes. Everyone within 8 blocks gets it too.</td>
+</tr>
+</table>
+
+### The halls
+
+<table>
+<tr>
+<td align="center"><img src="../pictures/items/hall_chart.png" alt="Torn Map" width="64"></td>
+<td><b>Torn Map</b><br>Caravans sell it for 14 emeralds, and one in four robber chiefs drops it. Open it in the Overworld and it becomes a map to the closest hall.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/thorn_seal.png" alt="Seal of Thorn" width="64"><img src="../pictures/items/cinder_seal.png" alt="Seal of Cinder" width="64"><img src="../pictures/items/hollow_seal.png" alt="Seal of Hollow" width="64"><img src="../pictures/items/frost_seal.png" alt="Seal of Frost" width="64"></td>
+<td><b>Seals</b><br>The keeper of a hall leaves the seal of its house, with every win.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/vine_hook.png" alt="Vine Hook" width="64"></td>
+<td><b>Vine Hook</b><br>From the Bramble Knight in a Thorn Keep, with your first win. Pulls you to a wall or a ledge up to 28 blocks away, and small creatures to you.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/forge_hammer.png" alt="Forge Hammer" width="64"></td>
+<td><b>Forge Hammer</b><br>From the Last Smith in a Cinder Forge, with your first win. Mines like netherite, and what it breaks comes out smelted.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/seeing_lantern.png" alt="Seeing Lantern" width="64"></td>
+<td><b>Seeing Lantern</b><br>From the Lantern Bearer in a Hollow Crypt, with your first win. Shows monsters and chests through walls for ten seconds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/frost_horn.png" alt="Frost Horn" width="64"></td>
+<td><b>Frost Horn</b><br>From the Horn Blower in a Frost Hall, with your first win. Freezes the monsters around you for some seconds.</td>
+</tr>
+<tr>
+<td align="center"><img src="../pictures/items/waymakers_key.png" alt="Waymaker's Key" width="64"></td>
+<td><b>Waymaker's Key</b><br>From the Waymaker in the Hall of the Closed Stones, with your first win. Opens a door to any runestone you have woken, in every world.</td>
 </tr>
 </table>
 

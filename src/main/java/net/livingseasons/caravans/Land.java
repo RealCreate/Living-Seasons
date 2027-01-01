@@ -14,6 +14,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -140,6 +141,11 @@ public enum Land implements StringRepresentable {
 			}
 		}
 		return out;
+	}
+
+	/** A way to the halls of the old houses, which any caravan may have heard of. */
+	static MerchantOffer hallChart() {
+		return new MerchantOffer(new ItemCost(Items.EMERALD, 14), new ItemStack(net.livingseasons.halls.HallItems.CHART), 1, 8, MARK);
 	}
 
 	/** What it sells. */

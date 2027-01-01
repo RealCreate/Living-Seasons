@@ -23,6 +23,8 @@ public final class RunePayloads {
 	public static final UUID TABLET = new UUID(0, 0);
 	/** Stands for the book behind the B key. */
 	public static final UUID BOOK = new UUID(0, 1);
+	/** The Waymaker's Key: a door that others can use too, also to other dimensions. */
+	public static final UUID KEY = new UUID(0, 2);
 
 	private RunePayloads() {
 	}

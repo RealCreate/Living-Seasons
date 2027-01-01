@@ -1,0 +1,1 @@
+{"parent":"livingseasons:deeds/battle_song","display":{"icon":{"id":"minecraft:shield"},"title":"Now It's Just You and Me","description":"See the last helper of a boss, or the last raider of a wave, fall while the boss bar is on your screen","frame":"task"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":10}}

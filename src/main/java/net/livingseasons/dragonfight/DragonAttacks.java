@@ -297,13 +297,18 @@ final class DragonAttacks {
 		BEAMS.add(new Beam(crystal, crystal.level().getGameTime() + 100));
 	}
 
+	/** The phantoms that it called. */
+	static List<Phantom> brood(ServerLevel level) {
+		return level.getEntitiesOfClass(Phantom.class, new AABB(-200, level.getMinY(), -200, 200, level.getMaxY(), 200), p -> p.isAlive() && p.entityTags().contains(BROOD));
+	}
+
 	/** The dragon is dead, and with it goes everything it called. */
 	static void end(ServerLevel level) {
 		STRIKES.clear();
 		GUSTS.clear();
 		BEAMS.forEach(b -> b.crystal.setBeamTarget(null));
 		BEAMS.clear();
-		for (Phantom p : level.getEntitiesOfClass(Phantom.class, new AABB(-200, level.getMinY(), -200, 200, level.getMaxY(), 200), p -> p.entityTags().contains(BROOD))) {
+		for (Phantom p : brood(level)) {
 			send(level, ParticleTypes.POOF, p.position(), 12, 0.5, 0.3, 0.02);
 			p.discard();
 		}

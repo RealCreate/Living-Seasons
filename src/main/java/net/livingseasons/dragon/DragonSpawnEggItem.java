@@ -56,12 +56,16 @@ public final class DragonSpawnEggItem extends SpawnEggItem {
 	private static final Map<DragonKind, DragonSpawnEggItem> EGGS = new EnumMap<>(DragonKind.class);
 	private static @Nullable DragonSpawnEggItem elder;
 
-	/** Null for the elder dragon. */
-	private final @Nullable DragonKind kind;
+	private static final Map<Species, DragonSpawnEggItem> WILD = new EnumMap<>(Species.class);
 
-	private DragonSpawnEggItem(@Nullable DragonKind kind, Properties properties) {
+	/** Null for the elder dragon, and for those from the wild. */
+	private final @Nullable DragonKind kind;
+	private final @Nullable Species species;
+
+	private DragonSpawnEggItem(@Nullable DragonKind kind, @Nullable Species species, Properties properties) {
 		super(properties);
 		this.kind = kind;
+		this.species = species;
 	}
 
 	static void init() {
@@ -69,23 +73,27 @@ public final class DragonSpawnEggItem extends SpawnEggItem {
 			CompoundTag data = new CompoundTag();
 			data.putString("kind", kind.getSerializedName());
 			data.putFloat("growth", Dragon.GROWN);
-			EGGS.put(kind, register(kind.getSerializedName() + "_dragon_spawn_egg", kind, new Properties().component(DataComponents.ENTITY_DATA, TypedEntityData.of(Dragons.DRAGON, data))));
+			EGGS.put(kind, register(kind.getSerializedName() + "_dragon_spawn_egg", kind, null, new Properties().component(DataComponents.ENTITY_DATA, TypedEntityData.of(Dragons.DRAGON, data))));
 		}
-		elder = register("elder_dragon_spawn_egg", null, new Properties().spawns(Elder.DRAGON));
+		for (Species species : Species.values()) {
+			WILD.put(species, register(species.id + "_spawn_egg", null, species, new Properties().spawns(species.type())));
+		}
+		elder = register("elder_dragon_spawn_egg", null, null, new Properties().spawns(Elder.DRAGON));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
 			EGGS.values().forEach(output::accept);
+			WILD.values().forEach(output::accept);
 			output.accept(elder);
 		});
 	}
 
-	private static DragonSpawnEggItem register(String name, @Nullable DragonKind kind, Properties properties) {
+	private static DragonSpawnEggItem register(String name, @Nullable DragonKind kind, @Nullable Species species, Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LivingSeasons.id(name));
-		return Registry.register(BuiltInRegistries.ITEM, key, new DragonSpawnEggItem(kind, properties.setId(key)));
+		return Registry.register(BuiltInRegistries.ITEM, key, new DragonSpawnEggItem(kind, species, properties.setId(key)));
 	}
 
 	/** The egg that this dragon would come from, for the pick key. */
 	static ItemStack of(Dragon dragon) {
-		return new ItemStack(dragon instanceof ElderDragon ? elder : EGGS.get(dragon.kind()));
+		return new ItemStack(dragon instanceof ElderDragon ? elder : dragon instanceof Drake drake ? WILD.get(drake.species()) : EGGS.get(dragon.kind()));
 	}
 
 	@Override
@@ -117,13 +125,15 @@ public final class DragonSpawnEggItem extends SpawnEggItem {
 	}
 
 	private InteractionResult place(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos pos) {
-		Dragon dragon = kind == null ? Elder.DRAGON.create(level, EntitySpawnReason.SPAWN_ITEM_USE) : Dragons.DRAGON.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+		Dragon dragon = species != null ? species.type().create(level, EntitySpawnReason.SPAWN_ITEM_USE) : kind == null ? Elder.DRAGON.create(level, EntitySpawnReason.SPAWN_ITEM_USE) : Dragons.DRAGON.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
 		if (dragon == null) {
 			return InteractionResult.FAIL;
 		}
 		if (kind != null) {
 			dragon.setKind(kind);
 			dragon.setGrowth(Dragon.GROWN);
+		} else if (dragon instanceof Drake drake) {
+			drake.anyCoat();
 		}
 		// Right where the player clicked, or as close to it as something so large can stand.
 		Vec3 at = Vec3.atBottomCenterOf(pos), ahead = Vec3.directionFromRotation(0, player.getYRot());
@@ -147,7 +157,11 @@ public final class DragonSpawnEggItem extends SpawnEggItem {
 		if (dragon instanceof ElderDragon old) {
 			old.belongTo(player);
 		} else if (player.isSecondaryUseActive()) {
-			dragon.setHome(dragon.blockPosition(), WILD_RADIUS);
+			if (species == null) {
+				dragon.setHome(dragon.blockPosition(), WILD_RADIUS);
+			} else {
+				dragon.setPersistenceRequired();
+			}
 		} else {
 			own(dragon, player);
 			dragon.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
@@ -164,18 +178,22 @@ public final class DragonSpawnEggItem extends SpawnEggItem {
 
 	/** Used on a dragon: a small one beside it. */
 	InteractionResult hatchling(Player player, Dragon beside, ItemStack stack) {
-		if (kind == null) {
+		if (kind == null && species == null) {
 			return InteractionResult.PASS;
 		}
 		if (!(player instanceof ServerPlayer owner)) {
 			return InteractionResult.SUCCESS;
 		}
 		ServerLevel level = owner.level();
-		Dragon dragon = Dragons.DRAGON.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+		Dragon dragon = (species == null ? Dragons.DRAGON : species.type()).create(level, EntitySpawnReason.SPAWN_ITEM_USE);
 		if (dragon == null) {
 			return InteractionResult.FAIL;
 		}
-		dragon.setKind(kind);
+		if (kind != null) {
+			dragon.setKind(kind);
+		} else if (dragon instanceof Drake drake) {
+			drake.anyCoat();
+		}
 		dragon.setGrowth(0);
 		// Between the two, not under the belly of the large one.
 		Vec3 way = player.position().subtract(beside.position()).horizontal();

@@ -232,7 +232,7 @@ public class Robber extends Monster implements RangedAttackMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon || target instanceof Wolf) && super.canAttack(target);
+		return (isFoe(target) || target instanceof IronGolem || target instanceof Dragon dragon && !(dragon instanceof net.livingseasons.dragon.Drake drake && drake.isFree()) || target instanceof Wolf) && super.canAttack(target);
 	}
 
 	@Override

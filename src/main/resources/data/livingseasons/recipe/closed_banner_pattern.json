@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "livingseasons:carved_closed_stone"
+  ],
+  "result": {
+    "id": "livingseasons:closed_banner_pattern"
+  }
+}

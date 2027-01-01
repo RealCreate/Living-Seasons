@@ -289,6 +289,16 @@ public final class Runestones {
 		open(player, RunePayloads.TABLET);
 	}
 
+	/** The map of the Waymaker's Key. */
+	public static void openKey(ServerPlayer player) {
+		if (known(player).isEmpty()) {
+			player.sendSystemMessage(Component.translatable("livingseasons.runes.none"), true);
+			return;
+		}
+		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN.value(), SoundSource.PLAYERS, 0.8f, 1.1f);
+		open(player, RunePayloads.KEY);
+	}
+
 	/** Sends the stones to the book behind the B key, also when there are none. */
 	public static void openBook(ServerPlayer player) {
 		open(player, RunePayloads.BOOK);
@@ -329,6 +339,9 @@ public final class Runestones {
 
 	/** What a trip without a stone costs, with a tablet or the book. They do not leave the dimension. */
 	private static int priceAnywhere(ServerPlayer player, UUID from, StoneBook.Stone to) {
+		if (from.equals(RunePayloads.KEY)) {
+			return 0;
+		}
 		if (to.dimension() != player.level().dimension()) {
 			return OTHER_WORLD;
 		}
@@ -359,6 +372,9 @@ public final class Runestones {
 		if (from.equals(RunePayloads.TABLET)) {
 			return tablet(player) != null;
 		}
+		if (from.equals(RunePayloads.KEY)) {
+			return player.isHolding(net.livingseasons.halls.HallItems.KEY);
+		}
 		if (from.equals(RunePayloads.BOOK)) {
 			return OpenBooks.mayTravel(player);
 		}
@@ -369,7 +385,7 @@ public final class Runestones {
 
 	/** Travel that starts at no stone. */
 	private static boolean isAnywhere(UUID from) {
-		return from.equals(RunePayloads.TABLET) || from.equals(RunePayloads.BOOK);
+		return from.equals(RunePayloads.TABLET) || from.equals(RunePayloads.BOOK) || from.equals(RunePayloads.KEY);
 	}
 
 	/** Whether a trip leads to a place that the player marked in the book. */
@@ -432,7 +448,7 @@ public final class Runestones {
 		}
 		boolean anywhere = isAnywhere(from);
 		// The book rests together with the tablet, or one would do while the other rests.
-		if (anywhere && player.getCooldowns().isOnCooldown(new ItemStack(TABLET))) {
+		if (anywhere && player.getCooldowns().isOnCooldown(new ItemStack(from.equals(RunePayloads.KEY) ? net.livingseasons.halls.HallItems.KEY : TABLET))) {
 			player.sendSystemMessage(Component.translatable(from.equals(RunePayloads.BOOK) ? "livingseasons.runes.book_resting" : "livingseasons.runes.resting"), true);
 			return;
 		}
@@ -505,6 +521,14 @@ public final class Runestones {
 		Vec3 spot = waypoint ? landingNear(level, target.pos(), rides, body) : landing(level, target.pos(), rides, body, List.of());
 		if (spot == null) {
 			fail(player, rides == player ? "livingseasons.runes.blocked" : "livingseasons.runes.blocked_mount");
+			return;
+		}
+		if (journey.from.equals(RunePayloads.KEY)) {
+			// Nobody travels yet: a door opens, for everyone who wants to come.
+			Vec3 stone = Vec3.atBottomCenterOf(target.pos());
+			float look = (float) Math.toDegrees(Math.atan2(stone.z - spot.z, stone.x - spot.x)) - 90f;
+			show(player.level(), new RunePayloads.Effect(RunePayloads.Show.STOP, player.position(), player.getId(), 0));
+			net.livingseasons.halls.WayDoor.open(player, level, spot, look, target.name());
 			return;
 		}
 		if (cost > 0) {

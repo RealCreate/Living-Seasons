@@ -30,6 +30,7 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 | `/village` | Shows what the village you are in thinks of you. |
 | `/village reputation <player> <points>` | Sets it, from 0 to 1000. |
 | `/story chapter <player> <1-10>` | Puts a player at the start of a chapter. `/story next <player>` finishes the current step. |
+| `/voice <player> tell <moment>` | Lets the [voice](voice.md) tell a moment of the story. `/voice <player> forget` starts it over. |
 | `/army call [warlord]` | Sends an army at you. `/army stop` ends it, `/army off` and `/army on` switch armies for everyone. |
 | `/dragonwish ask [kind]` | Has the village you are in ask for a dragon. `/dragonwish stop` ends the wish, `/dragonwish heal` brings a beaten dragon back. |
 | `/danger` | Shows how dangerous the place is where you stand. |
@@ -52,13 +53,13 @@ Everyone can use `/season`, `/skills`, `/paths`, `/challenges`, `/village` and `
 | `leafParticleMultiplier` | 6.0 | How many more falling-leaf particles there are in fall. |
 | `difficulty` | `normal` | `cozy`: the world changes but you never feel cold or heat. `normal`: temperature slows you down and makes you hungry. `survival`: extreme cold and heat can kill you. |
 
-`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `bookTravelLevel` (40) is the level of Exploration from which the book travels, 0 for everyone and 101 for nobody, and `waypointTravelLevel` (60) the same for your own waypoints. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the trophy hall, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `compassRing` (true) shows the compass ring around it. `runestonesOnMaps` (true) marks the runestones you have woken on [Xaero's World Map and JourneyMap](other-mods.md#xaeros-maps-and-journeymap-seasons-on-the-map). `tradingStyle` (true) shows trading as a page of a book, off brings back Minecraft's own window or that of your resource pack. `placeTitles` (true) shows the name of a biome or dimension when you enter it.
+`runestoneCost` (1) multiplies the price of trips between runestones, 0 makes them free. `bookTravelLevel` (40) is the level of Exploration from which the book travels, 0 for everyone and 101 for nobody, and `waypointTravelLevel` (60) the same for your own waypoints. `advancementStyle` (true) shows advancements and new recipes as scrolls, with our chat message and the trophy hall, `leaderboardPinned` (false) keeps the leaderboard on screen. `seasonDial` (true) shows the season dial at the top of the screen, `seasonDialPinned` (false) keeps all of it down like the J key does, and `seasonDialSize` (`medium`) is `small`, `medium` or `large`. `compassRing` (true) shows the compass ring around it. `runestonesOnMaps` (true) marks the runestones you have woken on [Xaero's World Map and JourneyMap](other-mods.md#xaeros-maps-and-journeymap-seasons-on-the-map). `distantSeasons` (true) brings the season to the far land of [Distant Horizons](other-mods.md#distant-horizons-seasons-to-the-horizon). `tradingStyle` (true) shows trading as a page of a book, off brings back Minecraft's own window or that of your resource pack. `placeTitles` (true) shows the name of a biome or dimension when you enter it. `ownMusic` (true) plays [our own songs](music.md) next to Minecraft's. `birdsong` (true) lets [birds sing](animals.md#birdsong) from the trees. `bossBars` (true) gives every boss [a bar of its own](danger.md#boss-bars) with marks for its helpers.
 
 `dragonHatchMinutes` (20) is how long a dragon egg has to lie warm, and `dragonGrowMinutes` (120) how long a dragon takes to grow up without food.
 
 `dangerByDistance` (true) makes mobs stronger and loot better far from spawn, `dangerDistance` (1) says how far apart the danger levels lie (2 = twice as far), `dangerStrength` (1) how much stronger mobs get (0 leaves only their armor and the loot; `cozy` difficulty halves it), `worldGrowsStronger` (true) lets the danger grow by five levels with every elder dragon a player beats, up to C, and `dangerMessages` (true) shows the line above the hotbar.
 
-Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
+Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `roofCollapse`, `steepRoofShedding`, `avalanches`, `thinIce`, `blizzards`, `winterStopsGrowth`, `meltwaterAndFloods`, `pondsDryInSummer`, `wildfires`, `burnedGroundRegrows`, `seasonalColors`, `bareTreesInWinter`, `blizzardFog`, `seasonalCrops`, `wildAnimals` ([ours](animals.md)), `seasonalAnimals`, `biomeEvents`, `seasonalMobs`, `terrainEffects`.
 
 ### Runes
 
@@ -150,6 +151,10 @@ Each feature can be switched off on its own: `fallingLeafPiles`, `windDrifts`, `
 
 `config/livingseasons-bosses.json`: `seasonBosses` (off = the altars sleep), `power` and `toughness` (1 = as they are made), and `oncePerSeason` (off = as many wins as you have offerings).
 What the steps of legendary runes take are the last three steps in `config/livingseasons-runes.json`.
+
+### The halls
+
+`config/livingseasons-halls.json`: `halls` (off = no new halls in new land), `refillYears` (1 = a hall fills again after a year, 0 = never), `keeperPower` and `keeperToughness` (1 = as they are made), and `maps` (off = caravans and robbers have no Torn Maps).
 
 ### The elder dragon
 

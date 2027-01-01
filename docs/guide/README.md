@@ -17,8 +17,12 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 
 - **[The seasons](seasons.md)**: the year, fall, winter, spring and summer, Christmas lights and wreaths, temperature, and what each biome does
 - **[The world](world.md)**: land, rivers, volcanoes, villages, roads, bridges and mines, the Nether, and the settings for a new world
+- **[Wild animals](animals.md)**: deer, bears, squirrels, hedgehogs, songbirds, wild geese, owls, storks, moose, penguins, seals, puffins, arctic hares, crocodiles, otters, beavers, ducks, swans, herons and kingfishers, and birdsong in the woods
 - **[Biomes and village styles](biomes.md)**: all 60 new biomes and what the villages in them look like
 - **[Getting around](travel.md)**: carts, ships, cages, carrying animals and dragons, backpacks, runestones, the map and the compass ring
+- **[The voice](voice.md)**: the story, told while you play
+- **[Music](music.md)**: the theme song, songs for every land and village, and the battle songs of the bosses
+- **[Vault, Ledger and pipes](storage.md)**: all your things on one page, pipes for things and fluids, and crafting that runs by itself
 
 ## Villages and quests
 
@@ -28,14 +32,14 @@ Everything about the mod, from the download to the last dragon. In the game, pre
 ## Skills and dragons
 
 - **[Skills, runes and trees](skills.md)**: all 21 skills with their trials, perks and upgrades, the five paths, runes, the rune mill, and tree felling
-- **[Danger and the End](danger.md)**: stronger mobs further out, how the world wakes after the elder dragon, the Ender Dragon fight, the four season bosses with their legendary runes and weapons, and the lands of the End
+- **[Danger and the End](danger.md)**: stronger mobs further out, how the world wakes after the elder dragon, the Ender Dragon fight, the boss bars, the four season bosses with their legendary runes and weapons, and the lands of the End
 - **[Dragons](dragons.md)**: your own dragon, saddles, the elder dragon, and dragon armor
 - **[Advancements](advancements.md)**: the trophy hall and the leaderboard
 
 ## Play your way
 
 - **[Playing together](together.md)**: what is shared on a server, and what everyone has for themselves
-- **[Other mods](other-mods.md)**: Mod Menu, Sodium and Iris, Jade, Xaero's maps, JourneyMap, REI, JEI, and more
+- **[Other mods](other-mods.md)**: Mod Menu, Sodium and Iris, Jade, Xaero's maps, JourneyMap, Distant Horizons, REI, JEI, and more
 - **[Commands and settings](settings.md)**: every command and every option, and help for mods and data packs
 
 ## More
