@@ -1888,90 +1888,14 @@ def nest(folder):
     a.save(folder, paint)
 
 
-# --- Not in the game yet: the cow, to compare with Minecraft's. ---
-
-def cow(folder):
-    """As large as Minecraft's cow, so that pens and farms fit it."""
-    a = Animal("cow", 1.0)
-    a.part("body", (0, 16, 0))
-    a.part("chest", (0, 17, -1), "body")
-    a.box((-5, 11, -8), (10, 11, 9))
-    a.box((-4, 21.4, -8), (8, 1, 9), .15)
-    a.part("rump", (0, 17, 0), "body")
-    a.box((-6, 11, 0), (12, 11, 7), .1)
-    a.box((-5, 12, 6), (10, 10, 4), .2)
-    a.part("udder", (0, 11, 5), "rump")
-    a.box((-2.5, 9.4, 2.5), (5, 2, 5))
-    for x in (-1.5, .5):
-        a.box((x, 8.6, 3.4), (1, 1, 1), -.1)
-        a.box((x, 8.6, 5.6), (1, 1, 1), -.1)
-    a.part("tail", (0, 21.5, 10), "rump", (10, 0, 0))
-    a.box((-.5, 14.5, 9.8), (1, 7, 1), .1)
-    a.part("tail_tip", (0, 14.5, 10.3), "tail")
-    a.box((-1, 10.5, 9.8), (2, 4, 1), .2)
-    a.part("neck", (0, 19, -7), "chest", (-6, 0, 0))
-    a.box((-3, 14, -11), (6, 8, 6), .1)
-    a.box((-1, 12, -10), (2, 3, 6), .05)
-    a.part("head", (0, 21, -10), "neck", (12, 0, 0))
-    a.box((-3.5, 17.5, -15), (7, 6, 6), .1)
-    a.box((-2.5, 16.5, -18.5), (5, 5, 4), .2)
-    a.box((-2, 23.2, -14), (4, 1, 4), .1)
-    a.part("jaw", (0, 17, -13.5), "head")
-    a.box((-2, 15.5, -18), (4, 2, 5), .05)
-    for side, s in SIDES:
-        a.part(side + "_ear", (3.5 * s, 22, -10.5), "head", (0, -18 * s, 12 * s))
-        a.box((3.5 * s - (0 if s > 0 else 4), 20.8, -11), (4, 2, 1), .1)
-        a.part(side + "_horn", (2.8 * s, 23.3, -11.5), "head", (0, 0, 50 * s))
-        a.box((2.8 * s - .5, 23, -12), (1, 3, 1), .15)
-        a.part(side + "_horn_tip", (2.8 * s, 26, -11.5), side + "_horn", (22, 0, -48 * s))
-        a.box((2.8 * s - .5, 25.8, -12), (1, 3, 1), -.1)
-    legs(a, "front", 3.2, 12.5, -5, (3, 7, 4), (3, 6, 3), (3, 2, 4), 5.6, 5.9, "chest", (4, 8, 6, 3, 0))
-    legs(a, "hind", 3.7, 13, 6.5, (3, 7, 4), (3, 6, 3), (3, 2, 4), 6, 6.2, "rump", (4, 10, 7, 4, .3))
-
-    def paint(p, skin):
-        k = p.part
-        brown, dark, white = ("5a3a24", "66442b", "724e33", "7f5a3c"), ("3a2517", "442c1c", "4f3422"), ("d8cfc1", "e7e0d4", "f4efe6")
-        pink = ("c98f86", "d8a198", "e4b3aa")
-        if "horn" in k:
-            return p.fur("cfc3a8", "ded4bb") if "tip" not in k or p.y < 27.5 else p.fur("5b5146", "6b6053")
-        if k.endswith("foot"):
-            return p.fur("2b241f", "3a312a")
-        if k == "udder":
-            return p.fur(*pink)
-        if k == "jaw":
-            return p.fur(*pink) if p.z < -16 else p.fur(*white)
-        if k == "head":
-            if p.z < -14.9 and p.y < 21.8:
-                if p.front and math.floor(p.y) == 19 and 1 < p.ax < 2.2:
-                    return rgb("5b332f")
-                return p.fur(*pink) if p.z < -16.6 else p.fur(*white)
-            if p.side and math.floor(p.y) == 20 and math.floor(p.z) in (-14, -13):
-                return DARK if math.floor(p.z) == -14 else rgb("2b1b12")
-            if p.side and math.floor(p.y) == 21 and math.floor(p.z) in (-14, -13):
-                return p.fur(*dark)
-            if (p.front or p.up) and p.ax < 1.6 - .3 * p.c:
-                return p.fur(*white)
-            return p.fur(*brown)
-        if "ear" in k:
-            return p.fur(*pink) if p.front and 4.2 < p.ax < 6.6 and p.y > 21.5 else p.fur(*dark)
-        if k == "tail_tip":
-            return p.fur(*dark, bias=-.1)
-        if ("front" in k or "hind" in k) and p.y < 12:
-            return p.fur(*(white if p.y < 3 + 3.5 * p.c else brown), bias=(p.y - 9) * .03)
-        patch = soft(p.x if not p.side else p.x * .4, p.y, p.z, 5.2, 11)
-        if (patch > .56 and p.z > -6 and (k in ("chest", "rump") or "haunch" in k and p.y > 11)) or p.down:
-            return p.fur(*white)
-        return p.fur(*brown, bias=(p.y - 17) * .03)
-    a.save(folder, paint)
-
-
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, cow, moose, penguins, seal, puffin, hare, snowy_owl, crocodile, otter, beaver, ducks, swan, heron, kingfisher):
+    for f in (deer, bear, squirrel, hedgehog, songbirds, goose, owl, stork, nest, moose, penguins, seal, puffin, hare, snowy_owl, crocodile, otter, beaver, ducks, swan, heron, kingfisher):
         f(out)
+    import farm
     import sea
     import warm
     import woods
-    for f in sea.ALL + warm.ALL + woods.ALL:
+    for f in farm.ALL + sea.ALL + warm.ALL + woods.ALL:
         f(out)
