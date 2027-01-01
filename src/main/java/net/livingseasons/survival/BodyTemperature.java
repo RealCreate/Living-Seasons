@@ -125,6 +125,11 @@ public final class BodyTemperature {
 
 	/** How warm or cold this spot feels right now, -1..1, before the body catches up. */
 	public static float feelsLike(ServerLevel level, ServerPlayer player) {
+		float feel = alone(level, player);
+		return player.getVehicle() instanceof net.livingseasons.dragon.Drake drake ? drake.comfort(feel) : feel;
+	}
+
+	private static float alone(ServerLevel level, ServerPlayer player) {
 		BlockPos pos = player.blockPosition();
 		BlockPos eyes = BlockPos.containing(player.getEyePosition());
 		Biome biome = level.getBiome(pos).value();

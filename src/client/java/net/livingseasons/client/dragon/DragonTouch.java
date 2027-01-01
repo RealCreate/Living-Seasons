@@ -123,7 +123,7 @@ public final class DragonTouch {
 		}
 		lines.add(Component.translatable(dragon.isOrderedToSit() ? "livingseasons.dragon.card.come" : "livingseasons.dragon.card.stay", sneak, use));
 		if (dragon.getHealth() < dragon.getMaxHealth()) {
-			lines.add(Component.translatable("livingseasons.dragon.card.food"));
+			lines.add(Component.translatable(dragon instanceof net.livingseasons.dragon.Drake drake ? "livingseasons.dragon.card.food." + drake.species().id : "livingseasons.dragon.card.food"));
 		}
 		Component name = dragon.getDisplayName();
 		String health = Mth.ceil(dragon.getHealth()) + " / " + Mth.ceil(dragon.getMaxHealth());

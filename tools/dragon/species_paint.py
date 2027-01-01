@@ -556,6 +556,8 @@ def paint(name, c, season, skin, face, x, y, z, i, j, w, h, bone, spec):
         if bone == "head" and h > 5:
             eye(s, c, face, y, z, spec["eye"], name)
         return s
+    if skin == "lid":
+        return Skin(pick(c["hide"], 1.2 + 1.2 * broad + 0.6 * fine - 1.2 * (h - j < 0.55)))
     if skin == "snout":
         s = hide(c, name, face, x, y, z, i, j, w, h, bone)
         s.shine[:] = 0

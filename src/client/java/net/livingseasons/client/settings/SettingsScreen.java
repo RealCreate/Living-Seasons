@@ -72,7 +72,7 @@ public class SettingsScreen extends OptionsSubScreen {
 			flag("avalanches"), flag("blizzards"),
 			flag("thinIce"), flag("meltwaterAndFloods"),
 			flag("winterStopsGrowth"), flag("seasonalCrops"),
-			flag("wildAnimals"), flag("seasonalAnimals"), flag("seasonalMobs"),
+			flag("wildAnimals"), flag("wildDragons"), flag("seasonalAnimals"), flag("seasonalMobs"),
 			flag("biomeEvents"), flag("terrainEffects"),
 			flag("pondsDryInSummer"), flag("wildfires"),
 			number("dryLightningChancePerHour", 0, 50, 0.01, SettingsScreen::percent), flag("burnedGroundRegrows"));

@@ -548,7 +548,7 @@ public final class WildSpawns {
 	// --- Places ---
 
 	/** The first free block at some place around a player, whatever is there. */
-	private static @Nullable BlockPos column(ServerLevel level, ServerPlayer player, RandomSource random, int near, int far) {
+	public static @Nullable BlockPos column(ServerLevel level, ServerPlayer player, RandomSource random, int near, int far) {
 		double a = random.nextDouble() * Mth.TWO_PI, r = near + random.nextDouble() * (far - near);
 		int x = Mth.floor(player.getX() + Math.cos(a) * r), z = Mth.floor(player.getZ() + Math.sin(a) * r);
 		if (!WildAnimal.isThere(level, new BlockPos(x, 0, z)) || !level.isPositionEntityTicking(new BlockPos(x, 0, z))) {

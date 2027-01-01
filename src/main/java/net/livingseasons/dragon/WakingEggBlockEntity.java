@@ -82,7 +82,8 @@ public class WakingEggBlockEntity extends BlockEntity {
 		BlockPos pos = worldPosition;
 		Vec3 at = Vec3.atBottomCenterOf(pos);
 		float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - at.z, player.getX() - at.x)) - 90;
-		Dragon dragon = Dragon.make(level, at, yaw);
+		Species species = soul == null ? null : soul.wild().map(w -> Species.byName(w.split("/")[0])).orElse(null);
+		Dragon dragon = Dragon.make(species == null ? Dragons.DRAGON : species.type(), level, at, yaw);
 		if (dragon == null) {
 			return;
 		}

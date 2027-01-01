@@ -49,6 +49,7 @@ def make(name):
     bd.BONES.clear()
     bd.SHARED = SHARED
     spec = SPECIES[name]()
+    lids(spec)
     bd.SIZE, spec["scale"] = spec["size"]
     bd.HEIGHT = 512
     spots = bd.layout()
@@ -56,6 +57,15 @@ def make(name):
     bd.HEIGHT = math.ceil(high / 16) * 16
     sp.HEAD[:] = bd.flat("head")
     return spec, spots
+
+
+def lids(spec):
+    """Eyelids: sheets over the eyes, that the game pulls down."""
+    z, y, big = spec["eye"]
+    head = next(b for b in bd.BONES if b["name"] == "head")
+    side = head["cubes"][0]["at"][0] + head["cubes"][0]["size"][0]
+    half = math.ceil(big * 1.45)
+    bd.pair("lid_*", "head", (side, y - big - 0.3, z), (0, 0, 0), [((-0.75, 0, -half), (1, math.ceil(2 * big), 2 * half), "lid")])
 
 
 def textures(name, spec, spots, coat, season="summer", garden=None):
@@ -117,6 +127,56 @@ def ankle(foot):
     return c["at"][1] + c["size"][1]
 
 
+def built(name, spec):
+    """What the movement has to know about it, see Build.java, and how it holds itself, for the model."""
+    by = {b["name"]: b for b in bd.BONES}
+    body = by["body"]
+    high, lean = body["pivot"][1], spec["stand"].get("body", (0, 0, 0))[0]
+    legs = [(u, l, f, z) for u, l, f, z in (("arm", "forearm", "hand", spec["hip"][0]), ("thigh", "shin", "foot", spec["hip"][1])) if f + "_left" in by]
+    crouch, stride, sole, aside = 0, 1, 0, 8
+    for u, l, f, z in legs:
+        u, l, f = (by[n + "_left"] for n in (u, l, f))
+        y, back = u["pivot"][1], u["pivot"][2]
+        hang = 24 - ankle(f) - (high + y * math.cos(lean) - back * math.sin(lean))
+        away = z - (y * math.sin(lean) + back * math.cos(lean))
+        long = l["pivot"][1] + f["pivot"][1]
+        # The knees are bent a little when it stands, so that there is something left for a step and for a slope.
+        crouch = max(crouch, hang - math.sqrt((0.9 * long) ** 2 - away ** 2))
+        stride, sole, aside = long / 24, ankle(f), u["pivot"][0]
+    low = max(c["at"][1] + c["size"][1] for c in body["cubes"])
+
+    def row(n):
+        found = []
+        while f"{n}{len(found) + 1}" in by:
+            found.append(by[f"{n}{len(found) + 1}"])
+        return found
+    neck, tail = row("neck"), row("tail")
+    jaw = by["jaw"]
+    nose = min(c["at"][2] for c in jaw["cubes"]) + jaw["pivot"][2]
+    mouth = (0, jaw["pivot"][1] - 1, nose)
+
+    def seen(pose):
+        m, o = bd.chain(pose)["head"]
+        return [sum(m[i][k] * mouth[k] for k in range(3)) + o[i] for i in range(3)]
+    at, fly = seen(standing(spec)), seen({k: {"rot": v} for k, v in spec.get("fly", spec["stand"]).items()})
+    seat = by["saddle"]["pivot"] if "saddle" in by else (0, -6, 0)
+    last = tail[-1] if tail else None
+    ends = [(f["cubes"], by[f["name"]]["pivot"]) for f in bd.BONES if last and f["parent"] == last["name"]] + ([(last["cubes"], (0, 0, 0))] if last else [])
+    build = dict(scale=spec["scale"], middle=(24 - high) / 16, legs=2 * len(legs), front=-spec["hip"][0] or 6, hind=spec["hip"][1] or 6, aside=aside, ankle=sole, belly=24 - high - low - crouch, crouch=crouch, stride=stride,
+                 stance=-lean, neck_from=-neck[0]["pivot"][2], neck_length=sum(-b["pivot"][2] for b in neck[1:] + [by["head"]]), tail_from=tail[0]["pivot"][2] if tail else 0, tail_bones=len(tail),
+                 tail_bone=sum(c["size"][2] - 2 for b in tail for c in b["cubes"][:1]) / max(1, len(tail)), mouth_ahead=-at[2] / 16, mouth_up=(24 - at[1] - crouch) / 16, mouth_far=-fly[2] / 16,
+                 seat_up=0.4 + (-seat[1] - 7) / 16, seat_back=0.05 + (-seat[2] - 1) / 16, wide=body["cubes"][0]["size"][0] / 15)
+    c = jaw["cubes"][0]
+    x, y, z, back = c["at"][0], c["at"][1] + c["size"][1], c["at"][2], c["at"][2] + c["size"][2]
+    thick = lambda b: b["cubes"][0]["size"][1] / 2
+    turns = lambda pose, n: [spec.get(pose, spec["stand"]).get(b["name"], (0, 0, 0))[0] for b in n]
+    rest = dict(neck=turns("stand", neck), neck_fly=turns("fly", neck) if "fly" in spec else [0] * len(neck), head=spec["stand"].get("head", (0, 0, 0))[0], tail=turns("stand", tail),
+                mouth=mouth, chin=[[x, y, z], [-x, y, z], [x, y, back], [-x, y, back]], neck_thick=[thick(neck[0]), thick(neck[-1])], tail_thick=[thick(tail[0]), thick(tail[-1])] if tail else [1, 1],
+                tail_tip=max((c["at"][2] + c["size"][2] + o[2] for cubes, o in ends for c in cubes), default=0), tail_end=max((c["at"][1] + c["size"][1] + o[1] for cubes, o in ends for c in cubes), default=0))
+    even = lambda v: [even(w) for w in v] if isinstance(v, (list, tuple)) else tidy(v)
+    return {k: even(v) for k, v in build.items()}, {k: even(v) for k, v in rest.items()}
+
+
 def write(name, spec):
     bones = []
     for b in bd.BONES:
@@ -135,9 +195,9 @@ def write(name, spec):
                 cube["mirror"] = True
             entry["boxes"].append(cube)
         bones.append(json.dumps(entry))
-    poses = {k: {n: [tidy(v) for v in rot] for n, rot in spec[k].items()} for k in ("stand", "fly") if k in spec}
+    build, rest = built(name, spec)
     path = bd.RES / f"dragon/{name}.json"
-    path.write_text('{\n"size": [%d, %d],\n"feet": %s,\n"poses": %s,\n"bones": [\n%s\n]\n}\n' % (bd.SIZE, bd.HEIGHT, json.dumps(spec["hip"]), json.dumps(poses), ",\n".join(bones)))
+    path.write_text('{\n"size": [%d, %d],\n"build": %s,\n"rest": %s,\n"bones": [\n%s\n]\n}\n' % (bd.SIZE, bd.HEIGHT, json.dumps(build), json.dumps(rest), ",\n".join(bones)))
 
 
 # --- A look at it, without the game ---
@@ -150,7 +210,7 @@ def view(plain, glow, pose, turn, tilt, size=(900, 640), zoom=None, back=(146, 1
     points, dyes = [], []
     for b in bd.BONES:
         m, o = frames[b["name"]]
-        if b["name"] == "saddle" and not SADDLED:
+        if b["name"] == "saddle" and not SADDLED or b["name"].startswith("lid"):
             continue
         for c in b["cubes"]:
             for face, place, flip, p, *_ in texels(c):

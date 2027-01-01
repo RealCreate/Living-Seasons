@@ -100,6 +100,7 @@
 			"net.livingseasons.client.voice.VoiceTest",
 			"net.livingseasons.client.bars.BarsTest",
 			"net.livingseasons.wild.WildTest",
+			"net.livingseasons.dragon.DrakeTest",
 			"net.livingseasons.test.StructureGroundTest",
 			"net.livingseasons.test.StructureCensusTest",
 			"net.livingseasons.test.OceanMonumentTest",

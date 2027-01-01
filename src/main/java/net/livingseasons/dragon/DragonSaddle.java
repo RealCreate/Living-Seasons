@@ -76,7 +76,7 @@ public final class DragonSaddle {
 			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, LivingSeasons.id(look.id + "_dragon_saddle"));
 			items.put(look, Registry.register(BuiltInRegistries.ITEM, key, new Saddle(look, new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE).fireResistant()
 				.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(Saddleable.DEFAULT_EQUIP_SOUND).setAllowedEntities(Dragons.DRAGON)
+				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setEquipSound(Saddleable.DEFAULT_EQUIP_SOUND).setAllowedEntities(Species.mounts())
 					.setDispensable(false).setSwappable(false).setDamageOnHurt(false).setCanBeSheared(true).setShearingSound(SoundEvents.SADDLE_UNEQUIP).build()))));
 		}
 		ITEMS = Collections.unmodifiableMap(items);

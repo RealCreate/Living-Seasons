@@ -91,7 +91,11 @@ public final class JadePlugin implements IWailaPlugin {
 			if (!(at.getEntity() instanceof Dragon dragon) || dragon instanceof ElderDragon) {
 				return;
 			}
-			tip.add(Component.translatable("livingseasons.dragon.kind." + dragon.kind().getSerializedName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+			if (dragon instanceof net.livingseasons.dragon.Drake drake) {
+				tip.add(Component.translatable("livingseasons.dragon.coat." + drake.coat()).withStyle(drake.isRare() ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+			} else {
+				tip.add(Component.translatable("livingseasons.dragon.kind." + dragon.kind().getSerializedName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
 			float growth = dragon.growth();
 			// It learns to fly long before it is grown, and grows on for long after.
 			tip.add(growth >= 1 ? text(growth >= Dragon.ANCIENT ? "ancient" : "grown") : text("growth", (int) (growth * 100)));

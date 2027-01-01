@@ -33,6 +33,9 @@ public class DragonRenderState extends LivingEntityRenderState {
 	float slope;
 	float lean;
 	float sink;
+	/** How high it has risen on its hind legs to stamp. */
+	float rear;
+	net.livingseasons.dragon.Build build = net.livingseasons.dragon.Build.HATCHED;
 	final float[] stand = new float[4];
 	/** The ground under its neck and under its tail. */
 	final float[] before = new float[9];
