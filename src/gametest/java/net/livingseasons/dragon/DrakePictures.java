@@ -149,8 +149,13 @@ final class DrakePictures {
 			drake.setFlying(flies);
 			return 0;
 		});
-		double speed = flies ? 0.5 : species == Species.DUNESTRIDER ? 0.42 : 0.1;
+		double speed = flies ? 0.5 : species == Species.DUNESTRIDER ? 0.42 : species == Species.CRAGBACK ? 0.2 : 0.1;
 		for (int i = 0; i < 20 + 44; i++) {
+			if (i == 34 && species == Species.CRAGBACK) {
+				// It rolls on.
+				on(p -> drake.breathe());
+				speed = 0.4;
+			}
 			move(speed, flies ? 15 : 0);
 			look(flies ? 30 + i : 75 - i * 0.4, 10, flies ? 18 : 13, 1);
 			context.waitTick();
