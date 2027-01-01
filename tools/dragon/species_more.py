@@ -118,6 +118,18 @@ def cragback():
         box(p, (-w / 2 + 3, -hh * 0.5 - 3, 0), (w - 6, 4, 8), "stone")
         for k in (-1, 1) if q in (1, 2, 3) else (-1, 0, 1):
             box(p, (k * w * 0.28 - 1.5, -hh * 0.5 - 5, 4), (3, 3, 5), "horn")
+        # Another plate lies under it and slides out when it rolls up, as on an armadillo.
+        p = bone(f"slip{q}", "body", (0, -4, z), (0.1, 0, 0))
+        box(p, (-w / 2 + 1, -hh * 0.5 + 1, 1), (w - 2, round(hh * 0.85) - 2, 6), "stone")
+        box(p, (-w / 2 + 4, -hh * 0.5 - 2, 1), (w - 8, 3, 6), "stone")
+    # The round sides of the ball, which only show when it is rolled up.
+    c = bone("core", "body", (0, 0, 0))
+    for turn, parent in ((0, "core"), (math.pi / 4, "core2")):
+        if turn:
+            c = bone("core2", "core", (0, 0, 0), (turn, 0, 0))
+        w = 15 if turn else 16
+        box(c, (-w, -14, -14), (2 * w, 28, 28), "stone")
+        box(c, (-w - 2, -9, -9), (2 * w + 4, 18, 18), "stone")
     saddle((0, -17, 0), 30, 20)
     end, at = limbs("neck", "body", (0, 2, -18), ((13, 12, 5), (12, 11, 5)), 3)
     h = bone("head", end, at)

@@ -67,10 +67,12 @@ final class DrakePictures {
 			case CRAGBACK -> "windswept_gravelly_hills|windswept_hills|stony_shore";
 			case TWINREED -> "swamp|river|beach";
 		};
+		// LS_LAND films them somewhere else.
+		String land = System.getenv().getOrDefault("LS_LAND", wanted);
 		server.runCommand("time set " + (species == Species.DUSKVEIL ? 12600 : 2500));
 		for (int go = 0; go < 6; go++) {
 			BlockPos start = new BlockPos(go % 3 * 2500 - 2500, 80, go / 3 * 3000);
-			var found = on(p -> p.level().findClosestBiome3d(b -> b.unwrapKey().filter(k -> k.identifier().getPath().matches(wanted)).isPresent(), start, 2400, 64, 400));
+			var found = on(p -> p.level().findClosestBiome3d(b -> b.unwrapKey().filter(k -> k.identifier().getPath().matches(land)).isPresent(), start, 2400, 64, 400));
 			if (found == null) {
 				continue;
 			}
@@ -151,17 +153,20 @@ final class DrakePictures {
 			return 0;
 		});
 		double speed = flies ? 0.5 : species == Species.DUNESTRIDER ? 0.42 : species == Species.CRAGBACK ? 0.2 : 0.1;
-		for (int i = 0; i < 20 + 44; i++) {
-			if (i == 34 && species == Species.CRAGBACK) {
-				// It rolls on.
-				on(p -> drake.breathe());
-				speed = 0.4;
+		boolean rolls = species == Species.CRAGBACK;
+		for (int i = 0; i < 20 + (rolls ? 84 : 44); i++) {
+			if (rolls) {
+				// It walks, stops and curls up, rolls on, stops, uncurls and walks on.
+				if (i == 34) {
+					on(p -> drake.breathe());
+				}
+				speed = on(p -> ((Cragback) drake).isRolling() ? drake instanceof Cragback c && c.curl >= 1 ? 0.5 : 0 : ((Cragback) drake).curl > 0 ? 0 : 0.2);
 			}
 			move(speed, flies ? 15 : 0);
-			look(flies ? 30 + i : 75 - i * 0.4, 10, flies ? 18 : 13, 1);
+			look(flies ? 30 + i : 75 - i * (rolls ? 0.2 : 0.4), 10, flies ? 18 : rolls ? 10 : 13, 1);
 			context.waitTick();
 			if (i >= 20) {
-				take("film_" + species.id + "_%02d".formatted(i - 20), 640, 400);
+				take("film_" + species.id + "_%03d".formatted(i - 20), 960, 600);
 			}
 		}
 	}

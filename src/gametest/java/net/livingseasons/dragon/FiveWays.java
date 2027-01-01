@@ -339,7 +339,7 @@ final class FiveWays {
 			check(((Cragback) drake).isRolling(), "a cragback rolls up");
 			return 0;
 		});
-		waits(75);
+		waits(90);
 		on(p -> {
 			ServerLevel level = p.level();
 			check(drake.getX() > from + 10, "it rolls " + (drake.getX() - from) + " blocks with its rider");

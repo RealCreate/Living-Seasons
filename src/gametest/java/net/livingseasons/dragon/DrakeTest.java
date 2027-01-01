@@ -79,7 +79,7 @@ public class DrakeTest implements FabricClientGameTest {
 			});
 			if (s == Species.CRAGBACK || s == Species.EMBERLASH) {
 				// Rolled up, and the tail on its way round.
-				film(context, server, s, "strike", s == Species.CRAGBACK ? 9 : 0, 70, 14, 10, 3, d -> { }, (d, t) -> {
+				film(context, server, s, "strike", 0, 70, 14, s == Species.CRAGBACK ? 50 : 10, s == Species.CRAGBACK ? 2 : 3, d -> { }, (d, t) -> {
 					if (t == 22) {
 						d.breathe();
 					}

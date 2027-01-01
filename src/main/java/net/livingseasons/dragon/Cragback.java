@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -31,13 +32,16 @@ public class Cragback extends Drake {
 	private static final EntityDataAccessor<Boolean> ROLLING = SynchedEntityData.defineId(Cragback.class, EntityDataSerializers.BOOLEAN);
 	/** What it rolls through: only what the land is made of. */
 	private static final TagKey<Block> DIGS = TagKey.create(Registries.BLOCK, LivingSeasons.id("cragback_digs"));
-	private static final int ROLLS = 60, SMELLS = 10;
+	private static final int ROLLS = 74, CURLS = 14, SMELLS = 10;
 	private static final double PACE = 0.62;
 	/** How thick the ball is from its middle, in pixels of the model. */
-	public static final float BALL = 15;
+	public static final float BALL = 23;
+
+	/** How much higher the ball is than its back, in the same pixels. */
+	private static final float LIFTS = 10;
 
 	private int rolling;
-	/** On the client: how far it is rolled up, and how far it has turned, in radians. */
+	/** How far it is rolled up, and on the client how far it has turned, in radians. */
 	public float curl, curlO, spin, spinO;
 
 	Cragback(EntityType<? extends Drake> type, Level level) {
@@ -69,7 +73,9 @@ public class Cragback extends Drake {
 	@Override
 	protected void live(ServerLevel level) {
 		if (rolling > 0) {
-			if (getControllingPassenger() == null) {
+			if (curl < 1) {
+				navigation.stop();
+			} else if (getControllingPassenger() == null) {
 				LivingEntity target = getTarget();
 				Vec3 way = target != null ? target.position().subtract(position()).multiply(1, 0, 1).normalize() : Vec3.directionFromRotation(0, getYRot());
 				navigation.stop();
@@ -81,7 +87,7 @@ public class Cragback extends Drake {
 			if (rolling % 4 == 0) {
 				bump(level);
 			}
-			if (getControllingPassenger() instanceof ServerPlayer rider) {
+			if (curl >= 1 && getControllingPassenger() instanceof ServerPlayer rider) {
 				dig(level, rider);
 			}
 			if (rolling % 5 == 0) {
@@ -117,7 +123,7 @@ public class Cragback extends Drake {
 		}
 		Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
 		float look = rider.getXRot();
-		AABB room = getBoundingBox().setMaxY(getY() + getBbHeight() + 1.9).move(ahead.scale(1.1));
+		AABB room = getBoundingBox().setMaxY(getY() + getBbHeight() + 1.9 + LIFTS * size() / 16).move(ahead.scale(1.1));
 		double floor = getY() + (look > 35 ? -0.9 : look < -35 ? 1.1 : 0.1);
 		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(room.minX), Mth.floor(floor), Mth.floor(room.minZ), Mth.floor(room.maxX), Mth.floor(room.maxY), Mth.floor(room.maxZ))) {
 			BlockState state = level.getBlockState(pos);
@@ -163,7 +169,7 @@ public class Cragback extends Drake {
 		if (!isRolling()) {
 			return super.ridden(rider);
 		}
-		Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(PACE);
+		Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(curl < 1 ? 0 : PACE);
 		double up = rider.getXRot() < -35 && horizontalCollision ? 0.42 : getDeltaMovement().y - 0.08;
 		setDeltaMovement(ahead.x, up, ahead.z);
 		move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
@@ -174,12 +180,23 @@ public class Cragback extends Drake {
 	}
 
 	@Override
+	public void tick() {
+		curlO = curl;
+		curl = Mth.approach(curl, isRolling() ? 1 : 0, 1f / CURLS);
+		super.tick();
+	}
+
+	/** Its rider goes up with the back of the ball. */
+	@Override
+	public Vec3 getPassengerRidingPosition(Entity passenger) {
+		return super.getPassengerRidingPosition(passenger).add(0, curl * LIFTS * size() / 16, 0);
+	}
+
+	@Override
 	protected void look() {
 		super.look();
-		curlO = curl;
 		spinO = spin;
-		curl = Mth.approach(curl, isRolling() ? 1 : 0, 0.14f);
-		if (curl > 0.5f) {
+		if (isRolling() && curl >= 1) {
 			spin += (float) Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo)) * 16 / (BALL * size());
 		} else if (curl <= 0) {
 			spin = spinO = 0;
