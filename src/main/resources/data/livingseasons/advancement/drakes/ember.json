@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/ember_beaten","display":{"icon":{"id":"minecraft:fire_charge"},"title":"Playing With Fire","description":"Win the trust of an emberlash","frame":"challenge"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":200}}

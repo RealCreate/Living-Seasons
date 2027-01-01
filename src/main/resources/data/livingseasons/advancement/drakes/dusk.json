@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/met","display":{"icon":{"id":"minecraft:soul_lantern"},"title":"Nobody Heard a Thing","description":"Win the trust of a duskveil","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

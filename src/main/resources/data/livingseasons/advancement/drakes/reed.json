@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/met","display":{"icon":{"id":"minecraft:lily_pad"},"title":"Two Heads, One Lunch","description":"Win the trust of a twinreed","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -17969,8 +17969,296 @@
     ]
    },
    {
-    "id": "drakes_done",
+    "id": "dusk",
+    "parent": "met",
+    "icon": "minecraft:soul_lantern",
+    "frame": "goal",
+    "title": "Nobody Heard a Thing",
+    "description": "Win the trust of a duskveil",
+    "reward": [
+     {
+      "item": "minecraft:glow_berries",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/duskveil"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "quill",
+    "parent": "met",
+    "icon": "minecraft:arrow",
+    "frame": "goal",
+    "title": "Mind the Pointy End",
+    "description": "Win the trust of a quillcrest",
+    "reward": [
+     {
+      "item": "minecraft:arrow",
+      "amount": 64
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/quillcrest"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crag",
+    "parent": "met",
+    "icon": "minecraft:raw_iron",
+    "frame": "goal",
+    "title": "On a Roll",
+    "description": "Win the trust of a cragback",
+    "reward": [
+     {
+      "item": "minecraft:raw_iron",
+      "amount": 16
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/cragback"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "reed",
+    "parent": "met",
+    "icon": "minecraft:lily_pad",
+    "frame": "goal",
+    "title": "Two Heads, One Lunch",
+    "description": "Win the trust of a twinreed",
+    "reward": [
+     {
+      "item": "minecraft:cod",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/twinreed"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ember_beaten",
+    "parent": "beaten",
+    "icon": "minecraft:blaze_powder",
+    "frame": "goal",
+    "title": "Whiplash",
+    "description": "Beat an emberlash in its own land",
+    "reward": [
+     {
+      "item": "minecraft:golden_apple",
+      "amount": 2
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_beaten/emberlash"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ember",
+    "parent": "ember_beaten",
+    "icon": "minecraft:fire_charge",
+    "frame": "challenge",
+    "title": "Playing With Fire",
+    "description": "Win the trust of an emberlash",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon/emberlash"
+      ],
+      "need": 1,
+      "steps": 1,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_dusk",
+    "parent": "dusk",
+    "icon": "minecraft:phantom_membrane",
+    "frame": "goal",
+    "title": "Owl Express",
+    "description": "Ride 5,000 blocks on a duskveil",
+    "reward": [
+     {
+      "item": "minecraft:ender_pearl",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_ride/duskveil"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ride_reed",
+    "parent": "reed",
+    "icon": "minecraft:big_dripleaf",
+    "frame": "goal",
+    "title": "Left Head, Right Head",
+    "description": "Ride 5,000 blocks on a twinreed",
+    "reward": [
+     {
+      "item": "minecraft:salmon",
+      "amount": 32
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "wild_dragon_ride/twinreed"
+      ],
+      "need": 5000,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "crag_ore",
+    "parent": "crag",
+    "icon": "minecraft:iron_pickaxe",
+    "frame": "challenge",
+    "title": "Who Needs a Pickaxe",
+    "description": "Roll through 100 ores on a cragback",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "cragback_ore"
+      ],
+      "need": 100,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ember_melt",
+    "parent": "ember",
+    "icon": "minecraft:blast_furnace",
+    "frame": "goal",
+    "title": "Live-In Furnace",
+    "description": "Have an emberlash melt 256 raw ores for you",
+    "reward": [
+     {
+      "item": "minecraft:coal_block",
+      "amount": 8
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "emberlash_melted"
+      ],
+      "need": 256,
+      "steps": 100,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ember_lava",
+    "parent": "ember",
+    "icon": "minecraft:lava_bucket",
+    "frame": "challenge",
+    "title": "The Floor Is Lava",
+    "description": "Ride an emberlash over lava for a minute",
+    "reward": [
+     {
+      "item": "minecraft:diamond",
+      "amount": 6
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "emberlash_lava"
+      ],
+      "need": 60,
+      "steps": 60,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "ten",
     "parent": "five",
+    "icon": "minecraft:dragon_breath",
+    "frame": "challenge",
+    "title": "Nobody Left to Meet",
+    "description": "Win the trust of all ten kinds of wild dragon",
+    "reward": [
+     {
+      "item": "minecraft:netherite_ingot",
+      "amount": 4
+     }
+    ],
+    "goals": [
+     {
+      "stats": [
+       "kinds/wild_dragon"
+      ],
+      "need": 10,
+      "steps": 10,
+      "name": "0_"
+     }
+    ]
+   },
+   {
+    "id": "drakes_done",
+    "parent": "ten",
     "icon": "minecraft:dragon_head",
     "frame": "challenge",
     "title": "One of the Wild Ones",

@@ -61,9 +61,17 @@ Some villages would like a dragon too: [bring them one](quests.md#a-dragon-for-a
 </tr><tr>
 <td><img src="../pictures/wild-ashmane.jpg" alt="An ashmane in the badlands"></td>
 <td><img src="../pictures/wild-dunestrider.jpg" alt="A dunestrider in the desert"></td>
+</tr><tr>
+<td><img src="../pictures/wild-duskveil.jpg" alt="A duskveil in a dark wood"></td>
+<td><img src="../pictures/wild-quillcrest.jpg" alt="A quillcrest in the savanna"></td>
+</tr><tr>
+<td><img src="../pictures/wild-emberlash.jpg" alt="An emberlash in the badlands"></td>
+<td><img src="../pictures/wild-cragback.jpg" alt="A cragback in the hills"></td>
+</tr><tr>
+<td colspan="2"><img src="../pictures/wild-twinreed.jpg" alt="A twinreed with its two heads over the swamp"></td>
 </tr></table>
 
-Not every dragon hatches from the egg of the End. Five kinds were born in the Overworld, and each is good at something else.
+Not every dragon hatches from the egg of the End. Ten kinds were born in the Overworld, and each is good at something else.
 
 | Kind | Lives in | Eats | What it is good for |
 |---|---|---|---|
@@ -72,15 +80,20 @@ Not every dragon hatches from the egg of the End. Five kinds were born in the Ov
 | **Ashmane** | badlands, windswept savannas, stony peaks | raw beef, raw porkchops, magma cream | The strongest fighter. No fire harms its riders. Its breath burns. |
 | **Dunestrider** | deserts, savannas | melon slices, cacti, cactus flowers | Has no wings. The fastest runner, and it leaps over canyons. Keeps the heat off you. Its breath is sand that blinds. |
 | **Mossback** | woods, swamps, jungles | sweet berries, glow berries, pumpkins, moss blocks | Slow and hard to kill. Carries a garden that you can harvest. Crops and saplings grow faster around it. Stamps the ground, which throws enemies up and slows them. |
+| **Duskveil** | dark forests, pale gardens, old growth forests | raw rabbit, glow berries, spider eyes | Flies without a sound, and faster at night. Its rider sees in the dark. At night, sparks show you the way to a treasure chest nearby that you have not opened. Its breath blinds and weakens. Sleeps by day. |
+| **Quillcrest** | savannas, plains, wooded badlands | carrots, potatoes, apples, beetroots | The best guard. Tell it to stay, and it throws quills at every monster within 18 blocks. It sheds 4 to 8 arrows every ten minutes. |
+| **Emberlash** | badlands, stony peaks, windswept savannas | magma cream, raw chicken, blaze powder | Walks on lava, and no fire harms its riders. Hold out raw metal or ore and it melts up to 16 at once, every ten seconds. Its burning tail hits everyone around it. |
+| **Cragback** | stony peaks and shores, windswept hills | mushrooms, beetroots, amethyst shards | Has no wings. Rolls into a ball, throws enemies aside and digs a tunnel through stone with you on its back. Ores fall out of the wall. Sparks show you the nearest ore. |
+| **Twinreed** | swamps, rivers, beaches, lush caves | cod, salmon, seagrass, kelp | Two heads. One breathes frost, the other steam, and the second one watches your back. Keeps both cold and heat off you. |
 
 **How to win one over**
 
 1. **Find one.** They are rare, and you never meet more than one at a time, sometimes with a young one. None come near villages.
-2. **Get close.** Galewings and dunestriders are shy and run from people. Sneak, or hold out their food and stand still: then they come to you. Never run at them. Rimefeathers and mossbacks let you come close.
+2. **Get close.** Galewings, dunestriders and duskveils are shy and run from people. Sneak, or hold out their food and stand still: then they come to you. Never run at them. The others let you come close, except the two proud ones below.
 3. **Feed it** three to five times, with a pause of 15 seconds between meals. Young ones need one meal less.
-4. **An ashmane wants to be beaten first.** It attacks whoever comes near. When it is almost beaten it gives up and lies down for a minute and a half. Feed it then. It lives only where the [danger](danger.md) is at level 2 or higher.
+4. **An ashmane or an emberlash wants to be beaten first.** It attacks whoever comes near. When it is almost beaten it gives up and lies down for a minute and a half. Feed it then. It lives only where the [danger](danger.md) is at level 2 or higher.
 
-From then on it is like a dragon of your own: it follows, stays, takes dragon saddles and protects you. Before it carries you it asks for Riding, Strength, Toughness and Luck, but less of each than a dragon from an egg: Riding 12 for a mossback, 16 for a dunestrider, 22 for a rimefeather, 24 for a galewing and 30 for an ashmane. When it falls it leaves an egg. It keeps its kind, its colors and its size.
+From then on it is like a dragon of your own: it follows, stays, takes dragon saddles and protects you. Before it carries you it asks for Riding, Strength, Toughness and Luck, but less of each than a dragon from an egg: Riding 12 for a mossback, 16 for a dunestrider, 22 for a rimefeather, 24 for a galewing, 30 for an ashmane, 16 for a cragback, 18 for a quillcrest, 20 for a twinreed, 22 for a duskveil and 28 for an emberlash. When it falls it leaves an egg. It keeps its kind, its colors and its size.
 
 - **Colors:** each kind has two common coats and a rare one, which one in twenty wears.
 - **The garden of a mossback:** cut it with shears. What falls depends on the season, and it grows back in 15 minutes. You see the season on its back, too.

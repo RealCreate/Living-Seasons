@@ -1,0 +1,1 @@
+{"parent":"livingseasons:drakes/met","display":{"icon":{"id":"minecraft:arrow"},"title":"Mind the Pointy End","description":"Win the trust of a quillcrest","frame":"goal"},"criteria":{"0_1":{"trigger":"minecraft:impossible"}},"requirements":[["0_1"]],"rewards":{"experience":50}}

@@ -1,6 +1,7 @@
 package net.livingseasons.dragon;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.livingseasons.deeds.Deeds;
 import net.livingseasons.LivingSeasons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -125,6 +126,9 @@ public class Cragback extends Drake {
 				if (ore || state.is(DIGS)) {
 					// Plain stone turns to dust, ore falls out of the wall.
 					level.destroyBlock(pos, ore, rider, 512);
+					if (ore) {
+						Deeds.add(rider, "cragback_ore", 1);
+					}
 				}
 			}
 		}

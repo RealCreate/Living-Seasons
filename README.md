@@ -241,7 +241,7 @@ The dragon egg hatches. What you feed your dragon decides which of **seven varie
 
 <p><img src="docs/pictures/elder-dragon.jpg" alt="The elder dragon breathes a beam in the colors of all seven dragons over a snowy forest at sunset" width="100%"></p>
 
-**Wild dragons** live in the Overworld: the galewing, the fastest in the sky, the silent rimefeather, the fiery ashmane, the dunestrider that outruns everything on legs, and the mossback with a garden on its back. Win one over with its favorite food. [Meet them →](https://github.com/RealCreate/Living-Seasons/wiki/Dragons#wild-dragons)
+**Wild dragons** live in the Overworld: the galewing, the fastest in the sky, the silent rimefeather, the fiery ashmane, the dunestrider that outruns everything on legs, and the mossback with a garden on its back. With them live the duskveil of the night, the quillcrest that guards your home with its quills, the emberlash that walks on lava, the cragback that rolls through rock, and the twinreed with its two heads. Win one over with its favorite food. [Meet them →](https://github.com/RealCreate/Living-Seasons/wiki/Dragons#wild-dragons)
 
 Far out in the End sleeps the **elder dragon**. There is only one wild one, and no eye can see it. Follow seven memories to its lair, brew the potion that shows it, and beat it to get an elder dragon of your own.
 

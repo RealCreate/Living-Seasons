@@ -735,7 +735,19 @@ ride_gale | gale | wind_charge | goal | Ahead of the Weather | Ride 5,000 blocks
 ride_dune | dune | sand | goal | Look, No Wings | Ride 5,000 blocks on a dunestrider | wild_dragon_ride/dunestrider x 5000 | golden_carrot x 16
 garden | moss | shears | goal | Please Hold Still, Garden | Cut the garden on the back of a mossback | mossback_garden | bone_meal x 32
 garden_year | garden | flowering_azalea | challenge | The Gardener's Year | Cut the garden of a mossback in every season | mossback_garden/spring, mossback_garden/summer, mossback_garden/fall, mossback_garden/winter | diamond x 8
-drakes_done | five | dragon_head | challenge | One of the Wild Ones | Finish every other page of this chapter | chapter | netherite_ingot x 4
+dusk | met | soul_lantern | goal | Nobody Heard a Thing | Win the trust of a duskveil | wild_dragon/duskveil | glow_berries x 32
+quill | met | arrow | goal | Mind the Pointy End | Win the trust of a quillcrest | wild_dragon/quillcrest | arrow x 64
+crag | met | raw_iron | goal | On a Roll | Win the trust of a cragback | wild_dragon/cragback | raw_iron x 16
+reed | met | lily_pad | goal | Two Heads, One Lunch | Win the trust of a twinreed | wild_dragon/twinreed | cod x 32
+ember_beaten | beaten | blaze_powder | goal | Whiplash | Beat an emberlash in its own land | wild_dragon_beaten/emberlash | golden_apple x 2
+ember | ember_beaten | fire_charge | challenge | Playing With Fire | Win the trust of an emberlash | wild_dragon/emberlash | diamond x 6
+ride_dusk | dusk | phantom_membrane | goal | Owl Express | Ride 5,000 blocks on a duskveil | wild_dragon_ride/duskveil x 5000 | ender_pearl x 8
+ride_reed | reed | big_dripleaf | goal | Left Head, Right Head | Ride 5,000 blocks on a twinreed | wild_dragon_ride/twinreed x 5000 | salmon x 32
+crag_ore | crag | iron_pickaxe | challenge | Who Needs a Pickaxe | Roll through 100 ores on a cragback | cragback_ore x 100 | diamond x 8
+ember_melt | ember | blast_furnace | goal | Live-In Furnace | Have an emberlash melt 256 raw ores for you | emberlash_melted x 256 | coal_block x 8
+ember_lava | ember | lava_bucket | challenge | The Floor Is Lava | Ride an emberlash over lava for a minute | emberlash_lava x 60 | diamond x 6
+ten | five | dragon_breath | challenge | Nobody Left to Meet | Win the trust of all ten kinds of wild dragon | kinds/wild_dragon x 10 | netherite_ingot x 4
+drakes_done | ten | dragon_head | challenge | One of the Wild Ones | Finish every other page of this chapter | chapter | netherite_ingot x 4
 
 @ hoard | The Treasury | One more shelf should do it. | gold_block | gold_block
 disc | - | music_disc_cat | task | A Tune in the Dark | Find a music disc | kinds/disc | jukebox

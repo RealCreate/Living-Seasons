@@ -61,12 +61,13 @@ final class DrakePictures {
 			case ASHMANE -> "badlands";
 			case DUNESTRIDER -> "desert";
 			case MOSSBACK -> "flower_forest|birch_forest|forest";
-			case DUSKVEIL -> "dark_forest|old_growth_birch_forest|old_growth_pine_taiga";
+			case DUSKVEIL -> "plains|meadow";
 			case QUILLCREST -> "savanna|savanna_plateau|sunflower_plains";
 			case EMBERLASH -> "badlands|windswept_savanna";
 			case CRAGBACK -> "windswept_gravelly_hills|windswept_hills|stony_shore";
 			case TWINREED -> "swamp|river|beach";
 		};
+		server.runCommand("time set " + (species == Species.DUSKVEIL ? 12600 : 2500));
 		for (int go = 0; go < 6; go++) {
 			BlockPos start = new BlockPos(go % 3 * 2500 - 2500, 80, go / 3 * 3000);
 			var found = on(p -> p.level().findClosestBiome3d(b -> b.unwrapKey().filter(k -> k.identifier().getPath().matches(wanted)).isPresent(), start, 2400, 64, 400));

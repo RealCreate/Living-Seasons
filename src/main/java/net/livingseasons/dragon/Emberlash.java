@@ -1,8 +1,10 @@
 package net.livingseasons.dragon;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.livingseasons.deeds.Deeds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
@@ -99,6 +101,9 @@ public class Emberlash extends Drake {
 					stack.consume(count, player);
 					player.getInventory().placeItemBackInInventory(made.copyWithCount(made.getCount() * count), net.minecraft.util.Prediction.SERVER_ONLY);
 					hot = COOLS;
+					if (player instanceof ServerPlayer server) {
+						Deeds.add(server, "emberlash_melted", count);
+					}
 					jawSnap();
 					Vec3 mouth = mouth();
 					level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 20, 0.2, 0.2, 0.2, 0.03);
@@ -122,6 +127,9 @@ public class Emberlash extends Drake {
 			for (Entity rider : getPassengers()) {
 				if (rider instanceof LivingEntity living) {
 					living.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, true));
+					if (rider == getControllingPassenger() && rider instanceof ServerPlayer player && isInLava()) {
+						Deeds.add(player, "emberlash_lava", 1);
+					}
 				}
 			}
 		}
@@ -137,6 +145,13 @@ public class Emberlash extends Drake {
 		level().broadcastEntityEvent(this, LASH);
 		playSound(shout(), 1.2f, getVoicePitch());
 		return true;
+	}
+
+	/** On its own it swings the tail when it is close enough to bite. */
+	@Override
+	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		breathe();
+		return super.doHurtTarget(level, target);
 	}
 
 	/** The tail is longer than the rest of it, so it reaches everyone around. */

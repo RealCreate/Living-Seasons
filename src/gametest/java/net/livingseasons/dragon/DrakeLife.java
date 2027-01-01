@@ -252,7 +252,9 @@ final class DrakeLife {
 		float hurt = on(p -> 400 - foe[0].getHealth());
 		log("%s in nine seconds: %.0f damage, slow %s, blind %s, burns %s, thrown up %.1f".formatted(species.id, hurt, slow, blind, burns, up));
 		check(hurt > 5, species.id + " does no harm");
-		check(species != Species.ASHMANE || burns, "no fire");
+		check(species != Species.ASHMANE && species != Species.EMBERLASH || burns, "no fire");
+		check(species != Species.DUSKVEIL || blind, "no dusk");
+		check(species != Species.TWINREED || slow, "no frost");
 		check(species != Species.DUNESTRIDER || blind, "no sand");
 		check(species != Species.MOSSBACK || slow && up > 0.3, "no stamp");
 		check(species != Species.GALEWING || up > 0.3, "no gale");
