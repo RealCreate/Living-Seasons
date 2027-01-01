@@ -138,6 +138,18 @@ public final class FarmLooks {
 		return PLAIN.computeIfAbsent(texture, id -> Minecraft.getInstance().getResourceManager().getResource(id).map(r -> r.sourcePackId().equals("vanilla")).orElse(false));
 	}
 
+	/** For the test: what each one does, and for how long it has stood still. */
+	public static String about(Iterable<Entity> all) {
+		StringBuilder b = new StringBuilder();
+		for (Entity e : all) {
+			Motion m = MOTIONS.get(e);
+			if (m != null) {
+				b.append(e.getType().toShortString()).append(" still ").append(m.still).append(" sits ").append(m.acts[FarmMoves.SIT]).append("; ");
+			}
+		}
+		return b.toString();
+	}
+
 	static Motion motion(Entity animal) {
 		return MOTIONS.computeIfAbsent(animal, a -> new Motion());
 	}

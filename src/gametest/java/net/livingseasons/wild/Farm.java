@@ -76,6 +76,9 @@ final class Farm {
 			context.waitTicks(90);
 			cmd("effect give @a night_vision infinite 0 true");
 			shots("hen_night", 4, 20);
+			String about = context.computeOnClient(mc -> FarmLooks.about(mc.level.entitiesForRendering()));
+			WildTest.check(about.contains("sits 1.0"), "a hen sits down at night: " + about);
+			WildTest.log("a hen sits down at night");
 			cmd("time set 5000", "fill -2 -60 -1 2 -57 2 air", "effect clear @a");
 			clear();
 		}

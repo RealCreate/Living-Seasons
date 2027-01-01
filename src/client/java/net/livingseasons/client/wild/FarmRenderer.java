@@ -90,7 +90,7 @@ final class FarmRenderer extends MobRenderer<AgeableMob, WildState, Rig> {
 		if (FarmLooks.calling(a) > a.tickCount) {
 			return FarmMoves.CALL;
 		}
-		if (m.still < 12 || a.isPassenger() || a.isInWater() || a.isDeadOrDying() || !a.onGround()) {
+		if (m.still < 12 || a.isPassenger() || a.isInWater() || a.isDeadOrDying() || Math.abs(a.getY() - a.yo) > 0.01) { // a landing is not always told to the players, so not onGround
 			return 0;
 		}
 		if (chicken && m.still > 60 && !a.isVehicle() && a.level().isDarkOutside()) {
