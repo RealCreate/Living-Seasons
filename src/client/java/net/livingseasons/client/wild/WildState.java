@@ -16,6 +16,6 @@ class WildState extends LivingEntityRenderState {
 	final float[] since = new float[WildAnimal.ACTS];
 	/** 0 on its feet, 1 up a trunk, 2 down it. */
 	int trunk;
-	boolean water, falling, night, fish;
+	boolean water, falling, night, fish, stick;
 	float swing;
 }

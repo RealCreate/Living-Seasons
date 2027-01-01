@@ -168,6 +168,11 @@ public abstract class WildAnimal extends Animal {
 		return false;
 	}
 
+	/** Whether it has a fish in its mouth or beak. */
+	public boolean hasFish() {
+		return false;
+	}
+
 	/** Swims below the water, and not just on it. */
 	public boolean isDiving() {
 		return false;

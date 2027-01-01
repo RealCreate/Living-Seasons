@@ -67,6 +67,26 @@ public abstract class WildSwimmer extends WildAnimal {
 		return false;
 	}
 
+	/** What it would rather do in the water than swim about. True as long as it moves itself. */
+	protected boolean ownWay(ServerLevel level) {
+		return false;
+	}
+
+	/** It has just eaten a fish. */
+	protected void caught() {
+	}
+
+	/** How high it swims over a bottom and below the surface. */
+	protected double depth(double bottom, double surface) {
+		return Math.clamp(getY() + random.nextDouble() * 7 - 3.5, bottom + 0.6, Math.max(bottom + 0.6, surface - 1.1));
+	}
+
+	/** Lies on the water and drifts. This much of it is below. */
+	protected void drift(ServerLevel level, double below) {
+		Vec3 v = getDeltaMovement();
+		setDeltaMovement(v.x * 0.94, Math.clamp((top(level, getBlockX(), getBlockZ()) - 0.11 - below - getY()) * 0.2, -0.06, 0.1), v.z * 0.94);
+	}
+
 	protected boolean isOnLand() {
 		return trip == Trip.LAND && !isInWater();
 	}
@@ -151,6 +171,8 @@ public abstract class WildSwimmer extends WildAnimal {
 					if (onGround()) {
 						landed();
 					}
+				} else if (ownWay(level)) {
+					aim = null;
 				} else if (time > 700 + getId() % 600 && time % 20 == 0 && (door = shore(level)) != null) {
 					go(Trip.HOME);
 				} else {
@@ -193,14 +215,14 @@ public abstract class WildSwimmer extends WildAnimal {
 		playSound(SoundEvents.GENERIC_SPLASH, 0.25f, 1.3f);
 	}
 
-	private void turn(Vec3 way) {
+	protected void turn(Vec3 way) {
 		if (way.horizontalDistanceSqr() > 0.0001) {
 			setYRot(Mth.rotLerp(0.3f, getYRot(), (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90));
 			yBodyRot = yHeadRot = getYRot();
 		}
 	}
 
-	private void steer(Vec3 to, double haste) {
+	protected void steer(Vec3 to, double haste) {
 		Vec3 want = to.subtract(position());
 		want = want.lengthSqr() < 0.01 ? Vec3.ZERO : want.normalize().scale(swimPace() * haste);
 		Vec3 v = getDeltaMovement().lerp(want, 0.13);
@@ -228,6 +250,7 @@ public abstract class WildSwimmer extends WildAnimal {
 					prey.discard();
 					prey = null;
 					full = 2400;
+					caught();
 				}
 				return;
 			}
@@ -246,7 +269,7 @@ public abstract class WildSwimmer extends WildAnimal {
 					continue;
 				}
 				int bottom = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), high = top(level, x, z);
-				double y = Math.clamp(getY() + random.nextDouble() * 7 - 3.5, bottom + 0.6, Math.max(bottom + 0.6, high - 1.1));
+				double y = depth(bottom, high);
 				BlockPos p = BlockPos.containing(x, y, z);
 				if (level.getFluidState(p).is(FluidTags.WATER) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
 					aim = new Vec3(x + 0.5, y, z + 0.5);

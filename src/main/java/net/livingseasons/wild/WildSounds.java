@@ -18,6 +18,11 @@ public final class WildSounds {
 	public static final SoundEvent PENGUIN_TRUMPET = sound("penguin.trumpet", 40), PENGUIN_CALL = sound("penguin.call", 36), ROCKHOPPER_CALL = sound("rockhopper.call", 36);
 	public static final SoundEvent SEAL_BARK = sound("seal.bark", 48), SEAL_WAIL = sound("seal.wail", 24);
 	public static final SoundEvent PUFFIN_CALL = sound("puffin.call", 28), SNOWY_OWL_HOOT = sound("snowy_owl.hoot", 64);
+	public static final SoundEvent CROCODILE_GROWL = sound("crocodile.growl", 48), CROCODILE_HISS = sound("crocodile.hiss", 20), CROCODILE_CHIRP = sound("crocodile.chirp", 24);
+	public static final SoundEvent OTTER_CALL = sound("otter.call", 28), BEAVER_GNAW = sound("beaver.gnaw", 16);
+	public static final SoundEvent DUCK_QUACK = sound("duck.quack", 36), DUCK_WHISTLE = sound("duck.whistle", 32), DUCKLING_PEEP = sound("duckling.peep", 16);
+	public static final SoundEvent SWAN_TRUMPET = sound("swan.trumpet", 72), SWAN_HISS = sound("swan.hiss", 20), SWAN_WINGS = sound("swan.wings", 32);
+	public static final SoundEvent HERON_CROAK = sound("heron.croak", 56), KINGFISHER_CALL = sound("kingfisher.call", 40);
 	public static final SoundEvent LEAVES = sound("leaves", 12);
 
 	private WildSounds() {

@@ -73,6 +73,7 @@ public class Puffin extends WildBird {
 		});
 	}
 
+	@Override
 	public boolean hasFish() {
 		return kind() == FISH;
 	}

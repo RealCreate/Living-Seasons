@@ -119,6 +119,25 @@ public final class WildSpawns {
 				put(level, WildAnimals.ARCTIC_HARE, spot(level, player, random, 22, 44, WildSpawns::isSnowy), a -> { });
 			} else if (type == WildAnimals.SNOWY_OWL && same < 1 && random.nextInt(3) == 0) {
 				put(level, WildAnimals.SNOWY_OWL, spot(level, player, random, 24, 48, b -> isSnowy(b) && !b.is(BiomeTags.IS_TAIGA)), a -> { });
+			} else if (type == WildAnimals.CROCODILE && same < 2 && random.nextInt(2) == 0) {
+				crocodiles(level, player, random, season);
+			} else if (type == WildAnimals.OTTER && same < 2) {
+				colony(level, WildAnimals.OTTER, unfrozen(level, shore(level, player, random, WildSpawns::isFresh)), random, 1 + random.nextInt(3), isYoungTime(season) ? 2 : 0, false);
+			} else if (type == WildAnimals.BEAVER && same < 2) {
+				BlockPos at = unfrozen(level, shore(level, player, random, WildSpawns::isFresh));
+				if (at != null && isWooded(level, at)) {
+					colony(level, WildAnimals.BEAVER, at, random, 1 + random.nextInt(3), isYoungTime(season) ? 2 : 0, false);
+				}
+			} else if (type == WildAnimals.DUCK && same < 5) {
+				ducks(level, player, random, season);
+			} else if (type == WildAnimals.SWAN && same < 1) {
+				swans(level, player, random, season);
+			} else if (type == WildAnimals.HERON && same < 2 && !night) {
+				BlockPos at = unfrozen(level, shore(level, player, random, WildSpawns::isFresh));
+				put(level, WildAnimals.HERON, at, a -> { });
+			} else if (type == WildAnimals.KINGFISHER && same < 2 && !night) {
+				BlockPos at = tree(level, unfrozen(level, shore(level, player, random, WildSpawns::isFresh)));
+				put(level, WildAnimals.KINGFISHER, at, a -> { });
 			}
 		}
 	}
@@ -143,6 +162,99 @@ public final class WildSpawns {
 	/** Shores and ice of a cold sea. */
 	private static boolean isColdCoast(Holder<Biome> biome) {
 		return biome.is(ConventionalBiomeTags.IS_STONY_SHORES) || biome.is(Biomes.SNOWY_BEACH) || biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN) || biome.is(BiomeTags.IS_BEACH) && biome.value().getBaseTemperature() < 0.5f;
+	}
+
+	/** Rivers, swamps and mangroves. */
+	private static boolean isFresh(Holder<Biome> biome) {
+		return biome.is(BiomeTags.IS_RIVER) || biome.is(ConventionalBiomeTags.IS_SWAMP);
+	}
+
+	private static boolean isYoungTime(Season season) {
+		return season == Season.SPRING || season == Season.SUMMER;
+	}
+
+	private static @Nullable BlockPos unfrozen(ServerLevel level, @Nullable BlockPos at) {
+		return at == null || net.livingseasons.world.Climate.isFreezing(level, at) ? null : at;
+	}
+
+	/** Whether one of the lands around here is like that. Rivers are a land of their own. */
+	private static boolean isBy(ServerLevel level, BlockPos at, java.util.function.Predicate<Holder<Biome>> land) {
+		for (int i = 0; i < 8; i++) {
+			double a = i * Mth.TWO_PI / 8;
+			BlockPos p = at.offset((int) (Math.cos(a) * 24), 0, (int) (Math.sin(a) * 24));
+			if (level.hasChunkAt(p) && land.test(level.getBiome(p))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean isWooded(ServerLevel level, BlockPos at) {
+		return level.getBiome(at).is(ConventionalBiomeTags.IS_SWAMP) || isBy(level, at, WildSpawns::isWood);
+	}
+
+	/** In swamps, and where a river runs through a hot land. */
+	private static void crocodiles(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
+		BlockPos at = unfrozen(level, shore(level, player, random, b -> isFresh(b) || b.is(BiomeTags.IS_JUNGLE)));
+		if (at == null || !level.getBiome(at).is(ConventionalBiomeTags.IS_SWAMP) && !isBy(level, at, b -> b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_JUNGLE) || b.is(BiomeTags.IS_BADLANDS) || b.is(Biomes.DESERT))) {
+			return;
+		}
+		boolean nest = isYoungTime(season) && random.nextInt(3) == 0;
+		colony(level, WildAnimals.CROCODILE, at, random, nest ? 5 : 1 + random.nextInt(2), nest ? 1 : 0, false);
+	}
+
+	/** A place on open fresh water. */
+	private static @Nullable BlockPos pond(ServerLevel level, ServerPlayer player, RandomSource random) {
+		for (int i = 0; i < 12; i++) {
+			BlockPos at = column(level, player, random, 24, 52);
+			if (at != null && level.getFluidState(at.below()).is(FluidTags.WATER) && !level.getBiome(at).is(BiomeTags.IS_OCEAN) && !net.livingseasons.world.Climate.isFreezing(level, at)) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/** Pairs of one kind, or a hen with her ducklings. */
+	private static void ducks(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
+		BlockPos at = pond(level, player, random);
+		if (at == null) {
+			return;
+		}
+		int coat = coat(level, WildAnimals.DUCK, at);
+		if (season == Season.WINTER && coat != 0) {
+			return;
+		}
+		int young = isYoungTime(season) && random.nextInt(2) == 0 ? 3 + random.nextInt(4) : 0, old = young > 0 ? 1 : 2 + random.nextInt(4);
+		afloat(level, WildAnimals.DUCK, at, random, old, young, a -> a.setCoat(coat), young > 0);
+	}
+
+	private static void swans(ServerLevel level, ServerPlayer player, RandomSource random, Season season) {
+		BlockPos at = pond(level, player, random);
+		if (at != null) {
+			int coat = coat(level, WildAnimals.SWAN, at);
+			afloat(level, WildAnimals.SWAN, at, random, 2, isYoungTime(season) ? random.nextInt(5) : 0, a -> a.setCoat(coat), false);
+		}
+	}
+
+	private static void afloat(ServerLevel level, EntityType<? extends WildAnimal> type, BlockPos at, RandomSource random, int old, int young, Consumer<WildAnimal> set, boolean hen) {
+		for (int i = 0; i < old + young; i++) {
+			int n = i;
+			for (int k = 0; k < 6; k++) {
+				BlockPos p = i == 0 ? at : at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+				p = new BlockPos(p.getX(), WildAnimal.top(level, p.getX(), p.getZ()), p.getZ());
+				if (!level.getFluidState(p.below()).is(FluidTags.WATER)) {
+					continue;
+				}
+				put(level, type, p, a -> {
+					a.setKind(hen ? 1 : n % 2);
+					set.accept(a);
+					if (n >= old) {
+						a.setAge(-48000);
+					}
+				});
+				break;
+			}
+		}
 	}
 
 	/** Alone, or a cow with her calf. */
