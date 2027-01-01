@@ -21,7 +21,8 @@ public class DrakeModel extends DragonModel {
 	private record Loose(ModelPart part, String kind, int number, float side) {
 	}
 
-	private static final List<String> KINDS = List.of("quill", "brush", "eartip", "ear", "mask", "crest", "frill", "train", "vane", "rudder", "tassel", "sunsail", "beard", "sapling", "plant", "hair", "horn", "root", "spur", "brow");
+	private static final List<String> KINDS = List.of("quill", "brush", "eartip", "ear", "mask", "crest", "frill", "train", "vane", "rudder", "tassel", "sunsail", "beard", "sapling", "plant", "hair", "horn", "root", "spur", "brow",
+		"veil", "headplume", "headbplume", "gill", "wick", "rattle");
 
 	private final List<Loose> loose = new ArrayList<>();
 	private final ModelPart garden;
@@ -34,6 +35,16 @@ public class DrakeModel extends DragonModel {
 		super(root, species.flies() ? skins(species.id, size[0], size[1], "") : new Membrane[0], species.build(), Rest.read(species.id));
 		find(species, root);
 		garden = body.hasChild("garden") ? body.getChild("garden") : null;
+	}
+
+	/** The one for this species. Some move in ways of their own. */
+	static DrakeModel of(ModelPart root, Species species) {
+		return switch (species) {
+			case CRAGBACK -> new CragbackModel(root);
+			case EMBERLASH -> new EmberlashModel(root);
+			case TWINREED -> new TwinreedModel(root);
+			default -> new DrakeModel(root, species);
+		};
 	}
 
 	static ModelLayerLocation layer(Species species) {
@@ -79,11 +90,14 @@ public class DrakeModel extends DragonModel {
 					// A mane that lies closer in the wind, and stands up in anger.
 					p.xRot += 0.04f * slow + 0.05f * quick - 0.22f * wind + 0.45f * s.jaw;
 				}
-				case "brush", "tassel" -> p.yRot += 0.07f * slow + 0.08f * quick;
+				case "brush", "tassel", "wick" -> p.yRot += 0.07f * slow + 0.08f * quick;
 				case "ear" -> {
 					p.xRot += 0.05f * slow - 0.4f * wind;
 					p.yRot += l.side * (0.12f * (float) Math.pow(Math.max(0, Mth.sin(time * 0.021f + l.side)), 12) - 0.15f * s.doze);
 				}
+				case "headplume", "headbplume" -> p.xRot += 0.05f * slow - 0.35f * wind + 0.3f * s.jaw;
+				case "gill" -> p.yRot += l.side * (0.07f * slow - 0.3f * wind + 0.35f * s.jaw);
+				case "rattle" -> p.yRot += 0.03f * slow + 0.12f * s.jaw * Mth.sin(time * 2.4f + l.number);
 				case "eartip" -> p.xRot += 0.08f * slow + 0.08f * quick;
 				case "mask" -> p.yRot += l.side * (0.05f * slow - 0.25f * wind);
 				case "frill" -> {
@@ -92,9 +106,9 @@ public class DrakeModel extends DragonModel {
 					p.yRot = l.side * Mth.lerp(open, 0.12f, 1.15f);
 					p.yScale = 0.65f + 0.35f * open;
 				}
-				case "train", "vane", "rudder" -> {
+				case "train", "vane", "rudder", "veil" -> {
 					// The fan of the tail is closed on the ground and opens to steer.
-					float open = Mth.lerp(air, l.kind.equals("train") ? 0.3f : 0.55f, 1 + 0.15f * Mth.sin(time * 0.09f));
+					float open = Mth.lerp(air, l.kind.equals("train") || l.kind.equals("veil") ? 0.3f : 0.55f, 1 + 0.15f * Mth.sin(time * 0.09f));
 					p.yRot = at.yRot() * open;
 					p.xRot += 0.03f * slow + 0.04f * quick;
 					p.zRot -= air * s.roll * Mth.DEG_TO_RAD * 0.35f;

@@ -56,6 +56,8 @@ def make(name):
     high = max(c["uv"][1] + bd.used(c)[1] + bd.used(c)[3] for b in bd.BONES for c in b["cubes"])
     bd.HEIGHT = math.ceil(high / 16) * 16
     sp.HEAD[:] = bd.flat("head")
+    if any(b["name"] == "headb" for b in bd.BONES):
+        sp.HEADB[:] = bd.flat("headb")
     return spec, spots
 
 
@@ -65,7 +67,9 @@ def lids(spec):
     head = next(b for b in bd.BONES if b["name"] == "head")
     side = head["cubes"][0]["at"][0] + head["cubes"][0]["size"][0]
     half = math.ceil(big * 1.45)
-    bd.pair("lid_*", "head", (side, y - big - 0.3, z), (0, 0, 0), [((-0.75, 0, -half), (1, math.ceil(2 * big), 2 * half), "lid")])
+    for n in ("", "b"):
+        if any(b["name"] == "head" + n for b in bd.BONES):
+            bd.pair(f"lid{n}_*", "head" + n, (side, y - big - 0.3, z), (0, 0, 0), [((-0.75, 0, -half), (1, math.ceil(2 * big), 2 * half), "lid")])
 
 
 def textures(name, spec, spots, coat, season="summer", garden=None):

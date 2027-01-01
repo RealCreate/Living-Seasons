@@ -1,16 +1,23 @@
 The voices in this folder are made of recordings of real animals, shared on freesound.org. They were slowed down, mixed and given an echo (tools/dragon/voices.py).
 
 dunestrider: recording 61510 by visionari1, CC0, https://freesound.org/s/61510/
-rimefeather: recording 101344 by raoul_slayer, CC0, https://freesound.org/s/101344/
-ashmane: recording 104655 by dobroide, CC BY 4.0, https://freesound.org/s/104655/
-rimefeather: recording 181357 by chris_dagorne, CC0, https://freesound.org/s/181357/
+twinreed: recording 65264 by dobroide, CC BY 4.0, https://freesound.org/s/65264/
+duskveil and rimefeather: recording 101344 by raoul_slayer, CC0, https://freesound.org/s/101344/
+ashmane and cragback: recording 104655 by dobroide, CC BY 4.0, https://freesound.org/s/104655/
+duskveil and rimefeather: recording 181357 by chris_dagorne, CC0, https://freesound.org/s/181357/
 dunestrider: recording 203593 by raoul_slayer, CC0, https://freesound.org/s/203593/
 galewing: recording 223697 by PerMagnusLindborg, CC0, https://freesound.org/s/223697/
-ashmane and dunestrider and galewing and mossback: recording 437933 by craigsmith, CC0, https://freesound.org/s/437933/
-rimefeather: recording 479588 by craigsmith, CC0, https://freesound.org/s/479588/
-mossback: recording 486554 by gleith, CC0, https://freesound.org/s/486554/
-ashmane and rimefeather: recording 519599 by Nivatius, CC0, https://freesound.org/s/519599/
-dunestrider and galewing: recording 539299 by Garuda1982, CC BY 4.0, https://freesound.org/s/539299/
+quillcrest: recording 269223 by dobroide, CC BY 4.0, https://freesound.org/s/269223/
+twinreed: recording 407490 by mike_stranks, CC0, https://freesound.org/s/407490/
+twinreed: recording 423346 by Kinoton, CC0, https://freesound.org/s/423346/
+ashmane and dunestrider and emberlash and galewing and mossback and twinreed: recording 437933 by craigsmith, CC0, https://freesound.org/s/437933/
+duskveil and rimefeather: recording 479588 by craigsmith, CC0, https://freesound.org/s/479588/
+mossback and quillcrest: recording 486554 by gleith, CC0, https://freesound.org/s/486554/
+cragback: recording 499564 by felix.blume, CC0, https://freesound.org/s/499564/
+emberlash: recording 511430 by iwanPlays, CC0, https://freesound.org/s/511430/
+duskveil and quillcrest: recording 519596 by Nivatius, CC0, https://freesound.org/s/519596/
+ashmane and cragback and quillcrest and rimefeather: recording 519599 by Nivatius, CC0, https://freesound.org/s/519599/
+dunestrider and duskveil and emberlash and galewing: recording 539299 by Garuda1982, CC BY 4.0, https://freesound.org/s/539299/
 galewing: recording 574430 by TRP, CC0, https://freesound.org/s/574430/
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

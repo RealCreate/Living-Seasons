@@ -2,8 +2,10 @@ package net.livingseasons.client.dragon;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.livingseasons.LivingSeasons;
+import net.livingseasons.dragon.Cragback;
 import net.livingseasons.dragon.Dragon;
 import net.livingseasons.dragon.Drake;
+import net.livingseasons.dragon.Emberlash;
 import net.livingseasons.dragon.Mossback;
 import net.livingseasons.dragon.Species;
 import net.livingseasons.season.Season;
@@ -29,7 +31,7 @@ public class DrakeRenderer extends DragonRenderer {
 	private final Species species;
 
 	public DrakeRenderer(EntityRendererProvider.Context context, Species species) {
-		super(context, new DrakeModel(context.bakeLayer(DrakeModel.layer(species)), species));
+		super(context, DrakeModel.of(context.bakeLayer(DrakeModel.layer(species)), species));
 		this.species = species;
 		shadowRadius = 0.6f * species.type().getWidth();
 		if (species == Species.MOSSBACK) {
@@ -81,6 +83,13 @@ public class DrakeRenderer extends DragonRenderer {
 			s.garden = mossback.hasGarden();
 			s.season = SeasonClock.isActive() ? SeasonClock.season() : Season.SUMMER;
 			s.rear = Mth.lerp(partial, mossback.rearO, mossback.rear);
+		}
+		if (dragon instanceof Cragback cragback) {
+			s.curl = Mth.lerp(partial, cragback.curlO, cragback.curl);
+			s.spin = Mth.lerp(partial, cragback.spinO, cragback.spin);
+		}
+		if (dragon instanceof Emberlash emberlash) {
+			s.whip = Mth.lerp(partial, emberlash.whipO, emberlash.whip);
 		}
 	}
 }

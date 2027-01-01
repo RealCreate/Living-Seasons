@@ -1,6 +1,7 @@
 """The colors and patterns of the wild dragons. Used by build_species.py. Every species has three coats: two common and one rare."""
 import numpy as np
 
+import species_more
 from build_elder import cloud, hash3, rgb, smooth, step
 
 
@@ -67,6 +68,8 @@ COATS = {
         dict(name="ink", hide=r("0c0e16 161923 222633 313646 434a5c 5a6276"), belly=r("a8a4a0 c0bcb8 d8d5d0 f0eeea"), horn=r("b8b4b0 d0ccc8 e6e3e0 ffffff"),
              sail=r("c8ccd4 dadde4 ebedf1 ffffff"), mark=r("6a7288 868ea2 a6adbe"), glow=r("c8d8ff e4ecff ffffff"), eye="ff4a4a")],
 }
+
+COATS |= species_more.COATS
 
 SEASONS = {  # moss, leaves of the sapling, flowers and mushrooms
     "spring": (r("3f6a24 52832e 689e3c 82b84e"), r("d87aa0 ec9aba f8bcd2 ffdce8"), r("ffe05a ff8ab8 ffffff")),
@@ -208,6 +211,7 @@ def pattern(s, c, name, face, x, y, z, i, j, w, h, bone, broad, own, edge, uprig
 
 
 HEAD = [0, 0, 0]
+HEADB = [0, 0, 0]
 
 
 def _head(bone):
@@ -547,6 +551,11 @@ def garden(season, skin, face, x, y, z, i, j, w, h):
 
 
 def paint(name, c, season, skin, face, x, y, z, i, j, w, h, bone, spec):
+    if bone == "headb":
+        # A second head is painted like the first one. Its marks are measured from its own middle.
+        x, y, z = x - HEADB[0] + HEAD[0], y - HEADB[1] + HEAD[1], z - HEADB[2] + HEAD[2]
+        bone = "head"
+    name = species_more.LIKE.get(name, name)
     rim = np.minimum(np.minimum(i, w - i), np.minimum(j, h - j))
     broad, fine = smooth(x / 5, y / 5, z / 6, 92), hash3(np.floor(x * 2), np.floor(y * 2), np.floor(z * 2), 91)
     if skin in ("moss", "leaf", "vine", "cap", "stem") or skin.startswith("plant"):

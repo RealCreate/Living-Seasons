@@ -1858,5 +1858,230 @@
       }
     ],
     "subtitle": "subtitles.livingseasons.wild_dragon.mossback.roar"
+  },
+  "wild_dragon.duskveil.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/duskveil_call1",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/duskveil_call2",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/duskveil_call3",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.duskveil.call"
+  },
+  "wild_dragon.duskveil.cry": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/duskveil_cry1",
+        "volume": 0.7,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild_dragon/duskveil_cry2",
+        "volume": 0.7,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.duskveil.cry"
+  },
+  "wild_dragon.duskveil.roar": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/duskveil_roar1",
+        "volume": 1,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.duskveil.roar"
+  },
+  "wild_dragon.quillcrest.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_call1",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_call2",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_call3",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.quillcrest.call"
+  },
+  "wild_dragon.quillcrest.cry": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_cry1",
+        "volume": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_cry2",
+        "volume": 0.8,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.quillcrest.cry"
+  },
+  "wild_dragon.quillcrest.roar": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/quillcrest_roar1",
+        "volume": 1,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.quillcrest.roar"
+  },
+  "wild_dragon.emberlash.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/emberlash_call1",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/emberlash_call2",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/emberlash_call3",
+        "volume": 0.85,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.emberlash.call"
+  },
+  "wild_dragon.emberlash.cry": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/emberlash_cry1",
+        "volume": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild_dragon/emberlash_cry2",
+        "volume": 0.8,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.emberlash.cry"
+  },
+  "wild_dragon.emberlash.roar": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/emberlash_roar1",
+        "volume": 1,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.emberlash.roar"
+  },
+  "wild_dragon.cragback.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/cragback_call1",
+        "volume": 0.95,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/cragback_call2",
+        "volume": 0.95,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/cragback_call3",
+        "volume": 0.95,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.cragback.call"
+  },
+  "wild_dragon.cragback.cry": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/cragback_cry1",
+        "volume": 0.9,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild_dragon/cragback_cry2",
+        "volume": 0.9,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.cragback.cry"
+  },
+  "wild_dragon.cragback.roar": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/cragback_roar1",
+        "volume": 1,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.cragback.roar"
+  },
+  "wild_dragon.twinreed.call": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/twinreed_call1",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/twinreed_call2",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "livingseasons:wild_dragon/twinreed_call3",
+        "volume": 0.75,
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.twinreed.call"
+  },
+  "wild_dragon.twinreed.cry": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/twinreed_cry1",
+        "volume": 0.75,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "livingseasons:wild_dragon/twinreed_cry2",
+        "volume": 0.75,
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.twinreed.cry"
+  },
+  "wild_dragon.twinreed.roar": {
+    "sounds": [
+      {
+        "name": "livingseasons:wild_dragon/twinreed_roar1",
+        "volume": 1,
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.livingseasons.wild_dragon.twinreed.roar"
   }
 }

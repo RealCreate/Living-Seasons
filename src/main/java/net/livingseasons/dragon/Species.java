@@ -32,7 +32,12 @@ public enum Species {
 	RIMEFEATHER("rimefeather", Rimefeather::new, DragonKind.FROST, 0x9fe2ff, Temper.CALM, 4, 110, 9, 0.27, 0.8, 1.7f, 2f, "snow", "dusk", "aurora"),
 	ASHMANE("ashmane", Ashmane::new, DragonKind.EMBER, 0xff7a24, Temper.PROUD, 5, 190, 14, 0.27, 0.74, 2.1f, 2.3f, "ash", "obsidian", "gilded"),
 	DUNESTRIDER("dunestrider", Dunestrider::new, DragonKind.SUN, 0xffc25a, Temper.SHY, 4, 90, 8, 0.36, 0, 1.5f, 2.3f, "amber", "salt", "canyon"),
-	MOSSBACK("mossback", Mossback::new, DragonKind.BLOOM, 0x9fd86a, Temper.CALM, 3, 240, 11, 0.17, 0, 2.5f, 2.1f, "oak", "birch", "slate");
+	MOSSBACK("mossback", Mossback::new, DragonKind.BLOOM, 0x9fd86a, Temper.CALM, 3, 240, 11, 0.17, 0, 2.5f, 2.1f, "oak", "birch", "slate"),
+	DUSKVEIL("duskveil", Duskveil::new, DragonKind.VOID, 0xffc070, Temper.SHY, 4, 95, 10, 0.27, 0.92, 1.7f, 2.1f, "plum", "bark", "moonlit"),
+	QUILLCREST("quillcrest", Quillcrest::new, DragonKind.SUN, 0xffb080, Temper.CALM, 4, 150, 10, 0.24, 0.72, 2f, 1.9f, "hazel", "flint", "russet"),
+	EMBERLASH("emberlash", Emberlash::new, DragonKind.EMBER, 0xff9838, Temper.PROUD, 5, 160, 12, 0.3, 0.76, 1.8f, 1.5f, "verdigris", "cinnabar", "bluefire"),
+	CRAGBACK("cragback", Cragback::new, DragonKind.SOUL, 0x6ce4d4, Temper.CALM, 4, 260, 12, 0.2, 0, 2.2f, 1.9f, "copper", "granite", "geode"),
+	TWINREED("twinreed", Twinreed::new, DragonKind.FROST, 0x8cdcff, Temper.CALM, 4, 120, 9, 0.27, 0.85, 1.7f, 2.7f, "apricot", "slateblue", "rosy");
 
 	/** Whether it runs from people, minds its own ways, or wants to be beaten first. */
 	public enum Temper {

@@ -447,3 +447,6 @@ def cloudcoil():
 
 SPECIES = dict(mossback=mossback, galewing=galewing, tidewyrm=tidewyrm, dunestrider=dunestrider, rimefeather=rimefeather,
                lanternwing=lanternwing, ashmane=ashmane, cloudcoil=cloudcoil)
+
+# The others are in a file of their own, which adds them to these.
+import species_more  # noqa: E402, F401

@@ -24,6 +24,16 @@ WILD = {
                     (16, 8, 8, 6), [(5, 0, 3), (5, 1, 2), (4, 2, 1), (2, 3, 2), (1, 4, 3)]),
     "mossback": (["sweet_berries", "glow_berries", "pumpkin", "moss_block"], ["forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "taiga", "old_growth_pine_taiga",
                  "old_growth_spruce_taiga", "swamp", "mangrove_swamp", "jungle", "sparse_jungle", "bamboo_jungle"], (12, 14, 12, 5), [(4, 2, 1), (3, 1, 2), (2, 0, 3), (4, 0, 3), (2, 2, 2)]),
+    "duskveil": (["rabbit", "glow_berries", "spider_eye"], ["dark_forest", "pale_garden", "old_growth_pine_taiga", "old_growth_spruce_taiga", "old_growth_birch_forest"],
+                 (22, 12, 10, 12), [(4, 0, 3), (4, 1, 3), (3, 0, 2), (3, 2, 2)]),
+    "quillcrest": (["carrot", "potato", "apple", "beetroot"], ["savanna", "savanna_plateau", "wooded_badlands", "plains", "sunflower_plains"],
+                   (18, 16, 16, 6), [(6, 0, 3), (5, 1, 2), (4, 1, 3), (3, 2, 2), (2, 1, 3)]),
+    "emberlash": (["magma_cream", "chicken", "blaze_powder"], ["badlands", "eroded_badlands", "stony_peaks", "windswept_savanna"],
+                  (28, 24, 24, 10), [(4, 2, 2), (3, 2, 3), (2, 1, 3)]),
+    "cragback": (["brown_mushroom", "red_mushroom", "amethyst_shard", "beetroot"], ["stony_peaks", "windswept_hills", "windswept_gravelly_hills", "stony_shore", "windswept_forest"],
+                 (16, 20, 18, 8), [(4, 1, 1), (3, 1, 1), (2, 1, 2)]),
+    "twinreed": (["cod", "salmon", "seagrass", "kelp"], ["swamp", "mangrove_swamp", "river", "beach", "lush_caves"],
+                 (20, 12, 12, 8), [(5, 0, 3), (5, 1, 2), (3, 0, 3), (3, 1, 2)]),
 }
 GARDEN = {
     "spring": [(("dandelion", "poppy", "azure_bluet", "red_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "allium"), 4, 7), (("oak_sapling", "birch_sapling", "cherry_sapling"), 1, 2), (("moss_block",), 1, 3)],
@@ -80,7 +90,10 @@ def main():
              d + "beaten": "%s bows its head. Offer it food before it gets up again.", d + "won": "A %s trusts you now!", d + "bare": "The garden on its back has to grow again",
              f"{NS}.settings.wildDragons": "Wild Dragons", f"{NS}.settings.wildDragons.tip": "Dragons live in the wild, each kind in its own land. Seldom more than one is near you.",
              f"{NS}.dragon.card.food.galewing": "Fish heals it", f"{NS}.dragon.card.food.rimefeather": "Raw rabbit, chicken and mutton heal it", f"{NS}.dragon.card.food.ashmane": "Raw beef and pork heal it",
-             f"{NS}.dragon.card.food.dunestrider": "Melon and cactus heal it", f"{NS}.dragon.card.food.mossback": "Berries, pumpkins and moss heal it"}
+             f"{NS}.dragon.card.food.dunestrider": "Melon and cactus heal it", f"{NS}.dragon.card.food.mossback": "Berries, pumpkins and moss heal it",
+             f"{NS}.dragon.card.food.duskveil": "Raw rabbit and glow berries heal it", f"{NS}.dragon.card.food.quillcrest": "Carrots, potatoes and apples heal it",
+             f"{NS}.dragon.card.food.emberlash": "Magma cream and raw chicken heal it", f"{NS}.dragon.card.food.cragback": "Mushrooms, beetroot and amethyst heal it",
+             f"{NS}.dragon.card.food.twinreed": "Fish and water plants heal it", d + "hot": "Its fire has to gather again"}
     path = ASSETS / "lang/en_us.json"
     text = path.read_text()
     for key in lang:

@@ -10,4 +10,8 @@ public class DrakeState extends DragonRenderState {
 	/** The garden on the back of a mossback: whether there is one now, and the season that it shows. */
 	boolean garden;
 	Season season = Season.SUMMER;
+	/** How far a cragback is rolled up, and how far the ball has turned. */
+	float curl, spin;
+	/** How far the tail of an emberlash is on its way round, 0 when it does not strike. */
+	float whip;
 }
